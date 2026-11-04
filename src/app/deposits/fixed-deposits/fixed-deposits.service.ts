@@ -164,6 +164,14 @@ export class FixedDepositsService {
   }
 
   /**
+   * Lists fixed deposits requiring reconciliation where normal interest posting occurred
+   * after a Bancro upfront-interest settlement.
+   */
+  getBancroInterestReconciliationExceptions(): Observable<any> {
+    return this.http.get('/fixeddepositaccounts/bancro-interest-reconciliation');
+  }
+
+  /**
    * Creates or updates a Bancro GL/accounting mapping.
    * @param mapping Mapping payload.
    */

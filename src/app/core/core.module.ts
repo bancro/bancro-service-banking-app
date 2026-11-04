@@ -21,6 +21,7 @@ import { ApiPrefixInterceptor } from './http/api-prefix.interceptor';
 import { ErrorHandlerInterceptor } from './http/error-handler.interceptor';
 import { CacheInterceptor } from './http/cache.interceptor';
 import { AuthenticationInterceptor } from './authentication/authentication.interceptor';
+import { IdempotencyInterceptor } from './http/idempotency.interceptor';
 
 /** Custom Strategies */
 import { RouteReusableStrategy } from './route/route-reusable-strategy';
@@ -65,6 +66,11 @@ import { ContentComponent } from './shell/content/content.component';
     {
       provide: HTTP_INTERCEPTORS,
       useClass: AuthenticationInterceptor,
+      multi: true
+    },
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: IdempotencyInterceptor,
       multi: true
     },
     HttpCacheService,

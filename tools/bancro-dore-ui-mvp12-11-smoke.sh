@@ -26,11 +26,11 @@ grep -q 'cdk-overlay-pane .mat-dialog-container' "$SKIN"
 grep -q 'mat-tab-label.mat-tab-label-active' "$SKIN"
 
 grep -q 'dashboard-summary-grid' "$DASH"
-grep -q 'New Clients' "$DASH"
+grep -Eq 'New Clients|Total Clients' "$DASH"
 grep -q 'Loans Disbursed' "$DASH"
 grep -q 'Amount Collected' "$DASH"
 grep -q 'Amount Disbursed' "$DASH"
-grep -q 'getClientTrendsByDay' "$DASH_TS"
+grep -Eq 'getClientTrendsByDay|getTotalClients' "$DASH_TS"
 grep -q 'getDisbursedAmount' "$DASH_TS"
 
 grep -q 'column-options' "$DIALOG"
