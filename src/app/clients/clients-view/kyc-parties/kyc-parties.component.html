@@ -1,31 +1,273 @@
-<mat-card>
-  <h2>Account parties and KYC</h2>
-  <p role="alert" *ngIf="error">{{error}}</p>
-  <form *mifosxHasPermission="'UPDATE_CLIENT'" (ngSubmit)="link()">
-    <label>Scope <select [(ngModel)]="accountId" name="account">
-      <option [ngValue]="null">Customer onboarding</option><option *ngFor="let a of model.accounts" [ngValue]="a.id">{{a.accountNo}}</option>
-    </select></label>
-    <label>Account type <select [(ngModel)]="accountType" name="kind" (ngModelChange)="role=model.roles[$event][0]">
-      <option *ngFor="let item of model.roles | keyvalue" [value]="item.key">{{item.key}}</option></select></label>
-    <label>Party role <select [(ngModel)]="role" name="role"><option *ngFor="let item of model.roles[accountType]">{{item}}</option></select></label>
-    <label>Party’s Bancro client ID <input type="number" min="1" name="person" [(ngModel)]="personId" required></label>
-    <button mat-raised-button type="submit" [disabled]="busy || !personId">Link party</button>
-  </form>
-  <p *ngIf="!model.parties.length">No parties linked yet.</p>
-  <table *ngIf="model.parties.length"><thead><tr><th>Person</th><th>Account or customer</th><th>Type</th><th>Role</th><th>KYC</th></tr></thead>
-  <tbody><tr *ngFor="let p of model.parties"><td>{{p.name}}</td><td>{{p.scopeKey}}</td><td>{{p.accountType}}</td><td>{{p.role}}</td>
-    <td><button mat-button (click)="open(p)">View submissions</button></td></tr></tbody></table>
-  <section *ngIf="selected">
-    <h3>{{selected.name}}</h3>
-    <img *ngIf="photo" [src]="photo" width="150" alt="Current client photograph">
-    <p><a [routerLink]="['/clients', selected.personId, 'identities']">Identity records</a> ·
-    <a [routerLink]="['/clients', selected.personId, 'general']">Client profile and signature</a></p>
-    <ul><li *ngFor="let doc of documents">{{doc.name}} <button mat-button (click)="viewEvidence(doc)">View image</button> <button mat-button (click)="download(doc)">Download {{doc.fileName}}</button></li></ul>
-    <img *ngIf="preview" [src]="preview" width="350" alt="Selected KYC submission">
-    <p *ngIf="!documents.length">No submitted client documents displayed.</p>
-    <div *mifosxHasPermission="'CREATE_DOCUMENT'">
-      <label>New evidence <select [(ngModel)]="evidenceType"><option>Facial capture</option><option>Signature specimen</option><option>Supporting KYC</option></select></label>
-      <input #file type="file" accept="image/*,application/pdf" [disabled]="busy" (change)="upload(file)">
+<section class="kyc-workspace" aria-labelledby="kyc-title" [attr.aria-busy]="loading">
+  <header class="kyc-header">
+    <div class="kyc-heading">
+      <span class="kyc-icon kyc-icon-dark" aria-hidden="true"
+        ><svg viewBox="0 0 24 24">
+          <path d="M12 3 20 6v6c0 5-5 8-8 10-3-2-8-5-8-10V6l8-3Z" />
+          <path d="m8 12 3 3 5-6" /></svg
+      ></span>
+      <div>
+        <p class="kyc-eyebrow">CUSTOMER DUE DILIGENCE</p>
+        <h2 id="kyc-title">Parties and KYC</h2>
+        <p class="kyc-subtitle">Connect the people behind this customer and review their identity evidence.</p>
+      </div>
+    </div>
+    <span class="kyc-count" *ngIf="!loading"
+      >{{ model.parties.length }} linked {{ model.parties.length === 1 ? 'party' : 'parties' }}</span
+    >
+  </header>
+  <div class="kyc-notice kyc-error" role="alert" *ngIf="error">{{ error }}</div>
+  <div class="kyc-notice kyc-success" role="status" *ngIf="success">{{ success }}</div>
+  <div class="kyc-loading" *ngIf="loading" role="status">
+    <mat-spinner [diameter]="22"></mat-spinner>Loading parties and accounts...
+  </div>
+  <section class="kyc-panel" *mifosxHasPermission="'UPDATE_CLIENT'" aria-labelledby="link-title">
+    <div class="kyc-section-heading">
+      <span class="kyc-icon" aria-hidden="true"
+        ><svg viewBox="0 0 24 24">
+          <path
+            d="m10 13 4-4m-6 6-2 2a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m4 2 2-2a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0"
+            transform="translate(1 0)"
+          /></svg
+      ></span>
+      <div>
+        <h3 id="link-title">Link an account party</h3>
+        <p>Add a promoter, signatory, or another party using their existing Bancro client ID.</p>
+      </div>
+    </div>
+    <form #partyForm="ngForm" (ngSubmit)="link()" class="kyc-link-form">
+      <div class="kyc-field">
+        <label for="kyc-scope">Link to</label
+        ><select id="kyc-scope" [(ngModel)]="accountId" name="account" [disabled]="busy || loading">
+          <option [ngValue]="null">Customer onboarding</option>
+          <option *ngFor="let a of model.accounts" [ngValue]="a.id">Account {{ a.accountNo }}</option></select
+        ><small>Choose the customer or a specific account.</small>
+      </div>
+      <div class="kyc-field">
+        <label for="kyc-type">Account type</label
+        ><select
+          id="kyc-type"
+          [(ngModel)]="accountType"
+          name="kind"
+          (ngModelChange)="role = model.roles[$event]?.[0]"
+          [disabled]="busy || loading"
+          required
+        >
+          <option *ngFor="let item of model.roles | keyvalue" [value]="item.key">
+            {{ displayLabel($any(item.key)) | titlecase }}
+          </option>
+        </select>
+      </div>
+      <div class="kyc-field">
+        <label for="kyc-role">Party role</label
+        ><select id="kyc-role" [(ngModel)]="role" name="role" [disabled]="busy || loading" required>
+          <option *ngFor="let item of model.roles[accountType]" [value]="item">
+            {{ displayLabel(item) | titlecase }}
+          </option>
+        </select>
+      </div>
+      <div class="kyc-field">
+        <label for="kyc-client">Party's client ID <span aria-hidden="true">*</span></label
+        ><input
+          id="kyc-client"
+          type="number"
+          min="1"
+          step="1"
+          name="person"
+          [(ngModel)]="personId"
+          placeholder="e.g. 1042"
+          [disabled]="busy || loading"
+          required
+          aria-describedby="kyc-client-help"
+        /><small id="kyc-client-help">Use an existing client's numeric ID.</small>
+      </div>
+      <div class="kyc-form-footer">
+        <p>Linking a party does not verify their KYC.</p>
+        <button
+          class="kyc-primary"
+          mat-flat-button
+          type="submit"
+          [disabled]="busy || loading || partyForm.invalid || !model.roles[accountType]?.length"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg
+          >{{ busy ? 'Saving...' : 'Link party' }}
+        </button>
+      </div>
+    </form>
+  </section>
+  <section class="kyc-panel" aria-labelledby="parties-title">
+    <div class="kyc-section-heading kyc-register-heading">
+      <div>
+        <h3 id="parties-title">Linked parties</h3>
+        <p>Open a party to review their profile and submitted documents.</p>
+      </div>
+      <button mat-button class="kyc-secondary" type="button" (click)="refresh()" [disabled]="loading || busy">
+        Refresh
+      </button>
+    </div>
+    <div class="kyc-empty" *ngIf="!loading && !error && !model.parties.length">
+      <span class="kyc-icon" aria-hidden="true"
+        ><svg viewBox="0 0 24 24">
+          <circle cx="9" cy="8" r="3" />
+          <path d="M3 21v-3a6 6 0 0 1 12 0v3m2-17a3 3 0 0 1 0 6m2 11v-3a6 6 0 0 0-2-4" /></svg
+      ></span>
+      <h4>No parties linked yet</h4>
+      <p>Linked promoters, joint holders, and signatories will appear here.</p>
+    </div>
+    <div class="kyc-table-wrap" *ngIf="model.parties.length">
+      <table>
+        <caption class="kyc-sr-only">
+          Parties linked to this customer
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Party</th>
+            <th scope="col">Customer / account</th>
+            <th scope="col">Account type</th>
+            <th scope="col">Role</th>
+            <th scope="col">Evidence</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of model.parties" [class.kyc-selected]="selected === p">
+            <td>
+              <strong>{{ p.name }}</strong
+              ><span class="kyc-cell-detail">Client ID: {{ p.personId }}</span>
+            </td>
+            <td>{{ p.scopeKey }}</td>
+            <td>{{ displayLabel(p.accountType) | titlecase }}</td>
+            <td>
+              <span class="kyc-role">{{ displayLabel(p.role) | titlecase }}</span>
+            </td>
+            <td>
+              <button
+                mat-button
+                class="kyc-secondary"
+                type="button"
+                (click)="open(p)"
+                [attr.aria-label]="'View KYC submissions for ' + p.name"
+                [attr.aria-expanded]="selected === p"
+                aria-controls="kyc-evidence"
+              >
+                View submissions
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </section>
-</mat-card>
+  <section
+    id="kyc-evidence"
+    class="kyc-panel kyc-evidence"
+    *ngIf="selected"
+    aria-labelledby="evidence-title"
+    [attr.aria-busy]="documentsLoading"
+  >
+    <div class="kyc-section-heading kyc-register-heading">
+      <div>
+        <p class="kyc-eyebrow">PARTY EVIDENCE</p>
+        <h3 id="evidence-title">{{ selected.name }}</h3>
+        <p>Review submissions against your organisation's KYC requirements.</p>
+      </div>
+      <button mat-button class="kyc-secondary" type="button" (click)="closeEvidence()">Close evidence</button>
+    </div>
+    <div class="kyc-evidence-layout">
+      <aside class="kyc-profile">
+        <img
+          *ngIf="photo"
+          [src]="photo"
+          width="104"
+          height="104"
+          [alt]="'Profile photograph of ' + selected.name"
+        /><span *ngIf="!photo" class="kyc-profile-placeholder" aria-hidden="true"
+          ><svg viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 22v-3a8 8 0 0 1 16 0v3" /></svg></span
+        ><strong>{{ selected.name }}</strong
+        ><span>Client ID: {{ selected.personId }}</span
+        ><a [routerLink]="['/clients', selected.personId, 'identities']">View identity records</a
+        ><a [routerLink]="['/clients', selected.personId, 'general']">View profile and signature</a>
+      </aside>
+      <div class="kyc-documents">
+        <h4>Submitted documents</h4>
+        <div class="kyc-loading" *ngIf="documentsLoading" role="status">
+          <mat-spinner [diameter]="20"></mat-spinner>Loading submissions...
+        </div>
+        <div class="kyc-document" *ngFor="let doc of documents">
+          <span class="kyc-icon" aria-hidden="true"
+            ><svg viewBox="0 0 24 24"><path d="M14 2H5v20h14V7l-5-5Zm0 0v6h5M8 12h8M8 16h6" /></svg
+          ></span>
+          <div class="kyc-document-name">
+            <strong>{{ doc.name }}</strong
+            ><span>{{ doc.fileName }}</span>
+          </div>
+          <div class="kyc-document-actions">
+            <button
+              mat-button
+              class="kyc-secondary"
+              type="button"
+              (click)="viewEvidence(doc)"
+              [disabled]="previewLoading"
+              [attr.aria-label]="'Preview ' + doc.name"
+            >
+              Preview</button
+            ><button
+              mat-stroked-button
+              class="kyc-secondary"
+              type="button"
+              (click)="download(doc)"
+              [attr.aria-label]="'Download ' + doc.name"
+            >
+              Download
+            </button>
+          </div>
+        </div>
+        <p class="kyc-inline-empty" *ngIf="!documentsLoading && !documents.length">
+          No documents are available for this party.
+        </p>
+        <div class="kyc-loading" *ngIf="previewLoading" role="status">
+          <mat-spinner [diameter]="20"></mat-spinner>Opening preview...
+        </div>
+        <figure class="kyc-preview" *ngIf="preview">
+          <img [src]="preview" alt="Selected KYC document preview" />
+          <figcaption>Document preview</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="kyc-upload" *mifosxHasPermission="'CREATE_DOCUMENT'">
+      <div class="kyc-section-heading">
+        <span class="kyc-icon" aria-hidden="true"
+          ><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6" /></svg
+        ></span>
+        <div>
+          <h4>Add KYC evidence</h4>
+          <p>Select an evidence type, then upload an image or PDF.</p>
+        </div>
+      </div>
+      <div class="kyc-upload-fields">
+        <div class="kyc-field">
+          <label for="kyc-evidence-type">Evidence type</label
+          ><select id="kyc-evidence-type" [(ngModel)]="evidenceType" [disabled]="busy">
+            <option>Facial capture</option>
+            <option>Signature specimen</option>
+            <option>Supporting KYC</option>
+          </select>
+        </div>
+        <div class="kyc-field">
+          <label for="kyc-file">Evidence file</label
+          ><input
+            id="kyc-file"
+            #file
+            type="file"
+            accept="image/*,application/pdf"
+            [disabled]="busy"
+            (change)="upload(file)"
+          /><small role="status">{{
+            busy ? 'Uploading evidence...' : 'Saved to the linked client document record.'
+          }}</small>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>
