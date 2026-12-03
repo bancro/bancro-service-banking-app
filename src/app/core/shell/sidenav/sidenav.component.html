@@ -96,6 +96,10 @@
 
         <div class="sub-menu-scroll" *ngIf="activeSection === 'control'">
           <div class="sub-menu-title">Control &amp; Administration</div>
+          <a class="sub-nav-link" [routerLink]="['/activity-trail']" routerLinkActive="is-active"
+            *mifosxHasPermission="'READ_BANCRO_ACTIVITY_TRAIL'">
+            <fa-icon icon="history"></fa-icon><span>Current Activity Trail</span>
+          </a>
           <a class="sub-nav-link" [routerLink]="['/accounting']" routerLinkActive="is-active">
             <fa-icon icon="coins"></fa-icon>
             <span>Accounting</span>
@@ -104,7 +108,7 @@
           <button type="button" class="sub-nav-link sub-nav-toggle" [class.is-active]="isReportsRoute()"
             [attr.aria-expanded]="reportsOpenState" (click)="toggleReports()">
             <fa-icon icon="chart-bar"></fa-icon>
-            <span>Reports</span>
+            <span>Bancro Reports</span>
             <fa-icon class="sub-nav-chevron" [icon]="reportsOpenState ? 'chevron-down' : 'chevron-right'"></fa-icon>
           </button>
           <div class="report-submenu" *ngIf="reportsOpenState">
@@ -115,6 +119,7 @@
             <a [routerLink]="['/reports', 'Savings']" routerLinkActive="is-active">Savings Reports</a>
             <a [routerLink]="['/reports', 'Fund']" routerLinkActive="is-active">Fund Reports</a>
             <a [routerLink]="['/reports', 'Accounting']" routerLinkActive="is-active">Accounting Reports</a>
+            <a *mifosxHasPermission="'READ_BANCRO_RENDITION'" [routerLink]="['/cbn-credit-return']" routerLinkActive="is-active">CBN Credit Rendition</a>
             <a [routerLink]="['/xbrl']" routerLinkActive="is-active">XBRL</a>
           </div>
 

@@ -70,7 +70,7 @@ export class ReportsService {
    */
   getReportParams(reportName: string): Observable<ReportParameter[]> {
     const httpParams = new HttpParams()
-      .set('R_reportListing', `'${reportName}'`)
+      .set('R_reportListing', reportName)
       .set('parameterType', 'true');
     return this.http.get(`/runreports/FullParameterList`, {params: httpParams})
            .pipe(map((response: any) => response.data.map((entry: any) => new ReportParameter(entry.row)) ));
@@ -80,9 +80,10 @@ export class ReportsService {
    * @param {string} inputString URL substring containing object details.
    * @returns {Observable<SelectOption[]>}
    */
-  getSelectOptions(inputString: string): Observable<SelectOption[]> {
-    const httpParams = new HttpParams().set('parameterType', 'true');
-    return this.http.get(`/runreports/${inputString}`, {params: httpParams})
+  getSelectOptions(inputString: string, dependencies: Record<string, any> = {}): Observable<SelectOption[]> {
+    let httpParams = new HttpParams().set('parameterType', 'true');
+    Object.entries(dependencies).forEach(([key, value]) => httpParams = httpParams.set(key, String(value)));
+    return this.http.get(`/runreports/${encodeURIComponent(inputString)}`, {params: httpParams})
       .pipe(map((response: any) => response.data.map((entry: any) => new SelectOption(entry.row)) ));
   }
 
@@ -107,7 +108,23 @@ export class ReportsService {
     for (const [key, value] of Object.entries(formData)) {
       httpParams = httpParams.set(key, value);
     }
-    return this.http.get(`/runreports/${reportName}`, {params: httpParams});
+    return this.http.get(`/runreports/${encodeURIComponent(reportName)}`, {params: httpParams});
+  }
+
+  getPagedReportData(reportName: string, formData: object, offset: number, limit: number): Observable<any> {
+    const params = { ...formData, paged: true, offset, limit };
+    return this.getRunReportData(reportName, params);
+  }
+
+  exportReport(reportName: string, formData: object, format: 'csv' | 'pdf'): Observable<Blob> {
+    let params = new HttpParams();
+    for (const [key, value] of Object.entries(formData)) {
+      if (!['paged', 'offset', 'limit', 'exportCSV', 'exportPDF', 'exportS3'].includes(key)) {
+        params = params.set(key, String(value));
+      }
+    }
+    params = params.set(format === 'csv' ? 'exportCSV' : 'exportPDF', 'true');
+    return this.http.get(`/runreports/${encodeURIComponent(reportName)}`, { params, responseType: 'blob' });
   }
 
   /**

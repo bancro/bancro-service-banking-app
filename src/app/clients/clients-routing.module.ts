@@ -11,6 +11,7 @@ import { extract } from '../core/i18n/i18n.service';
 import { ClientsComponent } from './clients.component';
 import { ClientsViewComponent } from './clients-view/clients-view.component';
 import { GeneralTabComponent } from './clients-view/general-tab/general-tab.component';
+import { KycPartiesComponent } from './clients-view/kyc-parties/kyc-parties.component';
 import { FamilyMembersTabComponent } from './clients-view/family-members-tab/family-members-tab.component';
 import { AddFamilyMemberComponent } from './clients-view/family-members-tab/add-family-member/add-family-member.component';
 import { EditFamilyMemberComponent } from './clients-view/family-members-tab/edit-family-member/edit-family-member.component';
@@ -103,6 +104,7 @@ const routes: Routes = [
               clientAddressData: ClientAddressResolver
             }
           },
+          { path: 'kyc-parties', component: KycPartiesComponent, data: { title: 'Parties and KYC' } },
           {
             path: 'family-members',
             data: { title: extract('Family Members'), breadcrumb: 'Family Members', routeParamBreadcrumb: false },

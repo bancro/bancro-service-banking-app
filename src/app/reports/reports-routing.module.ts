@@ -9,6 +9,7 @@ import { Route } from '../core/route/route.service';
 import { extract } from '../core/i18n/i18n.service';
 
 /** Custom Components */
+import { CreditReturnComponent } from './credit-return/credit-return.component';
 import { ReportsComponent } from './reports.component';
 import { RunReportComponent } from './run-report/run-report.component';
 import { XBRLComponent } from './xbrl/xbrl.component';
@@ -26,8 +27,11 @@ import { GlobalConfigurationsResolver } from 'app/system/configurations/global-c
 const routes: Routes = [
   Route.withShell([
     {
+      path: 'cbn-credit-return', component: CreditReturnComponent, data: { title: 'CBN Credit Rendition' }
+    },
+    {
       path: 'reports',
-      data: { title: extract('Reports'), breadcrumb: 'Reports' },
+      data: { title: extract('Bancro Reports'), breadcrumb: 'Bancro Reports' },
       resolve: {
         reports: ReportsResolver
       },
@@ -43,7 +47,7 @@ const routes: Routes = [
         },
         {
           path: 'run/:name',
-          data: { title: extract('Reports'), routeParamBreadcrumb: 'name' },
+          data: { title: extract('Bancro Reports'), routeParamBreadcrumb: 'name' },
           component: RunReportComponent,
           resolve: {
             reportParameters: RunReportResolver,

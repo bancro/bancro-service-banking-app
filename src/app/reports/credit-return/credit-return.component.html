@@ -1,0 +1,27 @@
+<mat-card><h2>CBN credit rendition</h2>
+<p>Populate the credit schedules in the CBN monthly masterfile from a frozen month-end close. Finance completes the remaining schedules before submission.</p>
+<p role="alert" *ngIf="error">{{error}}</p>
+<label>Closed period <select [ngModel]="day" [disabled]="busy || dirty" (ngModelChange)="load($event)"><option *ngFor="let d of dates">{{d}}</option></select></label>
+<p *ngIf="!dates.length && !error">No month-end snapshots yet. Bancro captures the closing portfolio when the business date advances from month end.</p>
+<section *ngIf="data"><p>Portfolio GL (NGN) {{data.glPrincipal | number:'1.2-2'}} · {{data.facilities.length}} facilities · {{data.approved ? 'Credit schedules checked' : 'Draft'}}</p>
+<fieldset [disabled]="data.approved || busy" (input)="dirty=true" (change)="dirty=true"><legend>Reporting institution</legend>
+<label *ngFor="let field of bankFields">{{field[1]}} <input [(ngModel)]="review[field[0]]"></label>
+<label>Gross loans in the signed trial balance (NGN) <input type="number" [(ngModel)]="review.grossTrialBalance"></label>
+<h3>Facility classification</h3>
+<article *ngFor="let f of data.facilities | slice:page*25:(page+1)*25">
+<h4>{{f.facility}} · {{f.borrower}}</h4>
+<p>{{f.product}} · principal {{f.principal | number:'1.2-2'}} {{f.currency}} · accrued {{f.accrued | number:'1.2-2'}} · maturity {{f.maturity}}</p>
+<label>Loan type <select [(ngModel)]="review.loans[f.id].category"><option *ngFor="let c of categories;index as i" [ngValue]="i">{{c}}</option></select></label>
+<label>Sector <select [(ngModel)]="review.loans[f.id].sector"><option *ngFor="let c of sectors;index as i" [ngValue]="i">{{c}}</option></select></label>
+<label *ngIf="review.loans[f.id].category===0">Lending model <select [(ngModel)]="review.loans[f.id].model"><option *ngFor="let c of models;index as i" [ngValue]="i">{{c}}</option></select></label>
+<label>Accrued interest included in gross loans (NGN) <input type="number" min="0" [max]="f.accrued" [(ngModel)]="review.loans[f.id].includedInterest"></label>
+<label>Original contractual expiry, if different <input type="date" [(ngModel)]="review.loans[f.id].contractualExpiry"></label>
+<label *ngIf="(review.loans[f.id].contractualExpiry || f.maturity) <= day">Reviewed maturity bucket <select [(ngModel)]="review.loans[f.id].maturityBucket"><option *ngFor="let c of buckets;index as i" [ngValue]="i">{{c}} days</option></select></label>
+</article></fieldset>
+<button mat-button (click)="page=page-1" [disabled]="!page">Previous</button><button mat-button (click)="page=page+1" [disabled]="(page+1)*25 >= data.facilities.length">Next</button>
+<p *ngIf="dirty">Save changes to refresh reconciliation.</p>
+<details *ngIf="data.issues.length"><summary>{{data.issues.length}} reconciliation issue(s)</summary><ul><li *ngFor="let issue of data.issues">{{issue}}</li></ul></details>
+<button mat-raised-button *mifosxHasPermission="'PREPARE_BANCRO_RENDITION'" (click)="save()" [disabled]="busy || data.approved">Save review</button>
+<button mat-raised-button *mifosxHasPermission="'APPROVE_BANCRO_RENDITION'" (click)="approve()" [disabled]="busy || dirty || data.approved || data.issues.length">Approve credit schedules</button>
+<button mat-button (click)="download()" [disabled]="busy || dirty || data.issues.length">Export masterfile (.xls)</button>
+</section></mat-card>

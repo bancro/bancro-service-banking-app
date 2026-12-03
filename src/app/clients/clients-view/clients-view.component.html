@@ -265,6 +265,7 @@
     class="border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden rounded-lg bg-white"
   >
     <nav mat-tab-nav-bar class="navigation-tabs">
+      <a mat-tab-link [routerLink]="['./kyc-parties']" routerLinkActive #kyc="routerLinkActive" [active]="kyc.isActive">Parties and KYC</a>
       <a
         mat-tab-link
         [routerLink]="['./general']"

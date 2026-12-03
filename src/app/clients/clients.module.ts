@@ -11,6 +11,7 @@ import { DirectivesModule } from '../directives/directives.module';
 import { ClientsComponent } from './clients.component';
 import { ClientsViewComponent } from './clients-view/clients-view.component';
 import { GeneralTabComponent } from './clients-view/general-tab/general-tab.component';
+import { KycPartiesComponent } from './clients-view/kyc-parties/kyc-parties.component';
 import { FamilyMembersTabComponent } from './clients-view/family-members-tab/family-members-tab.component';
 import { AddFamilyMemberComponent } from './clients-view/family-members-tab/add-family-member/add-family-member.component';
 import { EditFamilyMemberComponent } from './clients-view/family-members-tab/edit-family-member/edit-family-member.component';
@@ -75,6 +76,7 @@ import { ClientDatatableStepComponent } from './client-stepper/client-datatable-
     ClientsComponent,
     ClientsViewComponent,
     GeneralTabComponent,
+    KycPartiesComponent,
     FamilyMembersTabComponent,
     AddFamilyMemberComponent,
     EditFamilyMemberComponent,

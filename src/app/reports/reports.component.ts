@@ -69,7 +69,7 @@ export class ReportsComponent implements OnInit {
    * Initializes the data source, paginator and sorter for reports table.
    */
   setReports() {
-    this.dataSource = new MatTableDataSource(this.reportsData);
+    this.dataSource = new MatTableDataSource(this.reportsData.filter((report: any) => report.useReport !== false));
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
   }

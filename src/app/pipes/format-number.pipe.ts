@@ -12,8 +12,9 @@ export class FormatNumberPipe implements PipeTransform {
   }
 
   transform(value: string | number, ...args: unknown[]): string {
-    if (!value) {
-     return '';
+    if (value === null || value === undefined || value === '') {
+      if (args[0] !== 'zero') { return ''; }
+      value = 0;
     }
     const locale = this.settingsService.language.code;
     const decimals = this.settingsService.decimals;

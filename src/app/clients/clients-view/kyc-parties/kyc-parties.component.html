@@ -1,0 +1,31 @@
+<mat-card>
+  <h2>Account parties and KYC</h2>
+  <p role="alert" *ngIf="error">{{error}}</p>
+  <form *mifosxHasPermission="'UPDATE_CLIENT'" (ngSubmit)="link()">
+    <label>Scope <select [(ngModel)]="accountId" name="account">
+      <option [ngValue]="null">Customer onboarding</option><option *ngFor="let a of model.accounts" [ngValue]="a.id">{{a.accountNo}}</option>
+    </select></label>
+    <label>Account type <select [(ngModel)]="accountType" name="kind" (ngModelChange)="role=model.roles[$event][0]">
+      <option *ngFor="let item of model.roles | keyvalue" [value]="item.key">{{item.key}}</option></select></label>
+    <label>Party role <select [(ngModel)]="role" name="role"><option *ngFor="let item of model.roles[accountType]">{{item}}</option></select></label>
+    <label>Party’s Bancro client ID <input type="number" min="1" name="person" [(ngModel)]="personId" required></label>
+    <button mat-raised-button type="submit" [disabled]="busy || !personId">Link party</button>
+  </form>
+  <p *ngIf="!model.parties.length">No parties linked yet.</p>
+  <table *ngIf="model.parties.length"><thead><tr><th>Person</th><th>Account or customer</th><th>Type</th><th>Role</th><th>KYC</th></tr></thead>
+  <tbody><tr *ngFor="let p of model.parties"><td>{{p.name}}</td><td>{{p.scopeKey}}</td><td>{{p.accountType}}</td><td>{{p.role}}</td>
+    <td><button mat-button (click)="open(p)">View submissions</button></td></tr></tbody></table>
+  <section *ngIf="selected">
+    <h3>{{selected.name}}</h3>
+    <img *ngIf="photo" [src]="photo" width="150" alt="Current client photograph">
+    <p><a [routerLink]="['/clients', selected.personId, 'identities']">Identity records</a> ·
+    <a [routerLink]="['/clients', selected.personId, 'general']">Client profile and signature</a></p>
+    <ul><li *ngFor="let doc of documents">{{doc.name}} <button mat-button (click)="viewEvidence(doc)">View image</button> <button mat-button (click)="download(doc)">Download {{doc.fileName}}</button></li></ul>
+    <img *ngIf="preview" [src]="preview" width="350" alt="Selected KYC submission">
+    <p *ngIf="!documents.length">No submitted client documents displayed.</p>
+    <div *mifosxHasPermission="'CREATE_DOCUMENT'">
+      <label>New evidence <select [(ngModel)]="evidenceType"><option>Facial capture</option><option>Signature specimen</option><option>Supporting KYC</option></select></label>
+      <input #file type="file" accept="image/*,application/pdf" [disabled]="busy" (change)="upload(file)">
+    </div>
+  </section>
+</mat-card>

@@ -1,5 +1,7 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { finalize, timeout } from 'rxjs/operators';
 import { ActivatedRoute } from '@angular/router';
 import { UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
 
@@ -22,7 +24,7 @@ import { ProgressBarService } from 'app/core/progress-bar/progress-bar.service';
   templateUrl: './run-report.component.html',
   styleUrls: ['./run-report.component.scss']
 })
-export class RunReportComponent implements OnInit {
+export class RunReportComponent implements OnInit, OnDestroy {
 
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -59,6 +61,10 @@ export class RunReportComponent implements OnInit {
   reportToBeExportedInRepository: any;
   exportToS3Repository: string;
   outputTypeOptions: any[] = [];
+  parameterError = '';
+  loadingParameters = 0;
+  private formSubscriptions = new Subscription();
+  private optionRequests = new Map<string, Subscription>();
 
   /**
    * Fetches report specifications from route params and retrieves report parameters data from `resolve`.
@@ -91,7 +97,7 @@ export class RunReportComponent implements OnInit {
   }
 
   isTableReport(): boolean {
-    return (this.report.type === 'Table');
+    return (this.report.type === 'Table' || this.report.type === 'Bancro');
   }
 
   isPentahoReport(): boolean {
@@ -111,20 +117,30 @@ export class RunReportComponent implements OnInit {
    * Fetches dropdown options and builds child dependencies.
    */
   createRunReportForm() {
+    // Create every control before fetching options: synchronous/default selections
+    // must not outrun the child subscriptions or hide required child filters.
+    this.paramData.forEach(param => {
+      param.childParameters = [];
+      this.reportForm.addControl(param.name, new UntypedFormControl(
+        param.displayType === 'none' ? param.defaultVal : '',
+        param.displayType === 'none' ? [] : [Validators.required]));
+    });
     this.paramData.forEach(
       (param: ReportParameter) => {
-        if (!param.parentParameterName) { // Non Child Parameter
-          this.reportForm.addControl(param.name, new UntypedFormControl('', Validators.required));
-          if (param.displayType === 'select') {
-            this.fetchSelectOptions(param, param.name);
-          }
-        } else { // Child Parameter
+        if (param.parentParameterName) {
           const parent: ReportParameter = this.paramData
             .find((entry: any) => entry.name === param.parentParameterName);
-          parent.childParameters.push(param);
-          this.updateParentParameters(parent);
+          if (parent) {
+            parent.childParameters.push(param);
+            this.updateParentParameters(parent);
+          } else {
+            this.parameterError = `Missing parent filter for ${param.label}.`;
+          }
         }
       });
+    this.setChildControls();
+    this.paramData.filter(param => !param.parentParameterName && param.displayType === 'select')
+      .forEach(param => this.fetchSelectOptions(param, param.name));
     if (this.isPentahoReport()) {
       this.reportForm.addControl('outputType', new UntypedFormControl('', Validators.required));
       this.outputTypeOptions = [
@@ -139,8 +155,7 @@ export class RunReportComponent implements OnInit {
     if (this.exportToS3Allowed) {
       this.reportForm.addControl('exportOutputToS3', new UntypedFormControl(false));
     }
-    this.decimalChoice.patchValue('0');
-    this.setChildControls();
+    this.decimalChoice.patchValue('2');
   }
 
   /**
@@ -175,19 +190,16 @@ export class RunReportComponent implements OnInit {
    */
   setChildControls() {
     this.parentParameters.forEach((param: ReportParameter) => {
-      this.reportForm.get(param.name).valueChanges.subscribe((option: any) => {
+      this.formSubscriptions.add(this.reportForm.get(param.name).valueChanges.subscribe((option: any) => {
         param.childParameters.forEach((child: ReportParameter) => {
-          if (child.displayType === 'none') {
-            this.reportForm.addControl(child.name, new UntypedFormControl(child.defaultVal));
-          } else {
-            this.reportForm.addControl(child.name, new UntypedFormControl('', Validators.required));
-          }
-          if (child.displayType === 'select') {
-            const inputstring = `${child.name}?${param.inputName}=${option.id}`;
-            this.fetchSelectOptions(child, inputstring);
+          this.optionRequests.get(child.name)?.unsubscribe();
+          child.selectOptions = [];
+          this.reportForm.get(child.name).reset(child.displayType === 'none' ? child.defaultVal : '');
+          if (child.displayType === 'select' && option && option.id !== undefined) {
+            this.fetchSelectOptions(child, child.name, { [param.inputName]: option.id });
           }
         });
-      });
+      }));
     });
   }
 
@@ -196,13 +208,30 @@ export class RunReportComponent implements OnInit {
    * @param {ReportParameter} param Parameter for which dropdown options are required.
    * @param {string} inputstring url substring for API call.
    */
-  fetchSelectOptions(param: ReportParameter, inputstring: string) {
-    this.reportsService.getSelectOptions(inputstring).subscribe((options: SelectOption[]) => {
-      param.selectOptions = options;
-      if (param.selectAll === 'Y') {
-        param.selectOptions.push({id: '-1', name: 'All'});
+  fetchSelectOptions(param: ReportParameter, inputstring: string, dependencies: Record<string, any> = {}) {
+    this.optionRequests.get(param.name)?.unsubscribe();
+    this.loadingParameters++;
+    const request = this.reportsService.getSelectOptions(inputstring, dependencies)
+      .pipe(timeout(15000), finalize(() => this.loadingParameters--)).subscribe({
+      next: (options: SelectOption[]) => {
+        param.selectOptions = options;
+        if (param.selectAll === 'Y' && !options.some(option => String(option.id) === '-1')) {
+          param.selectOptions.push({id: '-1', name: 'All'});
+        }
+        const selection = param.selectOptions.find(option => String(option.id) === String(param.defaultVal))
+          || (param.selectOptions.length === 1 ? param.selectOptions[0] : undefined);
+        if (selection) { this.reportForm.get(param.name).setValue(selection); }
+      },
+      error: () => {
+        this.parameterError = `Unable to load ${param.label}. Open this report again to retry.`;
       }
     });
+    this.optionRequests.set(param.name, request);
+  }
+
+  ngOnDestroy() {
+    this.formSubscriptions.unsubscribe();
+    this.optionRequests.forEach(request => request.unsubscribe());
   }
 
   /**
@@ -252,6 +281,10 @@ export class RunReportComponent implements OnInit {
    * Core run report functionality.
    */
   run() {
+    if (this.reportForm.invalid || this.loadingParameters || this.parameterError) {
+      this.reportForm.markAllAsTouched();
+      return;
+    }
     this.isCollapsed = true;
     const userResponseValues = this.formatUserResponse(this.reportForm.value);
     let formData = {
@@ -279,6 +312,7 @@ export class RunReportComponent implements OnInit {
     switch (this.report.type) {
       case 'SMS':
       case 'Table':
+      case 'Bancro':
         this.hideTable = false;
        break;
       case 'Chart':

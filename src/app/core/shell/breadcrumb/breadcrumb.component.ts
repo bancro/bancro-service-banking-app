@@ -117,18 +117,17 @@ export class BreadcrumbComponent implements OnInit, AfterViewInit {
             } else if (route.snapshot.data.hasOwnProperty(routeParamBreadcrumb) && route.snapshot.paramMap.get(route.snapshot.data[routeParamBreadcrumb])) {
               breadcrumbLabel = route.snapshot.paramMap.get(route.snapshot.data[routeParamBreadcrumb]);
               const routeData: Data = route.snapshot.data;
-              if (routeData.breadcrumb === 'Clients') {
+              if (routeData.breadcrumb === 'Clients' && route.snapshot.data[routeParamBreadcrumb] !== 'name') {
                 breadcrumbLabel = routeData.clientViewData.displayName;
-                currentUrl += `/general`;
-              } else if (routeData.breadcrumb === 'Groups') {
+              } else if (routeData.breadcrumb === 'Groups' && route.snapshot.data[routeParamBreadcrumb] !== 'name') {
                 breadcrumbLabel = routeData.groupViewData.name;
-              } else if (routeData.breadcrumb === 'Centers') {
+              } else if (routeData.breadcrumb === 'Centers' && route.snapshot.data[routeParamBreadcrumb] !== 'name') {
                 breadcrumbLabel = routeData.centerViewData.name;
-              } else if (routeData.breadcrumb === 'Loans') {
+              } else if (routeData.breadcrumb === 'Loans' && route.snapshot.data[routeParamBreadcrumb] !== 'name') {
                 breadcrumbLabel = routeData.loanDetailsData.loanProductName + ' (' + routeData.loanDetailsData.accountNo + ')';
-              } else if (routeData.breadcrumb === 'Savings') {
+              } else if (routeData.breadcrumb === 'Savings' && route.snapshot.data[routeParamBreadcrumb] !== 'name') {
                 breadcrumbLabel = routeData.savingsAccountData.savingsProductName + ' (' + routeData.savingsAccountData.accountNo + ')';
-              } else if (routeData.breadcrumb === 'Fixed Deposits') {
+              } else if (routeData.breadcrumb === 'Fixed Deposits' && route.snapshot.data[routeParamBreadcrumb] !== 'name') {
                 breadcrumbLabel = routeData.fixedDepositsAccountData.depositProductName + ' (' + routeData.fixedDepositsAccountData.accountNo + ')';
               } else if (routeData.breadcrumb === 'Loan Products') {
                 breadcrumbLabel = routeData.loanProduct.name;
@@ -160,7 +159,7 @@ export class BreadcrumbComponent implements OnInit, AfterViewInit {
             }
           }
           if (url !== undefined) {
-            if (url.length > 8 && url.search(`/clients/`) > 0 ) {
+            if (/^\/clients\/[^/]+(?:\/general)?$/.test(url)) {
               const replaceGeneral = `/general/`;
               let currentUrlTemp = url.replace(replaceGeneral, `/`);
               currentUrlTemp = currentUrlTemp.replace(`//`, `/`);
@@ -169,6 +168,10 @@ export class BreadcrumbComponent implements OnInit, AfterViewInit {
               currentUrlTemp = currentUrlTemp.replace(replaceDoubleSlash, `/general`);
               url = currentUrlTemp;
             }
+          }
+
+          if (breadcrumbLabel === 'Fixed Deposits' && /\/clients\/[^/]+\/fixed-deposits-accounts$/.test(url || '')) {
+            url = url.replace(/\/fixed-deposits-accounts$/, '/general');
           }
 
           const breadcrumb: Breadcrumb = {

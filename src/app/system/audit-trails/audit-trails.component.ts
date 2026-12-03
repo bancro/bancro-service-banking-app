@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, AfterViewInit } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { ActivatedRoute } from '@angular/router';
@@ -13,8 +13,8 @@ import { SystemService } from '../system.service';
 import { SettingsService } from 'app/settings/settings.service';
 
 /** rxjs Imports */
-import { merge } from 'rxjs';
-import { tap, debounceTime, distinctUntilChanged, startWith, map } from 'rxjs/operators';
+import { EMPTY, merge, Subscription } from 'rxjs';
+import { tap, debounceTime, distinctUntilChanged, startWith, map, expand, reduce, timeout, finalize } from 'rxjs/operators';
 import { Dates } from 'app/core/utils/dates';
 
 /**
@@ -25,7 +25,10 @@ import { Dates } from 'app/core/utils/dates';
   templateUrl: './audit-trails.component.html',
   styleUrls: ['./audit-trails.component.scss']
 })
-export class AuditTrailsComponent implements OnInit, AfterViewInit {
+export class AuditTrailsComponent implements OnInit, AfterViewInit, OnDestroy {
+  exporting = false;
+  exportError = '';
+  private exportRequest: Subscription;
 
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -136,7 +139,11 @@ export class AuditTrailsComponent implements OnInit, AfterViewInit {
               private dateUtils: Dates,
               private settingsService: SettingsService) {
     this.route.data.subscribe((data: { auditTrailSearchTemplate: any }) => {
-      this.auditTrailSearchTemplateData = data.auditTrailSearchTemplate;
+      const template = data.auditTrailSearchTemplate;
+      this.auditTrailSearchTemplateData = {
+        ...template,
+        processingResults: template.processingResults || template.statuses || []
+      };
     });
   }
 
@@ -160,7 +167,7 @@ export class AuditTrailsComponent implements OnInit, AfterViewInit {
   ngAfterViewInit() {
     this.user.valueChanges
       .pipe(
-        map(value => value.id ? value.id : ''),
+        map(value => value?.id ? value.id : ''),
         debounceTime(500),
         distinctUntilChanged(),
         tap((filterValue) => {
@@ -387,25 +394,47 @@ export class AuditTrailsComponent implements OnInit, AfterViewInit {
    * Generates the CSV file of Audit Trails Data.
    */
   downloadCSV() {
+    if (this.exporting) { return; }
+    this.exporting = true;
+    this.exportError = '';
     const dateFormat = this.settingsService.dateFormat;
-    const replacer = (key: any, value: any) => value === undefined ? '' : value;
     const header = ['ID', 'Resource ID', 'Status', 'Office', 'Made On', 'Maker', 'Checked On', 'Checker', 'Entity', 'Action', 'Client'];
     const headerCode = ['id', 'resourceId', 'processingResult', 'officeName', 'madeOnDate', 'maker', 'checkedOnDate', 'checker', 'entityName', 'actionName', 'clientName'];
-    this.systemService.getAuditTrails(this.filterAuditTrailsBy, this.sort.active ? this.sort.active : '', this.sort.direction, 0, -1).subscribe((response: any) => {
-      if (response !== undefined) {
-        let csv = response.pageItems.map((row: any) => headerCode.map(fieldName => (fieldName === 'madeOnDate' || fieldName === 'checkedOnDate') && (JSON.stringify(row[fieldName], replacer) !== '""')
-          ? this.dateUtils.formatDate(JSON.stringify(row[fieldName], replacer), dateFormat)
-          : JSON.stringify(row[fieldName], replacer)));
-        csv.unshift(`data:text/csv;charset=utf-8,${header.join()}`);
-        csv = csv.join('\r\n');
+    const filters = this.filterAuditTrailsBy.map(filter => ({...filter}));
+    const order = this.sort.active || 'id';
+    const direction = this.sort.direction || 'desc';
+    const size = 100;
+    const page = (offset: number) => this.systemService.getAuditTrails(filters, order, direction, offset, size).pipe(timeout(15000));
+    const cell = (value: any) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+    this.exportRequest = page(0).pipe(
+      expand((response: any, index) => response.pageItems?.length && (index + 1) * size < response.totalFilteredRecords
+        ? page((index + 1) * size) : EMPTY),
+      reduce((rows: any[], response: any) => rows.concat(response.pageItems || []), []),
+      finalize(() => this.exporting = false)
+    ).subscribe({
+      next: (rows: any[]) => {
+        const csv = [header.map(cell).join(','), ...rows.map(row => headerCode.map(fieldName => {
+          const value = row[fieldName];
+          return cell(value != null && (fieldName === 'madeOnDate' || fieldName === 'checkedOnDate')
+            ? this.dateUtils.formatDate(value, dateFormat) : value);
+        }).join(','))].join('\r\n');
+        const url = URL.createObjectURL(new Blob(['\uFEFF', csv], {type: 'text/csv;charset=utf-8;'}));
         const link = document.createElement('a');
-        link.setAttribute('href', encodeURI(csv));
+        link.setAttribute('href', url);
         link.setAttribute('download', 'Audit Trails.csv');
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      },
+      error: () => {
+        this.exportError = 'Unable to export all audit records. Please try again.';
       }
     });
+  }
+
+  ngOnDestroy() {
+    this.exportRequest?.unsubscribe();
   }
 
   /**
@@ -416,8 +445,7 @@ export class AuditTrailsComponent implements OnInit, AfterViewInit {
    * @param {any} timestamp Timestamp from which date is to be extracted.
    */
   private getDate(timestamp: any) {
-    const dateFormat = this.settingsService.dateFormat;
-    return this.dateUtils.formatDate(timestamp, dateFormat);
+    return timestamp ? this.dateUtils.formatDate(timestamp, 'yyyy-MM-dd') : '';
   }
 
 }

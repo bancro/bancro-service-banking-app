@@ -27,9 +27,9 @@
               *ngIf="!fixedDepositsAccountData.status.rejected && !fixedDepositsAccountData.status.submittedAndPendingApproval">
               Current Balance:
               {{fixedDepositsAccountData.currency.code}}&nbsp;{{displayCurrentBalance |
-              formatNumber}}<br />
+              formatNumber:'zero'}}<br />
               Deposit Amount: {{fixedDepositsAccountData.currency.code}}&nbsp;{{displayOriginalDepositAmount |
-              formatNumber}}<br />
+              formatNumber:'zero'}}<br />
             </span>
           </p>
         </mat-card-subtitle>
@@ -171,35 +171,35 @@
               <tr>
                 <td>Principal Amount</td>
                 <td>{{fixedDepositsAccountData.currency.code}}&nbsp;{{displayOriginalDepositAmount |
-                  formatNumber}}</td>
+                  formatNumber:'zero'}}</td>
               </tr>
 
               <tr>
                 <td>Maturity Amount</td>
                 <td>{{fixedDepositsAccountData.currency.code}}&nbsp;{{displayMaturityAmount |
-                  formatNumber}}</td>
+                  formatNumber:'zero'}}</td>
               </tr>
               <tr>
                 <td>Net Maturity Amount</td>
                 <td>{{fixedDepositsAccountData.currency.code}}&nbsp;{{displayNetMaturityAmount |
-                  formatNumber}}</td>
+                  formatNumber:'zero'}}</td>
               </tr>
               <tr>
                 <td>Principal & Interest Amount at Maturity</td>
                 <td>
                   {{fixedDepositsAccountData.currency.code}}&nbsp;{{displayPrincipalAndInterestAmountAtMaturity
-                  | formatNumber}}</td>
+                  | formatNumber:'zero'}}</td>
               </tr>
               <tr>
                 <td>Interest Amount at Maturity</td>
                 <td>{{fixedDepositsAccountData.currency.code}}&nbsp;{{displayInterestAmountAtMaturity
-                  | formatNumber}}</td>
+                  | formatNumber:'zero'}}</td>
               </tr>
               <tr>
                 <td>Withhold Tax Amount at Maturity</td>
                 <td>
                   {{fixedDepositsAccountData.currency.code}}&nbsp;{{displayWithholdTaxAmountAtMaturity
-                  | formatNumber}}</td>
+                  | formatNumber:'zero'}}</td>
               </tr>
               <tr *ngIf="bancroDetails?.withholdTaxRate">
                 <td>Withhold Tax Rate</td>
@@ -218,28 +218,28 @@
               <tr>
                 <td>Total Deposits</td>
                 <td>{{fixedDepositsAccountData.currency.code}}&nbsp;{{displayTotalDeposits |
-                  formatNumber}}</td>
+                  formatNumber:'zero'}}</td>
               </tr>
               <tr *ngIf="hasBancroPrincipalAdjustments">
                 <td>Principal Top-ups</td>
                 <td>{{fixedDepositsAccountData.currency.code}}&nbsp;{{bancroDetails?.principalTopupAmount |
-                  formatNumber}}</td>
+                  formatNumber:'zero'}}</td>
               </tr>
               <tr *ngIf="hasBancroPrincipalAdjustments">
                 <td>Principal Liquidated</td>
                 <td>{{fixedDepositsAccountData.currency.code}}&nbsp;{{bancroDetails?.principalLiquidatedAmount |
-                  formatNumber}}</td>
+                  formatNumber:'zero'}}</td>
               </tr>
               <tr *ngIf="fixedDepositsAccountData.summary.totalWithdrawals">
                 <td>Total Withdrawals</td>
                 <td>{{fixedDepositsAccountData.currency.code}}&nbsp;{{fixedDepositsAccountData.summary.totalWithdrawals
-                  | formatNumber}}</td>
+                  | formatNumber:'zero'}}</td>
               </tr>
               <tr *ngIf="displayTotalInterestEarned !== null && displayTotalInterestEarned !== undefined">
                 <td>Total Interest Earned</td>
                 <td>
                   {{fixedDepositsAccountData.currency.code}}&nbsp;{{displayTotalInterestEarned
-                  | formatNumber}}</td>
+                  | formatNumber:'zero'}}</td>
               </tr>
           </table>
         </div>
@@ -252,12 +252,12 @@
                 <tr>
                   <td>Principal Amount</td>
                   <td>{{fixedDepositsAccountData.currency.code}}&nbsp;{{displayOriginalDepositAmount |
-                    formatNumber}}</td>
+                    formatNumber:'zero'}}</td>
                 </tr>
                 <tr>
                   <td>Maturity Amount</td>
                   <td>{{fixedDepositsAccountData.currency.code}}&nbsp;{{displayMaturityAmount |
-                    formatNumber}}</td>
+                    formatNumber:'zero'}}</td>
                 </tr>
               </tbody>
             </table>

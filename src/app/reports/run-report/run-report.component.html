@@ -2,6 +2,9 @@
 
   <mat-card *ngIf="!isCollapsed">
 
+    <div role="alert" class="alert" *ngIf="parameterError">{{ parameterError }}</div>
+    <mat-progress-bar mode="indeterminate" *ngIf="loadingParameters"></mat-progress-bar>
+
     <form [formGroup]="reportForm" (ngSubmit)="run()">
 
       <mat-card-content fxLayout="column">
@@ -78,7 +81,7 @@
 
       <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
         <button type="button" mat-raised-button [routerLink]="['/reports']">Cancel</button>
-        <button mat-raised-button color="primary" [disabled]="!reportForm.valid" id="runreport">
+        <button mat-raised-button color="primary" [disabled]="!reportForm.valid || loadingParameters > 0 || !!parameterError" id="runreport">
           <fa-icon icon="file-export" class="m-r-10"></fa-icon>
           {{ 'Run Report' | translate }}
         </button>
@@ -101,7 +104,8 @@
     </div>
 
     <div>
-      <mifosx-table-and-sms *ngIf="!hideTable" [dataObject]="dataObject"></mifosx-table-and-sms>
+      <bancro-report-table *ngIf="!hideTable && report.type === 'Bancro'" [dataObject]="dataObject"></bancro-report-table>
+      <mifosx-table-and-sms *ngIf="!hideTable && report.type !== 'Bancro'" [dataObject]="dataObject"></mifosx-table-and-sms>
       <mifosx-chart *ngIf="!hideChart" [dataObject]="dataObject"></mifosx-chart>
       <mifosx-pentaho *ngIf="!hidePentaho" [dataObject]="dataObject"></mifosx-pentaho>
     </div>

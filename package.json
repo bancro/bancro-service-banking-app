@@ -13,7 +13,7 @@
   "scripts": {
     "ng": "ng",
     "build": "node version.js && npm run env -s && ng build --configuration production --output-hashing=none",
-    "build:prod": "node version.js && node --max-old-space-size=16384 ./node_modules/@angular/cli/bin/ng build --configuration production --output-hashing=none --base-href=/web-app/",
+    "build:prod": "node version.js && node --max-old-space-size=16384 ./node_modules/@angular/cli/bin/ng build --configuration production --output-hashing=none --base-href=./",
     "start": "npm run env -s && ng serve --aot --proxy-config proxy.conf.js",
     "serve:dev": "npm run env -s && ng serve",
     "serve:sw": "npm run build -s && npx http-server ./dist -p 4200",
@@ -29,7 +29,8 @@
     "cypress:run": "cypress run",
     "lint:ts": "tslint -p src/tsconfig.app.json -c tslint.json && tslint -p src/tsconfig.spec.json -c tslint.json && tslint -p cypress/tsconfig.json -c tslint.json && tslint -p e2e/cypress/tsconfig.json -c tslint.json",
     "lint:styles": "stylelint \"src/**/*.scss\" --syntax scss",
-    "lint:html": "htmlhint \"src/**/*.html\" --config .htmlhintrc"
+    "lint:html": "htmlhint \"src/**/*.html\" --config .htmlhintrc",
+    "start:local": "ng serve --configuration local --host 127.0.0.1 --port 14200 --proxy-config proxy.local.conf.js"
   },
   "dependencies": {
     "@angular-devkit/schematics": "^14.2.12",

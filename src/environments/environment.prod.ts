@@ -8,13 +8,8 @@ export const environment = {
   // For connecting to server running elsewhere update the tenant identifier
   fineractPlatformTenantId: window["env"]["fineractPlatformTenantId"] || "default",
   fineractPlatformTenantIds: window["env"]["fineractPlatformTenantIds"] || "default",
-  // For connecting to others servers running elsewhere update the base API URL
-  // For connecting to others servers running elsewhere update the base API URL
-  baseApiUrls:
-    window["env"]["fineractApiUrls"] ||
-    "https://bancro.io:8443,https://dev.mifos.io,https://demo.mifos.io,https://qa.mifos.io,https://staging.mifos.io,https://mobile.mifos.io,https://demo.fineract.dev,https://localhost:8443",
-  // For connecting to server running elsewhere set the base API URL
-  baseApiUrl: window["env"]["baseApiUrl"] || "https://bancro.io:8443",
+  baseApiUrls: window["env"]["fineractApiUrls"] || window["env"]["baseApiUrl"] || window["env"]["fineractApiUrl"] || window.location.origin,
+  baseApiUrl: window["env"]["baseApiUrl"] || window["env"]["fineractApiUrl"] || window.location.origin,
   allowServerSwitch: env.allow_switching_backend_instance,
   apiProvider: window["env"]["apiProvider"] || "/fineract-provider/api",
   apiVersion: window["env"]["apiVersion"] || "/v1",

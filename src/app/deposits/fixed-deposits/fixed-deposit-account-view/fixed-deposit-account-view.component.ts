@@ -130,6 +130,9 @@ export class FixedDepositAccountViewComponent implements OnInit {
    * so top-ups and principal liquidations do not leave the header/performance values stale.
    */
   get displayCurrentBalance(): any {
+    if (!this.fixedDepositsAccountData?.status?.active) {
+      return this.fixedDepositsAccountData?.summary?.accountBalance ?? this.fixedDepositsAccountData?.accountBalance ?? 0;
+    }
     return this.bancroDetails?.principalBalance
       ?? this.bancroDetails?.currentPrincipalBalance
       ?? this.fixedDepositsAccountData?.summary?.accountBalance
@@ -148,12 +151,9 @@ export class FixedDepositAccountViewComponent implements OnInit {
 
   /** Adjusted current principal/total deposit value after Bancro top-ups and liquidations. */
   get displayTotalDeposits(): any {
-    return this.bancroDetails?.principalBalance
-      ?? this.bancroDetails?.currentPrincipalBalance
-      ?? this.bancroDetails?.totalDeposits
+    return this.bancroDetails?.totalDeposits
       ?? this.fixedDepositsAccountData?.summary?.totalDeposits
-      ?? this.fixedDepositsAccountData?.depositAmount
-      ?? 0;
+      ?? (Number(this.displayOriginalDepositAmount) + Number(this.bancroDetails?.principalTopupAmount ?? 0));
   }
 
   /** Maturity amount shown to customers. Bancro-enabled accounts use the net maturity amount. */

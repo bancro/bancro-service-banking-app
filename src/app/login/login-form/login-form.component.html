@@ -11,7 +11,7 @@
     <mat-label>{{ "labels.inputs.Username" | translate }}</mat-label>
 
      <mat-form-field appearance="outline"  appearance="outline" fxFlexAlign="center" class="login-input inputBorder">
-      <input matInput class="field !outline-0" type="text" autocomplete="off" formControlName="username" />
+      <input matInput class="field !outline-0" type="text" autocomplete="username" formControlName="username" />
       <mat-error *ngIf="loginForm.controls.username.hasError('required')">
         {{ "labels.inputs.Username" | translate }} <strong>{{ "labels.commons.is required" | translate }}</strong>
       </mat-error>
@@ -21,9 +21,9 @@
   <div fxLayout="column" fxLayoutGap="2px">
     <mat-label>{{ "labels.inputs.Password" | translate }}</mat-label>
      <mat-form-field appearance="outline"  appearance="outline" fxFlexAlign="center" class="login-input">
-      <input class="field !outline-0" matInput type="{{ passwordInputType }}" formControlName="password" />
+      <input class="field !outline-0" matInput type="{{ passwordInputType }}" autocomplete="current-password" formControlName="password" />
       <button
-        mat-button
+        type="button" mat-button
         *ngIf="loginForm.controls.password.value && !loading"
         matSuffix
         mat-icon-button
@@ -43,7 +43,7 @@
     "labels.inputs.Remember me" | translate
   }}</mat-checkbox> -->
 
-  <button mat-flat-button color="primary" fxFlexAlign="center" class="login-button" [disabled]="!loginForm.valid">
+  <button *ngIf="!awaitingToken" mat-flat-button color="primary" fxFlexAlign="center" class="login-button" [disabled]="!loginForm.valid">
     {{ "labels.buttons.Login" | translate }}
     <mat-spinner [diameter]="20" *ngIf="loading"></mat-spinner>
   </button>
@@ -53,9 +53,13 @@
     mat-button
     fxFlexAlign="center"
     class="login-button"
-    (click)="forgotPassword()"
+    *ngIf="!awaitingToken" (click)="forgotPassword()"
     [disabled]="loading"
   >
     {{ "labels.links.Forgot Password?" | translate }}
   </button>
 </form>
+<ng-container *ngIf="awaitingToken">
+  <mifosx-two-factor-authentication></mifosx-two-factor-authentication>
+  <button mat-button type="button" (click)="restartLogin()">Use another account</button>
+</ng-container>

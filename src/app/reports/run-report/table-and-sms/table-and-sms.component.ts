@@ -1,8 +1,11 @@
 /** Angular Imports */
-import { Component, Input, ViewChild, OnChanges } from '@angular/core';
+import { Component, Input, ViewChild, OnChanges, OnDestroy } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
 import { DecimalPipe, NumberSymbol, getLocaleNumberSymbol } from '@angular/common';
+
+import { Subscription } from 'rxjs';
+import { finalize, timeout } from 'rxjs/operators';
 
 /** Custom Servies */
 import { ReportsService } from '../../reports.service';
@@ -22,7 +25,7 @@ import { ProgressBarService } from 'app/core/progress-bar/progress-bar.service';
   templateUrl: './table-and-sms.component.html',
   styleUrls: ['./table-and-sms.component.scss']
 })
-export class TableAndSmsComponent implements OnChanges {
+export class TableAndSmsComponent implements OnChanges, OnDestroy {
 
   /** Run Report Data */
   @Input() dataObject: any;
@@ -39,6 +42,8 @@ export class TableAndSmsComponent implements OnChanges {
   csvData: any;
   notExistsReportData = false;
   toBeExportedToRepo = false;
+  errorMessage = '';
+  private request: Subscription;
 
   /** Paginator for run-report table. */
   @ViewChild(MatPaginator) paginator: MatPaginator;
@@ -62,23 +67,38 @@ export class TableAndSmsComponent implements OnChanges {
     this.getRunReportData();
   }
 
+  ngOnDestroy() { this.request?.unsubscribe(); }
+
   getRunReportData() {
-    const exportS3 = this.dataObject.formData.exportS3;
-    this.reportsService.getRunReportData(this.dataObject.report.name, this.dataObject.formData)
-    .subscribe( (res: any) => {
-      this.toBeExportedToRepo = exportS3;
-      if (!this.toBeExportedToRepo) {
-        this.csvData = res.data;
-        this.notExistsReportData = (res.data.length === 0);
-        this.setOutputTable(res.data);
-        res.columnHeaders.forEach((header: any) => {
-          this.columnTypes.push(header.columnDisplayType);
-          this.displayedColumns.push(header.columnName);
-        });
-      }
-      this.hideOutput = false;
-      this.progressBarService.decrease();
-    });
+    this.request?.unsubscribe();
+    this.errorMessage = '';
+    this.hideOutput = true;
+    this.toBeExportedToRepo = !!this.dataObject.formData.exportS3;
+    this.request = this.reportsService.getRunReportData(this.dataObject.report.name, this.dataObject.formData)
+      .pipe(timeout(15000), finalize(() => {
+        this.hideOutput = false;
+        this.progressBarService.decrease();
+      }))
+      .subscribe({
+        next: (res: any) => {
+          if (!this.toBeExportedToRepo) {
+            this.csvData = res.data || [];
+            this.notExistsReportData = this.csvData.length === 0;
+            this.columnTypes = [];
+            this.displayedColumns = [];
+            this.setOutputTable(this.csvData);
+            (res.columnHeaders || []).forEach((header: any) => {
+              this.columnTypes.push(header.columnDisplayType);
+              this.displayedColumns.push(header.columnName);
+            });
+          }
+        },
+        error: (error: any) => {
+          this.errorMessage = error?.name === 'TimeoutError'
+            ? 'The report timed out. Please narrow the filters and try again.'
+            : (error?.error?.defaultUserMessage || 'Unable to load the report. Check the filters and try again.');
+        }
+      });
   }
 
   /**
@@ -129,7 +149,7 @@ export class TableAndSmsComponent implements OnChanges {
     };
     const exportDialogRef = this.dialog.open(FormDialogComponent, { data });
     exportDialogRef.afterClosed().subscribe((response: { data: any }) => {
-      if (response.data) {
+      if (response?.data) {
         this.downloadCSV(response.data.value.fileName, response.data.value.delimiter);
       }
     });
@@ -139,16 +159,17 @@ export class TableAndSmsComponent implements OnChanges {
    * Generates the CSV file dynamically for run report data.
    */
   downloadCSV(fileName: string, delimiter: string) {
-    const headers = this.displayedColumns;
-    let csv = this.csvData.map((object: any) => object.row.join(delimiter));
-    csv.unshift(`data:text/csv;charset=utf-8,${headers.join(delimiter)}`);
-    csv = csv.join('\r\n');
+    const escapeCell = (value: any) => '"' + String(value ?? '').replace(/"/g, '""') + '"';
+    const rows = [this.displayedColumns, ...this.csvData.map((entry: any) => entry.row)];
+    const csv = rows.map((row: any[]) => row.map(escapeCell).join(delimiter)).join('\r\n');
+    const url = URL.createObjectURL(new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8' }));
     const link = document.createElement('a');
-    link.setAttribute('href', encodeURI(csv));
-    link.setAttribute('download', fileName);
+    link.href = url;
+    link.download = fileName;
     document.body.appendChild(link);
     link.click();
-    document.body.removeChild(link);
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   /**

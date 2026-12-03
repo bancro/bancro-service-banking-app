@@ -49,7 +49,10 @@ export class LoginComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.alert$ = this.alertService.alertEvent.subscribe((alertEvent: Alert) => {
       const alertType = alertEvent.type;
-      if (alertType === 'Password Expired') {
+      if (alertType === 'Login Challenge Cancelled') {
+        this.resetPassword = false;
+        this.twoFactorAuthenticationRequired = false;
+      } else if (alertType === 'Password Expired') {
         this.twoFactorAuthenticationRequired = false;
         this.resetPassword = true;
       } else if (alertType === 'Two Factor Authentication Required') {

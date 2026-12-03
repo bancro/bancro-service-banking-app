@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from "@angular/core";
+import { Component, Input, OnInit } from "@angular/core";
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from "@angular/forms";
 
 /** rxjs Imports */
@@ -17,6 +17,7 @@ import { AuthenticationService } from "../../core/authentication/authentication.
   styleUrls: ["./login-form.component.scss"],
 })
 export class LoginFormComponent implements OnInit {
+  @Input() awaitingToken = false;
   /** Login form group. */
   loginForm: UntypedFormGroup;
   /** Password input field type. */
@@ -48,24 +49,31 @@ export class LoginFormComponent implements OnInit {
    */
   login() {
     this.loading = true;
+    const credentials = this.loginForm.getRawValue();
     this.loginForm.disable();
     this.authenticationService
-      .login(this.loginForm.value)
+      .login(credentials)
       .pipe(
         finalize(() => {
-          this.loginForm.reset();
-          this.loginForm.markAsPristine();
-          // Angular Material Bug: Validation errors won't get removed on reset.
-          this.loginForm.enable();
+          if (!this.authenticationService.hasPendingChallenge()) {
+            this.loginForm.get('password').reset();
+            this.loginForm.enable();
+          }
           this.loading = false;
         }),
       )
-      .subscribe();
+      .subscribe({ error: () => { /* The HTTP interceptor reports login failures. */ } });
   }
 
   /**
    * TODO: Decision to be taken on providing this feature.
    */
+  restartLogin() {
+    this.authenticationService.cancelChallenge();
+    this.loginForm.enable();
+    this.loginForm.get('password').reset();
+  }
+
   forgotPassword() {
     console.log("Forgot Password feature currently unavailable.");
   }

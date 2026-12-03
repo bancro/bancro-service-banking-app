@@ -1,0 +1,113 @@
+import { Component, Input, OnChanges, OnDestroy } from '@angular/core';
+import { PageEvent } from '@angular/material/paginator';
+import { DecimalPipe } from '@angular/common';
+import { Subscription } from 'rxjs';
+import { timeout } from 'rxjs/operators';
+import { ReportsService } from '../../reports.service';
+
+@Component({
+  selector: 'bancro-report-table',
+  templateUrl: './bancro-table.component.html',
+  styleUrls: ['./bancro-table.component.scss']
+})
+export class BancroReportTableComponent implements OnChanges, OnDestroy {
+  @Input() dataObject: any;
+  displayedColumns: string[] = [];
+  dataSource: any[] = [];
+  columnTypes: string[] = [];
+  hideOutput = true;
+  notExistsReportData = false;
+  toBeExportedToRepo = false;
+  totalRows = 0;
+  pageIndex = 0;
+  pageSize = 100;
+  errorMessage = '';
+  exporting = false;
+  private request: Subscription;
+  private exportRequest: Subscription;
+
+  constructor(private reportsService: ReportsService, private decimalPipe: DecimalPipe) { }
+
+  ngOnChanges() {
+    this.exportRequest?.unsubscribe();
+    this.exporting = false;
+    this.pageIndex = 0;
+    this.getRunReportData();
+  }
+
+  ngOnDestroy() {
+    this.request?.unsubscribe();
+    this.exportRequest?.unsubscribe();
+  }
+
+  getRunReportData() {
+    this.request?.unsubscribe();
+    this.hideOutput = true;
+    this.errorMessage = '';
+    this.toBeExportedToRepo = !!this.dataObject.formData.exportS3;
+    const request = this.toBeExportedToRepo
+      ? this.reportsService.getRunReportData(this.dataObject.report.name, this.dataObject.formData)
+      : this.reportsService.getPagedReportData(this.dataObject.report.name, this.dataObject.formData,
+          this.pageIndex * this.pageSize, this.pageSize);
+    this.request = request.pipe(timeout(15000)).subscribe({
+      next: (res: any) => {
+        if (!this.toBeExportedToRepo) {
+          this.dataSource = res.data;
+          this.totalRows = res.totalFilteredRecords;
+          this.notExistsReportData = this.totalRows === 0;
+          this.columnTypes = res.columnHeaders.map((header: any) => header.columnDisplayType);
+          this.displayedColumns = res.columnHeaders.map((header: any) => header.columnName);
+        }
+        this.hideOutput = false;
+      },
+      error: (error) => {
+        this.hideOutput = false;
+        this.dataSource = [];
+        this.totalRows = 0;
+        this.errorMessage = error?.name === 'TimeoutError'
+          ? 'The report took too long. Narrow the filters and try again.'
+          : 'Unable to load the report. Check the parameters and try again.';
+      }
+    });
+  }
+
+  changePage(event: PageEvent) {
+    this.pageIndex = event.pageIndex;
+    this.pageSize = event.pageSize;
+    this.getRunReportData();
+  }
+
+  exportFile(format: 'csv' | 'pdf') {
+    if (this.exporting) { return; }
+    this.exporting = true;
+    this.errorMessage = '';
+    this.exportRequest = this.reportsService.exportReport(this.dataObject.report.name, this.dataObject.formData, format)
+      .pipe(timeout(120000))
+      .subscribe({
+        next: (blob: Blob) => {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `${this.dataObject.report.name.replace(/[^a-zA-Z0-9._-]/g, '_')}.${format}`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          this.exporting = false;
+        },
+        error: () => {
+          this.exporting = false;
+          this.errorMessage = 'Unable to export the report. Please try again.';
+        }
+      });
+  }
+
+  toDecimal(value: number) {
+    const decimalChoice = this.dataObject.decimalChoice;
+    return this.decimalPipe.transform(value, `1.${decimalChoice}-${decimalChoice}`);
+  }
+
+  isDecimal(index: number) {
+    return this.columnTypes[index] === 'DECIMAL';
+  }
+}

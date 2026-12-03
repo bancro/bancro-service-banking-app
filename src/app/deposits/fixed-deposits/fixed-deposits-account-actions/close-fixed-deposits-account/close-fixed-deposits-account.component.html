@@ -36,8 +36,8 @@
           </mat-form-field>
 
            <mat-form-field appearance="outline"  *ngIf="closeOnMaturityAccountForm.contains('toSavingsAccountId')">
-            <mat-label>Transfer to Savings</mat-label>
-            <mat-select required formControlName="toSavingsAccountId">
+            <mat-label>{{ closeOnMaturityAccountForm.value.onAccountClosureId === 400 ? 'Interest payout account' : 'Transfer to savings' }}</mat-label>
+            <mat-select [required]="closeOnMaturityAccountForm.value.onAccountClosureId === 200" formControlName="toSavingsAccountId">
               <mat-option *ngFor="let account of savingsAccountsData" [value]="account.id">
                 {{ account.accountNo }}
               </mat-option>

@@ -174,7 +174,7 @@ export class BancroCommandDialogComponent implements OnInit {
         payload.payoutSavingsAccountId = raw.payoutSavingsAccountId;
       }
 
-      if (this.isTransactionAmountCommand) {
+      if (this.isTransactionAmountCommand || (this.isTransactionWithoutAmountCommand && raw.amount != null)) {
         payload.amount = raw.amount;
       }
       if (this.isPrincipalInterestCommand) {

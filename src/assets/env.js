@@ -5,7 +5,9 @@
   window["env"]["fineractApiUrls"] = '';
   window["env"]["fineractApiUrl"]  = '';
 
-  window["env"]["apiProvider"] = '/fineract-provider/api';
+  // An embedded UI shares the backend context. A separately hosted UI keeps the standard API path.
+  var mount = window.location.pathname.match(/^(.*)\/web-app(?:\/|$)/);
+  window["env"]["apiProvider"] = ((mount && mount[1]) || '/fineract-provider') + '/api';
   window["env"]["apiVersion"]  = '/v1';
 
   window["env"]["fineractPlatformTenantId"]  = '';

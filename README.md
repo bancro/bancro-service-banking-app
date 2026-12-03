@@ -42,8 +42,8 @@ ng serve
 
 The application is using the development server with basic authentication by default. The credentials for the same are:
  
-    Username - mifos
-    Password - password
+    Username - bancro
+    Password - the tenant administrator password set during activation
 
 **Important Note:** Please do not make any alterations to these credentials.
 

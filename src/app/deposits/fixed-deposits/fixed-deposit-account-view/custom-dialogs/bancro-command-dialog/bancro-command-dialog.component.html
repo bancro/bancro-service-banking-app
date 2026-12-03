@@ -45,6 +45,12 @@
         <mat-error *ngIf="form.get('amount').hasError('min')">Amount must be greater than 0.</mat-error>
       </mat-form-field>
 
+      <mat-form-field appearance="outline" class="full-width" *ngIf="isTransactionWithoutAmountCommand">
+        <mat-label>Upfront interest amount (optional)</mat-label>
+        <input matInput type="number" min="0.01" formControlName="amount"/>
+        <mat-hint>Leave blank to pay the full remaining entitlement.</mat-hint>
+      </mat-form-field>
+      <p *ngIf="data.command === 'liquidateInterest' || isPrincipalInterestCommand">Available accrued interest today: {{ data.bancroDetails?.availableAccruedInterest | number:'1.2-6' }}</p>
       <ng-container *ngIf="isPrincipalInterestCommand">
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Principal Amount</mat-label>

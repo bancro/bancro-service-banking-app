@@ -1,6 +1,7 @@
 <div class="container">
+  <div *ngIf="errorMessage" class="alert" role="alert">{{errorMessage}}</div>
 
-  <div *ngIf="!hideOutput && !toBeExportedToRepo">
+  <div *ngIf="!hideOutput && !toBeExportedToRepo && !errorMessage">
 
     <div class="m-b-10" *ngIf="dataObject.report.type === 'Table'" fxLayoutAlign="end">
       <button mat-raised-button color="primary" (click)="exportFile()" [disabled]="notExistsReportData"
@@ -29,7 +30,7 @@
     <div class="alert" [hidden]="!notExistsReportData">
       <div class="message">
         <i class="fa fa-exclamation-circle alert-check"></i>
-        No report data was generated
+        No records found
       </div>
     </div>
   </div>
