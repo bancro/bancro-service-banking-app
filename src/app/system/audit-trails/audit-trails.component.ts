@@ -94,7 +94,7 @@ export class AuditTrailsComponent implements OnInit, AfterViewInit, OnDestroy {
     },
     {
       type: 'dateFormat',
-      value: this.settingsService.dateFormat
+      value: 'yyyy-MM-dd'
     },
     {
       type: 'locale',

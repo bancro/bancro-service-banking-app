@@ -127,6 +127,7 @@ import { DataImportSvgComponent } from 'assets/images/svgs/data-imports/data-imp
     DataImportSvgComponent
   ],
   exports: [
+    DirectivesModule,
     BancroReportTableComponent,
     RecordDataFormsComponent,
     FileUploadComponent,

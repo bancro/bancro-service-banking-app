@@ -79,9 +79,11 @@ export class RunReportComponent implements OnInit, OnDestroy {
               private dateUtils: Dates,
               private progressBarService: ProgressBarService) {
     this.report.name = this.route.snapshot.params['name'];
+    const catalog = this.route.snapshot.data['reports'] || this.route.parent?.snapshot.data['reports'] || [];
+    const registeredReport = catalog.find((entry: any) => entry.reportName === this.report.name);
     this.route.queryParams.subscribe((queryParams: { type: any, id: any }) => {
-      this.report.type = queryParams.type;
-      this.report.id = queryParams.id;
+      this.report.type = registeredReport?.reportType || queryParams.type;
+      this.report.id = registeredReport?.id || queryParams.id;
     });
     this.route.data.subscribe((data: { reportParameters: ReportParameter[], configurations: any }) => {
       this.paramData = data.reportParameters;

@@ -46,7 +46,9 @@
           "/^mat-/",
           "/^mifosx-/",
           "/^ngx-mat-/",
-          "fa-icon"
+          "fa-icon",
+          "router-outlet",
+          "ng-template"
         ]
       }
     ],
@@ -54,7 +56,8 @@
       true,
       {
         "ignorePseudoElements": [
-          "ng-deep"
+          "ng-deep",
+          "file-selector-button"
         ]
       }
     ],
@@ -69,9 +72,40 @@
       "s",
       "fr",
       "ms",
-      "ch"
+      "ch",
+      "turn"
     ],
     "max-empty-lines": 2,
-    "max-line-length": 120
+    "max-line-length": 120,
+    "scss/at-rule-no-unknown": [
+      true,
+      {
+        "ignoreAtRules": [
+          "tailwind",
+          "apply",
+          "screen",
+          "layer",
+          "use",
+          "forward"
+        ]
+      }
+    ],
+    "property-no-unknown": [
+      true,
+      {
+        "ignoreProperties": [
+          "accent-color"
+        ]
+      }
+    ],
+    "selector-pseudo-class-no-unknown": [
+      true,
+      {
+        "ignorePseudoClasses": [
+          "is",
+          "where"
+        ]
+      }
+    ]
   }
 }

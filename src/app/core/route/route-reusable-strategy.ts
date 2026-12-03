@@ -25,6 +25,12 @@ export class RouteReusableStrategy extends RouteReuseStrategy {
   }
 
   public shouldReuseRoute(future: ActivatedRouteSnapshot, curr: ActivatedRouteSnapshot): boolean {
+    if (future.data.recreateOnParamChange) {
+      const keys = new Set([...Object.keys(future.params), ...Object.keys(curr.params)]);
+      if (Array.from(keys).some(key => future.params[key] !== curr.params[key])) {
+        return false;
+      }
+    }
     return (future.routeConfig === curr.routeConfig) || future.data.reuse;
   }
 

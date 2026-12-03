@@ -47,7 +47,7 @@ const routes: Routes = [
         },
         {
           path: 'run/:name',
-          data: { title: extract('Bancro Reports'), routeParamBreadcrumb: 'name' },
+          data: { title: extract('Bancro Reports'), routeParamBreadcrumb: 'name', recreateOnParamChange: true },
           component: RunReportComponent,
           resolve: {
             reportParameters: RunReportResolver,

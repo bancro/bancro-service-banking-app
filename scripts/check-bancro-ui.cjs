@@ -82,6 +82,30 @@ function check(name,passed,detail){(passed?checks:failures).push({name,detail});
   await page.setViewport({width:390,height:844});await page.waitForSelector('mat-stepper.mat-stepper-vertical',{timeout:15000});check(slug+' creation switches to accessible vertical steps on mobile',await page.$eval('.product-guide',el=>el.getBoundingClientRect().width<=window.innerWidth));
  }
  await page.setViewport({width:1440,height:1000});
+
+ await page.goto('http://127.0.0.1:14200/#/activity-trail',{waitUntil:'domcontentloaded',timeout:45000});
+ await page.waitForSelector('.activity-row',{timeout:30000});
+ check('Current Activity Trail renders real events inside the application shell',!!await page.$('#mifosx-shell-container .activity-page'));
+ await page.waitForSelector('mifosx-sidenav a[href$="/activity-trail"]',{timeout:10000}).catch(()=>null);
+ check('Current Activity Trail is discoverable in the application menu',await page.$$eval('a',nodes=>nodes.some(n=>n.getAttribute('href')?.endsWith('/activity-trail'))));
+ check('Current Activity Trail displays readable status and separators',await page.$$eval('.activity-row .status',nodes=>nodes.every(n=>n.textContent.trim().length>0))&&!await page.$eval('.activity-page',el=>el.textContent.includes('\ufffd')));
+ for(const name of ['Active Loans - Details','Aging Detail','Portfolio at Risk by Branch','Client Listing','Activity Trail']){
+  await page.goto('http://127.0.0.1:14200/#/reports/run/'+encodeURIComponent(name),{waitUntil:'domcontentloaded',timeout:45000});await page.waitForSelector('#runreport',{timeout:30000});
+  check(name+' exposes its report filters',await page.$$eval('form mat-form-field',nodes=>nodes.length>1));
+  for(const input of await page.$$('form input[matinput]')){await input.type('12/01/2026');await input.press('Tab');}
+  // Choose a real option in each required dropdown, including dependent filters.
+  for(const select of await page.$$('form mat-select')){
+   await page.waitForSelector('.input mat-progress-bar',{hidden:true,timeout:20000});
+   if(await select.$('.mat-select-value-text'))continue;
+   console.log('Selecting report filter: '+await select.evaluate(el=>el.getAttribute('formcontrolname')||'decimal places'));
+   await select.click();await page.waitForSelector('.mat-option',{timeout:15000});await page.$$eval('.mat-option',nodes=>nodes.find(n=>!n.classList.contains('mat-option-disabled'))?.click());await page.waitForSelector('.mat-select-panel',{hidden:true});
+  }
+  await page.waitForFunction(()=>!document.querySelector('#runreport')?.disabled,{timeout:15000});
+  const response=page.waitForResponse(r=>r.url().includes('/runreports/'+encodeURIComponent(name))&&r.request().method()==='GET'&&!r.url().includes('parameterType'),{timeout:45000});await page.click('#runreport');const result=await response;
+  check(name+' runs from the browser without injection rejection or a hanging request',result.status()===200,'HTTP '+result.status());await page.waitForSelector('mifosx-bancro-report-table',{timeout:30000});
+  check(name+' uses the Bancro table and export controls',await page.$$eval('mifosx-bancro-report-table button',nodes=>nodes.some(n=>n.textContent.includes('Export CSV'))&&nodes.some(n=>n.textContent.includes('Export PDF')))&&!await page.$('mifosx-pentaho'));
+  if(name==='Client Listing')check('A populated report enables full CSV export',await page.$$eval('mifosx-bancro-report-table button',nodes=>nodes.some(n=>n.textContent.includes('Export CSV')&&!n.disabled)));
+ }
  // Exercise ordinary-user QR enrollment without logging or persisting the setup key or recovery codes.
  let testPassword;do{testPassword=crypto.randomBytes(20).toString('base64url')+'Aa1!';}while(/(.)\1/.test(testPassword));const username='uimfa'+suffix;
  await api('/users',{username,firstname:'UI',lastname:'Authenticator Test',password:testPassword,repeatPassword:testPassword,officeId:1,roles:[1],sendPasswordToEmail:false,passwordNeverExpires:true});
