@@ -1,0 +1,28 @@
+@import '../../shared/styles/bancro-workspace';
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f6f9f6;
+}
+.signatory-page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding-top: 50px;
+}
+.signatory-login {
+  max-width: 510px;
+  margin: 30px auto;
+}
+.signatory-evidence,
+.signatory-upload {
+  margin-top: 26px;
+}
+.signatory-upload {
+  padding-top: 24px;
+  border-top: 1px solid #e0e8dc;
+}
+@media (max-width: 650px) {
+  .signatory-page {
+    padding-top: 26px;
+  }
+}

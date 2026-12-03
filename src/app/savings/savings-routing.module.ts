@@ -1,3 +1,4 @@
+import { JointWithdrawalsComponent } from './joint-withdrawals/joint-withdrawals.component';
 /** Angular Imports */
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
@@ -69,6 +70,7 @@ const routes: Routes = [
           savingsDatatables: SavingsDatatablesResolver
         },
         children: [
+          { path: 'joint-withdrawals', component: JointWithdrawalsComponent, data: { title: 'Joint withdrawals', breadcrumb: 'Joint withdrawals' } },
           {
             path: '',
             redirectTo: 'transactions',

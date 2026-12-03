@@ -1,0 +1,253 @@
+<section class="bc-workspace" aria-labelledby="joint-title" [attr.aria-busy]="busy">
+  <header class="bc-header">
+    <div>
+      <p class="bc-eyebrow">SHARED ACCOUNT, SHARED CONSENT</p>
+      <h2 id="joint-title">Joint withdrawals</h2>
+      <p class="bc-lead">Two signatories. Two evidence documents. One carefully controlled withdrawal.</p>
+    </div>
+    <button mat-stroked-button class="bc-secondary" type="button" (click)="refresh()" [disabled]="busy">
+      Refresh status
+    </button>
+  </header>
+  <div class="bc-notice error" *ngIf="error" role="alert">{{ error }}</div>
+  <div class="bc-notice" *ngIf="message" role="status">{{ message }}</div>
+  <div class="bc-loading" *ngIf="busy" role="status">
+    <mat-spinner [diameter]="22"></mat-spinner>Updating joint withdrawal details...
+  </div>
+  <ng-container *ngIf="account">
+    <section class="bc-panel" *ngIf="!account.mandate">
+      <p class="bc-eyebrow">1 / SET THE MANDATE</p>
+      <h3>Choose the two signatories</h3>
+      <p class="bc-lead">
+        First link both people as joint holders to this account in Parties and KYC. Each needs a separate self-service
+        login linked to their own client record.
+      </p>
+      <p class="bc-notice">
+        Activating this mandate requires both signatories' evidence and approval for every withdrawal. It cannot be
+        replaced or weakened here.
+      </p>
+      <form *mifosxHasPermission="'CREATE_JOINTMANDATE'" (ngSubmit)="configure()" #mandateForm="ngForm">
+        <div class="bc-grid">
+          <div class="bc-field">
+            <label for="joint-first">First signatory</label
+            ><select id="joint-first" name="first" [(ngModel)]="user1" required [disabled]="busy">
+              <option [ngValue]="undefined" disabled>Select a joint holder</option>
+              <option *ngFor="let candidate of candidates" [ngValue]="candidate.userId">
+                {{ candidate.name }} ({{ candidate.username }})
+              </option>
+            </select>
+          </div>
+          <div class="bc-field">
+            <label for="joint-second">Second signatory</label
+            ><select id="joint-second" name="second" [(ngModel)]="user2" required [disabled]="busy">
+              <option [ngValue]="undefined" disabled>Select the other joint holder</option>
+              <option *ngFor="let candidate of candidates" [ngValue]="candidate.userId">
+                {{ candidate.name }} ({{ candidate.username }})
+              </option>
+            </select>
+          </div>
+        </div>
+        <p class="bc-helper" *ngIf="candidates.length < 2">
+          Eligible logins are missing. Create the signatories' self-service logins and check their client mappings, then
+          refresh.
+        </p>
+        <div class="bc-actions">
+          <button mat-flat-button class="bc-primary" type="submit" [disabled]="busy || !mandateValid">
+            Activate both-signatories mandate
+          </button>
+        </div>
+      </form>
+    </section>
+    <section class="bc-panel" *ngIf="account.mandate">
+      <p class="bc-eyebrow">MANDATE ACTIVE</p>
+      <h3>Both signatories must approve</h3>
+      <p class="bc-lead">
+        Account {{ account.accountNo }} requires separate authenticated consent and uploaded evidence from both
+        signatories. Existing account restrictions still apply.
+      </p>
+    </section>
+    <section class="bc-panel" *ngIf="account.mandate">
+      <ng-container *mifosxHasPermission="'CREATE_JOINTWITHDRAWAL'"
+        ><p class="bc-eyebrow">2 / PREPARE THE WITHDRAWAL</p>
+        <h3>Create a request</h3>
+        <p class="bc-lead">
+          The request records the amount, applicable withdrawal fee, and business date. No money moves while evidence or
+          approval is outstanding.
+        </p>
+        <form (ngSubmit)="create()" #requestForm="ngForm">
+          <div class="bc-grid">
+            <div class="bc-field">
+              <label for="joint-amount">Withdrawal amount ({{ account.currencyCode }})</label
+              ><input
+                id="joint-amount"
+                type="number"
+                min="0.000001"
+                step="any"
+                required
+                name="amount"
+                [(ngModel)]="amount"
+                [disabled]="busy"
+                placeholder="Enter amount"
+              />
+            </div>
+            <div class="bc-field">
+              <label for="joint-note">Withdrawal description</label
+              ><input
+                id="joint-note"
+                name="narration"
+                [(ngModel)]="narration"
+                maxlength="500"
+                [disabled]="busy"
+                placeholder="What is this withdrawal for?"
+              />
+            </div>
+          </div>
+          <div class="bc-actions">
+            <button
+              mat-flat-button
+              class="bc-primary"
+              type="submit"
+              [disabled]="busy || requestForm.invalid || !amount || amount <= 0"
+            >
+              Create approval request
+            </button>
+          </div>
+        </form></ng-container
+      >
+    </section>
+    <section class="bc-panel">
+      <h3>Withdrawal requests</h3>
+      <p class="bc-empty" *ngIf="!items.length && !busy">
+        No requests yet. New withdrawals and their approval progress will appear here.
+      </p>
+      <div class="bc-table-wrap" *ngIf="items.length">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Created</th>
+              <th scope="col">Amount</th>
+              <th scope="col">Status</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of items">
+              <td>{{ item.created_at | date: 'medium' }}</td>
+              <td>{{ item.currency_code }} {{ item.amount | number: '1.2-6' }}</td>
+              <td>
+                <span class="bc-status" [attr.data-status]="item.status">{{ label(item.status) | titlecase }}</span>
+              </td>
+              <td>
+                <button mat-button type="button" class="bc-secondary" (click)="open(item)" [disabled]="busy">
+                  View request
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="bc-actions" *ngIf="total > 25">
+        <button mat-button type="button" (click)="page(-1)" [disabled]="busy || offset === 0">Previous</button
+        ><span class="bc-helper">Showing {{ offset + 1 }}-{{ offset + items.length }} of {{ total }}</span
+        ><button mat-button type="button" (click)="page(1)" [disabled]="busy || offset + 25 >= total">Next</button>
+      </div>
+    </section>
+    <section class="bc-panel" *ngIf="selected" aria-labelledby="joint-request-title">
+      <p class="bc-eyebrow">3 / REVIEW CONSENT AND EVIDENCE</p>
+      <h3 id="joint-request-title">Withdrawal details</h3>
+      <span class="bc-status" [attr.data-status]="selected.status">{{ label(selected.status) | titlecase }}</span>
+      <div class="bc-summary">
+        <div>
+          <span>Withdrawal</span><strong>{{ selected.currency_code }} {{ selected.amount | number: '1.2-6' }}</strong>
+        </div>
+        <div>
+          <span>Withdrawal fee</span><strong>{{ selected.currency_code }} {{ selected.fee | number: '1.2-6' }}</strong>
+        </div>
+        <div>
+          <span>Business date</span><strong>{{ selected.transaction_date }}</strong>
+        </div>
+        <div>
+          <span>Expires</span><strong>{{ selected.expires_at | date: 'medium' }}</strong>
+        </div>
+      </div>
+      <p class="bc-lead">{{ selected.narration }}</p>
+      <div class="bc-field" *ngIf="pending">
+        <label for="joint-link">Signatory approval link</label
+        ><input id="joint-link" [value]="approvalUrl" readonly /><small class="bc-helper"
+          >Share this same link with both signatories. Each signs in independently using their own login and
+          authenticator.</small
+        >
+      </div>
+      <div class="bc-actions" *ngIf="pending">
+        <button mat-stroked-button class="bc-secondary" type="button" (click)="copyLink()">Copy approval link</button>
+      </div>
+      <div class="bc-grid bc-signatories">
+        <article class="bc-signatory" *ngFor="let signatory of selected.signatories">
+          <h4>{{ signatory.name }}</h4>
+          <span class="bc-status" [attr.data-status]="signatory.decision">{{
+            label(signatory.decision) | titlecase
+          }}</span>
+          <p>
+            {{ signatory.evidenceName ? 'Evidence uploaded' : 'Evidence required'
+            }}<span *ngIf="signatory.decidedAt"> &middot; {{ signatory.decidedAt | date: 'medium' }}</span>
+          </p>
+          <p class="bc-helper" *ngIf="signatory.evidenceName">{{ signatory.evidenceName }}</p>
+          <p class="bc-helper" *ngIf="signatory.decisionNote">{{ signatory.decisionNote }}</p>
+          <button
+            *ngIf="signatory.evidenceName"
+            mat-stroked-button
+            type="button"
+            class="bc-secondary"
+            (click)="download(signatory)"
+            [disabled]="busy"
+          >
+            Download evidence
+          </button>
+        </article>
+      </div>
+      <ng-container *mifosxHasPermission="'EXECUTE_JOINTWITHDRAWAL'"
+        ><label class="bc-checkbox" *ngIf="selected.status === 'APPROVED'"
+          ><input type="checkbox" [(ngModel)]="reviewed" [disabled]="busy" />I have reviewed both signatories' uploaded
+          evidence and confirmed that it supports this withdrawal.</label
+        >
+        <div class="bc-actions" *ngIf="selected.status === 'APPROVED'">
+          <button mat-flat-button type="button" class="bc-primary" (click)="execute()" [disabled]="busy || !reviewed">
+            Execute approved withdrawal
+          </button>
+        </div></ng-container
+      >
+      <p class="bc-notice" *ngIf="selected.status === 'EXECUTED'">
+        Posted successfully. Native savings transaction reference: <strong>{{ selected.transaction_id }}</strong
+        >.
+      </p>
+      <ng-container *mifosxHasPermission="'CANCEL_JOINTWITHDRAWAL'"
+        ><form *ngIf="pending" (ngSubmit)="cancel()">
+          <div class="bc-field">
+            <label for="joint-cancel">Cancel this request</label
+            ><input
+              id="joint-cancel"
+              name="reason"
+              [(ngModel)]="cancelReason"
+              required
+              maxlength="500"
+              [disabled]="busy"
+              placeholder="Reason for cancellation"
+            />
+          </div>
+          <div class="bc-actions">
+            <button mat-stroked-button class="bc-danger" type="submit" [disabled]="busy || !cancelReason.trim()">
+              Cancel request
+            </button>
+          </div>
+        </form></ng-container
+      >
+      <details class="bc-history">
+        <summary>View audit history</summary>
+        <p *ngFor="let event of selected.events" class="bc-helper">
+          {{ event.createdAt | date: 'medium' }} &middot; {{ label(event.action) | titlecase
+          }}<span *ngIf="event.note"> &middot; {{ event.note }}</span>
+        </p>
+      </details>
+    </section>
+  </ng-container>
+</section>

@@ -424,6 +424,7 @@
     </div>
 
     <nav mat-tab-nav-bar class="navigation-tabs mb-10" *ngIf="isActive">
+      <a mat-tab-link *mifosxHasPermission="'READ_JOINTWITHDRAWAL'" [routerLink]="['./joint-withdrawals']" routerLinkActive #joint="routerLinkActive" [active]="joint.isActive">Joint withdrawals</a>
       <a
         mat-tab-link
         [routerLink]="['./transactions']"

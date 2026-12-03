@@ -1,0 +1,24 @@
+$ink: #183e2d;
+.bc-workspace { box-sizing: border-box; padding: 28px; color: $ink; background: #f6f9f6; font-family: Inter, "Segoe UI", Arial, sans-serif; }
+.bc-header { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 18px; margin-bottom: 26px; }
+.bc-eyebrow { color: #52705e; font-size: 11px; letter-spacing: .13em; font-weight: 700; margin: 0 0 8px; }
+.bc-workspace h1, .bc-workspace h2, .bc-workspace h3 { color: $ink; margin: 0 0 10px; line-height: 1.3; font-weight: 650; }
+.bc-workspace h1, .bc-workspace h2 { font-size: 27px; letter-spacing: -.025em; }.bc-workspace h3 { font-size: 18px; }
+.bc-lead, .bc-helper { color: #536b5d; font-size: 13px; line-height: 1.75; margin: 0; max-width: 760px; }.bc-helper { font-size: 12px; margin-top: 7px; }
+.bc-panel { box-sizing: border-box; background: #fff; padding: 24px; border: 1px solid #dfe8e0; border-radius: 16px; margin-bottom: 20px; box-shadow: 0 4px 18px #173e2d04; min-width: 0; }
+.bc-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }.bc-full { grid-column: 1 / -1; }
+.bc-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin-top: 18px; }.bc-field label { font-size: 13px; font-weight: 600; }
+.bc-field input:not([type=checkbox]), .bc-field select, .bc-field textarea { box-sizing: border-box; min-height: 46px; width: 100%; padding: 11px 12px; border: 1px solid #cbd9d0; border-radius: 9px; color: #244331; background: #fff; font: inherit; font-size: 14px; }
+.bc-field input::placeholder, .bc-field textarea::placeholder { color: #718176; }.bc-field input[readonly] { background: #f6f8f4; }.bc-field textarea { resize: vertical; min-height: 84px; }
+.bc-workspace :is(input,select,textarea,button,a):focus-visible { outline: 3px solid #36744c; outline-offset: 3px; }
+.bc-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 20px; }.bc-actions > button { min-height: 44px; border-radius: 9px; }
+.bc-primary.mat-flat-button { background: $ink; color: #fff; border-radius: 10px; min-height: 46px; padding: 0 22px; font-size: 14px; }.bc-primary.mat-flat-button:disabled { background: #e6ece7; color: #647468; }
+.bc-danger { color: #953f2e; }.bc-secondary { color: #28563a; }.bc-notice { border-radius: 10px; padding: 14px 16px; border: 1px solid #d5e4ce; background: #f0f7eb; color: #315c3e; font-size: 13px; line-height: 1.7; margin: 16px 0; overflow-wrap: anywhere; }.bc-notice.error { border-color: #efcbbd; background: #fff4ee; color: #8a3623; }
+.bc-status { display: inline-flex; padding: 6px 10px; background: #f1f4ed; border: 1px solid #e1e8da; border-radius: 20px; color: #506344; font-size: 12px; font-weight: 600; white-space: nowrap; }.bc-status[data-status=APPROVED], .bc-status[data-status=EXECUTED] { background: #e8f4e1; color: #285339; }.bc-status[data-status=REJECTED], .bc-status[data-status=EXPIRED], .bc-status[data-status=CANCELLED] { background: #fff0e8; color: #8c4831; }
+.bc-table-wrap { overflow-x: auto; }.bc-workspace table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }.bc-workspace th { background: #f5f8f2; color: #536b5d; font-weight: 600; white-space: nowrap; }.bc-workspace td, .bc-workspace th { padding: 14px 12px; border-bottom: 1px solid #e7ede5; }.bc-workspace td small { display: block; margin-top: 5px; color: #536b5d; }
+.bc-empty { padding: 30px 18px; background: #fafcf8; border: 1px dashed #cfddcd; border-radius: 12px; text-align: center; color: #536b5d; font-size: 14px; line-height: 1.8; }
+.bc-checkbox { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 1.7; margin-top: 20px; }.bc-checkbox input { width: 18px; height: 18px; flex-shrink: 0; margin-top: 3px; accent-color: #28563a; }
+.bc-summary { display: flex; gap: 22px; flex-wrap: wrap; padding: 18px; background: #f4f8ef; border-radius: 12px; margin: 16px 0; }.bc-summary > div { display: flex; flex-direction: column; gap: 5px; }.bc-summary span { font-size: 12px; color: #536b5d; }.bc-summary strong { font-size: 17px; }
+.bc-signatory { padding: 18px; border: 1px solid #dce7d8; border-radius: 12px; min-width: 0; }.bc-signatory h4 { margin: 0 0 12px; font-size: 15px; }.bc-signatory p { font-size: 13px; line-height: 1.7; margin: 8px 0; }.bc-signatory .bc-helper { overflow-wrap: anywhere; }.bc-workspace a { color: #28563a; text-underline-offset: 3px; }
+.bc-loading { display: flex; align-items: center; gap: 12px; color: #536b5d; font-size: 13px; margin: 14px 0; }
+@media(max-width:650px) { .bc-workspace { padding: 18px 12px; }.bc-panel { padding: 20px 16px; }.bc-grid { grid-template-columns: 1fr; }.bc-header h1, .bc-header h2 { font-size: 24px; }.bc-summary { gap: 16px; }.bc-actions > .bc-primary { width: 100%; } }
