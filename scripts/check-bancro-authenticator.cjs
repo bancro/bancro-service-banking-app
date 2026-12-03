@@ -1,0 +1,42 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),ts=require('typescript');
+const rx=require('rxjs'),operators=require('rxjs/operators');let count=0;
+const test=(name,fn)=>{fn();count++;console.log('PASS: '+name);};
+function load(file,modules={},extra={}){const context={exports:{},console,setTimeout,clearTimeout,...extra,require:k=>modules[k]||(k==='@angular/common/http'?{HttpParams:class{set(){return this;}}}:require(k))};
+vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2019,experimentalDecorators:true}}).outputText,context);return context.exports;}
+const core={Component:()=>c=>c,Injectable:()=>c=>c,Output:()=>()=>{},ViewChild:()=>()=>{},EventEmitter:class{emit(){}}};
+const qr=load('src/app/login/two-factor-authentication/qrcodegen.ts');
+const uri='otpauth://totp/Bancro%3Awale?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=Bancro&algorithm=SHA1&digits=6&period=30';
+test(process.argv[2] ? 'Local QR provisioning URI and independent decoder' : 'Local QR provisioning URI',()=>{const q=qr.qrcodegen.QrCode.encodeText(uri,qr.qrcodegen.QrCode.Ecc.MEDIUM);assert.ok(q.size>=21);
+if(process.argv[2]){const decode=require(path.resolve(process.argv[2])),scale=5,w=(q.size+8)*scale,p=new Uint8ClampedArray(w*w*4).fill(255);
+for(let y=0;y<q.size;y++)for(let x=0;x<q.size;x++)if(q.getModule(x,y))for(let a=0;a<scale;a++)for(let b=0;b<scale;b++){const n=(((y+4)*scale+a)*w+(x+4)*scale+b)*4;p[n]=p[n+1]=p[n+2]=0;}
+assert.equal(decode(p,w,w)?.data,uri);}});
+class Storage{constructor(){this.values=new Map();}getItem(k){return this.values.get(k)||null;}setItem(k,v){this.values.set(k,v);}removeItem(k){this.values.delete(k);}}
+const localStorage=new Storage(),sessionStorage=new Storage(),calls=[],headers={};
+let response=()=>rx.of({});
+const http={skipErrorHandler(){return this;},post(url,body){calls.push({url,body});return response(url,body);},get(url){calls.push({url});return response(url);}};
+const interceptor={setAuthorizationToken:v=>headers.basic=v,removeAuthorization:()=>delete headers.basic,setTwoFactorAccessToken:v=>headers.mfa=v,removeTwoFactorAuthorization:()=>delete headers.mfa};
+const {AuthenticationService}=load('src/app/core/authentication/authentication.service.ts',{'@angular/core':core,rxjs:rx,'rxjs/operators':operators,'../../../environments/environment':{environment:{oauth:{enabled:false}}}},{localStorage,sessionStorage});
+const auth=new AuthenticationService(http,{alert(){}},interceptor);
+const credentials={username:'wale',userId:2,authenticated:true,isTwoFactorAuthenticationRequired:true,base64EncodedAuthenticationKey:'test-key',roles:[],permissions:[],shouldRenewPassword:false,mfaConfigured:false,mfaSetupRequired:true};
+test('Password authentication remains pending and clears stale MFA headers',()=>{headers.mfa='old';response=()=>rx.of({...credentials});auth.login({username:'wale',password:'synthetic',remember:false}).subscribe();assert.equal(headers.mfa,undefined);assert.equal(auth.hasPendingChallenge(),true);assert.equal(auth.isAuthenticated(),false);});
+test('Self-only status and authenticator setup routes',()=>{response=()=>rx.of({});auth.getMfaStatus().subscribe();auth.beginAuthenticatorSetup().subscribe();assert.equal(calls.at(-2).url,'/twofactor/status');assert.equal(calls.at(-1).url,'/twofactor/setup');assert.equal(JSON.stringify(calls.at(-1).body),'{}');});
+const recovery=['ABCDEF-123456-ABCDEF-123456'];
+test('Initial confirmation waits for recovery-code acknowledgement',()=>{response=()=>rx.of({token:'test-session',validToEpochMillis:Date.now()+600000,recoveryCodes:recovery});let result;auth.validateOTP('123456').subscribe(v=>result=v);assert.equal(result.recoveryCodes.length,1);assert.equal(auth.isAuthenticated(),false);assert.equal(headers.mfa,undefined);});
+test('Session storage excludes recovery codes and provisioning secrets',()=>{assert.equal(auth.completeMfaSetup(),true);assert.equal(auth.isAuthenticated(),true);const data=Array.from(sessionStorage.values.values()).join('');assert.ok(!data.includes(recovery[0]));assert.ok(!data.includes('otpauth://'));assert.equal(auth.getCredentials().mfaConfigured,true);assert.equal(auth.getCredentials().mfaSetupRequired,false);});
+test('Cancelled login ignores late verification',()=>{auth.cancelChallenge();response=()=>rx.of({...credentials});auth.login({username:'wale',password:'synthetic',remember:false}).subscribe();const pending=new rx.Subject();response=()=>pending;auth.validateOTP('123456').subscribe();auth.cancelChallenge();pending.next({token:'late'});pending.complete();assert.equal(auth.isAuthenticated(),false);assert.notEqual(headers.mfa,'late');});
+const timers=new Map();let id=0;
+const document={createElement:()=>({getContext:()=>({fillRect(){},fillStyle:''}),toDataURL:()=>'data:image/png;base64,test'})};
+const {TwoFactorAuthenticationComponent}=load('src/app/login/two-factor-authentication/two-factor-authentication.component.ts',{'@angular/core':core,rxjs:rx,'rxjs/operators':operators,'./qrcodegen':qr},{document,navigator:{clipboard:{writeText:()=>Promise.resolve()}},setInterval:fn=>{timers.set(++id,fn);return id;},clearInterval:key=>timers.delete(key),setTimeout:fn=>{fn();return 0;}});
+const setup={secret:'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ',otpauthUri:uri,expiresAtEpochMillis:Date.now()+600000};
+let statusResult=rx.of({mfaConfigured:false,mfaSetupRequired:true}),verifyResult=rx.of({}),completed=0,setupCalls=0;
+const api={getPendingUsername:()=>'wale',getMfaStatus:()=>statusResult,beginAuthenticatorSetup:()=>{setupCalls++;return rx.of(setup);},validateOTP:()=>verifyResult,completeMfaSetup:()=>{completed++;return true;}};
+const c=new TwoFactorAuthenticationComponent(api);
+test('First-time setup does not send email or SMS',()=>{c.ngOnInit();assert.equal(c.status.mfaSetupRequired,true);assert.equal(setupCalls,0);});
+test('QR, manual key and expiry are available',()=>{c.startSetup();assert.equal(c.setup.secret,setup.secret);assert.ok(c.qrImage.startsWith('data:image/png'));assert.ok(c.remaining>0);});
+test('Six-digit paste and input validation',()=>{c.code='123 456';assert.equal(c.codeValid,true);c.code='12345';assert.equal(c.codeValid,false);c.code='abcdef';assert.equal(c.codeValid,false);});
+test('Successful enrollment clears the QR and waits for saved-code confirmation',()=>{c.code='123456';verifyResult=rx.of({recoveryCodes:recovery});c.verify();assert.equal(c.setup,undefined);assert.equal(c.qrImage,'');assert.equal(c.recoveryCodes.length,1);assert.equal(completed,0);c.complete();assert.equal(completed,0);c.savedCodes=true;c.complete();assert.equal(completed,1);});
+test('Invalid codes remain recoverable on screen',()=>{c.recoveryCodes=[];c.code='123456';verifyResult=rx.throwError({status:400,error:{message:'Try the next code.'}});c.verify();assert.equal(c.messageIsError,true);assert.equal(c.code,'');assert.equal(c.message,'Try the next code.');});
+test('Rate limiting exposes a countdown',()=>{c.code='123456';verifyResult=rx.throwError({status:429,error:{retryAfterSeconds:27}});c.verify();assert.ok(c.retrySeconds>0&&c.retrySeconds<=27);});
+test('Expiry and recovery input are distinct',()=>{c.setup=setup;c.remaining=0;assert.equal(c.setupExpired,true);c.recoveryMode=true;c.code=recovery[0];assert.equal(c.codeValid,true);});
+test('Teardown cancels requests, timers and secret-bearing state',()=>{c.ngOnDestroy();assert.equal(timers.size,0);assert.equal(c.setup,undefined);assert.equal(c.qrImage,'');assert.equal(c.recoveryCodes.length,0);const pending=new rx.Subject();statusResult=pending;const next=new TwoFactorAuthenticationComponent(api);next.ngOnInit();next.ngOnDestroy();pending.next({mfaConfigured:true});assert.equal(next.status,undefined);pending.complete();});
+console.log('Authenticator behavior checks passed: '+count);

@@ -1,15 +1,78 @@
-<form #tokenForm="ngForm" (ngSubmit)="verify()" fxLayout="column" fxLayoutGap="12px">
-  <mat-form-field appearance="outline" *ngIf="methods.length > 1">
-    <mat-label>Send code to</mat-label>
-    <mat-select [(ngModel)]="method" name="method" [disabled]="loading" (selectionChange)="sent = false; code = ''; message = ''">
-      <mat-option *ngFor="let item of methods" [value]="item">{{item.name}} · {{item.target}}</mat-option>
-    </mat-select>
-  </mat-form-field>
-  <mat-form-field appearance="outline">
-    <mat-label>Verification code</mat-label>
-    <input matInput name="code" [(ngModel)]="code" autocomplete="one-time-code" maxlength="64" required [disabled]="!sent || loading">
-  </mat-form-field>
-  <p *ngIf="message" role="status">{{message}}</p>
-  <button mat-flat-button color="primary" type="submit" [disabled]="loading || !sent || !code.trim()">Verify and sign in</button>
-  <button mat-button type="button" (click)="send()" [disabled]="loading || !method">{{sent ? 'Resend code' : 'Send code'}}</button>
-</form>
+<section class="mfa-card" [attr.aria-busy]="loading" aria-labelledby="mfa-title">
+  <div class="mfa-topline">
+    <span class="mfa-eyebrow">Bancro Â· Secure access</span>
+    <span class="mfa-status"><span></span>{{ recoveryCodes.length ? 'Protected' : status?.mfaConfigured ? 'Authenticator active' : 'Account protection' }}</span>
+  </div>
+  <div class="mfa-emblem" aria-hidden="true">
+    <svg viewBox="0 0 32 32" fill="none"><path d="M16 3 27 7v8c0 7-7 12-11 14C12 27 5 22 5 15V7L16 3Z" stroke="currentColor" stroke-width="1.8"/><path d="m11 16 3.5 3.5L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <h1 id="mfa-title">{{ recoveryCodes.length ? 'Your account, protected.' : status?.mfaConfigured ? 'A quick security check.' : 'Add your authenticator.' }}</h1>
+  <p class="mfa-intro" *ngIf="!recoveryCodes.length">
+    <ng-container *ngIf="status?.mfaConfigured">Enter the code from your authenticator to continue as <strong>{{username}}</strong>.</ng-container>
+    <ng-container *ngIf="!status?.mfaConfigured">Protect <strong>{{username}}</strong> with an authenticator app. No email or SMS needed.</ng-container>
+  </p>
+  <p class="mfa-intro" *ngIf="recoveryCodes.length">Save these recovery codes before you continue. Each code can recover access once if you lose your phone.</p>
+
+  <div class="mfa-progress" *ngIf="!status?.mfaConfigured && !recoveryCodes.length" aria-label="Setup progress">
+    <span class="complete"><b>1</b> Account</span><i></i><span [class.complete]="!!setup"><b>2</b> Scan</span><i></i><span><b>3</b> Confirm</span>
+  </div>
+
+  <div class="mfa-loading" *ngIf="loading && !status" role="status"><mat-spinner [diameter]="24"></mat-spinner><span>Checking account protectionâ€¦</span></div>
+
+  <ng-container *ngIf="status && !status.mfaConfigured && !recoveryCodes.length">
+    <div class="mfa-setup-intro" *ngIf="!setup">
+      <div class="mfa-app-icon" aria-hidden="true">âœ¦</div>
+      <div><strong>One app. An extra layer of protection.</strong><p>Use Microsoft Authenticator, Google Authenticator, 1Password, or another TOTP app.</p></div>
+      <button mat-flat-button class="mfa-primary" type="button" (click)="startSetup()" [disabled]="loading || retrySeconds > 0">
+        <mat-spinner *ngIf="loading" [diameter]="18"></mat-spinner>{{loading ? 'Preparing your QR codeâ€¦' : 'Set up authenticator'}}
+      </button>
+    </div>
+    <div class="mfa-enrollment" *ngIf="setup">
+      <div class="mfa-qr-frame">
+        <img *ngIf="qrImage" [src]="qrImage" width="196" height="196" alt="Scan this Bancro setup QR code with your authenticator app" />
+        <span *ngIf="!qrImage">Use the setup key below</span>
+        <span class="mfa-qr-label">{{setupExpired ? 'Setup expired' : 'Ready to scan Â· ' + timeRemaining}}</span>
+      </div>
+      <ol class="mfa-instructions"><li>Open your authenticator app.</li><li>Choose <strong>Add account</strong>, then scan this QR code.</li><li>Enter its six-digit code below.</li></ol>
+      <button mat-button type="button" class="mfa-text-button" (click)="showSecret = !showSecret">{{showSecret ? 'Hide setup key' : 'Canâ€™t scan? Use a setup key'}}</button>
+      <div class="mfa-manual-key" *ngIf="showSecret">
+        <label for="mfa-secret">Setup key Â· Time-based Â· Bancro</label>
+        <input id="mfa-secret" [value]="setup.secret" readonly aria-label="Manual authenticator setup key" />
+        <button mat-button type="button" (click)="copy(setup.secret)">Copy setup key</button>
+      </div>
+      <button *ngIf="setupExpired" mat-stroked-button type="button" (click)="startSetup()" [disabled]="loading || retrySeconds > 0">Generate a new QR code</button>
+    </div>
+  </ng-container>
+
+  <form *ngIf="(status?.mfaConfigured || setup) && !recoveryCodes.length" (ngSubmit)="verify()" #tokenForm="ngForm" class="mfa-code-form">
+    <label for="mfa-code">{{recoveryMode ? 'Recovery code' : 'Authenticator code'}}</label>
+    <input #codeInput id="mfa-code" name="code" [(ngModel)]="code" [class.recovery]="recoveryMode"
+      [attr.inputmode]="recoveryMode ? 'text' : 'numeric'" [attr.maxlength]="recoveryMode ? 32 : 12"
+      autocomplete="one-time-code" autocapitalize="off" spellcheck="false"
+      [placeholder]="recoveryMode ? 'XXXXXX-XXXXXX-XXXXXX-XXXXXX' : '000 000'"
+      [disabled]="loading || setupExpired || retrySeconds > 0" required aria-describedby="mfa-code-help" />
+    <p id="mfa-code-help" class="mfa-helper">{{recoveryMode ? 'Use one of the recovery codes you saved during setup.' : 'Your app generates a new code every 30 seconds.'}}</p>
+    <button mat-flat-button class="mfa-primary" type="submit" [disabled]="loading || !codeValid || setupExpired || retrySeconds > 0">
+      <mat-spinner *ngIf="loading" [diameter]="18"></mat-spinner>
+      {{loading ? 'Checking your codeâ€¦' : status?.mfaConfigured ? 'Verify and sign in' : 'Confirm and secure account'}}
+    </button>
+    <button *ngIf="status?.mfaConfigured" mat-button type="button" class="mfa-text-button" (click)="toggleRecovery()" [disabled]="loading">{{recoveryMode ? 'Use authenticator code' : 'Lost your phone? Use a recovery code'}}</button>
+  </form>
+
+  <div class="mfa-recovery" *ngIf="recoveryCodes.length">
+    <div class="mfa-recovery-grid"><code *ngFor="let item of recoveryCodes">{{item}}</code></div>
+    <p class="mfa-helper">These codes are shown once. Keep them in a password manager or another private place.</p>
+    <div class="mfa-recovery-actions">
+      <button mat-stroked-button type="button" (click)="downloadRecoveryCodes()">Download codes</button>
+      <button mat-button type="button" (click)="copy(recoveryCodes.join('\n'))">Copy codes</button>
+    </div>
+    <label class="mfa-save-confirm"><input type="checkbox" [(ngModel)]="savedCodes" /> I have saved my recovery codes.</label>
+    <button mat-flat-button class="mfa-primary" type="button" [disabled]="!savedCodes" (click)="complete()">Continue to Bancro <span aria-hidden="true">â†’</span></button>
+  </div>
+
+  <div *ngIf="message" class="mfa-message" [class.error]="messageIsError" [attr.role]="messageIsError ? 'alert' : 'status'">
+    {{message}}<span *ngIf="retrySeconds > 0"> Try again in {{retrySeconds}}s.</span>
+  </div>
+  <button *ngIf="!status && !loading" mat-stroked-button type="button" (click)="loadStatus()">Try again</button>
+  <div class="mfa-footer"><span>Secure sign-in, built around you.</span><button mat-button type="button" (click)="cancel.emit()">Use another account</button></div>
+</section>

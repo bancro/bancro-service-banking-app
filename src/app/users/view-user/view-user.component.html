@@ -62,6 +62,11 @@
           {{ userData.officeName }}
         </div>
 
+        <div fxFlex="50%" class="mat-body-strong" *ngIf="userData.mfaConfigured !== undefined">Authenticator</div>
+        <div fxFlex="50%" *ngIf="userData.mfaConfigured !== undefined">
+          {{userData.mfaConfigured ? (userData.mfaEnabled ? 'Configured · Active' : 'Configured · Not required') : 'Not configured'}}
+        </div>
+
         <div fxFlex="50%" class="mat-body-strong">
           {{ 'labels.inputs.Roles'  |translate}}
         </div>

@@ -1,4 +1,4 @@
-<form fxLayout="column" [formGroup]="loginForm" (ngSubmit)="login()" id="login-form">
+<form *ngIf="!awaitingToken" fxLayout="column" [formGroup]="loginForm" (ngSubmit)="login()" id="login-form">
   <div class="login-text" fxLayout="column" fxLayoutGap="15px">
     <h1 class="title">Welcome Back</h1>
     <span class="description"
@@ -10,7 +10,7 @@
   <div fxLayout="column" fxLayoutGap="2px">
     <mat-label>{{ "labels.inputs.Username" | translate }}</mat-label>
 
-     <mat-form-field appearance="outline"  appearance="outline" fxFlexAlign="center" class="login-input inputBorder">
+     <mat-form-field appearance="outline" fxFlexAlign="center" class="login-input inputBorder">
       <input matInput class="field !outline-0" type="text" autocomplete="username" formControlName="username" />
       <mat-error *ngIf="loginForm.controls.username.hasError('required')">
         {{ "labels.inputs.Username" | translate }} <strong>{{ "labels.commons.is required" | translate }}</strong>
@@ -20,7 +20,7 @@
 
   <div fxLayout="column" fxLayoutGap="2px">
     <mat-label>{{ "labels.inputs.Password" | translate }}</mat-label>
-     <mat-form-field appearance="outline"  appearance="outline" fxFlexAlign="center" class="login-input">
+     <mat-form-field appearance="outline" fxFlexAlign="center" class="login-input">
       <input class="field !outline-0" matInput type="{{ passwordInputType }}" autocomplete="current-password" formControlName="password" />
       <button
         type="button" mat-button
@@ -60,6 +60,5 @@
   </button>
 </form>
 <ng-container *ngIf="awaitingToken">
-  <mifosx-two-factor-authentication></mifosx-two-factor-authentication>
-  <button mat-button type="button" (click)="restartLogin()">Use another account</button>
+  <mifosx-two-factor-authentication (cancel)="restartLogin()"></mifosx-two-factor-authentication>
 </ng-container>

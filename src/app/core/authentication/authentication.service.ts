@@ -40,6 +40,7 @@ export class AuthenticationService {
 
   private credentials: Credentials;
   private pendingOAuthToken?: OAuth2Token;
+  private pendingMfaResponse?: any;
   /** Key to store credentials in storage. */
   private credentialsStorageKey = 'bancroCredentialsV2';
   /** Key to store oauth token details in storage. */
@@ -90,6 +91,9 @@ export class AuthenticationService {
    * @returns {Observable<boolean>} True if authentication is successful.
    */
   login(loginContext: LoginContext) {
+    delete this.pendingMfaResponse;
+    this.authenticationInterceptor.removeAuthorization();
+    this.authenticationInterceptor.removeTwoFactorAuthorization();
     this.alertService.alert({ type: 'Authentication Start', message: 'Please wait...' });
     this.rememberMe = loginContext.remember;
     this.storage = this.rememberMe ? localStorage : sessionStorage;
@@ -204,6 +208,7 @@ export class AuthenticationService {
   }
 
   cancelChallenge() {
+    delete this.pendingMfaResponse;
     delete this.credentials;
     delete this.pendingOAuthToken;
     this.authenticationInterceptor.removeAuthorization();
@@ -306,10 +311,14 @@ export class AuthenticationService {
    */
   validateOTP(otp: string) {
     const pending = this.credentials;
-    return this.http.post('/twofactor/validate', { token: otp })
+    return this.http.skipErrorHandler().post('/twofactor/validate', { token: otp })
       .pipe(
         map(response => {
-          if (pending && this.credentials === pending) this.onOTPValidateSuccess(response);
+          if (pending && this.credentials === pending) {
+            if ((response as any).recoveryCodes?.length) this.pendingMfaResponse = response;
+            else this.onOTPValidateSuccess(response);
+          }
+          return response;
         })
       );
   }
@@ -324,7 +333,11 @@ export class AuthenticationService {
    */
   private onOTPValidateSuccess(response: any) {
     this.authenticationInterceptor.setTwoFactorAccessToken(response.token);
-    this.storage.setItem(this.twoFactorAuthenticationTokenStorageKey, JSON.stringify(response));
+    const {recoveryCodes, ...session} = response;
+    this.storage.setItem(this.twoFactorAuthenticationTokenStorageKey, JSON.stringify(session));
+    this.credentials.mfaConfigured = true;
+    this.credentials.mfaEnabled = true;
+    this.credentials.mfaSetupRequired = false;
     if (this.credentials.shouldRenewPassword) {
       this.alertService.alert({ type: 'Password Expired', message: 'Your password has expired, please reset your password!' });
     } else {
@@ -332,6 +345,27 @@ export class AuthenticationService {
       this.alertService.alert({ type: 'Authentication Success', message: `${this.credentials.username} successfully logged in!` });
       delete this.credentials;
     }
+  }
+
+  getPendingUsername(): string {
+    return this.credentials?.username || '';
+  }
+
+  getMfaStatus() {
+    return this.http.skipErrorHandler().get('/twofactor/status');
+  }
+
+  beginAuthenticatorSetup() {
+    return this.http.skipErrorHandler().post('/twofactor/setup', {});
+  }
+
+  completeMfaSetup(): boolean {
+    const response = this.pendingMfaResponse;
+    if (!response || !this.credentials) return false;
+    if (response.validToEpochMillis && Date.now() >= response.validToEpochMillis) return false;
+    delete this.pendingMfaResponse;
+    this.onOTPValidateSuccess(response);
+    return true;
   }
 
   /**
