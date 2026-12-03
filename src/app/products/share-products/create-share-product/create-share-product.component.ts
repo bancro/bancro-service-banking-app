@@ -1,5 +1,7 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { finalize, timeout, map } from 'rxjs/operators';
 /** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { inject, Component, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 /** Custom Components */
@@ -21,6 +23,9 @@ import { SettingsService } from 'app/settings/settings.service';
   styleUrls: ['./create-share-product.component.scss']
 })
 export class CreateShareProductComponent implements OnInit {
+  readonly orientation$ = inject(BreakpointObserver).observe('(max-width: 767px)').pipe(map(state => state.matches ? 'vertical' as const : 'horizontal' as const));
+  saving = false;
+  saveError = '';
 
   @ViewChild(ShareProductDetailsStepComponent, { static: true }) shareProductDetailsStep: ShareProductDetailsStepComponent;
   @ViewChild(ShareProductCurrencyStepComponent, { static: true }) shareProductCurrencyStep: ShareProductCurrencyStepComponent;
@@ -100,15 +105,19 @@ export class CreateShareProductComponent implements OnInit {
   }
 
   submit() {
+    if (this.saving) { return; }
+    if (!this.shareProductFormValid) { this.saveError = 'Complete the required fields in each section before saving.'; return; }
+    this.saving = true; this.saveError = '';
+
     // TODO: Update once language and date settings are setup
     const shareProduct = {
       ...this.shareProduct,
       chargesSelected: this.shareProduct.chargesSelected.map((charge: any) => ({ id: charge.id })),
       locale: this.settingsService.language.code // locale required for digitsAfterDecimal
     };
-    this.productsService.createShareProduct(shareProduct)
-      .subscribe((response: any) => {
-        this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
+    this.productsService.createShareProduct(shareProduct).pipe(timeout(60000), finalize(() => this.saving = false)).subscribe({
+        next: (response: any) => { this.router.navigate(['../', response.resourceId], { relativeTo: this.route }); },
+        error: (error: any) => { this.saveError = error?.error?.defaultUserMessage || 'The product could not be confirmed as saved. Your entries are preserved. Check the product list before retrying after a timeout.'; }
       });
   }
 

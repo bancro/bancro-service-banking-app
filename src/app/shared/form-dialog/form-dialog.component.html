@@ -1,14 +1,14 @@
-<h1 mat-dialog-title>{{ data.title }}</h1>
-
-<div mat-dialog-content [formGroup]="form" [fxLayout]="layout.columns > 1 ? 'row wrap' : 'column'" fxLayout.lt-md="column" [fxLayoutGap]="(layout.columns > 1 ? layout.gap : 0) + '%'" fxLayoutGap.lt-md="0%">
-
-  <div *ngFor="let formfield of formfields" [fxFlex]="layout.flex + '%'" fxFlex.lt-md="100%">
-    <mifosx-formfield [formfield]="formfield" [form]="form" fxFlexFill></mifosx-formfield>
+<form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="saving">
+  <h1 mat-dialog-title>{{data.title}}</h1>
+  <p class="form-dialog-description" *ngIf="data.description">{{data.description}}</p>
+  <div class="form-dialog-error" *ngIf="error" role="alert">{{error}}</div>
+  <div mat-dialog-content [fxLayout]="layout.columns > 1 ? 'row wrap' : 'column'" fxLayout.lt-md="column" [fxLayoutGap]="(layout.columns > 1 ? layout.gap : 0) + '%'" fxLayoutGap.lt-md="0%">
+    <div *ngFor="let formfield of formfields" [fxFlex]="layout.flex + '%'" fxFlex.lt-md="100%">
+      <mifosx-formfield [formfield]="formfield" [form]="form" fxFlexFill></mifosx-formfield>
+    </div>
   </div>
-
-</div>
-
-<mat-dialog-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="2%">
-  <button mat-raised-button mat-dialog-close>{{ layout.cancelButtonText }}</button>
-  <button mat-raised-button color="primary" [mat-dialog-close]="{ data: form }" [disabled]="!form.valid">{{ layout.addButtonText }}</button>
-</mat-dialog-actions>
+  <mat-dialog-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="end" fxLayoutGap="12px">
+    <button mat-stroked-button type="button" [mat-dialog-close]="''" [disabled]="saving">{{layout.cancelButtonText}}</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="!form.valid || saving"><mat-spinner *ngIf="saving" [diameter]="18"></mat-spinner>{{saving ? 'Saving...' : layout.addButtonText}}</button>
+  </mat-dialog-actions>
+</form>

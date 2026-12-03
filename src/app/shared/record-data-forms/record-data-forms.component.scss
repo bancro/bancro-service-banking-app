@@ -1,0 +1,26 @@
+.record-forms {
+  background: #fff;
+  border: 1px solid #e0e9e3;
+  border-radius: 16px;
+  margin-top: 24px;
+  padding: 24px;
+}
+
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  color: #296246;
+}
+
+h2 {
+  color: #173e2d;
+}
+
+p {
+  line-height: 1.6;
+}
+
+mat-form-field {
+  width: min(100%, 480px);
+}

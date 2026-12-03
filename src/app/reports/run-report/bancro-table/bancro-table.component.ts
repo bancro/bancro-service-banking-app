@@ -6,7 +6,8 @@ import { timeout } from 'rxjs/operators';
 import { ReportsService } from '../../reports.service';
 
 @Component({
-  selector: 'bancro-report-table',
+  selector: 'mifosx-bancro-report-table',
+  providers: [DecimalPipe],
   templateUrl: './bancro-table.component.html',
   styleUrls: ['./bancro-table.component.scss']
 })
@@ -103,7 +104,8 @@ export class BancroReportTableComponent implements OnChanges, OnDestroy {
   }
 
   toDecimal(value: number) {
-    const decimalChoice = this.dataObject.decimalChoice;
+    const configured = Number(this.dataObject.decimalChoice ?? 2);
+    const decimalChoice = Number.isInteger(configured) && configured >= 0 && configured <= 20 ? configured : 2;
     return this.decimalPipe.transform(value, `1.${decimalChoice}-${decimalChoice}`);
   }
 

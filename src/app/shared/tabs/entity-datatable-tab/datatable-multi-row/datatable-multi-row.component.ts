@@ -1,263 +1,126 @@
 import { SelectionModel } from '@angular/cdk/collections';
-import { DecimalPipe } from '@angular/common';
 import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTable } from '@angular/material/table';
 import { ActivatedRoute } from '@angular/router';
+import { forkJoin, Subject } from 'rxjs';
+import { finalize, takeUntil } from 'rxjs/operators';
 import { Datatables } from 'app/core/utils/datatables';
-import { Dates } from 'app/core/utils/dates';
 import { DateFormatPipe } from 'app/pipes/date-format.pipe';
 import { DatetimeFormatPipe } from 'app/pipes/datetime-format.pipe';
-import { SettingsService } from 'app/settings/settings.service';
 import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
 import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
-import { FormfieldBase } from 'app/shared/form-dialog/formfield/model/formfield-base';
 import { SystemService } from 'app/system/system.service';
-import * as _ from 'lodash';
 
-@Component({
-  selector: 'mifosx-datatable-multi-row',
-  templateUrl: './datatable-multi-row.component.html',
-  styleUrls: ['./datatable-multi-row.component.scss']
-})
+@Component({selector: 'mifosx-datatable-multi-row', templateUrl: './datatable-multi-row.component.html',
+  styleUrls: ['./datatable-multi-row.component.scss']})
 export class DatatableMultiRowComponent implements OnInit, OnDestroy, OnChanges {
-
-  SELECT_NAME_FIELD = 'select';
-  /** Data Object */
+  SELECT_NAME_FIELD = '__bancro_selection';
+  ACTION_NAME_FIELD = '__bancro_actions';
   @Input() dataObject: any;
   @Input() entityId: string;
   @Input() entityType: string;
-
-  /** Data Table Name */
-  datatableName: string;
-  /** Data Table Columns */
+  @Input() datatableName: string;
   datatableColumns: string[] = [];
-  /** Data Table Data */
-  datatableData: any;
-
-  /** Toggle button visibility */
-  showDeleteBotton: boolean;
-  /** Row Selection Data */
-  selection: SelectionModel<any>;
+  datatableData: any[] = [];
+  showDeleteBotton = false;
+  selection = new SelectionModel<any>(true, []);
   isSelected = false;
   isLoading = false;
-
-  /** Data Table Reference */
+  error = '';
+  message = '';
   @ViewChild('dataTable') dataTableRef: MatTable<Element>;
-
-  /**
-   * Fetches center Id from parent route params.
-   * @param {ActivatedRoute} route Activated Route.
-   * @param {Dates} dateUtils Date Utils.
-   * @param {SystemService} systemService system Service.
-   * @param {SettingsService} settingsService Settings Service.
-   * @param {MatDialog} dialog Mat Dialog.
-   * @param {Datatables} datatables Datatable utils
-   */
-  constructor(private route: ActivatedRoute,
-              private dateUtils: Dates,
-              private systemService: SystemService,
-              private settingsService: SettingsService,
-              private dialog: MatDialog,
-              private datatables: Datatables,
-              private dateFormat: DateFormatPipe,
-              private dateTimeFormat: DatetimeFormatPipe,
-              private numberFormat: DecimalPipe) { }
-
-  /**
-   * Fetches data table name from route params.
-   * subscription is required due to asynchronicity.
-   */
-  ngOnInit() {
-    this.selection = new SelectionModel(true, []);
-    this.route.params.subscribe((routeParams: any) => {
-      this.datatableName = routeParams.datatableName;
-    });
-    this.setData();
-    this.isSelected = false;
-  }
-
-  ngOnDestroy(): void {
-    this.resetData();
-  }
-
-  ngOnChanges(changes: SimpleChanges): void {
+  private destroyed$ = new Subject<void>();
+  constructor(private route: ActivatedRoute, private systemService: SystemService, private dialog: MatDialog,
+    private datatables: Datatables, private dateFormat: DateFormatPipe, private dateTimeFormat: DatetimeFormatPipe) {}
+  ngOnInit(): void {
+    this.route.params.pipe(takeUntil(this.destroyed$)).subscribe(params => this.datatableName = params.datatableName || this.datatableName);
     this.setData();
   }
-
-  setData() {
-    this.datatableColumns = [this.SELECT_NAME_FIELD];
-    this.dataObject.columnHeaders.filter((columnHeader: any) => {
-      if (!this.datatables.isEntityId(columnHeader.columnName)) {
-        this.datatableColumns.push(columnHeader.columnName);
-        return columnHeader;
-      }
-    });
-
-    this.datatableData = this.dataObject.data;
-    if (this.dataTableRef) {
-      this.dataTableRef.renderRows();
-    }
+  ngOnDestroy(): void { this.destroyed$.next(); this.destroyed$.complete(); this.resetData(); }
+  ngOnChanges(changes: SimpleChanges): void { this.setData(); }
+  setData(): void {
+    if (!this.dataObject?.columnHeaders) { return; }
+    const names = this.datatables.filterSystemColumns(this.dataObject.columnHeaders).map(c => c.columnName);
+    this.SELECT_NAME_FIELD = '__bancro_selection'; this.ACTION_NAME_FIELD = '__bancro_actions';
+    while (names.includes(this.SELECT_NAME_FIELD)) { this.SELECT_NAME_FIELD += '_'; }
+    while (names.includes(this.ACTION_NAME_FIELD)) { this.ACTION_NAME_FIELD += '_'; }
+    this.datatableColumns = [this.SELECT_NAME_FIELD, ...names, this.ACTION_NAME_FIELD];
+    this.datatableData = this.dataObject.data || [];
+    this.selection.clear(); this.isSelected = false;
+    if (this.dataTableRef) { this.dataTableRef.renderRows(); }
   }
-
-  resetData() {
-    this.datatableName = null;
-    this.datatableColumns = null;
-    this.datatableData = null;
+  resetData(): void { this.datatableColumns = []; this.datatableData = []; this.selection.clear(); }
+  getData(): void {
+    this.isLoading = true; this.error = '';
+    this.systemService.getEntityDatatable(this.entityId, this.datatableName).pipe(takeUntil(this.destroyed$),
+      finalize(() => this.isLoading = false)).subscribe({next: data => { this.dataObject = data; this.setData(); },
+        error: () => this.error = 'Entries could not be reloaded. Refresh this record to check their status.'});
   }
-
-  getData() {
-    this.isLoading = true;
-    this.systemService.getEntityDatatable(this.entityId, this.datatableName).subscribe((dataObject: any) => {
-      this.dataObject.data = dataObject.data;
-      this.showDeleteBotton = false;
-      if (this.dataTableRef) {
-        this.setData();
-      }
-      this.isSelected = false;
-      this.isLoading = false;
-     });
+  add(): void { this.openEditor(); }
+  edit(row: any): void { this.openEditor(row); }
+  private rowId(row: any): string {
+    const index = this.dataObject.columnHeaders.findIndex((c: any) => c.columnName.toLowerCase() === 'id');
+    return String(row.row[index]);
   }
-
-  /**
-   * Adds a new row to the given multi row data table.
-   */
-  add() {
-    let dataTableEntryObject: any = { locale: this.settingsService.language.code };
-    const dateTransformColumns: string[] = [];
-    const columns = this.datatables.filterSystemColumns(this.dataObject.columnHeaders);
-    const formfields: FormfieldBase[] = this.datatables.getFormfields(columns, dateTransformColumns, dataTableEntryObject);
-    const data = {
-      title: 'Add ' + this.datatableName + ' for ' + this.entityType,
-      formfields: formfields
-    };
-    const addDialogRef = this.dialog.open(FormDialogComponent, { data, width: '50rem' });
-    addDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
-        dateTransformColumns.forEach((column) => {
-          response.data.value[column] = this.dateUtils.formatDate(response.data.value[column], dataTableEntryObject.dateFormat);
-        });
-        dataTableEntryObject = { ...response.data.value, ...dataTableEntryObject };
-        this.systemService.addEntityDatatableEntry(this.entityId, this.datatableName, dataTableEntryObject).subscribe((result: any) => {
-          this.getData();
-        });
-      }
+  private openEditor(row?: any): void {
+    const columns = this.datatables.filterSystemColumns(this.dataObject.columnHeaders), payload: any = {};
+    const fields = this.datatables.getFormfields(columns, [], payload);
+    if (row) { fields.forEach((field, i) => field.value = this.datatables.valueForForm(columns[i], row.row[columns[i].idx])); }
+    const key = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+    this.dialog.open(FormDialogComponent, {data: {
+      title: (row ? 'Edit entry - ' : 'Add entry - ') + this.datatableName,
+      description: 'Custom information attached to this ' + this.entityType.toLowerCase() + '. Your entries stay open if saving fails.',
+      formfields: fields, layout: {columns: fields.length > 4 ? 2 : 1, addButtonText: 'Save entry'},
+      onSubmit: (values: any) => this.systemService.saveDataCollection(this.entityId, this.datatableName,
+        this.datatables.serializeFormValues(columns, values, payload), !!row, key, row ? this.rowId(row) : undefined)
+    }}).afterClosed().pipe(takeUntil(this.destroyed$)).subscribe(response => {
+      if (response?.data) { this.message = 'Entry submitted. Bank approval applies where configured.'; this.getData(); }
     });
   }
-
-  /**
-   * Deletes all rows of the given multi row data table.
-   */
-  delete() {
-    const deleteDataTableDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `the contents of ${this.datatableName}` }
-    });
-    deleteDataTableDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
-        this.systemService.deleteDatatableContent(this.entityId, this.datatableName).subscribe(() => {
-          this.getData();
-        });
-      }
-    });
-  }
-
-  /**
-   * Deletes all rows of the given multi row data table.
-   */
-  deleteSelected() {
-    const deleteDataTableDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `the ${this.selection.selected.length} items selected of ${this.datatableName}` }
-    });
-    deleteDataTableDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
-        this.isSelected = false;
-        this.selection.selected.forEach((data) => {
-          this.systemService.deleteDatatableEntry(this.entityId, data.row[0], this.datatableName).subscribe(() => {
-            this.datatableData.forEach((item: any, index: any) => {
-              if (item.row[0] === data.row[0]) {
-                this.datatableData.splice(index, 1);
-                this.dataTableRef.renderRows();
-                this.selection = new SelectionModel(true, []);
-                this.isSelected = (this.selection.selected.length > 0);
-              }
-            });
-          });
-        });
-      } else {
-        this.selection = new SelectionModel(true, []);
-        this.isSelected = (this.selection.selected.length > 0);
-      }
-    });
-  }
-
-  formatValue(data: any, columnName: string): any {
-    let value: any = '';
-    if (this.dataObject.columnHeaders) {
-      let idx = 0;
-      this.dataObject.columnHeaders.some((columnHeader: any) => {
-        if (columnHeader.columnName === columnName) {
-          const columnDisplayType = columnHeader.columnDisplayType;
-          value = data.row[idx];
-          if (columnDisplayType === 'DATE') {
-            value = this.dateFormat.transform(value);
-          } else if (columnDisplayType === 'DATETIME') {
-            value = this.dateTimeFormat.transform(value);
-          } else if (columnDisplayType === 'INTEGER' || columnDisplayType === 'DECIMAL') {
-            if (typeof value === 'number') {
-              value = this.numberFormat.transform(value);
-            }
-          }
-          return true;
-        }
-        idx += 1;
+  delete(): void {
+    this.dialog.open(DeleteDialogComponent, {data: {deleteContext: 'all entries in ' + this.datatableName}})
+      .afterClosed().pipe(takeUntil(this.destroyed$)).subscribe(response => {
+        if (!response?.delete) { return; }
+        this.isLoading = true;
+        this.systemService.deleteDatatableContent(this.entityId, this.datatableName).pipe(takeUntil(this.destroyed$),
+          finalize(() => this.isLoading = false)).subscribe({next: () => this.getData(),
+            error: () => this.error = 'Entries could not be deleted. Refresh the record to check their status.'});
       });
+  }
+  deleteSelected(): void {
+    const rows = [...this.selection.selected];
+    if (!rows.length || this.isLoading) { return; }
+    this.dialog.open(DeleteDialogComponent, {data: {deleteContext: 'the ' + rows.length + ' selected entries in ' + this.datatableName}})
+      .afterClosed().pipe(takeUntil(this.destroyed$)).subscribe(response => {
+        if (!response?.delete) { return; }
+        this.isLoading = true;
+        forkJoin(rows.map(row => this.systemService.deleteDatatableEntry(this.entityId, this.rowId(row), this.datatableName)))
+          .pipe(takeUntil(this.destroyed$), finalize(() => this.isLoading = false)).subscribe({next: () => this.getData(),
+            error: () => { this.getData(); this.message = 'Some deletion requests failed. The table is being refreshed to show the remaining entries.'; }});
+      });
+  }
+  formatValue(data: any, name: string): any {
+    const index = this.dataObject.columnHeaders.findIndex((column: any) => column.columnName === name);
+    const header = this.dataObject.columnHeaders[index], value = data.row[index];
+    if (value === null || value === undefined || value === '') { return 'Not provided'; }
+    if (header.columnDisplayType === 'DATE') { return this.dateFormat.transform(value); }
+    if (header.columnDisplayType === 'DATETIME') { return this.dateTimeFormat.transform(value); }
+    if (header.columnDisplayType === 'BOOLEAN') { return this.datatables.valueForForm(header, value) === true ? 'Yes' : 'No'; }
+    if (header.columnDisplayType === 'CODELOOKUP') {
+      return header.columnValues?.find((v: any) => String(v.id) === String(value))?.value || value;
     }
     return value;
   }
-
-  /** Whether the number of selected elements matches the total number of rows. */
-  isAllSelected() {
-    const numSelected = this.selection.selected;
-    return (this.datatableData.length === numSelected);
-  }
-
-  isAnySelected() {
-    return (this.selection.selected && this.selection.selected.length > 0);
-  }
-
-  /** Selects all rows if they are not all selected; otherwise clear selection. */
+  isAllSelected(): boolean { return this.datatableData.length > 0 && this.selection.selected.length === this.datatableData.length; }
+  isAnySelected(): boolean { return this.selection.selected.length > 0; }
   masterToggle(change: MatCheckboxChange): void {
-    if (change.checked) {
-      this.datatableData.forEach((row: any) => this.selection.select(row));
-    } else {
-      this.selection = new SelectionModel(true, []);
-    }
-    this.isSelected = (this.selection.selected.length > 0);
+    if (change.checked) { this.datatableData.forEach(row => this.selection.select(row)); } else { this.selection.clear(); }
+    this.isSelected = this.isAnySelected();
   }
-
-  itemToggle(data: any): void {
-    this.selection.toggle(data);
-    this.isSelected = (this.selection.selected.length > 0);
-  }
-
-  /** The label for the checkbox on the passed row */
-  checkboxLabel(row?: any): string {
-    if (!row) {
-      return `${this.isAllSelected() ? 'select' : 'deselect'} all`;
-    }
-    return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.position + 1}`;
-  }
-
-  isToDelete(data: any): string {
-    if (this.selection.isSelected(data)) {
-      return 'tobe-deleted';
-    }
-    return '';
-  }
-
-  getInputName(attr: string): string {
-    return this.datatables.getName(attr);
-  }
-
+  itemToggle(row: any): void { this.selection.toggle(row); this.isSelected = this.isAnySelected(); }
+  checkboxLabel(row?: any): string { return row ? 'Select entry ' + this.rowId(row) : (this.isAllSelected() ? 'Deselect all entries' : 'Select all entries'); }
+  isToDelete(row: any): string { return this.selection.isSelected(row) ? 'tobe-deleted' : ''; }
+  getInputName(name: string): string { return this.datatables.getName(name); }
 }

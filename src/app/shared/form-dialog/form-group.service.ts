@@ -14,7 +14,13 @@ export class FormGroupService {
     const group: any = {};
 
     formfields.forEach(formfield => {
-      group[formfield.controlName] = formfield.required ? new UntypedFormControl(formfield.value, Validators.required) : new UntypedFormControl(formfield.value);
+      const rules = [];
+      if (formfield.required) { rules.push(Validators.required); }
+      if (formfield.maxLength && !formfield.numericType) { rules.push(Validators.maxLength(formfield.maxLength)); }
+      if (formfield.numericType) {
+        rules.push(Validators.pattern(formfield.numericType === 'integer' ? /^-?[0-9]+$/ : /^-?[0-9]+(?:\.[0-9]+)?$/));
+      }
+      group[formfield.controlName] = new UntypedFormControl(formfield.value, rules);
     });
 
     return new UntypedFormGroup(group);

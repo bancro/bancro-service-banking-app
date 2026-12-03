@@ -1,3 +1,4 @@
+import { appliesToClientLegalForm } from 'app/core/utils/datatables';
 /** Angular Imports */
 import { Component, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -100,13 +101,9 @@ export class CreateClientComponent {
 
   setDatatables(): void {
     this.datatables = [];
-    let legalFormTypeVal = 'person';
-    if (this.legalFormType === 2) {
-      legalFormTypeVal = 'entity';
-    }
     if (this.clientTemplate.datatables) {
       this.clientTemplate.datatables.forEach((datatable: any) => {
-        if (datatable.entitySubType.toLowerCase() === legalFormTypeVal) {
+        if (appliesToClientLegalForm(datatable, this.legalFormType)) {
           this.datatables.push(datatable);
         }
       });

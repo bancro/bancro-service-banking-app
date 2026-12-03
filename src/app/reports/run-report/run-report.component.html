@@ -104,7 +104,7 @@
     </div>
 
     <div>
-      <bancro-report-table *ngIf="!hideTable && report.type === 'Bancro'" [dataObject]="dataObject"></bancro-report-table>
+      <mifosx-bancro-report-table *ngIf="!hideTable && report.type === 'Bancro'" [dataObject]="dataObject"></mifosx-bancro-report-table>
       <mifosx-table-and-sms *ngIf="!hideTable && report.type !== 'Bancro'" [dataObject]="dataObject"></mifosx-table-and-sms>
       <mifosx-chart *ngIf="!hideChart" [dataObject]="dataObject"></mifosx-chart>
       <mifosx-pentaho *ngIf="!hidePentaho" [dataObject]="dataObject"></mifosx-pentaho>

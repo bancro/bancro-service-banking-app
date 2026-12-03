@@ -1,36 +1,36 @@
 /** Angular Imports */
-import { Component, OnInit, TemplateRef, ElementRef, ViewChild, AfterViewInit } from "@angular/core";
-import { MatPaginator } from "@angular/material/paginator";
-import { MatSort } from "@angular/material/sort";
-import { MatTableDataSource } from "@angular/material/table";
-import { ActivatedRoute, Router } from "@angular/router";
-import { ExternalApisService } from "app/external-apis/external-apis.service";
+import { Component, OnInit, TemplateRef, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
+import { MatPaginator } from '@angular/material/paginator';
+import { MatSort } from '@angular/material/sort';
+import { MatTableDataSource } from '@angular/material/table';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ExternalApisService } from 'app/external-apis/external-apis.service';
 
 /** rxjs Imports */
-import { of } from "rxjs";
+import { of } from 'rxjs';
 
 /* Custom Services */
-import { PopoverService } from "../../configuration-wizard/popover/popover.service";
-import { ConfigurationWizardService } from "../../configuration-wizard/configuration-wizard.service";
-import { ProductsService } from "../products.service";
-import { AlertService } from "app/core/alert/alert.service";
+import { PopoverService } from '../../configuration-wizard/popover/popover.service';
+import { ConfigurationWizardService } from '../../configuration-wizard/configuration-wizard.service';
+import { ProductsService } from '../products.service';
+import { AlertService } from 'app/core/alert/alert.service';
 
 /**
  * Fixed Deposit Products component.
  */
 @Component({
-  selector: "mifosx-fixed-deposit-products",
-  templateUrl: "./fixed-deposit-products.component.html",
-  styleUrls: ["./fixed-deposit-products.component.scss"],
+  selector: 'mifosx-fixed-deposit-products',
+  templateUrl: './fixed-deposit-products.component.html',
+  styleUrls: ['./fixed-deposit-products.component.scss'],
 })
 export class FixedDepositProductsComponent implements OnInit, AfterViewInit {
   /** Fixed deposit products data. */
   fixedDepositProductData: any;
   /** Columns to be displayed in fixed deposit products table. */
-  displayedColumns: string[] = ["name", "shortName"];
+  displayedColumns: string[] = ['name', 'shortName'];
   /** Data source for fixed deposit products table. */
   dataSource: MatTableDataSource<any>;
-  canCreate: boolean = true;
+  canCreate = true;
   loading: Boolean;
   /** Paginator for fixed deposit products table. */
   @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
@@ -38,14 +38,14 @@ export class FixedDepositProductsComponent implements OnInit, AfterViewInit {
   @ViewChild(MatSort, { static: true }) sort: MatSort;
 
   /* Reference of create fixed product button */
-  @ViewChild("buttonCreateFixedProduct") buttonCreateFixedProduct: ElementRef<any>;
+  @ViewChild('buttonCreateFixedProduct') buttonCreateFixedProduct: ElementRef<any>;
   /* Template for popover on create fixed product button */
-  @ViewChild("templateButtonCreateFixedProduct") templateButtonCreateFixedProduct: TemplateRef<any>;
+  @ViewChild('templateButtonCreateFixedProduct') templateButtonCreateFixedProduct: TemplateRef<any>;
   /* Reference of fixed deposit products table */
-  @ViewChild("fixedProductsTable") fixedProductsTable: ElementRef<any>;
+  @ViewChild('fixedProductsTable') fixedProductsTable: ElementRef<any>;
   /* Template for popover on fixed deposit products table */
-  @ViewChild("templateFixedProductsTable") templateFixedProductsTable: TemplateRef<any>;
-  @ViewChild("hiddenFileInput") hiddenFileInput: ElementRef<HTMLInputElement>;
+  @ViewChild('templateFixedProductsTable') templateFixedProductsTable: TemplateRef<any>;
+  @ViewChild('hiddenFileInput') hiddenFileInput: ElementRef<HTMLInputElement>;
   /**
    * Retrieves the fixed deposit products data from `resolve`.
    * @param {ActivatedRoute} route Activated Route.
@@ -91,18 +91,18 @@ export class FixedDepositProductsComponent implements OnInit, AfterViewInit {
           this.fixedDepositProductData = [...data].reverse();
 
             this.setFixedDepositProducts();
-            this.alertService.alert({ type: "Import Success", message: "Data import successful" });
+            this.alertService.alert({ type: 'Import Success', message: 'Data import successful' });
           });
         },
         (error) => {
           this.loading = false;
-          this.alertService.alert({ type: "Unknown Error", message: "Data import failed" });
-          console.error("API Error:", error);
+          this.alertService.alert({ type: 'Unknown Error', message: 'Data import failed' });
+          console.error('API Error:', error);
         },
       );
     } else {
       this.loading = false;
-      console.error("Invalid Legal Form ID or No File Selected");
+      console.error('Invalid Legal Form ID or No File Selected');
     }
   }
   onFileChange(event: any): void {
@@ -128,14 +128,14 @@ export class FixedDepositProductsComponent implements OnInit, AfterViewInit {
     this.route.url.subscribe((segments) => {
       const path = segments?.[0]?.path; // safely get the first segment
 
-      if (path === "custom-fixed-deposit-products") {
+      if (path === 'custom-fixed-deposit-products') {
         productsToDisplay = this.fixedDepositProductData.filter(
-          (item: { name: string }) => item.name?.includes("_CUSTOM"),
+          (item: { name: string }) => item.name?.includes('_CUSTOM'),
         );
         this.canCreate = false;
       } else {
         productsToDisplay = this.fixedDepositProductData.filter(
-          (item: { name: string }) => !item.name?.includes("_CUSTOM"),
+          (item: { name: string }) => !item.name?.includes('_CUSTOM'),
         );
         this.canCreate = true;
       }
@@ -155,7 +155,7 @@ export class FixedDepositProductsComponent implements OnInit, AfterViewInit {
         this.showPopover(
           this.templateButtonCreateFixedProduct,
           this.buttonCreateFixedProduct.nativeElement,
-          "bottom",
+          'bottom',
           true,
         );
       });
@@ -163,7 +163,7 @@ export class FixedDepositProductsComponent implements OnInit, AfterViewInit {
 
     if (this.configurationWizardService.showFixedDepositProductsList === true) {
       setTimeout(() => {
-        this.showPopover(this.templateFixedProductsTable, this.fixedProductsTable.nativeElement, "top", true);
+        this.showPopover(this.templateFixedProductsTable, this.fixedProductsTable.nativeElement, 'top', true);
       });
     }
   }
@@ -191,7 +191,7 @@ export class FixedDepositProductsComponent implements OnInit, AfterViewInit {
     this.configurationWizardService.showFixedDepositProductsPage = false;
     this.configurationWizardService.showFixedDepositProductsList = false;
     this.configurationWizardService.showRecurringDepositProducts = true;
-    this.router.navigate(["/products"]);
+    this.router.navigate(['/products']);
   }
 
   /**
@@ -201,6 +201,6 @@ export class FixedDepositProductsComponent implements OnInit, AfterViewInit {
     this.configurationWizardService.showFixedDepositProductsPage = false;
     this.configurationWizardService.showFixedDepositProductsList = false;
     this.configurationWizardService.showFixedDepositProducts = true;
-    this.router.navigate(["/products"]);
+    this.router.navigate(['/products']);
   }
 }

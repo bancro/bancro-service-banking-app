@@ -8,7 +8,6 @@ import { ReportsRoutingModule } from 'app/reports/reports-routing.module';
 
 /** Custom Components */
 import { CreditReturnComponent } from './credit-return/credit-return.component';
-import { BancroReportTableComponent } from './run-report/bancro-table/bancro-table.component';
 import { ReportsComponent } from './reports.component';
 import { RunReportComponent } from './run-report/run-report.component';
 import { TableAndSmsComponent } from './run-report/table-and-sms/table-and-sms.component';
@@ -30,7 +29,6 @@ import { XBRLReportComponent } from './xbrl-report/xbrl-report.component';
   declarations: [
     CreditReturnComponent,
     ReportsComponent,
-    BancroReportTableComponent,
     RunReportComponent,
     TableAndSmsComponent,
     ChartComponent,

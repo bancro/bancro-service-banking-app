@@ -1,5 +1,7 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { finalize, timeout, map } from 'rxjs/operators';
 /** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { inject, Component, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 /** Custom Components */
@@ -21,6 +23,9 @@ import { SettingsService } from 'app/settings/settings.service';
   styleUrls: ['./create-recurring-deposit-product.component.scss']
 })
 export class CreateRecurringDepositProductComponent implements OnInit {
+  readonly orientation$ = inject(BreakpointObserver).observe('(max-width: 767px)').pipe(map(state => state.matches ? 'vertical' as const : 'horizontal' as const));
+  saving = false;
+  saveError = '';
 
   @ViewChild(RecurringDepositProductDetailsStepComponent, { static: true }) recurringDepositProductDetailsStep: RecurringDepositProductDetailsStepComponent;
   @ViewChild(RecurringDepositProductCurrencyStepComponent, { static: true }) recurringDepositProductCurrencyStep: RecurringDepositProductCurrencyStepComponent;
@@ -100,6 +105,10 @@ export class CreateRecurringDepositProductComponent implements OnInit {
   }
 
   submit() {
+    if (this.saving) { return; }
+    if (!this.recurringDepositProductFormValid) { this.saveError = 'Complete the required fields in each section before saving.'; return; }
+    this.saving = true; this.saveError = '';
+
     // TODO: Update once language and date settings are setup
     const recurringDepositProduct = {
       ...this.recurringDepositProduct,
@@ -110,9 +119,9 @@ export class CreateRecurringDepositProductComponent implements OnInit {
       recurringDepositProduct.description = '';
     }
     delete recurringDepositProduct.advancedAccountingRules;
-    this.productsService.createRecurringDepositProduct(recurringDepositProduct)
-      .subscribe((response: any) => {
-        this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
+    this.productsService.createRecurringDepositProduct(recurringDepositProduct).pipe(timeout(60000), finalize(() => this.saving = false)).subscribe({
+        next: (response: any) => { this.router.navigate(['../', response.resourceId], { relativeTo: this.route }); },
+        error: (error: any) => { this.saveError = error?.error?.defaultUserMessage || 'The product could not be confirmed as saved. Your entries are preserved. Check the product list before retrying after a timeout.'; }
       });
   }
 

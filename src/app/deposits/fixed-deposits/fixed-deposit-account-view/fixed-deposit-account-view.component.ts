@@ -1,33 +1,33 @@
 /** Angular Imports */
-import { Component, OnInit } from "@angular/core";
-import { ActivatedRoute, Router } from "@angular/router";
-import { MatDialog } from "@angular/material/dialog";
-import { MatSnackBar } from "@angular/material/snack-bar";
-import { of } from "rxjs";
-import { catchError } from "rxjs/operators";
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 /** Custom Dialogs */
-import { DeleteDialogComponent } from "app/shared/delete-dialog/delete-dialog.component";
-import { CalculateInterestDialogComponent } from "./custom-dialogs/calculate-interest-dialog/calculate-interest-dialog.component";
-import { PostInterestDialogComponent } from "./custom-dialogs/post-interest-dialog/post-interest-dialog.component";
-import { ToggleWithholdTaxDialogComponent } from "./custom-dialogs/toggle-withhold-tax-dialog/toggle-withhold-tax-dialog.component";
-import { BancroCommandDialogComponent } from "./custom-dialogs/bancro-command-dialog/bancro-command-dialog.component";
+import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
+import { CalculateInterestDialogComponent } from './custom-dialogs/calculate-interest-dialog/calculate-interest-dialog.component';
+import { PostInterestDialogComponent } from './custom-dialogs/post-interest-dialog/post-interest-dialog.component';
+import { ToggleWithholdTaxDialogComponent } from './custom-dialogs/toggle-withhold-tax-dialog/toggle-withhold-tax-dialog.component';
+import { BancroCommandDialogComponent } from './custom-dialogs/bancro-command-dialog/bancro-command-dialog.component';
 
 /** Custom Button Config. */
-import { FixedDepositsButtonsConfiguration } from "./fixed-deposits-buttons.config";
+import { FixedDepositsButtonsConfiguration } from './fixed-deposits-buttons.config';
 
 /** Custom Services */
-import { FixedDepositsService } from "../fixed-deposits.service";
-import { SavingsService } from "app/savings/savings.service";
-import { ExternalApisService } from "app/external-apis/external-apis.service";
+import { FixedDepositsService } from '../fixed-deposits.service';
+import { SavingsService } from 'app/savings/savings.service';
+import { ExternalApisService } from 'app/external-apis/external-apis.service';
 
 /**
  * Fixed Deposits Account View Component
  */
 @Component({
-  selector: "mifosx-fixed-deposit-account-view",
-  templateUrl: "./fixed-deposit-account-view.component.html",
-  styleUrls: ["./fixed-deposit-account-view.component.scss"],
+  selector: 'mifosx-fixed-deposit-account-view',
+  templateUrl: './fixed-deposit-account-view.component.html',
+  styleUrls: ['./fixed-deposit-account-view.component.scss'],
 })
 export class FixedDepositAccountViewComponent implements OnInit {
   /** Fixed Deposits Account Data */
@@ -44,15 +44,15 @@ export class FixedDepositAccountViewComponent implements OnInit {
   buttonConfig: FixedDepositsButtonsConfiguration;
 
   private readonly commandTitles: Record<string, string> = {
-    payUpfrontInterest: "Pay Upfront Interest",
-    liquidateInterest: "Liquidate Interest",
-    liquidatePrincipal: "Liquidate Principal",
-    liquidatePrincipalAndInterest: "Liquidate Principal + Interest",
-    topupPrincipal: "Top Up Principal",
-    changeInterestRate: "Change Interest Rate",
-    postAccounting: "Post Accounting",
-    retryAccounting: "Retry Accounting",
-    reverseBancroEvent: "Reverse Bancro Event",
+    payUpfrontInterest: 'Pay Upfront Interest',
+    liquidateInterest: 'Liquidate Interest',
+    liquidatePrincipal: 'Liquidate Principal',
+    liquidatePrincipalAndInterest: 'Liquidate Principal + Interest',
+    topupPrincipal: 'Top Up Principal',
+    changeInterestRate: 'Change Interest Rate',
+    postAccounting: 'Post Accounting',
+    retryAccounting: 'Retry Accounting',
+    reverseBancroEvent: 'Reverse Bancro Event',
   };
 
   /**
@@ -89,14 +89,14 @@ export class FixedDepositAccountViewComponent implements OnInit {
   setConditionalButtons() {
     const status = this.fixedDepositsAccountData.status.value;
     this.buttonConfig = new FixedDepositsButtonsConfiguration(status);
-    if (this.fixedDepositsAccountData.taxGroup && status === "Active") {
+    if (this.fixedDepositsAccountData.taxGroup && status === 'Active') {
       if (this.fixedDepositsAccountData.withHoldTax) {
         this.buttonConfig.addOption({
-          name: "Disable Withhold Tax",
+          name: 'Disable Withhold Tax',
         });
       } else {
         this.buttonConfig.addOption({
-          name: "Enable Withhold Tax",
+          name: 'Enable Withhold Tax',
         });
       }
     }
@@ -371,63 +371,63 @@ export class FixedDepositAccountViewComponent implements OnInit {
    */
   doAction(name: string) {
     switch (name) {
-      case "Approve":
-      case "Reject":
-      case "Activate":
-      case "Close":
-      case "Undo Approval":
-      case "Add Charge":
-      case "Withdraw By Client":
-      case "Premature Close":
+      case 'Approve':
+      case 'Reject':
+      case 'Activate':
+      case 'Close':
+      case 'Undo Approval':
+      case 'Add Charge':
+      case 'Withdraw By Client':
+      case 'Premature Close':
         this.router.navigate([`actions/${name}`], { relativeTo: this.route });
         break;
-      case "Modify Application":
-        this.router.navigate(["edit"], { relativeTo: this.route });
+      case 'Modify Application':
+        this.router.navigate(['edit'], { relativeTo: this.route });
         break;
-      case "Delete":
+      case 'Delete':
         this.deleteFixedDepositsAccount();
         break;
-      case "Calculate Interest":
+      case 'Calculate Interest':
         this.calculateInterest();
         break;
-      case "Post Interest":
+      case 'Post Interest':
         this.postInterest();
         break;
-      case "Enable Withhold Tax":
+      case 'Enable Withhold Tax':
         this.enableWithHoldTax();
         break;
-      case "Disable Withhold Tax":
+      case 'Disable Withhold Tax':
         this.disableWithHoldTax();
         break;
-      case "Download Deal Certificate":
+      case 'Download Deal Certificate':
         this.downloadDealCertificate();
         break;
-      case "Pay Upfront Interest":
-        this.handleBancroCommand("payUpfrontInterest");
+      case 'Pay Upfront Interest':
+        this.handleBancroCommand('payUpfrontInterest');
         break;
-      case "Liquidate Interest":
-        this.handleBancroCommand("liquidateInterest");
+      case 'Liquidate Interest':
+        this.handleBancroCommand('liquidateInterest');
         break;
-      case "Liquidate Principal":
-        this.handleBancroCommand("liquidatePrincipal");
+      case 'Liquidate Principal':
+        this.handleBancroCommand('liquidatePrincipal');
         break;
-      case "Liquidate Principal + Interest":
-        this.handleBancroCommand("liquidatePrincipalAndInterest");
+      case 'Liquidate Principal + Interest':
+        this.handleBancroCommand('liquidatePrincipalAndInterest');
         break;
-      case "Top Up Principal":
-        this.handleBancroCommand("topupPrincipal");
+      case 'Top Up Principal':
+        this.handleBancroCommand('topupPrincipal');
         break;
-      case "Change Interest Rate":
-        this.handleBancroCommand("changeInterestRate");
+      case 'Change Interest Rate':
+        this.handleBancroCommand('changeInterestRate');
         break;
-      case "Post Accounting":
-        this.handleBancroCommand("postAccounting");
+      case 'Post Accounting':
+        this.handleBancroCommand('postAccounting');
         break;
-      case "Retry Accounting":
-        this.handleBancroCommand("retryAccounting");
+      case 'Retry Accounting':
+        this.handleBancroCommand('retryAccounting');
         break;
-      case "Reverse Bancro Event":
-        this.handleBancroCommand("reverseBancroEvent");
+      case 'Reverse Bancro Event':
+        this.handleBancroCommand('reverseBancroEvent');
         break;
     }
   }
@@ -445,7 +445,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
     this.fixedDepositsService.getBancroDetails(this.fixedDepositsAccountData.id)
       .pipe(
         catchError((error: any) => {
-          this.bancroDetailsError = error?.error?.defaultUserMessage || error?.error?.developerMessage || "Bancro details are not available.";
+          this.bancroDetailsError = error?.error?.defaultUserMessage || error?.error?.developerMessage || 'Bancro details are not available.';
           return of(null);
         })
       )
@@ -470,7 +470,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
     deleteFixedDepositsAccountDialogRef.afterClosed().subscribe((response: any) => {
       if (response.delete) {
         this.fixedDepositsService.deleteFixedDepositsAccount(this.fixedDepositsAccountData.id).subscribe(() => {
-          this.router.navigate(["../../"], { relativeTo: this.route });
+          this.router.navigate(['../../'], { relativeTo: this.route });
         });
       }
     });
@@ -484,7 +484,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
     calculateInterestAccountDialogRef.afterClosed().subscribe((response: any) => {
       if (response.confirm) {
         this.fixedDepositsService
-          .executeFixedDepositsAccountCommand(this.fixedDepositsAccountData.id, "calculateInterest", {})
+          .executeFixedDepositsAccountCommand(this.fixedDepositsAccountData.id, 'calculateInterest', {})
           .subscribe(() => {
             this.reload();
           });
@@ -500,7 +500,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
     postInterestAccountDialogRef.afterClosed().subscribe((response: any) => {
       if (response.confirm) {
         this.fixedDepositsService
-          .executeFixedDepositsAccountCommand(this.fixedDepositsAccountData.id, "postInterest", {})
+          .executeFixedDepositsAccountCommand(this.fixedDepositsAccountData.id, 'postInterest', {})
           .subscribe(() => {
             this.reload();
           });
@@ -533,7 +533,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
 
     const title = this.commandTitles[command] ?? command;
     const dialogRef = this.dialog.open(BancroCommandDialogComponent, {
-      width: "540px",
+      width: '540px',
       data: {
         command,
         title,
@@ -558,14 +558,14 @@ export class FixedDepositAccountViewComponent implements OnInit {
 
             const accountingStatus = response?.accountingStatus || response?.accounting?.accountingStatus;
             const accountingError = response?.accounting?.error || response?.accountingErrorMessage;
-            if (accountingStatus === "FAILED") {
+            if (accountingStatus === 'FAILED') {
               this.snackBar.open(
-                accountingError || "Bancro command was recorded, but accounting posting failed and can be retried.",
-                "Close",
+                accountingError || 'Bancro command was recorded, but accounting posting failed and can be retried.',
+                'Close',
                 { duration: 8000 }
               );
             } else {
-              this.snackBar.open("Bancro fixed deposit command completed.", "Close", { duration: 4000 });
+              this.snackBar.open('Bancro fixed deposit command completed.', 'Close', { duration: 4000 });
             }
             this.reload();
           },
@@ -573,8 +573,8 @@ export class FixedDepositAccountViewComponent implements OnInit {
             const message = error?.error?.defaultUserMessage
               || error?.error?.developerMessage
               || error?.error?.errors?.[0]?.defaultUserMessage
-              || "Bancro fixed deposit command failed.";
-            this.snackBar.open(message, "Close", { duration: 8000 });
+              || 'Bancro fixed deposit command failed.';
+            this.snackBar.open(message, 'Close', { duration: 8000 });
           }
         });
       }
@@ -592,7 +592,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
     deleteSavingsAccountDialogRef.afterClosed().subscribe((response: any) => {
       if (response.confirm) {
         this.savingsService
-          .executeSavingsAccountUpdateCommand(this.fixedDepositsAccountData.id, "updateWithHoldTax", {
+          .executeSavingsAccountUpdateCommand(this.fixedDepositsAccountData.id, 'updateWithHoldTax', {
             withHoldTax: true,
           })
           .subscribe(() => {
@@ -613,7 +613,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
     disableWithHoldTaxDialogRef.afterClosed().subscribe((response: any) => {
       if (response.confirm) {
         this.savingsService
-          .executeSavingsAccountUpdateCommand(this.fixedDepositsAccountData.id, "updateWithHoldTax", {
+          .executeSavingsAccountUpdateCommand(this.fixedDepositsAccountData.id, 'updateWithHoldTax', {
             withHoldTax: false,
           })
           .subscribe(() => {

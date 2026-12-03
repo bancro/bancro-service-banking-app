@@ -708,27 +708,27 @@ export class SystemService {
 
   getEntityDatatable(entityId: string, datatableName: string) {
     const httpParams = new HttpParams().set('genericResultSet', 'true');
-    return this.http.get(`/datatables/${datatableName}/${entityId}`, { params: httpParams });
+    return this.http.get(`/datatables/${encodeURIComponent(datatableName)}/${encodeURIComponent(entityId)}`, { params: httpParams });
   }
 
   addEntityDatatableEntry(entityId: string, datatableName: string, data: any) {
     const httpParams = new HttpParams().set('genericResultSet', 'true');
-    return this.http.post(`/datatables/${datatableName}/${entityId}`, data, { params: httpParams });
+    return this.http.post(`/datatables/${encodeURIComponent(datatableName)}/${encodeURIComponent(entityId)}`, data, { params: httpParams });
   }
 
   editEntityDatatableEntry(entityId: string, datatableName: string, data: any) {
     const httpParams = new HttpParams().set('genericResultSet', 'true');
-    return this.http.put(`/datatables/${datatableName}/${entityId}`, data, { params: httpParams });
+    return this.http.put(`/datatables/${encodeURIComponent(datatableName)}/${encodeURIComponent(entityId)}`, data, { params: httpParams });
   }
 
   deleteDatatableContent(entityId: string, datatableName: string) {
     const httpParams = new HttpParams().set('genericResultSet', 'true');
-    return this.http.delete(`/datatables/${datatableName}/${entityId}`, { params: httpParams });
+    return this.http.delete(`/datatables/${encodeURIComponent(datatableName)}/${encodeURIComponent(entityId)}`, { params: httpParams });
   }
 
   deleteDatatableEntry(entityId: string, rowId: string, datatableName: string) {
     const httpParams = new HttpParams().set('genericResultSet', 'true');
-    return this.http.delete(`/datatables/${datatableName}/${entityId}/${rowId}`, { params: httpParams });
+    return this.http.delete(`/datatables/${encodeURIComponent(datatableName)}/${encodeURIComponent(entityId)}/${rowId}`, { params: httpParams });
   }
 
   getCOBCatchUpStatus() {
@@ -738,5 +738,12 @@ export class SystemService {
   runCOBCatchUp() {
     const emptyData = {};
     return this.http.post(`/loans/catch-up`, emptyData);
+  }
+
+  saveDataCollection(entityId: string, table: string, values: any, editing: boolean, retryKey: string, rowId?: string): import('rxjs').Observable<any> {
+    const url = '/datatables/' + encodeURIComponent(table) + '/' + encodeURIComponent(entityId)
+      + (rowId ? '/' + encodeURIComponent(rowId) : '');
+    const options = {headers: {'Idempotency-Key': retryKey}};
+    return editing ? this.http.skipErrorHandler().put(url, values, options) : this.http.skipErrorHandler().post(url, values, options);
   }
 }

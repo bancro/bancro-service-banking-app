@@ -1,14 +1,16 @@
 <div [formGroup]="form" fxFlexFill>
 
-  <div *ngIf="formfield.controlType==='input' || formfield.controlType==='select'" fxFlexFill>
+  <div *ngIf="formfield.controlType==='input' || formfield.controlType==='select' || formfield.controlType==='textarea'" fxFlexFill>
 
      <mat-form-field appearance="outline"  fxFlexFill>
 
       <mat-label>{{ formfield.label }}</mat-label>
 
       <input *ngIf="formfield.controlType==='input'" [type]="formfield.type" matInput
-        [formControlName]="formfield.controlName" [required]="formfield.required">
+        [formControlName]="formfield.controlName" [required]="formfield.required" [attr.maxlength]="formfield.maxLength || null" [attr.inputmode]="formfield.inputMode || null" [attr.step]="formfield.step || null">
 
+      <textarea *ngIf="formfield.controlType==='textarea'" matInput rows="4" [formControlName]="formfield.controlName" [required]="formfield.required" [attr.maxlength]="formfield.maxLength || null"></textarea>
+      <mat-hint *ngIf="formfield.hint">{{formfield.hint}}</mat-hint>
       <mat-select *ngIf="formfield.controlType==='select'" [formControlName]="formfield.controlName"
         [required]="formfield.required">
         <mat-option *ngFor="let option of formfield.options.data" [value]="option[formfield.options.value]">
@@ -19,6 +21,9 @@
       <mat-error *ngIf="form.controls[formfield.controlName].hasError('required')">
         {{ formfield.label }} is <strong>required</strong>
       </mat-error>
+      <mat-error *ngIf="form.controls[formfield.controlName].hasError('server')">{{form.controls[formfield.controlName].getError('server')}}</mat-error>
+      <mat-error *ngIf="form.controls[formfield.controlName].hasError('pattern')">Enter a valid {{formfield.numericType === 'integer' ? 'whole number' : 'decimal number'}}.</mat-error>
+      <mat-error *ngIf="form.controls[formfield.controlName].hasError('maxlength')">Use at most {{formfield.maxLength}} characters.</mat-error>
 
     </mat-form-field>
 
@@ -35,7 +40,7 @@
     </mat-error>
   </mat-form-field>
 
-   <mat-form-field appearance="outline"  fxFlexFill *ngIf="formfield.controlType==='datetimepicker'" (click)="datePicker.open()">
+   <mat-form-field appearance="outline"  fxFlexFill *ngIf="formfield.controlType==='datetimepicker'" (click)="datetimePicker.open()">
     <mat-label>{{ formfield.label }}</mat-label>
     <input matInput [ngxMatDatetimePicker]="datetimePicker" [min]="formfield.minDate" [max]="formfield.maxDate"
       [formControlName]="formfield.controlName" [required]="formfield.required">

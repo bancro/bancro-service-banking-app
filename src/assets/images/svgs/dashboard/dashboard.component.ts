@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'app-dashboard-svg',
+  selector: 'mifosx-dashboard-svg',
   templateUrl: './dashboard.component.svg',
   styleUrls: ['./dashboard.component.css']
 })

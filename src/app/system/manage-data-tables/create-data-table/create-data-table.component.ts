@@ -1,37 +1,40 @@
+import { finalize, timeout } from 'rxjs/operators';
 /** Angular Imports */
-import { Component, OnInit, TemplateRef, ElementRef, ViewChild, AfterViewInit } from "@angular/core";
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from "@angular/forms";
-import { ActivatedRoute, Router } from "@angular/router";
-import { MatDialog } from "@angular/material/dialog";
-import { MatPaginator } from "@angular/material/paginator";
-import { MatSort } from "@angular/material/sort";
-import { MatTableDataSource } from "@angular/material/table";
+import { Component, OnInit, TemplateRef, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
+import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
+import { MatPaginator } from '@angular/material/paginator';
+import { MatSort } from '@angular/material/sort';
+import { MatTableDataSource } from '@angular/material/table';
 
 /** Custom Services */
-import { SystemService } from "../../system.service";
-import { PopoverService } from "../../../configuration-wizard/popover/popover.service";
-import { ConfigurationWizardService } from "../../../configuration-wizard/configuration-wizard.service";
+import { SystemService } from '../../system.service';
+import { PopoverService } from '../../../configuration-wizard/popover/popover.service';
+import { ConfigurationWizardService } from '../../../configuration-wizard/configuration-wizard.service';
 
 /** Data Import */
-import { appTableData, entitySubTypeData, savingsSubTypeData } from "../app-table-data";
+import { appTableData, entitySubTypeData, savingsSubTypeData } from '../app-table-data';
 
 /** Custom Components */
-import { ColumnDialogComponent } from "../column-dialog/column-dialog.component";
-import { DeleteDialogComponent } from "app/shared/delete-dialog/delete-dialog.component";
+import { ColumnDialogComponent } from '../column-dialog/column-dialog.component';
+import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
 
 /** Custom Dialog Component */
-import { ContinueSetupDialogComponent } from "../../../configuration-wizard/continue-setup-dialog/continue-setup-dialog.component";
-import { DatatableColumn } from "../datatable-column.model";
+import { ContinueSetupDialogComponent } from '../../../configuration-wizard/continue-setup-dialog/continue-setup-dialog.component';
+import { DatatableColumn } from '../datatable-column.model';
 
 /**
  * Create Data Table Component.
  */
 @Component({
-  selector: "mifosx-create-data-table",
-  templateUrl: "./create-data-table.component.html",
-  styleUrls: ["./create-data-table.component.scss"],
+  selector: 'mifosx-create-data-table',
+  templateUrl: './create-data-table.component.html',
+  styleUrls: ['./create-data-table.component.scss']
 })
 export class CreateDataTableComponent implements OnInit, AfterViewInit {
+  saving = false;
+  formError = '';
   /** Data Table Form */
   dataTableForm: UntypedFormGroup;
   /** Application Table Data */
@@ -52,10 +55,10 @@ export class CreateDataTableComponent implements OnInit, AfterViewInit {
     columnCodes: undefined,
     type: undefined,
     isColumnUnique: undefined,
-    isColumnIndexed: undefined,
+    isColumnIndexed: undefined
   };
   /** Columns to be displayed in columns table. */
-  displayedColumns: string[] = ["name", "type", "length", "code", "mandatory", "unique", "indexed", "actions"];
+  displayedColumns: string[] = ['name', 'type', 'length', 'code', 'mandatory', 'unique', 'indexed', 'actions'];
   /** Data source for columns table. */
   dataSource: MatTableDataSource<any>;
   /** Paginator for columns table. */
@@ -64,9 +67,9 @@ export class CreateDataTableComponent implements OnInit, AfterViewInit {
   @ViewChild(MatSort, { static: true }) sort: MatSort;
 
   /* Reference of create datatables form */
-  @ViewChild("dataTableFormRef") dataTableFormRef: ElementRef<any>;
+  @ViewChild('dataTableFormRef') dataTableFormRef: ElementRef<any>;
   /* Template for popover on create datatables form */
-  @ViewChild("templateDataTableFormRef") templateDataTableFormRef: TemplateRef<any>;
+  @ViewChild('templateDataTableFormRef') templateDataTableFormRef: TemplateRef<any>;
 
   /**
    * Retrieves the column codes data from `resolve`.
@@ -85,7 +88,7 @@ export class CreateDataTableComponent implements OnInit, AfterViewInit {
     private router: Router,
     private dialog: MatDialog,
     private configurationWizardService: ConfigurationWizardService,
-    private popoverService: PopoverService,
+    private popoverService: PopoverService
   ) {
     this.route.data.subscribe((data: { columnCodes: any }) => {
       this.dataForDialog.columnCodes = data.columnCodes;
@@ -99,8 +102,9 @@ export class CreateDataTableComponent implements OnInit, AfterViewInit {
     this.createDataTableForm();
     this.setColumns();
     this.dataTableForm.controls.apptableName.valueChanges.subscribe((value: any) => {
-      this.showEntitySubType = value === "m_client";
-      this.showSavingsSubType = value === "m_savings_product";
+      this.dataTableForm.controls.entitySubType.setValue('');
+      this.showEntitySubType = value === 'm_client';
+      this.showSavingsSubType = value === 'm_savings_product';
     });
   }
 
@@ -118,10 +122,13 @@ export class CreateDataTableComponent implements OnInit, AfterViewInit {
    */
   createDataTableForm() {
     this.dataTableForm = this.formBuilder.group({
-      datatableName: ["", Validators.required],
-      apptableName: ["", Validators.required],
+      datatableName: [
+        '',
+        [Validators.required, Validators.maxLength(50), Validators.pattern(/^[A-Za-z][A-Za-z0-9 _-]*$/)]
+      ],
+      apptableName: ['', Validators.required],
       multiRow: [false],
-      entitySubType: [""],
+      entitySubType: ['']
     });
   }
 
@@ -129,6 +136,10 @@ export class CreateDataTableComponent implements OnInit, AfterViewInit {
    * Adds a new column.
    */
   addColumn() {
+    if (this.columnData.length >= 100) {
+      this.formError = 'A form can have up to 100 custom fields.';
+      return;
+    }
     this.dataForDialog.columnName = undefined;
     this.dataForDialog.columnDisplayType = undefined;
     this.dataForDialog.isColumnNullable = undefined;
@@ -136,14 +147,22 @@ export class CreateDataTableComponent implements OnInit, AfterViewInit {
     this.dataForDialog.columnCode = undefined;
     this.dataForDialog.isColumnUnique = undefined;
     this.dataForDialog.isColumnIndexed = undefined;
-    this.dataForDialog.type = "new";
+    this.dataForDialog.type = 'new';
     const addColumnDialogRef = this.dialog.open(ColumnDialogComponent, {
-      data: this.dataForDialog,
-      height: "450px",
-      width: "400px",
+      data: {
+        ...this.dataForDialog,
+        existingColumnNames: this.columnData
+          .map(c => c.columnName)
+          .filter(name => name !== this.dataForDialog.columnName)
+      },
+      height: '450px',
+      width: '400px'
     });
     addColumnDialogRef.afterClosed().subscribe((response: any) => {
-      if (response !== "") {
+      if (response && response.name) {
+        if (!this.validColumn(response.name)) {
+          return;
+        }
         this.columnData.push({
           columnName: response.name,
           columnDisplayType: response.type,
@@ -152,7 +171,7 @@ export class CreateDataTableComponent implements OnInit, AfterViewInit {
           isColumnIndexed: response.indexed,
           columnLength: response.length,
           columnCode: response.code,
-          type: "new",
+          type: 'new'
         });
         this.dataSource.connect().next(this.columnData);
       }
@@ -164,7 +183,6 @@ export class CreateDataTableComponent implements OnInit, AfterViewInit {
    * @param {any} column Column.
    */
   editColumn(column: any) {
-   
     this.dataForDialog.columnName = column.columnName;
     this.dataForDialog.columnDisplayType = column.columnDisplayType;
     this.dataForDialog.isColumnNullable = !column.isColumnNullable;
@@ -174,22 +192,29 @@ export class CreateDataTableComponent implements OnInit, AfterViewInit {
     this.dataForDialog.columnCode = column.columnCode;
     this.dataForDialog.type = column.type;
     const editColumnDialogRef = this.dialog.open(ColumnDialogComponent, {
-      data: this.dataForDialog,
-      height: "450px",
-      width: "400px",
+      data: {
+        ...this.dataForDialog,
+        existingColumnNames: this.columnData
+          .map(c => c.columnName)
+          .filter(name => name !== this.dataForDialog.columnName)
+      },
+      height: '450px',
+      width: '400px'
     });
     editColumnDialogRef.afterClosed().subscribe((response: any) => {
-
-      if (response !== "") {
-        this.columnData[this.columnData.findIndex((newColumn) => newColumn.columnName === column.columnName)] = {
+      if (response && response.name) {
+        if (!this.validColumn(response.name, column.columnName)) {
+          return;
+        }
+        this.columnData[this.columnData.findIndex(newColumn => newColumn.columnName === column.columnName)] = {
           columnName: response.name || column.columnName,
           columnDisplayType: response.type || column.columnDisplayType,
-          isColumnNullable: response?.mandatory !== undefined ? !response.mandatory : !column.isColumnNullable,
-          isColumnUnique: response.unique || column.isColumnUnique,
-          isColumnIndexed: response.indexed || column.isColumnIndexed,
+          isColumnNullable: response?.mandatory !== undefined ? !response.mandatory : column.isColumnNullable,
+          isColumnUnique: response.unique ?? column.isColumnUnique,
+          isColumnIndexed: response.indexed ?? column.isColumnIndexed,
           columnLength: response.length || column.columnLength,
           columnCode: response.code || column.columnCode,
-          type: "existing",
+          type: 'existing'
         };
         this.dataSource.connect().next(this.columnData);
       }
@@ -202,10 +227,10 @@ export class CreateDataTableComponent implements OnInit, AfterViewInit {
    */
   deleteColumn(column: any) {
     const deleteColumnDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `column ${column.name}` },
+      data: { deleteContext: `column ${column.name}` }
     });
     deleteColumnDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.columnData.splice(this.columnData.indexOf(column), 1);
         this.dataSource.connect().next(this.columnData);
       }
@@ -217,31 +242,88 @@ export class CreateDataTableComponent implements OnInit, AfterViewInit {
    * if successful redirects to view created data table.
    */
   submit() {
-    const columns: any = [];
-    this.columnData.forEach((column: DatatableColumn) => {
-      columns.push({
-        name: column.columnName,
+    if (this.saving) {
+      return;
+    }
+    this.formError = '';
+    this.dataTableForm.markAllAsTouched();
+    if (this.dataTableForm.invalid || !this.columnData.length) {
+      return;
+    }
+    const columns = this.columnData.map((column: DatatableColumn) => {
+      const field: any = {
+        name: column.columnName.trim(),
         type: column.columnDisplayType,
-        code: column.columnCode,
-        length: column.columnLength,
         mandatory: !column.isColumnNullable,
-        unique: column.isColumnUnique,
-        indexed: column.isColumnIndexed,
-      });
+        unique: !!column.isColumnUnique,
+        indexed: !!column.isColumnIndexed
+      };
+      if (column.columnDisplayType === 'String') {
+        field.length = Number(column.columnLength);
+      }
+      if (column.columnDisplayType === 'Dropdown') {
+        field.code = column.columnCode;
+      }
+      return field;
     });
-    this.dataTableForm.value.columns = columns;
-    const payload = this.dataTableForm.value;
-    if (this.dataTableForm.value.entitySubType == null || this.dataTableForm.value.entitySubType === "") {
+    const payload = { ...this.dataTableForm.getRawValue(), columns };
+    payload.datatableName = payload.datatableName.trim();
+    if (this.dataTableForm.value.entitySubType == null || this.dataTableForm.value.entitySubType === '') {
       delete payload.entitySubType;
     }
-    this.systemService.createDataTable(payload).subscribe((response: any) => {
-      if (this.configurationWizardService.showDatatablesForm === true) {
-        this.configurationWizardService.showDatatablesForm = false;
-        this.openDialog();
-      } else {
-        this.router.navigate(["../", response.resourceIdentifier], { relativeTo: this.route });
-      }
-    });
+    this.saving = true;
+    this.systemService
+      .createDataTable(payload)
+      .pipe(
+        timeout(60000),
+        finalize(() => (this.saving = false))
+      )
+      .subscribe({
+        next: (response: any) => {
+          if (this.configurationWizardService.showDatatablesForm === true) {
+            this.configurationWizardService.showDatatablesForm = false;
+            this.openDialog();
+          } else {
+            this.router.navigate(['../', response.resourceIdentifier], { relativeTo: this.route });
+          }
+        },
+        error: (error: any) => {
+          this.formError =
+            error?.error?.defaultUserMessage ||
+            'The form could not be confirmed as saved. Your fields are preserved. Check the forms list before retrying after a timeout.';
+        }
+      });
+  }
+
+  private validColumn(name: string, previous?: string): boolean {
+    const normalized = name.trim().toLowerCase();
+    const reserved = [
+      'id',
+      'created_at',
+      'updated_at',
+      'client_id',
+      'staff_id',
+      'office_id',
+      'loan_id',
+      'group_id',
+      'center_id',
+      'savings_account_id',
+      'savings_transaction_id',
+      'product_loan_id',
+      'savings_product_id',
+      'share_product_id'
+    ];
+    if (!/^[a-z][a-z0-9 _-]{0,49}$/.test(normalized) || reserved.includes(normalized)) {
+      this.formError =
+        'Use a field name beginning with a letter, up to 50 characters. System identifier and audit names are reserved.';
+      return false;
+    }
+    if (this.columnData.some(c => c.columnName !== previous && c.columnName.trim().toLowerCase() === normalized)) {
+      this.formError = 'Each field needs a different name.';
+      return false;
+    }
+    this.formError = '';
+    return true;
   }
 
   /**
@@ -255,7 +337,7 @@ export class CreateDataTableComponent implements OnInit, AfterViewInit {
     template: TemplateRef<any>,
     target: HTMLElement | ElementRef<any>,
     position: string,
-    backdrop: boolean,
+    backdrop: boolean
   ): void {
     setTimeout(() => this.popoverService.open(template, target, position, backdrop, {}), 200);
   }
@@ -266,7 +348,7 @@ export class CreateDataTableComponent implements OnInit, AfterViewInit {
   ngAfterViewInit() {
     if (this.configurationWizardService.showDatatablesForm === true) {
       setTimeout(() => {
-        this.showPopover(this.templateDataTableFormRef, this.dataTableFormRef.nativeElement, "bottom", true);
+        this.showPopover(this.templateDataTableFormRef, this.dataTableFormRef.nativeElement, 'bottom', true);
       });
     }
   }
@@ -277,7 +359,7 @@ export class CreateDataTableComponent implements OnInit, AfterViewInit {
   nextStep() {
     this.configurationWizardService.showDatatablesForm = false;
     this.configurationWizardService.showSystemCodes = true;
-    this.router.navigate(["/system"]);
+    this.router.navigate(['/system']);
   }
 
   /**
@@ -286,7 +368,7 @@ export class CreateDataTableComponent implements OnInit, AfterViewInit {
   previousStep() {
     this.configurationWizardService.showDatatablesForm = false;
     this.configurationWizardService.showDatatablesList = true;
-    this.router.navigate(["/system/data-tables"]);
+    this.router.navigate(['/system/data-tables']);
   }
 
   /**
@@ -295,22 +377,22 @@ export class CreateDataTableComponent implements OnInit, AfterViewInit {
   openDialog() {
     const continueSetupDialogRef = this.dialog.open(ContinueSetupDialogComponent, {
       data: {
-        stepName: "data table",
-      },
+        stepName: 'data table'
+      }
     });
     continueSetupDialogRef.afterClosed().subscribe((response: { step: number }) => {
       if (response.step === 1) {
         this.configurationWizardService.showDatatablesForm = false;
-        this.router.navigate(["../"], { relativeTo: this.route });
+        this.router.navigate(['../'], { relativeTo: this.route });
       } else if (response.step === 2) {
         this.configurationWizardService.showDatatablesForm = true;
         this.router.routeReuseStrategy.shouldReuseRoute = () => false;
-        this.router.onSameUrlNavigation = "reload";
-        this.router.navigate(["/organization/data-tables/create"]);
+        this.router.onSameUrlNavigation = 'reload';
+        this.router.navigate(['/organization/data-tables/create']);
       } else if (response.step === 3) {
         this.configurationWizardService.showDatatablesForm = false;
         this.configurationWizardService.showSystemCodes = true;
-        this.router.navigate(["/system"]);
+        this.router.navigate(['/system']);
       }
     });
   }

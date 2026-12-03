@@ -1,20 +1,20 @@
 /** Angular Imports */
-import { Component, Input, OnInit } from "@angular/core";
-import { UntypedFormGroup, UntypedFormBuilder, Validators } from "@angular/forms";
+import { Component, Input, OnInit } from '@angular/core';
+import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 
 /** rxjs Imports */
-import { finalize } from "rxjs/operators";
+import { finalize } from 'rxjs/operators';
 
 /** Custom Services */
-import { AuthenticationService } from "../../core/authentication/authentication.service";
+import { AuthenticationService } from '../../core/authentication/authentication.service';
 
 /**
  * Login form component.
  */
 @Component({
-  selector: "mifosx-login-form",
-  templateUrl: "./login-form.component.html",
-  styleUrls: ["./login-form.component.scss"],
+  selector: 'mifosx-login-form',
+  templateUrl: './login-form.component.html',
+  styleUrls: ['./login-form.component.scss'],
 })
 export class LoginFormComponent implements OnInit {
   @Input() awaitingToken = false;
@@ -41,7 +41,7 @@ export class LoginFormComponent implements OnInit {
    */
   ngOnInit() {
     this.createLoginForm();
-    this.passwordInputType = "password";
+    this.passwordInputType = 'password';
   }
 
   /**
@@ -75,7 +75,7 @@ export class LoginFormComponent implements OnInit {
   }
 
   forgotPassword() {
-    console.log("Forgot Password feature currently unavailable.");
+    console.log('Forgot Password feature currently unavailable.');
   }
 
   /**
@@ -83,8 +83,8 @@ export class LoginFormComponent implements OnInit {
    */
   private createLoginForm() {
     this.loginForm = this.formBuilder.group({
-      username: ["", Validators.required],
-      password: ["", Validators.required],
+      username: ['', Validators.required],
+      password: ['', Validators.required],
       remember: false,
     });
   }

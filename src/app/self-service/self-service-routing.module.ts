@@ -81,9 +81,9 @@ const routes: Routes = [
           data: { title: extract('Self Service Task Management'), breadcrumb: 'Task Management' }
         },
          {
-              path: "data-import",
+              path: 'data-import',
               component: DataImportComponent,
-              data: { title: extract("Imports"), breadcrumb: "Data Import", routeParamBreadcrumb: false },
+              data: { title: extract('Imports'), breadcrumb: 'Data Import', routeParamBreadcrumb: false },
             },
       ]
     }

@@ -51,6 +51,9 @@
             ]
           },
           "configurations": {
+            "offline-validation": {
+              "optimization": { "scripts": true, "styles": true, "fonts": false }
+            },
             "production": {
               "budgets": [
                 {

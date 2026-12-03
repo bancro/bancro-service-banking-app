@@ -1,53 +1,15 @@
-<div class="tab-container mat-typography">
-
-  <div fxLayout="row" fxLayoutAlign="start">
-    <div class="m-b-10">
-      <h3>{{datatableName}}</h3>
-    </div>
-    <div class="action-button m-b-7" fxLayoutGap="10px">
-      <span *mifosxHasPermission="'CREATE_' + datatableName">
-        <button mat-raised-button color="primary" (click)="add()">
-          <fa-icon icon="plus" class="m-r-10"></fa-icon>Add
-        </button>
-      </span>
-      <span *mifosxHasPermission="'DELETE_' + datatableName" [fxShow]="isSelected">
-        <button class="delete-button" mat-raised-button color="warn" (click)="deleteSelected()">
-          <fa-icon icon="trash" class="m-r-10"></fa-icon>Delete Selected
-        </button>
-      </span>
-      <span *mifosxHasPermission="'DELETE_' + datatableName" [fxShow]="datatableData.length > 0">
-        <button class="delete-button" mat-raised-button color="warn" (click)="delete()">
-          <fa-icon icon="trash" class="m-r-10"></fa-icon>Delete All
-        </button>
-      </span>
-    </div>
-  </div>
-
-  <div class="m-t-10">
-    <table #dataTable mat-table [dataSource]="datatableData" class="mat-elevation-z1 shadow-none rounded-lg p-4 m-b-25" [fxHide]="isLoading">
-
-      <ng-container *ngFor="let datatableColumn of datatableColumns;let i = index" [matColumnDef]="datatableColumn">
-        <ng-container *ngIf="i == 0">
-          <th mat-header-cell *matHeaderCellDef></th>
-          <td mat-cell *matCellDef="let data">
-            <mat-checkbox class="center" (click)="$event.stopPropagation()"
-              (change)="$event ? itemToggle(data) : null" [checked]="selection.isSelected(data)">
-            </mat-checkbox>
-          </td>
-        </ng-container>
-
-        <ng-container *ngIf="i > 0">
-          <th mat-header-cell class="right" *matHeaderCellDef> {{ getInputName(datatableColumn) }} </th>
-          <td mat-cell class="right" *matCellDef="let data" [ngClass]="isToDelete(data)">
-              {{ formatValue(data, datatableColumn) }}
-          </td>
-        </ng-container>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="datatableColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: datatableColumns;"></tr>
-
-    </table>
-  </div>
-
-</div>
+<section class="bc-workspace record-data" [attr.aria-busy]="isLoading">
+  <header class="bc-header"><div><p class="bc-eyebrow">CUSTOM DATA COLLECTION</p><h3>{{datatableName}}</h3><p class="bc-lead">{{datatableData.length}} {{datatableData.length === 1 ? 'entry' : 'entries'}} attached to this {{entityType}}.</p></div><div class="bc-actions">
+    <ng-container *mifosxHasPermission="'CREATE_' + datatableName"><button mat-flat-button class="bc-primary" type="button" (click)="add()" [disabled]="isLoading">Add entry</button><a mat-stroked-button class="bc-secondary" [routerLink]="['/data-import']" [queryParams]="{datatable:datatableName,entityId:entityId}">Import or get template</a></ng-container>
+    <ng-container *mifosxHasPermission="'DELETE_' + datatableName"><button mat-stroked-button class="bc-danger" type="button" *ngIf="isSelected" (click)="deleteSelected()" [disabled]="isLoading">Delete selected ({{selection.selected.length}})</button><button mat-button class="bc-danger" type="button" *ngIf="datatableData.length" (click)="delete()" [disabled]="isLoading">Delete all</button></ng-container>
+  </div></header>
+  <div class="bc-notice error" *ngIf="error" role="alert">{{error}}</div><div class="bc-notice" *ngIf="message" role="status">{{message}}</div>
+  <div class="bc-loading" *ngIf="isLoading" role="status"><mat-spinner [diameter]="20"></mat-spinner>Refreshing entries...</div>
+  <p class="bc-empty" *ngIf="!datatableData.length && !isLoading">No entries yet. Add an entry or import a completed template to collect information for this record.</p>
+  <div class="bc-table-wrap" *ngIf="datatableData.length"><table #dataTable mat-table [dataSource]="datatableData">
+    <ng-container [matColumnDef]="SELECT_NAME_FIELD"><th mat-header-cell *matHeaderCellDef><mat-checkbox *mifosxHasPermission="'DELETE_' + datatableName" (change)="masterToggle($event)" [checked]="isAllSelected()" [indeterminate]="isAnySelected() && !isAllSelected()" [disabled]="isLoading" aria-label="Select all entries"></mat-checkbox></th><td mat-cell *matCellDef="let row"><mat-checkbox *mifosxHasPermission="'DELETE_' + datatableName" (change)="itemToggle(row)" [checked]="selection.isSelected(row)" [disabled]="isLoading" [attr.aria-label]="checkboxLabel(row)"></mat-checkbox></td></ng-container>
+    <ng-container *ngFor="let name of datatableColumns.slice(1,-1)" [matColumnDef]="name"><th mat-header-cell *matHeaderCellDef>{{getInputName(name)}}</th><td mat-cell *matCellDef="let row">{{formatValue(row,name)}}</td></ng-container>
+    <ng-container [matColumnDef]="ACTION_NAME_FIELD"><th mat-header-cell *matHeaderCellDef>Actions</th><td mat-cell *matCellDef="let row"><button mat-button class="bc-secondary" type="button" *mifosxHasPermission="'UPDATE_' + datatableName" (click)="edit(row)" [disabled]="isLoading">Edit entry</button></td></ng-container>
+    <tr mat-header-row *matHeaderRowDef="datatableColumns"></tr><tr mat-row *matRowDef="let row; columns:datatableColumns"></tr>
+  </table></div>
+</section>

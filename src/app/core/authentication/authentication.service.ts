@@ -61,7 +61,7 @@ export class AuthenticationService {
     this.rememberMe = false;
     this.storage = sessionStorage;
     for (const store of [localStorage, sessionStorage]) {
-      for (const name of ['mifosXCredentials','mifosXOAuthTokenDetails','mifosXTwoFactorAuthenticationToken']) {
+      for (const name of ['mifosXCredentials', 'mifosXOAuthTokenDetails', 'mifosXTwoFactorAuthenticationToken']) {
         store.removeItem(name);
       }
     }
@@ -150,7 +150,7 @@ export class AuthenticationService {
    */
   private refreshOAuthAccessToken() {
     const oAuthRefreshToken = JSON.parse(this.storage.getItem(this.oAuthTokenDetailsStorageKey))?.refresh_token;
-    if (!oAuthRefreshToken) return;
+    if (!oAuthRefreshToken) { return; }
     this.authenticationInterceptor.removeAuthorization();
     let httpParams = new HttpParams();
     httpParams = httpParams.set('client_id', 'community-app');
@@ -315,8 +315,7 @@ export class AuthenticationService {
       .pipe(
         map(response => {
           if (pending && this.credentials === pending) {
-            if ((response as any).recoveryCodes?.length) this.pendingMfaResponse = response;
-            else this.onOTPValidateSuccess(response);
+            if ((response as any).recoveryCodes?.length) { this.pendingMfaResponse = response; } else { this.onOTPValidateSuccess(response); }
           }
           return response;
         })
@@ -361,8 +360,8 @@ export class AuthenticationService {
 
   completeMfaSetup(): boolean {
     const response = this.pendingMfaResponse;
-    if (!response || !this.credentials) return false;
-    if (response.validToEpochMillis && Date.now() >= response.validToEpochMillis) return false;
+    if (!response || !this.credentials) { return false; }
+    if (response.validToEpochMillis && Date.now() >= response.validToEpochMillis) { return false; }
     delete this.pendingMfaResponse;
     this.onOTPValidateSuccess(response);
     return true;

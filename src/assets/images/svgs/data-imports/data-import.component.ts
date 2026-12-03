@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'app-data-import-svg',
+  selector: 'mifosx-data-import-svg',
   templateUrl: './data-import.component.svg',
   styleUrls: ['./data-import.component.css']
 })

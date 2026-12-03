@@ -1,6 +1,8 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { UntypedFormGroup } from '@angular/forms';
+import { Subject } from 'rxjs';
+import { finalize, takeUntil, timeout } from 'rxjs/operators';
 
 import { FormfieldBase } from './formfield/model/formfield-base';
 
@@ -13,7 +15,7 @@ const layoutGap = 2;
   templateUrl: './form-dialog.component.html',
   styleUrls: ['./form-dialog.component.scss']
 })
-export class FormDialogComponent implements OnInit {
+export class FormDialogComponent implements OnInit, OnDestroy {
 
   layout: {
     columns: number,
@@ -33,12 +35,15 @@ export class FormDialogComponent implements OnInit {
   form: UntypedFormGroup;
   formfields: FormfieldBase[];
   pristine: boolean;
+  saving = false;
+  error = '';
+  private destroyed$ = new Subject<void>();
 
   constructor(public dialogRef: MatDialogRef<FormDialogComponent>,
               @Inject(MAT_DIALOG_DATA) public data: any,
               private formGroupService: FormGroupService) {
     this.dialogRef.disableClose = data.disableClose !== undefined ? data.disableClose : true;
-    this.formfields = data.formfields.sort((formfieldA: FormfieldBase, formfieldB: FormfieldBase) => formfieldA.order - formfieldB.order);
+    this.formfields = (data.formfields || []).filter(Boolean).slice().sort((formfieldA: FormfieldBase, formfieldB: FormfieldBase) => formfieldA.order - formfieldB.order);
     this.pristine = data.pristine !== undefined ? data.pristine : true;
     this.layout = { ...this.layout, ...data.layout };
     this.layout.gap = this.layout.columns > 1 ? layoutGap : 0;
@@ -46,11 +51,34 @@ export class FormDialogComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.dialogRef.updateSize(`${this.layout.columnWidth * this.layout.columns}px`);
+    this.dialogRef.updateSize(`min(${this.layout.columnWidth * this.layout.columns}px, calc(100vw - 32px))`);
     this.form = this.formGroupService.createFormGroup(this.formfields);
     if (!this.pristine) {
       this.form.markAsDirty();
     }
   }
 
+
+  ngOnDestroy(): void { this.destroyed$.next(); this.destroyed$.complete(); }
+
+  submit(): void {
+    if (this.saving) { return; }
+    this.form.markAllAsTouched();
+    if (!this.form.valid) { return; }
+    if (!this.data.onSubmit) { this.dialogRef.close({data: this.form}); return; }
+    this.saving = true; this.error = '';
+    this.data.onSubmit(this.form.getRawValue()).pipe(timeout(30000), takeUntil(this.destroyed$),
+      finalize(() => this.saving = false)).subscribe({
+        next: (result: any) => this.dialogRef.close({data: this.form, result}),
+        error: (error: any) => {
+          const issues = error.error?.errors || [];
+          this.error = issues.map((issue: any) => issue.defaultUserMessage).filter(Boolean).join(' ')
+            || error.error?.message || error.error?.defaultUserMessage || 'We could not save these details. Your entries are still here. Check them and try again.';
+          issues.forEach((issue: any) => {
+            const field = this.form.get(issue.parameterName);
+            if (field) { field.setErrors({...field.errors, server: issue.defaultUserMessage}); }
+          });
+        }
+      });
+  }
 }

@@ -1,0 +1,32 @@
+.form-dialog-description {
+  color: #536b5d;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 0 0 18px;
+}
+
+.form-dialog-error {
+  padding: 13px 16px;
+  border: 1px solid #efcbbd;
+  border-radius: 10px;
+  background: #fff4ee;
+  color: #8a3623;
+  margin-bottom: 18px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+mat-dialog-actions {
+  padding-top: 18px;
+}
+
+mat-dialog-actions button {
+  min-height: 44px;
+  border-radius: 9px;
+}
+
+mat-dialog-actions mat-spinner {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 8px;
+}

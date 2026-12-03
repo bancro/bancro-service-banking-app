@@ -41,23 +41,23 @@ export class ToolbarComponent implements OnInit {
     // },
     {
       url: `http://3.16.1.81:444`,
-      logo: "assets/images/bancro.png",
-     title: "Pay"
+      logo: 'assets/images/bancro.png',
+     title: 'Pay'
     },
     {
       url: `http://3.16.1.81:304`,
-      logo: "assets/images/bancro.png",
-      title: "Banking",
+      logo: 'assets/images/bancro.png',
+      title: 'Banking',
     },
     {
       url: `http://3.16.1.81:448`,
-      logo: "assets/images/bancro.png",
-      title: "Id",
+      logo: 'assets/images/bancro.png',
+      title: 'Id',
     },
     {
       url: `http://3.16.1.81:305`,
-      logo: "assets/images/bancro.png",
-      title: "Savings",
+      logo: 'assets/images/bancro.png',
+      title: 'Savings',
     },
   ];
 

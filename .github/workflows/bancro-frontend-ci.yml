@@ -13,6 +13,7 @@ jobs:
       - run: npm run lint --if-present
       - run: npm run test:authenticator
       - run: npm run test:joint
+      - run: npm run test:data-forms
       - run: npm run test:ci
       - run: npm run build
       - run: npm audit --audit-level=high

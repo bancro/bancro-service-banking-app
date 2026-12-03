@@ -1,6 +1,7 @@
 <div class="container">
+<header class="product-guide"><span>PRODUCT DESIGN</span><h1>Create a share product</h1><p>Work through the sections, then review the complete configuration before saving. Required fields are marked with an asterisk.</p></header><p *ngIf="saveError" class="product-save-error" role="alert">{{saveError}}</p><mat-progress-bar *ngIf="saving" mode="indeterminate" aria-label="Saving product"></mat-progress-bar>
 
-  <mat-horizontal-stepper class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden" labelPosition="bottom" #shareProductStepper>
+  <mat-stepper [orientation]="(orientation$ | async) || 'horizontal'" class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden" labelPosition="bottom" #shareProductStepper>
 
     <ng-template matStepperIcon="number">
       <fa-icon icon="pencil-alt" size="sm"></fa-icon>
@@ -24,7 +25,7 @@
 
     <mat-step [stepControl]="shareProductDetailsForm">
 
-      <ng-template matStepLabel>DETAILS</ng-template>
+      <ng-template matStepLabel>Details</ng-template>
 
       <mifosx-share-product-details-step></mifosx-share-product-details-step>
 
@@ -32,7 +33,7 @@
 
     <mat-step [stepControl]="shareProductCurrencyForm">
 
-      <ng-template matStepLabel>CURRENCY</ng-template>
+      <ng-template matStepLabel>Currency</ng-template>
 
       <mifosx-share-product-currency-step [shareProductsTemplate]="shareProductsTemplate"></mifosx-share-product-currency-step>
 
@@ -40,7 +41,7 @@
 
     <mat-step [stepControl]="shareProductTermsForm">
 
-      <ng-template matStepLabel>TERMS</ng-template>
+      <ng-template matStepLabel>Terms</ng-template>
 
       <mifosx-share-product-terms-step></mifosx-share-product-terms-step>
 
@@ -48,7 +49,7 @@
 
     <mat-step [stepControl]="shareProductSettingsForm">
 
-      <ng-template matStepLabel>SETTINGS</ng-template>
+      <ng-template matStepLabel>Settings</ng-template>
 
       <mifosx-share-product-settings-step [shareProductsTemplate]="shareProductsTemplate"></mifosx-share-product-settings-step>
 
@@ -56,7 +57,7 @@
 
     <mat-step [stepControl]="shareProductMarketPriceForm">
 
-      <ng-template matStepLabel>MARKET PRICE</ng-template>
+      <ng-template matStepLabel>Market price</ng-template>
 
       <mifosx-share-product-market-price-step></mifosx-share-product-market-price-step>
 
@@ -64,7 +65,7 @@
 
     <mat-step>
 
-      <ng-template matStepLabel>CHARGES</ng-template>
+      <ng-template matStepLabel>Charges</ng-template>
 
       <mifosx-share-product-charges-step
         [shareProductsTemplate]="shareProductsTemplate"
@@ -76,7 +77,7 @@
 
     <mat-step [stepControl]="shareProductAccountingForm">
 
-      <ng-template matStepLabel>ACCOUNTING</ng-template>
+      <ng-template matStepLabel>Accounting</ng-template>
 
       <mifosx-share-product-accounting-step
         [shareProductsTemplate]="shareProductsTemplate"
@@ -89,7 +90,7 @@
 
     <mat-step state="preview" *ngIf="shareProductFormValid" completed>
 
-      <ng-template matStepLabel>PREVIEW</ng-template>
+      <ng-template matStepLabel>Preview</ng-template>
 
       <mifosx-share-product-preview-step
         [shareProductsTemplate]="shareProductsTemplate"
@@ -102,6 +103,6 @@
 
     </mat-step>
 
-  </mat-horizontal-stepper>
+  </mat-stepper>
 
 </div>

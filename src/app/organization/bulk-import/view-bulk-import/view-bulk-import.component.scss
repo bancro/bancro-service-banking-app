@@ -1,5 +1,5 @@
 .imports-table {
-    overflow: auto;
+  overflow: auto;
 }
 
 .documents {
@@ -7,11 +7,41 @@
 }
 
 .cover {
-  background-color: #F9FAFB;
+  background-color: #f9fafb;
   margin-top: 1%;
 }
 
 h4 {
   font-weight: 400;
   margin: 1% 0;
+}
+
+.bulk-import-guide {
+  padding: 24px;
+  margin-bottom: 20px;
+  background: #153f2d;
+  color: #fff;
+  border-radius: 16px;
+}
+
+.bulk-import-guide span {
+  color: #d4ecb6;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+.bulk-import-guide p {
+  line-height: 1.6;
+}
+
+.import-error {
+  padding: 16px;
+  background: #fff0ef;
+  color: #962525;
+}
+
+.import-success {
+  padding: 16px;
+  background: #ecf7ef;
+  color: #17442c;
 }

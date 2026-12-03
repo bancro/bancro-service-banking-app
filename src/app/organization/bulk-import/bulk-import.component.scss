@@ -1,79 +1,61 @@
-.container {
-    .action-button{
-      margin-left: auto;
-    }
-    .search-button{
-      min-width: 30px;
-      margin: 4px;
-    }
-    .search-box{
-      display: flex;
-      grid-column-gap: 10px;
-      align-items: center;
-    }
-    .search-container{
-      display: flex;
-      align-items: center;
-      position: relative;
-      span{
-        position: absolute;
-        left: 10px;
-      }
-    }
-    .search {
-      background: #F5F7F9;
-      border: 1px solid #dfe5ec;
-      border-radius: 5px;
-      padding: 4px 16px 4px 30px;
-      max-width: 400px;
-      min-width: 180px;
-      min-height: 32px;
-      width: 100%;
-    }
+.bulk-import-hub {
+  padding: 24px;
+}
+
+header {
+  padding: 24px;
+  background: #eff6f0;
+  border-radius: 16px;
+  margin-bottom: 24px;
+}
+
+header span {
+  color: #24533a;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+p {
+  max-width: 800px;
+  line-height: 1.6;
+}
+
+.import-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.import-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 22px;
+  background: #fff;
+  color: #18402c;
+  border: 1px solid #dae6dd;
+  border-radius: 14px;
+  text-decoration: none;
+}
+
+.import-card span {
+  flex: 1;
+}
+
+.import-card:hover,
+.import-card:focus-visible {
+  border-color: #296b49;
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .import-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  
-  table {
-    border: none;
-    tr.select-row:hover {
-      cursor: pointer;
-    }
-    tr:nth-child(odd).td{
-      color:#0E0F0C;
-    }
+}
+
+@media (max-width: 600px) {
+  .import-grid {
+    grid-template-columns: 1fr;
   }
-  th.mat-header-cell {
-    background-color: #F9FAFB;
-    border-bottom-width: 1px;
-    border-color: #EAECF0;
-    color:#0E0F0C;
-    font-size: 12px;
-    font-weight:500;
-  }
-  .mat-header-cell {
-    color:#0E0F0C;
-    font-size: 12px;
-    font-weight:500;
-  }
-  tr.mat-header-row {
-    height: 50px;
-  }
-  .container {
-    .list-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-    }
-    span.mat-list-text {
-      padding-left: 0px;
-    }
-    h4 {
-      color: #454745;
-      font-weight: 500;
-    }
-    p {
-      color: #68778d;
-      max-width: 250px;
-    }
-  
-  }
-  
+}

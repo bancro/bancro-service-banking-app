@@ -1,28 +1,28 @@
 /** Angular Imports */
-import { Component, ViewChild } from "@angular/core";
-import { ActivatedRoute, Router } from "@angular/router";
+import { Component, ViewChild } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 
 /** Custom Services */
-import { FixedDepositsService } from "../fixed-deposits.service";
-import { SettingsService } from "app/settings/settings.service";
+import { FixedDepositsService } from '../fixed-deposits.service';
+import { SettingsService } from 'app/settings/settings.service';
 
 /** Custom Components */
-import { FixedDepositAccountDetailsStepComponent } from "../fixed-deposit-account-stepper/fixed-deposit-account-details-step/fixed-deposit-account-details-step.component";
-import { FixedDepositAccountCurrencyStepComponent } from "../fixed-deposit-account-stepper/fixed-deposit-account-currency-step/fixed-deposit-account-currency-step.component";
-import { FixedDepositAccountTermsStepComponent } from "../fixed-deposit-account-stepper/fixed-deposit-account-terms-step/fixed-deposit-account-terms-step.component";
-import { FixedDepositAccountSettingsStepComponent } from "../fixed-deposit-account-stepper/fixed-deposit-account-settings-step/fixed-deposit-account-settings-step.component";
-import { FixedDepositAccountChargesStepComponent } from "../fixed-deposit-account-stepper/fixed-deposit-account-charges-step/fixed-deposit-account-charges-step.component";
-import { Dates } from "app/core/utils/dates";
-import { MatSnackBar } from "@angular/material/snack-bar";
-import { FixedDepositAccountInterestRateChartStepComponent } from "../fixed-deposit-account-stepper/fixed-deposit-account-interest-rate-chart-step/fixed-deposit-account-interest-rate-chart-step.component";
+import { FixedDepositAccountDetailsStepComponent } from '../fixed-deposit-account-stepper/fixed-deposit-account-details-step/fixed-deposit-account-details-step.component';
+import { FixedDepositAccountCurrencyStepComponent } from '../fixed-deposit-account-stepper/fixed-deposit-account-currency-step/fixed-deposit-account-currency-step.component';
+import { FixedDepositAccountTermsStepComponent } from '../fixed-deposit-account-stepper/fixed-deposit-account-terms-step/fixed-deposit-account-terms-step.component';
+import { FixedDepositAccountSettingsStepComponent } from '../fixed-deposit-account-stepper/fixed-deposit-account-settings-step/fixed-deposit-account-settings-step.component';
+import { FixedDepositAccountChargesStepComponent } from '../fixed-deposit-account-stepper/fixed-deposit-account-charges-step/fixed-deposit-account-charges-step.component';
+import { Dates } from 'app/core/utils/dates';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { FixedDepositAccountInterestRateChartStepComponent } from '../fixed-deposit-account-stepper/fixed-deposit-account-interest-rate-chart-step/fixed-deposit-account-interest-rate-chart-step.component';
 
 /**
  * Create Fixed Deposit Account Component
  */
 @Component({
-  selector: "mifosx-create-fixed-deposit-account",
-  templateUrl: "./create-fixed-deposit-account.component.html",
-  styleUrls: ["./create-fixed-deposit-account.component.scss"],
+  selector: 'mifosx-create-fixed-deposit-account',
+  templateUrl: './create-fixed-deposit-account.component.html',
+  styleUrls: ['./create-fixed-deposit-account.component.scss'],
 })
 export class CreateFixedDepositAccountComponent {
   @ViewChild(FixedDepositAccountDetailsStepComponent, { static: true })
@@ -116,7 +116,7 @@ export class CreateFixedDepositAccountComponent {
     const customInterestRate = this.fixedDepositAccountInterestRateChartStep.customInterestRate.value.rate;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
-    const monthDayFormat = "dd MMMM";
+    const monthDayFormat = 'dd MMMM';
     const chartsData = [{ chartSlabs: this.fixedDepositsAccountProductTemplate.accountChart.chartSlabs }];
     const fixedDepositAccount = {
       ...this.fixedDepositAccount,
@@ -165,7 +165,7 @@ export class CreateFixedDepositAccountComponent {
       },
       error: (fallbackError: any) => {
         this.isSubmitting = false;
-        this.snackBar.open(this.resolveCreateErrorMessage(fallbackError), "Close", { duration: 10000 });
+        this.snackBar.open(this.resolveCreateErrorMessage(fallbackError), 'Close', { duration: 10000 });
       },
     });
   }
@@ -173,12 +173,12 @@ export class CreateFixedDepositAccountComponent {
   private navigateToCreatedAccount(response: any) {
     const resourceId = response?.data?.data?.resourceId || response?.data?.resourceId || response?.resourceId || response?.savingsId;
     if (!resourceId) {
-      this.snackBar.open("Fixed deposit account was created but the response did not include the account id.", "Close", {
+      this.snackBar.open('Fixed deposit account was created but the response did not include the account id.', 'Close', {
         duration: 8000,
       });
       return;
     }
-    this.router.navigate(["../", resourceId], { relativeTo: this.route });
+    this.router.navigate(['../', resourceId], { relativeTo: this.route });
   }
 
   private resolveCreateErrorMessage(error: any): string {
@@ -187,12 +187,12 @@ export class CreateFixedDepositAccountComponent {
       error?.error?.developerMessage ||
       error?.error?.defaultUserMessage ||
       error?.message ||
-      "Fixed deposit account creation failed."
+      'Fixed deposit account creation failed.'
     );
   }
 
   private toNullableNumber(value: any): number | null {
-    if (value === null || value === undefined || value === "") {
+    if (value === null || value === undefined || value === '') {
       return null;
     }
     const parsed = Number(value);

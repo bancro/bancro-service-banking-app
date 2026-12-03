@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Resolve, ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 
 /** Custom Services */
 import { ReportsService } from 'app/reports/reports.service';
@@ -25,12 +25,10 @@ export class LoansTransactionRecieptResolver implements Resolve<Object> {
    * @returns {Observable<any>}
    */
   resolve(route: ActivatedRouteSnapshot): Observable<any> {
-    const transactionId = route.paramMap.get('id');
-    const data = {
-      'output-type':	'PDF',
-      R_transactionId:	transactionId
-    };
-    return this.reportsService.getPentahoRunReportData('Loan Transaction Receipt', data, 'default', 'en', 'dd MMMM yyyy');
+    return of({
+      report: {name: 'Loan Transaction Receipt'},
+      formData: {R_transactionid: route.paramMap.get('id')}
+    });
   }
 
 }

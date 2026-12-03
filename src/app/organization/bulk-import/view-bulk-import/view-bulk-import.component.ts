@@ -1,10 +1,12 @@
+import { Subject, EMPTY } from 'rxjs';
+import { takeUntil, switchMap, catchError, finalize, timeout } from 'rxjs/operators';
 /** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource, MatTable } from '@angular/material/table';
-import { UntypedFormGroup, UntypedFormBuilder} from '@angular/forms';
+import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 
 /** Custom Imports */
 import { OrganizationService } from '../../organization.service';
@@ -18,7 +20,11 @@ import { BulkImports } from './bulk-imports';
   templateUrl: './view-bulk-import.component.html',
   styleUrls: ['./view-bulk-import.component.scss']
 })
-export class ViewBulkImportComponent implements OnInit {
+export class ViewBulkImportComponent implements OnInit, OnDestroy {
+  busy = false;
+  error = '';
+  success = '';
+  private readonly destroyed = new Subject<void>();
 
   /** offices Data */
   officeData: any;
@@ -37,8 +43,7 @@ export class ViewBulkImportComponent implements OnInit {
   /** Data source for imports table. */
   dataSource = new MatTableDataSource();
   /** Columns to be displayed in imports table. */
-  displayedColumns: string[] =
-  [
+  displayedColumns: string[] = [
     'name',
     'importTime',
     'endTime',
@@ -62,12 +67,13 @@ export class ViewBulkImportComponent implements OnInit {
    * @param {FormBuilder} formBuilder FormBuilder
    * @param {OrganizationService} organizationService OrganizationService
    */
-  constructor(private route: ActivatedRoute,
-              private formBuilder: UntypedFormBuilder,
-              private organizationService: OrganizationService,
-              ) {
+  constructor(
+    private route: ActivatedRoute,
+    private formBuilder: UntypedFormBuilder,
+    private organizationService: OrganizationService
+  ) {
     this.bulkImport.name = this.route.snapshot.params['import-name'];
-    this.route.data.subscribe( (data: any) => {
+    this.route.data.subscribe((data: any) => {
       this.officeData = data.offices;
       this.importsData = data.imports;
     });
@@ -77,7 +83,7 @@ export class ViewBulkImportComponent implements OnInit {
    * Gets bulk import's properties.
    */
   ngOnInit() {
-    this.bulkImport = this.bulkImportsArray.find( (entry) => entry.name === this.bulkImport.name);
+    this.bulkImport = this.bulkImportsArray.find(entry => entry.name === this.bulkImport.name);
     this.createBulkImportForm();
     this.buildDependencies();
     this.setImports();
@@ -88,9 +94,12 @@ export class ViewBulkImportComponent implements OnInit {
    */
   createBulkImportForm() {
     this.bulkImportForm = this.formBuilder.group({
-      'officeId': [''],
-      'staffId': [''],
-      'legalForm': [''],
+      officeId: [''],
+      staffId: [''],
+      legalForm: [
+        this.route.snapshot.queryParamMap.get('legalForm') || '',
+        this.bulkImport.name === 'Clients' ? Validators.required : []
+      ]
     });
   }
 
@@ -98,13 +107,26 @@ export class ViewBulkImportComponent implements OnInit {
    * Subscribe to value changes and fetches select options accordingly.
    */
   buildDependencies() {
-    this.bulkImportForm.get('officeId').valueChanges.subscribe((value: any) => {
-      if (this.bulkImport.formFields >= 2) {
-         this.organizationService.getStaff(value).subscribe( (data: any) => {
-          this.staffData = data;
-        });
-      }
-    });
+    this.bulkImportForm
+      .get('officeId')
+      .valueChanges.pipe(
+        takeUntil(this.destroyed),
+        switchMap((value: any) => {
+          this.bulkImportForm.get('staffId').setValue('');
+          this.staffData = [];
+          if (this.bulkImport.formFields < 2 || !value) {
+            return EMPTY;
+          }
+          return this.organizationService.getStaff(value).pipe(
+            timeout(30000),
+            catchError(() => {
+              this.error = 'Staff options could not be loaded. Choose the office again to retry.';
+              return EMPTY;
+            })
+          );
+        })
+      )
+      .subscribe((data: any) => (this.staffData = data));
   }
 
   /**
@@ -120,24 +142,25 @@ export class ViewBulkImportComponent implements OnInit {
    * Gets bulk import's downloadable template from API.
    */
   downloadTemplate() {
+    if (this.busy || !this.ready()) {
+      return;
+    }
+    this.busy = true;
+    this.error = '';
     const officeId = this.bulkImportForm.get('officeId').value;
     const staffId = this.bulkImportForm.get('staffId').value;
-    let legalFormType = '';
-    /** Only for Client Bulk Imports */
-    switch (this.bulkImportForm.get('legalForm').value) {
-      case 'Person':
-          legalFormType = 'CLIENTS_PERSON';
-        break;
-      case 'Entity':
-          legalFormType = 'CLIENTS_ENTITY';
-        break;
-    }
-    this.organizationService.getImportTemplate(this.bulkImport.urlSuffix, officeId, staffId, legalFormType).subscribe( (res: any) => {
-      const contentType = res.headers.get('Content-Type');
-      const blob = new Blob([res.body], { type: contentType });
-      const fileOfBlob = new File([blob], 'template.xls', { type: contentType });
-      window.open(window.URL.createObjectURL(fileOfBlob));
-    });
+    this.organizationService
+      .getImportTemplate(this.bulkImport.urlSuffix, officeId, staffId, this.legalFormType())
+      .pipe(
+        timeout(60000),
+        takeUntil(this.destroyed),
+        finalize(() => (this.busy = false))
+      )
+      .subscribe({
+        next: (res: any) =>
+          this.download(res, `Bancro_${this.bulkImport.name}_${this.bulkImportForm.value.legalForm || 'Template'}.xls`),
+        error: () => (this.error = 'The template could not be downloaded. Check the selected options and retry.')
+      });
   }
 
   /**
@@ -145,8 +168,15 @@ export class ViewBulkImportComponent implements OnInit {
    * @param {any} $event file change event.
    */
   onFileSelect($event: any) {
-    if ($event.target.files.length > 0) {
-      this.template = $event.target.files[0];
+    this.template = $event.target.files?.[0];
+    this.error = '';
+    this.success = '';
+    if (
+      this.template &&
+      (!/\.(xls|xlsx)$/i.test(this.template.name) || !this.template.size || this.template.size > 5 * 1024 * 1024)
+    ) {
+      this.template = null;
+      this.error = 'Choose a completed XLS or XLSX template no larger than 5 MB.';
     }
   }
 
@@ -154,26 +184,46 @@ export class ViewBulkImportComponent implements OnInit {
    * Upload excel file containing bulk import data.
    */
   uploadTemplate() {
-    let legalFormType = '';
-    /** Only for Client Bulk Imports */
-    if (this.bulkImport.name === 'Clients') {
-      if (this.template.name.toLowerCase().includes('entity')) {
-        legalFormType = 'CLIENTS_ENTITY';
-      } else if (this.template.name.toLowerCase().includes('person')) {
-        legalFormType = 'CLIENTS_PERSON';
-      }
+    if (this.busy || !this.template || !this.ready()) {
+      return;
     }
-    this.organizationService.uploadImportDocument(this.template, this.bulkImport.urlSuffix, legalFormType).subscribe(() => {});
+    this.busy = true;
+    this.error = '';
+    this.success = '';
+    this.organizationService
+      .uploadImportDocument(this.template, this.bulkImport.urlSuffix, this.legalFormType())
+      .pipe(
+        timeout(120000),
+        takeUntil(this.destroyed),
+        finalize(() => (this.busy = false))
+      )
+      .subscribe({
+        next: () => {
+          this.success =
+            'File received for processing. Refresh the results below to see successful rows and download any corrections.';
+          this.template = null;
+          this.refreshDocuments();
+        },
+        error: () =>
+          (this.error =
+            'The upload could not be confirmed. Your file is still selected. Check the results before retrying after a timeout.')
+      });
   }
 
   /**
    * Reloads imports data table.
    */
   refreshDocuments() {
-    this.organizationService.getImports(this.bulkImport.entityType).subscribe( (data: any) => {
-      this.dataSource =  new MatTableDataSource(data);
-      this.importsTableRef.renderRows();
-    });
+    this.organizationService
+      .getImports(this.bulkImport.entityType)
+      .pipe(timeout(30000), takeUntil(this.destroyed))
+      .subscribe({
+        next: (data: any) => {
+          this.importsData = data;
+          this.setImports();
+        },
+        error: () => (this.error = 'Processing results could not be refreshed. Please retry.')
+      });
   }
 
   /**
@@ -182,12 +232,42 @@ export class ViewBulkImportComponent implements OnInit {
    * @param {any} id ImportID
    */
   downloadDocument(name: string, id: any) {
-    this.organizationService.getImportDocument(id).subscribe( (res: any) => {
-      const contentType = res.headers.get('Content-Type');
-      const blob = new Blob([res.body], { type: contentType });
-      const fileOfBlob = new File([blob], name, { type: contentType });
-      window.open(window.URL.createObjectURL(fileOfBlob));
-    });
+    this.organizationService
+      .getImportDocument(id)
+      .pipe(timeout(60000), takeUntil(this.destroyed))
+      .subscribe({
+        next: (res: any) => this.download(res, name),
+        error: () => (this.error = 'The result file could not be downloaded. Please retry.')
+      });
   }
 
+  private legalFormType(): string {
+    if (this.bulkImport.name !== 'Clients') {
+      return '';
+    }
+    return this.bulkImportForm.value.legalForm === 'Entity' ? 'CLIENTS_ENTITY' : 'CLIENTS_PERSON';
+  }
+  private ready(): boolean {
+    this.bulkImportForm.markAllAsTouched();
+    if (this.bulkImportForm.invalid) {
+      this.error = 'Choose Person or Entity before downloading or uploading a customer template.';
+      return false;
+    }
+    return true;
+  }
+  private download(response: any, name: string): void {
+    const blob = new Blob([response.body], {
+      type: response.headers.get('Content-Type') || 'application/octet-stream'
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
+  }
 }

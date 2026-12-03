@@ -1,4 +1,7 @@
 <div class="container">
+  <header class="bulk-import-guide"><span>GUIDED IMPORT</span><h1>{{bulkImport.name}}</h1><p>1. Download the current template. 2. Complete its fields and upload it. 3. Review processing results and correct any rejected rows.</p></header>
+  <p *ngIf="error" class="import-error" role="alert">{{error}}</p><p *ngIf="success" class="import-success" role="status">{{success}}</p>
+  <mat-progress-bar *ngIf="busy" mode="indeterminate"></mat-progress-bar>
 
   <div fxLayoutGap="2%" class="m-b-20">
 
@@ -47,8 +50,8 @@
       </form>
 
       <div fxFlex="13%">
-        <button mat-raised-button color="primary" (click)="downloadTemplate()" *mifosxHasPermission="bulkImport.permission">
-          <i class="fa fa-download"></i>&nbsp;&nbsp;Download
+        <button mat-raised-button color="primary" (click)="downloadTemplate()" [disabled]="busy || bulkImportForm.invalid" *mifosxHasPermission="bulkImport.permission">
+          <mat-icon aria-hidden="true">download</mat-icon>&nbsp;&nbsp;Download
         </button>
       </div>
 
@@ -62,11 +65,11 @@
 
       <mifosx-file-upload flex="75%" (change)="onFileSelect($event)" acceptFilter=".xls,.xlsx"></mifosx-file-upload>
 
-      <mat-hint *ngIf="bulkImport.name === 'Clients'">Please retain the value Entity/Person in the filename.</mat-hint>
+      <mat-hint *ngIf="bulkImport.name === 'Clients'">Select Person or Entity above to match your template. The filename does not determine the customer type.</mat-hint>
 
       <div fxFlex="13%">
-        <button mat-raised-button color="primary" [disabled]="!template" (click)="uploadTemplate()">
-          <i class="fa fa-upload"></i>&nbsp;&nbsp;Upload
+        <button mat-raised-button color="primary" [disabled]="busy || !template || bulkImportForm.invalid" (click)="uploadTemplate()">
+          <mat-icon aria-hidden="true">upload_file</mat-icon>&nbsp;&nbsp;Upload
         </button>
       </div>
 
@@ -84,7 +87,7 @@
 
     <div class="m-b-10" fxLayoutAlign="end">
       <button  mat-raised-button color="primary" (click)="refreshDocuments()">
-        <i class="fa fa-repeat"></i>&nbsp;&nbsp;Refresh
+        <mat-icon aria-hidden="true">refresh</mat-icon>&nbsp;&nbsp;Refresh
       </button>
     </div>
 

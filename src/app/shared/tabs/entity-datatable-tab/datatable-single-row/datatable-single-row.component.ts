@@ -1,144 +1,73 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
+import { Subject } from 'rxjs';
+import { finalize, takeUntil } from 'rxjs/operators';
 import { Datatables } from 'app/core/utils/datatables';
-import { Dates } from 'app/core/utils/dates';
-import { SettingsService } from 'app/settings/settings.service';
 import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
 import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
-import { FormfieldBase } from 'app/shared/form-dialog/formfield/model/formfield-base';
 import { SystemService } from 'app/system/system.service';
 
-@Component({
-  selector: 'mifosx-datatable-single-row',
-  templateUrl: './datatable-single-row.component.html',
-  styleUrls: ['./datatable-single-row.component.scss']
-})
-export class DatatableSingleRowComponent implements OnInit {
-
+@Component({selector: 'mifosx-datatable-single-row', templateUrl: './datatable-single-row.component.html',
+  styleUrls: ['./datatable-single-row.component.scss']})
+export class DatatableSingleRowComponent implements OnInit, OnDestroy, OnChanges {
   @Input() dataObject: any;
   @Input() entityId: string;
   @Input() entityType: string;
-  datatableName: string;
-
-  /**
-   * @param {ActivatedRoute} route Activated Route.
-   * @param {Dates} dateUtils Date Utils.
-   * @param {SystemService} systemService System Service.
-   * @param {SettingsService} settingsService Settings Service
-   * @param {Datatables} datatables Datatable utils
-   */
-  constructor(private route: ActivatedRoute,
-    private dateUtils: Dates,
-    private dialog: MatDialog,
-    private settingsService: SettingsService,
-    private datatables: Datatables,
-    private systemService: SystemService) { }
-
-  ngOnInit() {
-    this.route.params.subscribe((routeParams: any) => {
-      this.datatableName = routeParams.datatableName;
+  @Input() datatableName: string;
+  displayColumns: any[] = [];
+  isLoading = false;
+  error = '';
+  message = '';
+  private destroyed$ = new Subject<void>();
+  constructor(private route: ActivatedRoute, private dialog: MatDialog, private datatables: Datatables, private systemService: SystemService) {}
+  ngOnInit(): void {
+    this.route.params.pipe(takeUntil(this.destroyed$)).subscribe(params => this.datatableName = params.datatableName || this.datatableName);
+  }
+  ngOnChanges(): void { this.displayColumns = this.datatables.filterSystemColumns(this.dataObject?.columnHeaders || []); }
+  ngOnDestroy(): void { this.destroyed$.next(); this.destroyed$.complete(); }
+  private refresh(): void {
+    this.isLoading = true;
+    this.systemService.getEntityDatatable(this.entityId, this.datatableName).pipe(takeUntil(this.destroyed$),
+      finalize(() => this.isLoading = false)).subscribe({next: data => { this.dataObject = data; this.ngOnChanges(); },
+        error: () => this.error = 'The saved form could not be reloaded. Refresh this record to check its status.'});
+  }
+  add(): void { this.openEditor(false); }
+  edit(): void { this.openEditor(true); }
+  private openEditor(editing: boolean): void {
+    const columns = this.datatables.filterSystemColumns(this.dataObject.columnHeaders), payload: any = {};
+    const fields = this.datatables.getFormfields(columns, [], payload);
+    if (editing) { fields.forEach((field, i) => field.value = this.datatables.valueForForm(columns[i], this.dataObject.data[0].row[columns[i].idx])); }
+    const retryKey = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+    this.dialog.open(FormDialogComponent, {data: {
+      title: (editing ? 'Edit ' : 'Complete ') + this.datatableName,
+      description: 'Custom information attached to this ' + this.entityType.toLowerCase() + '. Required fields are marked. Your entries stay open if saving fails.',
+      formfields: fields, layout: {columns: fields.length > 4 ? 2 : 1, addButtonText: 'Save details'},
+      onSubmit: (values: any) => this.systemService.saveDataCollection(this.entityId, this.datatableName,
+        this.datatables.serializeFormValues(columns, values, payload), editing, retryKey)
+    }}).afterClosed().pipe(takeUntil(this.destroyed$)).subscribe(response => {
+      if (response?.data) { this.message = 'Details submitted. Bank approval applies where configured.'; this.refresh(); }
     });
   }
-
-  add() {
-    let dataTableEntryObject: any = {
-      locale: this.settingsService.language.code
-    };
-    const dateTransformColumns: string[] = [];
-    const columns = this.datatables.filterSystemColumns(this.dataObject.columnHeaders);
-    const formfields: FormfieldBase[] = this.datatables.getFormfields(columns, dateTransformColumns, dataTableEntryObject);
-    const data = {
-      title: 'Add ' + this.datatableName + ' for ' + this.entityType,
-      formfields: formfields
-    };
-    const addDialogRef = this.dialog.open(FormDialogComponent, { data, width: '50rem' });
-    addDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
-        dateTransformColumns.forEach((column) => {
-          response.data.value[column] = this.dateUtils.formatDate(response.data.value[column], dataTableEntryObject.dateFormat);
-        });
-        dataTableEntryObject = { ...response.data.value, ...dataTableEntryObject };
-        this.systemService.addEntityDatatableEntry(this.entityId, this.datatableName, dataTableEntryObject).subscribe(() => {
-          this.systemService.getEntityDatatable(this.entityId, this.datatableName).subscribe((dataObject: any) => {
-            this.dataObject = dataObject;
-          });
-        });
-      }
-    });
+  delete(): void {
+    this.dialog.open(DeleteDialogComponent, {data: {deleteContext: 'the contents of ' + this.datatableName}})
+      .afterClosed().pipe(takeUntil(this.destroyed$)).subscribe(response => {
+        if (!response?.delete) { return; }
+        this.isLoading = true; this.error = '';
+        this.systemService.deleteDatatableContent(this.entityId, this.datatableName).pipe(takeUntil(this.destroyed$),
+          finalize(() => this.isLoading = false)).subscribe({next: () => this.refresh(),
+            error: () => this.error = 'The form could not be deleted. Your saved details have been kept.'});
+      });
   }
-
-  edit() {
-    let dataTableEntryObject: any = {
-      locale: this.settingsService.language.code
-    };
-    const dateTransformColumns: string[] = [];
-    const columns = this.datatables.filterSystemColumns(this.dataObject.columnHeaders);
-    let formfields: FormfieldBase[] = this.datatables.getFormfields(columns, dateTransformColumns, dataTableEntryObject);
-    formfields = formfields.map((formfield: FormfieldBase, index: number) => {
-      if (formfield.controlType === 'datepicker') {
-        formfield.value = (this.dataObject.data[0].row[columns[index].idx]) ? this.dateUtils.parseDate(this.dataObject.data[0].row[columns[index].idx]) : '';
-      } else if (formfield.controlType === 'datetimepicker') {
-        formfield.value = (this.dataObject.data[0].row[columns[index].idx]) ? this.dateUtils.parseDatetime(this.dataObject.data[0].row[columns[index].idx]) : '';
-      } else {
-        formfield.value = (this.dataObject.data[0].row[columns[index].idx]) ? this.dataObject.data[0].row[columns[index].idx] : '';
-      }
-      return formfield;
-    });
-    const data = {
-      title: 'Edit ' + this.datatableName + ' for ' + this.entityType,
-      formfields: formfields,
-      layout: {addButtonText: 'Save'}
-    };
-    const editDialogRef = this.dialog.open(FormDialogComponent, { data, width: '50rem' });
-    editDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
-        dateTransformColumns.forEach((column) => {
-          response.data.value[column] = this.dateUtils.formatDate(response.data.value[column], dataTableEntryObject.dateFormat);
-        });
-        dataTableEntryObject = { ...response.data.value, ...dataTableEntryObject };
-        this.systemService.editEntityDatatableEntry(this.entityId, this.datatableName, dataTableEntryObject).subscribe(() => {
-          this.systemService.getEntityDatatable(this.entityId, this.datatableName).subscribe((dataObject: any) => {
-            this.dataObject = dataObject;
-          });
-        });
-      }
-    });
+  setAttributeClass(name: string): string { return this.datatables.isSystemColumn(name) ? 'system-defined' : 'table-data'; }
+  getInputName(name: string): string { return this.datatables.getName(name); }
+  isValidUrl(url: string): boolean { return this.datatables.isValidUrl(url); }
+  openSite(url: string): void { if (this.isValidUrl(url)) { window.open(url, '_blank', 'noopener,noreferrer'); } }
+  displayValue(column: any): any {
+    const value = this.dataObject.data[0].row[column.idx];
+    if (value === null || value === undefined || value === '') { return 'Not provided'; }
+    if (column.columnDisplayType === 'BOOLEAN') { return this.datatables.valueForForm(column, value) === true ? 'Yes' : 'No'; }
+    if (column.columnDisplayType === 'CODELOOKUP') { return column.columnValues?.find((v: any) => String(v.id) === String(value))?.value || value; }
+    return value;
   }
-
-  delete() {
-    const deleteDataTableDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: ` the contents of ${this.datatableName}` }
-    });
-    deleteDataTableDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
-        this.systemService.deleteDatatableContent(this.entityId, this.datatableName)
-          .subscribe(() => {
-            this.systemService.getEntityDatatable(this.entityId, this.datatableName).subscribe((dataObject: any) => {
-              this.dataObject = dataObject;
-            });
-          });
-        }
-    });
-  }
-
-  setAttributeClass(attr: string): string {
-    if (this.datatables.isSystemDefined(attr)) {
-      return 'system-defined';
-    }
-    return 'table-data';
-  }
-
-  getInputName(attr: string): string {
-    return this.datatables.getName(attr);
-  }
-
-  isValidUrl(urlString: string): boolean {
-    return this.datatables.isValidUrl(urlString);
-  }
-
-  openSite(siteUrl: string) {
-    window.open(siteUrl, '_blank');
-  }
-
 }

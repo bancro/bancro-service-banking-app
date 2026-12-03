@@ -1,19 +1,19 @@
 /** Angular Imports */
-import { Component, OnInit, Input, Output, EventEmitter } from "@angular/core";
-import { UntypedFormGroup, UntypedFormBuilder, Validators } from "@angular/forms";
-import { SettingsService } from "app/settings/settings.service";
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
+import { SettingsService } from 'app/settings/settings.service';
 
 /** Custom Services */
-import { FixedDepositsService } from "../../fixed-deposits.service";
-import { ClientsService } from "app/clients/clients.service";
+import { FixedDepositsService } from '../../fixed-deposits.service';
+import { ClientsService } from 'app/clients/clients.service';
 
 /**
  * Fixed Deposits Account Details Step
  */
 @Component({
-  selector: "mifosx-fixed-deposit-account-details-step",
-  templateUrl: "./fixed-deposit-account-details-step.component.html",
-  styleUrls: ["./fixed-deposit-account-details-step.component.scss"],
+  selector: 'mifosx-fixed-deposit-account-details-step',
+  templateUrl: './fixed-deposit-account-details-step.component.html',
+  styleUrls: ['./fixed-deposit-account-details-step.component.scss'],
 })
 export class FixedDepositAccountDetailsStepComponent implements OnInit {
   /** Fixed Deposits Account Template */
@@ -34,7 +34,7 @@ export class FixedDepositAccountDetailsStepComponent implements OnInit {
 
   fundingSavingsAccountData: any[] = [];
   allFundingSavingsAccountData: any[] = [];
-  selectedProductCurrencyCode = "";
+  selectedProductCurrencyCode = '';
 
   /** Fixed Deposits Account Template with product data  */
   @Output() fixedDepositsAccountProductTemplate = new EventEmitter();
@@ -59,7 +59,7 @@ export class FixedDepositAccountDetailsStepComponent implements OnInit {
     this.buildDependencies();
     if (this.fixedDepositsAccountTemplate) {
       this.productData = this.fixedDepositsAccountTemplate.productOptions.filter(
-        (item: { name: string }) => !item.name?.includes("_CUSTOM"),
+        (item: { name: string }) => !item.name?.includes('_CUSTOM'),
       );
       if (this.fixedDepositsAccountTemplate.depositProductId) {
         this.fixedDepositAccountDetailsForm.patchValue({
@@ -77,10 +77,10 @@ export class FixedDepositAccountDetailsStepComponent implements OnInit {
    */
   createFixedDepositsAccountDetailsForm() {
     this.fixedDepositAccountDetailsForm = this.formBuilder.group({
-      productId: ["", Validators.required],
-      submittedOnDate: ["", Validators.required],
-      fieldOfficerId: [""],
-      fundingSavingsAccountId: ["", Validators.required],
+      productId: ['', Validators.required],
+      submittedOnDate: ['', Validators.required],
+      fieldOfficerId: [''],
+      fundingSavingsAccountId: ['', Validators.required],
     });
   }
 
@@ -89,7 +89,7 @@ export class FixedDepositAccountDetailsStepComponent implements OnInit {
    */
   buildDependencies() {
     const clientId = this.fixedDepositsAccountTemplate.clientId;
-    this.fixedDepositAccountDetailsForm.get("productId").valueChanges.subscribe((productId: string) => {
+    this.fixedDepositAccountDetailsForm.get('productId').valueChanges.subscribe((productId: string) => {
       this.fixedDepositsService.getFixedDepositsAccountTemplate(clientId, productId).subscribe((response: any) => {
         this.fixedDepositsAccountProductTemplate.emit(response);
         this.selectedProductCurrencyCode = this.resolveCurrencyCode(response);
@@ -97,11 +97,11 @@ export class FixedDepositAccountDetailsStepComponent implements OnInit {
         this.fieldOfficerData = response.fieldOfficerOptions;
         if (!this.isFieldOfficerPatched && this.fixedDepositsAccountTemplate.fieldOfficerId) {
           this.fixedDepositAccountDetailsForm
-            .get("fieldOfficerId")
+            .get('fieldOfficerId')
             .patchValue(this.fixedDepositsAccountTemplate.fieldOfficerId);
           this.isFieldOfficerPatched = true;
         } else {
-          this.fixedDepositAccountDetailsForm.get("fieldOfficerId").patchValue("");
+          this.fixedDepositAccountDetailsForm.get('fieldOfficerId').patchValue('');
         }
       });
     });
@@ -115,7 +115,7 @@ export class FixedDepositAccountDetailsStepComponent implements OnInit {
   }
 
   private resolveCurrencyCode(source: any): string {
-    return (source?.currency?.code || source?.currencyCode || source?.currency?.name || source?.currency || "").toString();
+    return (source?.currency?.code || source?.currencyCode || source?.currency?.name || source?.currency || '').toString();
   }
 
   private filterFundingAccountsForSelectedProduct() {
@@ -125,9 +125,9 @@ export class FixedDepositAccountDetailsStepComponent implements OnInit {
       return !selectedCurrency || accountCurrency === selectedCurrency;
     });
 
-    const selectedFundingAccountId = this.fixedDepositAccountDetailsForm.get("fundingSavingsAccountId").value;
+    const selectedFundingAccountId = this.fixedDepositAccountDetailsForm.get('fundingSavingsAccountId').value;
     if (selectedFundingAccountId && !this.fundingSavingsAccountData.some((account: any) => account.id === selectedFundingAccountId)) {
-      this.fixedDepositAccountDetailsForm.get("fundingSavingsAccountId").patchValue("");
+      this.fixedDepositAccountDetailsForm.get('fundingSavingsAccountId').patchValue('');
     }
   }
 
@@ -140,7 +140,7 @@ export class FixedDepositAccountDetailsStepComponent implements OnInit {
       fixedDepositAccountDetails.linkAccountId = fixedDepositAccountDetails.fundingSavingsAccountId;
     }
     for (const key in fixedDepositAccountDetails) {
-      if (fixedDepositAccountDetails[key] === "") {
+      if (fixedDepositAccountDetails[key] === '') {
         delete fixedDepositAccountDetails[key];
       }
     }

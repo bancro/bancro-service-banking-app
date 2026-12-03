@@ -6,16 +6,22 @@ import { Observable } from 'rxjs';
 export class ReconciliationService {
   constructor(private http: HttpClient) {}
 
-  summary(fromDate: string, toDate: string, rail = 'NIP'): Observable<any> {
+  summary(fromDate: string, toDate: string, rail: string = 'NIP'): Observable<any> {
     let params = new HttpParams().set('fromDate', fromDate).set('toDate', toDate);
-    if (rail) { params = params.set('rail', rail); }
+    if (rail) {
+      params = params.set('rail', rail);
+    }
     return this.http.get('/bancro/reconciliation/summary', { params });
   }
 
-  batches(status = '', rail = 'NIP'): Observable<any> {
+  batches(status: string = '', rail: string = 'NIP'): Observable<any> {
     let params = new HttpParams().set('limit', '100');
-    if (status) { params = params.set('status', status); }
-    if (rail) { params = params.set('rail', rail); }
+    if (status) {
+      params = params.set('status', status);
+    }
+    if (rail) {
+      params = params.set('rail', rail);
+    }
     return this.http.get('/bancro/reconciliation/batches', { params });
   }
 
@@ -27,20 +33,28 @@ export class ReconciliationService {
     return this.http.post('/bancro/reconciliation/batches', payload);
   }
 
-  generateSimulatorBatch(settlementDate: string, scenario = 'NORMAL', rail = 'NIP'): Observable<any> {
-    return this.http.post('/bancro/reconciliation/batches/simulator', {}, {
-      params: new HttpParams().set('settlementDate', settlementDate).set('scenario', scenario).set('rail', rail)
-    });
+  generateSimulatorBatch(settlementDate: string, scenario: string = 'NORMAL', rail: string = 'NIP'): Observable<any> {
+    return this.http.post(
+      '/bancro/reconciliation/batches/simulator',
+      {},
+      {
+        params: new HttpParams().set('settlementDate', settlementDate).set('scenario', scenario).set('rail', rail)
+      }
+    );
   }
 
   reconcile(id: string): Observable<any> {
     return this.http.post(`/bancro/reconciliation/batches/${id}/reconcile`, {});
   }
 
-  exceptions(batchId = '', resolutionStatus = 'OPEN'): Observable<any> {
+  exceptions(batchId: string = '', resolutionStatus: string = 'OPEN'): Observable<any> {
     let params = new HttpParams().set('limit', '250');
-    if (batchId) { params = params.set('batchId', batchId); }
-    if (resolutionStatus) { params = params.set('resolutionStatus', resolutionStatus); }
+    if (batchId) {
+      params = params.set('batchId', batchId);
+    }
+    if (resolutionStatus) {
+      params = params.set('resolutionStatus', resolutionStatus);
+    }
     return this.http.get('/bancro/reconciliation/exceptions', { params });
   }
 

@@ -1,5 +1,7 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { finalize, timeout, map } from 'rxjs/operators';
 /** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { inject, Component, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 /** Custom Components */
@@ -21,6 +23,9 @@ import { AdvancedPaymentAllocation, AdvancedPaymentStrategy, PaymentAllocation }
   styleUrls: ['./create-loan-product.component.scss']
 })
 export class CreateLoanProductComponent implements OnInit {
+  readonly orientation$ = inject(BreakpointObserver).observe('(max-width: 767px)').pipe(map(state => state.matches ? 'vertical' as const : 'horizontal' as const));
+  saving = false;
+  saveError = '';
 
   @ViewChild(LoanProductDetailsStepComponent, { static: true }) loanProductDetailsStep: LoanProductDetailsStepComponent;
   @ViewChild(LoanProductCurrencyStepComponent, { static: true }) loanProductCurrencyStep: LoanProductCurrencyStepComponent;
@@ -124,11 +129,15 @@ export class CreateLoanProductComponent implements OnInit {
   }
 
   submit() {
+    if (this.saving) { return; }
+    if (!this.loanProductFormValid) { this.saveError = 'Complete the required fields in each section before saving.'; return; }
+    this.saving = true; this.saveError = '';
+
     const loanProduct = this.loanProducts.buildPayload(this.loanProduct, this.itemsByDefault);
 
-    this.productsService.createLoanProduct(loanProduct)
-      .subscribe((response: any) => {
-        this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
+    this.productsService.createLoanProduct(loanProduct).pipe(timeout(60000), finalize(() => this.saving = false)).subscribe({
+        next: (response: any) => { this.router.navigate(['../', response.resourceId], { relativeTo: this.route }); },
+        error: (error: any) => { this.saveError = error?.error?.defaultUserMessage || 'The product could not be confirmed as saved. Your entries are preserved. Check the product list before retrying after a timeout.'; }
       });
   }
 

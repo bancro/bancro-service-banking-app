@@ -226,13 +226,13 @@ export class ClientTrendsBarComponent implements OnInit {
               label: 'New Clients',
               backgroundColor: '#16320180',
               data: clientCounts,
-              borderColor:"#163201",
+              borderColor: '#163201',
               fill: 'origin'
             },
             {
               label: 'Loans Disbursed',
               backgroundColor: '#f7ec7680',
-              borderColor:"#f7ec76",
+              borderColor: '#f7ec76',
               data: loanCounts,
               fill: 'smooth'
             }

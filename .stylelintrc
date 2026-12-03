@@ -1,11 +1,16 @@
 {
-  "extends": ["stylelint-config-standard", "stylelint-config-recommended-scss"],
+  "extends": [
+    "stylelint-config-standard",
+    "stylelint-config-recommended-scss"
+  ],
   "rules": {
     "font-family-name-quotes": "always-where-recommended",
     "function-url-quotes": [
       "always",
       {
-        "except": ["empty"]
+        "except": [
+          "empty"
+        ]
       }
     ],
     "selector-attribute-quotes": "always",
@@ -26,7 +31,9 @@
     "selector-no-qualifying-type": [
       true,
       {
-        "ignore": ["class"]
+        "ignore": [
+          "class"
+        ]
       }
     ],
     "selector-max-universal": 0,
@@ -35,17 +42,35 @@
       {
         "ignoreTypes": [
           "mat-spinner",
-          "mat-radio-button"
+          "mat-radio-button",
+          "/^mat-/",
+          "/^mifosx-/",
+          "/^ngx-mat-/",
+          "fa-icon"
         ]
       }
     ],
     "selector-pseudo-element-no-unknown": [
       true,
       {
-        "ignorePseudoElements": ["ng-deep"]
+        "ignorePseudoElements": [
+          "ng-deep"
+        ]
       }
     ],
-    "unit-whitelist": ["px", "%", "em", "rem", "vw", "vh", "deg", "s"],
+    "unit-whitelist": [
+      "px",
+      "%",
+      "em",
+      "rem",
+      "vw",
+      "vh",
+      "deg",
+      "s",
+      "fr",
+      "ms",
+      "ch"
+    ],
     "max-empty-lines": 2,
     "max-line-length": 120
   }

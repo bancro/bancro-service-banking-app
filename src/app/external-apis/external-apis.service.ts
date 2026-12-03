@@ -1,17 +1,17 @@
 /** Angular Imports */
-import { Injectable } from "@angular/core";
-import { HttpClient } from "@angular/common/http";
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 
 /** rxjs Imports */
-import { Observable } from "rxjs";
-import { tap, catchError } from "rxjs/operators";
-import { of } from "rxjs"; // to handle errors gracefully
+import { Observable } from 'rxjs';
+import { tap, catchError } from 'rxjs/operators';
+import { of } from 'rxjs'; // to handle errors gracefully
 
 /**
  * Service for interacting with external APIs.
  */
 @Injectable({
-  providedIn: "root",
+  providedIn: 'root',
 })
 export class ExternalApisService {
 
@@ -27,18 +27,18 @@ export class ExternalApisService {
   downloadDealCertificate(id: string): void {
     const url = `/Certificates/download/${id}`;
     this.http
-      .get(url, { responseType: "blob" })
+      .get(url, { responseType: 'blob' })
       .pipe(
         tap((blob) => {
           const downloadUrl = window.URL.createObjectURL(blob);
-          const anchor = document.createElement("a");
+          const anchor = document.createElement('a');
           anchor.href = downloadUrl;
           anchor.download = `certificate_${id}.pdf`; // Adjust the filename as needed
           anchor.click();
           window.URL.revokeObjectURL(downloadUrl);
         }),
         catchError((error) => {
-          console.error("Error downloading deal certificate:", error);
+          console.error('Error downloading deal certificate:', error);
           // Handle error, maybe show a toast or alert to the user
           return of(null); // Return null or any default value on error
         }),
@@ -53,18 +53,18 @@ export class ExternalApisService {
   downloadRepaymentSchedule(id: string): void {
     const url = `/Loan/${id}/export-csv`;
     this.http
-      .get(url, { responseType: "blob" })
+      .get(url, { responseType: 'blob' })
       .pipe(
         tap((blob) => {
           const downloadUrl = window.URL.createObjectURL(blob);
-          const anchor = document.createElement("a");
+          const anchor = document.createElement('a');
           anchor.href = downloadUrl;
           anchor.download = `repayment_schedule_${id}.csv`; // Adjust the filename as needed
           anchor.click();
           window.URL.revokeObjectURL(downloadUrl);
         }),
         catchError((error) => {
-          console.error("Error downloading repayment schedule:", error);
+          console.error('Error downloading repayment schedule:', error);
           // Handle error, maybe show a toast or alert to the user
           return of(null); // Return null or any default value on error
         }),
@@ -81,7 +81,7 @@ export class ExternalApisService {
   importData(file: File, endpoint: string): Observable<any> {
     const url = `/DataImport/${endpoint}`;
     const formData = new FormData();
-    formData.append("importData", file);
+    formData.append('importData', file);
 
     return this.http.post(url, formData);
   }
@@ -89,7 +89,7 @@ export class ExternalApisService {
   importFdData(file: File): Observable<any> {
     const url = `/FixedDepositAccount/import-fd-accounts`;
     const formData = new FormData();
-    formData.append("importData", file);
+    formData.append('importData', file);
 
     return this.http.post(url, formData);
   }

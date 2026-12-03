@@ -1,169 +1,225 @@
 import { Injectable } from '@angular/core';
 import { SettingsService } from 'app/settings/settings.service';
-import { CheckboxBase } from 'app/shared/form-dialog/formfield/model/checkbox-base';
 import { DatepickerBase } from 'app/shared/form-dialog/formfield/model/datepicker-base';
 import { DateTimepickerBase } from 'app/shared/form-dialog/formfield/model/datetimepicker-base';
 import { InputBase } from 'app/shared/form-dialog/formfield/model/input-base';
 import { SelectBase } from 'app/shared/form-dialog/formfield/model/select-base';
+import { TextareaBase } from 'app/shared/form-dialog/formfield/model/textarea-base';
 import { Dates } from './dates';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class Datatables {
-
   systemFields: string[] = ['id', 'created_at', 'updated_at'];
+  entitiesIdFields: string[] = [
+    'client_id',
+    'staff_id',
+    'savings_account_id',
+    'savings_transaction_id',
+    'loan_id',
+    'group_id',
+    'center_id',
+    'office_id',
+    'product_loan_id',
+    'savings_product_id',
+    'share_product_id'
+  ];
+  constructor(
+    private dateUtils: Dates,
+    private settingsService: SettingsService
+  ) {}
 
-  entitiesIdFields: string[] = ['client_id', 'savings_account_id', 'savings_transaction_id',
-    'loan_id', 'group_id', 'center_id', 'office_id', 'product_loan_id', 'savings_product_id', 'share_product_id'];
-
-  constructor(private dateUtils: Dates,
-    private settingsService: SettingsService) { }
-
-  public getFormfields(columns: any, dateTransformColumns: string[], dataTableEntryObject: any) {
-    return columns.map((column: any) => {
+  public getFormfields(columns: any[], dateTransformColumns: string[], payload: any): any[] {
+    return columns.map(column => {
+      const common = {
+        controlName: column.columnName,
+        label: this.getName(column.columnName),
+        value: '',
+        required: !column.isColumnNullable,
+        maxLength: column.columnLength || undefined
+      };
       switch (column.columnDisplayType) {
         case 'INTEGER':
-        case 'STRING':
+          return new InputBase({
+            ...common,
+            type: 'text',
+            maxLength: undefined,
+            inputMode: 'numeric',
+            numericType: 'integer',
+            hint: 'Enter a whole number.'
+          });
         case 'DECIMAL':
-        case 'TEXT': return new InputBase({
-          controlName: column.columnName,
-          label: column.columnName,
-          value: '',
-          type: (column.columnDisplayType === 'INTEGER' || column.columnDisplayType === 'DECIMAL') ? 'number' : 'text',
-          required: (column.isColumnNullable) ? false : true
-        });
-        case 'BOOLEAN': return new CheckboxBase({
-          controlName: column.columnName,
-          label: column.columnName,
-          value: '',
-          type: 'checkbox',
-          required: (column.isColumnNullable) ? false : true
-        });
-        case 'CODELOOKUP': return new SelectBase({
-          controlName: column.columnName,
-          label: column.columnName,
-          value: '',
-          options: { label: 'value', value: 'id', data: column.columnValues },
-          required: (column.isColumnNullable) ? false : true
-        });
-        case 'DATE': {
-          dateTransformColumns.push(column.columnName);
-          if (!dataTableEntryObject.dateFormat) {
-            dataTableEntryObject.dateFormat = Dates.DEFAULT_DATEFORMAT;
-          }
-          return new DatepickerBase({
-            controlName: column.columnName,
-            label: column.columnName,
-            value: '',
-            maxDate: this.settingsService.maxAllowedDate,
-            required: (column.isColumnNullable) ? false : true
+          return new InputBase({
+            ...common,
+            type: 'text',
+            maxLength: undefined,
+            inputMode: 'decimal',
+            numericType: 'decimal',
+            hint: 'Use a dot for decimal values.'
           });
-        }
-        case 'DATETIME': {
-          dateTransformColumns.push(column.columnName);
-          dataTableEntryObject.dateFormat = Dates.DEFAULT_DATETIMEFORMAT;
-          return new DateTimepickerBase({
-            controlName: column.columnName,
-            label: column.columnName,
-            value: '',
-            maxDate: this.settingsService.maxAllowedDate,
-            required: (column.isColumnNullable) ? false : true
+        case 'TEXT':
+          return new TextareaBase({ ...common, hint: 'Enter the full details. Line breaks are preserved.' });
+        case 'BOOLEAN':
+          return new SelectBase({
+            ...common,
+            options: {
+              label: 'value',
+              value: 'id',
+              data: [
+                { id: true, value: 'Yes' },
+                { id: false, value: 'No' }
+              ]
+            }
           });
-        }
+        case 'CODEVALUE':
+          return new SelectBase({ ...common, options: { label: 'value', value: 'value', data: column.columnValues || [] } });
+        case 'CODELOOKUP':
+          return new SelectBase({
+            ...common,
+            options: { label: 'value', value: 'id', data: column.columnValues || [] },
+            hint: 'Select an available option.'
+          });
+        case 'DATE':
+          dateTransformColumns.push(column.columnName);
+          payload.dateFormat = Dates.DEFAULT_DATEFORMAT;
+          return new DatepickerBase({ ...common, hint: 'Choose a date.' });
+        case 'DATETIME':
+          dateTransformColumns.push(column.columnName);
+          payload.dateTimeFormat = 'yyyy-MM-dd HH:mm:ss';
+          return new DateTimepickerBase({ ...common, hint: 'Choose a date and time.' });
+        case 'TIME':
+          return new InputBase({ ...common, type: 'time', step: '1' });
+        default:
+          return new InputBase({ ...common, type: 'text' });
       }
     });
   }
-
-  public isEntityId(columnName: string): boolean {
-    return (this.entitiesIdFields.includes(columnName));
-  }
-
-  public isSystemColumn(columnName: string): boolean {
-    return (this.systemFields.includes(columnName) || this.entitiesIdFields.includes(columnName));
-  }
-
-  public filterSystemColumns(columnHeaders: any): any {
-    return columnHeaders.filter((column: any, index: number) => {
-      if (!this.isSystemColumn(column.columnName)) {
-        column.idx = index;
-        return column;
+  public serializeFormValues(columns: any[], values: any, base: any): any {
+    const output = { ...base, locale: 'en' };
+    columns.forEach(column => {
+      const raw = Object.prototype.hasOwnProperty.call(values, column.columnName)
+        ? values[column.columnName]
+        : values[this.getInputName(column)];
+      const empty = raw === '' || raw === undefined || raw === null;
+      if (empty) {
+        output[column.columnName] = null;
+        return;
       }
-    });
-  }
-
-  public getInputName(datatableInput: any): string {
-    if (datatableInput.columnName && datatableInput.columnName.includes('_cd_')) {
-      return datatableInput.columnName.split('_cd_')[0];
-    }
-    return datatableInput.columnName;
-  }
-
-  public isNumeric(columnType: string): boolean {
-    return this.isColumnType(columnType, 'INTEGER') || this.isColumnType(columnType, 'DECIMAL');
-  }
-
-  public isDate(columnType: string): boolean {
-    return this.isColumnType(columnType, 'DATE') || this.isColumnType(columnType, 'DATETIME');
-  }
-
-  public isBoolean(columnType: string): boolean {
-    return this.isColumnType(columnType, 'BOOLEAN');
-  }
-
-  public isDropdown(columnType: string): boolean {
-    return this.isColumnType(columnType, 'CODELOOKUP');
-  }
-
-  public isString(columnType: string): boolean {
-    return this.isColumnType(columnType, 'STRING');
-  }
-
-  public isText(columnType: string): boolean {
-    return this.isColumnType(columnType, 'TEXT');
-  }
-
-  public isColumnType(columnType: string, expectedType: string): boolean {
-    return (columnType === expectedType);
-  }
-
-  public buildPayload(datatableInputs: any, datatableDataValues: any, dateFormat: string, output: any): any {
-    let existDate = false;
-    datatableInputs.forEach((input: any) => {
-      const controlName = this.getInputName(input);
-      if (this.isNumeric(input.columnDisplayType)) {
-        output[input.columnName] = datatableDataValues[controlName] * 1;
-      } else if (this.isDate(input.columnDisplayType)) {
-        output[input.columnName] = this.dateUtils.formatDate(datatableDataValues[controlName], dateFormat);
-        existDate = true;
+      if (column.columnDisplayType === 'DATE') {
+        output[column.columnName] = this.dateUtils.formatDate(raw, Dates.DEFAULT_DATEFORMAT);
+        output.dateFormat = Dates.DEFAULT_DATEFORMAT;
+      } else if (column.columnDisplayType === 'DATETIME') {
+        output[column.columnName] = this.dateUtils.formatDate(raw, 'yyyy-MM-dd HH:mm:ss');
+        output.dateTimeFormat = 'yyyy-MM-dd HH:mm:ss';
+      } else if (this.isNumeric(column.columnDisplayType)) {
+        output[column.columnName] = String(raw);
       } else {
-        output[input.columnName] = datatableDataValues[controlName];
+        output[column.columnName] = raw;
       }
     });
-
-    if (existDate) {
-      output['dateFormat'] = dateFormat;
-    }
     return output;
   }
-
-  public isSystemDefined(attr: string): boolean {
-    return this.systemFields.includes(attr);
-  }
-
-  public getName(columnName: any): string {
-    if (columnName && columnName.includes('_cd_')) {
-      return columnName.split('_cd_')[0];
+  public valueForForm(column: any, value: any): any {
+    if (value === null || value === undefined) {
+      return '';
     }
-    return columnName;
-  }
-
-  public isValidUrl(urlString: string): boolean {
-      try {
-        return Boolean(new URL(urlString));
-      } catch (e) {
+    if (column.columnDisplayType === 'DATE') {
+      return this.dateUtils.parseDate(value);
+    }
+    if (column.columnDisplayType === 'DATETIME') {
+      return this.dateUtils.parseDatetime(value);
+    }
+    if (column.columnDisplayType === 'BOOLEAN') {
+      if (value === true || value === 'true' || value === 1 || value === '1') {
+        return true;
+      }
+      if (value === false || value === 'false' || value === 0 || value === '0') {
         return false;
       }
+      return '';
+    }
+    if (column.columnDisplayType === 'CODELOOKUP') {
+      return value === '' ? '' : Number(value);
+    }
+    return value;
   }
+  public isEntityId(name: string): boolean {
+    return this.entitiesIdFields.includes(name);
+  }
+  public isSystemColumn(name: string): boolean {
+    return this.systemFields.includes(name) || this.isEntityId(name);
+  }
+  public filterSystemColumns(headers: any[]): any[] {
+    return (headers || [])
+      .map((column, idx) => ({ ...column, idx }))
+      .filter(column => !column.isColumnPrimaryKey && !this.isSystemColumn(column.columnName));
+  }
+  public getInputName(input: any): string {
+    return input.columnName?.split('_cd_')[0];
+  }
+  public isNumeric(type: string): boolean {
+    return type === 'INTEGER' || type === 'DECIMAL';
+  }
+  public isDate(type: string): boolean {
+    return type === 'DATE' || type === 'DATETIME';
+  }
+  public isBoolean(type: string): boolean {
+    return type === 'BOOLEAN';
+  }
+  public isDropdown(type: string): boolean {
+    return type === 'CODELOOKUP';
+  }
+  public isString(type: string): boolean {
+    return type === 'STRING';
+  }
+  public isText(type: string): boolean {
+    return type === 'TEXT';
+  }
+  public isColumnType(type: string, expected: string): boolean {
+    return type === expected;
+  }
+  public buildPayload(inputs: any[], values: any, dateFormat: string, output: any): any {
+    inputs.forEach(input => {
+      const value = values[this.getInputName(input)];
+      const empty = value === '' || value === undefined || value === null;
+      if (empty) {
+        output[input.columnName] = null;
+      } else if (this.isNumeric(input.columnDisplayType)) {
+        output[input.columnName] = String(value);
+      } else if (input.columnDisplayType === 'DATE') {
+        output[input.columnName] = this.dateUtils.formatDate(value, dateFormat);
+        output.dateFormat = dateFormat;
+      } else if (input.columnDisplayType === 'DATETIME') {
+        output[input.columnName] = this.dateUtils.formatDate(value, 'yyyy-MM-dd HH:mm:ss');
+        output.dateTimeFormat = 'yyyy-MM-dd HH:mm:ss';
+      } else {
+        output[input.columnName] = value;
+      }
+    });
+    return output;
+  }
+  public isSystemDefined(name: string): boolean {
+    return this.systemFields.includes(name);
+  }
+  public getName(name: string): string {
+    if (!name) {
+      return '';
+    }
+    const label = name
+      .split('_cd_')[0]
+      .replace(/_/g, ' ')
+      .replace(/([a-z])([A-Z])/g, '$1 $2');
+    return label.charAt(0).toUpperCase() + label.slice(1);
+  }
+  public isValidUrl(value: string): boolean {
+    try {
+      return ['https:', 'http:'].includes(new URL(value).protocol);
+    } catch (_) {
+      return false;
+    }
+  }
+}
 
+export function appliesToClientLegalForm(table: any, legalFormId: number): boolean {
+  const subtype = String(table.entitySubType || '').trim().toLowerCase();
+  return !subtype || subtype === (Number(legalFormId) === 2 ? 'entity' : 'person');
 }

@@ -1,6 +1,7 @@
 <div class="container">
+<header class="product-guide"><span>PRODUCT DESIGN</span><h1>Create a loan product</h1><p>Work through the sections, then review the complete configuration before saving. Required fields are marked with an asterisk.</p></header><p *ngIf="saveError" class="product-save-error" role="alert">{{saveError}}</p><mat-progress-bar *ngIf="saving" mode="indeterminate" aria-label="Saving product"></mat-progress-bar>
 
-  <mat-horizontal-stepper class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden" labelPosition="bottom" #loanProductStepper>
+  <mat-stepper [orientation]="(orientation$ | async) || 'horizontal'" class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden" labelPosition="bottom" #loanProductStepper>
 
     <ng-template matStepperIcon="number">
       <fa-icon icon="pencil-alt" size="sm"></fa-icon>
@@ -24,7 +25,7 @@
 
     <mat-step [stepControl]="loanProductDetailsForm" class="text-sm">
 
-      <ng-template matStepLabel>DETAILS</ng-template>
+      <ng-template matStepLabel>Details</ng-template>
 
       <mifosx-loan-product-details-step [loanProductsTemplate]="loanProductsTemplate"></mifosx-loan-product-details-step>
 
@@ -32,7 +33,7 @@
 
     <mat-step [stepControl]="loanProductCurrencyForm">
 
-      <ng-template matStepLabel>CURRENCY</ng-template>
+      <ng-template matStepLabel>Currency</ng-template>
 
       <mifosx-loan-product-currency-step [loanProductsTemplate]="loanProductsTemplate"></mifosx-loan-product-currency-step>
 
@@ -40,7 +41,7 @@
 
     <mat-step [stepControl]="loanProductTermsForm">
 
-      <ng-template matStepLabel>TERMS</ng-template>
+      <ng-template matStepLabel>Terms</ng-template>
 
       <mifosx-loan-product-terms-step [loanProductsTemplate]="loanProductsTemplate"></mifosx-loan-product-terms-step>
 
@@ -48,7 +49,7 @@
 
     <mat-step [stepControl]="loanProductSettingsForm">
 
-      <ng-template matStepLabel>SETTINGS</ng-template>
+      <ng-template matStepLabel>Settings</ng-template>
 
       <mifosx-loan-product-settings-step
         [loanProductsTemplate]="loanProductsTemplate"
@@ -61,7 +62,7 @@
 
     <mat-step *ngIf="isAdvancedPaymentStrategy">
 
-      <ng-template matStepLabel>PAYMENT ALLOCATION</ng-template>
+      <ng-template matStepLabel>Payment allocation</ng-template>
 
       <mifosx-loan-product-payment-strategy-step
       [advancedPaymentAllocations]="advancedPaymentAllocations"
@@ -77,7 +78,7 @@
 
     <mat-step>
 
-      <ng-template matStepLabel>CHARGES</ng-template>
+      <ng-template matStepLabel>Charges</ng-template>
 
       <mifosx-loan-product-charges-step
         [loanProductsTemplate]="loanProductsTemplate"
@@ -90,7 +91,7 @@
 
     <mat-step [stepControl]="loanProductAccountingForm">
 
-      <ng-template matStepLabel>ACCOUNTING</ng-template>
+      <ng-template matStepLabel>Accounting</ng-template>
 
       <mifosx-loan-product-accounting-step
         [loanProductsTemplate]="loanProductsTemplate"
@@ -103,7 +104,7 @@
 
     <mat-step state="preview" *ngIf="loanProductFormValid" completed>
 
-      <ng-template matStepLabel>PREVIEW</ng-template>
+      <ng-template matStepLabel>Preview</ng-template>
 
       <mifosx-loan-product-preview-step
         [loanProductsTemplate]="loanProductsTemplate"
@@ -115,6 +116,6 @@
 
     </mat-step>
 
-  </mat-horizontal-stepper>
+  </mat-stepper>
 
 </div>
