@@ -41,7 +41,11 @@ const routes: Routes = [
       },
       {
         path: ':fixedDepositAccountId',
-        data: { title: extract('Fixed Deposit Account View'), routeParamBreadcrumb: 'fixedDepositAccountId' },
+        data: {
+          title: extract('Fixed Deposit Account View'),
+          routeParamBreadcrumb: 'fixedDepositAccountId',
+          recreateOnParamChange: true
+        },
         resolve: {
           fixedDepositsAccountData: FixedDepositsAccountViewResolver,
         },

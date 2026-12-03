@@ -100,9 +100,9 @@ export class BreadcrumbComponent implements OnInit, AfterViewInit {
           }
 
           const routeURL = route.snapshot.url.map(segment => segment.path).join('/');
-          currentUrl += `/${routeURL}`;
+          currentUrl = routeURL ? `${currentUrl.replace(/\/$/, '')}/${routeURL}` : (currentUrl || '/');
 
-          if (currentUrl === '/') {
+          if (currentUrl === '/' && !this.breadcrumbs.some(item => item.label === 'Home')) {
             breadcrumbLabel = 'Home';
           }
 
