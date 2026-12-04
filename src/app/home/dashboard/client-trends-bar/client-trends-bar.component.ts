@@ -1,11 +1,11 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { UntypedFormControl } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 
 /** rxjs Imports */
-import { merge, forkJoin } from 'rxjs';
-import { skip } from 'rxjs/operators';
+import { combineLatest, forkJoin, of, Subject } from 'rxjs';
+import { catchError, startWith, switchMap, takeUntil } from 'rxjs/operators';
 
 /** Custom Services */
 import { HomeService } from '../../home.service';
@@ -20,9 +20,9 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-client-trends-bar',
   templateUrl: './client-trends-bar.component.html',
-  styleUrls: ['./client-trends-bar.component.scss']
+  styleUrls: ['../dashboard-widget.scss']
 })
-export class ClientTrendsBarComponent implements OnInit {
+export class ClientTrendsBarComponent implements OnInit, OnDestroy {
 
   /** Static Form control for office Id */
   officeId = new UntypedFormControl();
@@ -34,6 +34,9 @@ export class ClientTrendsBarComponent implements OnInit {
   chart: any;
   /** Substitute for resolver */
   hideOutput = true;
+  loading = false;
+  error = '';
+  private readonly destroy$ = new Subject<void>();
 
   /**
    * Fetches offices data from `resolve`
@@ -50,15 +53,15 @@ export class ClientTrendsBarComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.getChartData();
     this.initializeControls();
+    this.getChartData();
   }
 
   /**
    * Initialize the form controls for better UX.
    */
   initializeControls() {
-    this.officeId.patchValue(1);
+    this.officeId.patchValue(this.officeData?.[0]?.id || 1);
     this.timescale.patchValue('Day');
   }
 
@@ -67,46 +70,44 @@ export class ClientTrendsBarComponent implements OnInit {
    * Fetches data accordingly and sets charts based on fetched data.
    */
   getChartData() {
-    merge(this.officeId.valueChanges, this.timescale.valueChanges).pipe(skip(1))
-      .subscribe(() => {
-        const officeId = this.officeId.value;
-        const timescale = this.timescale.value;
-        switch (timescale) {
-          case 'Day':
-            const clientsByDay = this.homeService.getClientTrendsByDay(officeId);
-            const loansByDay = this.homeService.getLoanTrendsByDay(officeId);
-            forkJoin([clientsByDay, loansByDay]).subscribe((data: any[]) => {
-              const dayLabels = this.getLabels(timescale);
-              const clientCounts = this.getCounts(data[0], dayLabels, timescale, 'client');
-              const loanCounts = this.getCounts(data[1], dayLabels, timescale, 'loan');
-              this.setChart(dayLabels, clientCounts, loanCounts);
-              this.hideOutput = false;
-            });
-            break;
-          case 'Week':
-            const clientsByWeek = this.homeService.getClientTrendsByWeek(officeId);
-            const loansByWeek = this.homeService.getLoanTrendsByWeek(officeId);
-            forkJoin([clientsByWeek, loansByWeek]).subscribe((data: any[]) => {
-              const weekLabels = this.getLabels(timescale);
-              const clientCounts = this.getCounts(data[0], weekLabels, timescale, 'client');
-              const loanCounts = this.getCounts(data[1], weekLabels, timescale, 'loan');
-              this.setChart(weekLabels, clientCounts, loanCounts);
-              this.hideOutput = false;
-            });
-            break;
-          case 'Month':
-            const clientsByMonth = this.homeService.getClientTrendsByMonth(officeId);
-            const loansByMonth = this.homeService.getLoanTrendsByMonth(officeId);
-            forkJoin([clientsByMonth, loansByMonth]).subscribe((data: any[]) => {
-              const monthLabels = this.getLabels(timescale);
-              const clientCounts = this.getCounts(data[0], monthLabels, timescale, 'client');
-              const loanCounts = this.getCounts(data[1], monthLabels, timescale, 'loan');
-              this.setChart(monthLabels, clientCounts, loanCounts);
-              this.hideOutput = false;
-            });
-            break;
-        }
+    combineLatest([
+      this.officeId.valueChanges.pipe(startWith(this.officeId.value)),
+      this.timescale.valueChanges.pipe(startWith(this.timescale.value))
+    ]).pipe(
+      switchMap(([officeId, timescale]) => {
+        this.loading = true;
+        this.error = '';
+        this.hideOutput = true;
+        const sources = timescale === 'Week'
+          ? [this.homeService.getClientTrendsByWeek(officeId), this.homeService.getLoanTrendsByWeek(officeId)]
+          : timescale === 'Month'
+          ? [this.homeService.getClientTrendsByMonth(officeId), this.homeService.getLoanTrendsByMonth(officeId)]
+          : [this.homeService.getClientTrendsByDay(officeId), this.homeService.getLoanTrendsByDay(officeId)];
+        return forkJoin(sources).pipe(catchError(() => {
+          this.error = 'Trend data is currently unavailable. Try again or open Bancro reports.';
+          return of(null);
+        }));
+      }),
+      takeUntil(this.destroy$)
+    ).subscribe((data: any[]) => {
+      this.loading = false;
+      if (!data) { return; }
+      try {
+        if (!Array.isArray(data[0]) || !Array.isArray(data[1])) { throw new Error('Invalid trend response'); }
+        const period = this.timescale.value;
+        const labels = this.getLabels(period);
+        this.setChart(labels, this.getCounts(data[0], labels, period, 'client'), this.getCounts(data[1], labels, period, 'loan'));
+        this.hideOutput = false;
+      } catch {
+        this.error = 'Trend data could not be displayed. Try again or open Bancro reports.';
+      }
     });
+  }
+
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.chart?.destroy();
   }
 
   /**
@@ -224,17 +225,19 @@ export class ClientTrendsBarComponent implements OnInit {
           datasets: [
             {
               label: 'New Clients',
-              backgroundColor: '#16320180',
+              backgroundColor: '#8428f51f',
               data: clientCounts,
-              borderColor: '#163201',
+              borderColor: '#8428f5',
+              borderWidth: 2,
               fill: 'origin'
             },
             {
               label: 'Loans Disbursed',
-              backgroundColor: '#f7ec7680',
-              borderColor: '#f7ec76',
+              backgroundColor: '#39c5f51f',
+              borderColor: '#39c5f5',
+              borderWidth: 2,
               data: loanCounts,
-              fill: 'smooth'
+              fill: 'origin'
             }
           ]
         },

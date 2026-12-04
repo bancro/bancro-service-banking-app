@@ -12,6 +12,7 @@ import { environment } from 'environments/environment';
 /** Custom Services */
 import { Logger } from '../logger/logger.service';
 import { AlertService } from '../alert/alert.service';
+import { BANCRO_INLINE_ERRORS } from './inline-error-context';
 
 /** Initialize Logger */
 const log = new Logger('ErrorHandlerInterceptor');
@@ -31,7 +32,13 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
    * Intercepts a Http request and adds a default error handler.
    */
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    return next.handle(request).pipe(catchError(error => this.handleError(error)));
+    return next.handle(request).pipe(catchError(error => {
+      const authenticationError = error.status === 401 || (environment.oauth.enabled && error.status === 400);
+      if (request.context.get(BANCRO_INLINE_ERRORS) && !authenticationError) {
+        throw error;
+      }
+      return this.handleError(error);
+    }));
   }
 
   /**

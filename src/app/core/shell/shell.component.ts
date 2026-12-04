@@ -1,6 +1,7 @@
 /** Angular Imports */
 import { Component, OnInit, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
+import { Router } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable, Subscription } from 'rxjs';
@@ -38,7 +39,12 @@ export class ShellComponent implements OnInit, OnDestroy {
    */
   constructor(private breakpointObserver: BreakpointObserver,
               private progressBarService: ProgressBarService,
-              private cdr: ChangeDetectorRef) { }
+              private cdr: ChangeDetectorRef,
+              private router: Router) { }
+
+  get isOverview(): boolean {
+    return /^\/(home|dashboard)([/?#]|$)/.test(this.router.url);
+  }
 
   /**
    * Subscribes to progress bar to update its mode.

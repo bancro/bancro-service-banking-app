@@ -24,6 +24,7 @@ export class LoginFormComponent implements OnInit {
   passwordInputType: string;
   /** True if loading. */
   loading = false;
+  passwordHelp = false;
 
   /**
    * @param {FormBuilder} formBuilder Form Builder.
@@ -48,6 +49,10 @@ export class LoginFormComponent implements OnInit {
    * Authenticates the user if the credentials are valid.
    */
   login() {
+    if (this.loading || this.loginForm.disabled || this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
+      return;
+    }
     this.loading = true;
     const credentials = this.loginForm.getRawValue();
     this.loginForm.disable();
@@ -75,7 +80,7 @@ export class LoginFormComponent implements OnInit {
   }
 
   forgotPassword() {
-    console.log('Forgot Password feature currently unavailable.');
+    this.passwordHelp = true;
   }
 
   /**

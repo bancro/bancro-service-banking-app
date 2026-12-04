@@ -26,7 +26,7 @@ export class DashboardComponent implements OnInit {
   /** Array of most frequent user activities */
   frequentActivities: string[];
 
-  /** Dore-style summary metrics. Values are sourced from existing dashboard reports, never mocked. */
+  /** Overview values are sourced from existing dashboard reports, never mocked. */
   summaryLoading = true;
   summary = {
     clients: null as number,
@@ -55,6 +55,7 @@ export class DashboardComponent implements OnInit {
    * Failures are isolated so an unavailable report does not block the dashboard.
    */
   loadSummary() {
+    this.summaryLoading = true;
     const officeId = 1;
     forkJoin([
       this.homeService.getTotalClients().pipe(catchError(() => of(null))),

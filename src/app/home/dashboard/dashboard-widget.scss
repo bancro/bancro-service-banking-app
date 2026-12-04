@@ -1,0 +1,153 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.dashboard-widget {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 18px;
+  background: #fff;
+}
+
+.widget-heading,
+.widget-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.widget-heading {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.widget-eyebrow {
+  margin: 0 0 8px;
+  color: var(--bancro-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+}
+
+h2 {
+  margin: 0;
+  color: var(--bancro-ink);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: -0.025em;
+}
+
+.widget-office {
+  display: grid;
+  gap: 7px;
+  min-width: 130px;
+  color: var(--bancro-muted);
+  font-size: 11px;
+}
+
+.widget-toolbar {
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.widget-subtitle {
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+.period-control {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 10px;
+  background: var(--bancro-surface-soft);
+}
+
+.period-control button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--bancro-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.period-control button.active {
+  background: #fff;
+  color: var(--bancro-brand);
+  box-shadow: 0 2px 5px #20202c0a;
+}
+
+.trend-canvas {
+  min-height: 280px;
+}
+
+.donut-canvas {
+  max-width: 300px;
+  min-height: 220px;
+  margin: 0 auto;
+}
+
+.widget-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 240px;
+  padding: 24px;
+  text-align: center;
+}
+
+.widget-state strong {
+  color: var(--bancro-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.widget-state p {
+  max-width: 330px;
+  margin: 0;
+  color: var(--bancro-muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.state-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 4px;
+  border-radius: 16px;
+  background: var(--bancro-brand-soft);
+  color: var(--bancro-brand);
+  font-size: 20px;
+}
+
+@media (max-width: 599px) {
+  .dashboard-widget {
+    padding: 20px;
+  }
+
+  .widget-office {
+    width: 100%;
+  }
+
+  .widget-state {
+    padding: 20px 0;
+  }
+}

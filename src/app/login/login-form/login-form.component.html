@@ -1,65 +1,70 @@
-<form *ngIf="!awaitingToken" fxLayout="column" [formGroup]="loginForm" (ngSubmit)="login()" id="login-form">
-  <div class="login-text" fxLayout="column" fxLayoutGap="15px">
-    <h1 class="title">Welcome Back</h1>
-    <span class="description"
-      >We're eliminating the friction and bias of traditional financing, connecting business builders to capital at the
-      click of a button.</span
-    >
-  </div>
-
-  <div fxLayout="column" fxLayoutGap="2px">
-    <mat-label>{{ "labels.inputs.Username" | translate }}</mat-label>
-
-     <mat-form-field appearance="outline" fxFlexAlign="center" class="login-input inputBorder">
-      <input matInput class="field !outline-0" type="text" autocomplete="username" formControlName="username" />
-      <mat-error *ngIf="loginForm.controls.username.hasError('required')">
-        {{ "labels.inputs.Username" | translate }} <strong>{{ "labels.commons.is required" | translate }}</strong>
-      </mat-error>
-    </mat-form-field>
-  </div>
-
-  <div fxLayout="column" fxLayoutGap="2px">
-    <mat-label>{{ "labels.inputs.Password" | translate }}</mat-label>
-     <mat-form-field appearance="outline" fxFlexAlign="center" class="login-input">
-      <input class="field !outline-0" matInput type="{{ passwordInputType }}" autocomplete="current-password" formControlName="password" />
-      <button
-        type="button" mat-button
-        *ngIf="loginForm.controls.password.value && !loading"
-        matSuffix
-        mat-icon-button
-        (mousedown)="passwordInputType = 'text'"
-        (mouseup)="passwordInputType = 'password'"
-      >
-        <fa-icon *ngIf="passwordInputType === 'password'" icon="eye"></fa-icon>
-        <fa-icon *ngIf="passwordInputType === 'text'" icon="eye-slash"></fa-icon>
-      </button>
-      <mat-error *ngIf="loginForm.controls.password.hasError('required')">
-        {{ "labels.inputs.Password" | translate }} <strong>{{ "labels.commons.is required" | translate }}</strong>
-      </mat-error>
-    </mat-form-field>
-  </div>
-
-  <!-- <mat-checkbox fxFlexAlign="center" formControlName="remember" class="m-t-10">{{
-    "labels.inputs.Remember me" | translate
-  }}</mat-checkbox> -->
-
-  <button type="submit" *ngIf="!awaitingToken" mat-flat-button color="primary" fxFlexAlign="center" class="login-button" [disabled]="!loginForm.valid || loading" [attr.aria-busy]="loading">
-    <fa-icon *ngIf="!loading" icon="arrow-right" aria-hidden="true"></fa-icon>
-    <span>{{ "labels.buttons.Login" | translate }}</span>
-    <mat-spinner [diameter]="20" *ngIf="loading"></mat-spinner>
-  </button>
-
-  <button
-    type="button"
-    mat-button
-    fxFlexAlign="center"
-    class="login-button"
-    *ngIf="!awaitingToken" (click)="forgotPassword()"
-    [disabled]="loading"
+<form *ngIf="!awaitingToken" [formGroup]="loginForm" (ngSubmit)="login()" id="login-form" class="access-credentials">
+  <header class="credentials-heading">
+    <p class="credentials-eyebrow">WELCOME TO BANCRO</p>
+    <h1>Welcome back<span>.</span></h1>
+    <p>Sign in to your banking workspace.</p>
+  </header>
+  <label class="bc-field" for="login-username"
+    >{{ "labels.inputs.Username" | translate
+    }}<input
+      id="login-username"
+      class="bc-input"
+      type="text"
+      autocomplete="username"
+      formControlName="username"
+      [attr.aria-invalid]="loginForm.controls.username.touched && loginForm.controls.username.invalid"
+      aria-describedby="login-username-error"
+  /></label>
+  <p
+    id="login-username-error"
+    class="field-error"
+    *ngIf="loginForm.controls.username.touched && loginForm.controls.username.hasError('required')"
   >
-    <fa-icon icon="key" aria-hidden="true"></fa-icon><span>{{ "labels.links.Forgot Password?" | translate }}</span>
+    Enter your username.
+  </p>
+  <label class="bc-field" for="login-password">{{ "labels.inputs.Password" | translate }}</label>
+  <div class="password-field">
+    <input
+      id="login-password"
+      class="bc-input"
+      [type]="passwordInputType"
+      autocomplete="current-password"
+      formControlName="password"
+      [attr.aria-invalid]="loginForm.controls.password.touched && loginForm.controls.password.invalid"
+      aria-describedby="login-password-error"
+    /><button
+      type="button"
+      class="password-toggle"
+      [attr.aria-label]="passwordInputType === 'password' ? 'Show password' : 'Hide password'"
+      [attr.aria-pressed]="passwordInputType === 'text'"
+      (click)="passwordInputType = passwordInputType === 'password' ? 'text' : 'password'"
+      [disabled]="loading"
+    >
+      <fa-icon [icon]="passwordInputType === 'password' ? 'eye' : 'eye-slash'" aria-hidden="true"></fa-icon>
+    </button>
+  </div>
+  <p
+    id="login-password-error"
+    class="field-error"
+    *ngIf="loginForm.controls.password.touched && loginForm.controls.password.hasError('required')"
+  >
+    Enter your password.
+  </p>
+  <button
+    type="submit"
+    class="bc-button bc-button-primary login-submit"
+    [disabled]="!loginForm.valid || loading"
+    [attr.aria-busy]="loading"
+  >
+    <fa-icon *ngIf="!loading" icon="arrow-right" aria-hidden="true"></fa-icon
+    ><span *ngIf="loading" class="bc-spinner" aria-hidden="true"></span
+    ><span>{{ loading ? "Signing in..." : "Sign in to Bancro" }}</span>
   </button>
+  <button type="button" class="bc-button bc-button-quiet login-help" (click)="forgotPassword()" [disabled]="loading">
+    <fa-icon icon="key" aria-hidden="true"></fa-icon><span>Need help signing in?</span>
+  </button>
+  <p class="password-help" *ngIf="passwordHelp" role="status">
+    Contact your Bancro administrator for help resetting your password.
+  </p>
 </form>
-<ng-container *ngIf="awaitingToken">
-  <mifosx-two-factor-authentication (cancel)="restartLogin()"></mifosx-two-factor-authentication>
-</ng-container>
+<mifosx-two-factor-authentication *ngIf="awaitingToken" (cancel)="restartLogin()"></mifosx-two-factor-authentication>

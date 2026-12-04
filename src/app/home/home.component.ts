@@ -83,7 +83,8 @@ export class HomeComponent implements OnInit, AfterViewInit {
   setFilteredActivities() {
     this.filteredActivities = this.searchText.valueChanges
     .pipe(
-      map((activity: any) => typeof activity === 'string' ? activity : activity.activity),
+      startWith(''),
+      map((activity: any) => typeof activity === 'string' ? activity : activity?.activity || ''),
       map((activityName: string) => activityName ? this.filterActivity(activityName) : this.allActivities));
   }
 

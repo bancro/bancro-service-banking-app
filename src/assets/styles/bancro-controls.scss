@@ -1,0 +1,132 @@
+/* Native Bancro controls, independent of Angular Material's visual components. */
+.bc-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 11px 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.bc-button-primary {
+  background: var(--bancro-brand);
+  color: #fff;
+}
+
+.bc-button-secondary {
+  border-color: var(--bancro-line);
+  background: #fff;
+  color: var(--bancro-ink);
+}
+
+.bc-button-quiet {
+  background: transparent;
+  color: var(--bancro-brand);
+}
+
+.bc-button > fa-icon {
+  flex-shrink: 0;
+}
+
+.bc-button:disabled {
+  border-color: transparent;
+  background: #eeeef4;
+  color: #757585;
+  cursor: default;
+}
+
+.bc-button:focus-visible {
+  outline: 3px solid var(--bancro-brand);
+  outline-offset: 3px;
+}
+
+.bc-field {
+  display: grid;
+  gap: 8px;
+  color: var(--bancro-ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.bc-input,
+.bc-select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #dcdce7;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--bancro-ink);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+.bc-select {
+  padding-right: 30px;
+}
+
+.bc-input:focus,
+.bc-select:focus {
+  border-color: var(--bancro-brand);
+  outline: 3px solid var(--bancro-brand-soft);
+  outline-offset: 1px;
+}
+
+.bc-input:disabled,
+.bc-select:disabled {
+  background: #f3f3f8;
+  color: var(--bancro-muted);
+}
+
+.bc-input[aria-invalid="true"] {
+  border-color: var(--bancro-danger);
+}
+
+.bc-spinner {
+  display: inline-block;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  box-sizing: border-box;
+  animation: bc-spin 0.8s linear infinite;
+}
+
+@keyframes bc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bc-spinner {
+    animation: none;
+  }
+}
+
+.bc-button:hover:not(:disabled) {
+  border-color: #d7c3f5;
+  background: var(--bancro-brand-soft);
+  color: var(--bancro-brand);
+}
+
+.bc-button-primary:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--bancro-brand-hover);
+  color: #fff;
+}

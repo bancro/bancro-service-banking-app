@@ -61,6 +61,13 @@ This is the detailed UI review register supporting the backend `docs/BANCRO_MAST
 | UI-36 | Perfect clone / high visual fidelity. | Acceptance target. Verify against supplied approved reference frames with matching states/viewports. The single Inviny concept image does not specify every Bancro screen or interaction. |
 | UI-37 | Slow deployments, unattended packaging/startup and merge/build status. | Existing operational work remains in the master tracker. UI review does not close release/CI tasks or authorise a local executable application JAR build. |
 | UI-38 | Use the approved mockup's logo as the new Bancro logo. | Approved direction. Produce consistent vector, small-size and contrasting-background variants; apply to application header, login/MFA, favicon, receipts and report/export branding. Verify legibility and remove obsolete visible branding as each surface is migrated. |
+| UI-39 | Remove the visible Material Design treatment; a palette change is insufficient. | Open across the application. Native controls and rebuilt layouts are implemented locally for Home, Dashboard widgets and MFA; verify the deployed result before extending the pattern. |
+| UI-40 | Loan/product General detail pages are dense, poorly grouped and use old text-only tabs. | Open. Create readable sections for details, currency, terms, settings, interest recalculation and guarantees; preserve every value, limit, link and product action. |
+| UI-41 | Existing Material pagination footers do not match the approved design. | Open. Introduce consistent accessible page-size, range, first/previous/next/last controls and preserve table/server-paging contracts. |
+| UI-42 | Charge details are an oversized sparse label/value card with inconsistent Edit/Delete/Back actions. | Open. Use a compact detail layout, clear status/currency/amount hierarchy and icon actions with the existing permissions and deletion confirmation. |
+| UI-43 | Frequent Postings form has weak hierarchy, oversized Material controls and text-only Cancel/Submit actions. | Open. Rebuild office/rule/currency/date/payment/reference fields and review/submission states using custom controls; retain journal validation and financial posting behavior. |
+| UI-44 | Teller Workstation still has the old green banner and mismatched setup cards. | Open. Rebuild the header, mode/status indicators and readiness guidance. Preserve actual test/live mode and the staff-link/cashier/opening-cash prerequisites. |
+| UI-45 | Sidebar grouping, empty space, duplicated navigation levels and inconsistent active states still need work. | Open. Review global navigation against the approved design across all route groups, collapsed/mobile views and permissions. |
 
 ## Whole-application scope
 

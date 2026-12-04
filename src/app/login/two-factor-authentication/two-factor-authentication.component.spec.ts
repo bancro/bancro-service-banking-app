@@ -39,7 +39,7 @@ describe('TwoFactorAuthenticationComponent', () => {
       fixture.nativeElement.style.width = `${width}px`;
       component.recoveryCodes = ['TEST00-TEST00-TEST00-TEST00'];
       fixture.detectChanges();
-      const content = fixture.nativeElement.querySelector('.mfa-button-content');
+      const content = fixture.nativeElement.querySelector('.mfa-primary .mfa-button-content');
       const label = content.querySelector('span').getBoundingClientRect();
       const icon = content.querySelector('svg').getBoundingClientRect();
       const button = content.closest('button').getBoundingClientRect();
@@ -53,7 +53,7 @@ describe('TwoFactorAuthenticationComponent', () => {
   it('requires saved-code acknowledgement before continuing', () => {
     component.recoveryCodes = ['TEST00-TEST00-TEST00-TEST00'];
     fixture.detectChanges();
-    const button = fixture.nativeElement.querySelector('.mfa-button-content').closest('button');
+    const button = fixture.nativeElement.querySelector('.mfa-primary .mfa-button-content').closest('button');
     expect(button.disabled).toBe(true);
     button.click();
     expect(authentication.completeMfaSetup).not.toHaveBeenCalled();
@@ -62,4 +62,32 @@ describe('TwoFactorAuthenticationComponent', () => {
     button.click();
     expect(authentication.completeMfaSetup).toHaveBeenCalledTimes(1);
   });
+
+  it('uses the approved neutral card and violet emblem for authenticator verification', () => {
+    expect(getComputedStyle(fixture.nativeElement.querySelector('.mfa-card')).backgroundColor).toBe('rgb(255, 255, 255)');
+    expect(getComputedStyle(fixture.nativeElement.querySelector('.mfa-emblem')).backgroundColor).toBe('rgb(132, 40, 245)');
+    const verify: HTMLButtonElement = fixture.nativeElement.querySelector('button[type="submit"]');
+    expect(verify.disabled).toBe(true);
+    expect(verify.querySelector('fa-icon')).toBeTruthy();
+    expect(verify.classList.contains('bc-button')).toBe(true);
+    expect(verify.hasAttribute('mat-flat-button')).toBe(false);
+    expect(fixture.nativeElement.querySelector('mat-spinner')).toBeNull();
+  });
+
+  for (const state of ['verification', 'setup', 'recovery']) {
+    it(`gives every visible ${state} action an icon and a label`, () => {
+      if (state === 'setup') {
+        component.status.mfaConfigured = false;
+      } else if (state === 'recovery') {
+        component.recoveryCodes = ['TEST00-TEST00-TEST00-TEST00'];
+      }
+      fixture.detectChanges();
+      const buttons: HTMLButtonElement[] = Array.from(fixture.nativeElement.querySelectorAll('.mfa-card button'));
+      expect(buttons.length).toBeGreaterThan(1);
+      buttons.forEach(button => {
+        expect(button.textContent.trim()).toBeTruthy();
+        expect(button.querySelector('fa-icon, svg')).toBeTruthy();
+      });
+    });
+  }
 });

@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { UntypedFormControl } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 
@@ -8,6 +8,8 @@ import { HomeService } from '../../home.service';
 
 /** Charting Imports */
 import Chart from 'chart.js';
+import { of, Subject } from 'rxjs';
+import { catchError, startWith, switchMap, takeUntil } from 'rxjs/operators';
 
 /**
  * Amount Collected Pie Chart Component
@@ -15,9 +17,9 @@ import Chart from 'chart.js';
 @Component({
   selector: 'mifosx-amount-collected-pie',
   templateUrl: './amount-collected-pie.component.html',
-  styleUrls: ['./amount-collected-pie.component.scss']
+  styleUrls: ['../dashboard-widget.scss']
 })
-export class AmountCollectedPieComponent implements OnInit {
+export class AmountCollectedPieComponent implements OnInit, OnDestroy {
 
   /** Static Form control for office Id */
   officeId = new UntypedFormControl();
@@ -29,6 +31,10 @@ export class AmountCollectedPieComponent implements OnInit {
   hideOutput = true;
   /** Shows fallback element */
   showFallback = false;
+
+  loading = false;
+  error = '';
+  private readonly destroy$ = new Subject<void>();
 
   /**
    * Fetches offices data from `resolve`.
@@ -47,27 +53,54 @@ export class AmountCollectedPieComponent implements OnInit {
    * Initialize with office Id 1 for better UX.
    */
   ngOnInit() {
+    this.officeId.patchValue(this.officeData?.[0]?.id || 1);
     this.getChartData();
-    this.officeId.patchValue(1);
   }
 
   /**
    * Subscribes to value changes of office Id fetches chart data accordingly.
    */
   getChartData() {
-    this.officeId.valueChanges.subscribe((value: number) => {
-      this.homeService.getCollectedAmount(value).subscribe((response: any) => {
-        const data =  Object.entries(response[0]).map(entry => entry[1]);
-        if (!(data[0] === 0 && data[1] === 0)) {
-          this.setChart(data);
-          this.hideOutput = false;
-          this.showFallback = false;
-        } else {
-          this.showFallback = true;
-          this.hideOutput = true;
-        }
-      });
+    this.officeId.valueChanges.pipe(
+      startWith(this.officeId.value),
+      switchMap((officeId: number) => {
+        this.loading = true;
+        this.error = '';
+        this.hideOutput = true;
+        this.showFallback = false;
+        return this.homeService.getCollectedAmount(officeId).pipe(catchError(() => {
+          this.error = 'Report data is currently unavailable. Try again or open Bancro reports.';
+          return of(null);
+        }));
+      }),
+      takeUntil(this.destroy$)
+    ).subscribe((response: any) => {
+      this.loading = false;
+      if (!response) { return; }
+      if (!Array.isArray(response) || !response.length) {
+        this.showFallback = Array.isArray(response);
+        if (!Array.isArray(response)) { this.error = 'Report data could not be displayed.'; }
+        return;
+      }
+      const data = Object.values(response[0]).slice(0, 2);
+      if (data.length !== 2 || data.some(value => value === null || !Number.isFinite(Number(value)))) {
+        this.error = 'Report data could not be displayed.';
+        return;
+      }
+      const amounts = data.map(Number);
+      if (amounts.every(value => value === 0)) {
+        this.showFallback = true;
+        return;
+      }
+      this.setChart(amounts);
+      this.hideOutput = false;
     });
+  }
+
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.chart?.destroy();
   }
 
   /**
@@ -78,11 +111,11 @@ export class AmountCollectedPieComponent implements OnInit {
   setChart(data: any) {
     if (!this.chart) {
       this.chart = new Chart('collection-pie', {
-        type: 'pie',
+        type: 'doughnut',
         data: {
           labels: ['Pending', 'Collected'],
           datasets: [{
-            backgroundColor: ['red', 'green'],
+            backgroundColor: ['#eee8f7', '#8428f5'],
             data: data
           }]
         },

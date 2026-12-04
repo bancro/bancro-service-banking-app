@@ -65,7 +65,7 @@ This checklist implements the approved Inviny-inspired Bancro dashboard directio
 
 Allow roughly **1–2 working days for the first integrated dashboard/customer slice**, followed by **3–5 working weeks for the complete interface programme**, assuming access to the required environments and prompt design feedback. This is a preliminary planning range based on the current source inventory, not a commitment or a measured effort estimate for every workflow. Refine it after the shared controls and first slice are verified. Existing functional defects, deployment access and report/authentication acceptance can affect the schedule.
 
-No full application redesign, new production branding rollout, merge or deployment is claimed complete by this document.
+The complete interface and branding rollout remains open. Individual batch results below distinguish source implementation, publication and deployed acceptance.
 
 ## Batch 01: brand, shell and customer workspace
 
@@ -84,3 +84,27 @@ These checkmarks describe source implementation and local checks; deployed accep
 - [ ] Complete branding on receipts, report/export documents and mobile install icons; complete visual comparison and the remaining shared-control/workflow states.
 
 The user authorised incremental deployments during the rollout and confirmed frontend `development` / backend `bancro` as the release branches.
+
+## Live review and correction
+
+- [x] Batch 01 published at `470e836b2fbeb69c03c29d7df47005ce5e65fa5d`; Vercel reported success. Inspected the actual login and customer/KYC screens in the in-app browser: new branding, customer side panel, visible actions, icon tabs and inline Link party control are present.
+- [ ] Complete live checks of Operations/Reconciliation navigation and smaller-screen layouts.
+- [ ] Resolve whole-repository CI failures. The Batch 01 run reports lint failures, 377 failing tests out of 735, and 146 dependency audit findings. The focused release checks passed; the complete pipeline remains open.
+- [ ] Rebuild Home and Dashboard around the approved layout. The user rejected the partial reskin as insufficient; the old green welcome banner, old dashboard structure and remaining Material treatment must be replaced.
+- [ ] Migrate visible Material forms, tabs, cards, menus and pagination to custom Bancro controls while preserving workflow behavior, accessibility, permissions and data bindings. A colour change alone does not complete this requirement.
+- [x] Implement native Bancro button/input/select/spinner foundations and replace every MFA Material button/spinner with native controls. Restyle verification, setup and recovery in white/violet; add icons to all eleven MFA actions.
+- [ ] Revalidate and publish the MFA correction, then confirm it on the actual verification screen reported by the user.
+
+## Batch 02: native Home, Dashboard and MFA
+
+- [x] Replace the green Home hero and Material search/card shells with a new workspace header, blue/pink/lime cards, native search and labelled activity results; retain configuration-tour targets and actions.
+- [x] Rebuild the Dashboard layout with three coloured summary cards, native report/office/period controls, custom panels, recently opened links and quick actions. Keep the fourth disbursal metric visible in a separate lending panel.
+- [x] Replace Material wrappers in all three dashboard chart widgets; add loading, empty, unavailable and retry states, cancel stale requests and destroy charts when navigating away.
+- [x] Keep report failures visible within their widgets instead of global metadata snackbars. Authentication failures still raise authentication alerts. This does not restore missing backend report metadata.
+- [x] Replace all eleven MFA buttons and its busy indicators with native controls; apply the approved neutral/violet styling to verification, setup and recovery.
+- [x] Rebuild the full login page, remove the green photo panel, and use native labelled fields/buttons for credentials and forced password updates. Add a keyboard-operable password toggle, duplicate-submit protection and visible administrator-help guidance.
+- [x] Pass fifteen focused browser checks, fourteen authenticator behavior checks and application TypeScript compilation. Updated Home/Dashboard/login/MFA/control styles pass their targeted checks.
+- [ ] Validate the isolated Batch 02 production build, publish to `development`, and compare the deployed Home/Dashboard/MFA screens using the user's signed-in browser.
+- [ ] Restore the missing backend dashboard report definitions and verify real chart/metric results.
+- [ ] Rebuild product details, shared pagination, charge details, Frequent Postings and Teller Workstation from the additional screenshot register UI-40 through UI-44.
+- [ ] Refine sidebar hierarchy and active states (UI-45), then continue the full route/action migration.

@@ -1,133 +1,39 @@
-<!-- The viewport is divided into two parts having max-width 70% and 30% -->
-<div fxLayout="row" class="px-30">
-  <!--
-    Content in 70%: (TODO: Allow customization by organization)
-      Cover Image
-      Organization/Application Name
-      Organization/Application Description
-
-    This content will be hidden for smaller screens.
-  -->
-  <div fxLayout="column" fxFlex.gt-md="1 0 50%" class="login-container">
-    <!-- Language Selector to the extreme right -->
-    <!-- <div fxLayout="row-reverse" fxFlex="1 0 auto">
-      <mifosx-language-selector class="p-r-10 p-t-10"></mifosx-language-selector>
-      <div fxFlex></div>
-      <mifosx-server-selector class="p-l-10 p-t-10" *ngIf="environment.allowServerSwitch"></mifosx-server-selector>
-    </div> -->
-
-    <!-- Logo with Organization Name -->
-    <div class="p-t-50 logo-container" fxLayout="row" fxLayoutAlign="center center" fxFlex="1 0 auto">
-      <img src="assets/images/brand/bancro-wordmark.svg" alt="Bancro" class="img-container" />
-    </div>
-
-    <!-- Tenant Identifier Name -->
-    <!-- <div fxLayout="row" fxLayoutAlign="center center" fxFlex="1 0 auto">
-      <mifosx-tenant-selector></mifosx-tenant-selector>
-    </div> -->
-
-    <!--
-      Type of Form:
-        Login
-        Reset Password
-        Two Factor Authentication
-        Forgot Password (TODO: Decision to be taken on providing this feature.)
-    -->
-    <div fxLayout="row" fxFlex="3 0 auto" fxLayoutAlign="center start">
-      <mifosx-login-form *ngIf="!resetPassword" [awaitingToken]="twoFactorAuthenticationRequired"></mifosx-login-form>
-      <mifosx-reset-password *ngIf="resetPassword"></mifosx-reset-password>
-    </div>
-
-    <!-- Contact Information/Resources (hidden on smaller screens) -->
-    <!-- <mat-list fxHide.lt-lg fxLayout="row" fxFlexAlign="center" fxFlex="3 0 auto" class="information-list">
-      <mat-list-item
-        ><button mat-button [matMenuTriggerFor]="resourcesMenu">
-          {{ "labels.links.Resources" | translate }}
-        </button></mat-list-item
+<div class="access-layout">
+  <section class="access-main" aria-label="Bancro secure access">
+    <header class="access-brand">
+      <img src="assets/images/brand/bancro-wordmark.svg" alt="Bancro" /><span
+        ><fa-icon icon="lock" aria-hidden="true"></fa-icon> Secure access</span
       >
-      <mat-list-item
-        ><button mat-button [matMenuTriggerFor]="communityMenu">
-          {{ "labels.links.Community" | translate }}
-        </button></mat-list-item
-      >
-      <mat-list-item
-        ><button mat-button [matMenuTriggerFor]="contributeMenu">
-          {{ "labels.links.Contribute" | translate }}
-        </button></mat-list-item
-      >
-    </mat-list> -->
-
-    <!-- Footer -->
-    <!-- <mifosx-footer></mifosx-footer> -->
-  </div>
-
-  <div fxFlex="50%" fxLayout="column" fxLayoutAlign="center center" fxHide.lt-md class="cover">
-    <div class="cover-content">
-      <!-- <h1 class="mat-display-1 cover-title">{{ "APP_NAME" | translate }}</h1>
-      <p class="mat-headline cover-description">
-        {{ "APP_NAME" | translate }} {{ "labels.text.is designed by the" | translate }}
-        <a href="http://www.openmf.org" target="_blank" class="cover-link">{{
-          "labels.text.Mifos Initiative" | translate
-        }}</a
-        >. {{ "labels.text.A" | translate }}
-        <a href="http://mifos.org/resources/community/" target="_blank" class="cover-link">{{
-          "labels.text.global community" | translate
-        }}</a>
-        {{ "labels.text.elimination of poverty" | translate }}
-        <a href="http://mifos.org/take-action/volunteer/" target="_blank" class="cover-link"
-          >{{ "labels.text.Get involved" | translate }}!</a
-        >
-      </p> -->
+    </header>
+    <div class="access-form">
+      <mifosx-login-form *ngIf="!resetPassword" [awaitingToken]="twoFactorAuthenticationRequired"></mifosx-login-form
+      ><mifosx-reset-password *ngIf="resetPassword"></mifosx-reset-password>
     </div>
-  </div>
-
-  <!--
-    Content in 30%: (TODO: Allow customization of Name, Logo and Contact Information by organization)
-      Language Selector
-      Organization/Application Name with Logo
-      Form
-      Contact Information/Resources
-      Footer
-  -->
+    <footer class="access-footer">
+      <fa-icon icon="lock" aria-hidden="true"></fa-icon><span>Your banking workspace. Protected by design.</span>
+    </footer>
+  </section>
+  <aside class="access-story" aria-label="Connected banking">
+    <p class="story-eyebrow">A CLEARER WAY TO BANK</p>
+    <h2>Every customer.<br />Every operation.<br /><span>Connected.</span></h2>
+    <p class="story-description">One workspace for the people, payments and everyday decisions behind your bank.</p>
+    <div class="story-stack" aria-hidden="true">
+      <div class="story-card story-blue">
+        <span><fa-icon icon="users"></fa-icon></span>
+        <div><strong>Customer banking</strong><small>A complete customer view</small></div>
+        <fa-icon icon="arrow-right"></fa-icon>
+      </div>
+      <div class="story-card story-pink">
+        <span><fa-icon icon="money-check"></fa-icon></span>
+        <div><strong>Payments &amp; settlement</strong><small>Every movement, easier to follow</small></div>
+        <fa-icon icon="arrow-right"></fa-icon>
+      </div>
+      <div class="story-card story-lime">
+        <span><fa-icon icon="university"></fa-icon></span>
+        <div><strong>Branch operations</strong><small>Your day, working together</small></div>
+        <fa-icon icon="arrow-right"></fa-icon>
+      </div>
+    </div>
+    <img class="story-mark" src="assets/images/brand/bancro-mark.svg" alt="" />
+  </aside>
 </div>
-
-<!-- Contact Information/Resources Menus -->
-<!-- <mat-menu #resourcesMenu="matMenu">
-  <a href="https://mifosforge.jira.com/wiki/spaces/docs/pages/52035622/User+Manual" target="_blank" mat-menu-item>{{
-    "labels.links.User Manual" | translate
-  }}</a>
-  <a
-    href="https://cwiki.apache.org/confluence/display/FINERACT/Apache+Fineract+1.0+Functional+Specifications"
-    target="_blank"
-    mat-menu-item
-    >{{ "labels.links.Functional Specifications" | translate }}</a
-  >
-  <a href="https://cwiki.apache.org/confluence/display/FINERACT/Contributor%27s+Zone" target="_blank" mat-menu-item>{{
-    "labels.links.Developer Zone" | translate
-  }}</a>
-</mat-menu>
-
-<mat-menu #communityMenu="matMenu">
-  <a href="https://groups.google.com/forum/#!forum/mifosusers" target="_blank" mat-menu-item>{{
-    "labels.links.User Group" | translate
-  }}</a>
-  <a href="https://groups.google.com/forum/#!forum/mifosdeveloper" target="_blank" mat-menu-item>{{
-    "labels.links.Developer Group" | translate
-  }}</a>
-  <a href="http://mifos.org/resources/community/communications/#mifos-irc" target="_blank" mat-menu-item>{{
-    "labels.links.IRC" | translate
-  }}</a>
-</mat-menu>
-
-<mat-menu #contributeMenu="matMenu">
-  <a
-    href="https://mifosforge.jira.com/wiki/spaces/MDZ/pages/92012624/Key+Design+Principles"
-    target="_blank"
-    mat-menu-item
-    >{{ "labels.links.Key Design Principles" | translate }}</a
-  >
-  <a href="https://sourceforge.net/projects/mifos/" target="_blank" mat-menu-item>{{
-    "labels.links.Working with Code" | translate
-  }}</a>
-  <a href="http://mifos.org/donate/" target="_blank" mat-menu-item>{{ "labels.links.Donate" | translate }}</a>
-</mat-menu> -->

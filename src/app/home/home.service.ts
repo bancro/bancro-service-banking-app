@@ -1,6 +1,7 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
+import { BANCRO_INLINE_ERRORS } from '../core/http/inline-error-context';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -43,7 +44,7 @@ export class HomeService {
     const httpParams = new HttpParams()
         .set('R_officeId', officeId.toString())
         .set('genericResultSet', 'false');
-    return this.http.get('/runreports/Demand Vs Collection', { params: httpParams });
+    return this.http.get('/runreports/Demand Vs Collection', { params: httpParams, context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) });
   }
 
   /**
@@ -54,7 +55,7 @@ export class HomeService {
     const httpParams = new HttpParams()
         .set('R_officeId', officeId.toString())
         .set('genericResultSet', 'false');
-    return this.http.get('/runreports/Disbursal Vs Awaitingdisbursal', { params: httpParams });
+    return this.http.get('/runreports/Disbursal Vs Awaitingdisbursal', { params: httpParams, context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) });
   }
 
   /**
@@ -65,7 +66,7 @@ export class HomeService {
     const httpParams = new HttpParams()
         .set('R_officeId', officeId.toString())
         .set('genericResultSet', 'false');
-    return this.http.get('/runreports/ClientTrendsByDay', { params: httpParams });
+    return this.http.get('/runreports/ClientTrendsByDay', { params: httpParams, context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) });
   }
 
   /**
@@ -76,7 +77,7 @@ export class HomeService {
     const httpParams = new HttpParams()
         .set('R_officeId', officeId.toString())
         .set('genericResultSet', 'false');
-    return this.http.get('/runreports/ClientTrendsByWeek', { params: httpParams });
+    return this.http.get('/runreports/ClientTrendsByWeek', { params: httpParams, context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) });
   }
 
   /**
@@ -87,7 +88,7 @@ export class HomeService {
     const httpParams = new HttpParams()
         .set('R_officeId', officeId.toString())
         .set('genericResultSet', 'false');
-    return this.http.get('/runreports/ClientTrendsByMonth', { params: httpParams });
+    return this.http.get('/runreports/ClientTrendsByMonth', { params: httpParams, context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) });
   }
 
   /**
@@ -98,7 +99,7 @@ export class HomeService {
     const httpParams = new HttpParams()
         .set('R_officeId', officeId.toString())
         .set('genericResultSet', 'false');
-    return this.http.get('/runreports/LoanTrendsByDay', { params: httpParams });
+    return this.http.get('/runreports/LoanTrendsByDay', { params: httpParams, context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) });
   }
 
   /**
@@ -109,7 +110,7 @@ export class HomeService {
     const httpParams = new HttpParams()
         .set('R_officeId', officeId.toString())
         .set('genericResultSet', 'false');
-    return this.http.get('/runreports/LoanTrendsByWeek', { params: httpParams });
+    return this.http.get('/runreports/LoanTrendsByWeek', { params: httpParams, context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) });
   }
 
   /**
@@ -120,7 +121,7 @@ export class HomeService {
     const httpParams = new HttpParams()
         .set('R_officeId', officeId.toString())
         .set('genericResultSet', 'false');
-    return this.http.get('/runreports/LoanTrendsByMonth', { params: httpParams });
+    return this.http.get('/runreports/LoanTrendsByMonth', { params: httpParams, context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) });
   }
 
 }

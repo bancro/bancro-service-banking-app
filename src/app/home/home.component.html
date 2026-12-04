@@ -1,93 +1,174 @@
 <div class="home-page">
-  <section class="home-hero">
-    <div class="home-hero-copy">
-      <span class="eyebrow">Bancro Banking</span>
-      <h1>{{ 'labels.text.Welcome' | translate }}, {{ username }}.</h1>
-      <p>Everything you need for today’s banking operations, customers and branch activity is one search away.</p>
-      <span class="office-pill" *ngIf="officeName"><fa-icon icon="building"></fa-icon> {{ officeName }}</span>
+  <header class="workspace-heading">
+    <div>
+      <p class="eyebrow">YOUR BANKING WORKSPACE</p>
+      <h1>Welcome back, {{ username }}<span class="greeting-dot">.</span></h1>
+      <p class="workspace-intro">A clearer view of your customers, accounts and daily operations.</p>
     </div>
-    <div #buttonDashboard class="hero-action">
-      <button mat-raised-button color="primary" [routerLink]="['/dashboard']">
-        <fa-icon icon="tachometer-alt"></fa-icon>
-        Open dashboard
-      </button>
+    <div #buttonDashboard class="workspace-actions">
+      <span class="office-chip" *ngIf="officeName"
+        ><fa-icon icon="building" aria-hidden="true"></fa-icon>{{ officeName }}</span
+      >
+      <a class="bc-button bc-button-primary" [routerLink]="['/dashboard']"
+        ><fa-icon icon="tachometer-alt" aria-hidden="true"></fa-icon><span>Open dashboard</span></a
+      >
     </div>
+  </header>
+
+  <section class="workspace-shortcuts" aria-label="Banking workspaces">
+    <a class="workspace-tile tile-blue" [routerLink]="['/clients']">
+      <span class="tile-top"
+        ><span class="tile-icon"><fa-icon icon="users" aria-hidden="true"></fa-icon></span
+        ><fa-icon icon="arrow-right" aria-hidden="true"></fa-icon
+      ></span>
+      <span class="tile-eyebrow">CUSTOMER BANKING</span><strong>People. Accounts.<br />One connected view.</strong
+      ><span class="tile-caption">Explore your customers</span>
+    </a>
+    <a
+      class="workspace-tile tile-pink"
+      [routerLink]="['/teller-workstation']"
+      *mifosxHasPermission="'READ_BANCRO_TELLER_WORKSTATION'"
+    >
+      <span class="tile-top"
+        ><span class="tile-icon"><fa-icon icon="university" aria-hidden="true"></fa-icon></span
+        ><fa-icon icon="arrow-right" aria-hidden="true"></fa-icon
+      ></span>
+      <span class="tile-eyebrow">BRANCH OPERATIONS</span><strong>Start your day.<br />Keep things moving.</strong
+      ><span class="tile-caption">Open teller workstation</span>
+    </a>
+    <a class="workspace-tile tile-lime" [routerLink]="['/payments']" *mifosxHasPermission="'READ_BANCRO_PAYMENT'">
+      <span class="tile-top"
+        ><span class="tile-icon"><fa-icon icon="money-check" aria-hidden="true"></fa-icon></span
+        ><fa-icon icon="arrow-right" aria-hidden="true"></fa-icon
+      ></span>
+      <span class="tile-eyebrow">PAYMENT OPERATIONS</span><strong>Every payment.<br />Easy to follow.</strong
+      ><span class="tile-caption">Review payment activity</span>
+    </a>
   </section>
 
-  <section class="home-grid">
-    <mat-card class="activity-card">
-      <div class="card-heading">
+  <div class="workspace-grid">
+    <section class="workspace-panel" #searchActivity aria-labelledby="activity-search-title">
+      <header class="panel-heading">
         <div>
-          <span class="eyebrow">Quick navigation</span>
-          <h2>Find an activity</h2>
+          <p class="eyebrow">QUICK NAVIGATION</p>
+          <h2 id="activity-search-title">Where would you like to go?</h2>
         </div>
-        <fa-icon icon="search" class="heading-icon"></fa-icon>
+        <span class="panel-icon"><fa-icon icon="search" aria-hidden="true"></fa-icon></span>
+      </header>
+      <label class="bc-field" for="home-activity-search">Search activities</label>
+      <div class="activity-search">
+        <fa-icon icon="search" aria-hidden="true"></fa-icon
+        ><input
+          id="home-activity-search"
+          class="bc-input"
+          type="search"
+          [formControl]="searchText"
+          placeholder="Search customers, accounts, reports..."
+          aria-controls="home-activity-results"
+          autocomplete="off"
+        />
       </div>
+      <ng-container *ngIf="filteredActivities | async as matches">
+        <div id="home-activity-results" *ngIf="searchText.value; else searchHint">
+          <p class="search-count" role="status">
+            {{ matches.length }} matching {{ matches.length === 1 ? "activity" : "activities" }}
+          </p>
+          <ul class="activity-results">
+            <li *ngFor="let activity of matches | slice: 0 : 8">
+              <a [routerLink]="activity.path"
+                ><fa-icon icon="arrow-right" aria-hidden="true"></fa-icon><span>{{ activity.activity }}</span></a
+              >
+            </li>
+          </ul>
+        </div>
+      </ng-container>
+      <ng-template #searchHint
+        ><div class="search-hint">
+          <span class="hint-symbol"><fa-icon icon="search" aria-hidden="true"></fa-icon></span
+          ><strong>Everything is within reach</strong>
+          <p>Find an activity by name, then open it from the results.</p>
+        </div></ng-template
+      >
+    </section>
 
-      <mat-card-content #searchActivity>
-        <mat-form-field appearance="outline" class="activity-search">
-          <mat-label>{{ 'labels.placeholders.Search Activity' | translate }}</mat-label>
-          <input matInput [matAutocomplete]="activitySearch" [formControl]="searchText">
-          <fa-icon matSuffix icon="search"></fa-icon>
-        </mat-form-field>
-
-        <mat-autocomplete #activitySearch="matAutocomplete">
-          <mat-option *ngFor="let activity of filteredActivities | async" [routerLink]="activity.path">
-            <span>{{ activity.activity }}</span>
-          </mat-option>
-        </mat-autocomplete>
-      </mat-card-content>
-    </mat-card>
-
-    <mat-card class="quick-card">
-      <div class="card-heading">
+    <section class="workspace-panel" aria-labelledby="quick-links-title">
+      <header class="panel-heading">
         <div>
-          <span class="eyebrow">Common tasks</span>
-          <h2>Start here</h2>
+          <p class="eyebrow">YOUR EVERYDAY ESSENTIALS</p>
+          <h2 id="quick-links-title">Quick access</h2>
         </div>
-      </div>
+        <span class="panel-icon"><fa-icon icon="check-circle" aria-hidden="true"></fa-icon></span>
+      </header>
       <div class="quick-links">
-        <a [routerLink]="['/clients']">
-          <span class="quick-icon"><fa-icon icon="users"></fa-icon></span>
-          <span><strong>Customers</strong><small>Find and manage customer accounts</small></span>
-          <fa-icon icon="chevron-right" size="xs"></fa-icon>
-        </a>
-        <a [routerLink]="['/teller-workstation']" *mifosxHasPermission="'READ_BANCRO_TELLER_WORKSTATION'">
-          <span class="quick-icon"><fa-icon icon="money-bill-alt"></fa-icon></span>
-          <span><strong>Teller workstation</strong><small>Cash, transfers and drawer operations</small></span>
-          <fa-icon icon="chevron-right" size="xs"></fa-icon>
-        </a>
-        <a [routerLink]="['/payments']" *mifosxHasPermission="'READ_BANCRO_PAYMENT'">
-          <span class="quick-icon"><fa-icon icon="money-check"></fa-icon></span>
-          <span><strong>Payments</strong><small>Review and manage payment activity</small></span>
-          <fa-icon icon="chevron-right" size="xs"></fa-icon>
-        </a>
-        <a [routerLink]="['/reconciliation']" *mifosxHasPermission="'READ_BANCRO_RECONCILIATION'">
-          <span class="quick-icon"><fa-icon icon="check-circle"></fa-icon></span>
-          <span><strong>Reconciliation</strong><small>Settlement and exception control</small></span>
-          <fa-icon icon="chevron-right" size="xs"></fa-icon>
-        </a>
+        <a [routerLink]="['/clients']"
+          ><span class="quick-icon"><fa-icon icon="users" aria-hidden="true"></fa-icon></span
+          ><span><strong>Customer directory</strong><small>Profiles, accounts and identity records</small></span
+          ><fa-icon icon="chevron-right" aria-hidden="true"></fa-icon
+        ></a>
+        <a [routerLink]="['/reconciliation']" *mifosxHasPermission="'READ_BANCRO_RECONCILIATION'"
+          ><span class="quick-icon"><fa-icon icon="random" aria-hidden="true"></fa-icon></span
+          ><span><strong>Settlement &amp; reconciliation</strong><small>Matches, batches and exceptions</small></span
+          ><fa-icon icon="chevron-right" aria-hidden="true"></fa-icon
+        ></a>
+        <a [routerLink]="['/reports']"
+          ><span class="quick-icon"><fa-icon icon="chart-bar" aria-hidden="true"></fa-icon></span
+          ><span><strong>Bancro reports</strong><small>Explore operational and financial reports</small></span
+          ><fa-icon icon="chevron-right" aria-hidden="true"></fa-icon
+        ></a>
+        <a [routerLink]="['/activity-trail']" *mifosxHasPermission="'READ_BANCRO_ACTIVITY_TRAIL'"
+          ><span class="quick-icon"><fa-icon icon="history" aria-hidden="true"></fa-icon></span
+          ><span><strong>Activity trail</strong><small>Follow the history behind each action</small></span
+          ><fa-icon icon="chevron-right" aria-hidden="true"></fa-icon
+        ></a>
       </div>
-    </mat-card>
-  </section>
+    </section>
+  </div>
 </div>
 
 <ng-template #templateButtonDashboard let-popover="popover">
-  <h2>{{"labels.heading.Dashboard" | translate}}</h2>
-  <p class="mw300">{{"labels.text.This will navigate the user to the dashboard component." | translate}}</p>
+  <h2>{{ "labels.heading.Dashboard" | translate }}</h2>
+  <p class="mw300">{{ "labels.text.This will navigate the user to the dashboard component." | translate }}</p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()">{{"labels.buttons.Close" | translate}}</button>
-    <button mat-raised-button color="primary" (click)="popover.close();previousStep()">{{"labels.buttons.Back" | translate}}</button>
-    <button mat-raised-button color="primary" (click)="popover.close();showPopover(templateSearchActivity, searchActivity,'bottom',true)">{{"labels.buttons.Next" | translate}}</button>
+    <button
+      type="button"
+      class="bc-button bc-button-secondary"
+      (click)="popover.close(); configurationWizardService.closeConfigWizard()"
+    >
+      <fa-icon icon="times" aria-hidden="true"></fa-icon><span>{{ "labels.buttons.Close" | translate }}</span>
+    </button>
+    <button type="button" class="bc-button bc-button-primary" (click)="popover.close(); previousStep()">
+      <fa-icon icon="arrow-left" aria-hidden="true"></fa-icon><span>{{ "labels.buttons.Back" | translate }}</span>
+    </button>
+    <button
+      type="button"
+      class="bc-button bc-button-primary"
+      (click)="popover.close(); showPopover(templateSearchActivity, searchActivity, 'bottom', true)"
+    >
+      <fa-icon icon="arrow-right" aria-hidden="true"></fa-icon><span>{{ "labels.buttons.Next" | translate }}</span>
+    </button>
   </div>
 </ng-template>
 
 <ng-template #templateSearchActivity let-popover="popover">
-  <h2>{{"labels.heading.Search Activity" | translate}}</h2>
-  <p class="mw300">{{"labels.text.This will navigate the user to the searched activity." | translate}}</p>
+  <h2>{{ "labels.heading.Search Activity" | translate }}</h2>
+  <p class="mw300">{{ "labels.text.This will navigate the user to the searched activity." | translate }}</p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()">{{"labels.buttons.Close" | translate}}</button>
-    <button mat-raised-button color="primary" (click)="popover.close();showPopover(templateButtonDashboard, buttonDashboard,'bottom',true)">{{"labels.buttons.Back" | translate}}</button>
-    <button mat-raised-button color="primary" (click)="popover.close();nextStep()">{{"labels.buttons.Next" | translate}}</button>
+    <button
+      type="button"
+      class="bc-button bc-button-secondary"
+      (click)="popover.close(); configurationWizardService.closeConfigWizard()"
+    >
+      <fa-icon icon="times" aria-hidden="true"></fa-icon><span>{{ "labels.buttons.Close" | translate }}</span>
+    </button>
+    <button
+      type="button"
+      class="bc-button bc-button-primary"
+      (click)="popover.close(); showPopover(templateButtonDashboard, buttonDashboard, 'bottom', true)"
+    >
+      <fa-icon icon="arrow-left" aria-hidden="true"></fa-icon><span>{{ "labels.buttons.Back" | translate }}</span>
+    </button>
+    <button type="button" class="bc-button bc-button-primary" (click)="popover.close(); nextStep()">
+      <fa-icon icon="arrow-right" aria-hidden="true"></fa-icon><span>{{ "labels.buttons.Next" | translate }}</span>
+    </button>
   </div>
 </ng-template>

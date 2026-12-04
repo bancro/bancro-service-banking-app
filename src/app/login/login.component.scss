@@ -1,61 +1,193 @@
-.cover {
-  background: url("../../assets/images/login-page-image.png") no-repeat center center;
-  background-size: cover;
+
+
+h2 span {
+  color: var(--bancro-brand);
+}
+
+:host {
+  display: block;
+}
+
+.access-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+  min-height: 100vh;
+  background: #fff;
+}
+
+.access-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 36px clamp(24px, 5vw, 90px);
+}
+
+.access-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.access-brand img {
+  width: 168px;
+  height: 44px;
+}
+
+.access-brand > span,
+.access-footer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--bancro-muted);
+  font-size: 11px;
+}
+
+.access-form {
+  width: 100%;
+  max-width: 480px;
+  margin: auto;
+  padding: 48px 0;
+}
+
+.access-footer {
+  justify-content: center;
+  padding-top: 16px;
+  line-height: 1.7;
+}
+
+.access-story {
   position: relative;
-  z-index: 0;
-  max-width: 70vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  min-width: 0;
+  margin: 20px 20px 20px 0;
+  padding: clamp(32px, 4vw, 72px);
+  border-radius: 24px;
+  background: radial-gradient(circle at 100% 0, #dec8ff, transparent 60%), #f4efff;
+}
 
-  // &::after {
-  //   content: "";
-  //   opacity: 0.5;
-  //   background: linear-gradient(#000, #000);
-  //   width: 100%;
-  //   height: 100%;
-  //   top: 0;
-  //   left: 0;
-  //   display: block;
-  //   z-index: 1;
-  //   position: absolute;
-  // }
+.story-eyebrow {
+  margin: 0 0 22px;
+  color: #7040a6;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
 
-  .cover-content {
-    display: block;
-    max-width: 80%;
-    margin: 100px;
-    color: #fff;
-    text-align: justify;
-    z-index: 2;
+h2 {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: var(--bancro-ink);
+  font-size: clamp(32px, 3.5vw, 55px);
+  font-weight: 650;
+  line-height: 1.18;
+  letter-spacing: -0.05em;
+}
 
-    .cover-title {
-      border-bottom: 2px solid #fff;
-      margin: 0 0 20px;
-      padding-bottom: 10px;
-    }
+.story-description {
+  max-width: 340px;
+  margin: 22px 0 36px;
+  color: #6f6381;
+  font-size: 13px;
+  line-height: 1.9;
+}
 
-    .cover-description {
-      .cover-link {
-        text-decoration: underline;
-        color: #fff;
+.story-stack {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 12px;
+}
 
-        &:hover {
-          color: #d3d3d3;
-        }
-      }
-    }
+.story-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 88px;
+  padding: 18px;
+  border: 1px solid #ffffff80;
+  border-radius: 16px;
+  color: #20202c;
+}
+
+.story-blue {
+  background: linear-gradient(110deg, #59ccf5, #baecfc);
+}
+
+.story-pink {
+  margin-left: 24px;
+  background: linear-gradient(110deg, #f9b4cf, #fdc);
+}
+
+.story-lime {
+  background: linear-gradient(110deg, #c1ee83, #e0f8bc);
+}
+
+.story-card > span {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 13px;
+  background: #ffffff50;
+}
+
+.story-card > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.story-card strong,
+.story-card small {
+  display: block;
+}
+
+.story-card strong {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.story-card small {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.story-mark {
+  position: absolute;
+  right: -80px;
+  bottom: -120px;
+  width: 370px;
+  height: 370px;
+  opacity: 0.06;
+}
+
+@media (max-width: 1000px) {
+  .access-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .access-story {
+    display: none;
   }
 }
 
-.login-container {
-  // box-shadow: 1px 1px 50px #000;
-  height: 100vh;
-  overflow: auto;
-  background-color: white;
-
-  .img-container {
-    max-width: 18rem;
+@media (max-width: 599px) {
+  .access-main {
+    padding: 24px;
   }
-}
 
-.logo-container {
-  width: 462px;
+  .access-brand > span {
+    display: none;
+  }
+
+  .access-form {
+    padding: 36px 0;
+  }
 }

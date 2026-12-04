@@ -1,75 +1,128 @@
-<div class="container bancro-dashboard">
-  <div class="dashboard-summary-grid" aria-label="Dashboard summary">
-    <a class="dashboard-summary-card" [routerLink]="['/clients']">
-      <span class="summary-icon summary-icon-clients"><fa-icon icon="users"></fa-icon></span>
-      <span class="summary-copy">
-        <span class="summary-value" *ngIf="!summaryLoading && summary.clients !== null; else summaryPlaceholder">
-          {{ summary.clients | number:'1.0-0' }}
-        </span>
-        <span class="summary-label">Total Clients</span>
-      </span>
-    </a>
-
-    <a class="dashboard-summary-card" [routerLink]="['/reports', 'Loan']">
-      <span class="summary-icon summary-icon-loans"><fa-icon icon="money-check"></fa-icon></span>
-      <span class="summary-copy">
-        <span class="summary-value" *ngIf="!summaryLoading && summary.loans !== null; else summaryPlaceholder">
-          {{ summary.loans | number:'1.0-0' }}
-        </span>
-        <span class="summary-label">Loans Disbursed</span>
-      </span>
-    </a>
-
-    <a class="dashboard-summary-card" [routerLink]="['/reports', 'Savings']">
-      <span class="summary-icon summary-icon-collected"><fa-icon icon="coins"></fa-icon></span>
-      <span class="summary-copy">
-        <span class="summary-value" *ngIf="!summaryLoading && summary.collected !== null; else summaryPlaceholder">
-          {{ summary.collected | number:'1.0-0' }}
-        </span>
-        <span class="summary-label">Amount Collected</span>
-      </span>
-    </a>
-
-    <a class="dashboard-summary-card" [routerLink]="['/reports', 'Loan']">
-      <span class="summary-icon summary-icon-disbursed"><fa-icon icon="university"></fa-icon></span>
-      <span class="summary-copy">
-        <span class="summary-value" *ngIf="!summaryLoading && summary.disbursed !== null; else summaryPlaceholder">
-          {{ summary.disbursed | number:'1.0-0' }}
-        </span>
-        <span class="summary-label">Amount Disbursed</span>
-      </span>
-    </a>
-  </div>
-
-  <ng-template #summaryPlaceholder><span class="summary-value summary-placeholder">—</span></ng-template>
-
-  <div class="dashboard-primary-grid">
-    <div class="dashboard-chart-card">
-      <mifosx-client-trends-bar></mifosx-client-trends-bar>
+<div class="bank-overview">
+  <header class="overview-heading">
+    <div>
+      <p class="eyebrow">BANCRO OVERVIEW</p>
+      <h1>Your bank, at a glance<span>.</span></h1>
+      <p class="overview-subtitle">Customers, lending and collections within your access scope.</p>
     </div>
+    <button type="button" class="bc-button bc-button-secondary" (click)="loadSummary()" [disabled]="summaryLoading">
+      <fa-icon icon="sync" aria-hidden="true"></fa-icon><span>Refresh overview</span>
+    </button>
+  </header>
 
-    <mat-card class="recent-activities" *ngIf="recentActivities?.length">
-      <mat-card-content>
-        <div class="dashboard-card-heading">
-          <div>
-            <span class="dashboard-eyebrow">Workspace</span>
-            <h3>{{ "labels.heading.Recent Activities" | translate }}</h3>
-          </div>
-          <fa-icon icon="clock"></fa-icon>
-        </div>
-
-        <ul class="activity-list">
-          <li *ngFor="let activity of recentActivities" (click)="navigatetoActivity(activity)">
-            <span>{{ activity | urlToString }}</span>
-            <fa-icon icon="chevron-right" size="xs"></fa-icon>
-          </li>
-        </ul>
-      </mat-card-content>
-    </mat-card>
+  <div
+    class="overview-notice"
+    role="status"
+    *ngIf="
+      !summaryLoading &&
+      (summary.clients === null || summary.loans === null || summary.collected === null || summary.disbursed === null)
+    "
+  >
+    <fa-icon icon="exclamation-circle" aria-hidden="true"></fa-icon
+    ><span>Some report data is unavailable. Available figures are shown below; use Refresh to try again.</span>
   </div>
 
-  <div class="dashboard-chart-grid">
-    <div class="dashboard-chart-card"><mifosx-amount-disbursed-pie></mifosx-amount-disbursed-pie></div>
-    <div class="dashboard-chart-card"><mifosx-amount-collected-pie></mifosx-amount-collected-pie></div>
+  <section class="overview-metrics" aria-label="Banking summary" [attr.aria-busy]="summaryLoading">
+    <a class="metric-tile metric-blue" [routerLink]="['/clients']"
+      ><span class="metric-top"
+        ><span class="metric-icon"><fa-icon icon="users" aria-hidden="true"></fa-icon></span
+        ><fa-icon icon="arrow-right" aria-hidden="true"></fa-icon></span
+      ><span class="metric-label">Total customers</span
+      ><strong>{{
+        summaryLoading ? "..." : summary.clients === null ? "Unavailable" : (summary.clients | number: "1.0-0")
+      }}</strong
+      ><span class="metric-footnote"
+        >Customer directory <fa-icon icon="chevron-right" aria-hidden="true"></fa-icon></span
+    ></a>
+    <a class="metric-tile metric-pink" [routerLink]="['/reports', 'Loan']"
+      ><span class="metric-top"
+        ><span class="metric-icon"><fa-icon icon="money-check" aria-hidden="true"></fa-icon></span
+        ><fa-icon icon="arrow-right" aria-hidden="true"></fa-icon></span
+      ><span class="metric-label">Loans disbursed</span
+      ><strong>{{
+        summaryLoading ? "..." : summary.loans === null ? "Unavailable" : (summary.loans | number: "1.0-0")
+      }}</strong
+      ><span class="metric-footnote"
+        >Latest daily lending report <fa-icon icon="chevron-right" aria-hidden="true"></fa-icon></span
+    ></a>
+    <a class="metric-tile metric-lime" [routerLink]="['/reports', 'Savings']"
+      ><span class="metric-top"
+        ><span class="metric-icon"><fa-icon icon="coins" aria-hidden="true"></fa-icon></span
+        ><fa-icon icon="arrow-right" aria-hidden="true"></fa-icon></span
+      ><span class="metric-label">Amount collected</span
+      ><strong>{{
+        summaryLoading ? "..." : summary.collected === null ? "Unavailable" : (summary.collected | number: "1.2-2")
+      }}</strong
+      ><span class="metric-footnote"
+        >Demand and collection report <fa-icon icon="chevron-right" aria-hidden="true"></fa-icon></span
+    ></a>
+  </section>
+
+  <div class="overview-workspace">
+    <div class="overview-main">
+      <mifosx-client-trends-bar></mifosx-client-trends-bar>
+      <section class="overview-panel activity-panel" aria-labelledby="recent-activity-title">
+        <header class="panel-heading">
+          <div>
+            <p class="eyebrow">YOUR WORKSPACE</p>
+            <h2 id="recent-activity-title">Recently opened</h2>
+          </div>
+          <a
+            class="bc-button bc-button-quiet"
+            [routerLink]="['/activity-trail']"
+            *mifosxHasPermission="'READ_BANCRO_ACTIVITY_TRAIL'"
+            ><fa-icon icon="history" aria-hidden="true"></fa-icon><span>Activity trail</span></a
+          >
+        </header>
+        <div class="recent-list" *ngIf="recentActivities?.length; else noRecent">
+          <a *ngFor="let activity of recentActivities" [routerLink]="activity"
+            ><span class="recent-icon"><fa-icon icon="clock" aria-hidden="true"></fa-icon></span
+            ><span>{{ activity | urlToString }}</span
+            ><fa-icon icon="chevron-right" aria-hidden="true"></fa-icon
+          ></a>
+        </div>
+        <ng-template #noRecent
+          ><div class="empty-workspace">
+            <fa-icon icon="clock" aria-hidden="true"></fa-icon>
+            <p>Pages you open will appear here.</p>
+          </div></ng-template
+        >
+      </section>
+      <div class="overview-charts">
+        <mifosx-amount-disbursed-pie></mifosx-amount-disbursed-pie
+        ><mifosx-amount-collected-pie></mifosx-amount-collected-pie>
+      </div>
+    </div>
+    <aside class="overview-side">
+      <section class="overview-panel action-panel" aria-labelledby="quick-actions-title">
+        <span class="action-emblem"><fa-icon icon="plus" aria-hidden="true"></fa-icon></span>
+        <p class="eyebrow">KEEP THINGS MOVING</p>
+        <h2 id="quick-actions-title">Your next action</h2>
+        <p>Get straight to the banking work that matters.</p>
+        <a class="bc-button bc-button-primary" [routerLink]="['/clients']"
+          ><fa-icon icon="users" aria-hidden="true"></fa-icon><span>Open customers</span></a
+        ><a class="side-action" [routerLink]="['/payments']" *mifosxHasPermission="'READ_BANCRO_PAYMENT'"
+          ><fa-icon icon="money-check" aria-hidden="true"></fa-icon><span>Payment workspace</span
+          ><fa-icon icon="arrow-right" aria-hidden="true"></fa-icon></a
+        ><a class="side-action" [routerLink]="['/reconciliation']" *mifosxHasPermission="'READ_BANCRO_RECONCILIATION'"
+          ><fa-icon icon="random" aria-hidden="true"></fa-icon><span>Reconciliation</span
+          ><fa-icon icon="arrow-right" aria-hidden="true"></fa-icon></a
+        ><a class="side-action" [routerLink]="['/reports']"
+          ><fa-icon icon="chart-bar" aria-hidden="true"></fa-icon><span>Bancro reports</span
+          ><fa-icon icon="arrow-right" aria-hidden="true"></fa-icon
+        ></a>
+      </section>
+      <section class="overview-panel lending-panel">
+        <p class="eyebrow">LENDING SNAPSHOT</p>
+        <h2>Amount disbursed</h2>
+        <strong>{{
+          summaryLoading ? "..." : summary.disbursed === null ? "Unavailable" : (summary.disbursed | number: "1.2-2")
+        }}</strong>
+        <p>From the disbursal report. Branch and currency scope follow the source report.</p>
+        <a class="bc-button bc-button-secondary" [routerLink]="['/reports', 'Loan']"
+          ><fa-icon icon="chart-bar" aria-hidden="true"></fa-icon><span>Explore loan reports</span></a
+        >
+      </section>
+    </aside>
   </div>
 </div>

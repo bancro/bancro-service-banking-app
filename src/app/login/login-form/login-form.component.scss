@@ -1,65 +1,100 @@
 :host {
   display: block;
-  width: min(100%, 510px);
+  width: 100%;
 }
 
-#login-form {
-  .inputBorder {
-    border: 1px solod gray;
-  }
-
-  .login-input {
-    width: 462px;
-    margin-bottom: 0.6rem;
-    border-radius: 50px;
-    // .field {
-    //   border-radius: 19px !important;
-    // }
-  }
-
-  .login-text {
-    width: 462px;
-    margin-bottom: 27px;
-    margin-top: 142px;
-  }
-
-  .login-button {
-    width: 462px;
-    margin-top: 1rem;
-    height: 48px;
-    border-radius: 32px;
-  }
-
-  mat-spinner {
-    float: right;
-    margin: 0.5rem 0;
-  }
-
-  .title {
-    color: var(--content-primary, #0e0f0c);
-    font-family: Inter;
-    font-size: 24px;
-    font-style: normal;
-    font-weight: 600;
-    line-height: 100%; /* 24px */
-  }
-
-  .description {
-    color: var(--content-secondary, #454745);
-    font-family: Inter;
-    font-size: 13px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 150%; /* 19.5px */
-  }
+.access-credentials {
+  width: 100%;
 }
 
-::ng-deep .mat-form-field-outline-start {
-  border-radius: 10px 0 0 10px !important;
-  min-width: 10px !important;
+.credentials-heading {
+  margin-bottom: 36px;
 }
 
-::ng-deep .mat-form-field-outline-end {
-  border-radius: 0 10px 10px 0 !important;
-  min-width: 10px !important;
+.credentials-eyebrow {
+  margin: 0 0 12px;
+  color: var(--bancro-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+h1 {
+  margin: 0 0 12px;
+  color: var(--bancro-ink);
+  font-size: 36px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.045em;
+}
+
+h1 span {
+  color: var(--bancro-brand);
+}
+
+.credentials-heading > p:last-child {
+  margin: 0;
+  color: var(--bancro-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.bc-field {
+  margin: 24px 0 8px;
+}
+
+.bc-input {
+  min-height: 48px;
+}
+
+.password-field {
+  position: relative;
+}
+
+.password-field input {
+  padding-right: 50px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--bancro-muted);
+  cursor: pointer;
+}
+
+.login-submit,
+.login-help {
+  width: 100%;
+}
+
+.login-submit {
+  min-height: 48px;
+  margin-top: 30px;
+}
+
+.login-help {
+  margin-top: 12px;
+}
+
+.field-error {
+  margin: 8px 0 0;
+  color: var(--bancro-danger);
+  font-size: 12px;
+}
+
+.password-help {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--bancro-brand-soft);
+  color: var(--bancro-muted);
+  font-size: 12px;
+  line-height: 1.8;
 }
