@@ -77,12 +77,14 @@
     </mat-form-field>
 
      <mat-form-field appearance="outline"  fxFlex="48%">
-      <mat-label>Delinquency Bucket</mat-label>
-      <mat-select formControlName="delinquencyBucketId" required>
+      <mat-label>Delinquency bucket (optional)</mat-label>
+      <mat-select formControlName="delinquencyBucketId">
+        <mat-option [value]="null">No delinquency bucket</mat-option>
         <mat-option *ngFor="let delinquencyBucket of delinquencyBucketData" [value]="delinquencyBucket.id">
           {{ delinquencyBucket.name }}
         </mat-option>
       </mat-select>
+      <mat-hint>Group overdue loans when you use delinquency tracking.</mat-hint>
     </mat-form-field>
 
     <mat-divider fxFlex="98%"></mat-divider>

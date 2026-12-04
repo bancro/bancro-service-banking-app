@@ -103,7 +103,7 @@ export class EditReportComponent implements OnInit {
       'reportType': [{ value: this.reportData.reportType, disabled: this.reportData.coreReport }, Validators.required],
       'reportSubType': [{ value: this.reportData.reportSubType ? this.reportData.reportSubType : '', disabled: this.reportData.reportType !== 'Chart' || this.reportData.coreReport }],
       'useReport': [this.reportData.useReport ? this.reportData.useReport : false],
-      'reportSql': [{ value: this.reportData.reportSql, disabled: this.reportData.coreReport || this.reportData.reportType === 'Pentaho' }, Validators.required]
+      'reportSql': [{ value: this.reportData.reportSql, disabled: this.reportData.coreReport }, Validators.required]
     });
   }
 
@@ -177,10 +177,6 @@ export class EditReportComponent implements OnInit {
           case 'Chart':
             this.reportForm.get('reportSubType').enable();
             this.reportForm.get('reportSql').enable();
-            break;
-          case 'Pentaho':
-            this.reportForm.get('reportSql').disable();
-            this.reportForm.get('reportSubType').disable();
             break;
           default:
             this.reportForm.get('reportSql').enable();

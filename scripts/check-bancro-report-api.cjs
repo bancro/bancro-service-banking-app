@@ -16,6 +16,7 @@ async function get(url){const r=await fetch(origin+url,{headers,signal:AbortSign
  outcomes.push(row);console.log((row.paged&&row.csv&&row.fullCsv&&row.pdf?'PASS: ':'FAIL: ')+report.name+' '+JSON.stringify(row));
  }catch(e){outcomes.push({name:report.name,error:e.name});console.log('FAIL: '+report.name+' '+e.name);}
  }
- fs.writeFileSync(path.join(runtime,'report-api-checks.json'),JSON.stringify({source:'isolated native MySQL API, synthetic records; financial parity is a separate acceptance step',outcomes},null,2));
- const passing=outcomes.filter(o=>o.paged&&o.csv&&o.fullCsv&&o.pdf).length;console.log('Native report paging/CSV/PDF checks passed: '+passing+'; blocked or failing: '+(outcomes.length-passing));if(passing<47)process.exitCode=1;
+ const catalogue=await get('/reports');const registered=catalogue.status===200&&Array.isArray(catalogue.json)&&manifest.every(r=>catalogue.json.some(x=>x.reportName===r.name&&x.reportType==='Bancro'&&x.useReport!==false));const noActiveLegacy=catalogue.status===200&&Array.isArray(catalogue.json)&&!catalogue.json.some(x=>x.reportType==='Pentaho'&&x.useReport!==false);console.log((registered&&noActiveLegacy?'PASS: ':'FAIL: ')+'All 48 replacements are registered and no legacy Pentaho report is active');if(!registered||!noActiveLegacy)process.exitCode=1;
+ fs.writeFileSync(path.join(runtime,'report-api-checks.json'),JSON.stringify({catalogue:{registered,noActiveLegacy},source:'isolated native MySQL API, synthetic records; financial parity is a separate acceptance step',outcomes},null,2));
+ const passing=outcomes.filter(o=>o.paged&&o.csv&&o.fullCsv&&o.pdf).length;console.log('Native report paging/CSV/PDF checks passed: '+passing+'; blocked or failing: '+(outcomes.length-passing));if(passing!==manifest.length)process.exitCode=1;
 })().catch(e=>{console.error(String(e.message).replaceAll(password,'[redacted]'));process.exitCode=1;});

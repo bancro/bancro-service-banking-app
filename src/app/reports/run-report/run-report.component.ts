@@ -37,8 +37,6 @@ export class RunReportComponent implements OnInit, OnDestroy {
   paramData: ReportParameter[] = [];
   /** Array of all parent parameters */
   parentParameters: any[] = [];
-  /** Parameter data to configure pentaho output */
-  pentahoReportParameters: any[] = [];
   /** Data to be passed on to component selectors */
   dataObject: any;
 
@@ -53,14 +51,11 @@ export class RunReportComponent implements OnInit, OnDestroy {
   hideTable = true;
    /** Toggles Chart output */
   hideChart = true;
-   /** Toggles Pentaho output */
-  hidePentaho = true;
   /** Report uses dates */
   reportUsesDates = false;
   exportToS3Allowed = false;
   reportToBeExportedInRepository: any;
   exportToS3Repository: string;
-  outputTypeOptions: any[] = [];
   parameterError = '';
   loadingParameters = 0;
   private formSubscriptions = new Subscription();
@@ -102,9 +97,6 @@ export class RunReportComponent implements OnInit, OnDestroy {
     return (this.report.type === 'Table' || this.report.type === 'Bancro');
   }
 
-  isPentahoReport(): boolean {
-    return (this.report.type === 'Pentaho');
-  }
 
   /**
    * Creates and sets the run report form.
@@ -143,17 +135,6 @@ export class RunReportComponent implements OnInit, OnDestroy {
     this.setChildControls();
     this.paramData.filter(param => !param.parentParameterName && param.displayType === 'select')
       .forEach(param => this.fetchSelectOptions(param, param.name));
-    if (this.isPentahoReport()) {
-      this.reportForm.addControl('outputType', new UntypedFormControl('', Validators.required));
-      this.outputTypeOptions = [
-        { 'name': 'PDF format', 'value': 'PDF' },
-        { 'name': 'Normal format', 'value': 'HTML' },
-        { 'name': 'Excel format', 'value': 'XLS' },
-        { 'name': 'Excel 2007 format', 'value': 'XLSX' },
-        { 'name': 'CSV format', 'value': 'CSV' }
-      ];
-      this.mapPentahoParams();
-    }
     if (this.exportToS3Allowed) {
       this.reportForm.addControl('exportOutputToS3', new UntypedFormControl(false));
     }
@@ -174,18 +155,6 @@ export class RunReportComponent implements OnInit, OnDestroy {
     }
   }
 
-  /**
-   * Maps pentaho specific names to form-control names.
-   */
-  mapPentahoParams() {
-    this.reportsService.getPentahoParams(this.report.id).subscribe((data: any) => {
-      data.forEach((entry: any) => {
-        const param: ReportParameter = this.paramData
-         .find((_entry: any) => _entry.name === entry.parameterName);
-        param.pentahoName = `R_${entry.reportParameterName}`;
-      });
-    });
-  }
 
   /**
    * Subscribes to changes in parent parameters value, builds child parameter vis-a-vis parent's value.
@@ -245,17 +214,14 @@ export class RunReportComponent implements OnInit, OnDestroy {
     let newKey: string;
     this.reportToBeExportedInRepository = false;
     for (const [key, value] of Object.entries(response)) {
-      if (key === 'outputType') {
-        formattedResponse['output-type'] = value;
-        continue;
-      } else if (key === 'exportOutputToS3') {
+      if (key === 'exportOutputToS3') {
         this.reportToBeExportedInRepository = value;
         continue;
       }
 
       const param: ReportParameter = this.paramData
         .find((_entry: any) => _entry.name === key);
-      newKey = this.isPentahoReport() ? param.pentahoName : param.inputName;
+      newKey = param.inputName;
       switch (param.displayType) {
         case 'text':
           formattedResponse[newKey] = value;
@@ -319,9 +285,6 @@ export class RunReportComponent implements OnInit, OnDestroy {
        break;
       case 'Chart':
         this.hideChart = false;
-       break;
-      case 'Pentaho':
-        this.hidePentaho = false;
        break;
     }
   }

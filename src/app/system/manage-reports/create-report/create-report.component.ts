@@ -168,10 +168,6 @@ export class CreateReportComponent implements OnInit {
             this.reportForm.get('reportSubType').enable();
             this.reportForm.get('reportSql').enable();
             break;
-          case 'Pentaho':
-            this.reportForm.get('reportSql').disable();
-            this.reportForm.get('reportSubType').disable();
-            break;
           default:
             this.reportForm.get('reportSql').enable();
             this.reportForm.get('reportSubType').disable();

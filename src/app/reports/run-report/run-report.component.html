@@ -59,17 +59,7 @@
           </mat-select>
         </mat-form-field>
 
-         <mat-form-field appearance="outline"  fxFlex *ngIf="isPentahoReport()">
-          <mat-label>{{ 'Output Type' | translate }}</mat-label>
-          <mat-select required formControlName="outputType">
-            <mat-option *ngFor="let option of outputTypeOptions" [value]="option.value">
-              {{option.name | translate}}
-            </mat-option>
-          </mat-select>
-          <mat-error *ngIf="reportForm.controls['outputType'].hasError('required')">
-            Report Output Type is <strong>required</strong>
-          </mat-error>
-        </mat-form-field>
+
 
         <div fxFlex="98%" *ngIf="exportToS3Allowed"  >
           <mat-checkbox labelPosition="after" formControlName="exportOutputToS3">
@@ -107,7 +97,6 @@
       <mifosx-bancro-report-table *ngIf="!hideTable && report.type === 'Bancro'" [dataObject]="dataObject"></mifosx-bancro-report-table>
       <mifosx-table-and-sms *ngIf="!hideTable && report.type !== 'Bancro'" [dataObject]="dataObject"></mifosx-table-and-sms>
       <mifosx-chart *ngIf="!hideChart" [dataObject]="dataObject"></mifosx-chart>
-      <mifosx-pentaho *ngIf="!hidePentaho" [dataObject]="dataObject"></mifosx-pentaho>
     </div>
 
   </mat-card>

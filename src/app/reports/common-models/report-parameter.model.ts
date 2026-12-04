@@ -13,7 +13,6 @@ export class ReportParameter {
     inputName: string;
     selectOptions: any[] = [];
     childParameters: any[] = [];
-    pentahoName: any;
 
     constructor(options: any[]) {
         this.name = options[0];
