@@ -33,6 +33,9 @@
   <div class="activity-layout" [class.has-detail]="selected">
     <mat-card class="activity-list">
       <mat-card-title>Activity history</mat-card-title>
+      <mat-paginator [length]="totalRows" [pageIndex]="pageIndex" [pageSize]="pageSize"
+        [pageSizeOptions]="[25, 50, 100, 200, 500]" [disabled]="loading" (page)="changePage($event)"
+        showFirstLastButtons aria-label="Activity history pages"></mat-paginator>
       <mat-card-content class="activity-rows" [attr.aria-busy]="loading">
         <button type="button" class="activity-row" *ngFor="let a of activities; trackBy: trackActivity"
           (click)="open(a)" [class.selected]="selected?.id === a.id" [attr.aria-pressed]="selected?.id === a.id">
@@ -47,9 +50,6 @@
         <p *ngIf="!activities.length && !loading && !error">No activity matches the selected filters.</p>
         <p *ngIf="loading" role="status">Loading activity&hellip;</p>
       </mat-card-content>
-      <mat-paginator [length]="totalRows" [pageIndex]="pageIndex" [pageSize]="pageSize"
-        [pageSizeOptions]="[25, 50, 100, 200, 500]" [disabled]="loading" (page)="changePage($event)"
-        showFirstLastButtons aria-label="Activity history pages"></mat-paginator>
     </mat-card>
 
     <mat-card class="detail" *ngIf="selected">
