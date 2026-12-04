@@ -1,7 +1,7 @@
 <div class="container">
 <header class="product-guide"><span>PRODUCT DESIGN</span><h1>Create a fixed deposit product</h1><p>Work through the sections, then review the complete configuration before saving. Required fields are marked with an asterisk.</p></header><p *ngIf="saveError" class="product-save-error" role="alert">{{saveError}}</p><mat-progress-bar *ngIf="saving" mode="indeterminate" aria-label="Saving product"></mat-progress-bar>
 
-  <mat-stepper [orientation]="(orientation$ | async) || 'horizontal'" class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden" labelPosition="bottom" #fixedDepositProductStepper>
+  <mat-stepper [linear]="true" [orientation]="(orientation$ | async) || 'horizontal'" class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden" labelPosition="bottom" #fixedDepositProductStepper>
 
     <ng-template matStepperIcon="number">
       <fa-icon icon="pencil-alt" size="sm"></fa-icon>
@@ -92,7 +92,7 @@
 
       <ng-template matStepLabel>Preview</ng-template>
 
-      <mifosx-fixed-deposit-product-preview-step
+      <mifosx-fixed-deposit-product-preview-step [saving]="saving"
         [fixedDepositProductsTemplate]="fixedDepositProductsTemplate"
         [chartSlabsDisplayedColumns]="fixedDepositProductInterestRateChartStep.chartSlabsDisplayedColumns"
         [accountingRuleData]="accountingRuleData"

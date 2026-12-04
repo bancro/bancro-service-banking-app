@@ -6,6 +6,7 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
   styleUrls: ['./saving-product-preview-step.component.scss']
 })
 export class SavingProductPreviewStepComponent implements OnInit {
+  @Input() saving = false;
 
   @Input() savingProductsTemplate: any;
   @Input() accountingRuleData: any;

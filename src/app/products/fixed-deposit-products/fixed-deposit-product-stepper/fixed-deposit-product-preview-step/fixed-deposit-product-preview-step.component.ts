@@ -14,6 +14,7 @@ import { trigger, state, transition, animate, style } from '@angular/animations'
   ]
 })
 export class FixedDepositProductPreviewStepComponent implements OnInit {
+  @Input() saving = false;
 
   @Input() fixedDepositProductsTemplate: any;
   @Input() chartSlabsDisplayedColumns: any[];

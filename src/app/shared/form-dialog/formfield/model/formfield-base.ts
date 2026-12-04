@@ -11,6 +11,7 @@ export class FormfieldBase {
   inputMode?: string;
   numericType?: string;
   step?: string;
+  positive?: boolean;
 
   constructor(options: {
               controlType?: string,
@@ -23,8 +24,10 @@ export class FormfieldBase {
               inputMode?: string,
               numericType?: string,
               step?: string,
+              positive?: boolean,
               order?: number
     } = {}) {
+      this.positive = !!options.positive;
       this.hint = options.hint; this.maxLength = options.maxLength; this.inputMode = options.inputMode;
       this.numericType = options.numericType; this.step = options.step;
       this.controlType = options.controlType || '';

@@ -454,8 +454,8 @@
   <button mat-raised-button [routerLink]="['../']">
     Cancel
   </button>
-  <button mat-raised-button color="primary" (click)="submit.emit()">
-    Submit
+  <button mat-raised-button color="primary" (click)="submit.emit()" [disabled]="saving" [attr.aria-busy]="saving">
+    {{ saving ? 'Saving product...' : 'Create product' }}
   </button>
 </div>
   <h3 class="mat-h3" fxFlexFill>Bancro Fixed Deposit Options</h3>

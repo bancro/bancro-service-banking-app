@@ -14,6 +14,7 @@ import { trigger, state, transition, animate, style } from '@angular/animations'
   ]
 })
 export class RecurringDepositProductPreviewStepComponent implements OnInit {
+  @Input() saving = false;
 
   @Input() recurringDepositProductsTemplate: any;
   @Input() chartSlabsDisplayedColumns: any[];

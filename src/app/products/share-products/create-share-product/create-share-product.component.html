@@ -1,7 +1,7 @@
 <div class="container">
 <header class="product-guide"><span>PRODUCT DESIGN</span><h1>Create a share product</h1><p>Work through the sections, then review the complete configuration before saving. Required fields are marked with an asterisk.</p></header><p *ngIf="saveError" class="product-save-error" role="alert">{{saveError}}</p><mat-progress-bar *ngIf="saving" mode="indeterminate" aria-label="Saving product"></mat-progress-bar>
 
-  <mat-stepper [orientation]="(orientation$ | async) || 'horizontal'" class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden" labelPosition="bottom" #shareProductStepper>
+  <mat-stepper [linear]="true" [orientation]="(orientation$ | async) || 'horizontal'" class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden" labelPosition="bottom" #shareProductStepper>
 
     <ng-template matStepperIcon="number">
       <fa-icon icon="pencil-alt" size="sm"></fa-icon>
@@ -92,7 +92,7 @@
 
       <ng-template matStepLabel>Preview</ng-template>
 
-      <mifosx-share-product-preview-step
+      <mifosx-share-product-preview-step [saving]="saving"
         [shareProductsTemplate]="shareProductsTemplate"
         [accountingRuleData]="accountingRuleData"
         [shareProduct]="shareProduct"

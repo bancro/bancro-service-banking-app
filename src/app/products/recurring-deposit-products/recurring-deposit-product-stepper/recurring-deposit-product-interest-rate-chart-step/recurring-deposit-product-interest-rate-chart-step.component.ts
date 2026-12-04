@@ -351,7 +351,9 @@ export class RecurringDepositProductInterestRateChartStepComponent implements On
       }),
       new InputBase({
         controlName: 'annualInterestRate',
-        label: 'Interest',
+        label: 'Annual interest rate (%)',
+        positive: true,
+        hint: 'Recurring deposits require a positive rate to open an account.',
         value: values ? values.annualInterestRate : undefined,
         type: 'number',
         required: true,

@@ -6,6 +6,7 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
   styleUrls: ['./share-product-preview-step.component.scss']
 })
 export class ShareProductPreviewStepComponent implements OnInit {
+  @Input() saving = false;
 
   @Input() shareProductsTemplate: any;
   @Input() accountingRuleData: any;

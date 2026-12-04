@@ -22,6 +22,7 @@
         {{ formfield.label }} is <strong>required</strong>
       </mat-error>
       <mat-error *ngIf="form.controls[formfield.controlName].hasError('server')">{{form.controls[formfield.controlName].getError('server')}}</mat-error>
+      <mat-error *ngIf="form.controls[formfield.controlName].hasError('positive')">{{formfield.label}} must be greater than zero.</mat-error>
       <mat-error *ngIf="form.controls[formfield.controlName].hasError('pattern')">Enter a valid {{formfield.numericType === 'integer' ? 'whole number' : 'decimal number'}}.</mat-error>
       <mat-error *ngIf="form.controls[formfield.controlName].hasError('maxlength')">Use at most {{formfield.maxLength}} characters.</mat-error>
 

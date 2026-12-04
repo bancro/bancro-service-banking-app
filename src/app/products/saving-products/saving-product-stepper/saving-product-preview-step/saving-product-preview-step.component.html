@@ -341,7 +341,7 @@
   <button mat-raised-button [routerLink]="['../']">
     Cancel
   </button>
-  <button mat-raised-button color="primary" (click)="submit.emit()" *mifosxHasPermission="taskPermission">
-    Submit
+  <button mat-raised-button color="primary" (click)="submit.emit()" [disabled]="saving" [attr.aria-busy]="saving" *mifosxHasPermission="taskPermission">
+    {{ saving ? 'Saving product...' : 'Create product' }}
   </button>
 </div>

@@ -7,6 +7,7 @@ import { AdvancePaymentAllocationData } from '../loan-product-payment-strategy-s
   styleUrls: ['./loan-product-preview-step.component.scss']
 })
 export class LoanProductPreviewStepComponent implements OnInit, OnChanges {
+  @Input() saving = false;
 
   @Input() loanProductsTemplate: any;
   @Input() accountingRuleData: any;
