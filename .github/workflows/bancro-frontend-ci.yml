@@ -2,18 +2,70 @@ name: Bancro frontend compatibility
 on:
   push:
   pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: bancro-frontend-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  frontend:
+  lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24', cache: 'npm' }
+      - id: dependencies
+        run: npm ci
+      - run: npm run lint:ts
+      - if: always() && steps.dependencies.outcome == 'success'
+        run: npm run lint:styles
+      - if: always() && steps.dependencies.outcome == 'success'
+        run: npm run lint:html
+  application:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24', cache: 'npm' }
+      - id: dependencies
+        run: npm ci
+      - run: npm run test:authenticator
+      - run: npm run test:joint
+      - run: npm run test:data-forms
+      - run: npm run test:ci
+      - if: always() && steps.dependencies.outcome == 'success'
+        run: npm run build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontend-unit-coverage
+          path: coverage/
+          if-no-files-found: ignore
+          retention-days: 7
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '24', cache: 'npm' }
       - run: npm ci
-      - run: npm run lint --if-present
-      - run: npm run test:authenticator
-      - run: npm run test:joint
-      - run: npm run test:data-forms
-      - run: npm run test:ci
-      - run: npm run build
       - run: npm audit --audit-level=high
+  # Preserve the original required job name and fail unless EVERY gate succeeds.
+  frontend:
+    needs: [lint, application, security]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require lint, application and security checks
+        env:
+          LINT_RESULT: ${{ needs.lint.result }}
+          APPLICATION_RESULT: ${{ needs.application.result }}
+          SECURITY_RESULT: ${{ needs.security.result }}
+        run: |
+          printf 'Lint: %s; application: %s; security: %s\n' "$LINT_RESULT" "$APPLICATION_RESULT" "$SECURITY_RESULT"
+          test "$LINT_RESULT" = success
+          test "$APPLICATION_RESULT" = success
+          test "$SECURITY_RESULT" = success

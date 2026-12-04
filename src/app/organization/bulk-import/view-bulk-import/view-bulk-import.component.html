@@ -1,5 +1,6 @@
 <div class="container">
   <header class="bulk-import-guide"><span>GUIDED IMPORT</span><h1>{{bulkImport.name}}</h1><p>1. Download the current template. 2. Complete its fields and upload it. 3. Review processing results and correct any rejected rows.</p></header>
+  <p *ngIf="bulkImport.name === 'Users'" class="import-guidance" role="note">Without email delivery, choose False in the Email password column. After import, open each person in Users and choose Change Password before their first sign-in. Passwords never appear in the spreadsheet. Choose True only when SMTP is configured.</p>
   <p *ngIf="error" class="import-error" role="alert">{{error}}</p><p *ngIf="success" class="import-success" role="status">{{success}}</p>
   <mat-progress-bar *ngIf="busy" mode="indeterminate"></mat-progress-bar>
 

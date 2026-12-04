@@ -13,10 +13,8 @@ module.exports = (config: any) => {
 
 
     // list of files / patterns to load in the browser
-    files: [
-      'src/**/*spec.ts',
-      'src/**/*.ts',
-    ],
+    // The Angular builder bundles specs from test.ts; raw TypeScript is not browser JavaScript.
+    files: [{ pattern: 'src/assets/env.js', watched: false, included: true, served: true }],
 
 
     // list of files / patterns to exclude
@@ -66,6 +64,7 @@ module.exports = (config: any) => {
     // Continuous Integration mode
     // if true, Karma captures browsers, runs the tests and exits
     singleRun: true,
+    failOnEmptyTestSuite: true,
 
     // Concurrency level
     // how many browser instances should be started simultaneously
@@ -79,6 +78,10 @@ module.exports = (config: any) => {
       require('@angular-devkit/build-angular/plugins/karma'),
     ],
 
-    reporter: ['progress', 'kjhtml']
+    coverageReporter: {
+      dir: require('path').join(__dirname, '../coverage'),
+      subdir: '.',
+      reporters: [{ type: 'html' }, { type: 'text-summary' }, { type: 'lcovonly' }]
+    }
   });
 };
