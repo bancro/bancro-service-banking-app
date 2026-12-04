@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 272 64" fill="none">
+  <title>Bancro</title>
+  <circle cx="24" cy="32" r="17" stroke="#AD77FF" stroke-width="9"/>
+  <circle cx="41" cy="32" r="17" stroke="#F69ED7" stroke-width="9"/>
+  <path d="M24 15a17 17 0 0 1 17 17" stroke="#AD77FF" stroke-width="9"/>
+  <text x="75" y="48" fill="#FFFFFF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="49" font-weight="750" letter-spacing="-2.8">bancro.</text>
+</svg>

@@ -3,15 +3,16 @@
   "name": "Bancro Web App",
   "start_url": "/",
   "scope": "/",
-  "theme_color": "#fff",
+  "theme_color": "#8428F5",
   "background_color": "#fff",
   "display": "standalone",
   "description": "Bancro Web App is the default web application built on top of the Fineract platform for the Mifos user community leveraging the popular Angular framework.",
   "icons": [
     {
-      "src": "assets/images/bancro.png",
-      "sizes": "182x184",
-      "type": "image/png"
+      "src": "assets/images/brand/bancro-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }

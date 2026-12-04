@@ -13,7 +13,7 @@
       </div>
     </div>
     <span class="kyc-count" *ngIf="!loading"
-      >{{ model.parties.length }} linked {{ model.parties.length === 1 ? 'party' : 'parties' }}</span
+      >{{ model.parties.length }} linked {{ model.parties.length === 1 ? "party" : "parties" }}</span
     >
   </header>
   <div class="kyc-notice kyc-error" role="alert" *ngIf="error">{{ error }}</div>
@@ -85,12 +85,15 @@
         <p>Linking a party does not verify their KYC.</p>
         <button
           class="kyc-primary"
+          color="primary"
           mat-flat-button
           type="submit"
           [disabled]="busy || loading || partyForm.invalid || !model.roles[accountType]?.length"
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg
-          >{{ busy ? 'Saving...' : 'Link party' }}
+          <span class="kyc-button-content">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            <span>{{ busy ? "Saving..." : "Link party" }}</span>
+          </span>
         </button>
       </div>
     </form>
@@ -102,7 +105,7 @@
         <p>Open a party to review their profile and submitted documents.</p>
       </div>
       <button mat-button class="kyc-secondary" type="button" (click)="refresh()" [disabled]="loading || busy">
-        Refresh
+        <fa-icon icon="sync" aria-hidden="true"></fa-icon><span>Refresh</span>
       </button>
     </div>
     <div class="kyc-empty" *ngIf="!loading && !error && !model.parties.length">
@@ -149,7 +152,7 @@
                 [attr.aria-expanded]="selected === p"
                 aria-controls="kyc-evidence"
               >
-                View submissions
+                <fa-icon icon="eye" aria-hidden="true"></fa-icon><span>View submissions</span>
               </button>
             </td>
           </tr>
@@ -170,7 +173,9 @@
         <h3 id="evidence-title">{{ selected.name }}</h3>
         <p>Review submissions against your organisation's KYC requirements.</p>
       </div>
-      <button mat-button class="kyc-secondary" type="button" (click)="closeEvidence()">Close evidence</button>
+      <button mat-button class="kyc-secondary" type="button" (click)="closeEvidence()">
+        <fa-icon icon="times" aria-hidden="true"></fa-icon><span>Close evidence</span>
+      </button>
     </div>
     <div class="kyc-evidence-layout">
       <aside class="kyc-profile">
@@ -211,7 +216,7 @@
               [disabled]="previewLoading"
               [attr.aria-label]="'Preview ' + doc.name"
             >
-              Preview</button
+              <fa-icon icon="eye" aria-hidden="true"></fa-icon><span>Preview</span></button
             ><button
               mat-stroked-button
               class="kyc-secondary"
@@ -219,7 +224,7 @@
               (click)="download(doc)"
               [attr.aria-label]="'Download ' + doc.name"
             >
-              Download
+              <fa-icon icon="download" aria-hidden="true"></fa-icon><span>Download</span>
             </button>
           </div>
         </div>
@@ -264,7 +269,7 @@
             [disabled]="busy"
             (change)="upload(file)"
           /><small role="status">{{
-            busy ? 'Uploading evidence...' : 'Saved to the linked client document record.'
+            busy ? "Uploading evidence..." : "Saved to the linked client document record."
           }}</small>
         </div>
       </div>

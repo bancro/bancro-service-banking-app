@@ -1,11 +1,39 @@
+
+
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+.kyc-document-name span {
+  display: block;
+  margin-top: 5px;
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+.kyc-empty p,
+.kyc-inline-empty {
+  font-size: 13px;
+  color: var(--bancro-muted);
+  line-height: 1.7;
+}
+
+.kyc-form-footer p {
+  font-size: 12px;
+  color: var(--bancro-muted);
+}
+
 :host {
   display: block;
 }
 
 .kyc-workspace {
   padding: 28px;
-  background: #f7faf8;
-  color: #183c2c;
+  background: var(--bancro-surface-soft);
+  color: var(--bancro-ink);
   font-family: Inter, "Segoe UI", Arial, sans-serif;
 }
 
@@ -29,13 +57,6 @@
   min-width: 240px;
 }
 
-h2,
-h3,
-h4,
-p {
-  margin: 0;
-}
-
 h2 {
   font-size: 28px;
   font-weight: 700;
@@ -55,7 +76,7 @@ h4 {
 }
 
 .kyc-eyebrow {
-  color: #52705e;
+  color: var(--bancro-muted);
   font-size: 11px;
   letter-spacing: 0.12em;
   font-weight: 700;
@@ -65,7 +86,7 @@ h4 {
 .kyc-subtitle,
 .kyc-section-heading p:not(.kyc-eyebrow) {
   font-size: 13px;
-  color: #536b5d;
+  color: var(--bancro-muted);
   line-height: 1.7;
   margin-top: 5px;
 }
@@ -77,12 +98,12 @@ h4 {
   height: 40px;
   flex-shrink: 0;
   border-radius: 12px;
-  background: #eef5e9;
-  color: #315f40;
+  background: var(--bancro-brand-soft);
+  color: var(--bancro-brand);
 }
 
-.kyc-icon svg,
 button svg,
+.kyc-icon svg,
 .kyc-profile-placeholder svg {
   width: 23px;
   height: 23px;
@@ -94,8 +115,8 @@ button svg,
 }
 
 .kyc-icon-dark {
-  background: #183f2e;
-  color: #c2ed9b;
+  background: var(--bancro-brand);
+  color: #fff;
   width: 52px;
   height: 52px;
   border-radius: 16px;
@@ -110,8 +131,8 @@ button svg,
   border: 1px solid #dbe8d5;
   border-radius: 24px;
   padding: 9px 14px;
-  background: #eef5e9;
-  color: #315f40;
+  background: var(--bancro-brand-soft);
+  color: var(--bancro-brand);
   font-size: 12px;
   font-weight: 600;
 }
@@ -119,7 +140,7 @@ button svg,
 .kyc-panel {
   padding: 24px;
   margin-bottom: 20px;
-  border: 1px solid #e0e9e2;
+  border: 1px solid var(--bancro-line);
   border-radius: 18px;
   background: #fff;
   box-shadow: 0 4px 18px #173e2d04;
@@ -142,12 +163,12 @@ button svg,
 .kyc-field label {
   font-size: 13px;
   font-weight: 600;
-  color: #2c4b38;
+  color: var(--bancro-ink);
 }
 
 .kyc-field small {
   font-size: 12px;
-  color: #536b5d;
+  color: var(--bancro-muted);
   line-height: 1.6;
 }
 
@@ -156,10 +177,10 @@ button svg,
   box-sizing: border-box;
   width: 100%;
   min-height: 46px;
-  border: 1px solid #cbd9d0;
+  border: 1px solid var(--bancro-line);
   border-radius: 9px;
   background: #fff;
-  color: #244331;
+  color: var(--bancro-ink);
   padding: 10px 12px;
   font: inherit;
   font-size: 14px;
@@ -170,17 +191,17 @@ button svg,
 }
 
 .kyc-field input::placeholder {
-  color: #718176;
+  color: var(--bancro-muted);
 }
 
 .kyc-field input:disabled,
 .kyc-field select:disabled {
-  background: #f3f6f3;
+  background: var(--bancro-surface-soft);
   cursor: not-allowed;
 }
 
 .kyc-workspace :is(input, select, button, a):focus-visible {
-  outline: 3px solid #36744c;
+  outline: 3px solid var(--bancro-brand);
   outline-offset: 3px;
 }
 
@@ -190,38 +211,42 @@ button svg,
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  border-top: 1px solid #edf1ec;
+  border-top: 1px solid var(--bancro-line);
   padding-top: 18px;
-}
-
-.kyc-form-footer p {
-  font-size: 12px;
-  color: #536b5d;
 }
 
 .kyc-primary.mat-flat-button {
   border-radius: 10px;
   min-height: 46px;
   padding: 0 22px;
-  background: #193f2e;
+  background: var(--bancro-brand);
   color: #fff;
   font-size: 14px;
 }
 
 .kyc-primary.mat-flat-button:disabled {
-  background: #e6ece7;
-  color: #647468;
+  background: #eeeef4;
+  color: #757585;
 }
 
 .kyc-primary svg {
   width: 18px;
   height: 18px;
   vertical-align: middle;
-  margin-right: 7px;
+  flex-shrink: 0;
+}
+
+.kyc-button-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  vertical-align: middle;
 }
 
 .kyc-secondary {
-  color: #28563a;
+  color: var(--bancro-brand);
   border-radius: 8px;
   min-height: 44px;
   font-size: 13px;
@@ -237,7 +262,7 @@ button svg,
   padding: 36px 18px;
   border: 1px dashed #cfddd1;
   border-radius: 13px;
-  background: #fafcf9;
+  background: #fafafe;
 }
 
 .kyc-empty .kyc-icon {
@@ -246,13 +271,6 @@ button svg,
 
 .kyc-empty h4 {
   margin-bottom: 8px;
-}
-
-.kyc-empty p,
-.kyc-inline-empty {
-  font-size: 13px;
-  color: #536b5d;
-  line-height: 1.7;
 }
 
 .kyc-table-wrap {
@@ -268,7 +286,7 @@ table {
 
 th {
   font-weight: 600;
-  color: #536b5d;
+  color: var(--bancro-muted);
   background: #f5f8f4;
   white-space: nowrap;
 }
@@ -276,7 +294,7 @@ th {
 th,
 td {
   padding: 14px 16px;
-  border-bottom: 1px solid #e8eee7;
+  border-bottom: 1px solid var(--bancro-line);
   vertical-align: middle;
 }
 
@@ -329,11 +347,11 @@ td strong {
 }
 
 .kyc-profile > span:not(.kyc-profile-placeholder) {
-  color: #536b5d;
+  color: var(--bancro-muted);
 }
 
 .kyc-profile a {
-  color: #28563a;
+  color: var(--bancro-brand);
   text-decoration: underline;
   text-underline-offset: 3px;
   line-height: 1.7;
@@ -346,7 +364,7 @@ td strong {
   place-items: center;
   border-radius: 50%;
   background: #e6eee0;
-  color: #52705e;
+  color: var(--bancro-muted);
 }
 
 .kyc-profile-placeholder svg {
@@ -363,7 +381,7 @@ td strong {
   align-items: center;
   gap: 12px;
   padding: 14px 0;
-  border-bottom: 1px solid #e8eee7;
+  border-bottom: 1px solid var(--bancro-line);
 }
 
 .kyc-document-name {
@@ -371,13 +389,6 @@ td strong {
   min-width: 0;
   overflow-wrap: anywhere;
   font-size: 13px;
-}
-
-.kyc-document-name span {
-  display: block;
-  margin-top: 5px;
-  color: #536b5d;
-  font-size: 12px;
 }
 
 .kyc-document-actions {
@@ -390,7 +401,7 @@ td strong {
   margin: 20px 0 0;
   padding: 16px;
   background: #f7f9f6;
-  border: 1px solid #e0e9e2;
+  border: 1px solid var(--bancro-line);
   border-radius: 12px;
   text-align: center;
 }
@@ -402,7 +413,7 @@ td strong {
 }
 
 .kyc-preview figcaption {
-  color: #536b5d;
+  color: var(--bancro-muted);
   font-size: 12px;
   padding-top: 8px;
 }
@@ -410,7 +421,7 @@ td strong {
 .kyc-upload {
   margin-top: 26px;
   padding-top: 24px;
-  border-top: 1px solid #e0e9e2;
+  border-top: 1px solid var(--bancro-line);
 }
 
 .kyc-upload-fields {
@@ -420,17 +431,17 @@ td strong {
   margin-top: 18px;
 }
 
-.kyc-field input[type="file"] {
+.kyc-field [type="file"] {
   padding: 8px;
   font-size: 12px;
 }
 
-.kyc-field input[type="file"]::file-selector-button {
+.kyc-field [type="file"]::file-selector-button {
   border: 0;
   border-radius: 5px;
-  background: #edf4e7;
+  background: var(--bancro-brand-soft);
   padding: 7px 10px;
-  color: #28563a;
+  color: var(--bancro-brand);
   margin-right: 10px;
   cursor: pointer;
 }
@@ -461,7 +472,7 @@ td strong {
   gap: 12px;
   padding: 16px 0;
   font-size: 13px;
-  color: #536b5d;
+  color: var(--bancro-muted);
 }
 
 .kyc-sr-only {

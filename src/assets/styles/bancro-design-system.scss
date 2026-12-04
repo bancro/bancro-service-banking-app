@@ -1,0 +1,185 @@
+/* Approved Bancro visual foundation. Component layouts migrate in reviewed slices. */
+:root,
+mifosx-shell {
+  --bancro-ink: #20202c;
+  --bancro-muted: #686878;
+  --bancro-line: #e9e9f1;
+  --bancro-surface: #fff;
+  --bancro-surface-soft: #f8f9fc;
+  --bancro-brand: #8428f5;
+  --bancro-brand-hover: #6b18d1;
+  --bancro-brand-soft: #f3ecff;
+  --bancro-danger: #b42336;
+  --bancro-radius: 16px;
+}
+
+body {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: var(--bancro-ink);
+  background: var(--bancro-surface-soft);
+}
+
+mifosx-shell {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .mat-card-title,
+  .mat-card-header .mat-card-title,
+  .mat-input-element,
+  .mat-select-value {
+    color: var(--bancro-ink);
+  }
+
+  .mat-card,
+  .mat-card.shadow-none {
+    border: 1px solid var(--bancro-line);
+    border-radius: var(--bancro-radius);
+    box-shadow: 0 4px 20px rgba(32, 32, 44, 0.025);
+  }
+
+  .mat-header-cell {
+    color: var(--bancro-muted);
+    font-weight: 600;
+    background: #fafafe;
+  }
+
+  .mat-cell {
+    color: var(--bancro-ink);
+    font-size: 14px;
+  }
+
+  .mat-cell,
+  .mat-header-cell {
+    border-bottom-color: var(--bancro-line);
+  }
+
+  .mat-tab-link,
+  .mat-tab-label {
+    opacity: 1;
+    color: var(--bancro-muted);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .mat-tab-link.mat-tab-label-active,
+  .mat-tab-label.mat-tab-label-active {
+    color: var(--bancro-brand);
+    background: var(--bancro-brand-soft);
+  }
+
+  .mat-tab-label-content,
+  .mat-tab-link {
+    gap: 8px;
+  }
+}
+
+mifosx-shell,
+mifosx-login,
+.cdk-overlay-container {
+  .mat-raised-button,
+  .mat-flat-button,
+  .mat-stroked-button,
+  .mat-button {
+    min-height: 44px;
+    border-radius: 10px;
+    font-family: inherit, sans-serif;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .mat-button-wrapper {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    max-width: 100%;
+    white-space: nowrap;
+  }
+
+  .mat-button-wrapper > svg,
+  .mat-button-wrapper > fa-icon,
+  .mat-button-wrapper > .mat-icon,
+  .mat-button-wrapper > mat-spinner {
+    flex-shrink: 0;
+    margin: 0;
+  }
+
+  .mat-flat-button.mat-primary:not(:disabled),
+  .mat-raised-button.mat-primary:not(:disabled) {
+    background: var(--bancro-brand);
+    color: #fff;
+    box-shadow: none;
+  }
+
+  .mat-flat-button.mat-primary:not(:disabled):hover,
+  .mat-raised-button.mat-primary:not(:disabled):hover {
+    background: var(--bancro-brand-hover);
+  }
+
+  .mat-button.mat-primary,
+  .mat-stroked-button.mat-primary {
+    color: var(--bancro-brand);
+  }
+
+  .mat-button:disabled,
+  .mat-flat-button:disabled,
+  .mat-raised-button:disabled,
+  .mat-stroked-button:disabled {
+    color: #757585;
+    background: #eeeef4;
+    box-shadow: none;
+  }
+
+  .mat-form-field-appearance-outline .mat-form-field-outline {
+    color: #d9d9e5;
+  }
+
+  .mat-form-field-appearance-outline.mat-focused:not(.mat-form-field-invalid) .mat-form-field-outline-thick,
+  .mat-form-field.mat-focused:not(.mat-form-field-invalid) .mat-form-field-label {
+    color: var(--bancro-brand);
+  }
+
+  .mat-form-field.mat-focused:not(.mat-form-field-invalid) .mat-form-field-ripple,
+  .mat-ink-bar {
+    background: var(--bancro-brand);
+  }
+
+  .mat-form-field-appearance-outline .mat-form-field-outline-start {
+    border-radius: 10px 0 0 10px;
+  }
+
+  .mat-form-field-appearance-outline .mat-form-field-outline-end {
+    border-radius: 0 10px 10px 0;
+  }
+
+  .mat-paginator {
+    color: var(--bancro-muted);
+    border-top: 1px solid var(--bancro-line);
+    border-radius: 0 0 16px 16px;
+  }
+
+  .mat-dialog-container,
+  .mat-menu-panel,
+  .mat-select-panel {
+    border: 1px solid var(--bancro-line);
+    border-radius: 14px;
+  }
+
+  .mat-option.mat-selected:not(.mat-option-disabled),
+  .mat-menu-item:hover:not([disabled]) {
+    color: var(--bancro-brand);
+    background: var(--bancro-brand-soft);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:not(.mat-input-element):focus-visible,
+  select:focus-visible,
+  textarea:not(.mat-input-element):focus-visible {
+    outline: 3px solid var(--bancro-brand);
+    outline-offset: 3px;
+  }
+}

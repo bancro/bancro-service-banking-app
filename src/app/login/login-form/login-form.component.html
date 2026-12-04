@@ -43,8 +43,9 @@
     "labels.inputs.Remember me" | translate
   }}</mat-checkbox> -->
 
-  <button *ngIf="!awaitingToken" mat-flat-button color="primary" fxFlexAlign="center" class="login-button" [disabled]="!loginForm.valid">
-    {{ "labels.buttons.Login" | translate }}
+  <button type="submit" *ngIf="!awaitingToken" mat-flat-button color="primary" fxFlexAlign="center" class="login-button" [disabled]="!loginForm.valid || loading" [attr.aria-busy]="loading">
+    <fa-icon *ngIf="!loading" icon="arrow-right" aria-hidden="true"></fa-icon>
+    <span>{{ "labels.buttons.Login" | translate }}</span>
     <mat-spinner [diameter]="20" *ngIf="loading"></mat-spinner>
   </button>
 
@@ -56,7 +57,7 @@
     *ngIf="!awaitingToken" (click)="forgotPassword()"
     [disabled]="loading"
   >
-    {{ "labels.links.Forgot Password?" | translate }}
+    <fa-icon icon="key" aria-hidden="true"></fa-icon><span>{{ "labels.links.Forgot Password?" | translate }}</span>
   </button>
 </form>
 <ng-container *ngIf="awaitingToken">

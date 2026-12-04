@@ -5,6 +5,7 @@
       class="mobile-menu-button"
       (click)="toggleSidenav()"
       matTooltip="Open navigation"
+      aria-label="Open navigation"
       fxHide.gt-sm="true">
       <fa-icon icon="bars"></fa-icon>
     </button>
@@ -14,6 +15,7 @@
       *ngIf="sidenav.opened"
       (click)="toggleSidenavCollapse()"
       matTooltip="Collapse navigation"
+      [attr.aria-label]="sidenavCollapsed ? 'Expand navigation' : 'Collapse navigation'"
       fxHide.lt-md="true"
       class="toggler">
       <svg xmlns="http://www.w3.org/2000/svg" *ngIf="!sidenavCollapsed" width="22" height="22" viewBox="0 0 24 24" fill="none">
@@ -30,7 +32,7 @@
   </div>
 
   <a class="toolbar-brand" [routerLink]="['/home']" aria-label="Bancro home">
-    <img src="assets/images/bancro.png" alt="Bancro" />
+    <img src="assets/images/brand/bancro-wordmark.svg" alt="Bancro" />
   </a>
 
   <span fxFlex="auto"></span>

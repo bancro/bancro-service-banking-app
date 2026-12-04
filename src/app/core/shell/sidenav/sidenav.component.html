@@ -3,37 +3,37 @@
     <div class="navigation-body">
       <aside class="main-menu" aria-label="Bancro navigation sections">
         <a class="app-brand" [routerLink]="['/home']" aria-label="Bancro home">
-          <img *ngIf="sidenavCollapsed" src="assets/images/icon.png" alt="Bancro" class="brand-icon" />
-          <img *ngIf="!sidenavCollapsed" src="assets/images/icon.png" alt="Bancro" class="brand-icon" />
+          <img *ngIf="sidenavCollapsed" src="assets/images/brand/bancro-mark.svg" alt="Bancro" class="brand-icon" />
+          <img *ngIf="!sidenavCollapsed" src="assets/images/brand/bancro-wordmark.svg" alt="Bancro" class="brand-wordmark" />
         </a>
 
         <div class="main-menu-scroll">
           <button type="button" class="main-nav-item" [class.active]="activeSection === 'workspace'"
-            (click)="selectSection('workspace')" matTooltip="Workspace" matTooltipPosition="right">
+            aria-label="Workspace" [attr.aria-pressed]="activeSection === 'workspace'" (click)="selectSection('workspace')" matTooltip="Workspace" matTooltipPosition="right">
             <fa-icon icon="home"></fa-icon>
             <span>Workspace</span>
           </button>
 
           <button type="button" class="main-nav-item" [class.active]="activeSection === 'customer'"
-            (click)="selectSection('customer')" matTooltip="Customer Banking" matTooltipPosition="right">
+            aria-label="Customer Banking" [attr.aria-pressed]="activeSection === 'customer'" (click)="selectSection('customer')" matTooltip="Customer Banking" matTooltipPosition="right">
             <fa-icon icon="users"></fa-icon>
             <span>Customer</span>
           </button>
 
           <button type="button" class="main-nav-item" [class.active]="activeSection === 'branch'"
-            (click)="selectSection('branch')" matTooltip="Branch &amp; Payments" matTooltipPosition="right">
+            aria-label="Branch and Payments" [attr.aria-pressed]="activeSection === 'branch'" (click)="selectSection('branch')" matTooltip="Branch &amp; Payments" matTooltipPosition="right">
             <fa-icon icon="university"></fa-icon>
             <span>Branch</span>
           </button>
 
           <button type="button" class="main-nav-item" [class.active]="activeSection === 'control'"
-            (click)="selectSection('control')" matTooltip="Control &amp; Administration" matTooltipPosition="right">
+            aria-label="Control and Administration" [attr.aria-pressed]="activeSection === 'control'" (click)="selectSection('control')" matTooltip="Control &amp; Administration" matTooltipPosition="right">
             <fa-icon icon="cogs"></fa-icon>
             <span>Control</span>
           </button>
 
           <button type="button" class="main-nav-item" [class.active]="activeSection === 'self-service'"
-            (click)="selectSection('self-service')" matTooltip="Self Service" matTooltipPosition="right">
+            aria-label="Self Service" [attr.aria-pressed]="activeSection === 'self-service'" (click)="selectSection('self-service')" matTooltip="Self Service" matTooltipPosition="right">
             <fa-icon icon="user"></fa-icon>
             <span>Self Service</span>
           </button>
@@ -127,11 +127,6 @@
             *mifosxHasPermission="'READ_BANCRO_OPERATIONS'">
             <fa-icon icon="cogs"></fa-icon>
             <span>Bancro Administration</span>
-          </a>
-          <a class="sub-nav-link" [routerLink]="['/activity-trail']" routerLinkActive="is-active"
-            *mifosxHasPermission="'READ_BANCRO_ACTIVITY_TRAIL'">
-            <fa-icon icon="list"></fa-icon>
-            <span>Current Activity Trail</span>
           </a>
           <a class="sub-nav-link" [routerLink]="['/appusers']" routerLinkActive="is-active">
             <fa-icon icon="user-shield"></fa-icon>

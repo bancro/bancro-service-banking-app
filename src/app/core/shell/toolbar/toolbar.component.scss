@@ -1,3 +1,33 @@
+.menu-user-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 14px;
+
+  img {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+  }
+
+  div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  strong {
+    color: var(--bancro-ink);
+    font-size: 0.88rem;
+  }
+
+  small {
+    color: #7a867e;
+    font-size: 0.72rem;
+    margin-top: 3px;
+  }
+}
+
 #mifosx-toolbar.bancro-toolbar {
   position: sticky;
   top: 0;
@@ -5,8 +35,8 @@
   height: 80px;
   padding: 0 32px;
   background: rgba(255, 255, 255, 0.96);
-  border-bottom: 1px solid rgba(32, 62, 48, 0.07);
-  box-shadow: 0 1px 15px rgba(31, 52, 42, 0.035), 0 1px 6px rgba(31, 52, 42, 0.025);
+  border-bottom: 1px solid var(--bancro-line);
+  box-shadow: none;
   backdrop-filter: blur(12px);
 
   .toolbar-left,
@@ -27,9 +57,9 @@
 
   .toggler,
   .mobile-menu-button {
-    color: #274337;
+    color: var(--bancro-muted);
     background: #f4f6f3;
-    border-radius: 12px !important;
+    border-radius: 12px;
   }
 
   .toggler {
@@ -53,9 +83,11 @@
     gap: 10px;
     min-height: 52px;
     padding: 5px 8px 5px 14px;
-    border-radius: 16px !important;
+    border-radius: 16px;
     cursor: pointer;
-    transition: background 160ms ease, transform 160ms ease;
+    transition:
+      background 160ms ease,
+      transform 160ms ease;
 
     &:hover {
       background: #f3f6f2;
@@ -74,7 +106,7 @@
     max-width: 190px;
 
     strong {
-      color: #203b30;
+      color: var(--bancro-ink);
       font-size: 0.82rem;
       font-weight: 700;
       overflow: hidden;
@@ -85,7 +117,7 @@
 
     small {
       margin-top: 3px;
-      color: #849087;
+      color: var(--bancro-muted);
       font-size: 0.69rem;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -126,45 +158,38 @@
       height: 38px;
     }
   }
+
+  .toolbar-brand {
+    display: none;
+    align-items: center;
+    text-decoration: none;
+  }
+
+  .toolbar-brand img {
+    width: 108px;
+    height: 36px;
+    object-fit: contain;
+  }
+
+  @media (max-width: 599px) {
+    .toolbar-brand {
+      display: flex;
+      margin-left: 12px;
+    }
+
+    .toolbar-search {
+      display: none;
+    }
+  }
 }
 
 :host ::ng-deep .bancro-user-menu .mat-menu-content {
-  padding: 8px !important;
+  padding: 8px;
   min-width: 250px;
 }
 
 :host ::ng-deep .bancro-user-menu .mat-menu-item {
-  border-radius: 9px !important;
-}
-
-.menu-user-summary {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 10px 14px;
-
-  img {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-  }
-
-  div {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-
-  strong {
-    color: #203b30;
-    font-size: 0.88rem;
-  }
-
-  small {
-    color: #7a867e;
-    font-size: 0.72rem;
-    margin-top: 3px;
-  }
+  border-radius: 9px;
 }
 
 .logout-menu-item {
@@ -192,99 +217,6 @@
       color: #59635c;
       margin: 0;
       padding: 0;
-    }
-  }
-}
-
-/* Keep the quick-navigation links above the content layer and give every item a real click target. */
-#mifosx-toolbar.bancro-toolbar {
-  .toolbar-primary-nav {
-    position: relative;
-    z-index: 24;
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    margin-left: 22px;
-    padding: 4px;
-    border: 1px solid #edf0ed;
-    border-radius: 12px;
-    background: #fafbf9;
-    pointer-events: auto;
-    flex: 0 0 auto;
-  }
-
-  .top-nav-link {
-    position: relative;
-    z-index: 25;
-    min-width: 0;
-    min-height: 36px;
-    padding: 0 13px;
-    color: #5f6b64;
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 36px;
-    text-decoration: none;
-    cursor: pointer;
-    pointer-events: auto !important;
-    border-radius: 8px !important;
-  }
-
-  .top-nav-link:hover,
-  .top-nav-link.active-top-link {
-    color: #234f3b;
-    background: #edf6e8;
-  }
-
-  .toolbar-left,
-  .toolbar-actions,
-  .toolbar-search,
-  .user-menu-trigger {
-    position: relative;
-    z-index: 23;
-  }
-
-  @media (max-width: 1299px) {
-    .toolbar-primary-nav {
-      margin-left: 10px;
-    }
-
-    .top-nav-link {
-      padding-left: 9px;
-      padding-right: 9px;
-    }
-  }
-}
-
-/* Dore-style internal header: search left, centered Bancro brand, account controls right. */
-#mifosx-toolbar.bancro-toolbar {
-  .toolbar-brand {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 54px;
-    min-width: 150px;
-    transform: translate(-50%, -50%);
-    text-decoration: none;
-  }
-
-  .toolbar-brand img {
-    width: 132px;
-    max-height: 44px;
-    object-fit: contain;
-  }
-
-  @media (max-width: 959px) {
-    .toolbar-brand img {
-      width: 104px;
-    }
-  }
-
-  @media (max-width: 599px) {
-    .toolbar-brand {
-      display: none;
     }
   }
 }

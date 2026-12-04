@@ -19,6 +19,7 @@
             mat-raised-button
             (click)="doAction('Upload Image')"
             matTooltip="Upload Image"
+            aria-label="Upload customer photo"
             *mifosxHasPermission="'CREATE_CLIENTIMAGE'"
           >
             <i class="fa fa-upload"></i>
@@ -28,6 +29,7 @@
             mat-raised-button
             (click)="doAction('Capture Image')"
             matTooltip="Capture Image"
+            aria-label="Capture customer photo"
             *mifosxHasPermission="'CREATE_CLIENTIMAGE'"
           >
             <i class="fa fa-camera"></i>
@@ -37,36 +39,48 @@
             mat-raised-button
             (click)="doAction('Delete Image')"
             matTooltip="Delete Image"
+            aria-label="Delete customer photo"
             *mifosxHasPermission="'DELETE_CLIENTIMAGE'"
           >
             <i class="fa fa-trash"></i>
           </button>
           <br />
         </div>
-        <button (click)="doAction('View Signature')" class="bg-blue-700 text-white !rounded text-xs py-[4px] px-[8px]">
-          View Signature
+        <button
+          type="button"
+          mat-stroked-button
+          color="primary"
+          (click)="doAction('View Signature')"
+          class="client-signature-button"
+        >
+          <fa-icon icon="edit" aria-hidden="true"></fa-icon><span>View Signature</span>
         </button>
       </div>
 
       <div class="mat-typography client-card-title">
-        <mat-card-title fxLayout="row wrap" class="content">
-          <h3 fxFlex="95%">
+        <mat-card-title class="content">
+          <h3>
             <i
               class="fa fa-stop"
               [ngClass]="clientViewData.status.code | statusLookup"
               [matTooltip]="clientViewData.status.value"
             ></i>
-            <span class="text-[#6A6C6A] font-medium">Client Name :</span
-            ><mifosx-entity-name
+            <mifosx-entity-name
               class="text-[#0e0f0c] font-semibold"
               entityName="{{ clientViewData.displayName }}"
             ></mifosx-entity-name>
           </h3>
-          <div fxFlex="5%">
-            <button mat-icon-button [matMenuTriggerFor]="clientMenu" aria-label="Client actions" yPosition="below">
-              <mat-icon matListIcon class="actions-menu">
-                <fa-icon icon="bars" size="sm" class="bancro-layout-414b8b61"></fa-icon>
-              </mat-icon>
+          <div class="client-action-trigger">
+            <button
+              type="button"
+              mat-flat-button
+              color="primary"
+              [matMenuTriggerFor]="clientMenu"
+              aria-label="Client actions"
+              yPosition="below"
+            >
+              <fa-icon icon="tasks" aria-hidden="true"></fa-icon><span>Customer actions</span>
+              <fa-icon icon="chevron-down" aria-hidden="true"></fa-icon>
             </button>
           </div>
         </mat-card-title>
@@ -153,99 +167,127 @@
           </button>
         </span>
 
-        <button mat-menu-item [matMenuTriggerFor]="More">More</button>
+        <button mat-menu-item [matMenuTriggerFor]="More">
+          <fa-icon icon="list" aria-hidden="true"></fa-icon><span>More</span>
+        </button>
       </mat-menu>
 
       <mat-menu #accountApplications="matMenu">
         <button mat-menu-item *mifosxHasPermission="'CREATE_LOAN'" [routerLink]="['loans-accounts', 'create']">
-          New Loan Account
+          <fa-icon icon="money-bill-alt" aria-hidden="true"></fa-icon><span>New Loan Account</span>
         </button>
         <button
           mat-menu-item
           *mifosxHasPermission="'CREATE_SAVINGSACCOUNT'"
           [routerLink]="['savings-accounts', 'create']"
         >
-          New Savings Account
+          <fa-icon icon="university" aria-hidden="true"></fa-icon><span>New Savings Account</span>
         </button>
         <button mat-menu-item *mifosxHasPermission="'CREATE_SHAREACCOUNT'" [routerLink]="['shares-accounts', 'create']">
-          New Share Account
+          <fa-icon icon="chart-bar" aria-hidden="true"></fa-icon><span>New Share Account</span>
         </button>
         <button
           mat-menu-item
           *mifosxHasPermission="'CREATE_RECURRINGDEPOSITACCOUNT'"
           [routerLink]="['recurringdeposits', 'create-recurring-deposits-account']"
         >
-          New Recurring Deposit Account
+          <fa-icon icon="calendar-alt" aria-hidden="true"></fa-icon><span>New Recurring Deposit Account</span>
         </button>
         <button
           mat-menu-item
           *mifosxHasPermission="'CREATE_FIXEDDEPOSITACCOUNT'"
           [routerLink]="['fixed-deposits-accounts', 'create']"
         >
-          New Fixed Deposits Account
+          <fa-icon icon="lock" aria-hidden="true"></fa-icon><span>New Fixed Deposits Account</span>
         </button>
       </mat-menu>
 
       <mat-menu #Actions="matMenu">
-        <button mat-menu-item (click)="doAction('Close')">Close</button>
-        <button mat-menu-item (click)="doAction('Transfer Client')">Transfer Client</button>
+        <button mat-menu-item (click)="doAction('Close')">
+          <fa-icon icon="times" aria-hidden="true"></fa-icon><span>Close</span>
+        </button>
+        <button mat-menu-item (click)="doAction('Transfer Client')">
+          <fa-icon icon="random" aria-hidden="true"></fa-icon><span>Transfer Client</span>
+        </button>
         <span *ngIf="clientViewData.status.value === 'Pending'"
-          ><button mat-menu-item (click)="doAction('Activate')">Activate</button></span
+          ><button mat-menu-item (click)="doAction('Activate')">
+            <fa-icon icon="check" aria-hidden="true"></fa-icon><span>Activate</span>
+          </button></span
         >
         <span *ngIf="clientViewData.status.value === 'Pending'"
-          ><button mat-menu-item (click)="doAction('Withdraw')">Withdraw</button></span
+          ><button mat-menu-item (click)="doAction('Withdraw')">
+            <fa-icon icon="arrow-left" aria-hidden="true"></fa-icon><span>Withdraw</span>
+          </button></span
         >
         <span *ngIf="clientViewData.status.value === 'Pending'"
-          ><button mat-menu-item (click)="doAction('Reject')">Reject</button></span
+          ><button mat-menu-item (click)="doAction('Reject')">
+            <fa-icon icon="times" aria-hidden="true"></fa-icon><span>Reject</span>
+          </button></span
         >
         <span *ngIf="clientViewData.status.value === 'Pending'"
           ><button mat-menu-item *mifosxHasPermission="'DELETE_CLIENT'" (click)="doAction('Delete')">
-            Delete
+            <fa-icon icon="trash" aria-hidden="true"></fa-icon><span>Delete</span>
           </button></span
         >
         <span *ngIf="clientViewData.status.value === 'Closed'"
-          ><button mat-menu-item (click)="doAction('Reactivate')">Reactivate</button></span
+          ><button mat-menu-item (click)="doAction('Reactivate')">
+            <fa-icon icon="sync" aria-hidden="true"></fa-icon><span>Reactivate</span>
+          </button></span
         >
         <span *ngIf="clientViewData.status.value === 'Rejected'"
-          ><button mat-menu-item (click)="doAction('Undo Rejection')">Undo Rejection</button></span
+          ><button mat-menu-item (click)="doAction('Undo Rejection')">
+            <fa-icon icon="undo" aria-hidden="true"></fa-icon><span>Undo Rejection</span>
+          </button></span
         >
         <span *ngIf="clientViewData.status.value === 'Transfer in progress'"
-          ><button mat-menu-item (click)="doAction('Undo Transfer')">Undo Transfer</button></span
+          ><button mat-menu-item (click)="doAction('Undo Transfer')">
+            <fa-icon icon="undo" aria-hidden="true"></fa-icon><span>Undo Transfer</span>
+          </button></span
         >
         <span *ngIf="clientViewData.status.value === 'Transfer in progress'"
-          ><button mat-menu-item (click)="doAction('Accept Transfer')">Accept Transfer</button></span
+          ><button mat-menu-item (click)="doAction('Accept Transfer')">
+            <fa-icon icon="check" aria-hidden="true"></fa-icon><span>Accept Transfer</span>
+          </button></span
         >
         <span *ngIf="clientViewData.status.value === 'Transfer in progress'"
-          ><button mat-menu-item (click)="doAction('Reject Transfer')">Reject transfer</button></span
+          ><button mat-menu-item (click)="doAction('Reject Transfer')">
+            <fa-icon icon="times" aria-hidden="true"></fa-icon><span>Reject transfer</span>
+          </button></span
         >
       </mat-menu>
 
       <mat-menu #More="matMenu">
         <button mat-menu-item (click)="doAction('Add Charge')" *mifosxHasPermission="'CREATE_CLIENTCHARGE'">
-          Add Charge
+          <fa-icon icon="plus" aria-hidden="true"></fa-icon><span>Add Charge</span>
         </button>
-        <button mat-menu-item (click)="doAction('Create Collateral')">Create Collateral</button>
-        <button mat-menu-item (click)="doAction('Survey')">Survey</button>
+        <button mat-menu-item (click)="doAction('Create Collateral')">
+          <fa-icon icon="lock" aria-hidden="true"></fa-icon><span>Create Collateral</span>
+        </button>
+        <button mat-menu-item (click)="doAction('Survey')">
+          <fa-icon icon="list" aria-hidden="true"></fa-icon><span>Survey</span>
+        </button>
         <button
           mat-menu-item
           (click)="doAction('Update Default Savings')"
           *mifosxHasPermission="'UPDATESAVINGSACCOUNT_CLIENT'"
         >
-          Update Default Savings
+          <fa-icon icon="edit" aria-hidden="true"></fa-icon><span>Update Default Savings</span>
         </button>
         <button mat-menu-item (click)="doAction('Upload Signature')" *mifosxHasPermission="'CREATE_CLIENTIMAGE'">
-          Upload Signature
+          <fa-icon icon="upload" aria-hidden="true"></fa-icon><span>Upload Signature</span>
         </button>
         <button mat-menu-item (click)="doAction('Delete Signature')" *mifosxHasPermission="'DELETE_CLIENTIMAGE'">
-          Delete Signature
+          <fa-icon icon="trash" aria-hidden="true"></fa-icon><span>Delete Signature</span>
         </button>
-        <button mat-menu-item (click)="doAction('Client Screen Reports')">Client Screen Reports</button>
+        <button mat-menu-item (click)="doAction('Client Screen Reports')">
+          <fa-icon icon="chart-bar" aria-hidden="true"></fa-icon><span>Client Screen Reports</span>
+        </button>
         <button
           mat-menu-item
           (click)="doAction('Create Standing Instructions')"
           *mifosxHasPermission="'CREATE_STANDINGINSTRUCTION'"
         >
-          Create Standing Instructions
+          <fa-icon icon="plus" aria-hidden="true"></fa-icon><span>Create Standing Instructions</span>
         </button>
         <span *ngIf="clientViewData.status.value != 'Transfer on hold'">
           <button
@@ -253,10 +295,12 @@
             (click)="doAction('View Standing Instructions')"
             *mifosxHasPermission="'READ_STANDINGINSTRUCTION'"
           >
-            View Standing Instructions
+            <fa-icon icon="eye" aria-hidden="true"></fa-icon><span>View Standing Instructions</span>
           </button>
         </span>
-        <button mat-menu-item (click)="doAction('Create Self Service User')">Create Self Service User</button>
+        <button mat-menu-item (click)="doAction('Create Self Service User')">
+          <fa-icon icon="user" aria-hidden="true"></fa-icon><span>Create Self Service User</span>
+        </button>
       </mat-menu>
     </mat-card-title-group>
   </mat-card-header>
@@ -265,34 +309,33 @@
     class="border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden rounded-lg bg-white"
   >
     <nav mat-tab-nav-bar class="navigation-tabs">
-      <a mat-tab-link [routerLink]="['./kyc-parties']" routerLinkActive #kyc="routerLinkActive" [active]="kyc.isActive">Parties and KYC</a>
+      <a mat-tab-link [routerLink]="['./kyc-parties']" routerLinkActive #kyc="routerLinkActive" [active]="kyc.isActive"
+        ><fa-icon icon="user-shield" aria-hidden="true"></fa-icon><span>Parties and KYC</span></a
+      >
       <a
         mat-tab-link
         [routerLink]="['./general']"
         routerLinkActive
         #general="routerLinkActive"
         [active]="general.isActive"
+        ><fa-icon icon="user" aria-hidden="true"></fa-icon><span>General</span></a
       >
-        General
-      </a>
       <a
         mat-tab-link
         [routerLink]="['./address']"
         routerLinkActive
         #address="routerLinkActive"
         [active]="address.isActive"
+        ><fa-icon icon="building" aria-hidden="true"></fa-icon><span>Address</span></a
       >
-        Address
-      </a>
       <a
         mat-tab-link
         [routerLink]="['./family-members']"
         routerLinkActive
         #familyMembers="routerLinkActive"
         [active]="familyMembers.isActive"
+        ><fa-icon icon="users" aria-hidden="true"></fa-icon><span>Family Members</span></a
       >
-        Family Members
-      </a>
       <a
         mat-tab-link
         [routerLink]="['./identities']"
@@ -300,9 +343,8 @@
         #identities="routerLinkActive"
         [active]="identities.isActive"
         *mifosxHasPermission="'READ_CLIENTIDENTIFIER'"
+        ><fa-icon icon="user-circle" aria-hidden="true"></fa-icon><span>Identities</span></a
       >
-        Identities
-      </a>
       <a
         mat-tab-link
         [routerLink]="['./documents']"
@@ -310,9 +352,8 @@
         #documents="routerLinkActive"
         [active]="documents.isActive"
         *mifosxHasPermission="'READ_DOCUMENT'"
+        ><fa-icon icon="file" aria-hidden="true"></fa-icon><span>Documents</span></a
       >
-        Documents
-      </a>
       <a
         mat-tab-link
         [routerLink]="['./notes']"
@@ -320,9 +361,8 @@
         #notes="routerLinkActive"
         [active]="notes.isActive"
         *mifosxHasPermission="'READ_CLIENTNOTE'"
+        ><fa-icon icon="comment-alt" aria-hidden="true"></fa-icon><span>Notes</span></a
       >
-        Notes
-      </a>
       <ng-container *ngFor="let clientDatatable of clientDatatables">
         <a
           mat-tab-link
@@ -332,7 +372,7 @@
           [active]="datatable.isActive"
           *mifosxHasPermission="'READ_' + clientDatatable.registeredTableName"
         >
-          {{ clientDatatable.registeredTableName }}
+          <fa-icon icon="table" aria-hidden="true"></fa-icon><span>{{ clientDatatable.registeredTableName }}</span>
         </a>
       </ng-container>
     </nav>
