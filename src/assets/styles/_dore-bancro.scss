@@ -6,32 +6,35 @@
  * deliberately preserves the current Bancro login/reset-password design.
  */
 @font-face {
-  font-family: 'Bancro Dore Nunito';
+  font-family: "Bancro Dore Nunito";
   font-style: normal;
   font-weight: 300;
   font-display: swap;
-  src: url('/assets/dore/font/nunito/nunito-300.woff2') format('woff2');
+  src: url("/assets/dore/font/nunito/nunito-300.woff2") format("woff2");
 }
+
 @font-face {
-  font-family: 'Bancro Dore Nunito';
+  font-family: "Bancro Dore Nunito";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/assets/dore/font/nunito/nunito-regular.woff2') format('woff2');
+  src: url("/assets/dore/font/nunito/nunito-regular.woff2") format("woff2");
 }
+
 @font-face {
-  font-family: 'Bancro Dore Nunito';
+  font-family: "Bancro Dore Nunito";
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url('/assets/dore/font/nunito/nunito-600.woff2') format('woff2');
+  src: url("/assets/dore/font/nunito/nunito-600.woff2") format("woff2");
 }
+
 @font-face {
-  font-family: 'Bancro Dore Nunito';
+  font-family: "Bancro Dore Nunito";
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url('/assets/dore/font/nunito/nunito-700.woff2') format('woff2');
+  src: url("/assets/dore/font/nunito/nunito-700.woff2") format("woff2");
 }
 
 body.bancro-dore-authenticated,
@@ -41,7 +44,7 @@ body.bancro-dore-authenticated,
   --dore-primary-hover: #001e31;
   --dore-secondary: #184f90;
   --dore-bg: #f8f8f8;
-  --dore-surface: #ffffff;
+  --dore-surface: #fff;
   --dore-text: #3a3a3a;
   --dore-muted: #8f8f8f;
   --dore-border: #d7d7d7;
@@ -51,10 +54,10 @@ body.bancro-dore-authenticated,
   --dore-warning: #b69329;
   --dore-radius: 0.1rem;
   --dore-pill: 50px;
-  --dore-card-shadow: 0 1px 15px rgba(0, 0, 0, .04), 0 1px 6px rgba(0, 0, 0, .04);
-  --dore-menu-shadow: 0 3px 30px rgba(0, 0, 0, .1), 0 3px 20px rgba(0, 0, 0, .1);
+  --dore-card-shadow: 0 1px 15px rgba(0, 0, 0, 0.04), 0 1px 6px rgba(0, 0, 0, 0.04);
+  --dore-menu-shadow: 0 3px 30px rgba(0, 0, 0, 0.1), 0 3px 20px rgba(0, 0, 0, 0.1);
 
-  font-family: 'Bancro Dore Nunito', 'Nunito', Arial, sans-serif;
+  font-family: "Bancro Dore Nunito", "Nunito", Arial, sans-serif;
   color: var(--dore-text);
 }
 
@@ -67,7 +70,12 @@ body.bancro-dore-authenticated {
 body.bancro-dore-authenticated,
 #mifosx-shell-container {
   /* ---------- Typography / page rhythm ---------- */
-  h1, h2, h3, h4, h5, h6,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
   .mat-card-title,
   .mat-card-subtitle,
   .mat-button,
@@ -84,17 +92,51 @@ body.bancro-dore-authenticated,
   textarea,
   select,
   button {
-    font-family: 'Bancro Dore Nunito', 'Nunito', Arial, sans-serif;
+    font-family: "Bancro Dore Nunito", "Nunito", Arial, sans-serif;
   }
 
-  h1, h2, h3, h4, h5, h6 { color: var(--dore-text); font-weight: 600; }
-  h1 { font-size: 1.75rem; line-height: 2.05rem; }
-  h2 { font-size: 1.4rem; line-height: 1.75rem; }
-  h3 { font-size: 1.15rem; line-height: 1.5rem; }
-  p { line-height: 1.55; }
-  a { color: var(--dore-primary); }
-  a:hover { color: var(--dore-primary-hover); }
-  small, .text-muted, .mat-card-subtitle { color: var(--dore-muted) !important; }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--dore-text);
+    font-weight: 600;
+  }
+
+  h1 {
+    font-size: 1.75rem;
+    line-height: 2.05rem;
+  }
+
+  h2 {
+    font-size: 1.4rem;
+    line-height: 1.75rem;
+  }
+
+  h3 {
+    font-size: 1.15rem;
+    line-height: 1.5rem;
+  }
+
+  p {
+    line-height: 1.55;
+  }
+
+  a {
+    color: var(--dore-primary);
+  }
+
+  a:hover {
+    color: var(--dore-primary-hover);
+  }
+
+  small,
+  .text-muted,
+  .mat-card-subtitle {
+    color: var(--dore-muted) !important;
+  }
 
   .container,
   .container-fluid,
@@ -117,7 +159,9 @@ body.bancro-dore-authenticated,
   }
 
   .separator,
-  .main-heading { border-bottom: 1px solid var(--dore-border); }
+  .main-heading {
+    border-bottom: 1px solid var(--dore-border);
+  }
 
   /* ---------- Dore cards / panels ---------- */
   .mat-card,
@@ -143,10 +187,23 @@ body.bancro-dore-authenticated,
     box-shadow: var(--dore-card-shadow) !important;
   }
 
-  .mat-card { padding: 1.75rem; }
-  .mat-card-title { margin-bottom: 1rem; font-size: 1rem; font-weight: 600; }
-  .mat-card-header { margin-bottom: .75rem; }
-  .mat-card-actions { margin-bottom: 0; }
+  .mat-card {
+    padding: 1.75rem;
+  }
+
+  .mat-card-title {
+    margin-bottom: 1rem;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .mat-card-header {
+    margin-bottom: 0.75rem;
+  }
+
+  .mat-card-actions {
+    margin-bottom: 0;
+  }
 
   /* Nested cards should not become a stack of heavy shadows. */
   .mat-card .mat-card,
@@ -164,7 +221,7 @@ body.bancro-dore-authenticated,
   .mat-stroked-button,
   .mat-icon-button {
     font-weight: 600;
-    letter-spacing: .03rem;
+    letter-spacing: 0.03rem;
   }
 
   .mat-raised-button,
@@ -182,50 +239,85 @@ body.bancro-dore-authenticated,
     background-color: var(--dore-primary) !important;
     color: #fff !important;
   }
+
   .mat-raised-button.mat-primary:hover,
   .mat-flat-button.mat-primary:hover {
     background-color: var(--dore-primary-hover) !important;
   }
+
   .mat-stroked-button.mat-primary,
-  .mat-button.mat-primary { color: var(--dore-primary) !important; }
-  .mat-stroked-button.mat-primary { border-color: var(--dore-primary) !important; }
+  .mat-button.mat-primary {
+    color: var(--dore-primary) !important;
+  }
+
+  .mat-stroked-button.mat-primary {
+    border-color: var(--dore-primary) !important;
+  }
 
   .mat-raised-button.mat-warn,
-  .mat-flat-button.mat-warn { color: #fff; }
+  .mat-flat-button.mat-warn {
+    color: #fff;
+  }
 
   /* ---------- Forms ---------- */
-  input:not([type='checkbox']):not([type='radio']),
+  input:not([type="checkbox"]):not([type="radio"]),
   textarea,
   select {
     color: var(--dore-text);
-    font-size: .8rem;
+    font-size: 0.8rem;
   }
 
-  .mat-form-field { font-size: .8rem; }
+  .mat-form-field {
+    font-size: 0.8rem;
+  }
+
   .mat-form-field-appearance-outline .mat-form-field-outline,
-  .mat-form-field-appearance-outline .mat-form-field-outline-thick { color: var(--dore-border); }
-  .mat-form-field-appearance-outline.mat-focused .mat-form-field-outline-thick { color: rgba(0, 54, 90, .6); }
+  .mat-form-field-appearance-outline .mat-form-field-outline-thick {
+    color: var(--dore-border);
+  }
+
+  .mat-form-field-appearance-outline.mat-focused .mat-form-field-outline-thick {
+    color: rgba(0, 54, 90, 0.6);
+  }
+
   .mat-form-field-appearance-outline .mat-form-field-outline-start {
     border-radius: var(--dore-radius) 0 0 var(--dore-radius) !important;
   }
+
   .mat-form-field-appearance-outline .mat-form-field-outline-end {
     border-radius: 0 var(--dore-radius) var(--dore-radius) 0 !important;
   }
+
   .mat-form-field-appearance-fill .mat-form-field-flex {
     border-radius: var(--dore-radius) var(--dore-radius) 0 0 !important;
     background: #fff;
   }
-  .mat-form-field-label { color: #6d6d6d; }
-  .mat-form-field.mat-focused .mat-form-field-label { color: var(--dore-primary); }
-  .mat-form-field-ripple { background-color: var(--dore-primary) !important; }
+
+  .mat-form-field-label {
+    color: #6d6d6d;
+  }
+
+  .mat-form-field.mat-focused .mat-form-field-label {
+    color: var(--dore-primary);
+  }
+
+  .mat-form-field-ripple {
+    background-color: var(--dore-primary) !important;
+  }
+
   .mat-checkbox-checked.mat-accent .mat-checkbox-background,
   .mat-checkbox-indeterminate.mat-accent .mat-checkbox-background,
   .mat-radio-button.mat-accent.mat-radio-checked .mat-radio-outer-circle,
-  .mat-slide-toggle.mat-checked .mat-slide-toggle-bar { border-color: var(--dore-primary); }
+  .mat-slide-toggle.mat-checked .mat-slide-toggle-bar {
+    border-color: var(--dore-primary);
+  }
+
   .mat-checkbox-checked.mat-accent .mat-checkbox-background,
   .mat-checkbox-indeterminate.mat-accent .mat-checkbox-background,
   .mat-radio-button.mat-accent .mat-radio-inner-circle,
-  .mat-slide-toggle.mat-checked .mat-slide-toggle-thumb { background-color: var(--dore-primary); }
+  .mat-slide-toggle.mat-checked .mat-slide-toggle-thumb {
+    background-color: var(--dore-primary);
+  }
 
   /* ---------- Tables / grids ---------- */
   .mat-table,
@@ -240,63 +332,128 @@ body.bancro-dore-authenticated,
   table:not(.mat-calendar-table):not(.versions) thead tr {
     background: var(--dore-border-soft);
   }
+
   .mat-header-cell,
   table:not(.mat-calendar-table):not(.versions) th {
     color: #5d5d5d;
-    font-size: .72rem;
+    font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: .035rem;
+    letter-spacing: 0.035rem;
     text-transform: uppercase;
   }
+
   .mat-cell,
   .mat-header-cell,
   table:not(.mat-calendar-table):not(.versions) td,
   table:not(.mat-calendar-table):not(.versions) th {
     border-bottom: 1px solid var(--dore-border-soft) !important;
   }
+
   .mat-row:hover,
-  table:not(.mat-calendar-table):not(.versions) tbody tr:hover { background: #fbfbfb; }
+  table:not(.mat-calendar-table):not(.versions) tbody tr:hover {
+    background: #fbfbfb;
+  }
+
   table:not(.mat-calendar-table):not(.versions) th,
-  table:not(.mat-calendar-table):not(.versions) td { padding: 12px 14px; }
-  .mat-sort-header-arrow { color: var(--dore-primary); }
+  table:not(.mat-calendar-table):not(.versions) td {
+    padding: 12px 14px;
+  }
+
+  .mat-sort-header-arrow {
+    color: var(--dore-primary);
+  }
 
   /* ---------- Tabs ---------- */
-  .mat-tab-header { border-bottom: 1px solid var(--dore-border); }
+  .mat-tab-header {
+    border-bottom: 1px solid var(--dore-border);
+  }
+
   .mat-tab-label {
     min-width: 0;
-    padding: .75rem 0;
+    padding: 0.75rem 0;
     margin-right: 1.5rem;
     color: var(--dore-muted);
     font-weight: 600;
-    letter-spacing: .03rem;
+    letter-spacing: 0.03rem;
     opacity: 1;
   }
-  .mat-tab-label.mat-tab-label-active { color: var(--dore-primary); }
-  .mat-ink-bar { height: 2px !important; background-color: var(--dore-primary) !important; }
+
+  .mat-tab-label.mat-tab-label-active {
+    color: var(--dore-primary);
+  }
+
+  .mat-ink-bar {
+    height: 2px !important;
+    background-color: var(--dore-primary) !important;
+  }
 
   /* ---------- Expansion panels ---------- */
-  .mat-expansion-panel { margin-bottom: 12px; }
-  .mat-expansion-panel-header { min-height: 52px; font-weight: 600; }
-  .mat-expansion-panel-header.mat-expanded { border-bottom: 1px solid var(--dore-border-soft); }
-  .mat-expansion-indicator::after { color: var(--dore-primary); }
+  .mat-expansion-panel {
+    margin-bottom: 12px;
+  }
+
+  .mat-expansion-panel-header {
+    min-height: 52px;
+    font-weight: 600;
+  }
+
+  .mat-expansion-panel-header.mat-expanded {
+    border-bottom: 1px solid var(--dore-border-soft);
+  }
+
+  .mat-expansion-indicator::after {
+    color: var(--dore-primary);
+  }
 
   /* ---------- Stepper ---------- */
   .mat-step-header .mat-step-icon-selected,
   .mat-step-header .mat-step-icon-state-done,
-  .mat-step-header .mat-step-icon-state-edit { background-color: var(--dore-primary); color: #fff; }
-  .mat-step-header .mat-step-label.mat-step-label-active { color: var(--dore-primary); font-weight: 600; }
+  .mat-step-header .mat-step-icon-state-edit {
+    background-color: var(--dore-primary);
+    color: #fff;
+  }
+
+  .mat-step-header .mat-step-label.mat-step-label-active {
+    color: var(--dore-primary);
+    font-weight: 600;
+  }
 
   /* ---------- Pagination ---------- */
-  .mat-paginator { color: var(--dore-text); background: transparent; }
-  .mat-paginator-container { min-height: 58px; border-top: 1px solid var(--dore-border-soft); }
-  .mat-paginator-page-size-select { width: 72px; }
+  .mat-paginator {
+    color: var(--dore-text);
+    background: transparent;
+  }
+
+  .mat-paginator-container {
+    min-height: 58px;
+    border-top: 1px solid var(--dore-border-soft);
+  }
+
+  .mat-paginator-page-size-select {
+    width: 72px;
+  }
 
   /* ---------- Lists / chips / tree ---------- */
-  .mat-list-base .mat-list-item { color: var(--dore-text); }
-  .mat-list-base .mat-list-item:hover { background: #f8f8f8; }
-  .mat-chip.mat-standard-chip { border-radius: 15px; }
-  .mat-chip.mat-standard-chip.mat-chip-selected.mat-primary { background: var(--dore-primary); color: #fff; }
-  .mat-tree { background: transparent; }
+  .mat-list-base .mat-list-item {
+    color: var(--dore-text);
+  }
+
+  .mat-list-base .mat-list-item:hover {
+    background: #f8f8f8;
+  }
+
+  .mat-chip.mat-standard-chip {
+    border-radius: 15px;
+  }
+
+  .mat-chip.mat-standard-chip.mat-chip-selected.mat-primary {
+    background: var(--dore-primary);
+    color: #fff;
+  }
+
+  .mat-tree {
+    background: transparent;
+  }
 
   /* ---------- Notifications / status blocks ---------- */
   .notice,
@@ -308,30 +465,78 @@ body.bancro-dore-authenticated,
     border-radius: var(--dore-radius) !important;
     box-shadow: none !important;
   }
+
   .error,
   .notice.error,
-  .alert-danger { background: #fff0f1 !important; color: #7e2630 !important; }
+  .alert-danger {
+    background: #fff0f1 !important;
+    color: #7e2630 !important;
+  }
+
   .message,
   .notice.success,
-  .alert-success { background: #edf8f1 !important; color: #245a3d !important; }
-  .alert-warning { background: #fff8e6 !important; color: #6f5718 !important; }
-  .alert-info { background: #edf5fa !important; color: #204d68 !important; }
+  .alert-success {
+    background: #edf8f1 !important;
+    color: #245a3d !important;
+  }
+
+  .alert-warning {
+    background: #fff8e6 !important;
+    color: #6f5718 !important;
+  }
+
+  .alert-info {
+    background: #edf5fa !important;
+    color: #204d68 !important;
+  }
 
   /* ---------- Common legacy helper classes ---------- */
-  .mat-divider { border-top-color: var(--dore-border-soft); }
-  hr { border: 0; border-top: 1px solid var(--dore-border); }
-  .mat-progress-bar { height: 2px; }
-  .mat-progress-bar-fill::after { background-color: var(--dore-primary); }
-  .mat-progress-bar-buffer { background: transparent; }
-  .status-approved, .status-active { color: var(--dore-success); }
-  .status-rejected, .status-closed { color: var(--dore-danger); }
+  .mat-divider {
+    border-top-color: var(--dore-border-soft);
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid var(--dore-border);
+  }
+
+  .mat-progress-bar {
+    height: 2px;
+  }
+
+  .mat-progress-bar-fill::after {
+    background-color: var(--dore-primary);
+  }
+
+  .mat-progress-bar-buffer {
+    background: transparent;
+  }
+
+  .status-approved,
+  .status-active {
+    color: var(--dore-success);
+  }
+
+  .status-rejected,
+  .status-closed {
+    color: var(--dore-danger);
+  }
 
   /* ---------- Scrollbars ---------- */
-  ::-webkit-scrollbar { width: 8px; height: 8px; }
-  ::-webkit-scrollbar-thumb { background: #d5d5d5; border-radius: 8px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-}
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
 
+  ::-webkit-scrollbar-thumb {
+    background: #d5d5d5;
+    border-radius: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
 
 /* ---------- Universal authenticated view frame ----------
    Angular inserts each activated top-level component directly after this
@@ -368,6 +573,7 @@ body.bancro-dore-authenticated,
 body.bancro-dore-authenticated .list-grid {
   gap: 1.5rem !important;
 }
+
 body.bancro-dore-authenticated .list-grid > div,
 body.bancro-dore-authenticated .list-grid > mat-list-item,
 body.bancro-dore-authenticated .list-grid > a,
@@ -377,6 +583,7 @@ body.bancro-dore-authenticated .list-grid > button {
   background: #fff !important;
   box-shadow: var(--dore-card-shadow) !important;
 }
+
 body.bancro-dore-authenticated .list-grid .mat-list-item {
   min-height: 92px;
   height: 100%;
@@ -385,17 +592,21 @@ body.bancro-dore-authenticated .list-grid .mat-list-item {
   background: #fff !important;
   color: var(--dore-text) !important;
 }
+
 body.bancro-dore-authenticated .list-grid .mat-list-item:hover {
   background: #fbfbfb !important;
   color: var(--dore-primary) !important;
 }
+
 body.bancro-dore-authenticated .list-grid h4,
 body.bancro-dore-authenticated .list-grid [matline] {
   color: var(--dore-text) !important;
 }
+
 body.bancro-dore-authenticated .list-grid p {
   color: var(--dore-muted) !important;
 }
+
 body.bancro-dore-authenticated .list-grid fa-icon {
   color: var(--dore-primary) !important;
 }
@@ -417,6 +628,7 @@ body.bancro-dore-authenticated .rounded-lg,
 body.bancro-dore-authenticated .rounded-md {
   border-radius: var(--dore-radius) !important;
 }
+
 body.bancro-dore-authenticated .border {
   border-color: var(--dore-border) !important;
 }
@@ -430,7 +642,7 @@ body.bancro-dore-authenticated .border {
   .mat-datepicker-content,
   .mat-tooltip,
   .mat-snack-bar-container {
-    font-family: 'Bancro Dore Nunito', 'Nunito', Arial, sans-serif;
+    font-family: "Bancro Dore Nunito", "Nunito", Arial, sans-serif;
   }
 
   .mat-dialog-container {
@@ -441,25 +653,44 @@ body.bancro-dore-authenticated .border {
     color: var(--dore-text);
     box-shadow: var(--dore-menu-shadow);
   }
-  .mat-dialog-title { color: var(--dore-text); font-weight: 600; }
-  .mat-dialog-actions { border-top: 1px solid var(--dore-border-soft); padding-top: 1rem; }
+
+  .mat-dialog-title {
+    color: var(--dore-text);
+    font-weight: 600;
+  }
+
+  .mat-dialog-actions {
+    border-top: 1px solid var(--dore-border-soft);
+    padding-top: 1rem;
+  }
 
   .mat-menu-panel,
   .mat-select-panel,
   .mat-autocomplete-panel,
   .mat-datepicker-content {
-    border: 1px solid rgba(58, 58, 58, .08);
+    border: 1px solid rgba(58, 58, 58, 0.08);
     border-radius: var(--dore-radius) !important;
     background: #fff;
     color: var(--dore-text);
     box-shadow: var(--dore-menu-shadow) !important;
   }
+
   .mat-menu-item,
-  .mat-option { color: var(--dore-text); font-size: .8rem; }
+  .mat-option {
+    color: var(--dore-text);
+    font-size: 0.8rem;
+  }
+
   .mat-menu-item:hover,
   .mat-option:hover,
-  .mat-option.mat-active { background: var(--dore-bg); }
-  .mat-option.mat-selected:not(.mat-option-multiple) { color: var(--dore-primary); background: #edf2f6; }
+  .mat-option.mat-active {
+    background: var(--dore-bg);
+  }
+
+  .mat-option.mat-selected:not(.mat-option-multiple) {
+    color: var(--dore-primary);
+    background: #edf2f6;
+  }
 
   .mat-tooltip {
     border-radius: var(--dore-radius);
@@ -467,30 +698,56 @@ body.bancro-dore-authenticated .border {
     color: #fff;
     font-size: 11px;
   }
+
   .mat-snack-bar-container {
     border-radius: var(--dore-radius);
     background: #3a3a3a;
     color: #fff;
   }
-  .mat-calendar-body-selected { background-color: var(--dore-primary); color: #fff; }
-  .mat-calendar-body-today:not(.mat-calendar-body-selected) { border-color: var(--dore-primary); }
+
+  .mat-calendar-body-selected {
+    background-color: var(--dore-primary);
+    color: #fff;
+  }
+
+  .mat-calendar-body-today:not(.mat-calendar-body-selected) {
+    border-color: var(--dore-primary);
+  }
 }
 
 /* Responsive Dore gutters. */
 @media (max-width: 1439px) {
-  #mifosx-shell-container mifosx-content router-outlet + * { padding-left: 50px; padding-right: 50px; }
+  #mifosx-shell-container mifosx-content router-outlet + * {
+    padding-left: 50px;
+    padding-right: 50px;
+  }
 }
+
 @media (max-width: 1199px) {
-  #mifosx-shell-container mifosx-content router-outlet + * { padding-left: 40px; padding-right: 40px; }
+  #mifosx-shell-container mifosx-content router-outlet + * {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
 }
+
 @media (max-width: 767px) {
-  #mifosx-shell-container mifosx-content router-outlet + * { padding: 18px 15px 24px; }
+  #mifosx-shell-container mifosx-content router-outlet + * {
+    padding: 18px 15px 24px;
+  }
 
   body.bancro-dore-authenticated,
   #mifosx-shell-container {
-    .mat-card { padding: 1.5rem; }
-    .mat-tab-label { margin-right: 1rem; }
+    .mat-card {
+      padding: 1.5rem;
+    }
+
+    .mat-tab-label {
+      margin-right: 1rem;
+    }
+
     table:not(.mat-calendar-table):not(.versions) th,
-    table:not(.mat-calendar-table):not(.versions) td { padding: 10px 9px; }
+    table:not(.mat-calendar-table):not(.versions) td {
+      padding: 10px 9px;
+    }
   }
 }

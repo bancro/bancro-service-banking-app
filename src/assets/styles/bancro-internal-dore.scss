@@ -7,11 +7,12 @@ mifosx-shell {
   --bancro-ink: #24372e;
   --bancro-muted: #7b8780;
   --bancro-line: #e6e9e5;
-  --bancro-surface: #ffffff;
+  --bancro-surface: #fff;
   --bancro-surface-soft: #f7f8f6;
   --bancro-brand: #234f3b;
   --bancro-brand-soft: #edf6e8;
   --bancro-lime: #9fe870;
+
   color: var(--bancro-ink);
 
   h1,
@@ -264,7 +265,7 @@ mifosx-shell {
     padding: 24px 28px 32px;
   }
 
-  .mat-horizontal-stepper-content[aria-expanded='true'] {
+  .mat-horizontal-stepper-content[aria-expanded="true"] {
     overflow: visible;
   }
 

@@ -3,29 +3,34 @@
 }
 
 .container {
-  .action-button{
+  .action-button {
     margin-left: auto;
   }
-  .search-button{
+
+  .search-button {
     min-width: 30px;
     margin: 4px;
   }
-  .search-box{
+
+  .search-box {
     display: flex;
     grid-column-gap: 10px;
     align-items: center;
   }
-  .search-container{
+
+  .search-container {
     display: flex;
     align-items: center;
     position: relative;
-    span{
+
+    span {
       position: absolute;
       left: 10px;
     }
   }
+
   .search {
-    background: #F5F7F9;
+    background: #f5f7f9;
     border: 1px solid #dfe5ec;
     border-radius: 5px;
     padding: 4px 16px 4px 30px;
@@ -38,26 +43,31 @@
 
 table {
   border: none;
+
   tr.select-row:hover {
     cursor: pointer;
   }
-  tr:nth-child(odd).td{
-    color:#0E0F0C;
+
+  tr:nth-child(odd).td {
+    color: #0e0f0c;
   }
 }
+
 th.mat-header-cell {
-  background-color: #F9FAFB;
+  background-color: #f9fafb;
   border-bottom-width: 1px;
-  border-color: #EAECF0;
-  color:#0E0F0C;
+  border-color: #eaecf0;
+  color: #0e0f0c;
   font-size: 12px;
-  font-weight:500;
+  font-weight: 500;
 }
+
 .mat-header-cell {
-  color:#0E0F0C;
+  color: #0e0f0c;
   font-size: 12px;
-  font-weight:500;
+  font-weight: 500;
 }
+
 tr.mat-header-row {
   height: 50px;
 }

@@ -41,7 +41,7 @@
 
       <ng-container *ngFor="let button of buttonConfig.singleButtons">
         <button mat-raised-button (click)="doAction(button.name)">
-          <i class="{{button.icon}}"></i> {{button.name}}</button>
+          <i [class]="button.icon"></i> {{button.name}}</button>
       </ng-container>
 
       <ng-container *ngIf="buttonConfig.options.length">
@@ -156,6 +156,7 @@
                 <td>{{fixedDepositsAccountData.preClosurePenalInterest}} % on
                   {{fixedDepositsAccountData.preClosurePenalInterestOnType.value}}</td>
               </tr>
+          </tbody>
           </table>
         </div>
 
@@ -185,7 +186,7 @@
                   formatNumber:'zero'}}</td>
               </tr>
               <tr>
-                <td>Principal & Interest Amount at Maturity</td>
+                <td>Principal &amp; Interest Amount at Maturity</td>
                 <td>
                   {{fixedDepositsAccountData.currency.code}}&nbsp;{{displayPrincipalAndInterestAmountAtMaturity
                   | formatNumber:'zero'}}</td>
@@ -241,6 +242,7 @@
                   {{fixedDepositsAccountData.currency.code}}&nbsp;{{displayTotalInterestEarned
                   | formatNumber:'zero'}}</td>
               </tr>
+          </tbody>
           </table>
         </div>
 

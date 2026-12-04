@@ -22,7 +22,7 @@
         </mat-form-field>
         <mat-form-field appearance="outline" *ngIf="!isNip() && !isNps()"><mat-label>Destination bank code</mat-label><input matInput formControlName="destinationBankCode"></mat-form-field>
 
-        <div class="wide" *ngIf="isNip()" style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;">
+        <div class="wide bancro-layout-c659fdad" *ngIf="isNip()">
           <mat-form-field appearance="outline"><mat-label>Destination account</mat-label><input matInput formControlName="destinationAccount"></mat-form-field>
           <button mat-stroked-button type="button" (click)="nameEnquiry()" [disabled]="enquiring">{{ enquiring ? 'Checking…' : 'Name enquiry' }}</button>
         </div>
@@ -77,7 +77,7 @@
       <div *ngIf="isoPreview" class="notice">
         <div><strong>ISO 20022 preview · {{ isoPreview.messageType }} {{ isoPreview.messageVersion }}</strong> · Message {{ isoPreview.messageId }} · End-to-end {{ isoPreview.endToEndId }}</div>
         <small>{{ isoPreview.warning }}</small>
-        <pre style="white-space:pre-wrap;max-height:320px;overflow:auto;">{{ isoPreview.xml }}</pre>
+        <pre class="bancro-layout-2f31642b">{{ isoPreview.xml }}</pre>
         <button mat-button type="button" (click)="isoPreview = null">Close preview</button>
       </div>
 

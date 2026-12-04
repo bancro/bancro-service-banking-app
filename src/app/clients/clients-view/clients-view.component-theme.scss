@@ -1,4 +1,4 @@
-@use '@angular/material' as mat;
+@use "@angular/material" as mat;
 
 @mixin clients-view-component-theme($theme) {
   $primary: map-get($theme, primary);
@@ -6,9 +6,9 @@
   mifosx-clients-view {
     .client-card {
       .header {
-        background-color:#f7f8fa;
+        background-color: #f7f8fa;
         color: #333;
-        border:1px solid #DFE5EC;
+        border: 1px solid #dfe5ec;
       }
     }
   }

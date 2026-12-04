@@ -10,6 +10,7 @@
 @import "theme/mifosx-theme";
 
 // Global Imports
+
 /* You can add global styles to this file, and also import other style files */
 @import "assets/styles/helper";
 @import "assets/styles/bancro-internal-dore";
@@ -18,20 +19,28 @@
   box-shadow: none;
   border: 1px solid #e5e7ec;
 }
+
 .accordion_class {
   display: grid;
   row-gap: 12px;
 }
+
 .accordion_class__tab {
   box-shadow: none;
   border: 1px solid #e5e7ec;
   border-radius: 8px !important;
 }
+
 button {
   border-radius: 8px !important;
   box-shadow: none !important;
 }
+
 input:focus {
   box-shadow: none !important;
   outline: none;
+}
+
+body {
+  color: #454745;
 }

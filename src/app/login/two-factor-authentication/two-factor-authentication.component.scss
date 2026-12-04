@@ -3,6 +3,7 @@
   width: min(100%, 510px);
   margin: 70px 0 28px;
 }
+
 .mfa-card {
   padding: 28px;
   box-sizing: border-box;
@@ -11,8 +12,9 @@
   background: radial-gradient(ellipse at top right, #f0fbe9 0, #fff 52%);
   box-shadow: 0 18px 60px rgba(25, 61, 41, 0.08);
   color: #183c2c;
-  font-family: Inter, 'Segoe UI', Arial, sans-serif;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
 }
+
 .mfa-topline {
   display: flex;
   align-items: center;
@@ -21,12 +23,14 @@
   flex-wrap: wrap;
   margin-bottom: 28px;
 }
+
 .mfa-eyebrow {
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.13em;
 }
+
 .mfa-status {
   display: inline-flex;
   gap: 6px;
@@ -38,12 +42,14 @@
   font-size: 12px;
   white-space: nowrap;
 }
+
 .mfa-status span {
   width: 5px;
   height: 5px;
   border-radius: 100%;
   background: #3c8b55;
 }
+
 .mfa-emblem {
   width: 56px;
   height: 56px;
@@ -55,10 +61,12 @@
   margin-bottom: 20px;
   box-shadow: 0 8px 20px #183c2c18;
 }
+
 .mfa-emblem svg {
   width: 33px;
   height: 33px;
 }
+
 h1 {
   font-size: clamp(25px, 3vw, 30px);
   font-weight: 700;
@@ -67,16 +75,19 @@ h1 {
   margin: 0 0 12px;
   color: #143625;
 }
+
 .mfa-intro {
   color: #465e50;
   font-size: 14px;
   line-height: 1.75;
   margin: 0 0 24px;
 }
+
 .mfa-intro strong {
   color: #244d37;
   overflow-wrap: anywhere;
 }
+
 .mfa-progress {
   display: flex;
   align-items: center;
@@ -85,11 +96,13 @@ h1 {
   font-size: 13px;
   margin-bottom: 24px;
 }
+
 .mfa-progress span {
   display: flex;
   align-items: center;
   gap: 6px;
 }
+
 .mfa-progress b {
   display: grid;
   place-items: center;
@@ -99,18 +112,22 @@ h1 {
   border-radius: 50%;
   font-size: 12px;
 }
+
 .mfa-progress i {
   flex: 1;
   height: 1px;
   background: #dfe8df;
 }
+
 .mfa-progress .complete {
   color: #244e35;
 }
+
 .mfa-progress .complete b {
   background: #c6f5a4;
   border-color: #c6f5a4;
 }
+
 .mfa-loading {
   display: flex;
   align-items: center;
@@ -119,6 +136,7 @@ h1 {
   color: #465e50;
   font-size: 14px;
 }
+
 .mfa-setup-intro {
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr);
@@ -128,6 +146,7 @@ h1 {
   background: #f5f8f3;
   border-radius: 16px;
 }
+
 .mfa-app-icon {
   display: grid;
   place-items: center;
@@ -137,21 +156,25 @@ h1 {
   background: #e4efd9;
   color: #214f35;
 }
+
 .mfa-setup-intro strong {
   display: block;
   font-size: 14px;
   line-height: 1.5;
 }
+
 .mfa-setup-intro p {
   font-size: 14px;
   line-height: 1.65;
   color: #465e50;
   margin: 6px 0 8px;
 }
+
 .mfa-setup-intro > button {
   grid-column: 1 / -1;
   margin-top: 10px;
 }
+
 .mfa-qr-frame {
   display: flex;
   align-items: center;
@@ -163,15 +186,18 @@ h1 {
   width: fit-content;
   padding: 9px 9px 13px;
 }
+
 .mfa-qr-frame img {
   width: 196px;
   height: 196px;
   image-rendering: pixelated;
 }
+
 .mfa-qr-label {
   color: #4e6d54;
   font-size: 12px;
 }
+
 .mfa-instructions {
   padding-left: 21px;
   margin: 12px 0 6px;
@@ -179,22 +205,26 @@ h1 {
   color: #465e50;
   line-height: 1.9;
 }
+
 .mfa-instructions li::marker {
   color: #245d36;
   font-weight: 700;
 }
+
 .mfa-manual-key {
   padding: 13px;
   background: #f5f8f3;
   border-radius: 12px;
   margin-bottom: 15px;
 }
+
 .mfa-manual-key label {
   display: block;
   font-size: 12px;
   color: #61736a;
   margin-bottom: 6px;
 }
+
 .mfa-manual-key input {
   border: 0;
   background: transparent;
@@ -202,18 +232,22 @@ h1 {
   color: #214f35;
   font: 12px monospace;
 }
+
 .mfa-manual-key button {
   margin-top: 5px;
 }
+
 .mfa-code-form {
   margin-top: 20px;
 }
+
 .mfa-code-form > label {
   font-size: 14px;
   font-weight: 600;
   display: block;
   margin-bottom: 10px;
 }
+
 #mfa-code {
   box-sizing: border-box;
   width: 100%;
@@ -231,27 +265,33 @@ h1 {
     border-color 0.2s,
     box-shadow 0.2s;
 }
+
 #mfa-code:focus {
   outline: none;
   border-color: #3b7551;
   box-shadow: 0 0 0 4px #a1de7e26;
 }
+
 #mfa-code::placeholder {
   color: #718478;
 }
+
 #mfa-code:disabled {
   background: #f3f6f2;
 }
+
 #mfa-code.recovery {
   font-size: 14px;
   letter-spacing: 0.03em;
 }
+
 .mfa-helper {
   color: #53695b;
   font-size: 12px;
   line-height: 1.75;
   margin: 9px 0 18px;
 }
+
 .mfa-primary.mat-flat-button {
   box-sizing: border-box;
   width: 100%;
@@ -264,18 +304,22 @@ h1 {
   letter-spacing: 0.02em;
   box-shadow: none;
 }
+
 .mfa-primary.mat-flat-button:disabled {
   background: #e3eae0;
   color: #83917f;
 }
+
 .mfa-primary.mat-flat-button:not(:disabled):hover {
   background: #25593d;
 }
+
 .mfa-primary mat-spinner {
   display: inline-block;
   vertical-align: middle;
   margin-right: 8px;
 }
+
 .mfa-text-button.mat-button {
   display: block;
   margin: 6px auto;
@@ -286,6 +330,7 @@ h1 {
   padding-top: 7px;
   padding-bottom: 7px;
 }
+
 .mfa-message {
   padding: 13px 14px;
   background: #edf5e8;
@@ -297,11 +342,13 @@ h1 {
   margin-top: 16px;
   overflow-wrap: anywhere;
 }
+
 .mfa-message.error {
   background: #fff5ef;
   border-color: #f2d9c9;
   color: #944b2d;
 }
+
 .mfa-recovery-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -311,21 +358,25 @@ h1 {
   border-radius: 14px;
   background: #f6f9f3;
 }
+
 .mfa-recovery-grid code {
   font-size: 12px;
   color: #2c5d3b;
   overflow-wrap: anywhere;
 }
+
 .mfa-recovery-actions {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
+
 .mfa-recovery-actions button {
   font-size: 13px;
   border-radius: 10px;
 }
+
 .mfa-save-confirm {
   display: flex;
   align-items: center;
@@ -334,11 +385,13 @@ h1 {
   margin: 22px 0;
   color: #406144;
 }
+
 .mfa-save-confirm input {
   accent-color: #255c3b;
   width: 16px;
   height: 16px;
 }
+
 .mfa-footer {
   display: flex;
   flex-direction: column;
@@ -348,37 +401,46 @@ h1 {
   margin-top: 26px;
   padding-top: 19px;
 }
+
 .mfa-footer > span {
   color: #5f7463;
   font-size: 12px;
 }
+
 .mfa-footer button {
   color: #5c7862;
   font-size: 13px;
 }
+
 @media (max-width: 540px) {
   :host {
     margin-top: 25px;
     width: 100%;
   }
+
   .mfa-card {
     padding: 22px 18px;
     border-radius: 20px;
   }
+
   .mfa-topline {
     gap: 8px;
   }
+
   .mfa-eyebrow {
     font-size: 12px;
   }
+
   .mfa-status {
     font-size: 12px;
   }
+
   .mfa-recovery-grid {
     grid-template-columns: 1fr;
     text-align: center;
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
   #mfa-code {
     transition: none;
@@ -393,6 +455,7 @@ h1 {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
 .mfa-button-icon {
   width: 20px;
   height: 20px;
@@ -404,32 +467,39 @@ h1 {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
 .mfa-card button:focus-visible,
 .mfa-save-confirm input:focus-visible {
   outline: 3px solid #387348;
   outline-offset: 3px;
 }
+
 .mfa-primary.mat-flat-button {
   white-space: normal;
   line-height: 1.5;
   padding: 12px 16px;
 }
+
 .mfa-text-button.mat-button,
 .mfa-footer button {
   min-height: 44px;
   font-size: 13px;
 }
+
 @media (max-width: 360px) {
   .mfa-card {
     padding: 20px 14px;
   }
+
   .mfa-setup-intro {
     padding: 14px;
   }
+
   .mfa-progress {
     gap: 5px;
     font-size: 12px;
   }
+
   .mfa-progress span {
     gap: 4px;
   }

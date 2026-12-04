@@ -1,6 +1,6 @@
 <div class="operations-page">
   <div class="header-row">
-    <div><h2>Bancro Administration & Operations</h2><p>Administrator configuration for payment rails, financial controls, teller access, POS/PTSA, certification, risk, reconciliation and production readiness.</p></div>
+    <div><h2>Bancro Administration &amp; Operations</h2><p>Administrator configuration for payment rails, financial controls, teller access, POS/PTSA, certification, risk, reconciliation and production readiness.</p></div>
     <button mat-stroked-button color="primary" (click)="refresh()">Refresh</button>
   </div>
 
@@ -18,7 +18,7 @@
   <mat-card class="section admin-area-nav">
     <h3>Administration Areas</h3>
     <div class="admin-nav-links">
-      <a href="#integration-config">Integration & activation</a> · <a href="#teller-readiness">Teller readiness</a> · <a href="#financial-controls">Financial controls</a> · <a href="#risk-operations">Risk & operations</a> · <a href="#pos-admin">POS</a> · <a href="#cards-admin">Cards/HSM</a> · <a href="#webhooks-admin">Webhooks</a>
+      <a href="#integration-config">Integration &amp; activation</a> · <a href="#teller-readiness">Teller readiness</a> · <a href="#financial-controls">Financial controls</a> · <a href="#risk-operations">Risk &amp; operations</a> · <a href="#pos-admin">POS</a> · <a href="#cards-admin">Cards/HSM</a> · <a href="#webhooks-admin">Webhooks</a>
     </div>
   </mat-card>
 
@@ -74,7 +74,7 @@
   </div>
 
   <mat-card class="section" id="teller-readiness" *mifosxHasPermission="'READ_BANCRO_OPERATIONS'">
-    <h3>Teller Login & Access Readiness</h3>
+    <h3>Teller Login &amp; Access Readiness</h3>
     <p>Each teller signs in through the normal Bancro login with an individual username/password. Bancro then resolves <b>User → Staff → Active Cashier Assignment → Teller/Branch</b>. No shared cashier password is used. Teller-only users are routed directly to Teller Workstation after authentication.</p>
     <p><a mat-stroked-button color="primary" [routerLink]="['/appusers']">Manage Users</a> <a mat-stroked-button [routerLink]="['/organization/tellers']">Manage Tellers / Cashiers</a></p>
     <table class="simple-table"><tr><th>User</th><th>Staff</th><th>Office</th><th>Teller permission</th><th>Active cashier</th><th>Readiness</th></tr>
@@ -109,7 +109,7 @@
         </div>
         <h4>Official NIBSS Participant Directory</h4>
         <p><small>{{ nibssInstitutions.length }} institution(s) loaded. Paste only the participant directory supplied through official bank/NIBSS onboarding.</small></p>
-        <mat-form-field appearance="outline" style="width:100%"><mat-label>NIBSS participant JSON</mat-label><textarea matInput rows="4" [(ngModel)]="nibssDirectoryImport" placeholder='[{"institutionCode":"...","institutionName":"..."}]'></textarea></mat-form-field>
+        <mat-form-field appearance="outline" class="bancro-layout-b7aa1ec0"><mat-label>NIBSS participant JSON</mat-label><textarea matInput rows="4" [(ngModel)]="nibssDirectoryImport" placeholder="[{&quot;institutionCode&quot;:&quot;...&quot;,&quot;institutionName&quot;:&quot;...&quot;}]"></textarea></mat-form-field>
         <button mat-stroked-button color="primary" (click)="importNibssDirectory()" *mifosxHasPermission="'UPDATE_BANCRO_PAYMENT'">Import participant directory</button>
       </div>
       <div>
@@ -124,7 +124,7 @@
   </mat-card>
 
   <mat-card class="section" *mifosxHasPermission="'READ_BANCRO_PAYMENT'">
-    <h3>MVP9 NPS / ISO 20022 Integration & Certification</h3>
+    <h3>MVP9 NPS / ISO 20022 Integration &amp; Certification</h3>
     <p>NPS is a separate payment rail. Bancro generates a standards-aligned pacs.008 credit-transfer message and keeps status, return and cancellation behind the certified gateway boundary. Production remains safe-off until the bank installs the official NPS implementation profile/XSDs, endpoints, certificates, credentials, participant directory and real certification evidence.</p>
     <div class="readiness-grid">
       <div>Mode <b>{{ npsStatus?.mode || '—' }}</b></div>
@@ -144,7 +144,7 @@
         </div>
         <h4>Official Participant Directory</h4>
         <p><small>Paste only the participant list supplied by the bank/NIBSS onboarding process. Import is an upsert; Bancro does not invent or scrape production routing.</small></p>
-        <mat-form-field appearance="outline" style="width:100%"><mat-label>NPS participant JSON</mat-label><textarea matInput rows="5" [(ngModel)]="npsDirectoryImport" placeholder='[{"participantCode":"...","participantName":"...","routingId":"..."}]'></textarea></mat-form-field>
+        <mat-form-field appearance="outline" class="bancro-layout-b7aa1ec0"><mat-label>NPS participant JSON</mat-label><textarea matInput rows="5" [(ngModel)]="npsDirectoryImport" placeholder="[{&quot;participantCode&quot;:&quot;...&quot;,&quot;participantName&quot;:&quot;...&quot;,&quot;routingId&quot;:&quot;...&quot;}]"></textarea></mat-form-field>
         <button mat-stroked-button color="primary" (click)="importNpsDirectory()" *mifosxHasPermission="'UPDATE_BANCRO_PAYMENT'">Import participant directory</button>
       </div>
       <div>
@@ -568,7 +568,7 @@
 
   <div class="two-col">
     <mat-card class="section">
-      <h3>Webhook Delivery History & Replay</h3>
+      <h3>Webhook Delivery History &amp; Replay</h3>
       <form [formGroup]="webhookForm" (ngSubmit)="createWebhook()" class="form-grid">
         <mat-form-field><mat-label>Name</mat-label><input matInput formControlName="name"></mat-form-field>
         <mat-form-field class="wide"><mat-label>HTTPS callback URL</mat-label><input matInput formControlName="callbackUrl"></mat-form-field>

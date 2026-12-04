@@ -40,15 +40,18 @@ textarea.noresize {
 .mat-content.mat-content-hide-toggle {
   margin-right: 0 !important;
 }
-.svg-active{
-  path{
-    stroke:#163300;
+
+.svg-active {
+  path {
+    stroke: #163300;
   }
 }
+
 .is-active {
   color: #163300 !important;
   background: #9fe870;
   border-radius: 10px;
+
   span {
     div {
       a {
@@ -57,15 +60,17 @@ textarea.noresize {
     }
   }
 }
+
 .is-sub-active {
   color: #163300 !important;
- font-weight: 600;
-
+  font-weight: 600;
 }
+
 input:focus {
   box-shadow: none !important;
   outline: none;
 }
+
 button {
   border-radius: 8px !important;
   box-shadow: none !important;
