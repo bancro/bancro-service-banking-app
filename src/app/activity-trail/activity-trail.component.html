@@ -1,74 +1,207 @@
 <div class="activity-page">
-  <div class="header-row">
+  <header class="header-row">
     <div>
-      <h2>Current Activity Trail</h2>
-      <p>Operational history across Bancro teller, payments, controls, reconciliation, disputes, POS/cards and integrations. Users with audit access also see existing core activity.</p>
+      <p class="eyebrow">OPERATIONS &amp; OVERSIGHT</p>
+      <h1>Activity trail<span>.</span></h1>
+      <p>Follow customer, teller, payment and operational events within your access scope.</p>
     </div>
-    <button mat-stroked-button color="primary" (click)="refresh()">Refresh</button>
-  </div>
-
+    <button type="button" class="bc-button bc-button-secondary" (click)="refresh()">
+      <fa-icon icon="sync" aria-hidden="true"></fa-icon><span>Refresh activity</span>
+    </button>
+  </header>
   <div *ngIf="error" class="error" role="alert">{{ error }}</div>
-
-  <div class="kpis">
-    <mat-card><span>Activity today</span><strong>{{ summary?.today || 0 }}</strong></mat-card>
-    <mat-card><span>Failed / blocked today</span><strong>{{ summary?.failedToday || 0 }}</strong></mat-card>
-    <mat-card><span>Teller today</span><strong>{{ summary?.tellerToday || 0 }}</strong></mat-card>
-    <mat-card><span>Payments today</span><strong>{{ summary?.paymentsToday || 0 }}</strong></mat-card>
-  </div>
-
-  <mat-card class="filters">
+  <div *ngIf="summaryError" class="error" role="alert">{{ summaryError }}</div>
+  <section class="kpis" [attr.aria-busy]="summaryLoading" aria-label="Matching activity totals">
+    <article>
+      <span class="kpi-icon"><fa-icon icon="history" aria-hidden="true"></fa-icon></span>
+      <div>
+        <span>Matching activities</span
+        ><strong *ngIf="summary && !summaryLoading; else totalsPlaceholder">{{
+          summary.total | number: "1.0-0"
+        }}</strong>
+      </div>
+    </article>
+    <article>
+      <span class="kpi-icon kpi-error"><fa-icon icon="exclamation-circle" aria-hidden="true"></fa-icon></span>
+      <div>
+        <span>Failed / blocked</span
+        ><strong *ngIf="summary && !summaryLoading; else totalsPlaceholder">{{
+          summary.failed | number: "1.0-0"
+        }}</strong>
+      </div>
+    </article>
+    <article>
+      <span class="kpi-icon kpi-blue"><fa-icon icon="university" aria-hidden="true"></fa-icon></span>
+      <div>
+        <span>Teller activities</span
+        ><strong *ngIf="summary && !summaryLoading; else totalsPlaceholder">{{
+          summary.teller | number: "1.0-0"
+        }}</strong>
+      </div>
+    </article>
+    <article>
+      <span class="kpi-icon kpi-pink"><fa-icon icon="money-check" aria-hidden="true"></fa-icon></span>
+      <div>
+        <span>Payment activities</span
+        ><strong *ngIf="summary && !summaryLoading; else totalsPlaceholder">{{
+          summary.payments | number: "1.0-0"
+        }}</strong>
+      </div>
+    </article>
+  </section>
+  <ng-template #totalsPlaceholder
+    ><strong>{{ summaryLoading ? "..." : "�" }}</strong></ng-template
+  >
+  <p class="scope-note">
+    <fa-icon icon="calendar-alt" aria-hidden="true"></fa-icon> All dates � Totals follow the applied filters. Teller and
+    payment figures count activity events.
+  </p>
+  <section class="filters" aria-labelledby="activity-filter-title">
+    <header class="panel-heading">
+      <h2 id="activity-filter-title">Find an activity</h2>
+      <span>Apply filters to the totals and history</span>
+    </header>
     <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="filter-grid">
-      <mat-form-field appearance="outline"><mat-label>Category</mat-label><mat-select formControlName="category"><mat-option value="">All</mat-option><mat-option value="TELLER">Teller</mat-option><mat-option value="PAYMENTS">Payments</mat-option><mat-option value="CONTROLS">Controls</mat-option><mat-option value="OPERATIONS">Operations</mat-option><mat-option value="RECONCILIATION">Reconciliation</mat-option><mat-option value="DISPUTES">Disputes</mat-option><mat-option value="POS">POS</mat-option><mat-option value="CARDS">Cards</mat-option><mat-option value="RISK">Risk</mat-option><mat-option value="ACCOUNTING">Accounting</mat-option><mat-option value="INTEGRATIONS">Integrations</mat-option></mat-select></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Action</mat-label><input matInput formControlName="action" placeholder="e.g. COMMAND_APPROVED"></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Status</mat-label><input matInput formControlName="status" placeholder="e.g. SUCCESS, OPEN, REJECTED"></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Transaction reference</mat-label><input matInput formControlName="transactionReference"></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Entity type</mat-label><input matInput formControlName="entityType" placeholder="e.g. TELLER_COMMAND"></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Entity ID</mat-label><input matInput formControlName="entityId"></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>User</mat-label><input matInput formControlName="username" placeholder="username or SYSTEM"></mat-form-field>
-      <mat-checkbox formControlName="mine">My activity only</mat-checkbox>
-      <div class="filter-actions"><button mat-raised-button color="primary">Apply</button><button mat-button type="button" (click)="reset()">Reset</button></div>
+      <label class="bc-field" for="activity-category"
+        >Category<select id="activity-category" class="bc-select" formControlName="category">
+          <option value="">All categories</option>
+          <option value="CORE">Core banking</option>
+          <option value="TELLER">Teller</option>
+          <option value="PAYMENTS">Payments</option>
+          <option value="CONTROLS">Controls</option>
+          <option value="OPERATIONS">Operations</option>
+          <option value="RECONCILIATION">Reconciliation</option>
+          <option value="DISPUTES">Disputes</option>
+          <option value="POS">POS</option>
+          <option value="CARDS">Cards</option>
+          <option value="RISK">Risk</option>
+          <option value="ACCOUNTING">Accounting</option>
+          <option value="INTEGRATIONS">Integrations</option>
+        </select></label
+      >
+      <label class="bc-field" for="activity-action"
+        >Action<input
+          id="activity-action"
+          class="bc-input"
+          formControlName="action"
+          placeholder="e.g. COMMAND_APPROVED"
+      /></label>
+      <label class="bc-field" for="activity-status"
+        >Status<input id="activity-status" class="bc-input" formControlName="status" placeholder="e.g. SUCCESS, FAILED"
+      /></label>
+      <label class="bc-field" for="activity-transactionReference"
+        >Transaction reference<input
+          id="activity-transactionReference"
+          class="bc-input"
+          formControlName="transactionReference"
+          placeholder="Search a reference"
+      /></label>
+      <label class="bc-field" for="activity-entityType"
+        >Entity type<input
+          id="activity-entityType"
+          class="bc-input"
+          formControlName="entityType"
+          placeholder="e.g. CLIENT, LOAN"
+      /></label>
+      <label class="bc-field" for="activity-entityId"
+        >Entity ID<input
+          id="activity-entityId"
+          class="bc-input"
+          formControlName="entityId"
+          placeholder="Search an entity"
+      /></label>
+      <label class="bc-field" for="activity-username"
+        >User<input id="activity-username" class="bc-input" formControlName="username" placeholder="Username or SYSTEM"
+      /></label>
+      <label class="mine-checkbox"><input type="checkbox" formControlName="mine" /><span>My activity only</span></label>
+      <div class="filter-actions">
+        <button type="submit" class="bc-button bc-button-primary">
+          <fa-icon icon="check" aria-hidden="true"></fa-icon><span>Apply filters</span></button
+        ><button type="button" class="bc-button bc-button-secondary" (click)="reset()">
+          <fa-icon icon="undo" aria-hidden="true"></fa-icon><span>Reset</span>
+        </button>
+      </div>
     </form>
-  </mat-card>
-
+  </section>
   <div class="activity-layout" [class.has-detail]="selected">
-    <mat-card class="activity-list">
-      <mat-card-title>Activity history</mat-card-title>
-      <mat-paginator [length]="totalRows" [pageIndex]="pageIndex" [pageSize]="pageSize"
-        [pageSizeOptions]="[25, 50, 100, 200, 500]" [disabled]="loading" (page)="changePage($event)"
-        showFirstLastButtons aria-label="Activity history pages"></mat-paginator>
-      <mat-card-content class="activity-rows" [attr.aria-busy]="loading">
-        <button type="button" class="activity-row" *ngFor="let a of activities; trackBy: trackActivity"
-          (click)="open(a)" [class.selected]="selected?.id === a.id" [attr.aria-pressed]="selected?.id === a.id">
-          <span class="status-dot" [attr.data-status]="a.status" aria-hidden="true"></span>
+    <section class="activity-list" aria-labelledby="activity-history-title">
+      <header class="panel-heading">
+        <h2 id="activity-history-title">Activity history</h2>
+        <span>{{ totalRows | number: "1.0-0" }} matching records</span>
+      </header>
+      <mifosx-pagination
+        [length]="totalRows"
+        [pageIndex]="pageIndex"
+        [pageSize]="pageSize"
+        [pageSizeOptions]="[25, 50, 100, 200, 500]"
+        [disabled]="loading"
+        (page)="changePage($event)"
+        showFirstLastButtons
+        aria-label="Activity history pages"
+      ></mifosx-pagination>
+      <div class="activity-rows" [attr.aria-busy]="loading">
+        <button
+          type="button"
+          class="activity-row"
+          *ngFor="let a of activities; trackBy: trackActivity"
+          (click)="open(a)"
+          [class.selected]="selected?.id === a.id"
+          [attr.aria-pressed]="selected?.id === a.id"
+        >
+          <fa-icon icon="history" class="activity-event-icon" aria-hidden="true"></fa-icon>
           <span class="activity-main">
             <strong>{{ a.summary }}</strong>
-            <span class="meta">{{ a.category }} &middot; {{ a.action }} &middot; {{ a.username || 'SYSTEM' }} &middot; {{ a.created_at ? (a.created_at | date:'medium') : 'Time unavailable' }}</span>
+            <span class="meta"
+              >{{ a.category }} &middot; {{ a.action }} &middot; {{ a.username || "SYSTEM" }} &middot;
+              {{ a.created_at ? (a.created_at | date: "medium") : "Time unavailable" }}</span
+            >
             <span class="meta" *ngIf="a.transaction_reference">Transaction: {{ a.transaction_reference }}</span>
           </span>
-          <span class="status">{{ a.status }}</span>
+          <span class="status" [attr.data-status]="a.status">{{ a.status }}</span>
         </button>
         <p *ngIf="!activities.length && !loading && !error">No activity matches the selected filters.</p>
         <p *ngIf="loading" role="status">Loading activity&hellip;</p>
-      </mat-card-content>
-    </mat-card>
-
-    <mat-card class="detail" *ngIf="selected">
-      <mat-card-title>Activity detail</mat-card-title>
-      <mat-card-content>
-        <dl>
-          <dt>Activity reference</dt><dd>{{ selected.activity_reference }}</dd>
-          <dt>Summary</dt><dd>{{ selected.summary }}</dd>
-          <dt>Category</dt><dd>{{ selected.category }}</dd>
-          <dt>Action</dt><dd>{{ selected.action }}</dd>
-          <dt>Status</dt><dd>{{ selected.status }}</dd>
-          <dt>User</dt><dd>{{ selected.username || 'SYSTEM' }}<span *ngIf="selected.user_id"> (#{{ selected.user_id }})</span></dd>
-          <dt>Entity</dt><dd>{{ selected.entity_type || '-' }} <span *ngIf="selected.entity_id">&middot; {{ selected.entity_id }}</span></dd>
-          <dt>Transaction</dt><dd>{{ selected.transaction_reference || '—' }}</dd>
-          <dt>Office</dt><dd>{{ selected.office_id || '—' }}</dd>
-          <dt>Time</dt><dd>{{ selected.created_at ? (selected.created_at | date:'medium') : 'Time unavailable' }}</dd>
-        </dl>
-        <pre *ngIf="details(selected)">{{ details(selected) | json }}</pre>
-      </mat-card-content>
-    </mat-card>
+      </div>
+    </section>
+    <aside class="detail" *ngIf="selected" aria-label="Selected activity detail">
+      <header class="panel-heading">
+        <h2>Activity detail</h2>
+        <button
+          type="button"
+          class="bc-button bc-button-quiet"
+          aria-label="Close activity detail"
+          (click)="selected = null"
+        >
+          <fa-icon icon="times" aria-hidden="true"></fa-icon><span>Close</span>
+        </button>
+      </header>
+      <dl>
+        <dt>Activity reference</dt>
+        <dd>{{ selected.activity_reference }}</dd>
+        <dt>Summary</dt>
+        <dd>{{ selected.summary }}</dd>
+        <dt>Category</dt>
+        <dd>{{ selected.category }}</dd>
+        <dt>Action</dt>
+        <dd>{{ selected.action }}</dd>
+        <dt>Status</dt>
+        <dd>{{ selected.status }}</dd>
+        <dt>User</dt>
+        <dd>
+          {{ selected.username || "SYSTEM" }}<span *ngIf="selected.user_id"> (#{{ selected.user_id }})</span>
+        </dd>
+        <dt>Entity</dt>
+        <dd>
+          {{ selected.entity_type || "-" }} <span *ngIf="selected.entity_id">&middot; {{ selected.entity_id }}</span>
+        </dd>
+        <dt>Transaction</dt>
+        <dd>{{ selected.transaction_reference || "—" }}</dd>
+        <dt>Office</dt>
+        <dd>{{ selected.office_id || "—" }}</dd>
+        <dt>Time</dt>
+        <dd>{{ selected.created_at ? (selected.created_at | date: "medium") : "Time unavailable" }}</dd>
+      </dl>
+      <pre *ngIf="details(selected)">{{ details(selected) | json }}</pre>
+    </aside>
   </div>
 </div>

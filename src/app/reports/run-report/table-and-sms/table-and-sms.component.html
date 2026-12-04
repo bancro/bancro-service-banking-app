@@ -24,7 +24,7 @@
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="select-row"></tr>
       </table>
-      <mat-paginator [pageSizeOptions]="[100, 200, 300]" showFirstLastButtons></mat-paginator>
+      <mifosx-pagination [pageSizeOptions]="[100, 200, 300]" showFirstLastButtons></mifosx-pagination>
     </div>
 
     <div class="alert" [hidden]="!notExistsReportData">

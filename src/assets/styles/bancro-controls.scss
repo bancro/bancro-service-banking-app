@@ -29,6 +29,12 @@
   color: var(--bancro-ink);
 }
 
+.bc-button-danger {
+  border-color: #f3d8dd;
+  background: #fff3f5;
+  color: var(--bancro-danger);
+}
+
 .bc-button-quiet {
   background: transparent;
   color: var(--bancro-brand);

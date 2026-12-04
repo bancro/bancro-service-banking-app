@@ -1,0 +1,58 @@
+<div class="pagination-layout">
+  <label class="page-size" *ngIf="!hidePageSize"
+    ><span>{{ _intl.itemsPerPageLabel }}</span
+    ><select
+      class="bc-select"
+      [ngModel]="pageSize"
+      [ngModelOptions]="{ standalone: true }"
+      [disabled]="disabled"
+      [attr.aria-label]="_intl.itemsPerPageLabel"
+      (ngModelChange)="changeSize($event)"
+    >
+      <option *ngFor="let size of _displayedPageSizeOptions" [ngValue]="size">{{ size }}</option>
+    </select></label
+  >
+  <span class="page-range" aria-live="polite">{{ _intl.getRangeLabel(pageIndex, pageSize, length) }}</span>
+  <div class="page-navigation">
+    <button
+      *ngIf="showFirstLastButtons"
+      class="page-arrow mat-paginator-navigation-first"
+      type="button"
+      [attr.aria-label]="_intl.firstPageLabel"
+      [disabled]="disabled || !hasPreviousPage()"
+      (click)="firstPage()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 6-6 6 6 6m8-12-6 6 6 6" /></svg>
+    </button>
+    <button
+      class="page-arrow mat-paginator-navigation-previous"
+      type="button"
+      [attr.aria-label]="_intl.previousPageLabel"
+      [disabled]="disabled || !hasPreviousPage()"
+      (click)="previousPage()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+    </button>
+    <span class="current-page" aria-current="page">{{ pageIndex + 1 }}</span
+    ><span class="page-total">/ {{ visiblePageCount }}</span>
+    <button
+      class="page-arrow mat-paginator-navigation-next"
+      type="button"
+      [attr.aria-label]="_intl.nextPageLabel"
+      [disabled]="disabled || !hasNextPage()"
+      (click)="nextPage()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+    </button>
+    <button
+      *ngIf="showFirstLastButtons"
+      class="page-arrow mat-paginator-navigation-last"
+      type="button"
+      [attr.aria-label]="_intl.lastPageLabel"
+      [disabled]="disabled || !hasNextPage()"
+      (click)="lastPage()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 6 6 6-6 6m8-12 6 6-6 6" /></svg>
+    </button>
+  </div>
+</div>

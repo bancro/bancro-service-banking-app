@@ -1,10 +1,174 @@
-.container {
-  max-width: 37rem;
+:host {
+  display: block;
+}
 
-  .content {
-    div {
-      margin: 1rem 0;
-      word-wrap: break-word;
-    }
+.charge-page {
+  padding: 16px 0 32px;
+}
+
+.charge-header,
+.charge-identity,
+.charge-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.charge-header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+.charge-identity {
+  min-width: 0;
+}
+
+.charge-actions {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.charge-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--bancro-brand-soft);
+  color: var(--bancro-brand);
+  font-size: 21px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--bancro-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+h2 {
+  margin: 0;
+  color: var(--bancro-ink);
+  font-size: 26px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.charge-details header p {
+  margin: 8px 0 24px;
+  color: var(--bancro-muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.charge-identity p:last-child {
+  margin: 6px 0 0;
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+.charge-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.charge-summary {
+  padding: 28px;
+  border-radius: 18px;
+  background: #eee7ff;
+  color: var(--bancro-ink);
+}
+
+.charge-summary > strong {
+  display: block;
+  margin-top: 26px;
+  font-size: 38px;
+  font-weight: 650;
+  letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
+}
+
+.charge-summary > p:not(.eyebrow) {
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.charge-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--bancro-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.charge-status.is-active {
+  color: #246943;
+}
+
+.summary-note {
+  margin: 26px 0 0;
+  color: var(--bancro-muted);
+}
+
+.charge-details {
+  min-width: 0;
+  padding: 28px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 18px;
+  background: #fff;
+}
+
+.charge-details h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+
+dl {
+  margin: 0;
+}
+
+dl > div {
+  display: grid;
+  grid-template-columns: minmax(130px, 0.8fr) minmax(0, 1.2fr);
+  gap: 24px;
+  padding: 17px 0;
+  border-top: 1px solid var(--bancro-line);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+dt {
+  color: var(--bancro-muted);
+}
+
+dd {
+  margin: 0;
+  color: var(--bancro-ink);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 959px) {
+  .charge-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 599px) {
+  dl > div {
+    grid-template-columns: 1fr;
+    gap: 5px;
   }
 }

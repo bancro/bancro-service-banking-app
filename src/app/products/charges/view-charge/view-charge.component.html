@@ -1,133 +1,102 @@
-<div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column" class="container m-b-20">
-  <button mat-raised-button color="primary" [routerLink]="['edit']" *mifosxHasPermission="'UPDATE_CHARGE'">
-    <fa-icon icon="edit" class="m-r-10"></fa-icon>
-    Edit
-  </button>
-  <button mat-raised-button color="warn" (click)="deleteCharge()" *mifosxHasPermission="'DELETE_CHARGE'">
-    <fa-icon icon="trash" class="m-r-10"></fa-icon>
-    Delete
-  </button>
-</div>
-
-<div class="container">
-
-  <mat-card class="shadow-none">
-
-    <mat-card-content>
-
-      <div fxLayout="row wrap" class="content">
-
-        <div fxFlex="50%" class="mat-body-strong">
-          Charge Name
-        </div>
-
-        <div fxFlex="50%">
-          {{ chargeData.name }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong">
-          Charge Type
-        </div>
-
-        <div fxFlex="50%">
-          {{ chargeData.penalty === true ? 'Penalty' : 'Charge' }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong">
-          Currency
-        </div>
-
-        <div fxFlex="50%">
-          {{ chargeData.currency.name }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong">
-          Amount
-        </div>
-
-        <div fxFlex="50%">
-          {{ chargeData.amount }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong">
-          Charge Time Type
-        </div>
-
-        <div fxFlex="50%">
-          {{ chargeData.chargeTimeType.value }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong">
-          Charge Applies to
-        </div>
-
-        <div fxFlex="50%">
-          {{ chargeData.chargeAppliesTo.value }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong">
-          Charge Calculation Type
-        </div>
-
-        <div fxFlex="50%">
-          {{ chargeData.chargeCalculationType.value }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong">
-          Charge Payment Mode
-        </div>
-
-        <div fxFlex="50%">
-          {{ chargeData.chargePaymentMode.value }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong">
-          Active
-        </div>
-
-        <div fxFlex="50%">
-          {{ chargeData.active === true ? 'Yes' : 'No' }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong" *ngIf="chargeData.chargeTimeType.id == 9 && chargeData.feeFrequency">
-          Fee Frequency
-        </div>
-
-        <div fxFlex="50%" *ngIf="chargeData.chargeTimeType.id == 9 && chargeData.feeFrequency && chargeData.feeFrequency">
-          {{ chargeData.feeFrequency.value }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong" *ngIf="chargeData.chargeTimeType.id == 9 && chargeData.feeInterval">
-          Frequency Interval
-        </div>
-
-        <div fxFlex="50%" *ngIf="chargeData.chargeTimeType.id == 9 && chargeData.feeInterval">
-          {{ chargeData.feeInterval }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong" *ngIf="chargeData.incomeOrLiabilityAccount">
-          Income from Charges
-        </div>
-
-        <div fxFlex="50%" *ngIf="chargeData.incomeOrLiabilityAccount">
-          {{ chargeData.incomeOrLiabilityAccount.name + ' (' + chargeData.incomeOrLiabilityAccount.glCode + ')' }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong" *ngIf="chargeData.taxGroup">
-          Tax Group
-        </div>
-
-        <div fxFlex="50%" *ngIf="chargeData.taxGroup">
-          {{ chargeData.taxGroup.name }}
-        </div>
-
+<div class="charge-page">
+  <header class="charge-header">
+    <div class="charge-identity">
+      <span class="charge-icon"><fa-icon icon="coins" aria-hidden="true"></fa-icon></span>
+      <div>
+        <p class="eyebrow">PRODUCT CONFIGURATION</p>
+        <h2>{{ chargeData.name }}</h2>
+        <p>{{ chargeData.chargeAppliesTo?.value }} &middot; {{ chargeData.penalty ? "Penalty" : "Charge" }}</p>
       </div>
-
-      <div fxLayout="row" fxLayoutAlign="center" fxLayoutGap="2%" fxLayout.lt-md="column">
-        <button type="button" mat-raised-button color="primary" [routerLink]="['../']">{{ 'Back' | translate }}</button>
-      </div>
-    </mat-card-content>
-
-  </mat-card>
-
+    </div>
+    <div class="charge-actions">
+      <a class="bc-button bc-button-secondary" [routerLink]="['../']"
+        ><fa-icon icon="arrow-left" aria-hidden="true"></fa-icon><span>{{ "Back" | translate }}</span></a
+      >
+      <a class="bc-button bc-button-primary" [routerLink]="['edit']" *mifosxHasPermission="'UPDATE_CHARGE'"
+        ><fa-icon icon="edit" aria-hidden="true"></fa-icon><span>Edit charge</span></a
+      >
+      <button
+        type="button"
+        class="bc-button bc-button-danger"
+        (click)="deleteCharge()"
+        *mifosxHasPermission="'DELETE_CHARGE'"
+      >
+        <fa-icon icon="trash" aria-hidden="true"></fa-icon><span>Delete</span>
+      </button>
+    </div>
+  </header>
+  <div class="charge-layout">
+    <aside class="charge-summary">
+      <p class="eyebrow">CONFIGURED AMOUNT</p>
+      <strong>{{ chargeData.amount | number: "1.0-6" }}</strong>
+      <p>{{ chargeData.chargeCalculationType?.value }} &middot; {{ chargeData.currency?.code }}</p>
+      <span class="charge-status" [class.is-active]="chargeData.active"
+        ><fa-icon [icon]="chargeData.active ? 'check-circle' : 'minus-circle'" aria-hidden="true"></fa-icon
+        >{{ chargeData.active ? "Active" : "Inactive" }}</span
+      >
+      <p class="summary-note">
+        {{ chargeData.chargeTimeType?.value }} &middot; {{ chargeData.chargePaymentMode?.value }}
+      </p>
+    </aside>
+    <section class="charge-details" aria-labelledby="charge-details-title">
+      <header>
+        <h3 id="charge-details-title">Charge details</h3>
+        <p>Review the pricing, collection and accounting configuration.</p>
+      </header>
+      <dl>
+        <div>
+          <dt>Charge name</dt>
+          <dd>{{ chargeData.name }}</dd>
+        </div>
+        <div>
+          <dt>Charge type</dt>
+          <dd>{{ chargeData.penalty ? "Penalty" : "Charge" }}</dd>
+        </div>
+        <div>
+          <dt>Currency</dt>
+          <dd>{{ chargeData.currency?.name }}</dd>
+        </div>
+        <div>
+          <dt>Amount</dt>
+          <dd>{{ chargeData.amount }}</dd>
+        </div>
+        <div>
+          <dt>Collection timing</dt>
+          <dd>{{ chargeData.chargeTimeType?.value }}</dd>
+        </div>
+        <div>
+          <dt>Applies to</dt>
+          <dd>{{ chargeData.chargeAppliesTo?.value }}</dd>
+        </div>
+        <div>
+          <dt>Calculation type</dt>
+          <dd>{{ chargeData.chargeCalculationType?.value }}</dd>
+        </div>
+        <div>
+          <dt>Payment mode</dt>
+          <dd>{{ chargeData.chargePaymentMode?.value }}</dd>
+        </div>
+        <div *ngIf="chargeData.chargeTimeType?.id == 9 && chargeData.feeFrequency">
+          <dt>Fee frequency</dt>
+          <dd>{{ chargeData.feeFrequency.value }}</dd>
+        </div>
+        <div *ngIf="chargeData.chargeTimeType?.id == 9 && chargeData.feeInterval">
+          <dt>Frequency interval</dt>
+          <dd>{{ chargeData.feeInterval }}</dd>
+        </div>
+        <div *ngIf="chargeData.incomeOrLiabilityAccount">
+          <dt>Income from charges</dt>
+          <dd>{{ chargeData.incomeOrLiabilityAccount.name }} ({{ chargeData.incomeOrLiabilityAccount.glCode }})</dd>
+        </div>
+        <div *ngIf="chargeData.taxGroup">
+          <dt>Tax group</dt>
+          <dd>{{ chargeData.taxGroup.name }}</dd>
+        </div>
+        <div>
+          <dt>Status</dt>
+          <dd>{{ chargeData.active ? "Active" : "Inactive" }}</dd>
+        </div>
+      </dl>
+    </section>
+  </div>
 </div>

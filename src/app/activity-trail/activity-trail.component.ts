@@ -3,7 +3,7 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 import { PageEvent } from '@angular/material/paginator';
 import { Subscription } from 'rxjs';
 import { timeout } from 'rxjs/operators';
-import { ActivityTrailService } from './activity-trail.service';
+import { ActivityTrailService, ActivitySummary } from './activity-trail.service';
 
 @Component({
   selector: 'mifosx-bancro-activity-trail',
@@ -11,7 +11,9 @@ import { ActivityTrailService } from './activity-trail.service';
   styleUrls: ['./activity-trail.component.scss']
 })
 export class ActivityTrailComponent implements OnInit, OnDestroy {
-  summary: any = {};
+  summary: ActivitySummary | null = null;
+  summaryLoading = false;
+  summaryError = '';
   activities: any[] = [];
   selected: any;
   loading = false;
@@ -42,8 +44,14 @@ export class ActivityTrailComponent implements OnInit, OnDestroy {
 
   refresh(): void {
     this.summaryRequest?.unsubscribe();
-    this.summaryRequest = this.service.summary().pipe(timeout(15000))
-      .subscribe({ next: x => this.summary = x || {}, error: () => this.summary = {} });
+    this.summary = null;
+    this.summaryLoading = true;
+    this.summaryError = '';
+    this.summaryRequest = this.service.summary(this.appliedFilters).pipe(timeout(15000))
+      .subscribe({ next: x => { this.summary = x; this.summaryLoading = false; }, error: () => {
+        this.summaryLoading = false;
+        this.summaryError = 'Unable to load activity totals. Use Refresh to try again.';
+      } });
     this.loadPage();
   }
 

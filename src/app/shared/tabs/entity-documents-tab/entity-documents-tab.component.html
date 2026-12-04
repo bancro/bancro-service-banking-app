@@ -52,9 +52,9 @@
       <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
     </table>
   </div>
-  <mat-paginator
+  <mifosx-pagination
     *ngIf="entityDocuments && entityDocuments.length > 10"
     [pageSizeOptions]="[10, 25, 50]"
     showFirstLastButtons
-  ></mat-paginator>
+  ></mifosx-pagination>
 </div>

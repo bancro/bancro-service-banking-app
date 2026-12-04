@@ -53,11 +53,28 @@ describe('ActivityTrailService', () => {
     expect(result.pageItems[0].id).toBe('page-3');
   });
 
-  it('loads the activity summary', () => {
-    service.summary().subscribe();
-    const request = http.expectOne('/bancro/activity/summary');
+  it('requests all-date totals with the same applied activity filters', () => {
+    let totals: any;
+    service.summary({ category: 'TELLER', status: 'FAILED', mine: true, username: 'maker' }).subscribe(x => totals = x);
+    const request = http.expectOne(r => r.url === '/bancro/activity/summary');
     expect(request.request.method).toBe('GET');
-    request.flush({ today: 1 });
+    expect(request.request.params.get('filtered')).toBe('true');
+    expect(request.request.params.get('category')).toBe('TELLER');
+    expect(request.request.params.get('status')).toBe('FAILED');
+    expect(request.request.params.get('mine')).toBe('true');
+    expect(request.request.params.get('username')).toBe('maker');
+    request.flush({ total: 42, failed: 42, teller: 42, payments: 0 });
+    expect(totals.total).toBe(42);
+  });
+
+  it('does not turn a missing, malformed or legacy summary into zero activity', () => {
+    for (const payload of [{ today: 0 }, {}, null, { total: -1, failed: 0, teller: 0, payments: 0 },
+      { total: 1.5, failed: 0, teller: 0, payments: 0 }]) {
+      let error: any;
+      service.summary().subscribe({ next: () => fail('Invalid totals were accepted'), error: e => error = e });
+      http.expectOne(r => r.url === '/bancro/activity/summary').flush(payload);
+      expect(error).toBeTruthy();
+    }
   });
 
   it('sends the complete activity filter set', () => {

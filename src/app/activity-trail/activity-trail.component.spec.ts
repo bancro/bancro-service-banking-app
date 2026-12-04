@@ -4,12 +4,13 @@ import { ActivityTrailComponent } from './activity-trail.component';
 
 describe('ActivityTrailComponent', () => {
   const service: any = {
-    summary: jasmine.createSpy('summary').and.returnValue(of({ today: 2 })),
+    summary: jasmine.createSpy('summary').and.returnValue(of({ total: 350, failed: 0, teller: 150, payments: 200 })),
     searchPage: jasmine.createSpy('searchPage')
   };
 
   beforeEach(() => {
     service.summary.calls.reset();
+    service.summary.and.returnValue(of({ total: 350, failed: 0, teller: 150, payments: 200 }));
     service.searchPage.calls.reset();
     service.searchPage.and.returnValue(of({ totalFilteredRecords: 350, pageItems: [{ id: 'a-1' }] }));
   });
@@ -30,6 +31,7 @@ describe('ActivityTrailComponent', () => {
       category: '', action: '', status: '', transactionReference: '', entityType: '', entityId: '', username: '', mine: false
     }));
     expect(service.summary).toHaveBeenCalled();
+    expect(service.summary).toHaveBeenCalledWith(component.filterForm.value);
     expect(service.searchPage).toHaveBeenCalledWith(component.filterForm.value, 0, 25);
     expect(component.pageIndex).toBe(0);
     expect(component.pageSize).toBe(25);

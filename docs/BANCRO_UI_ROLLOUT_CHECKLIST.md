@@ -104,7 +104,28 @@ The user authorised incremental deployments during the rollout and confirmed fro
 - [x] Replace all eleven MFA buttons and its busy indicators with native controls; apply the approved neutral/violet styling to verification, setup and recovery.
 - [x] Rebuild the full login page, remove the green photo panel, and use native labelled fields/buttons for credentials and forced password updates. Add a keyboard-operable password toggle, duplicate-submit protection and visible administrator-help guidance.
 - [x] Pass fifteen focused browser checks, fourteen authenticator behavior checks and application TypeScript compilation. Updated Home/Dashboard/login/MFA/control styles pass their targeted checks.
-- [ ] Validate the isolated Batch 02 production build, publish to `development`, and compare the deployed Home/Dashboard/MFA screens using the user's signed-in browser.
+- [x] Validate the isolated Batch 02 production build and publish `ebd2f28cba248bd4bb27e0c218e99f164069937b` to `development`; Vercel reports success.
+- [ ] Compare deployed Home/Dashboard/MFA screens in the signed-in browser. Browser transport closed before this acceptance check; no visual acceptance is claimed.
 - [ ] Restore the missing backend dashboard report definitions and verify real chart/metric results.
 - [ ] Rebuild product details, shared pagination, charge details, Frequent Postings and Teller Workstation from the additional screenshot register UI-40 through UI-44.
 - [ ] Refine sidebar hierarchy and active states (UI-45), then continue the full route/action migration.
+
+
+## Batch 03: native activity, records, posting forms and page controls
+
+- [x] Implement a native pagination presentation that preserves server paging events, page sizes, translated labels and MatTableDataSource integration; migrate the paginator tags in 92 templates. This does not complete the other controls on those pages.
+- [x] Rebuild Activity Trail headings, filters, totals, history and record detail with native controls and icon actions.
+- [x] Scope totals to the same applied filters as history, across all dates; display unavailable data separately from zero. Preserve core-audit permissions and server pagination.
+- [x] Pass 29 focused browser checks: pagination integration, activity filter/count/error behavior, report table paging, local calendar date/range validation, posting payload/duplicate protection, charge confirmation cancellation and conditional loan-product tables.
+- [x] Publish the backend summary endpoint at `63e212b6b3300b3c9df1623af4292355e90e940a`; 11 focused backend checks passed.
+- [x] Confirm the backend deployment workflow succeeded for the activity summary change.
+- [x] Pass the production-configured isolated build, application TypeScript lint and all 664 source HTML checks.
+- [ ] Publish Batch 03 after the final stylesheet/spec lint corrections are revalidated.
+- [ ] Verify real deployed activity totals, filters, detail and page controls in the signed-in browser.
+
+Whole-repository compatibility remains open: the Batch 02 compatibility workflow completed with a failure. Focused checks and Vercel deployment are separate evidence.
+
+- [x] Rebuild loan-product General into grouped native sections, preserve all 155 original data bindings and replace eight Material tables with native tables. Replace its navigation with icon links, preserving dynamic datatable permissions.
+- [x] Rebuild charge details with a pricing/status side card, readable collection/accounting details and native icon actions; dismissing Delete confirmation leaves the record untouched.
+- [x] Rebuild Frequent Postings with native transaction, debit/credit and payment sections; preserve account IDs, rule objects, configured date formatting and API payload. Add busy/duplicate-submit protection and a shared local-calendar date control with business-date limits.
+- [ ] Verify these record/form screens and their responsive layouts against the approved design in the deployed browser.

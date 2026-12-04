@@ -65,9 +65,9 @@
     </tr>
   </table>
 
-  <mat-paginator [hidden]="!showPaginator" [pageSizeOptions]="[100, 500, 1000, 5000]" [pageSize]="pageSize"
+  <mifosx-pagination [hidden]="!showPaginator" [pageSizeOptions]="[100, 500, 1000, 5000]" [pageSize]="pageSize"
     [pageIndex]="currentPage" showFirstLastButtons (page)="changePaging($event)">
-  </mat-paginator>
+  </mifosx-pagination>
 
 </div>
 

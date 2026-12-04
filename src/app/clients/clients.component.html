@@ -77,13 +77,13 @@
       <tr mat-row *matRowDef="let row; columns: displayedColumns" class="select-row"></tr>
     </table>
 
-    <mat-paginator
+    <mifosx-pagination
       [pageSize]="pageSize"
       [pageSizeOptions]="[5, 50, 100]"
       [length]="totalRows"
       (page)="pageChanged($event)"
       showFirstLastButtons
-    ></mat-paginator>
+    ></mifosx-pagination>
   </div>
 
   <div class="alert" [hidden]="!notExistsClientsToFilter">

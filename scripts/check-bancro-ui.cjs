@@ -65,7 +65,7 @@ function check(name,passed,detail){(passed?checks:failures).push({name,detail});
  }
  if(!account||!transaction)throw new Error('No active savings transaction fixture for receipt validation');
  const accountRoute='http://127.0.0.1:14200/#/clients/'+account.clientId+'/savings-accounts/'+account.id;
- await page.goto(accountRoute+'/transactions/'+transaction.id+'/reciept',{waitUntil:'domcontentloaded',timeout:45000});await page.waitForSelector('mifosx-bancro-report-table mat-paginator',{timeout:30000});check('Savings receipt renders a native paged Bancro table',await page.$$eval('mifosx-bancro-report-table tr.mat-row',rows=>rows.length>0));
+ await page.goto(accountRoute+'/transactions/'+transaction.id+'/reciept',{waitUntil:'domcontentloaded',timeout:45000});await page.waitForSelector('mifosx-bancro-report-table mifosx-pagination',{timeout:30000});check('Savings receipt renders a native paged Bancro table',await page.$$eval('mifosx-bancro-report-table tr.mat-row',rows=>rows.length>0));
  check('Receipt exports are available without a Pentaho iframe',await page.$$eval('mifosx-bancro-report-table button',nodes=>nodes.some(n=>n.textContent.includes('Export CSV'))&&nodes.some(n=>n.textContent.includes('Export PDF')))&&!await page.$('iframe'));
  await page.goto(accountRoute+'/joint-withdrawals',{waitUntil:'domcontentloaded',timeout:45000});await page.waitForSelector('#joint-title',{timeout:30000});check('Bank joint-withdrawal workspace renders inside the account',true);
  check('Joint workspace explains both approvals and both documents',await page.$eval('.bc-lead',el=>el.textContent.includes('Two signatories')&&el.textContent.includes('Two evidence documents')));

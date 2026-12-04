@@ -42,8 +42,8 @@ export class ShellComponent implements OnInit, OnDestroy {
               private cdr: ChangeDetectorRef,
               private router: Router) { }
 
-  get isOverview(): boolean {
-    return /^\/(home|dashboard)([/?#]|$)/.test(this.router.url);
+  get hasCustomHeading(): boolean {
+    return /^\/(home|dashboard|activity-trail)([/?#]|$)/.test(this.router.url);
   }
 
   /**

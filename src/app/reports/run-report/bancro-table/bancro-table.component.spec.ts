@@ -37,7 +37,7 @@ describe('BancroReportTableComponent export recovery', () => {
     expect(component.errorMessage).toBe('');
     expect(component.totalRows).toBe(350);
     expect(fixture.nativeElement.querySelector('table').textContent).toContain('Sample customer');
-    expect(fixture.nativeElement.querySelector('mat-paginator')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('mifosx-pagination')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('Unable to export PDF');
     expect(fixture.nativeElement.textContent).toContain('Export CSV');
   });

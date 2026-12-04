@@ -1,5 +1,7 @@
+import { NativeDateDirective } from './native-date/native-date.directive';
 import { BancroReportTableComponent } from '../reports/run-report/bancro-table/bancro-table.component';
 import { RecordDataFormsComponent } from './record-data-forms/record-data-forms.component';
+import { PaginationComponent } from './pagination/pagination.component';
 /** Angular Imports */
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -81,6 +83,8 @@ import { DataImportSvgComponent } from 'assets/images/svgs/data-imports/data-imp
     NgxMatNativeDateModule,
   ],
   declarations: [
+    NativeDateDirective,
+    PaginationComponent,
     BancroReportTableComponent,
     RecordDataFormsComponent,
     FormfieldComponent,
@@ -129,6 +133,8 @@ import { DataImportSvgComponent } from 'assets/images/svgs/data-imports/data-imp
     DataImportSvgComponent
   ],
   exports: [
+    NativeDateDirective,
+    PaginationComponent,
     DirectivesModule,
     BancroReportTableComponent,
     RecordDataFormsComponent,

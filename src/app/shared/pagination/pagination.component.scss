@@ -1,0 +1,102 @@
+:host {
+  display: block;
+  border-top: 1px solid var(--bancro-line);
+  background: #fff;
+  color: var(--bancro-muted);
+}
+
+.pagination-layout,
+.page-size,
+.page-navigation {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pagination-layout {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  padding: 16px 20px;
+  font-size: 12px;
+}
+
+.page-size {
+  margin-right: auto;
+  white-space: nowrap;
+}
+
+.page-size select {
+  width: auto;
+  min-width: 68px;
+  min-height: 38px;
+  padding: 7px 10px;
+  border-color: var(--bancro-line);
+}
+
+.page-navigation {
+  gap: 6px;
+}
+
+.page-arrow {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--bancro-ink);
+  cursor: pointer;
+}
+
+.page-arrow svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.page-arrow:disabled {
+  background: #fafafe;
+  color: #c7c4d1;
+  cursor: default;
+}
+
+.page-arrow:hover:not(:disabled) {
+  border-color: #e2d2f9;
+  background: var(--bancro-brand-soft);
+  color: var(--bancro-brand);
+}
+
+.current-page {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 6px;
+  border-radius: 9px;
+  background: var(--bancro-brand-soft);
+  color: var(--bancro-brand);
+  font-weight: 600;
+  box-sizing: border-box;
+}
+
+.page-total {
+  margin: 0 7px 0 1px;
+}
+
+@media (max-width: 599px) {
+  .pagination-layout {
+    justify-content: center;
+    padding: 14px;
+  }
+
+  .page-size {
+    margin-right: 0;
+  }
+}

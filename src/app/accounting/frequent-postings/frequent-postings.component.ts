@@ -2,6 +2,7 @@
 import { Component, OnInit } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormArray } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
+import { finalize } from 'rxjs/operators';
 
 /** Custom Services */
 import { AccountingService } from '../accounting.service';
@@ -23,6 +24,7 @@ export class FrequentPostingsComponent implements OnInit {
   maxDate = new Date();
   /** Frequent postings form. */
   frequentPostingsForm: UntypedFormGroup;
+  submitting = false;
   /** Office data. */
   officeData: any;
   /** Accounting rule data. */
@@ -109,6 +111,11 @@ export class FrequentPostingsComponent implements OnInit {
       while (this.credits.length) {
         this.credits.removeAt(0);
       }
+      if (!accountingRule) {
+        this.debitAccountData = [];
+        this.creditAccountData = [];
+        return;
+      }
       this.allowMultipleDebitEntries = accountingRule.allowMultipleDebitEntries;
       this.allowMultipleCreditEntries = accountingRule.allowMultipleCreditEntries;
       this.debitAccountData = accountingRule.debitAccounts;
@@ -167,6 +174,10 @@ export class FrequentPostingsComponent implements OnInit {
    * if successful redirects to view created transaction.
    */
   submit() {
+    if (this.submitting || this.frequentPostingsForm.invalid) {
+      this.frequentPostingsForm.markAllAsTouched();
+      return;
+    }
     const journalEntry = this.frequentPostingsForm.value;
     journalEntry.accountingRule = journalEntry.accountingRule.id;
     // TODO: Update once language and date settings are setup
@@ -175,7 +186,8 @@ export class FrequentPostingsComponent implements OnInit {
     if (journalEntry.transactionDate instanceof Date) {
       journalEntry.transactionDate = this.dateUtils.formatDate(journalEntry.transactionDate, this.settingsService.dateFormat);
     }
-    this.accountingService.createJournalEntry(journalEntry).subscribe(response => {
+    this.submitting = true;
+    this.accountingService.createJournalEntry(journalEntry).pipe(finalize(() => this.submitting = false)).subscribe(response => {
       this.router.navigate(['../transactions/view', response.transactionId], { relativeTo: this.route });
     });
   }

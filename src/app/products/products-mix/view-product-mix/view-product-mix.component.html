@@ -24,7 +24,7 @@
         <tr mat-row *matRowDef="let row; columns: allowedProductsDisplayedColumns;"></tr>
       </table>
 
-      <mat-paginator #allowed [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+      <mifosx-pagination #allowed [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mifosx-pagination>
 
     </div>
 
@@ -41,7 +41,7 @@
         <tr mat-row *matRowDef="let row; columns: restrictedProductsDisplayedColumns;"></tr>
       </table>
 
-      <mat-paginator #restricted [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+      <mifosx-pagination #restricted [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mifosx-pagination>
     </div>
 
   </div>

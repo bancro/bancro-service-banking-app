@@ -18,7 +18,7 @@ describe('Activity Trail page rendering', () => {
     fixture = TestBed.createComponent(ActivityTrailComponent);
     http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
-    http.expectOne('/bancro/activity/summary').flush({ today: 2 });
+    http.expectOne(r => r.url === '/bancro/activity/summary').flush({ total: 350, failed: 20, teller: 120, payments: 30 });
     flushPage(0);
   });
 
@@ -36,7 +36,7 @@ describe('Activity Trail page rendering', () => {
   }
 
   it('renders the real paginator and fetches the next backend page from its control', () => {
-    const paginator: HTMLElement = fixture.nativeElement.querySelector('mat-paginator');
+    const paginator: HTMLElement = fixture.nativeElement.querySelector('mifosx-pagination');
     expect(paginator.textContent).toContain('1 – 25 of 350');
     (paginator.querySelector('button[aria-label="Next page"]') as HTMLButtonElement).click();
     flushPage(25);
@@ -57,5 +57,19 @@ describe('Activity Trail page rendering', () => {
     (fixture.nativeElement.querySelector('button[aria-label="Next page"]') as HTMLButtonElement).click();
     flushPage(25);
     expect(fixture.nativeElement.querySelector('.detail')).toBeNull();
+  });
+
+  it('shows matching historical totals and an unavailable state when a summary refresh fails', () => {
+    const kpis: HTMLElement = fixture.nativeElement.querySelector('.kpis');
+    expect(kpis.textContent).toContain('350');
+    expect(kpis.textContent).not.toContain('today');
+    fixture.componentInstance.refresh();
+    fixture.detectChanges();
+    expect(kpis.textContent).not.toContain('350');
+    http.expectOne(r => r.url === '/bancro/activity/summary').flush({}, { status: 503, statusText: 'Unavailable' });
+    flushPage(0);
+    expect(fixture.nativeElement.textContent).toContain('Unable to load activity totals');
+    expect(kpis.textContent).not.toContain('350');
+    expect(kpis.textContent).not.toContain('0');
   });
 });
