@@ -14,6 +14,23 @@ describe('ActivityTrailService', () => {
 
   afterEach(() => http.verify());
 
+  it('requests server paging and retains all filter and permission-scope inputs', () => {
+    let result: any;
+    service.searchPage({ category: 'TELLER', action: 'DEPOSIT', status: 'SUCCESS', mine: true,
+      userId: 42, username: 'checker', transactionReference: 'ref', entityType: 'ACCOUNT', entityId: '9' }, 100, 50)
+      .subscribe(page => result = page);
+    const request = http.expectOne(r => r.url === '/bancro/activity');
+    expect(request.request.params.get('paged')).toBe('true');
+    expect(request.request.params.get('offset')).toBe('100');
+    expect(request.request.params.get('limit')).toBe('50');
+    expect(request.request.params.get('mine')).toBe('true');
+    expect(request.request.params.get('status')).toBe('SUCCESS');
+    expect(request.request.params.get('entityId')).toBe('9');
+    request.flush({ totalFilteredRecords: 123, pageItems: [{ id: 'page-3' }] });
+    expect(result.totalFilteredRecords).toBe(123);
+    expect(result.pageItems[0].id).toBe('page-3');
+  });
+
   it('loads the activity summary', () => {
     service.summary().subscribe();
     const request = http.expectOne('/bancro/activity/summary');

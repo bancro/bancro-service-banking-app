@@ -1,5 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
+import { PageEvent } from '@angular/material/paginator';
+import { Subscription } from 'rxjs';
+import { timeout } from 'rxjs/operators';
 import { ActivityTrailService } from './activity-trail.service';
 
 @Component({
@@ -7,13 +10,19 @@ import { ActivityTrailService } from './activity-trail.service';
   templateUrl: './activity-trail.component.html',
   styleUrls: ['./activity-trail.component.scss']
 })
-export class ActivityTrailComponent implements OnInit {
+export class ActivityTrailComponent implements OnInit, OnDestroy {
   summary: any = {};
   activities: any[] = [];
   selected: any;
   loading = false;
   error = '';
   filterForm: FormGroup;
+  totalRows = 0;
+  pageIndex = 0;
+  pageSize = 25;
+  private appliedFilters: any;
+  private pageRequest: Subscription;
+  private summaryRequest: Subscription;
 
   constructor(private fb: FormBuilder, private service: ActivityTrailService) {
     this.filterForm = this.fb.group({
@@ -24,31 +33,70 @@ export class ActivityTrailComponent implements OnInit {
       entityType: [''],
       entityId: [''],
       username: [''],
-      mine: [false],
-      limit: [150]
+      mine: [false]
     });
+    this.appliedFilters = this.filterForm.getRawValue();
   }
 
   ngOnInit(): void { this.refresh(); }
 
   refresh(): void {
+    this.summaryRequest?.unsubscribe();
+    this.summaryRequest = this.service.summary().pipe(timeout(15000))
+      .subscribe({ next: x => this.summary = x || {}, error: () => this.summary = {} });
+    this.loadPage();
+  }
+
+  applyFilters(): void {
+    this.appliedFilters = this.filterForm.getRawValue();
+    this.pageIndex = 0;
+    this.refresh();
+  }
+
+  changePage(event: PageEvent): void {
+    this.pageIndex = event.pageSize === this.pageSize ? event.pageIndex : 0;
+    this.pageSize = event.pageSize;
+    this.loadPage();
+  }
+
+  ngOnDestroy(): void {
+    this.pageRequest?.unsubscribe();
+    this.summaryRequest?.unsubscribe();
+  }
+
+  private loadPage(): void {
+    this.pageRequest?.unsubscribe();
     this.loading = true;
     this.error = '';
-    this.service.summary().subscribe({ next: x => this.summary = x || {}, error: () => this.summary = {} });
-    this.service.search(this.filterForm.value).subscribe({
-      next: x => {
-        this.activities = x || [];
-        if (this.selected && !this.activities.some(a => a.id === this.selected.id)) { this.selected = undefined; }
+    this.selected = undefined;
+    this.activities = [];
+    this.pageRequest = this.service.searchPage(this.appliedFilters, this.pageIndex * this.pageSize, this.pageSize)
+      .pipe(timeout(15000)).subscribe({
+      next: page => {
+        this.totalRows = page.totalFilteredRecords;
+        if (this.totalRows > 0 && this.pageIndex * this.pageSize >= this.totalRows) {
+          this.pageIndex = Math.floor((this.totalRows - 1) / this.pageSize);
+          this.loadPage();
+          return;
+        }
+        this.activities = page.pageItems;
         this.loading = false;
       },
-      error: e => { this.loading = false; this.error = this.errorText(e, 'Unable to load Bancro activity trail.'); }
+      error: e => {
+        this.loading = false;
+        this.totalRows = 0;
+        this.error = this.errorText(e, 'Unable to load activity. Please try again.');
+      }
     });
   }
 
   reset(): void {
-    this.filterForm.reset({ category: '', action: '', status: '', transactionReference: '', entityType: '', entityId: '', username: '', mine: false, limit: 150 });
-    this.refresh();
+    this.filterForm.reset({ category: '', action: '', status: '', transactionReference: '', entityType: '', entityId: '', username: '', mine: false });
+    this.pageSize = 25;
+    this.applyFilters();
   }
+
+  trackActivity(_index: number, row: any): string { return row.id; }
 
   open(row: any): void { this.selected = row; }
 

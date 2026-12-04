@@ -23,6 +23,7 @@ export class BancroReportTableComponent implements OnChanges, OnDestroy {
   pageIndex = 0;
   pageSize = 100;
   errorMessage = '';
+  exportError = '';
   exporting = false;
   private request: Subscription;
   private exportRequest: Subscription;
@@ -32,6 +33,7 @@ export class BancroReportTableComponent implements OnChanges, OnDestroy {
   ngOnChanges() {
     this.exportRequest?.unsubscribe();
     this.exporting = false;
+    this.exportError = '';
     this.pageIndex = 0;
     this.getRunReportData();
   }
@@ -81,7 +83,7 @@ export class BancroReportTableComponent implements OnChanges, OnDestroy {
   exportFile(format: 'csv' | 'pdf') {
     if (this.exporting) { return; }
     this.exporting = true;
-    this.errorMessage = '';
+    this.exportError = '';
     this.exportRequest = this.reportsService.exportReport(this.dataObject.report.name, this.dataObject.formData, format)
       .pipe(timeout(120000))
       .subscribe({
@@ -96,9 +98,11 @@ export class BancroReportTableComponent implements OnChanges, OnDestroy {
           setTimeout(() => URL.revokeObjectURL(url), 1000);
           this.exporting = false;
         },
-        error: () => {
+        error: (error) => {
           this.exporting = false;
-          this.errorMessage = 'Unable to export the report. Please try again.';
+          this.exportError = error?.name === 'TimeoutError'
+            ? 'The export took too long. Your report is still available. Narrow the filters or try CSV.'
+            : `Unable to export ${format.toUpperCase()}. Your report is still available; try again or choose another format.`;
         }
       });
   }

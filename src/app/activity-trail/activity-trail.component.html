@@ -7,7 +7,7 @@
     <button mat-stroked-button color="primary" (click)="refresh()">Refresh</button>
   </div>
 
-  <div *ngIf="error" class="error">{{ error }}</div>
+  <div *ngIf="error" class="error" role="alert">{{ error }}</div>
 
   <div class="kpis">
     <mat-card><span>Activity today</span><strong>{{ summary?.today || 0 }}</strong></mat-card>
@@ -17,7 +17,7 @@
   </div>
 
   <mat-card class="filters">
-    <form [formGroup]="filterForm" (ngSubmit)="refresh()" class="filter-grid">
+    <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="filter-grid">
       <mat-form-field appearance="outline"><mat-label>Category</mat-label><mat-select formControlName="category"><mat-option value="">All</mat-option><mat-option value="TELLER">Teller</mat-option><mat-option value="PAYMENTS">Payments</mat-option><mat-option value="CONTROLS">Controls</mat-option><mat-option value="OPERATIONS">Operations</mat-option><mat-option value="RECONCILIATION">Reconciliation</mat-option><mat-option value="DISPUTES">Disputes</mat-option><mat-option value="POS">POS</mat-option><mat-option value="CARDS">Cards</mat-option><mat-option value="RISK">Risk</mat-option><mat-option value="ACCOUNTING">Accounting</mat-option><mat-option value="INTEGRATIONS">Integrations</mat-option></mat-select></mat-form-field>
       <mat-form-field appearance="outline"><mat-label>Action</mat-label><input matInput formControlName="action" placeholder="e.g. COMMAND_APPROVED"></mat-form-field>
       <mat-form-field appearance="outline"><mat-label>Status</mat-label><input matInput formControlName="status" placeholder="e.g. SUCCESS, OPEN, REJECTED"></mat-form-field>
@@ -25,28 +25,31 @@
       <mat-form-field appearance="outline"><mat-label>Entity type</mat-label><input matInput formControlName="entityType" placeholder="e.g. TELLER_COMMAND"></mat-form-field>
       <mat-form-field appearance="outline"><mat-label>Entity ID</mat-label><input matInput formControlName="entityId"></mat-form-field>
       <mat-form-field appearance="outline"><mat-label>User</mat-label><input matInput formControlName="username" placeholder="username or SYSTEM"></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Rows</mat-label><mat-select formControlName="limit"><mat-option [value]="50">50</mat-option><mat-option [value]="150">150</mat-option><mat-option [value]="300">300</mat-option><mat-option [value]="500">500</mat-option></mat-select></mat-form-field>
       <mat-checkbox formControlName="mine">My activity only</mat-checkbox>
       <div class="filter-actions"><button mat-raised-button color="primary">Apply</button><button mat-button type="button" (click)="reset()">Reset</button></div>
     </form>
   </mat-card>
 
-  <div class="activity-layout">
+  <div class="activity-layout" [class.has-detail]="selected">
     <mat-card class="activity-list">
-      <mat-card-title>Latest activity</mat-card-title>
-      <mat-card-content>
-        <div class="activity-row" *ngFor="let a of activities" (click)="open(a)" [class.selected]="selected?.id === a.id">
-          <div class="status-dot" [attr.data-status]="a.status"></div>
-          <div class="activity-main">
-            <div><strong>{{ a.summary }}</strong></div>
-            <div class="meta">{{ a.category }} · {{ a.action }} · {{ a.username || 'SYSTEM' }} · {{ a.created_at | date:'medium' }}</div>
-            <div class="meta" *ngIf="a.transaction_reference">Transaction: {{ a.transaction_reference }}</div>
-          </div>
+      <mat-card-title>Activity history</mat-card-title>
+      <mat-card-content class="activity-rows" [attr.aria-busy]="loading">
+        <button type="button" class="activity-row" *ngFor="let a of activities; trackBy: trackActivity"
+          (click)="open(a)" [class.selected]="selected?.id === a.id" [attr.aria-pressed]="selected?.id === a.id">
+          <span class="status-dot" [attr.data-status]="a.status" aria-hidden="true"></span>
+          <span class="activity-main">
+            <strong>{{ a.summary }}</strong>
+            <span class="meta">{{ a.category }} &middot; {{ a.action }} &middot; {{ a.username || 'SYSTEM' }} &middot; {{ a.created_at | date:'medium' }}</span>
+            <span class="meta" *ngIf="a.transaction_reference">Transaction: {{ a.transaction_reference }}</span>
+          </span>
           <span class="status">{{ a.status }}</span>
-        </div>
-        <p *ngIf="!activities.length && !loading">No activity matches the selected filters.</p>
-        <p *ngIf="loading">Loading activity…</p>
+        </button>
+        <p *ngIf="!activities.length && !loading && !error">No activity matches the selected filters.</p>
+        <p *ngIf="loading" role="status">Loading activity&hellip;</p>
       </mat-card-content>
+      <mat-paginator [length]="totalRows" [pageIndex]="pageIndex" [pageSize]="pageSize"
+        [pageSizeOptions]="[25, 50, 100, 200, 500]" [disabled]="loading" (page)="changePage($event)"
+        showFirstLastButtons aria-label="Activity history pages"></mat-paginator>
     </mat-card>
 
     <mat-card class="detail" *ngIf="selected">
@@ -59,7 +62,7 @@
           <dt>Action</dt><dd>{{ selected.action }}</dd>
           <dt>Status</dt><dd>{{ selected.status }}</dd>
           <dt>User</dt><dd>{{ selected.username || 'SYSTEM' }}<span *ngIf="selected.user_id"> (#{{ selected.user_id }})</span></dd>
-          <dt>Entity</dt><dd>{{ selected.entity_type || '—' }} <span *ngIf="selected.entity_id">· {{ selected.entity_id }}</span></dd>
+          <dt>Entity</dt><dd>{{ selected.entity_type || '-' }} <span *ngIf="selected.entity_id">&middot; {{ selected.entity_id }}</span></dd>
           <dt>Transaction</dt><dd>{{ selected.transaction_reference || '—' }}</dd>
           <dt>Office</dt><dd>{{ selected.office_id || '—' }}</dd>
           <dt>Time</dt><dd>{{ selected.created_at | date:'medium' }}</dd>

@@ -52,9 +52,18 @@
 
 .activity-layout {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   align-items: start;
+}
+
+.activity-layout.has-detail {
+  grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+}
+
+.activity-rows {
+  max-height: min(65vh, 720px);
+  overflow: auto;
 }
 
 .activity-list,
@@ -63,6 +72,12 @@
 }
 
 .activity-row {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   display: grid;
   grid-template-columns: 10px 1fr auto;
   gap: 12px;
@@ -70,6 +85,16 @@
   padding: 12px 4px;
   border-bottom: 1px solid #e8e8e8;
   cursor: pointer;
+}
+
+.activity-row:focus-visible {
+  outline: 2px solid #25593d;
+  outline-offset: -2px;
+}
+
+.activity-main {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .activity-row:hover,
@@ -101,6 +126,7 @@
 }
 
 .meta {
+  display: block;
   color: #686868;
   font-size: 12px;
   margin-top: 3px;
@@ -145,7 +171,7 @@ pre {
 @media (max-width: 900px) {
   .kpis,
   .filter-grid,
-  .activity-layout {
+  .activity-layout.has-detail {
     grid-template-columns: 1fr;
   }
 

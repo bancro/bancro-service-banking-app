@@ -4,6 +4,7 @@ import { RecordDataFormsComponent } from './record-data-forms/record-data-forms.
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 
 /** Custom Components */
 import { FormfieldComponent } from './form-dialog/formfield/formfield.component';
@@ -69,6 +70,7 @@ import { DataImportSvgComponent } from 'assets/images/svgs/data-imports/data-imp
 @NgModule({
   imports: [
     CommonModule,
+    RouterModule,
     IconsModule,
     MaterialModule,
     ReactiveFormsModule,
