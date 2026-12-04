@@ -177,10 +177,12 @@
       ><input type="checkbox" [(ngModel)]="savedCodes" /> I have saved my recovery codes.</label
     >
     <button mat-flat-button class="mfa-primary" type="button" [disabled]="!savedCodes" (click)="complete()">
-      Continue to Bancro
-      <svg class="mfa-button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path d="M5 12h14m-6-6 6 6-6 6" />
-      </svg>
+      <span class="mfa-button-content">
+        <span>Continue to Bancro</span>
+        <svg class="mfa-button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M5 12h14m-6-6 6 6-6 6" />
+        </svg>
+      </span>
     </button>
   </div>
 
