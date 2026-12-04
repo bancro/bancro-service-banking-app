@@ -1,6 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ActivityTrailService } from './activity-trail.service';
+import { ActivityTrailService, activityDate } from './activity-trail.service';
 
 describe('ActivityTrailService', () => {
   let service: ActivityTrailService;
@@ -13,6 +13,28 @@ describe('ActivityTrailService', () => {
   });
 
   afterEach(() => http.verify());
+
+  it('normalizes native MySQL date-time arrays before they reach Angular date pipes', () => {
+    let result: any;
+    service.searchPage().subscribe(page => result = page);
+    const request = http.expectOne(r => r.url === '/bancro/activity');
+    request.flush({ totalFilteredRecords: 1, pageItems: [{ id: 'event', created_at: [2026, 12, 4, 10, 23, 45] }] });
+    const date: Date = result.pageItems[0].created_at;
+    expect(date instanceof Date).toBe(true);
+    expect(date.getFullYear()).toBe(2026);
+    expect(date.getMonth()).toBe(11);
+    expect(date.getHours()).toBe(10);
+    expect(date.getMinutes()).toBe(23);
+    expect(date.getSeconds()).toBe(45);
+  });
+
+  it('accepts ISO timestamps and rejects malformed legacy dates without breaking the feed', () => {
+    expect(activityDate('2026-12-04T09:00:00Z').toISOString()).toBe('2026-12-04T09:00:00.000Z');
+    for (const value of [null, '', 'invalid-date', {}, [2026, 2, 30, 10, 0, 0], [2026, 12, 4, 25, 0, 0], [2026, 12]]) {
+      expect(activityDate(value)).toBeNull();
+    }
+    expect(activityDate([2024, 2, 29, 0, 0, 0])).not.toBeNull();
+  });
 
   it('requests server paging and retains all filter and permission-scope inputs', () => {
     let result: any;

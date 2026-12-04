@@ -39,7 +39,7 @@
           <span class="status-dot" [attr.data-status]="a.status" aria-hidden="true"></span>
           <span class="activity-main">
             <strong>{{ a.summary }}</strong>
-            <span class="meta">{{ a.category }} &middot; {{ a.action }} &middot; {{ a.username || 'SYSTEM' }} &middot; {{ a.created_at | date:'medium' }}</span>
+            <span class="meta">{{ a.category }} &middot; {{ a.action }} &middot; {{ a.username || 'SYSTEM' }} &middot; {{ a.created_at ? (a.created_at | date:'medium') : 'Time unavailable' }}</span>
             <span class="meta" *ngIf="a.transaction_reference">Transaction: {{ a.transaction_reference }}</span>
           </span>
           <span class="status">{{ a.status }}</span>
@@ -65,7 +65,7 @@
           <dt>Entity</dt><dd>{{ selected.entity_type || '-' }} <span *ngIf="selected.entity_id">&middot; {{ selected.entity_id }}</span></dd>
           <dt>Transaction</dt><dd>{{ selected.transaction_reference || '—' }}</dd>
           <dt>Office</dt><dd>{{ selected.office_id || '—' }}</dd>
-          <dt>Time</dt><dd>{{ selected.created_at | date:'medium' }}</dd>
+          <dt>Time</dt><dd>{{ selected.created_at ? (selected.created_at | date:'medium') : 'Time unavailable' }}</dd>
         </dl>
         <pre *ngIf="details(selected)">{{ details(selected) | json }}</pre>
       </mat-card-content>
