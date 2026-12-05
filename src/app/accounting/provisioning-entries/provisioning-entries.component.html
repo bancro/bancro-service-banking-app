@@ -1,6 +1,6 @@
 <div class="container m-b-20" fxLayout="row" fxLayoutAlign="end" fxLayoutGap="20px">
   <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'VIEW_ALL_PROVISIONING_ENTRIES'">
-    <fa-icon icon="plus" class="m-r-10"></fa-icon>
+    <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
     {{"labels.buttons.Create Provisioning Entry" |translate}}
   </button>
 </div>
@@ -39,7 +39,7 @@
         <th mat-header-cell *matHeaderCellDef> {{"labels.inputs.View Report" |translate}} </th>
         <td mat-cell *matCellDef="let provisioningEntry">
           <button mat-button color="primary" [routerLink]="['view', provisioningEntry.id]">
-            <fa-icon icon="eye" class="m-r-10"></fa-icon>{{"labels.buttons.View" |translate}}
+            <mifosx-bancro-icon icon="eye" class="m-r-10"></mifosx-bancro-icon>{{"labels.buttons.View" |translate}}
           </button>
         </td>
       </ng-container>
@@ -48,7 +48,7 @@
         <th mat-header-cell *matHeaderCellDef> {{"labels.inputs.Recreate Provisioning" |translate}} </th>
         <td mat-cell *matCellDef="let provisioningEntry">
           <button mat-button (click)="recreateProvisioning($event, provisioningEntry.id)" [disabled]="provisioningEntry.journalEntry" color="primary">
-            <fa-icon icon="edit" class="m-r-10"></fa-icon>{{"labels.buttons.Recreate" |translate}}
+            <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>{{"labels.buttons.Recreate" |translate}}
           </button>
         </td>
       </ng-container>
@@ -57,7 +57,7 @@
         <th mat-header-cell *matHeaderCellDef> {{"labels.inputs.View Journal Entry" |translate}} </th>
         <td mat-cell *matCellDef="let provisioningEntry">
           <button mat-button (click)="viewJournalEntry($event, provisioningEntry.id)" [disabled]="!provisioningEntry.journalEntry" color="primary">
-            <fa-icon icon="eye" class="m-r-10"></fa-icon>{{"labels.buttons.View" |translate}}
+            <mifosx-bancro-icon icon="eye" class="m-r-10"></mifosx-bancro-icon>{{"labels.buttons.View" |translate}}
           </button>
         </td>
       </ng-container>

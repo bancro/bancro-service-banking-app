@@ -18,15 +18,15 @@
     <p>Loading report data...</p>
   </div>
   <div *ngIf="error && !loading" class="widget-state" role="status">
-    <span class="state-icon"><fa-icon icon="chart-bar" aria-hidden="true"></fa-icon></span
+    <span class="state-icon"><mifosx-bancro-icon icon="chart-bar" aria-hidden="true"></mifosx-bancro-icon></span
     ><strong>Report data unavailable</strong>
     <p>{{ error }}</p>
     <button class="bc-button bc-button-secondary" type="button" (click)="officeId.setValue(officeId.value)">
-      <fa-icon icon="sync" aria-hidden="true"></fa-icon><span>Try again</span>
+      <mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon><span>Try again</span>
     </button>
   </div>
   <div *ngIf="showFallback && !loading && !error" class="widget-state">
-    <span class="state-icon"><fa-icon icon="chart-bar" aria-hidden="true"></fa-icon></span
+    <span class="state-icon"><mifosx-bancro-icon icon="chart-bar" aria-hidden="true"></mifosx-bancro-icon></span
     ><strong>No activity to display</strong>
     <p>No amounts were returned for this office.</p>
   </div>

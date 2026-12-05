@@ -1,9 +1,11 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpContext } from '@angular/common/http';
 
 /** rxjs Imports */
 import { Observable, of } from 'rxjs';
+
+import { BANCRO_INLINE_ERRORS } from 'app/core/http/inline-error-context';
 
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 
@@ -28,15 +30,19 @@ export class NotificationsService {
   getNotifications(isRead: boolean): Observable<any> {
     if (this.authenticationService.isAuthenticated()) {
       const httpParams = new HttpParams().set('isRead', isRead.toString());
-      return this.http.get('/notifications', { params: httpParams });
+      return this.http.get('/notifications', {
+        params: httpParams,
+        context: new HttpContext().set(BANCRO_INLINE_ERRORS, true),
+      });
     }
+    return of({ pageItems: [], totalFilteredRecords: 0 });
   }
 
   /**
    * @returns {Observable<any>} Notifications.
    */
   updateNotifications(): Observable<any> {
-    return this.http.put('/notifications', {});
+    return this.http.put('/notifications', {}, { context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) });
   }
 
   /**

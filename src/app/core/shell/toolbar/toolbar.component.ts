@@ -1,124 +1,103 @@
-/** Angular Imports */
-import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  Input,
+  EventEmitter,
+  Output,
+  HostListener,
+  ViewChild,
+  ElementRef,
+} from '@angular/core';
 import { MatSidenav } from '@angular/material/sidenav';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { Router } from '@angular/router';
-
-/** rxjs Imports */
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
-
-/** Custom Services */
+import { Subscription } from 'rxjs';
 import { AuthenticationService } from '../../authentication/authentication.service';
 
-/**
- * Toolbar component.
- */
 @Component({
   selector: 'mifosx-toolbar',
   templateUrl: './toolbar.component.html',
-  styleUrls: ['./toolbar.component.scss']
+  styleUrls: ['./toolbar.component.scss'],
 })
-export class ToolbarComponent implements OnInit {
-
-  /** Subscription to breakpoint observer for handset. */
-  isHandset$: Observable<boolean> = this.breakpointObserver.observe(Breakpoints.Handset)
-    .pipe(
-      map(result => result.matches)
-    );
-
-  /** Sets the initial state of sidenav as collapsed. Not collapsed if false. */
-  sidenavCollapsed = false;
+export class ToolbarComponent implements OnInit, OnDestroy {
+  @Input() sidenav: MatSidenav;
+  @Output() collapse = new EventEmitter<boolean>();
+  @ViewChild('accountTrigger') accountTrigger: ElementRef<HTMLButtonElement>;
+  @Input() sidenavCollapsed = false;
   username = 'User';
   officeName = '';
+  accountMenuOpen = false;
+  private breakpointSubscription: Subscription;
 
-  applications = [
-    // {
-    //   url: `http://3.16.1.81:777`,
-    //   logo: "assets/images/ametacore.svg",
-    //   title: "Core",
-    // },
-    {
-      url: `http://3.16.1.81:444`,
-      logo: 'assets/images/bancro.png',
-     title: 'Pay'
-    },
-    {
-      url: `http://3.16.1.81:304`,
-      logo: 'assets/images/bancro.png',
-      title: 'Banking',
-    },
-    {
-      url: `http://3.16.1.81:448`,
-      logo: 'assets/images/bancro.png',
-      title: 'Id',
-    },
-    {
-      url: `http://3.16.1.81:305`,
-      logo: 'assets/images/bancro.png',
-      title: 'Savings',
-    },
-  ];
+  constructor(
+    private breakpointObserver: BreakpointObserver,
+    private router: Router,
+    private authenticationService: AuthenticationService,
+  ) {}
 
-  /** Instance of sidenav. */
-  @Input() sidenav: MatSidenav;
-  /** Sidenav collapse event. */
-  @Output() collapse = new EventEmitter<boolean>();
+  get greeting(): string {
+    const hour = new Date().getHours();
+    return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  }
 
-  /**
-   * @param {BreakpointObserver} breakpointObserver Breakpoint observer to detect screen size.
-   * @param {Router} router Router for navigation.
-   * @param {AuthenticationService} authenticationService Authentication service.
-   */
-  constructor(private breakpointObserver: BreakpointObserver,
-              private router: Router,
-              private authenticationService: AuthenticationService,
-              private dialog: MatDialog) { }
+  get initials(): string {
+    return this.username
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part.charAt(0))
+      .join('')
+      .toUpperCase();
+  }
 
-  /**
-   * Subscribes to breakpoint for handset.
-   */
   ngOnInit() {
     const credentials = this.authenticationService.getCredentials();
     this.username = credentials?.staffDisplayName || credentials?.username || 'User';
     this.officeName = credentials?.officeName || '';
-
-    this.isHandset$.subscribe(isHandset => {
-      if (isHandset && this.sidenavCollapsed) {
+    this.breakpointSubscription = this.breakpointObserver.observe(Breakpoints.Handset).subscribe((result) => {
+      if (result.matches && this.sidenavCollapsed) {
         this.toggleSidenavCollapse(false);
       }
     });
   }
 
-  /**
-   * Toggles the current state of sidenav.
-   */
-  toggleSidenav() {
-    this.sidenav.toggle();
+  ngOnDestroy() {
+    this.breakpointSubscription?.unsubscribe();
   }
-
-  /**
-   * Toggles the current collapsed state of sidenav.
-   */
-  toggleSidenavCollapse(sidenavCollapsed?: boolean) {
-    this.sidenavCollapsed = sidenavCollapsed || !this.sidenavCollapsed;
+  toggleSidenav() {
+    this.sidenav?.toggle();
+  }
+  toggleSidenavCollapse(collapsed?: boolean) {
+    this.sidenavCollapsed = collapsed === undefined ? !this.sidenavCollapsed : collapsed;
     this.collapse.emit(this.sidenavCollapsed);
   }
-
-  /**
-   * Logs out the authenticated user and redirects to login page.
-   */
+  closeAccountMenu(restoreFocus: boolean = false) {
+    this.accountMenuOpen = false;
+    if (restoreFocus) {
+      this.accountTrigger.nativeElement.focus();
+    }
+  }
+  accountFocusOut(event: FocusEvent) {
+    if (event.relatedTarget && !(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node)) {
+      this.closeAccountMenu();
+    }
+  }
+  @HostListener('document:click', ['$event'])
+  closeAccountOnOutsideClick(event: MouseEvent) {
+    if (!(event.target as Element).closest('.toolbar-account')) {
+      this.closeAccountMenu();
+    }
+  }
   logout() {
-    this.authenticationService.logout()
-      .subscribe(() => this.router.navigate(['/login'], { replaceUrl: true }));
+    this.closeAccountMenu();
+    this.authenticationService.logout().subscribe(() => this.router.navigate(['/login'], { replaceUrl: true }));
   }
-
-  /**
-   * Opens Mifos JIRA Wiki page.
-   */
   help() {
-    window.open('https://mifosforge.jira.com/wiki/spaces/docs/pages/52035622/User+Manual', '_blank');
+    window.open(
+      'https://mifosforge.jira.com/wiki/spaces/docs/pages/52035622/User+Manual',
+      '_blank',
+      'noopener,noreferrer',
+    );
   }
-
 }

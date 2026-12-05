@@ -2,28 +2,28 @@
 
   <mat-horizontal-stepper class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden" labelPosition="bottom" #loansAccountStepper>
     <ng-template matStepperIcon="number">
-      <fa-icon icon="pencil-alt" size="sm"></fa-icon>
+      <mifosx-bancro-icon icon="pencil-alt" size="sm"></mifosx-bancro-icon>
     </ng-template>
 
     <ng-template matStepperIcon="edit">
-      <fa-icon icon="pencil-alt" size="sm"></fa-icon>
+      <mifosx-bancro-icon icon="pencil-alt" size="sm"></mifosx-bancro-icon>
     </ng-template>
 
     <ng-template matStepperIcon="done">
-      <fa-icon icon="check" size="sm"></fa-icon>
+      <mifosx-bancro-icon icon="check" size="sm"></mifosx-bancro-icon>
     </ng-template>
 
     <ng-template matStepperIcon="error">
-      <fa-icon icon="exclamation-triangle" size="lg"></fa-icon>
+      <mifosx-bancro-icon icon="exclamation-triangle" size="lg"></mifosx-bancro-icon>
     </ng-template>
 
     <ng-template matStepperIcon="preview">
-      <fa-icon icon="eye" size="sm"></fa-icon>
+      <mifosx-bancro-icon icon="eye" size="sm"></mifosx-bancro-icon>
     </ng-template>
 
     <mat-step [stepControl]="loansAccountDetailsForm">
 
-      <ng-template matStepLabel>DETAILS</ng-template>
+      <ng-template matStepLabel><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>Details</ng-template>
 
       <mifosx-loans-account-details-step [loansAccountTemplate]="loansAccountTemplate"
         (loansAccountProductTemplate)="setTemplate($event)" #loansAccountDetailsForm>
@@ -33,7 +33,7 @@
 
     <mat-step [stepControl]="loansAccountTermsForm">
 
-      <ng-template matStepLabel>TERMS</ng-template>
+      <ng-template matStepLabel><mifosx-bancro-icon icon="list" aria-hidden="true"></mifosx-bancro-icon>Terms</ng-template>
 
       <mifosx-loans-account-terms-step #loanAccountTerms [loansAccountProductTemplate]="loansAccountProductTemplate"
       [loansAccountTemplate] = "loansAccountTemplate" [collateralOptions]="collateralOptions"
@@ -44,7 +44,7 @@
 
     <mat-step>
 
-      <ng-template matStepLabel>CHARGES</ng-template>
+      <ng-template matStepLabel><mifosx-bancro-icon icon="coins" aria-hidden="true"></mifosx-bancro-icon>Charges</ng-template>
 
       <mifosx-loans-account-charges-step #loanAccountCharges [loansAccountProductTemplate]="loansAccountProductTemplate"
         [loansAccountTemplate]="loansAccountTemplate"
@@ -55,7 +55,7 @@
 
     <mat-step state="repayment" *ngIf="loansAccountFormValid" completed>
 
-      <ng-template matStepLabel>REPAYMENT SCHEDULE</ng-template>
+      <ng-template matStepLabel><mifosx-bancro-icon icon="calendar-alt" aria-hidden="true"></mifosx-bancro-icon>Repayment schedule</ng-template>
 
       <mifosx-loans-account-schedule-step #loanAccountSchedule [loansAccountTemplate]="loansAccountTemplate"
         [loansAccountProductTemplate]="loansAccountProductTemplate" [loansAccount]="loansAccount" [currencyCode]="currencyCode">
@@ -65,7 +65,7 @@
 
     <mat-step *ngFor="let datatable of datatables">
 
-      <ng-template matStepLabel>{{datatable.registeredTableName}}</ng-template>
+      <ng-template matStepLabel><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>{{datatable.registeredTableName}}</ng-template>
 
       <mifosx-loans-account-datatable-step [datatableData]="datatable" #dtloan></mifosx-loans-account-datatable-step>
 
@@ -73,7 +73,7 @@
 
     <mat-step state="preview" *ngIf="loansAccountFormValid" completed>
 
-      <ng-template matStepLabel>PREVIEW</ng-template>
+      <ng-template matStepLabel><mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon>Preview</ng-template>
 
       <mifosx-loans-account-preview-step [loansAccountTemplate]="loansAccountTemplate"
         [loansAccountProductTemplate]="loansAccountProductTemplate" [loansAccount]="loansAccount" (submit)="submit()">

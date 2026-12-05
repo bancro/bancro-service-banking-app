@@ -65,10 +65,10 @@ describe('TwoFactorAuthenticationComponent', () => {
 
   it('uses the approved neutral card and violet emblem for authenticator verification', () => {
     expect(getComputedStyle(fixture.nativeElement.querySelector('.mfa-card')).backgroundColor).toBe('rgb(255, 255, 255)');
-    expect(getComputedStyle(fixture.nativeElement.querySelector('.mfa-emblem')).backgroundColor).toBe('rgb(132, 40, 245)');
+    expect(getComputedStyle(fixture.nativeElement.querySelector('.mfa-emblem')).backgroundColor).toBe('rgb(117, 73, 232)');
     const verify: HTMLButtonElement = fixture.nativeElement.querySelector('button[type="submit"]');
     expect(verify.disabled).toBe(true);
-    expect(verify.querySelector('fa-icon')).toBeTruthy();
+    expect(verify.querySelector('mifosx-bancro-icon svg use')).toBeTruthy();
     expect(verify.classList.contains('bc-button')).toBe(true);
     expect(verify.hasAttribute('mat-flat-button')).toBe(false);
     expect(fixture.nativeElement.querySelector('mat-spinner')).toBeNull();
@@ -86,7 +86,7 @@ describe('TwoFactorAuthenticationComponent', () => {
       expect(buttons.length).toBeGreaterThan(1);
       buttons.forEach(button => {
         expect(button.textContent.trim()).toBeTruthy();
-        expect(button.querySelector('fa-icon, svg')).toBeTruthy();
+        expect(button.querySelector('mifosx-bancro-icon svg use, svg')).toBeTruthy();
       });
     });
   }

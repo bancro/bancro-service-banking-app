@@ -7,10 +7,10 @@
     </div>
     <div #buttonDashboard class="workspace-actions">
       <span class="office-chip" *ngIf="officeName"
-        ><fa-icon icon="building" aria-hidden="true"></fa-icon>{{ officeName }}</span
+        ><mifosx-bancro-icon icon="building" aria-hidden="true"></mifosx-bancro-icon>{{ officeName }}</span
       >
       <a class="bc-button bc-button-primary" [routerLink]="['/dashboard']"
-        ><fa-icon icon="tachometer-alt" aria-hidden="true"></fa-icon><span>Open dashboard</span></a
+        ><mifosx-bancro-icon icon="tachometer-alt" aria-hidden="true"></mifosx-bancro-icon><span>Open overview</span></a
       >
     </div>
   </header>
@@ -18,8 +18,8 @@
   <section class="workspace-shortcuts" aria-label="Banking workspaces">
     <a class="workspace-tile tile-blue" [routerLink]="['/clients']">
       <span class="tile-top"
-        ><span class="tile-icon"><fa-icon icon="users" aria-hidden="true"></fa-icon></span
-        ><fa-icon icon="arrow-right" aria-hidden="true"></fa-icon
+        ><span class="tile-icon"><mifosx-bancro-icon icon="users" aria-hidden="true"></mifosx-bancro-icon></span
+        ><mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon
       ></span>
       <span class="tile-eyebrow">CUSTOMER BANKING</span><strong>People. Accounts.<br />One connected view.</strong
       ><span class="tile-caption">Explore your customers</span>
@@ -30,16 +30,16 @@
       *mifosxHasPermission="'READ_BANCRO_TELLER_WORKSTATION'"
     >
       <span class="tile-top"
-        ><span class="tile-icon"><fa-icon icon="university" aria-hidden="true"></fa-icon></span
-        ><fa-icon icon="arrow-right" aria-hidden="true"></fa-icon
+        ><span class="tile-icon"><mifosx-bancro-icon icon="university" aria-hidden="true"></mifosx-bancro-icon></span
+        ><mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon
       ></span>
       <span class="tile-eyebrow">BRANCH OPERATIONS</span><strong>Start your day.<br />Keep things moving.</strong
       ><span class="tile-caption">Open teller workstation</span>
     </a>
     <a class="workspace-tile tile-lime" [routerLink]="['/payments']" *mifosxHasPermission="'READ_BANCRO_PAYMENT'">
       <span class="tile-top"
-        ><span class="tile-icon"><fa-icon icon="money-check" aria-hidden="true"></fa-icon></span
-        ><fa-icon icon="arrow-right" aria-hidden="true"></fa-icon
+        ><span class="tile-icon"><mifosx-bancro-icon icon="money-check" aria-hidden="true"></mifosx-bancro-icon></span
+        ><mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon
       ></span>
       <span class="tile-eyebrow">PAYMENT OPERATIONS</span><strong>Every payment.<br />Easy to follow.</strong
       ><span class="tile-caption">Review payment activity</span>
@@ -53,11 +53,11 @@
           <p class="eyebrow">QUICK NAVIGATION</p>
           <h2 id="activity-search-title">Where would you like to go?</h2>
         </div>
-        <span class="panel-icon"><fa-icon icon="search" aria-hidden="true"></fa-icon></span>
+        <span class="panel-icon"><mifosx-bancro-icon icon="search" aria-hidden="true"></mifosx-bancro-icon></span>
       </header>
       <label class="bc-field" for="home-activity-search">Search activities</label>
       <div class="activity-search">
-        <fa-icon icon="search" aria-hidden="true"></fa-icon
+        <mifosx-bancro-icon icon="search" aria-hidden="true"></mifosx-bancro-icon
         ><input
           id="home-activity-search"
           class="bc-input"
@@ -76,7 +76,7 @@
           <ul class="activity-results">
             <li *ngFor="let activity of matches | slice: 0 : 8">
               <a [routerLink]="activity.path"
-                ><fa-icon icon="arrow-right" aria-hidden="true"></fa-icon><span>{{ activity.activity }}</span></a
+                ><mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon><span>{{ activity.activity }}</span></a
               >
             </li>
           </ul>
@@ -84,7 +84,7 @@
       </ng-container>
       <ng-template #searchHint
         ><div class="search-hint">
-          <span class="hint-symbol"><fa-icon icon="search" aria-hidden="true"></fa-icon></span
+          <span class="hint-symbol"><mifosx-bancro-icon icon="search" aria-hidden="true"></mifosx-bancro-icon></span
           ><strong>Everything is within reach</strong>
           <p>Find an activity by name, then open it from the results.</p>
         </div></ng-template
@@ -97,28 +97,28 @@
           <p class="eyebrow">YOUR EVERYDAY ESSENTIALS</p>
           <h2 id="quick-links-title">Quick access</h2>
         </div>
-        <span class="panel-icon"><fa-icon icon="check-circle" aria-hidden="true"></fa-icon></span>
+        <span class="panel-icon"><mifosx-bancro-icon icon="check-circle" aria-hidden="true"></mifosx-bancro-icon></span>
       </header>
       <div class="quick-links">
         <a [routerLink]="['/clients']"
-          ><span class="quick-icon"><fa-icon icon="users" aria-hidden="true"></fa-icon></span
+          ><span class="quick-icon"><mifosx-bancro-icon icon="users" aria-hidden="true"></mifosx-bancro-icon></span
           ><span><strong>Customer directory</strong><small>Profiles, accounts and identity records</small></span
-          ><fa-icon icon="chevron-right" aria-hidden="true"></fa-icon
+          ><mifosx-bancro-icon icon="chevron-right" aria-hidden="true"></mifosx-bancro-icon
         ></a>
         <a [routerLink]="['/reconciliation']" *mifosxHasPermission="'READ_BANCRO_RECONCILIATION'"
-          ><span class="quick-icon"><fa-icon icon="random" aria-hidden="true"></fa-icon></span
+          ><span class="quick-icon"><mifosx-bancro-icon icon="random" aria-hidden="true"></mifosx-bancro-icon></span
           ><span><strong>Settlement &amp; reconciliation</strong><small>Matches, batches and exceptions</small></span
-          ><fa-icon icon="chevron-right" aria-hidden="true"></fa-icon
+          ><mifosx-bancro-icon icon="chevron-right" aria-hidden="true"></mifosx-bancro-icon
         ></a>
         <a [routerLink]="['/reports']"
-          ><span class="quick-icon"><fa-icon icon="chart-bar" aria-hidden="true"></fa-icon></span
+          ><span class="quick-icon"><mifosx-bancro-icon icon="chart-bar" aria-hidden="true"></mifosx-bancro-icon></span
           ><span><strong>Bancro reports</strong><small>Explore operational and financial reports</small></span
-          ><fa-icon icon="chevron-right" aria-hidden="true"></fa-icon
+          ><mifosx-bancro-icon icon="chevron-right" aria-hidden="true"></mifosx-bancro-icon
         ></a>
         <a [routerLink]="['/activity-trail']" *mifosxHasPermission="'READ_BANCRO_ACTIVITY_TRAIL'"
-          ><span class="quick-icon"><fa-icon icon="history" aria-hidden="true"></fa-icon></span
+          ><span class="quick-icon"><mifosx-bancro-icon icon="history" aria-hidden="true"></mifosx-bancro-icon></span
           ><span><strong>Activity trail</strong><small>Follow the history behind each action</small></span
-          ><fa-icon icon="chevron-right" aria-hidden="true"></fa-icon
+          ><mifosx-bancro-icon icon="chevron-right" aria-hidden="true"></mifosx-bancro-icon
         ></a>
       </div>
     </section>
@@ -126,25 +126,25 @@
 </div>
 
 <ng-template #templateButtonDashboard let-popover="popover">
-  <h2>{{ "labels.heading.Dashboard" | translate }}</h2>
-  <p class="mw300">{{ "labels.text.This will navigate the user to the dashboard component." | translate }}</p>
+  <h2>Overview</h2>
+  <p class="mw300">Open the banking overview.</p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button
       type="button"
       class="bc-button bc-button-secondary"
       (click)="popover.close(); configurationWizardService.closeConfigWizard()"
     >
-      <fa-icon icon="times" aria-hidden="true"></fa-icon><span>{{ "labels.buttons.Close" | translate }}</span>
+      <mifosx-bancro-icon icon="times" aria-hidden="true"></mifosx-bancro-icon><span>{{ "labels.buttons.Close" | translate }}</span>
     </button>
     <button type="button" class="bc-button bc-button-primary" (click)="popover.close(); previousStep()">
-      <fa-icon icon="arrow-left" aria-hidden="true"></fa-icon><span>{{ "labels.buttons.Back" | translate }}</span>
+      <mifosx-bancro-icon icon="arrow-left" aria-hidden="true"></mifosx-bancro-icon><span>{{ "labels.buttons.Back" | translate }}</span>
     </button>
     <button
       type="button"
       class="bc-button bc-button-primary"
       (click)="popover.close(); showPopover(templateSearchActivity, searchActivity, 'bottom', true)"
     >
-      <fa-icon icon="arrow-right" aria-hidden="true"></fa-icon><span>{{ "labels.buttons.Next" | translate }}</span>
+      <mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon><span>{{ "labels.buttons.Next" | translate }}</span>
     </button>
   </div>
 </ng-template>
@@ -158,17 +158,17 @@
       class="bc-button bc-button-secondary"
       (click)="popover.close(); configurationWizardService.closeConfigWizard()"
     >
-      <fa-icon icon="times" aria-hidden="true"></fa-icon><span>{{ "labels.buttons.Close" | translate }}</span>
+      <mifosx-bancro-icon icon="times" aria-hidden="true"></mifosx-bancro-icon><span>{{ "labels.buttons.Close" | translate }}</span>
     </button>
     <button
       type="button"
       class="bc-button bc-button-primary"
       (click)="popover.close(); showPopover(templateButtonDashboard, buttonDashboard, 'bottom', true)"
     >
-      <fa-icon icon="arrow-left" aria-hidden="true"></fa-icon><span>{{ "labels.buttons.Back" | translate }}</span>
+      <mifosx-bancro-icon icon="arrow-left" aria-hidden="true"></mifosx-bancro-icon><span>{{ "labels.buttons.Back" | translate }}</span>
     </button>
     <button type="button" class="bc-button bc-button-primary" (click)="popover.close(); nextStep()">
-      <fa-icon icon="arrow-right" aria-hidden="true"></fa-icon><span>{{ "labels.buttons.Next" | translate }}</span>
+      <mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon><span>{{ "labels.buttons.Next" | translate }}</span>
     </button>
   </div>
 </ng-template>

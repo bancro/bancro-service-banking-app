@@ -1,15 +1,10 @@
-<h1 mat-dialog-title>View Client Signature</h1>
-
-<div *ngIf="signatureId" mat-dialog-content>
-  <img [src]="signatureImage" alt="Signature">
-</div>
-
-<div *ngIf="!signatureId" mat-dialog-content>
-  <p>Client Signature is not provided.</p>
-</div>
-
-<mat-dialog-actions align="end">
-  <button mat-raised-button mat-dialog-close>Close</button>
-  <button mat-raised-button *ngIf="signatureId" color="warn" [mat-dialog-close]="{ delete: true }">Delete</button>
-  <button mat-raised-button color="primary" [mat-dialog-close]="{ upload: true }">{{ signatureId ? 'Reupload' : 'Upload'}}</button>
-</mat-dialog-actions>
+<section class="signature-view">
+  <h2 mat-dialog-title><mifosx-bancro-icon icon="pen" aria-hidden="true"></mifosx-bancro-icon>Customer signature</h2>
+  <div class="signature-content" [attr.aria-busy]="loading">
+    <p *ngIf="loading" role="status"><span class="bc-spinner" aria-hidden="true"></span>Loading signature…</p>
+    <div *ngIf="error" class="signature-error" role="alert"><p>{{ error }}</p><button type="button" class="bc-button bc-button-secondary" (click)="load()"><mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon>Retry</button></div>
+    <img *ngIf="signatureImage && !loading && !error" [src]="signatureUrl" alt="Customer signature" />
+    <div class="signature-empty" *ngIf="!signatureId"><mifosx-bancro-icon icon="pen" aria-hidden="true"></mifosx-bancro-icon><h3>No signature on file</h3><p>Upload a clear PNG or JPEG image of the customer's signature.</p></div>
+  </div>
+  <footer class="signature-actions"><button type="button" class="bc-button bc-button-secondary" mat-dialog-close><mifosx-bancro-icon icon="times" aria-hidden="true"></mifosx-bancro-icon>Close</button><ng-container *ngIf="signatureId"><button type="button" class="bc-button bc-button-danger" *mifosxHasPermission="'DELETE_DOCUMENT'" [mat-dialog-close]="{ delete: true }"><mifosx-bancro-icon icon="trash" aria-hidden="true"></mifosx-bancro-icon>Delete</button><button type="button" class="bc-button bc-button-primary" *mifosxHasPermission="'UPDATE_DOCUMENT'" [mat-dialog-close]="{ upload: true }"><mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon>Replace signature</button></ng-container><ng-container *ngIf="!signatureId"><button type="button" class="bc-button bc-button-primary" *mifosxHasPermission="'CREATE_DOCUMENT'" [mat-dialog-close]="{ upload: true }"><mifosx-bancro-icon icon="upload" aria-hidden="true"></mifosx-bancro-icon>Upload signature</button></ng-container></footer>
+</section>

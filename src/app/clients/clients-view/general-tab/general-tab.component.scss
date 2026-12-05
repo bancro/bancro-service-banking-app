@@ -1,9 +1,21 @@
+.summary-metric mifosx-bancro-icon {
+  font-size: 18px;
+  color: var(--bancro-brand);
+}
+
 .tab-container {
-  padding: 1%;
-  margin: 1%;
+  padding: 0;
+  margin: 0;
 
   h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     margin: 1% auto;
+  }
+
+  h3 mifosx-bancro-icon {
+    color: var(--bancro-brand);
   }
 
   .performance-history-container {
@@ -27,13 +39,6 @@
       cursor: pointer;
     }
 
-    .account-action-button {
-      min-width: 26px;
-      padding: 0 6px;
-      margin: 4px;
-      line-height: 25px;
-    }
-
     .select-row:hover {
       cursor: pointer;
     }
@@ -41,10 +46,125 @@
 }
 
 .heading-content {
-  margin-bottom: 1%;
-  margin-top: 1%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 19px 22px;
+  border-bottom: 1px solid var(--bancro-line);
 }
 
 .heading-name {
   display: block;
+}
+
+.performance-summary {
+  margin-bottom: 28px;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.summary-metric {
+  border: 1px solid var(--bancro-line);
+  border-radius: 14px;
+  min-width: 0;
+  background: #fff;
+  padding: 16px 18px;
+}
+
+.summary-metric h4 {
+  color: var(--bancro-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 10px 0 6px;
+}
+
+.summary-metric strong {
+  color: var(--bancro-ink);
+  overflow-wrap: anywhere;
+  font-size: 23px;
+  font-weight: 600;
+}
+
+.summary-state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--bancro-muted);
+  padding: 16px 0;
+}
+
+.summary-error {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #f5cad3;
+  border-radius: 12px;
+  color: #a02340;
+  background: #fff5f7;
+}
+
+@media (max-width: 650px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .summary-metric:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.account-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: #f3edff;
+  color: var(--bancro-brand);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.heading-content button mifosx-bancro-icon {
+  margin-right: 7px;
+}
+
+.account-section {
+  margin: 0 0 20px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.heading-content h3 {
+  margin: 0;
+}
+
+.account-table-scroll {
+  overflow: auto;
+  width: 100%;
+}
+
+.empty-grid {
+  text-align: center;
+  color: var(--bancro-muted);
+}
+
+.tab-container table .account-action-button {
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  min-width: 34px;
+  padding: 6px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--bancro-brand);
+  box-shadow: none;
 }

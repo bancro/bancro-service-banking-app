@@ -1,4 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, TemplateRef, ViewContainerRef } from '@angular/core';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { Subject, Subscription } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TellerWorkstationService } from './teller-workstation.service';
 import { AuthenticationService } from '../core/authentication/authentication.service';
@@ -6,9 +9,18 @@ import { AuthenticationService } from '../core/authentication/authentication.ser
 @Component({
   selector: 'mifosx-teller-workstation',
   templateUrl: './teller-workstation.component.html',
-  styleUrls: ['./teller-workstation.component.scss']
+  styleUrls: ['./teller-workstation.component.scss'],
 })
-export class TellerWorkstationComponent implements OnInit {
+export class TellerWorkstationComponent implements OnInit, OnDestroy {
+  private destroyed = new Subject<void>();
+  commandDialog: MatDialogRef<any>;
+  commandReview: any;
+  commandAction: 'APPROVE' | 'REJECT' | 'WITHDRAW';
+  commandNote = '';
+  commandError = '';
+  commandBusy = new Set<string>();
+  private sourceRequest: Subscription;
+  private destinationRequest: Subscription;
   form: FormGroup;
   balanceForm: FormGroup;
   cashControlForm: FormGroup;
@@ -24,6 +36,10 @@ export class TellerWorkstationComponent implements OnInit {
   transactions: any[] = [];
   pendingCommands: any[] = [];
   pendingCashControls: any[] = [];
+  commandsLoading = false;
+  commandsError = '';
+  cashControlsLoading = false;
+  cashControlsError = '';
   eodReport: any;
   loading = false;
   posting = false;
@@ -38,17 +54,19 @@ export class TellerWorkstationComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private tellerService: TellerWorkstationService,
-    private authenticationService: AuthenticationService
+    private authenticationService: AuthenticationService,
+    private dialog: MatDialog,
+    private viewContainerRef: ViewContainerRef,
   ) {
     this.permissions = this.authenticationService.getCredentials()?.permissions || [];
     this.balanceForm = this.fb.group({
       declaredCash: [null, [Validators.required, Validators.min(0)]],
-      note: ['']
+      note: [''],
     });
     this.cashControlForm = this.fb.group({
       operationType: ['ALLOCATE', Validators.required],
       amount: [null, [Validators.required, Validators.min(0.01)]],
-      note: ['']
+      note: [''],
     });
     this.form = this.fb.group({
       operation: ['CASH_DEPOSIT', Validators.required],
@@ -62,24 +80,51 @@ export class TellerWorkstationComponent implements OnInit {
       paymentTypeId: [null],
       narration: [''],
       idempotencyKey: [''],
-      simulationOutcome: ['SUCCESS']
+      simulationOutcome: ['SUCCESS'],
     });
   }
 
   ngOnInit(): void {
-    this.form.get('operation').valueChanges.subscribe(() => {
-      this.account = null;
-      this.destinationAccount = null;
-      this.nameEnquiryResult = null;
-      this.receipt = null;
-      this.error = '';
-    });
-    this.form.get('destinationBankCode').valueChanges.subscribe(() => (this.nameEnquiryResult = null));
-    this.form.get('beneficiaryAccount').valueChanges.subscribe(() => (this.nameEnquiryResult = null));
-    this.form.get('externalRail').valueChanges.subscribe(() => {
-      this.nameEnquiryResult = null;
-      this.form.patchValue({ destinationBankCode: '', beneficiaryName: '' }, { emitEvent: false });
-    });
+    this.form
+      .get('operation')
+      .valueChanges.pipe(takeUntil(this.destroyed))
+      .subscribe(() => {
+        this.form.patchValue({ accountNo: '', destinationAccountNo: '' });
+        this.account = null;
+        this.destinationAccount = null;
+        this.nameEnquiryResult = null;
+        this.receipt = null;
+        this.error = '';
+      });
+    this.form
+      .get('accountNo')
+      .valueChanges.pipe(takeUntil(this.destroyed))
+      .subscribe(() => {
+        this.sourceRequest?.unsubscribe();
+        this.account = null;
+      });
+    this.form
+      .get('destinationAccountNo')
+      .valueChanges.pipe(takeUntil(this.destroyed))
+      .subscribe(() => {
+        this.destinationRequest?.unsubscribe();
+        this.destinationAccount = null;
+      });
+    this.form
+      .get('destinationBankCode')
+      .valueChanges.pipe(takeUntil(this.destroyed))
+      .subscribe(() => (this.nameEnquiryResult = null));
+    this.form
+      .get('beneficiaryAccount')
+      .valueChanges.pipe(takeUntil(this.destroyed))
+      .subscribe(() => (this.nameEnquiryResult = null));
+    this.form
+      .get('externalRail')
+      .valueChanges.pipe(takeUntil(this.destroyed))
+      .subscribe(() => {
+        this.nameEnquiryResult = null;
+        this.form.patchValue({ destinationBankCode: '', beneficiaryName: '' }, { emitEvent: false });
+      });
     if (this.canReadPayments()) {
       this.loadNibssReferenceData();
     }
@@ -91,6 +136,12 @@ export class TellerWorkstationComponent implements OnInit {
     this.error = '';
     this.sessionUnavailable = false;
     this.sessionSetupMessage = '';
+    this.loadControls();
+    if (!this.hasPermission('READ_BANCRO_TELLER_WORKSTATION')) {
+      this.session = null;
+      this.loading = false;
+      return;
+    }
     this.tellerService.session('NGN').subscribe({
       next: (session: any) => {
         this.session = session;
@@ -100,7 +151,6 @@ export class TellerWorkstationComponent implements OnInit {
         }
         this.loading = false;
         this.loadTransactions();
-        this.loadControls();
         this.loadEod();
       },
       error: (e: any) => {
@@ -111,10 +161,17 @@ export class TellerWorkstationComponent implements OnInit {
           this.sessionSetupMessage = this.sessionProblemText(e);
           this.error = '';
         } else {
-          this.error = this.errorText(e, 'We could not load your teller workspace. Please try again or contact a supervisor.');
+          this.error = this.errorText(
+            e,
+            'We could not load your teller workspace. Please try again or contact a supervisor.',
+          );
         }
-      }
+      },
     });
+  }
+
+  canPostTransactions(): boolean {
+    return this.hasPermission('CREATE_BANCRO_TELLER_WORKSTATION');
   }
 
   loadControls(): void {
@@ -123,12 +180,38 @@ export class TellerWorkstationComponent implements OnInit {
       this.pendingCashControls = [];
       return;
     }
+    this.commandsLoading = true;
+    this.commandsError = '';
+    this.cashControlsLoading = true;
+    this.cashControlsError = '';
     this.tellerService
-      .commands('PENDING_APPROVAL')
-      .subscribe({ next: x => (this.pendingCommands = x || []), error: () => (this.pendingCommands = []) });
+      .commands('OPEN')
+      .pipe(takeUntil(this.destroyed))
+      .subscribe({
+        next: (x) => {
+          this.pendingCommands = x || [];
+          this.commandsLoading = false;
+        },
+        error: () => {
+          this.pendingCommands = [];
+          this.commandsLoading = false;
+          this.commandsError = 'Transaction approvals could not be loaded. Refresh to try again.';
+        },
+      });
     this.tellerService
       .cashControl('PENDING')
-      .subscribe({ next: x => (this.pendingCashControls = x || []), error: () => (this.pendingCashControls = []) });
+      .pipe(takeUntil(this.destroyed))
+      .subscribe({
+        next: (x) => {
+          this.pendingCashControls = x || [];
+          this.cashControlsLoading = false;
+        },
+        error: () => {
+          this.pendingCashControls = [];
+          this.cashControlsLoading = false;
+          this.cashControlsError = 'Vault cash approvals could not be loaded. Refresh to try again.';
+        },
+      });
   }
 
   loadEod(): void {
@@ -138,7 +221,7 @@ export class TellerWorkstationComponent implements OnInit {
     }
     this.tellerService
       .tellerEod(this.session.cashierId)
-      .subscribe({ next: x => (this.eodReport = x), error: () => (this.eodReport = null) });
+      .subscribe({ next: (x) => (this.eodReport = x), error: () => (this.eodReport = null) });
   }
 
   loadNibssReferenceData(): void {
@@ -149,17 +232,23 @@ export class TellerWorkstationComponent implements OnInit {
           this.form.patchValue({ destinationBankCode: this.institutions[0].institutionCode });
         }
       },
-      error: () => (this.institutions = [])
+      error: () => (this.institutions = []),
     });
-    this.tellerService.nibssStatus().subscribe({ next: x => (this.nibssStatus = x), error: () => (this.nibssStatus = null) });
+    this.tellerService
+      .nibssStatus()
+      .subscribe({ next: (x) => (this.nibssStatus = x), error: () => (this.nibssStatus = null) });
     this.tellerService
       .npsParticipants()
-      .subscribe({ next: x => (this.npsParticipants = x || []), error: () => (this.npsParticipants = []) });
-    this.tellerService.npsStatus().subscribe({ next: x => (this.npsStatus = x), error: () => (this.npsStatus = null) });
+      .subscribe({ next: (x) => (this.npsParticipants = x || []), error: () => (this.npsParticipants = []) });
+    this.tellerService
+      .npsStatus()
+      .subscribe({ next: (x) => (this.npsStatus = x), error: () => (this.npsStatus = null) });
   }
 
   loadTransactions(): void {
-    this.tellerService.transactions(50).subscribe({ next: x => (this.transactions = x || []), error: () => (this.transactions = []) });
+    this.tellerService
+      .transactions(50)
+      .subscribe({ next: (x) => (this.transactions = x || []), error: () => (this.transactions = []) });
   }
 
   lookupSource(): void {
@@ -168,13 +257,21 @@ export class TellerWorkstationComponent implements OnInit {
       return;
     }
     this.error = '';
-    this.tellerService.lookupAccount(accountNo).subscribe({
-      next: x => (this.account = x),
-      error: e => {
-        this.account = null;
-        this.error = this.errorText(e, 'Account was not found.');
-      }
-    });
+    this.sourceRequest?.unsubscribe();
+    this.sourceRequest = this.tellerService
+      .lookupAccount(accountNo)
+      .pipe(takeUntil(this.destroyed))
+      .subscribe({
+        next: (x) => {
+          if (this.form.get('accountNo').value === accountNo) {
+            this.account = x;
+          }
+        },
+        error: (e) => {
+          this.account = null;
+          this.error = this.errorText(e, 'Account was not found.');
+        },
+      });
   }
 
   lookupDestination(): void {
@@ -183,13 +280,21 @@ export class TellerWorkstationComponent implements OnInit {
       return;
     }
     this.error = '';
-    this.tellerService.lookupAccount(accountNo).subscribe({
-      next: x => (this.destinationAccount = x),
-      error: e => {
-        this.destinationAccount = null;
-        this.error = this.errorText(e, 'Destination account was not found.');
-      }
-    });
+    this.destinationRequest?.unsubscribe();
+    this.destinationRequest = this.tellerService
+      .lookupAccount(accountNo)
+      .pipe(takeUntil(this.destroyed))
+      .subscribe({
+        next: (x) => {
+          if (this.form.get('destinationAccountNo').value === accountNo) {
+            this.destinationAccount = x;
+          }
+        },
+        error: (e) => {
+          this.destinationAccount = null;
+          this.error = this.errorText(e, 'Destination account was not found.');
+        },
+      });
   }
 
   runNameEnquiry(): void {
@@ -203,28 +308,30 @@ export class TellerWorkstationComponent implements OnInit {
     this.error = '';
     this.message = '';
     this.tellerService.nameEnquiry(bankCode, beneficiaryAccount).subscribe({
-      next: x => {
+      next: (x) => {
         this.nameEnquiryResult = x;
         this.enquiring = false;
         this.message = `Beneficiary confirmed: ${x.accountName}`;
       },
-      error: e => {
+      error: (e) => {
         this.nameEnquiryResult = null;
         this.enquiring = false;
         this.error = this.errorText(e, 'Name enquiry failed.');
-      }
+      },
     });
   }
 
   post(): void {
+    if (this.posting) {
+      return;
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
     const raw = this.form.value;
     const operation = raw.operation;
-    if (!this.account) {
-      this.lookupSource();
+    if (!this.account || this.account.accountNo !== raw.accountNo) {
       this.error = 'Confirm the customer account before posting.';
       return;
     }
@@ -232,7 +339,10 @@ export class TellerWorkstationComponent implements OnInit {
       this.error = 'The source/customer account is not active.';
       return;
     }
-    if (operation === 'INTERNAL_TRANSFER' && !this.destinationAccount) {
+    if (
+      operation === 'INTERNAL_TRANSFER' &&
+      (!this.destinationAccount || this.destinationAccount.accountNo !== raw.destinationAccountNo)
+    ) {
       this.error = 'Confirm the destination account before posting.';
       return;
     }
@@ -246,6 +356,11 @@ export class TellerWorkstationComponent implements OnInit {
     }
     if (operation === 'EXTERNAL_TRANSFER' && raw.externalRail === 'NPS' && !(raw.beneficiaryName || '').trim()) {
       this.error = 'Enter the NPS beneficiary name before posting.';
+      return;
+    }
+
+    if (operation === 'INTERNAL_TRANSFER' && this.account.accountNo === this.destinationAccount.accountNo) {
+      this.error = 'Choose a destination account different from the source account.';
       return;
     }
 
@@ -266,7 +381,9 @@ export class TellerWorkstationComponent implements OnInit {
         destinationName: raw.externalRail === 'NPS' ? raw.beneficiaryName : this.nameEnquiryResult?.accountName,
         nameEnquiryReference: raw.externalRail === 'NIP' ? this.nameEnquiryResult?.enquiryReference : undefined,
         simulationOutcome:
-          (raw.externalRail === 'NIP' ? this.nibssStatus?.mode : this.npsStatus?.mode) === 'SIMULATOR' ? raw.simulationOutcome : undefined
+          (raw.externalRail === 'NIP' ? this.nibssStatus?.mode : this.npsStatus?.mode) === 'SIMULATOR'
+            ? raw.simulationOutcome
+            : undefined,
       };
     }
 
@@ -274,7 +391,7 @@ export class TellerWorkstationComponent implements OnInit {
     this.error = '';
     this.message = '';
     this.tellerService.submitCommand(operation, payload, key).subscribe({
-      next: command => {
+      next: (command) => {
         this.posting = false;
         const status = command.status;
         if (status === 'PENDING_APPROVAL') {
@@ -297,28 +414,116 @@ export class TellerWorkstationComponent implements OnInit {
           this.lookupDestination();
         }
       },
-      error: e => {
+      error: (e) => {
         this.error = this.errorText(e, 'Unable to submit teller transaction.');
         this.posting = false;
-      }
+      },
     });
   }
 
-  decideCommand(row: any, action: 'APPROVE' | 'REJECT'): void {
-    const note = action === 'REJECT' ? window.prompt('Reason for rejection') : 'Approved from Teller Workstation';
-    if (action === 'REJECT' && !note) {
+  isCommandMaker(row: any): boolean {
+    return row.requested_by === this.authenticationService.getCredentials()?.userId;
+  }
+
+  decideCommand(row: any, action: 'APPROVE' | 'REJECT' | 'WITHDRAW', template: TemplateRef<any>): void {
+    const allowed =
+      action === 'WITHDRAW'
+        ? this.isCommandMaker(row) && ['PENDING_APPROVAL', 'APPROVED'].includes(row.status)
+        : !this.isCommandMaker(row) && row.status === 'PENDING_APPROVAL';
+    if (!allowed || this.commandDialog) {
       return;
     }
-    this.tellerService.decideCommand(row.id, action, note || '').subscribe({
-      next: x => {
-        this.message = `Teller command ${x.request_reference} ${x.status}.`;
-        if (x.status === 'EXECUTED' && x.result_reference) {
-          this.loadReceipt(x.result_reference);
-        }
-        this.refresh();
-      },
-      error: e => (this.error = this.errorText(e, `Unable to ${action.toLowerCase()} teller command.`))
+    this.commandReview = row;
+    this.commandAction = action;
+    this.commandNote = '';
+    this.commandError = '';
+    this.commandDialog = this.dialog.open(template, {
+      width: '680px',
+      maxWidth: 'calc(100vw - 32px)',
+      maxHeight: '92vh',
+      panelClass: 'bancro-payment-dialog',
+      viewContainerRef: this.viewContainerRef,
+      ariaLabelledBy: 'teller-approval-title',
+      autoFocus: 'dialog',
     });
+    this.commandDialog
+      .afterClosed()
+      .pipe(takeUntil(this.destroyed))
+      .subscribe(() => (this.commandDialog = null));
+  }
+
+  closeCommand(): void {
+    if (!this.commandBusy.has(this.commandReview?.id)) {
+      this.commandDialog?.close();
+    }
+  }
+
+  saveCommandDecision(): void {
+    const row = this.commandReview;
+    const note = this.commandNote.trim();
+    if (
+      !row ||
+      (this.commandAction === 'WITHDRAW' ? !this.isCommandMaker(row) : this.isCommandMaker(row)) ||
+      this.commandBusy.has(row.id)
+    ) {
+      return;
+    }
+    if (note.length > 500 || (this.commandAction !== 'APPROVE' && !note)) {
+      this.commandError = 'Enter a reason of at most 500 characters.';
+      return;
+    }
+    this.commandBusy.add(row.id);
+    this.commandError = '';
+    this.commandDialog.disableClose = true;
+    const request =
+      this.commandAction === 'WITHDRAW'
+        ? this.tellerService.withdrawCommand(row.id, note)
+        : this.tellerService.decideCommand(row.id, this.commandAction, note);
+    request.pipe(takeUntil(this.destroyed)).subscribe({
+      next: (result) => {
+        this.commandBusy.delete(row.id);
+        this.commandDialog.disableClose = false;
+        this.closeCommand();
+        this.message =
+          result.status === 'APPROVED'
+            ? `Request ${result.request_reference} approved. The originating teller can now execute it.`
+            : `Request ${result.request_reference} ${
+                result.status === 'WITHDRAWN' ? 'withdrawn without posting' : 'rejected'
+              }.`;
+        this.loadControls();
+        this.loadEod();
+      },
+      error: (e) => {
+        this.commandBusy.delete(row.id);
+        this.commandDialog.disableClose = false;
+        this.commandError = this.errorText(e, 'Unable to save the decision.');
+      },
+    });
+  }
+
+  executeCommand(row: any): void {
+    if (row.status !== 'APPROVED' || !this.isCommandMaker(row) || this.commandBusy.has(row.id)) {
+      return;
+    }
+    this.commandBusy.add(row.id);
+    this.tellerService
+      .executeCommand(row.id)
+      .pipe(takeUntil(this.destroyed))
+      .subscribe({
+        next: (result) => {
+          this.commandBusy.delete(row.id);
+          this.message = `Teller request ${result.request_reference}: ${result.status}.`;
+          if (result.status === 'EXECUTED' && result.result_reference) {
+            this.loadReceipt(result.result_reference);
+          }
+          this.refresh();
+        },
+        error: (e) => {
+          this.commandBusy.delete(row.id);
+          this.error = this.errorText(e, 'Unable to execute the approved request.');
+          this.loadControls();
+        },
+      });
   }
 
   requestCashControl(): void {
@@ -331,15 +536,15 @@ export class TellerWorkstationComponent implements OnInit {
         ...this.cashControlForm.value,
         tellerId: this.session.tellerId,
         cashierId: this.session.cashierId,
-        currencyCode: this.session.currencyCode || 'NGN'
+        currencyCode: this.session.currencyCode || 'NGN',
       })
       .subscribe({
-        next: x => {
+        next: (x) => {
           this.message = `Vault cash request ${x.request_reference} submitted for dual control.`;
           this.cashControlForm.patchValue({ amount: null, note: '' });
           this.refresh();
         },
-        error: e => (this.error = this.errorText(e, 'Unable to submit vault cash request.'))
+        error: (e) => (this.error = this.errorText(e, 'Unable to submit vault cash request.')),
       });
   }
 
@@ -349,11 +554,11 @@ export class TellerWorkstationComponent implements OnInit {
       return;
     }
     this.tellerService.decideCashControl(row.id, action, note || '').subscribe({
-      next: x => {
+      next: (x) => {
         this.message = `Vault cash request ${x.request_reference} ${x.status}.`;
         this.refresh();
       },
-      error: e => (this.error = this.errorText(e, `Unable to ${action.toLowerCase()} vault cash request.`))
+      error: (e) => (this.error = this.errorText(e, `Unable to ${action.toLowerCase()} vault cash request.`)),
     });
   }
 
@@ -368,10 +573,10 @@ export class TellerWorkstationComponent implements OnInit {
       .balanceDrawer({
         declaredCash: this.balanceForm.get('declaredCash').value,
         currencyCode: this.session?.currencyCode || 'NGN',
-        note: this.balanceForm.get('note').value
+        note: this.balanceForm.get('note').value,
       })
       .subscribe({
-        next: x => {
+        next: (x) => {
           this.message =
             x.status === 'BALANCED'
               ? 'Drawer balanced successfully with no variance.'
@@ -379,7 +584,7 @@ export class TellerWorkstationComponent implements OnInit {
           this.balanceForm.patchValue({ note: '' });
           this.refresh();
         },
-        error: e => (this.error = this.errorText(e, 'Unable to balance the teller drawer.'))
+        error: (e) => (this.error = this.errorText(e, 'Unable to balance the teller drawer.')),
       });
   }
 
@@ -399,19 +604,23 @@ export class TellerWorkstationComponent implements OnInit {
           ? `Drawer variance is ${variance.toFixed(2)} ${
               this.session.currencyCode
             }. Closure will succeed only after a separate supervisor variance override has been approved. Continue?`
-          : 'Close this teller for the business day? This creates an immutable closure snapshot.'
+          : 'Close this teller for the business day? This creates an immutable closure snapshot.',
       )
     ) {
       return;
     }
     this.tellerService
-      .closeTeller({ cashierId: this.session.cashierId, declaredCash: declared, note: this.balanceForm.get('note').value })
+      .closeTeller({
+        cashierId: this.session.cashierId,
+        declaredCash: declared,
+        note: this.balanceForm.get('note').value,
+      })
       .subscribe({
-        next: x => {
+        next: (x) => {
           this.message = `Teller closed for ${x.business_date || 'the business day'} with status ${x.status}.`;
           this.refresh();
         },
-        error: e => (this.error = this.errorText(e, 'Unable to close the teller.'))
+        error: (e) => (this.error = this.errorText(e, 'Unable to close the teller.')),
       });
   }
 
@@ -429,7 +638,7 @@ export class TellerWorkstationComponent implements OnInit {
     }
     const key = this.generatedIdempotencyKey('REVERSAL');
     this.tellerService.submitCommand('REVERSAL', { transactionId: row.id }, key).subscribe({
-      next: x => {
+      next: (x) => {
         if (x.status === 'PENDING_APPROVAL') {
           this.message = `Reversal command ${x.request_reference} is pending approval.`;
         } else if (x.status === 'EXECUTED' && x.result_reference) {
@@ -440,7 +649,7 @@ export class TellerWorkstationComponent implements OnInit {
         }
         this.refresh();
       },
-      error: e => (this.error = this.errorText(e, 'Unable to submit teller reversal.'))
+      error: (e) => (this.error = this.errorText(e, 'Unable to submit teller reversal.')),
     });
   }
 
@@ -449,12 +658,12 @@ export class TellerWorkstationComponent implements OnInit {
       return;
     }
     this.tellerService.requeryExternalTransfer(row.id).subscribe({
-      next: x => {
+      next: (x) => {
         this.receipt = x;
         this.message = `Transaction ${x.transactionReference} requery returned ${x.status}.`;
         this.refresh();
       },
-      error: e => (this.error = this.errorText(e, 'Unable to requery external transfer.'))
+      error: (e) => (this.error = this.errorText(e, 'Unable to requery external transfer.')),
     });
   }
 
@@ -464,7 +673,9 @@ export class TellerWorkstationComponent implements OnInit {
     }
     if (
       !window.confirm(
-        `Submit provider-confirmed ${row.rail === 'NPS' ? 'NPS return' : 'NIP reversal'} for policy/maker-checker evaluation?`
+        `Submit provider-confirmed ${
+          row.rail === 'NPS' ? 'NPS return' : 'NIP reversal'
+        } for policy/maker-checker evaluation?`,
       )
     ) {
       return;
@@ -472,7 +683,7 @@ export class TellerWorkstationComponent implements OnInit {
     this.tellerService
       .submitCommand('EXTERNAL_REVERSAL', { transactionId: row.id }, this.generatedIdempotencyKey('EXTERNAL_REVERSAL'))
       .subscribe({
-        next: x => {
+        next: (x) => {
           if (x.status === 'PENDING_APPROVAL') {
             this.message = `External reversal command ${x.request_reference} is pending approval.`;
           } else if (x.status === 'EXECUTED' && x.result_reference) {
@@ -483,7 +694,7 @@ export class TellerWorkstationComponent implements OnInit {
           }
           this.refresh();
         },
-        error: e => (this.error = this.errorText(e, 'Unable to submit external transfer reversal.'))
+        error: (e) => (this.error = this.errorText(e, 'Unable to submit external transfer reversal.')),
       });
   }
 
@@ -495,9 +706,13 @@ export class TellerWorkstationComponent implements OnInit {
       return;
     }
     this.tellerService
-      .submitCommand('EXTERNAL_CANCELLATION', { transactionId: row.id }, this.generatedIdempotencyKey('EXTERNAL_CANCELLATION'))
+      .submitCommand(
+        'EXTERNAL_CANCELLATION',
+        { transactionId: row.id },
+        this.generatedIdempotencyKey('EXTERNAL_CANCELLATION'),
+      )
       .subscribe({
-        next: x => {
+        next: (x) => {
           if (x.status === 'PENDING_APPROVAL') {
             this.message = `NPS cancellation command ${x.request_reference} is pending approval.`;
           } else if (x.status === 'EXECUTED' && x.result_reference) {
@@ -508,12 +723,12 @@ export class TellerWorkstationComponent implements OnInit {
           }
           this.refresh();
         },
-        error: e => (this.error = this.errorText(e, 'Unable to submit NPS cancellation.'))
+        error: (e) => (this.error = this.errorText(e, 'Unable to submit NPS cancellation.')),
       });
   }
 
   loadReceipt(reference: string): void {
-    this.tellerService.receipt(reference).subscribe({ next: x => (this.receipt = x), error: () => undefined });
+    this.tellerService.receipt(reference).subscribe({ next: (x) => (this.receipt = x), error: () => undefined });
   }
 
   printReceipt(): void {
@@ -521,14 +736,14 @@ export class TellerWorkstationComponent implements OnInit {
       return;
     }
     this.tellerService.printReceipt(this.receipt.transactionReference).subscribe({
-      next: x => {
+      next: (x) => {
         this.receipt = x;
         this.message = x.reprint
           ? `Receipt reprint #${x.receiptPrintCount} recorded in the activity trail.`
           : 'Original receipt print recorded in the activity trail.';
         setTimeout(() => window.print(), 0);
       },
-      error: e => (this.error = this.errorText(e, 'Unable to record receipt printing.'))
+      error: (e) => (this.error = this.errorText(e, 'Unable to record receipt printing.')),
     });
   }
 
@@ -543,7 +758,7 @@ export class TellerWorkstationComponent implements OnInit {
   }
   externalInstitutions(): any[] {
     return this.isNpsExternal()
-      ? this.npsParticipants.map(x => ({ institutionCode: x.participantCode, institutionName: x.participantName }))
+      ? this.npsParticipants.map((x) => ({ institutionCode: x.participantCode, institutionName: x.participantName }))
       : this.institutions;
   }
   externalMode(): any {
@@ -566,7 +781,7 @@ export class TellerWorkstationComponent implements OnInit {
     if (!modes.length) {
       return 'Not configured';
     }
-    return modes.every(x => x === 'SIMULATOR') ? 'Test mode' : 'Connected';
+    return modes.every((x) => x === 'SIMULATOR') ? 'Test mode' : 'Connected';
   }
 
   private sessionProblemText(e: any): string {
@@ -580,13 +795,25 @@ export class TellerWorkstationComponent implements OnInit {
     return 'Your teller access is valid, but your cash-drawer setup is not ready for the current business day. Ask a supervisor to confirm your staff link, cashier assignment and opening cash allocation.';
   }
 
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
+    this.sourceRequest?.unsubscribe();
+    this.destinationRequest?.unsubscribe();
+    this.commandDialog?.close();
+  }
+
   private generatedIdempotencyKey(operation: string): string {
     return `TELLER-${operation}-${Date.now()}-${Math.floor(Math.random() * 100000)}`;
   }
 
   private errorText(e: any, fallback: string): string {
     return (
-      e?.error?.defaultUserMessage || e?.error?.developerMessage || e?.error?.errors?.[0]?.defaultUserMessage || e?.message || fallback
+      e?.error?.defaultUserMessage ||
+      e?.error?.developerMessage ||
+      e?.error?.errors?.[0]?.defaultUserMessage ||
+      e?.message ||
+      fallback
     );
   }
 }

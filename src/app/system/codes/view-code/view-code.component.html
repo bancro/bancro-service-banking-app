@@ -1,20 +1,20 @@
 <div class="container m-b-20" fxLayout="row" fxLayoutAlign="end" fxLayoutGap="20px" fxLayout.xs="column">
 
   <button mat-raised-button color="primary" (click)="addCodeValueRow()" *mifosxHasPermission="'CREATE_CODEVALUE'">
-    <fa-icon icon="plus" class="m-r-10"></fa-icon>
+    <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
     Add Code Value
   </button>
 
   <span *ngIf="!codeData.systemDefined">
   <button mat-raised-button color="primary" [routerLink]="['edit']" *mifosxHasPermission="'UPDATE_CODE'">
-    <fa-icon icon="edit" class="m-r-10"></fa-icon>
+    <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
     Edit Code
   </button>
   </span>
 
   <span *ngIf="!codeData.systemDefined">
     <button mat-raised-button color="warn" (click)="delete()" *mifosxHasPermission="'DELETE_CODEVALUE'">
-      <fa-icon icon="trash" class="m-r-10"></fa-icon>
+      <mifosx-bancro-icon icon="trash" class="m-r-10"></mifosx-bancro-icon>
       Delete Code
     </button>
   </span>
@@ -63,21 +63,21 @@
             <div fxLayoutGap="2%" fxFlex="22%" class="options-wrapper">
               <span *ngIf="codeValueRowStatus[i] === 'edit'">
                 <button mat-stroked-button color="primary" [disabled]="codeValues.at(i).pristine" (click)="updateCodeValue(i)"
-                  *mifosxHasPermission="'UPDATE_CODEVALUE'">
+                  *mifosxHasPermission="'UPDATE_CODEVALUE'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> 
                   Submit
                 </button>
               </span>
-              <button mat-button *ngIf="codeValueRowStatus[i] === 'edit'" (click)="disableRow(i)">
+              <button mat-button *ngIf="codeValueRowStatus[i] === 'edit'" (click)="disableRow(i)"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> 
                 Cancel
               </button>
               <button mat-icon-button color="primary" [disabled]="!codeValuesForm.get('codeValues').at(i).valid" *ngIf="codeValueRowStatus[i] === 'new'" matTooltip="Add" matTooltipPosition="above" (click)="addCodeValue(i)">
-                <fa-icon icon="plus" size="lg"></fa-icon>
+                <mifosx-bancro-icon icon="plus" size="lg"></mifosx-bancro-icon>
               </button>
               <button type="button" color="primary" *ngIf="codeValueRowStatus[i] === 'disabled'" mat-icon-button matTooltip="Edit" matTooltipPosition="above" (click)="enableRow(i)">
-                <fa-icon icon="edit" size="lg"></fa-icon>
+                <mifosx-bancro-icon icon="edit" size="lg"></mifosx-bancro-icon>
               </button>
               <button type="button" color="warn" mat-icon-button matTooltip="Delete" *mifosxHasPermission="'DELETE_CODEVALUE'" matTooltipPosition="above" (click)="codeValueRowStatus[i] === 'new' ? removeNewCodeValue(i) : deleteCodeValue(i)">
-                <fa-icon icon="trash" size="lg"></fa-icon>
+                <mifosx-bancro-icon icon="trash" size="lg"></mifosx-bancro-icon>
               </button>
             </div>
 

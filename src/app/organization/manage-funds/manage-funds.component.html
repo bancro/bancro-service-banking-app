@@ -12,7 +12,7 @@
     </div>
     <div #buttonCreateCharge class="in-block">
       <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_FUND'">
-        <fa-icon icon="plus" class="m-r-10"></fa-icon>
+        <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
         Create Fund
       </button>
     </div>
@@ -49,10 +49,10 @@
   <h2>Manage Funds</h2>
   <p class="mw300">This form will be used to add fund. If you would like to add fund click on add funds button and fill the fund name then click on + button else click Next or Back. For more details click: <a href="https://mifosforge.jira.com/wiki/spaces/docs/pages/67141736/Manage+Funds" target="_blank">Manage Funds</a></p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()">Close</button>
-    <button mat-raised-button color="primary" (click)="popover.close();">Add Funds</button>
-    <button mat-raised-button color="primary" (click)="popover.close();previousStep()">Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close();nextStep()">Next</button>
+    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close</button>
+    <button mat-raised-button color="primary" (click)="popover.close();"><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon> Add Funds</button>
+    <button mat-raised-button color="primary" (click)="popover.close();previousStep()"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</button>
+    <button mat-raised-button color="primary" (click)="popover.close();nextStep()"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next</button>
   </div>
 </ng-template>
 

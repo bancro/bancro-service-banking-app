@@ -1,60 +1,85 @@
-.search-bar {
-  .search {
-    display: flex;
-    align-items: center;
-    width: min(390px, 34vw);
-    min-width: 230px;
-    height: 42px;
-    font-size: 13px;
-    border-radius: 22px;
-    position: relative;
-    padding: 0 86px 0 16px;
-    background: #f5f7f5;
-    border: 1px solid #eef1ee;
-    transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
-
-    &:focus-within {
-      background: #fff;
-      border-color: #b9c9be;
-      box-shadow: 0 0 0 3px rgba(77, 117, 95, 0.08);
-    }
-
-    input {
-      border: 0;
-      background: transparent;
-      outline: none;
-      width: 100%;
-      color: #25362e;
-      font-size: 13px;
-    }
-
-    .search-select {
-      width: 78px;
-      position: absolute;
-      right: 7px;
-      color: #59675f;
-      font-size: 12px;
-    }
-  }
+:host {
+  display: block;
+  width: 100%;
 }
 
-.search-icon {
-  margin-left: 1rem;
+.workspace-search {
   display: flex;
   align-items: center;
+  height: 44px;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #dcd9e6;
+  border-radius: 10px;
+  background: #fcfbff;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
-.mat-form-field.mat-form-field {
+.workspace-search:focus-within {
+  border-color: var(--bancro-brand);
+  box-shadow: 0 0 0 3px #8b2cf514;
+  background: #fff;
+}
+
+.workspace-search button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--bancro-muted);
+  cursor: pointer;
+}
+
+.workspace-search button:hover {
+  color: var(--bancro-brand);
+}
+
+.workspace-search button:focus-visible {
+  outline: 2px solid var(--bancro-brand);
+  outline-offset: -3px;
+}
+
+.workspace-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0 6px 0 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--bancro-ink);
+  font: inherit;
   font-size: 14px;
-  color: #666;
 }
 
-.mat-form-field-appearance-standard .mat-form-field-flex {
-  padding-top: 0;
+.workspace-search input::placeholder {
+  color: #7b7489;
 }
 
-@media (max-width: 1024px) {
-  .search-bar .search {
-    width: min(320px, 34vw);
-  }
+.workspace-search select {
+  appearance: auto;
+  width: 66px;
+  flex: 0 0 66px;
+  height: 28px;
+  margin-right: 7px;
+  padding: 0 2px 0 7px;
+  border: 0;
+  border-left: 1px solid var(--bancro-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--bancro-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.workspace-search select:focus-visible {
+  outline: 2px solid var(--bancro-brand);
+  outline-offset: 2px;
 }

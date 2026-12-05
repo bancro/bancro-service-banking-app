@@ -1,62 +1,106 @@
 @import "assets/styles/helper";
 
-.container {
-  padding-bottom: 2%;
-
-  .transaction-buttons {
-    padding-bottom: 1rem;
-    padding-top: 1rem;
-
-    .accruals {
-      padding-top: 1%;
-    }
-  }
-
-  table {
-    width: 100%;
-
-    .account-action-button {
-      min-width: 26px;
-      padding: 0 0 3px 0;
-      margin: 0 2%;
-      line-height: 25px;
-    }
-
-    .select-row:hover {
-      cursor: pointer;
-    }
-
-    .strike {
-      text-decoration: line-through;
-      color: $status-active-overdue;
-    }
-
-    .linked {
-      color: $status-approved;
-    }
-
-    .accrual {
-      color: $msg-default;
-    }
-
-    .down-payment {
-      color: $status-downpayment;
-    }
-
-    .chargeoff {
-      color: $status-chargeoff;
-    }
-  }
+.transactions-workspace {
+  min-width: 0;
 }
 
-.td-min-space {
-  min-width: 60px;
+.transactions-heading h2 {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0 0 8px;
 }
 
-.filter-box {
-  min-width: 280px;
+.transactions-heading p {
+  color: var(--bancro-muted);
+  font-size: 12px;
+  margin: 0;
+}
+
+.transactions-heading .eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
+}
+
+.transaction-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 20px 0;
 }
 
 .transaction-button {
-  min-width: 180px;
+  min-width: 0;
+}
+
+.transaction-button mifosx-bancro-icon {
+  margin-right: 8px;
+}
+
+.transactions-scroll {
+  max-width: 100%;
+  overflow: auto;
+  border: 1px solid var(--bancro-line);
+  border-radius: 14px;
+}
+
+.transactions-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.transactions-scroll th.mat-header-cell {
+  padding: 14px 16px;
+  white-space: nowrap;
+  background: #faf9fd;
+}
+
+.transactions-scroll td.mat-cell {
+  padding: 16px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.transactions-scroll .transaction-actions {
+  min-width: 108px;
+}
+
+.transactions-scroll .account-action-button {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0;
+  margin: 0 3px;
+  line-height: 36px;
+}
+
+.transactions-scroll:focus-visible {
+  outline: 2px solid var(--bancro-brand);
+  outline-offset: -2px;
+}
+
+.transactions-workspace .strike {
+  text-decoration: line-through;
+  color: $status-active-overdue;
+}
+
+.transactions-workspace .linked,
+.transactions-workspace .additional {
+  color: $status-approved;
+}
+
+.transactions-workspace .accrual {
+  color: #727181;
+}
+
+.transactions-workspace .down-payment {
+  color: $status-downpayment;
+}
+
+.transactions-workspace .chargeoff {
+  color: $status-chargeoff;
 }

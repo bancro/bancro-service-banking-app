@@ -51,9 +51,9 @@
         </div>
 
         <mat-card-actions fxLayoutGap="5px" fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center">
-          <button type="button" mat-raised-button [routerLink]="['../../general']">Cancel</button>
+          <button type="button" mat-raised-button [routerLink]="['../../general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
           <button mat-raised-button color="primary" [disabled]="!loanChargeForm.valid"
-            *mifosxHasPermission="'CREATE_LOANCHARGE'">Submit</button>
+            *mifosxHasPermission="'CREATE_LOANCHARGE'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
         </mat-card-actions>
 
       </mat-card-content>

@@ -1,9 +1,9 @@
 <section class="bc-workspace record-data" [attr.aria-busy]="isLoading">
   <header class="bc-header"><div><p class="bc-eyebrow">CUSTOM DATA COLLECTION</p><h3>{{datatableName}}</h3><p class="bc-lead">One set of additional details for this {{entityType}}.</p></div><div class="bc-actions">
-    <ng-container *mifosxHasPermission="'CREATE_' + datatableName"><button mat-flat-button class="bc-primary" type="button" (click)="add()" *ngIf="!dataObject?.data?.length" [disabled]="isLoading">Complete form</button></ng-container>
-    <ng-container *mifosxHasPermission="'UPDATE_' + datatableName"><button mat-stroked-button class="bc-secondary" type="button" (click)="edit()" *ngIf="dataObject?.data?.length" [disabled]="isLoading">Edit details</button></ng-container>
-    <ng-container *mifosxHasPermission="'CREATE_' + datatableName"><a mat-stroked-button class="bc-secondary" [routerLink]="['/data-import']" [queryParams]="{datatable:datatableName,entityId:entityId}">Import or get template</a></ng-container>
-    <ng-container *mifosxHasPermission="'DELETE_' + datatableName"><button mat-button class="bc-danger" type="button" (click)="delete()" *ngIf="dataObject?.data?.length" [disabled]="isLoading">Delete details</button></ng-container>
+    <ng-container *mifosxHasPermission="'CREATE_' + datatableName"><button mat-flat-button class="bc-primary" type="button" (click)="add()" *ngIf="!dataObject?.data?.length" [disabled]="isLoading"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Complete form</button></ng-container>
+    <ng-container *mifosxHasPermission="'UPDATE_' + datatableName"><button mat-stroked-button class="bc-secondary" type="button" (click)="edit()" *ngIf="dataObject?.data?.length" [disabled]="isLoading"><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon> Edit details</button></ng-container>
+    <ng-container *mifosxHasPermission="'CREATE_' + datatableName"><a mat-stroked-button class="bc-secondary" [routerLink]="['/data-import']" [queryParams]="{datatable:datatableName,entityId:entityId}"><mifosx-bancro-icon icon="upload"></mifosx-bancro-icon> Import or get template</a></ng-container>
+    <ng-container *mifosxHasPermission="'DELETE_' + datatableName"><button mat-button class="bc-danger" type="button" (click)="delete()" *ngIf="dataObject?.data?.length" [disabled]="isLoading"><mifosx-bancro-icon icon="trash"></mifosx-bancro-icon> Delete details</button></ng-container>
   </div></header>
   <div class="bc-notice error" *ngIf="error" role="alert">{{error}}</div><div class="bc-notice" *ngIf="message" role="status">{{message}}</div>
   <div class="bc-loading" *ngIf="isLoading" role="status"><mat-spinner [diameter]="20"></mat-spinner>Refreshing details...</div>

@@ -1,5 +1,6 @@
+import { submitProduct } from 'app/products/product-save';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { finalize, timeout, map } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 /** Angular Imports */
 import { inject, Component, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -20,20 +21,29 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-create-fixed-deposit-product',
   templateUrl: './create-fixed-deposit-product.component.html',
-  styleUrls: ['./create-fixed-deposit-product.component.scss']
+  styleUrls: ['./create-fixed-deposit-product.component.scss'],
 })
 export class CreateFixedDepositProductComponent implements OnInit {
-  readonly orientation$ = inject(BreakpointObserver).observe('(max-width: 767px)').pipe(map(state => state.matches ? 'vertical' as const : 'horizontal' as const));
+  readonly orientation$ = inject(BreakpointObserver)
+    .observe('(max-width: 767px)')
+    .pipe(map((state) => (state.matches ? ('vertical' as const) : ('horizontal' as const))));
   saving = false;
   saveError = '';
 
-  @ViewChild(FixedDepositProductDetailsStepComponent, { static: true }) fixedDepositProductDetailsStep: FixedDepositProductDetailsStepComponent;
-  @ViewChild(FixedDepositProductCurrencyStepComponent, { static: true }) fixedDepositProductCurrencyStep: FixedDepositProductCurrencyStepComponent;
-  @ViewChild(FixedDepositProductTermsStepComponent, { static: true }) fixedDepositProductTermsStep: FixedDepositProductTermsStepComponent;
-  @ViewChild(FixedDepositProductSettingsStepComponent, { static: true }) fixedDepositProductSettingsStep: FixedDepositProductSettingsStepComponent;
-  @ViewChild(FixedDepositProductInterestRateChartStepComponent, { static: true }) fixedDepositProductInterestRateChartStep: FixedDepositProductInterestRateChartStepComponent;
-  @ViewChild(FixedDepositProductChargesStepComponent, { static: true }) fixedDepositProductChargesStep: FixedDepositProductChargesStepComponent;
-  @ViewChild(FixedDepositProductAccountingStepComponent, { static: true }) fixedDepositProductAccountingStep: FixedDepositProductAccountingStepComponent;
+  @ViewChild(FixedDepositProductDetailsStepComponent, { static: true })
+  fixedDepositProductDetailsStep: FixedDepositProductDetailsStepComponent;
+  @ViewChild(FixedDepositProductCurrencyStepComponent, { static: true })
+  fixedDepositProductCurrencyStep: FixedDepositProductCurrencyStepComponent;
+  @ViewChild(FixedDepositProductTermsStepComponent, { static: true })
+  fixedDepositProductTermsStep: FixedDepositProductTermsStepComponent;
+  @ViewChild(FixedDepositProductSettingsStepComponent, { static: true })
+  fixedDepositProductSettingsStep: FixedDepositProductSettingsStepComponent;
+  @ViewChild(FixedDepositProductInterestRateChartStepComponent, { static: true })
+  fixedDepositProductInterestRateChartStep: FixedDepositProductInterestRateChartStepComponent;
+  @ViewChild(FixedDepositProductChargesStepComponent, { static: true })
+  fixedDepositProductChargesStep: FixedDepositProductChargesStepComponent;
+  @ViewChild(FixedDepositProductAccountingStepComponent, { static: true })
+  fixedDepositProductAccountingStep: FixedDepositProductAccountingStepComponent;
 
   fixedDepositProductsTemplate: any;
   accountingRuleData = ['None', 'Cash'];
@@ -45,17 +55,18 @@ export class CreateFixedDepositProductComponent implements OnInit {
    * @param {SettingsService} settingsService Settings Service.
    */
 
-  constructor(private route: ActivatedRoute,
-              private productsService: ProductsService,
-              private router: Router,
-              private settingsService: SettingsService) {
+  constructor(
+    private route: ActivatedRoute,
+    private productsService: ProductsService,
+    private router: Router,
+    private settingsService: SettingsService,
+  ) {
     this.route.data.subscribe((data: { fixedDepositProductsTemplate: any }) => {
       this.fixedDepositProductsTemplate = data.fixedDepositProductsTemplate;
     });
   }
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   get fixedDepositProductDetailsForm() {
     return this.fixedDepositProductDetailsStep.fixedDepositProductDetailsForm;
@@ -100,26 +111,27 @@ export class CreateFixedDepositProductComponent implements OnInit {
       ...this.fixedDepositProductSettingsStep.fixedDepositProductSettings,
       ...this.fixedDepositProductInterestRateChartStep.fixedDepositProductInterestRateChart,
       ...this.fixedDepositProductChargesStep.fixedDepositProductCharges,
-      ...this.fixedDepositProductAccountingStep.fixedDepositProductAccounting
+      ...this.fixedDepositProductAccountingStep.fixedDepositProductAccounting,
     };
   }
 
   submit() {
-    if (this.saving) { return; }
-    if (!this.fixedDepositProductFormValid) { this.saveError = 'Complete the required fields in each section before saving.'; return; }
-    this.saving = true; this.saveError = '';
+    submitProduct(
+      this,
+      this.fixedDepositProductFormValid,
+      () => {
+        const fixedDepositProduct = {
+          ...this.fixedDepositProduct,
+          charges: this.fixedDepositProduct.charges.map((charge: any) => ({ id: charge.id })),
+          locale: this.settingsService.language.code, // locale required for depositAmount
+        };
+        delete fixedDepositProduct.advancedAccountingRules;
 
-    // TODO: Update once language and date settings are setup
-    const fixedDepositProduct = {
-      ...this.fixedDepositProduct,
-      charges: this.fixedDepositProduct.charges.map((charge: any) => ({ id: charge.id })),
-      locale: this.settingsService.language.code // locale required for depositAmount
-    };
-    delete fixedDepositProduct.advancedAccountingRules;
-    this.productsService.createFixedDepositProduct(fixedDepositProduct).pipe(timeout(60000), finalize(() => this.saving = false)).subscribe({
-        next: (response: any) => { this.router.navigate(['../', response.resourceId], { relativeTo: this.route }); },
-        error: (error: any) => { this.saveError = error?.error?.defaultUserMessage || 'The product could not be confirmed as saved. Your entries are preserved. Check the product list before retrying after a timeout.'; }
-      });
+        return this.productsService.createFixedDepositProduct(fixedDepositProduct);
+      },
+      (response: any) => {
+        this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
+      },
+    );
   }
-
 }

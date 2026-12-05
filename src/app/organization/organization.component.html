@@ -1,190 +1,196 @@
-<div class="container">
- 
-    <mat-nav-list class="grid grid-cols-3 gap-6 list-grid">
-      <div  class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4 text-[#454745]" #office>
-        <mat-list-item [routerLink]="['offices']" *mifosxHasPermission="'READ_OFFICE'">
-          <mat-icon matListIcon>
-            <fa-icon class="text-[#454745]" icon="building" size="xs"></fa-icon>
-          </mat-icon>
-          <h4 matLine>Manage Offices</h4>
-          <p matLine>Add new office or modify or deactivate office or modify hierarchy</p>
-        </mat-list-item>
+<div class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION / ORGANIZATION</p>
+      <h1>Organization<span>.</span></h1>
+      <p>Manage your offices, people and day-to-day operating policies.</p>
+    </div>
+  </header>
+
+  <section class="bc-panel">
+    <div class="bc-panel-heading"><h2>Organization workspace</h2></div>
+    <nav class="bc-directory" aria-label="Organization">
+      <div #office>
+        <a class="bc-directory-card" [routerLink]="['offices']" *mifosxHasPermission="'READ_OFFICE'"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="building"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>Manage Offices</strong
+            ><span>Add new office or modify or deactivate office or modify hierarchy</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
       </div>
 
-      <div  class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4 text-[#454745]" #holidays>
-        <mat-list-item [routerLink]="['holidays']" *mifosxHasPermission="'READ_HOLIDAY'">
-          <mat-icon matListIcon>
-            <fa-icon class="text-[#454745]" icon="calendar-alt" size="xs"></fa-icon>
-          </mat-icon>
-          <h4 matLine>Manage Holidays</h4>
-          <p matLine>Define holidays for office</p>
-        </mat-list-item>
+      <div #holidays>
+        <a class="bc-directory-card" [routerLink]="['holidays']" *mifosxHasPermission="'READ_HOLIDAY'"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="calendar-alt"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"><strong>Manage Holidays</strong><span>Define holidays for office</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
       </div>
 
-      <div  class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4 text-[#454745]" #employee>
-        <mat-list-item [routerLink]="['employees']" *mifosxHasPermission="'READ_STAFF'">
-          <mat-icon matListIcon>
-            <fa-icon class="text-[#454745]" icon="user" size="xs"></fa-icon>
-          </mat-icon>
-          <h4 matLine>Manage Employees</h4>
-          <p matLine>An employee represents loan officers with no access to systems</p>
-        </mat-list-item>
+      <div #employee>
+        <a class="bc-directory-card" [routerLink]="['employees']" *mifosxHasPermission="'READ_STAFF'"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="user"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>Manage Employees</strong
+            ><span>An employee represents loan officers with no access to systems</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
       </div>
 
-      <div  class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4 text-[#454745]" #standinginstructions>
-        <mat-list-item
+      <div #standinginstructions>
+        <a
+          class="bc-directory-card"
           [routerLink]="['standing-instructions-history']"
           *mifosxHasPermission="'READ_STANDINGINSTRUCTION'"
-        >
-          <mat-icon matListIcon>
-            <fa-icon class="text-[#454745]" icon="book" size="xs"></fa-icon>
-          </mat-icon>
-          <h4 matLine>Standing Instructions History</h4>
-          <p matLine>View logged history of standing instructions</p>
-        </mat-list-item>
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="book"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>Standing Instructions History</strong
+            ><span>View logged history of standing instructions</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
       </div>
 
-      <div  class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4 text-[#454745]" #fundmapping *ngIf="shouldShowFundMapping">
-        <mat-list-item [routerLink]="['fund-mapping']" *mifosxHasPermission="'READ_OFFICE'">
-          <mat-icon matListIcon>
-            <fa-icon class="text-[#454745]" icon="money-bill-alt" size="xs"></fa-icon>
-          </mat-icon>
-          <h4 matLine>Fund Mapping</h4>
-          <p matLine>Bulk entry screen for mapping fund sources to loans</p>
-        </mat-list-item>
+      <div #fundmapping *ngIf="shouldShowFundMapping">
+        <a class="bc-directory-card" [routerLink]="['fund-mapping']" *mifosxHasPermission="'READ_OFFICE'"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="money-bill-alt"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>Fund Mapping</strong><span>Bulk entry screen for mapping fund sources to loans</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
       </div>
 
-      <div  class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4 text-[#454745]" #investor>
-        <mat-list-item [routerLink]="['investors']" *mifosxHasPermission="'READ_OFFICE'">
-          <mat-icon matListIcon>
-            <fa-icon class="text-[#454745]" icon="user-tie" size="xs"></fa-icon>
-          </mat-icon>
-          <h4 matLine>Investors</h4>
-          <p matLine>View the loan account details associated with the investors</p>
-        </mat-list-item>
+      <div #investor>
+        <a class="bc-directory-card" [routerLink]="['investors']" *mifosxHasPermission="'READ_OFFICE'"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="user-tie"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>Investors</strong><span>View the loan account details associated with the investors</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
       </div>
 
-      <div  class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4 text-[#454745]" #provisioningcriteria>
-        <mat-list-item [routerLink]="['provisioning-criteria']" *mifosxHasPermission="'VIEW_PROVISIONS'">
-          <mat-icon matListIcon>
-            <fa-icon class="text-[#454745]" icon="edit" size="xs"></fa-icon>
-          </mat-icon>
-          <h4 matLine>Loan Provisioning Criteria</h4>
-          <p matLine>Define Loan Provisioning Criteria for Organization</p>
-        </mat-list-item>
+      <div #provisioningcriteria>
+        <a class="bc-directory-card" [routerLink]="['provisioning-criteria']" *mifosxHasPermission="'VIEW_PROVISIONS'"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>Loan Provisioning Criteria</strong
+            ><span>Define Loan Provisioning Criteria for Organization</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
       </div>
 
-      <div  class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4 text-[#454745]" #entitydatatable>
-        <mat-list-item [routerLink]="['entity-data-table-checks']" *mifosxHasPermission="'READ_ENTITY_DATATABLE_CHECK'">
-          <mat-icon matListIcon>
-            <fa-icon class="text-[#454745]" icon="check" size="xs"></fa-icon>
-          </mat-icon>
-          <h4 matLine>Entity Data Table Checks</h4>
-          <p matLine>Define Entity Data Table Checks for Organization</p>
-        </mat-list-item>
+      <div #entitydatatable>
+        <a
+          class="bc-directory-card"
+          [routerLink]="['entity-data-table-checks']"
+          *mifosxHasPermission="'READ_ENTITY_DATATABLE_CHECK'"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>Entity Data Table Checks</strong
+            ><span>Define Entity Data Table Checks for Organization</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
       </div>
 
-      <div  class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4 text-[#454745]" #passwordpreferences>
-        <mat-list-item [routerLink]="['password-preferences']" *mifosxHasPermission="'READ_PASSWORD_VALIDATION_POLICY'">
-          <mat-icon matListIcon>
-            <fa-icon class="text-[#454745]" icon="lock" size="xs"></fa-icon>
-          </mat-icon>
-          <h4 matLine>Password Preferences</h4>
-          <p matLine>Define standards for enforcing the usage of stronger passwords</p>
-        </mat-list-item>
+      <div #passwordpreferences>
+        <a
+          class="bc-directory-card"
+          [routerLink]="['password-preferences']"
+          *mifosxHasPermission="'READ_PASSWORD_VALIDATION_POLICY'"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="lock"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>Password Preferences</strong
+            ><span>Define standards for enforcing the usage of stronger passwords</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
       </div>
 
-      <div  class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4 text-[#454745]" #bulkimports>
-        <mat-list-item [routerLink]="['bulk-import']" *mifosxHasPermission="'VIEW_BULKIMPORT'">
-          <mat-icon matListIcon>
-            <fa-icon class="text-[#454745]" icon="upload" size="xs"></fa-icon>
-          </mat-icon>
-          <h4 matLine>Bulk Import</h4>
-          <p matLine>Bulk data import using excel spreadsheet templates for clients, offices, etc.</p>
-        </mat-list-item>
+      <div #bulkimports>
+        <a class="bc-directory-card" [routerLink]="['bulk-import']" *mifosxHasPermission="'VIEW_BULKIMPORT'"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="upload"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>Bulk Import</strong
+            ><span>Bulk data import using excel spreadsheet templates for clients, offices, etc.</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
       </div>
 
-      <div  class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4 text-[#454745]" #addEditCurrency>
-        <mat-list-item [routerLink]="['currencies']" *mifosxHasPermission="'READ_CURRENCY'">
-          <mat-icon matListIcon>
-            <fa-icon class="text-[#454745]" icon="money-check" size="xs"></fa-icon>
-          </mat-icon>
-          <h4 matLine>Currency Configuration</h4>
-          <p matLine>Currencies available across organization for different products</p>
-        </mat-list-item>
+      <div #addEditCurrency>
+        <a class="bc-directory-card" [routerLink]="['currencies']" *mifosxHasPermission="'READ_CURRENCY'"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="money-check"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>Currency Configuration</strong
+            ><span>Currencies available across organization for different products</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
       </div>
 
-      <div  class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4 text-[#454745]" #manageFunds>
-        <mat-list-item [routerLink]="['manage-funds']" *mifosxHasPermission="'READ_FUND'">
-          <mat-icon matListIcon>
-            <fa-icon class="text-[#454745]" icon="money-bill-alt" size="xs"></fa-icon>
-          </mat-icon>
-          <h4 matLine>Manage Funds</h4>
-          <p matLine>Funds are associated with loans</p>
-        </mat-list-item>
+      <div #manageFunds>
+        <a class="bc-directory-card" [routerLink]="['manage-funds']" *mifosxHasPermission="'READ_FUND'"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="money-bill-alt"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>Manage Funds</strong><span>Funds are associated with loans</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
       </div>
 
-      <div  class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4 text-[#454745]" #bulkloan>
-        <mat-list-item [routerLink]="['bulkloan']" *mifosxHasPermission="'BULKREASSIGN_LOAN'">
-          <mat-icon matListIcon>
-            <fa-icon class="text-[#454745]" icon="copy" size="xs"></fa-icon>
-          </mat-icon>
-          <h4 matLine>Bulk Loan Reassignment</h4>
-          <p matLine>Easy way to reassign all the loan from one LO to another LO</p>
-        </mat-list-item>
+      <div #bulkloan>
+        <a class="bc-directory-card" [routerLink]="['bulkloan']" *mifosxHasPermission="'BULKREASSIGN_LOAN'"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="copy"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>Bulk Loan Reassignment</strong
+            ><span>Easy way to reassign all the loan from one LO to another LO</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
       </div>
 
-      <div  class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4 text-[#454745]" #tellers>
-        <mat-list-item [routerLink]="['tellers']" *mifosxHasPermission="'READ_TELLER'">
-          <mat-icon matListIcon>
-            <fa-icon class="text-[#454745]" icon="building" size="xs"></fa-icon>
-          </mat-icon>
-          <h4 matLine>Teller / Cashier Management</h4>
-          <p matLine>Manage Tellers / Cashiers and Cash Allocation and Settlement</p>
-        </mat-list-item>
+      <div #tellers>
+        <a class="bc-directory-card" [routerLink]="['tellers']" *mifosxHasPermission="'READ_TELLER'"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="building"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>Teller / Cashier Management</strong
+            ><span>Manage Tellers / Cashiers and Cash Allocation and Settlement</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
       </div>
 
-      <div  class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4 text-[#454745]" #workingDays>
-        <mat-list-item [routerLink]="['working-days']" *mifosxHasPermission="'READ_WORKINGDAYS'">
-          <mat-icon matListIcon>
-            <fa-icon class="text-[#454745]" icon="calendar-alt" size="xs"></fa-icon>
-          </mat-icon>
-          <h4 matLine>Working Days</h4>
-          <p matLine>Define working days and configure behaviour of payments due on holidays</p>
-        </mat-list-item>
+      <div #workingDays>
+        <a class="bc-directory-card" [routerLink]="['working-days']" *mifosxHasPermission="'READ_WORKINGDAYS'"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="calendar-alt"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>Working Days</strong
+            ><span>Define working days and configure behaviour of payments due on holidays</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
       </div>
 
-      <div  class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4 text-[#454745]" #paymenttypes>
-        <mat-list-item [routerLink]="['payment-types']" *mifosxHasPermission="'READ_PAYMENTTYPE'">
-          <mat-icon matListIcon>
-            <fa-icon class="text-[#454745]" icon="dollar-sign" size="xs"></fa-icon>
-          </mat-icon>
-          <h4 matLine>Payment Type</h4>
-          <p matLine>Manage payment types</p>
-        </mat-list-item>
+      <div #paymenttypes>
+        <a class="bc-directory-card" [routerLink]="['payment-types']" *mifosxHasPermission="'READ_PAYMENTTYPE'"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="money-check"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"><strong>Payment Type</strong><span>Manage payment types</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
       </div>
 
-      <div  class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4 text-[#454745]" #smscampaigns>
-        <mat-list-item [routerLink]="['sms-campaigns']" *mifosxHasPermission="'VIEW_SMSCAMPAIGNS'">
-          <mat-icon matListIcon>
-            <fa-icon class="text-[#454745]" icon="envelope" size="xs"></fa-icon>
-          </mat-icon>
-          <h4 matLine>SMS Campaigns</h4>
-          <p matLine>Define SMS Campaigns for Organization</p>
-        </mat-list-item>
+      <div #smscampaigns>
+        <a class="bc-directory-card" [routerLink]="['sms-campaigns']" *mifosxHasPermission="'VIEW_SMSCAMPAIGNS'"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="envelope"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>SMS Campaigns</strong><span>Define SMS Campaigns for Organization</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
       </div>
 
-      <div  class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4 text-[#454745]" #adhocquery>
-        <mat-list-item [routerLink]="['adhoc-query']" *mifosxHasPermission="'VIEW_ADHOC'">
-          <mat-icon matListIcon>
-            <fa-icon class="text-[#454745]" icon="chevron-right" size="xs"></fa-icon>
-          </mat-icon>
-          <h4 matLine>AdHocQuery</h4>
-          <p matLine>Define AdHocQuery for Organization</p>
-        </mat-list-item>
+      <div #adhocquery>
+        <a class="bc-directory-card" [routerLink]="['adhoc-query']" *mifosxHasPermission="'VIEW_ADHOC'"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>AdHocQuery</strong><span>Define AdHocQuery for Organization</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
       </div>
-    </mat-nav-list>
-
+    </nav>
+  </section>
 </div>
 
 <ng-template #templateOffice let-popover="popover">
@@ -192,10 +198,15 @@
   <p class="mw300">The Manage Offices page allows you to create, edit and add the offices within your organization.</p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
       Close
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); previousStepOffice()">Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close(); nextStepOffice()">Next</button>
+    <button mat-raised-button color="primary" (click)="popover.close(); previousStepOffice()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button mat-raised-button color="primary" (click)="popover.close(); nextStepOffice()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>
 
@@ -207,10 +218,15 @@
   </p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
       Close
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); previousStepAddEditCurrency()">Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close(); nextStepAddEditCurrency()">Next</button>
+    <button mat-raised-button color="primary" (click)="popover.close(); previousStepAddEditCurrency()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button mat-raised-button color="primary" (click)="popover.close(); nextStepAddEditCurrency()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>
 
@@ -222,10 +238,15 @@
   </p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
       Close
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); previousStepHolidays()">Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close(); nextStepHolidays()">Next</button>
+    <button mat-raised-button color="primary" (click)="popover.close(); previousStepHolidays()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button mat-raised-button color="primary" (click)="popover.close(); nextStepHolidays()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>
 
@@ -234,10 +255,15 @@
   <p class="mw300">With this option, you may view, edit and/or delete your organization's employees.</p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
       Close
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); previousStepEmployee()">Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close(); nextStepEmployee()">Next</button>
+    <button mat-raised-button color="primary" (click)="popover.close(); previousStepEmployee()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button mat-raised-button color="primary" (click)="popover.close(); nextStepEmployee()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>
 
@@ -246,10 +272,15 @@
   <p class="mw300">Working days page allows you to define which days of the week are working days.</p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
       Close
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); previousStepWorkingDays()">Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close(); nextStepWorkingDays()">Next</button>
+    <button mat-raised-button color="primary" (click)="popover.close(); previousStepWorkingDays()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button mat-raised-button color="primary" (click)="popover.close(); nextStepWorkingDays()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>
 
@@ -258,9 +289,14 @@
   <p class="mw300">This allows you to manage funds associated with loans.</p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
       Close
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); previousStepManageFunds()">Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close(); nextStepManageFunds()">Next</button>
+    <button mat-raised-button color="primary" (click)="popover.close(); previousStepManageFunds()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button mat-raised-button color="primary" (click)="popover.close(); nextStepManageFunds()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>

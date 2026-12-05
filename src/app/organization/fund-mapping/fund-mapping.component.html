@@ -163,9 +163,9 @@
     </div>
 
     <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-      <button type="button" mat-raised-button [routerLink]="['../']">Cancel</button>
+      <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
       <button mat-raised-button color="primary" [disabled]="!fundMappingForm.valid">
-        <fa-icon icon="search"></fa-icon>&nbsp; Summary
+        <mifosx-bancro-icon icon="search"></mifosx-bancro-icon>&nbsp; Summary
       </button>
     </mat-card-actions>
   
@@ -179,7 +179,7 @@
   <mat-card class="shadow-none">
 
     <div class="m-b-20">
-      <button mat-raised-button color="primary" (click)="isCollapsed = false">
+      <button mat-raised-button color="primary" (click)="isCollapsed = false"><mifosx-bancro-icon icon="cog"></mifosx-bancro-icon> 
         Parameters
       </button>
     </div>

@@ -1,5 +1,5 @@
 #mifosx-shell-container {
-  --bancro-sidebar-width: 264px;
+  --bancro-sidebar-width: 232px;
   --bancro-sidebar-compact-width: 80px;
 
   max-width: 100%;
@@ -28,19 +28,24 @@
 
   .bancro-progress {
     position: sticky;
-    top: 78px;
+    top: 88px;
     z-index: 15;
     height: 2px;
+    opacity: 0;
+  }
+
+  .bancro-progress.is-active {
+    opacity: 1;
   }
 
   .bancro-page-stage {
-    min-height: calc(100vh - 80px);
+    min-height: calc(100vh - 88px);
     padding: 0 26px 34px;
   }
 
   .bancro-route-content {
     width: 100%;
-    max-width: 1540px;
+    max-width: none;
     margin: 0 auto;
   }
 
@@ -51,6 +56,10 @@
   }
 
   @media (max-width: 767px) {
+    .bancro-progress {
+      top: 132px;
+    }
+
     .bancro-page-stage {
       padding: 0 10px 24px;
     }

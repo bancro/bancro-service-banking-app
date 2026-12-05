@@ -12,10 +12,9 @@ import { ConfigurationWizardService } from '../../configuration-wizard/configura
 @Component({
   selector: 'mifosx-codes',
   templateUrl: './codes.component.html',
-  styleUrls: ['./codes.component.scss']
+  styleUrls: ['./codes.component.scss'],
 })
 export class CodesComponent implements OnInit, AfterViewInit {
-
   /** Codes data. */
   codesData: any;
   /** Columns to be displayed in codes table. */
@@ -44,11 +43,13 @@ export class CodesComponent implements OnInit, AfterViewInit {
    * @param {ConfigurationWizardService} configurationWizardService ConfigurationWizard Service.
    * @param {PopoverService} popoverService PopoverService.
    */
-  constructor(private route: ActivatedRoute,
-              private router: Router,
-              private configurationWizardService: ConfigurationWizardService,
-              private popoverService: PopoverService) {
-    this.route.data.subscribe(( data: { codes: any }) => {
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private configurationWizardService: ConfigurationWizardService,
+    private popoverService: PopoverService,
+  ) {
+    this.route.data.subscribe((data: { codes: any }) => {
       this.codesData = data.codes;
     });
   }
@@ -75,6 +76,7 @@ export class CodesComponent implements OnInit, AfterViewInit {
    */
   applyFilter(filterValue: string) {
     this.dataSource.filter = filterValue.trim().toLowerCase();
+    this.dataSource.paginator?.firstPage();
   }
 
   /**
@@ -84,7 +86,12 @@ export class CodesComponent implements OnInit, AfterViewInit {
    * @param position String.
    * @param backdrop Boolean.
    */
-  showPopover(template: TemplateRef<any>, target: HTMLElement | ElementRef<any>, position: string, backdrop: boolean): void {
+  showPopover(
+    template: TemplateRef<any>,
+    target: HTMLElement | ElementRef<any>,
+    position: string,
+    backdrop: boolean,
+  ): void {
     setTimeout(() => this.popoverService.open(template, target, position, backdrop, {}), 200);
   }
 
@@ -123,5 +130,4 @@ export class CodesComponent implements OnInit, AfterViewInit {
     this.configurationWizardService.showSystemCodes = true;
     this.router.navigate(['/system']);
   }
-
 }

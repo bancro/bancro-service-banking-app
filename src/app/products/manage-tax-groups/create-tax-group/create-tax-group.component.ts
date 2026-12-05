@@ -1,3 +1,4 @@
+import { finalize } from 'rxjs/operators';
 /** Angular Imports */
 import { Component, OnInit } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, FormControl, FormArray } from '@angular/forms';
@@ -22,9 +23,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-create-tax-group',
   templateUrl: './create-tax-group.component.html',
-  styleUrls: ['./create-tax-group.component.scss']
+  styleUrls: ['./create-tax-group.component.scss'],
 })
 export class CreateTaxGroupComponent implements OnInit {
+  saving = false;
+  saveError = '';
 
   /** Minimum start date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -52,13 +55,15 @@ export class CreateTaxGroupComponent implements OnInit {
    * @param {MatDialog} dialog Dialog reference.
    * @param {SettingsService} settingsService Settings Service.
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private productsService: ProductsService,
-              private route: ActivatedRoute,
-              private router: Router,
-              private dateUtils: Dates,
-              public dialog: MatDialog,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private productsService: ProductsService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private dateUtils: Dates,
+    public dialog: MatDialog,
+    private settingsService: SettingsService,
+  ) {
     this.route.data.subscribe((data: { taxGroupTemplate: any }) => {
       this.taxGroupTemplateData = data.taxGroupTemplate;
       this.taxComponentOptions = this.taxGroupTemplateData.taxComponents;
@@ -75,7 +80,7 @@ export class CreateTaxGroupComponent implements OnInit {
    */
   createTaxGroupForm() {
     this.taxGroupForm = this.formBuilder.group({
-      'name': ['', Validators.required]
+      name: ['', Validators.required],
     });
   }
 
@@ -87,25 +92,27 @@ export class CreateTaxGroupComponent implements OnInit {
       new SelectBase({
         controlName: 'taxComponentId',
         label: 'Tax Component',
+        required: true,
         options: { label: 'name', value: 'id', data: this.taxComponentOptions },
-        order: 1
+        order: 1,
       }),
       new DatepickerBase({
         controlName: 'startDate',
         label: 'Start Date',
+        required: true,
         minDate: this.minDate,
         maxDate: this.maxDate,
-        order: 2
-      })
+        order: 2,
+      }),
     ];
     const data = {
       title: 'Add Tax Component',
       layout: { addButtonText: 'Add' },
-      formfields: formfields
+      formfields: formfields,
     };
     const taxComponentDialogRef = this.dialog.open(FormDialogComponent, { data });
     taxComponentDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         this.taxComponentsDataSource = this.taxComponentsDataSource.concat(response.data.value);
       }
     });
@@ -120,26 +127,28 @@ export class CreateTaxGroupComponent implements OnInit {
         controlName: 'taxComponentId',
         value: taxComponent.taxComponentId ? taxComponent.taxComponentId : '',
         label: 'Tax Component',
+        required: true,
         options: { label: 'name', value: 'id', data: this.taxComponentOptions },
-        order: 1
+        order: 1,
       }),
       new DatepickerBase({
         controlName: 'startDate',
         value: taxComponent.startDate ? new Date(taxComponent.startDate) : new Date(),
         label: 'Start Date',
+        required: true,
         minDate: this.minDate,
         maxDate: this.maxDate,
-        order: 2
-      })
+        order: 2,
+      }),
     ];
     const data = {
       title: 'Edit Tax Component',
       layout: { addButtonText: 'Submit' },
-      formfields: formfields
+      formfields: formfields,
     };
     const taxComponentDialogRef = this.dialog.open(FormDialogComponent, { data });
     taxComponentDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         const updatedMemeber = { ...taxComponent, ...response.data.value };
         this.taxComponentsDataSource.splice(this.taxComponentsDataSource.indexOf(taxComponent), 1, updatedMemeber);
         this.taxComponentsDataSource = this.taxComponentsDataSource.concat([]);
@@ -152,10 +161,10 @@ export class CreateTaxGroupComponent implements OnInit {
    */
   delete(index: number) {
     const dialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `this` }
+      data: { deleteContext: `this` },
     });
     dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.taxComponentsDataSource.splice(index, 1);
         this.taxComponentsDataSource = this.taxComponentsDataSource.concat([]);
       }
@@ -167,20 +176,42 @@ export class CreateTaxGroupComponent implements OnInit {
    * if successful redirects to Tax Groups.
    */
   submit() {
+    if (this.saving) {
+      return;
+    }
+    this.taxGroupForm.markAllAsTouched();
+    if (this.taxGroupForm.invalid) {
+      return;
+    }
+    this.saveError = '';
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const taxGroup = {
       ...this.taxGroupForm.value,
-      taxComponents: this.taxComponentsDataSource,
+      taxComponents: this.taxComponentsDataSource.map((item: any) => ({ ...item })),
       dateFormat,
-      locale
+      locale,
     };
     for (const taxComponent of taxGroup.taxComponents) {
       taxComponent.startDate = this.dateUtils.formatDate(taxComponent.startDate, dateFormat) || '';
     }
-    this.productsService.createTaxGroup(taxGroup).subscribe((response: any) => {
-      this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
-    });
+    this.saving = true;
+    this.productsService
+      .createTaxGroup(taxGroup)
+      .pipe(finalize(() => (this.saving = false)))
+      .subscribe({
+        next: (response: any) => {
+          this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
+        },
+        error: (error: any) => {
+          this.saveError =
+            error?.error?.errors
+              ?.map((issue: any) => issue.defaultUserMessage)
+              .filter(Boolean)
+              .join(' ') ||
+            error?.error?.message ||
+            'We could not save these details. Your entries are still here; check them and try again.';
+        },
+      });
   }
-
 }

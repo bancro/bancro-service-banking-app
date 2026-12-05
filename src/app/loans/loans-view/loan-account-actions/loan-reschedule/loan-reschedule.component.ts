@@ -1,4 +1,6 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Subject } from 'rxjs';
+import { finalize, takeUntil } from 'rxjs/operators';
+import { Component, OnInit, Input, OnDestroy, Output, EventEmitter } from '@angular/core';
 import { LoansService } from 'app/loans/loans.service';
 import { UntypedFormBuilder, UntypedFormGroup, Validators, UntypedFormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -10,11 +12,16 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-loan-reschedule',
   templateUrl: './loan-reschedule.component.html',
-  styleUrls: ['./loan-reschedule.component.scss']
+  styleUrls: ['./loan-reschedule.component.scss'],
 })
-export class LoanRescheduleComponent implements OnInit {
-
+export class LoanRescheduleComponent implements OnInit, OnDestroy {
   @Input() dataObject: any;
+  @Output() savingChange = new EventEmitter<boolean>();
+  isSubmitting = false;
+  submitError = '';
+  private readonly destroyed = new Subject<void>();
+
+
   loanId: any;
   rescheduleLoanForm: UntypedFormGroup;
 
@@ -36,14 +43,21 @@ export class LoanRescheduleComponent implements OnInit {
    * @param {Router} router Router for navigation.
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
+  constructor(
+    private formBuilder: UntypedFormBuilder,
     private loanService: LoansService,
     private route: ActivatedRoute,
     private router: Router,
     private dateUtils: Dates,
-    private settingsService: SettingsService) {
-      this.loanId = this.route.snapshot.params['loanId'];
-    }
+    private settingsService: SettingsService,
+  ) {
+    this.loanId = this.route.snapshot.params['loanId'];
+  }
+
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
+  }
 
   ngOnInit() {
     this.maxDate = this.settingsService.businessDate;
@@ -53,21 +67,29 @@ export class LoanRescheduleComponent implements OnInit {
 
   setRescheduleLoanForm() {
     this.rescheduleLoanForm = this.formBuilder.group({
-      'rescheduleFromDate': [new Date(), Validators.required],
-      'rescheduleReasonId': ['', Validators.required],
-      'submittedOnDate': [new Date(), Validators.required],
-      'rescheduleReasonComment': [''],
-      'adjustedDueDate': [''],
-      'graceOnPrincipal': [''],
-      'graceOnInterest': [''],
-      'extraTerms': [''],
-      'newInterestRate': ['']
+      rescheduleFromDate: [new Date(), Validators.required],
+      rescheduleReasonId: ['', Validators.required],
+      submittedOnDate: [new Date(), Validators.required],
+      rescheduleReasonComment: [''],
+      adjustedDueDate: [''],
+      graceOnPrincipal: [''],
+      graceOnInterest: [''],
+      extraTerms: [''],
+      newInterestRate: [''],
     });
-
   }
 
   submit() {
-    const rescheduleLoanFormData = this.rescheduleLoanForm.value;
+    if (this.isSubmitting) {
+      return;
+    }
+    this.rescheduleLoanForm.markAllAsTouched();
+    if (this.rescheduleLoanForm.invalid) {
+      return;
+    }
+    this.submitError = '';
+    this.setSaving(true);
+    const rescheduleLoanFormData = { ...this.rescheduleLoanForm.value };
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const prevRescheduleFromDate = this.rescheduleLoanForm.value.rescheduleFromDate;
@@ -85,16 +107,24 @@ export class LoanRescheduleComponent implements OnInit {
     const data = {
       ...rescheduleLoanFormData,
       dateFormat,
-      locale
+      locale,
     };
     data.loanId = this.loanId;
-    this.loanService.submitRescheduleData(data).subscribe((response: any) => {
-
-      // TODO: needs to be updated
-      // mentioned in Community App:
-      // location.path('/loans-accounts/' + scope.loanId + '/viewreschedulerequest/'+ data.resourceId);
-        this.router.navigate(['../../general'], { relativeTo: this.route });
-    });
+    this.loanService
+      .submitRescheduleData(data)
+      .pipe(
+        takeUntil(this.destroyed),
+        finalize(() => this.setSaving(false)),
+      )
+      .subscribe({
+        next: () => this.router.navigate(['../../general'], { relativeTo: this.route }),
+        error: () =>
+          (this.submitError =
+            'The reschedule request could not be confirmed. Your details are retained. Check Loan Reschedules before trying again.'),
+      });
   }
-
+  private setSaving(value: boolean): void {
+    this.isSubmitting = value;
+    this.savingChange.emit(value);
+  }
 }

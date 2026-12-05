@@ -1,214 +1,303 @@
 <mat-card class="loan-card">
-
-  <mat-card-header fxLayout="column" class="header">
-
-    <mat-card-title-group class="header-title-group">
-
-      <div class="profile-image-container">
-        <div>
-          <mifosx-svg-icon [iconClass]="" iconFile="account_placeholder"
-          iconName="LOAN_ACCOUNT" iconWidth="210" matTooltip="Loan Account">
-          </mifosx-svg-icon>
+  <header class="loan-identity">
+    <div class="loan-identity-main">
+      <span class="loan-avatar"><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon></span>
+      <div class="loan-name">
+        <p class="eyebrow">LOAN ACCOUNT</p>
+        <h1>{{ loanDetailsData.loanProductName }}</h1>
+        <div class="loan-owner">
+          {{ entityType }}: {{ loanDetailsData.clientName || loanDetailsData.groupName }}
+          <span *ngIf="loanDetailsData.clientAccountNo"> · {{ loanDetailsData.clientAccountNo }}</span>
         </div>
       </div>
-
-      <div class="mat-typography loan-card-title">
-        <mat-card-title>
-          <div fxLayout="row" fxLayout.lt-md="column">
-
-            <div fxFlex="60%">
-              <h3>
-                <i class="fa fa-stop" matTooltip="{{ loanDetailsData.status.value }}"
-                  [ngClass]="loanDetailsData.inArrears?'status-active-overdue':( iconLoanStatusColor() | statusLookup)"></i>
-                Loan Product: {{loanDetailsData.loanProductName}} <mifosx-account-number accountNo="{{loanDetailsData.accountNo}}"></mifosx-account-number>
-              </h3>
-              <span class="loans-overview">
-                {{entityType}} Name: {{loanDetailsData.clientName ||
-                loanDetailsData.groupName}}<span class="m-l-10">({{loanDetailsData.clientAccountNo}})</span><br />
-              </span>
-              <div *ngIf="loanDisplayArrearsDelinquency != 1">
-                <span class="loans-overview" *ngIf="loanDetailsData.delinquencyRange">
-                  Loan Account Classification : {{loanDetailsData?.delinquencyRange.classification}}<br />
-                </span>
-                <span class="loans-overview"
-                  *ngIf="loanDetailsData.delinquent && loanDetailsData.delinquent.pastDueDays > 0">
-                  Past Due Days : {{loanDetailsData?.delinquent.pastDueDays | formatNumber }}<br />
-                </span>
-                <span class="loans-overview" *ngIf="loanDetailsData.delinquent && loanDetailsData.delinquent.delinquentDays > 0
-                  && loanDetailsData.delinquent.pastDueDays != loanDetailsData.delinquent.delinquentDays">
-                  Delinquent Days : {{loanDetailsData?.delinquent.delinquentDays | formatNumber }}
-                </span>
-              </div>
-            </div>
-
-            <div *ngIf="loanDetailsData.summary" class="loans-overview mat-typography" fxFlex="40%">
-              <h3> Loan Account OverView </h3>
-              <span>Current Balance: {{loanDetailsData.currency.code}}
-                {{loanDetailsData.summary.totalOutstanding | formatNumber}}</span><br>
-              <div *ngIf="loanDisplayArrearsDelinquency < 2">
-                <span *ngIf="loanDetailsData.inArrears">Arrears By: {{loanDetailsData.summary.totalOverdue | currency:currencyCode:'symbol-narrow':'1.2-2' }}
-                <span *ngIf="!(loanDetailsData.summary.totalOverdue>=0)">Not Provided</span>
-                </span><br>
-                <span *ngIf="loanDetailsData.inArrears">Arrears Since: {{loanDetailsData.summary.overdueSinceDate |
-                  dateFormat}}
-                </span>
-                <span *ngIf="loanDetailsData.totalOverpaid && loanDetailsData.totalOverpaid > 0">
-                  Overpaid By: {{loanDetailsData.currency.code}} {{loanDetailsData.totalOverpaid | formatNumber }}
-                </span>
-              </div>
-            </div>
-
-            <span fxFlex="auto"></span>
-
-            <div fxFlex="4%">
-              <button mat-icon-button [matMenuTriggerFor]="accountMenu" aria-label="Loan account actions"
-                yPosition="below">
-                <mat-icon matListIcon class="actions-menu">
-                  <fa-icon icon="bars" size="sm" class="bancro-layout-a35b4d74"></fa-icon>
-                </mat-icon>
-              </button>
-            </div>
-
-          </div>
-        </mat-card-title>
+      <button
+        type="button"
+        class="bc-button bc-button-primary loan-actions"
+        [matMenuTriggerFor]="accountMenu"
+        aria-label="Loan account actions"
+      >
+        <mifosx-bancro-icon icon="ellipsis-h" aria-hidden="true"></mifosx-bancro-icon> Actions
+        <mifosx-bancro-icon icon="chevron-down" aria-hidden="true"></mifosx-bancro-icon>
+      </button>
+    </div>
+    <div class="loan-facts">
+      <div>
+        <span>Account number</span
+        ><strong><mifosx-account-number [accountNo]="loanDetailsData.accountNo"></mifosx-account-number></strong>
       </div>
+      <div>
+        <span>Status</span
+        ><strong class="loan-status" [class.in-arrears]="loanDetailsData.inArrears"
+          ><mifosx-bancro-icon icon="circle" aria-hidden="true"></mifosx-bancro-icon> {{ loanDetailsData.status.value
+          }}<span *ngIf="loanDetailsData.inArrears"> · In arrears</span></strong
+        >
+      </div>
+      <div *ngIf="loanDetailsData.summary">
+        <span>Current balance</span
+        ><strong>{{
+          loanDetailsData.summary.totalOutstanding | currency: loanDetailsData.currency.code : "symbol-narrow" : "1.2-2"
+        }}</strong>
+      </div>
+      <div *ngIf="loanDisplayArrearsDelinquency < 2 && loanDetailsData.inArrears">
+        <span>Arrears amount</span
+        ><strong>{{
+          loanDetailsData.summary?.totalOverdue != null
+            ? (loanDetailsData.summary.totalOverdue
+              | currency: loanDetailsData.currency.code : "symbol-narrow" : "1.2-2")
+            : "Not available"
+        }}</strong>
+      </div>
+      <div
+        *ngIf="
+          loanDisplayArrearsDelinquency < 2 && loanDetailsData.inArrears && loanDetailsData.summary?.overdueSinceDate
+        "
+      >
+        <span>Arrears since</span><strong>{{ loanDetailsData.summary.overdueSinceDate | dateFormat }}</strong>
+      </div>
+      <div *ngIf="loanDisplayArrearsDelinquency < 2 && loanDetailsData.totalOverpaid > 0">
+        <span>Overpaid by</span
+        ><strong>{{
+          loanDetailsData.totalOverpaid | currency: loanDetailsData.currency.code : "symbol-narrow" : "1.2-2"
+        }}</strong>
+      </div>
+      <ng-container *ngIf="loanDisplayArrearsDelinquency != 1">
+        <div *ngIf="loanDetailsData.delinquencyRange">
+          <span>Classification</span><strong>{{ loanDetailsData.delinquencyRange.classification }}</strong>
+        </div>
+        <div *ngIf="loanDetailsData.delinquent?.pastDueDays > 0">
+          <span>Past due days</span><strong>{{ loanDetailsData.delinquent.pastDueDays }}</strong>
+        </div>
+        <div
+          *ngIf="
+            loanDetailsData.delinquent?.delinquentDays > 0 &&
+            loanDetailsData.delinquent.pastDueDays != loanDetailsData.delinquent.delinquentDays
+          "
+        >
+          <span>Delinquent days</span><strong>{{ loanDetailsData.delinquent.delinquentDays }}</strong>
+        </div>
+      </ng-container>
+    </div>
+  </header>
+  <mat-menu #accountMenu="matMenu" class="bancro-loan-action-menu">
+    <ng-container *ngFor="let item of buttonConfig.singleButtons">
+      <button mat-menu-item *mifosxHasPermission="item.taskPermissionName" (click)="loanAction(item.name)">
+        <mifosx-bancro-icon [icon]="item.icon" aria-hidden="true"></mifosx-bancro-icon>
+        <span> {{ item.name }} </span>
+      </button>
+    </ng-container>
 
-      <mat-menu #accountMenu="matMenu">
-        <ng-container *ngFor="let item of buttonConfig.singleButtons">
+    <ng-container *ngIf="buttonConfig.optionsPayment.length" class="loan-span">
+      <button mat-menu-item [matMenuTriggerFor]="Payments">
+        <mifosx-bancro-icon icon="exchange-alt" aria-hidden="true"></mifosx-bancro-icon> Payments
+      </button>
+      <mat-menu #Payments="matMenu" class="bancro-loan-action-menu">
+        <span *ngFor="let item of buttonConfig.optionsPayment">
           <button mat-menu-item *mifosxHasPermission="item.taskPermissionName" (click)="loanAction(item.name)">
-            <mat-icon matListIcon>
-              <fa-icon icon="{{item.icon}}" size="sm"></fa-icon>
-            </mat-icon>
-            <span> {{item.name}} </span>
+            <mifosx-bancro-icon [icon]="item.icon || 'arrow-right'" aria-hidden="true"></mifosx-bancro-icon> {{ item.name }}
           </button>
-        </ng-container>
-
-        <ng-container *ngIf="buttonConfig.optionsPayment.length" class="loan-span">
-          <button mat-menu-item [matMenuTriggerFor]="Payments">Payments</button>
-          <mat-menu #Payments="matMenu">
-            <span *ngFor="let item of buttonConfig.optionsPayment">
-              <button mat-menu-item *mifosxHasPermission="item.taskPermissionName"
-                (click)="loanAction(item.name)">{{item.name}}</button>
-            </span>
-          </mat-menu>
-        </ng-container>
-
-        <ng-container *ngIf="buttonConfig.options.length" class="loan-span">
-          <button mat-menu-item [matMenuTriggerFor]="More">More</button>
-          <mat-menu #More="matMenu">
-            <span *ngFor="let item of buttonConfig.options">
-              <button mat-menu-item *mifosxHasPermission="item.taskPermissionName"
-                (click)="loanAction(item.name)">{{item.name}}</button>
-            </span>
-          </mat-menu>
-        </ng-container>
+        </span>
       </mat-menu>
+    </ng-container>
 
-    </mat-card-title-group>
-
-  </mat-card-header>
+    <ng-container *ngIf="buttonConfig.options.length" class="loan-span">
+      <button mat-menu-item [matMenuTriggerFor]="More">
+        <mifosx-bancro-icon icon="ellipsis-h" aria-hidden="true"></mifosx-bancro-icon> More
+      </button>
+      <mat-menu #More="matMenu" class="bancro-loan-action-menu">
+        <span *ngFor="let item of buttonConfig.options">
+          <button mat-menu-item *mifosxHasPermission="item.taskPermissionName" (click)="loanAction(item.name)">
+            <mifosx-bancro-icon [icon]="item.icon || 'arrow-right'" aria-hidden="true"></mifosx-bancro-icon> {{ item.name }}
+          </button>
+        </span>
+      </mat-menu>
+    </ng-container>
+  </mat-menu>
 
   <mat-card-content>
     <nav mat-tab-nav-bar class="navigation-tabs">
-      <a mat-tab-link [routerLink]="['./general']" routerLinkActive #general="routerLinkActive"
-        [active]="general.isActive">
-        General
+      <a
+        mat-tab-link
+        [routerLink]="['./general']"
+        routerLinkActive
+        #general="routerLinkActive"
+        [active]="general.isActive"
+      >
+        <mifosx-bancro-icon icon="chart-bar" aria-hidden="true"></mifosx-bancro-icon> General
       </a>
-      <a mat-tab-link [routerLink]="['./accountdetail']" routerLinkActive #accountdetail="routerLinkActive"
-        [active]="accountdetail.isActive">
-        Account Details
+      <a
+        mat-tab-link
+        [routerLink]="['./accountdetail']"
+        routerLinkActive
+        #accountdetail="routerLinkActive"
+        [active]="accountdetail.isActive"
+      >
+        <mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon> Account Details
       </a>
       <ng-container *ngIf="loanDetailsData.originalSchedule">
-        <a mat-tab-link [routerLink]="['./original-schedule']" routerLinkActive #originalSchedule="routerLinkActive"
-          [active]="originalSchedule.isActive">
-          Original Schedule
+        <a
+          mat-tab-link
+          [routerLink]="['./original-schedule']"
+          routerLinkActive
+          #originalSchedule="routerLinkActive"
+          [active]="originalSchedule.isActive"
+        >
+          <mifosx-bancro-icon icon="history" aria-hidden="true"></mifosx-bancro-icon> Original Schedule
         </a>
       </ng-container>
-      <a mat-tab-link [routerLink]="['./repayment-schedule']" routerLinkActive #repaymentSchedule="routerLinkActive"
-        [active]="repaymentSchedule.isActive">
-        Repayment Schedule
+      <a
+        mat-tab-link
+        [routerLink]="['./repayment-schedule']"
+        routerLinkActive
+        #repaymentSchedule="routerLinkActive"
+        [active]="repaymentSchedule.isActive"
+      >
+        <mifosx-bancro-icon icon="calendar-alt" aria-hidden="true"></mifosx-bancro-icon> Repayment Schedule
       </a>
       <ng-container *ngIf="loanDetailsData.transactions">
-        <a mat-tab-link [routerLink]="['./transactions']" routerLinkActive #transactions="routerLinkActive"
-          [active]="transactions.isActive">
-          Transactions
+        <a
+          mat-tab-link
+          [routerLink]="['./transactions']"
+          routerLinkActive
+          #transactions="routerLinkActive"
+          [active]="transactions.isActive"
+        >
+          <mifosx-bancro-icon icon="exchange-alt" aria-hidden="true"></mifosx-bancro-icon> Transactions
         </a>
       </ng-container>
       <ng-container *ngIf="loanDetailsData.status.active">
-        <a mat-tab-link [routerLink]="['./delinquencytags']" routerLinkActive #delinquencytags="routerLinkActive"
-          [active]="delinquencytags.isActive">
-          Delinquency Tags
+        <a
+          mat-tab-link
+          [routerLink]="['./delinquencytags']"
+          routerLinkActive
+          #delinquencytags="routerLinkActive"
+          [active]="delinquencytags.isActive"
+        >
+          <mifosx-bancro-icon icon="tags" aria-hidden="true"></mifosx-bancro-icon> Delinquency Tags
         </a>
       </ng-container>
       <ng-container *ngIf="loanDetailsData.collateral">
-        <a mat-tab-link [routerLink]="['./loan-collateral']" routerLinkActive #loanCollateralDetails="routerLinkActive"
-          [active]="loanCollateralDetails.isActive">
-          Loan Collateral Details
+        <a
+          mat-tab-link
+          [routerLink]="['./loan-collateral']"
+          routerLinkActive
+          #loanCollateralDetails="routerLinkActive"
+          [active]="loanCollateralDetails.isActive"
+        >
+          <mifosx-bancro-icon icon="folder-open" aria-hidden="true"></mifosx-bancro-icon> Loan Collateral Details
         </a>
       </ng-container>
       <ng-container *ngIf="loanDetailsData.multiDisburseLoan">
-        <a mat-tab-link [routerLink]="['./loan-tranche-details']" routerLinkActive
-          #loanTrancheDetails="routerLinkActive" [active]="loanTrancheDetails.isActive">
-          Loan Tranche Details
+        <a
+          mat-tab-link
+          [routerLink]="['./loan-tranche-details']"
+          routerLinkActive
+          #loanTrancheDetails="routerLinkActive"
+          [active]="loanTrancheDetails.isActive"
+        >
+          <mifosx-bancro-icon icon="list" aria-hidden="true"></mifosx-bancro-icon> Loan Tranche Details
         </a>
       </ng-container>
-      <ng-container *ngIf="loanDetailsData.overdueCharges.length > 0">
-        <a mat-tab-link [routerLink]="['./overdue-charges']" routerLinkActive #overduecharges="routerLinkActive"
-          [active]="overduecharges.isActive">
-          Overdue Charges
+      <ng-container *ngIf="loanDetailsData.overdueCharges?.length > 0">
+        <a
+          mat-tab-link
+          [routerLink]="['./overdue-charges']"
+          routerLinkActive
+          #overduecharges="routerLinkActive"
+          [active]="overduecharges.isActive"
+        >
+          <mifosx-bancro-icon icon="clock" aria-hidden="true"></mifosx-bancro-icon> Overdue Charges
         </a>
       </ng-container>
       <ng-container *ngIf="loanDetailsData.isLoanProductLinkedToFloatingRate">
-        <a mat-tab-link [routerLink]="['./floating-interest-rates']" routerLinkActive
-          #floatingInterestRates="routerLinkActive" [active]="floatingInterestRates.isActive">
-          Floating Interest Rates
+        <a
+          mat-tab-link
+          [routerLink]="['./floating-interest-rates']"
+          routerLinkActive
+          #floatingInterestRates="routerLinkActive"
+          [active]="floatingInterestRates.isActive"
+        >
+          <mifosx-bancro-icon icon="chart-line" aria-hidden="true"></mifosx-bancro-icon> Floating Interest Rates
         </a>
       </ng-container>
       <ng-container *ngIf="loanDetailsData.charges">
-        <a mat-tab-link [routerLink]="['./charges']" routerLinkActive #charges="routerLinkActive"
-          [active]="charges.isActive">
-          Charges
+        <a
+          mat-tab-link
+          [routerLink]="['./charges']"
+          routerLinkActive
+          #charges="routerLinkActive"
+          [active]="charges.isActive"
+        >
+          <mifosx-bancro-icon icon="coins" aria-hidden="true"></mifosx-bancro-icon> Charges
         </a>
       </ng-container>
       <ng-container *ngIf="loanDetailsData.status.active">
-        <a mat-tab-link [routerLink]="['./loan-reschedules']" routerLinkActive #loanReschedules="routerLinkActive"
-          [active]="loanReschedules.isActive">
-          Loan Reschedules
+        <a
+          mat-tab-link
+          [routerLink]="['./loan-reschedules']"
+          routerLinkActive
+          #loanReschedules="routerLinkActive"
+          [active]="loanReschedules.isActive"
+        >
+          <mifosx-bancro-icon icon="calendar" aria-hidden="true"></mifosx-bancro-icon> Loan Reschedules
         </a>
       </ng-container>
-      <a mat-tab-link [routerLink]="['./loan-documents']" routerLinkActive #loanDocuments="routerLinkActive"
-        [active]="loanDocuments.isActive">
-        Loan Documents
+      <a
+        mat-tab-link
+        [routerLink]="['./loan-documents']"
+        routerLinkActive
+        #loanDocuments="routerLinkActive"
+        [active]="loanDocuments.isActive"
+      >
+        <mifosx-bancro-icon icon="file" aria-hidden="true"></mifosx-bancro-icon> Loan Documents
       </a>
-      <a mat-tab-link *mifosxHasPermission="'READ_LOANNOTE'" [routerLink]="['./notes']" routerLinkActive
-        #notes="routerLinkActive" [active]="notes.isActive">
-        Notes
+      <a
+        mat-tab-link
+        *mifosxHasPermission="'READ_LOANNOTE'"
+        [routerLink]="['./notes']"
+        routerLinkActive
+        #notes="routerLinkActive"
+        [active]="notes.isActive"
+      >
+        <mifosx-bancro-icon icon="sticky-note" aria-hidden="true"></mifosx-bancro-icon> Notes
       </a>
       <ng-container *ngIf="loanDetailsData.clientId">
-        <a mat-tab-link [routerLink]="['./standing-instruction']" routerLinkActive
-          #standingInstruction="routerLinkActive" [active]="standingInstruction.isActive">
-          Standing Instruction
+        <a
+          mat-tab-link
+          [routerLink]="['./standing-instruction']"
+          routerLinkActive
+          #standingInstruction="routerLinkActive"
+          [active]="standingInstruction.isActive"
+        >
+          <mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon> Standing Instruction
         </a>
       </ng-container>
       <ng-container *ngIf="loanDetailsData.status.active">
-        <a mat-tab-link [routerLink]="['./external-asset-owner']" routerLinkActive #externalAssetOwner="routerLinkActive"
-          [active]="externalAssetOwner.isActive">
-          External Asset Owner
+        <a
+          mat-tab-link
+          [routerLink]="['./external-asset-owner']"
+          routerLinkActive
+          #externalAssetOwner="routerLinkActive"
+          [active]="externalAssetOwner.isActive"
+        >
+          <mifosx-bancro-icon icon="user-tie" aria-hidden="true"></mifosx-bancro-icon> External Asset Owner
         </a>
       </ng-container>
       <ng-container *ngFor="let loanDatatable of loanDatatables">
-        <a mat-tab-link *mifosxHasPermission="'READ_' + loanDatatable.registeredTableName"
-          [routerLink]="['./datatables',loanDatatable.registeredTableName]" routerLinkActive
-          #datatable="routerLinkActive" [active]="datatable.isActive">
-          {{loanDatatable.registeredTableName}}
+        <a
+          mat-tab-link
+          *mifosxHasPermission="'READ_' + loanDatatable.registeredTableName"
+          [routerLink]="['./datatables', loanDatatable.registeredTableName]"
+          routerLinkActive
+          #datatable="routerLinkActive"
+          [active]="datatable.isActive"
+        >
+          <mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon> {{ loanDatatable.registeredTableName }}
         </a>
       </ng-container>
     </nav>
 
-  <div class="pt-6">
-    <router-outlet></router-outlet>
-
-  </div>
+    <div class="loan-page-content">
+      <router-outlet></router-outlet>
+    </div>
   </mat-card-content>
-
 </mat-card>

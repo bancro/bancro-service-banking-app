@@ -11,17 +11,17 @@
   <p #fallback [ngStyle]="{'display': 'none'}" align="center"></p>
 
   <div fxFlex="20%" align="center">
-    <button #captureButton *ngIf="!isCaptured" mat-stroked-button color="primary" (click)="capture()">
+    <button #captureButton *ngIf="!isCaptured" mat-stroked-button color="primary" (click)="capture()"><mifosx-bancro-icon icon="camera"></mifosx-bancro-icon> 
       Capture
     </button>
     <button *ngIf="isCaptured" mat-stroked-button color="primary" (click)="recapture()">
-      <fa-icon icon="undo" size="sm" class="m-r-10"></fa-icon>Recapture
+      <mifosx-bancro-icon icon="undo" size="sm" class="m-r-10"></mifosx-bancro-icon>Recapture
     </button>
   </div>
 
   <mat-dialog-actions align="end">
-    <button mat-raised-button mat-dialog-close>Cancel</button>
-    <button [disabled]="!isCaptured" mat-raised-button color="primary" [mat-dialog-close]="clientImageDataURL">Upload</button>
+    <button mat-raised-button mat-dialog-close><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+    <button [disabled]="!isCaptured" mat-raised-button color="primary" [mat-dialog-close]="clientImageDataURL"><mifosx-bancro-icon icon="upload"></mifosx-bancro-icon> Upload</button>
   </mat-dialog-actions>
 
 </div>

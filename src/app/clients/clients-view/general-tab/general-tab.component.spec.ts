@@ -1,25 +1,159 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ActivatedRoute, Router } from '@angular/router';
+import { of, Subject, throwError } from 'rxjs';
+import { SharedModule } from '../../../shared/shared.module';
+import { AuthenticationService } from '../../../core/authentication/authentication.service';
+import { ClientsService } from '../../clients.service';
+import { SettingsService } from '../../../settings/settings.service';
+import { MatDialog } from '@angular/material/dialog';
 import { GeneralTabComponent } from './general-tab.component';
 
-describe('GeneralTabComponent', () => {
-  let component: GeneralTabComponent;
+describe('Customer account actions and SVG icons', () => {
   let fixture: ComponentFixture<GeneralTabComponent>;
-
-  beforeEach(async(() => {
+  let summary: jasmine.Spy;
+  let dialog: any;
+  const loan = {
+    id: 21,
+    accountNo: 'L000021',
+    productName: 'Business loan',
+    originalLoan: 1000,
+    loanBalance: 900,
+    amountPaid: 100,
+    status: { code: 'loanStatusType.active', active: true },
+    loanType: { value: 'Individual' },
+  };
+  beforeEach(waitForAsync(() => {
+    dialog = { open: jasmine.createSpy().and.returnValue({ close: jasmine.createSpy() }) };
+    summary = jasmine
+      .createSpy('getClientSummary')
+      .and.returnValue(
+        of([{ loanCycle: 1, activeLoans: 1, lastLoanAmount: 1000, activeSavings: 1, totalSavings: 50 }]),
+      );
     TestBed.configureTestingModule({
-      declarations: [ GeneralTabComponent ]
-    })
-    .compileComponents();
+      declarations: [GeneralTabComponent],
+      imports: [SharedModule],
+      providers: [
+        { provide: MatDialog, useValue: dialog },
+        {
+          provide: ActivatedRoute,
+          useFactory: (router: Router) => ({
+            ...router.routerState.root,
+            parent: { snapshot: { params: { clientId: '17' } } },
+            data: of({
+              clientAccountsData: {
+                loanAccounts: [loan],
+                savingsAccounts: [
+                  {
+                    id: 31,
+                    accountNo: 'S000031',
+                    productName: 'Savings',
+                    status: { code: 'savingsAccountStatusType.active', active: true },
+                    depositType: { value: 'Savings' },
+                  },
+                ],
+                shareAccounts: [],
+              },
+              clientChargesData: { pageItems: [{ id: 11, clientId: 17, name: 'Annual charge', amount: 20 }] },
+              clientCollateralData: [],
+              clientSummary: [{ loanCycle: 1, activeLoans: 1, activeSavings: 1, totalSavings: 50 }],
+            }),
+          }),
+          deps: [Router],
+        },
+        { provide: ClientsService, useValue: { getClientSummary: summary } },
+        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', language: { code: 'en' }, decimals: '2' } },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
+      ],
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
+    }).compileComponents();
   }));
-
   beforeEach(() => {
     fixture = TestBed.createComponent(GeneralTabComponent);
-    component = fixture.componentInstance;
     fixture.detectChanges();
   });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('renders action, status and account-type icons as SVG without the legacy icon font', () => {
+    const page: HTMLElement = fixture.nativeElement;
+    expect(page.querySelector('i.fa')).toBeNull();
+    const icons = Array.from(page.querySelectorAll('mifosx-bancro-icon'));
+    expect(icons.length).toBeGreaterThan(5);
+    expect(icons.every((icon) => !!icon.querySelector('svg use'))).toBe(true);
+    expect(page.querySelector('use[href$="#i-id"]')).not.toBeNull();
+    expect(page.querySelector('use[href$="#i-stop"]')).not.toBeNull();
+  });
+  it('retains labelled payment actions and their customer account destinations', () => {
+    const page: HTMLElement = fixture.nativeElement;
+    for (const label of ['Pay charge', 'Waive charge', 'Make Repayment']) {
+      const button = page.querySelector('button[aria-label="' + label + '"]');
+      expect(button).not.toBeNull();
+      expect(button?.querySelector('svg')).not.toBeNull();
+    }
+    expect(page.textContent).toContain('L000021');
+    expect(page.textContent).toContain('S000031');
+  });
+  it('uses labelled account types, currency-neutral repayment icons and icons on every visible button', () => {
+    const page: HTMLElement = fixture.nativeElement;
+    expect(page.querySelector('.account-type').textContent).toContain('Individual');
+    expect(page.querySelector('button[aria-label="Make Repayment"] use[href$="#i-next"]')).not.toBeNull();
+    expect(page.querySelector('[data-icon="dollar-sign"]')).toBeNull();
+    expect(Array.from(page.querySelectorAll('button')).every((button) => !!button.querySelector('svg use'))).toBe(true);
+  });
+  it('opens all closed-account categories in dialogs while active account grids stay visible', () => {
+    fixture.componentInstance.loanAccounts = [
+      loan,
+      { ...loan, id: 22, status: { code: 'loanStatusType.closed.obligations.met' } },
+    ];
+    for (const kind of ['loan', 'savings', 'fixed', 'recurring', 'shares'] as const) {
+      fixture.componentInstance.openClosedAccounts(kind);
+      const config = dialog.open.calls.mostRecent().args[1];
+      expect(config.data.kind).toBe(kind);
+      expect(config.data.clientId).toBe('17');
+      expect(config.panelClass).toBe('bancro-records-dialog');
+      if (kind === 'loan') {
+        expect(config.data.records.map((row: any) => row.id)).toEqual([22]);
+      }
+    }
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('L000021');
+    expect(fixture.nativeElement.textContent).not.toContain('View Active Accounts');
+  });
+  it('opens Charges Overview in a dialog without leaving the customer profile', () => {
+    const buttons = Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[];
+    buttons.find((button) => button.textContent.includes('Charges Overview')).click();
+    expect(dialog.open.calls.mostRecent().args[1].data.kind).toBe('charges');
+  });
+  it('loads and renders actual summary values independently of the account tables', () => {
+    expect(summary).toHaveBeenCalledWith('17');
+    expect(fixture.nativeElement.querySelectorAll('.summary-metric').length).toBe(5);
+    expect(fixture.nativeElement.querySelector('.summary-grid').textContent).toContain('1,000.00');
+  });
+  it('does not manufacture zero figures when loading fails and can retry', () => {
+    summary.and.returnValue(throwError({ status: 500 }));
+    fixture.componentInstance.loadSummary();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.summary-grid')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.summary-error').textContent).toContain('Unable to load');
+    summary.and.returnValue(
+      of([{ loanCycle: 0, activeLoans: 0, lastLoanAmount: 0, activeSavings: 0, totalSavings: 0 }]),
+    );
+    fixture.nativeElement.querySelector('.summary-error button').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.summary-metric').length).toBe(5);
+  });
+  it('keeps account details available when summary permission is denied', () => {
+    summary.and.returnValue(throwError({ status: 403 }));
+    fixture.componentInstance.loadSummary();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.summary-error').textContent).toContain('do not have access');
+    expect(fixture.nativeElement.querySelector('.summary-error button')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('L000021');
+  });
+  it('cancels an outstanding summary request on destruction', () => {
+    const pending = new Subject<any>();
+    summary.and.returnValue(pending);
+    fixture.componentInstance.loadSummary();
+    expect(pending.observers.length).toBe(1);
+    fixture.destroy();
+    expect(pending.observers.length).toBe(0);
   });
 });

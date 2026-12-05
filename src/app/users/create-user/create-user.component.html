@@ -121,8 +121,8 @@
       </mat-card-content>
 
       <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../']">{{ 'labels.buttons.Cancel'  |translate}}</button>
-        <button mat-raised-button color="primary" [disabled]="!userForm.valid">{{ 'labels.buttons.Submit'  |translate}}</button>
+        <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{ 'labels.buttons.Cancel'  |translate}}</button>
+        <button mat-raised-button color="primary" [disabled]="!userForm.valid"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{ 'labels.buttons.Submit'  |translate}}</button>
       </mat-card-actions>
 
     </form>
@@ -135,10 +135,10 @@
   <h2>{{ 'labels.heading.Create User'  |translate}}</h2>
   <p class="mw400">{{ 'labels.text.Filling Details'  |translate}}: <a href="https://mifosforge.jira.com/wiki/spaces/docs/pages/67141740/Users" target="_blank">{{ 'labels.inputs.Users'  |translate}}</a></p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()">{{ 'labels.buttons.Close'  |translate}}</button>
-    <button mat-raised-button color="primary" (click)="popover.close()">{{ 'labels.buttons.Create User'  |translate}}</button>
-    <button mat-raised-button color="primary" (click)="popover.close();previousStep()">{{ 'labels.buttons.Back'  |translate}}</button>
-    <button mat-raised-button color="primary" (click)="popover.close();nextStep()">{{ 'labels.buttons.Next'  |translate}}</button>
+    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{ 'labels.buttons.Close'  |translate}}</button>
+    <button mat-raised-button color="primary" (click)="popover.close()"><mifosx-bancro-icon icon="users"></mifosx-bancro-icon> {{ 'labels.buttons.Create User'  |translate}}</button>
+    <button mat-raised-button color="primary" (click)="popover.close();previousStep()"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> {{ 'labels.buttons.Back'  |translate}}</button>
+    <button mat-raised-button color="primary" (click)="popover.close();nextStep()"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> {{ 'labels.buttons.Next'  |translate}}</button>
   </div>
 </ng-template>
 

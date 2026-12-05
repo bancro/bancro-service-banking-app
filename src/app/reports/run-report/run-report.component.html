@@ -1,104 +1,155 @@
-<div class="container input">
-
-  <mat-card *ngIf="!isCollapsed">
-
-    <div role="alert" class="alert" *ngIf="parameterError">{{ parameterError }}</div>
-    <mat-progress-bar mode="indeterminate" *ngIf="loadingParameters"></mat-progress-bar>
-
+<div class="report-page">
+  <header class="report-hero">
+    <div>
+      <p class="eyebrow">BANCRO REPORTS</p>
+      <h1>{{ report.name }}<span>.</span></h1>
+      <p>Review your filters, then explore or export the matching results.</p>
+    </div>
+    <a class="bc-button bc-button-secondary" routerLink="/reports"
+      ><mifosx-bancro-icon icon="arrow-left" aria-hidden="true"></mifosx-bancro-icon>Report library</a
+    >
+  </header>
+  <section
+    class="report-panel report-parameters"
+    *ngIf="!isCollapsed"
+    [attr.aria-busy]="loadingParameters > 0"
+    aria-labelledby="report-filters-title"
+  >
+    <header class="panel-heading">
+      <div>
+        <h2 id="report-filters-title">Report filters</h2>
+        <p>Required fields are marked with an asterisk.</p>
+      </div>
+      <span *ngIf="loadingParameters" class="parameter-loading" role="status"
+        ><span class="bc-spinner" aria-hidden="true"></span>Loading filter options&hellip;</span
+      >
+    </header>
+    <div class="report-alert" role="alert" *ngIf="parameterError">{{ parameterError }}</div>
     <form [formGroup]="reportForm" (ngSubmit)="run()">
-
-      <mat-card-content fxLayout="column">
-
+      <div class="parameter-grid">
         <ng-container *ngFor="let param of paramData" [ngSwitch]="param.displayType">
-
-          <ng-container *ngIf="reportForm.contains(param.name)">
-
-             <mat-form-field appearance="outline"  fxFlex *ngSwitchCase="'text'">
-              <mat-label>{{param.label}}</mat-label>
-              <input matInput required [formControlName]="param.name">
-              <mat-error *ngIf="reportForm.controls[param.name].hasError('required')">
-                {{param.label}} is <strong>required</strong>
-              </mat-error>
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  fxFlex *ngSwitchCase="'date'" (click)="runReportDatePicker.open()">
-              <mat-label>{{param.label}}</mat-label>
-              <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="runReportDatePicker" required
-                [formControlName]="param.name">
-              <mat-datepicker-toggle matSuffix [for]="runReportDatePicker"></mat-datepicker-toggle>
-              <mat-datepicker #runReportDatePicker></mat-datepicker>
-              <mat-error *ngIf="reportForm.controls[param.name].hasError('required')">
-                {{param.label}} is <strong>required</strong>
-              </mat-error>
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  fxFlex *ngSwitchCase="'select'">
-              <mat-label>{{param.label}}</mat-label>
-              <mat-select required [formControlName]="param.name">
-                <mat-option *ngFor="let option of param.selectOptions" [value]="option">
-                  {{option.name}}
-                </mat-option>
-              </mat-select>
-              <mat-error *ngIf="reportForm.controls[param.name].hasError('required')">
-                {{param.label}} is <strong>required</strong>
-              </mat-error>
-            </mat-form-field>
-
+          <ng-container *ngIf="reportForm.contains(param.name) && (!param.advanced || showAdvancedFilters)">
+            <label class="bc-field" *ngSwitchCase="'text'" [for]="'report-' + param.name"
+              >{{ param.label }}{{ param.optional ? ' (optional)' : ' *'
+              }}<input
+                class="bc-input"
+                [id]="'report-' + param.name"
+                [required]="!param.optional"
+                [type]="param.formatType === 'number' || param.formatType === 'integer' ? 'number' : 'text'"
+                [attr.min]="isLoanAgeFilter(param) ? 0 : null"
+                [attr.step]="isLoanAgeFilter(param) ? 1 : 'any'"
+                [formControlName]="param.name"
+                [attr.aria-invalid]="reportForm.controls[param.name].touched && reportForm.controls[param.name].invalid"
+                [attr.aria-describedby]="'error-' + param.name"
+              /><small class="field-help" *ngIf="param.helpText">{{ param.helpText }}</small
+              ><span
+                class="field-error"
+                [id]="'error-' + param.name"
+                *ngIf="reportForm.controls[param.name].touched && reportForm.controls[param.name].invalid"
+                >{{
+                  param.optional ? 'Enter a whole number of zero or more.' : param.label + ' requires a valid value.'
+                }}</span
+              ></label
+            >
+            <label class="bc-field" *ngSwitchCase="'date'" [for]="'report-' + param.name"
+              >{{ param.label }} *<input
+                class="bc-input"
+                type="date"
+                mifosxNativeDate
+                [id]="'report-' + param.name"
+                [nativeMin]="minDate"
+                [nativeMax]="maxDate"
+                required
+                [formControlName]="param.name"
+                [attr.aria-invalid]="reportForm.controls[param.name].touched && reportForm.controls[param.name].invalid"
+                [attr.aria-describedby]="'error-' + param.name"
+              /><span
+                class="field-error"
+                [id]="'error-' + param.name"
+                *ngIf="reportForm.controls[param.name].touched && reportForm.controls[param.name].invalid"
+                >Choose a date within the allowed range.</span
+              ></label
+            >
+            <label class="bc-field" *ngSwitchCase="'select'" [for]="'report-' + param.name"
+              >{{ param.label }} *<select
+                class="bc-select"
+                [id]="'report-' + param.name"
+                required
+                [formControlName]="param.name"
+                [attr.aria-invalid]="reportForm.controls[param.name].touched && reportForm.controls[param.name].invalid"
+                [attr.aria-describedby]="'error-' + param.name"
+              >
+                <option [ngValue]="''" disabled>Choose an option</option>
+                <option *ngFor="let option of param.selectOptions" [ngValue]="option">{{ option.name }}</option></select
+              ><span
+                class="field-error"
+                [id]="'error-' + param.name"
+                *ngIf="reportForm.controls[param.name].touched && reportForm.controls[param.name].invalid"
+                >{{ param.label }} is required.</span
+              ></label
+            >
           </ng-container>
-
         </ng-container>
-
-         <mat-form-field appearance="outline"  fxFlex>
-          <mat-label>{{ 'Decimal Places' | translate }}</mat-label>
-          <mat-select [formControl]="decimalChoice">
-            <mat-option value="0">0</mat-option>
-            <mat-option value="1">1</mat-option>
-            <mat-option value="2">2</mat-option>
-            <mat-option value="3">3</mat-option>
-            <mat-option value="4">4</mat-option>
-          </mat-select>
-        </mat-form-field>
-
-
-
-        <div fxFlex="98%" *ngIf="exportToS3Allowed"  >
-          <mat-checkbox labelPosition="after" formControlName="exportOutputToS3">
-            Export output data to S3 repository [{{exportToS3Repository}}]
-          </mat-checkbox>
-        </div>
-
-      </mat-card-content>
-
-      <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['/reports']">Cancel</button>
-        <button mat-raised-button color="primary" [disabled]="!reportForm.valid || loadingParameters > 0 || !!parameterError" id="runreport">
-          <fa-icon icon="file-export" class="m-r-10"></fa-icon>
-          {{ 'Run Report' | translate }}
+        <p class="field-help" *ngIf="!visibleParameters.length">
+          This report needs no filters. Run it to view all records within your access.
+        </p>
+      </div>
+      <div class="report-filter-options">
+        <button
+          *ngIf="hasAdvancedFilters"
+          type="button"
+          class="bc-button bc-button-secondary"
+          (click)="showAdvancedFilters = !showAdvancedFilters"
+          [attr.aria-expanded]="showAdvancedFilters"
+        >
+          <mifosx-bancro-icon icon="filter" aria-hidden="true"></mifosx-bancro-icon
+          >{{ showAdvancedFilters ? 'Hide loan age range' : 'Filter by loan age (optional)' }}
         </button>
-      </mat-card-actions>
-
+        <p *ngIf="reportForm.hasError('loanAgeRange')" class="field-error" role="alert">
+          Maximum days must be greater than or equal to minimum days.
+        </p>
+        <details class="display-options">
+          <summary><mifosx-bancro-icon icon="cog" aria-hidden="true"></mifosx-bancro-icon>Display options</summary>
+          <label class="bc-field" for="report-decimals"
+            >Decimal places<select id="report-decimals" class="bc-select" [formControl]="decimalChoice">
+              <option value="0">0</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+            </select></label
+          >
+        </details>
+      </div>
+      <label class="repository-option" *ngIf="exportToS3Allowed"
+        ><input type="checkbox" formControlName="exportOutputToS3" /><span
+          >Send the export to {{ exportToS3Repository }}</span
+        ></label
+      >
+      <div class="parameter-actions">
+        <p>Your report will use these filters for both the table and exports.</p>
+        <div class="report-actions">
+          <a class="bc-button bc-button-secondary" routerLink="/reports"
+            ><mifosx-bancro-icon icon="times" aria-hidden="true"></mifosx-bancro-icon>Cancel</a
+          ><button
+            type="submit"
+            class="bc-button bc-button-primary"
+            [disabled]="!reportForm.valid || loadingParameters > 0 || !!parameterError"
+            id="runreport"
+          >
+            <mifosx-bancro-icon icon="play" aria-hidden="true"></mifosx-bancro-icon>Run report
+          </button>
+        </div>
+      </div>
     </form>
-
-  </mat-card>
-
-</div>
-
-<div class="container output" *ngIf="isCollapsed">
-
-  <mat-card class="shadow-none">
-
-    <div class="m-b-20">
-      <button mat-raised-button color="primary" (click)="isCollapsed = false">
-        {{ 'Parameters' | translate }}
+  </section>
+  <section *ngIf="isCollapsed" class="report-results" aria-label="Report results">
+    <div class="results-actions">
+      <button type="button" class="bc-button bc-button-secondary" (click)="isCollapsed = false">
+        <mifosx-bancro-icon icon="edit" aria-hidden="true"></mifosx-bancro-icon>Edit filters
       </button>
     </div>
-
-    <div>
-      <mifosx-bancro-report-table *ngIf="!hideTable && report.type === 'Bancro'" [dataObject]="dataObject"></mifosx-bancro-report-table>
-      <mifosx-table-and-sms *ngIf="!hideTable && report.type !== 'Bancro'" [dataObject]="dataObject"></mifosx-table-and-sms>
-      <mifosx-chart *ngIf="!hideChart" [dataObject]="dataObject"></mifosx-chart>
-    </div>
-
-  </mat-card>
-
+    <mifosx-bancro-report-table *ngIf="!hideTable" [dataObject]="dataObject"></mifosx-bancro-report-table>
+    <mifosx-chart *ngIf="!hideChart" [dataObject]="dataObject"></mifosx-chart>
+  </section>
 </div>

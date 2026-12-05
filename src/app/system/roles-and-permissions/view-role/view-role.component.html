@@ -1,21 +1,21 @@
 <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column" class="container m-b-20">
   <button mat-raised-button color="primary" (click)="editRoles(); backupCheckValues();" [disabled]="rolePermissionService.name === 'Super user'">
-    <fa-icon icon="edit" class="m-r-10"></fa-icon>
+    <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
     Edit Role
   </button>
 
   <button *ngIf="!isRoleEnable(rolePermissionService.disabled)" mat-raised-button color="danger" (click)="disableRolesConfirmation()" [disabled]="rolePermissionService.name === 'Super user'">
-    <fa-icon icon="lock" class="m-r-10"></fa-icon>
+    <mifosx-bancro-icon icon="lock" class="m-r-10"></mifosx-bancro-icon>
     Disable Role
   </button>
 
   <button *ngIf="isRoleEnable(rolePermissionService.disabled)" mat-raised-button color="primary" (click)="enableRolesConfirmation()" [disabled]="rolePermissionService.name === 'Super user'">
-    <fa-icon icon="lock-open" class="m-r-10"></fa-icon>
+    <mifosx-bancro-icon icon="lock-open" class="m-r-10"></mifosx-bancro-icon>
     Enable Role
   </button>
 
   <button mat-raised-button color="warn" (click)="deleteRole()" [disabled]="rolePermissionService.name === 'Super user'">
-    <fa-icon icon="trash" class="m-r-10"></fa-icon>
+    <mifosx-bancro-icon icon="trash" class="m-r-10"></mifosx-bancro-icon>
     Delete Role
   </button>
 
@@ -67,8 +67,8 @@
         </div>
 
         <div fxFlex= "25" fxLayout="row" fxLayout.xs="column" fxLayoutAlign="end" fxLayoutGap="5px" *ngIf="!isDisabled" class="selectDeselect">
-          <button mat-raised-button color="primary" (click)="selectAll()">Select All</button>
-          <button mat-raised-button color="default" (click)="deselectAll()">Deselect All</button>
+          <button mat-raised-button color="primary" (click)="selectAll()"><mifosx-bancro-icon icon="check-circle"></mifosx-bancro-icon> Select All</button>
+          <button mat-raised-button color="default" (click)="deselectAll()"><mifosx-bancro-icon icon="minus-circle"></mifosx-bancro-icon> Deselect All</button>
         </div>
 
       </div>
@@ -110,8 +110,8 @@
 
     <div fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px" *ngIf="!isDisabled">
       <mat-card-actions>
-        <button type="button" mat-raised-button (click)="cancel(); restoreCheckboxes();">Cancel</button>
-        <button mat-raised-button color="primary" (click)="submit()">Submit</button>
+        <button type="button" mat-raised-button (click)="cancel(); restoreCheckboxes();"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+        <button mat-raised-button color="primary" (click)="submit()"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
       </mat-card-actions>
     </div>
 

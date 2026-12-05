@@ -10,19 +10,19 @@
 
     <div fxFlex="10%" *ngIf="canBeSold()" >
       <button mat-raised-button class="f-right" color="primary" (click)="saleLoan()" *mifosxHasPermission="'SALE_LOAN'">
-        <fa-icon icon="dollar-sign" class="m-r-10"></fa-icon>Sell Loan
+        <mifosx-bancro-icon icon="exchange-alt" class="m-r-10"></mifosx-bancro-icon>Sell Loan
       </button>
     </div>
 
     <div fxFlex="10%" *ngIf="canBeCancelled()" >
       <button mat-raised-button class="f-right" color="warn" (click)="cancelSaleLoan()" *mifosxHasPermission="'SALE_LOAN'">
-        <fa-icon icon="trash" class="m-r-10"></fa-icon>Cancel Sell Loan
+        <mifosx-bancro-icon icon="trash" class="m-r-10"></mifosx-bancro-icon>Cancel Sell Loan
       </button>
     </div>
 
     <div fxFlex="10%" *ngIf="canBeBuyed()" >
       <button mat-raised-button class="f-right" color="primary" (click)="buyBackLoan()" *mifosxHasPermission="'SALE_LOAN'">
-        <fa-icon icon="dollar-sign" class="m-r-10"></fa-icon>Buy Back Loan
+        <mifosx-bancro-icon icon="exchange-alt" class="m-r-10"></mifosx-bancro-icon>Buy Back Loan
       </button>
     </div>
   </div>
@@ -33,7 +33,7 @@
       <th mat-header-cell *matHeaderCellDef> Status </th>
       <td mat-cell *matCellDef="let item">
         <div [ngClass]="itemStatus(item.status)">
-          <fa-icon icon="stop"></fa-icon>
+          <mifosx-bancro-icon icon="stop"></mifosx-bancro-icon>
           <span class="m-l-10 status">
             {{ itemCurrentStatus(item) | translate }}
           </span>

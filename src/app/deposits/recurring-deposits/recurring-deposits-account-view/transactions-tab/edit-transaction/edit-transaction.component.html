@@ -37,7 +37,7 @@
         <div fxLayoutGap="5px" fxLayout="row" fxLayout.xs="column">
           <mat-label fxFlexAlign="center">Show Payment Details</mat-label>
           <button type="button" mat-mini-fab color="primary" (click)="addPaymentDetails()">
-            <fa-icon [icon]="!addPaymentDetailsFlag ? 'plus-circle' : 'minus-circle'" size="lg"></fa-icon>
+            <mifosx-bancro-icon [icon]="!addPaymentDetailsFlag ? 'plus-circle' : 'minus-circle'" size="lg"></mifosx-bancro-icon>
           </button>
         </div>
 
@@ -67,8 +67,8 @@
         </mat-form-field>
 
         <mat-card-actions fxLayoutGap="5px" fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center">
-          <button type="button" mat-raised-button [routerLink]="['../']">Cancel</button>
-          <button mat-raised-button color="primary" [disabled]="!editTransactionForm.valid">Submit</button>
+          <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+          <button mat-raised-button color="primary" [disabled]="!editTransactionForm.valid"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
         </mat-card-actions>
 
       </mat-card-content>

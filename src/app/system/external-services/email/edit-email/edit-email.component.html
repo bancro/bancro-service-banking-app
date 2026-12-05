@@ -21,8 +21,8 @@
             <input matInput required type="{{ passwordInputType }}" formControlName="password">
             <button mat-button *ngIf="emailConfigurationForm.controls.password.value" matSuffix mat-icon-button
               (mousedown)="passwordInputType = 'text'" (mouseup)="passwordInputType = 'password'">
-              <fa-icon *ngIf="passwordInputType === 'password'" icon="eye"></fa-icon>
-              <fa-icon *ngIf="passwordInputType === 'text'" icon="eye-slash"></fa-icon>
+              <mifosx-bancro-icon *ngIf="passwordInputType === 'password'" icon="eye"></mifosx-bancro-icon>
+              <mifosx-bancro-icon *ngIf="passwordInputType === 'text'" icon="eye-slash"></mifosx-bancro-icon>
             </button>
             <mat-error *ngIf="emailConfigurationForm.controls.password.hasError('required')">
               Password is <strong>required</strong>
@@ -69,9 +69,9 @@
       </mat-card-content>
 
       <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../']">Cancel</button>
+        <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
         <button mat-raised-button color="primary"
-          [disabled]="!emailConfigurationForm.valid || emailConfigurationForm.pristine">Submit</button>
+          [disabled]="!emailConfigurationForm.valid || emailConfigurationForm.pristine"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
       </mat-card-actions>
 
     </form>

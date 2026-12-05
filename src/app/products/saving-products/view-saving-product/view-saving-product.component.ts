@@ -4,10 +4,9 @@ import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'mifosx-view-saving-product',
   templateUrl: './view-saving-product.component.html',
-  styleUrls: ['./view-saving-product.component.scss']
+  styleUrls: ['./view-saving-product.component.scss'],
 })
 export class ViewSavingProductComponent implements OnInit {
-
   savingProductDatatables: any = [];
 
   constructor(private route: ActivatedRoute) {
@@ -21,7 +20,9 @@ export class ViewSavingProductComponent implements OnInit {
     });
   }
 
-  ngOnInit() {
+  get editing(): boolean {
+    return this.route.snapshot.firstChild?.routeConfig?.path === 'edit';
   }
 
+  ngOnInit() {}
 }

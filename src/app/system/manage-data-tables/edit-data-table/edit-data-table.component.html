@@ -42,7 +42,7 @@
           <p fxFlex="20%" class="mat-title">Columns</p>
 
           <button mat-raised-button fxFlex="20%" type="button" color="primary" (click)="addColumn()">
-            <fa-icon icon="plus" class="m-r-10"></fa-icon>
+            <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
             Add Column
           </button>
 
@@ -75,30 +75,30 @@
           <ng-container matColumnDef="mandatory">
             <th mat-header-cell *matHeaderCellDef mat-sort-header class="center"> Mandatory </th>
             <td mat-cell *matCellDef="let column">
-              <fa-icon *ngIf="!column.isColumnNullable" icon="check-circle" size="lg" class="column-mandatory"
-                matTooltip="Yes" matTooltipPosition="right"></fa-icon>
-              <fa-icon *ngIf="column.isColumnNullable" icon="times-circle" size="lg" class="not-column-mandatory"
-                matTooltip="No" matTooltipPosition="right"></fa-icon>
+              <mifosx-bancro-icon *ngIf="!column.isColumnNullable" icon="check-circle" size="lg" class="column-mandatory"
+                matTooltip="Yes" matTooltipPosition="right"></mifosx-bancro-icon>
+              <mifosx-bancro-icon *ngIf="column.isColumnNullable" icon="times-circle" size="lg" class="not-column-mandatory"
+                matTooltip="No" matTooltipPosition="right"></mifosx-bancro-icon>
             </td>
           </ng-container>
 
           <ng-container matColumnDef="unique">
             <th mat-header-cell *matHeaderCellDef mat-sort-header class="center"> Unique </th>
             <td mat-cell *matCellDef="let column">
-              <fa-icon *ngIf="column.isColumnUnique" icon="check-circle" size="lg" class="column-mandatory"
-                matTooltip="Yes" matTooltipPosition="right"></fa-icon>
-              <fa-icon *ngIf="!column.isColumnUnique" icon="times-circle" size="lg" class="not-column-mandatory"
-                matTooltip="No" unique="right"></fa-icon>
+              <mifosx-bancro-icon *ngIf="column.isColumnUnique" icon="check-circle" size="lg" class="column-mandatory"
+                matTooltip="Yes" matTooltipPosition="right"></mifosx-bancro-icon>
+              <mifosx-bancro-icon *ngIf="!column.isColumnUnique" icon="times-circle" size="lg" class="not-column-mandatory"
+                matTooltip="No" unique="right"></mifosx-bancro-icon>
             </td>
           </ng-container>
 
           <ng-container matColumnDef="indexed">
             <th mat-header-cell *matHeaderCellDef mat-sort-header class="center"> Indexed </th>
             <td mat-cell *matCellDef="let column">
-              <fa-icon *ngIf="column.isColumnIndexed" icon="check-circle" size="lg" class="column-mandatory"
-                matTooltip="Yes" matTooltipPosition="right"></fa-icon>
-              <fa-icon *ngIf="!column.isColumnIndexed" icon="times-circle" size="lg" class="not-column-mandatory"
-                matTooltip="No" matTooltipPosition="right"></fa-icon>
+              <mifosx-bancro-icon *ngIf="column.isColumnIndexed" icon="check-circle" size="lg" class="column-mandatory"
+                matTooltip="Yes" matTooltipPosition="right"></mifosx-bancro-icon>
+              <mifosx-bancro-icon *ngIf="!column.isColumnIndexed" icon="times-circle" size="lg" class="not-column-mandatory"
+                matTooltip="No" matTooltipPosition="right"></mifosx-bancro-icon>
             </td>
           </ng-container>
 
@@ -106,10 +106,10 @@
             <th mat-header-cell *matHeaderCellDef mat-sort-header class="center"> Actions </th>
             <td mat-cell *matCellDef="let column" fxLayoutGap="15%" class="center">
               <button type="button" color="primary" mat-icon-button (click)="editColumn(column)" *ngIf="!column.system">
-                <fa-icon icon="edit" size="lg"></fa-icon>
+                <mifosx-bancro-icon icon="edit" size="lg"></mifosx-bancro-icon>
               </button>
               <button type="button" color="warn" mat-icon-button (click)="deleteColumn(column)" *ngIf="!column.system">
-                <fa-icon icon="trash" size="lg"></fa-icon>
+                <mifosx-bancro-icon icon="trash" size="lg"></mifosx-bancro-icon>
               </button>
             </td>
           </ng-container>
@@ -124,9 +124,9 @@
       </mat-card-content>
 
       <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../']">Cancel</button>
+        <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
         <button mat-raised-button color="primary" [disabled]="!isFormEdited"
-          *mifosxHasPermission="'UPDATE_DATATABLE'">Submit</button>
+          *mifosxHasPermission="'UPDATE_DATATABLE'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
       </mat-card-actions>
 
     </form>

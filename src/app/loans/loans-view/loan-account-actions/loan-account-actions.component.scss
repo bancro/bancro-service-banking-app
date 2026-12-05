@@ -1,0 +1,44 @@
+.loan-action-context {
+  padding: 24px 0;
+}
+
+.loan-action-context h1 {
+  font-size: 27px;
+  font-weight: 650;
+  margin: 8px 0;
+}
+
+.loan-action-context p {
+  color: var(--bancro-muted);
+}
+
+.loan-dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 0 18px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--bancro-line);
+}
+
+.loan-dialog-heading h2 {
+  margin: 0;
+  font-family: var(--bancro-font);
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--bancro-muted);
+  font-size: 10px;
+  letter-spacing: 1.4px;
+  font-weight: 600;
+}
+
+mat-dialog-content {
+  margin: 0;
+  padding: 0;
+  max-height: calc(92vh - 140px);
+}

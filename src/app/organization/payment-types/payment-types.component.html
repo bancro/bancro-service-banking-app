@@ -14,7 +14,7 @@
     </div>
   
     <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_PAYMENTTYPE'">
-      <fa-icon icon="plus" class="m-r-10"></fa-icon>
+      <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
       Create Payment Type
     </button>
   
@@ -43,8 +43,8 @@
         <th mat-header-cell *matHeaderCellDef mat-sort-header> System Defined </th>
         <td mat-cell *matCellDef="let paymentType">
           <div [className]="paymentType.isSystemDefined === true ? 'true text-center' : 'false text-center'">
-            <fa-icon *ngIf="paymentType.isSystemDefined" icon="check-circle" size="lg" matTooltip="Yes" matTooltipPosition="right"></fa-icon>
-            <fa-icon *ngIf="!paymentType.isSystemDefined" icon="times-circle" size="lg" matTooltip="No" matTooltipPosition="right"></fa-icon>
+            <mifosx-bancro-icon *ngIf="paymentType.isSystemDefined" icon="check-circle" size="lg" matTooltip="Yes" matTooltipPosition="right"></mifosx-bancro-icon>
+            <mifosx-bancro-icon *ngIf="!paymentType.isSystemDefined" icon="times-circle" size="lg" matTooltip="No" matTooltipPosition="right"></mifosx-bancro-icon>
           </div>
         </td>
       </ng-container>
@@ -53,8 +53,8 @@
         <th mat-header-cell *matHeaderCellDef mat-sort-header> Cash Payment </th>
         <td mat-cell *matCellDef="let paymentType">
           <div [className]="paymentType.isCashPayment === true ? 'true text-center' : 'false text-center'">
-            <fa-icon *ngIf="paymentType.isCashPayment" icon="check-circle" size="lg" matTooltip="Yes" matTooltipPosition="right"></fa-icon>
-            <fa-icon *ngIf="!paymentType.isCashPayment" icon="times-circle" size="lg" matTooltip="No" matTooltipPosition="right"></fa-icon>
+            <mifosx-bancro-icon *ngIf="paymentType.isCashPayment" icon="check-circle" size="lg" matTooltip="Yes" matTooltipPosition="right"></mifosx-bancro-icon>
+            <mifosx-bancro-icon *ngIf="!paymentType.isCashPayment" icon="times-circle" size="lg" matTooltip="No" matTooltipPosition="right"></mifosx-bancro-icon>
           </div>
         </td>
       </ng-container>
@@ -68,10 +68,10 @@
         <th mat-header-cell *matHeaderCellDef> Actions </th>
         <td mat-cell *matCellDef="let paymentType">
           <button mat-button [routerLink]="[paymentType.id, 'edit']" color="primary" *ngIf="!paymentType.isSystemDefined">
-            <fa-icon icon="edit" class="m-r-10"></fa-icon>Edit
+            <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>Edit
           </button>
           <button mat-button (click)="deletePaymentType(paymentType.id)" color="warn" *ngIf="!paymentType.isSystemDefined">
-            <fa-icon icon="trash" class="m-r-10"></fa-icon>Delete
+            <mifosx-bancro-icon icon="trash" class="m-r-10"></mifosx-bancro-icon>Delete
           </button>
         </td>
       </ng-container>

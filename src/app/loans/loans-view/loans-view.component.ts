@@ -111,7 +111,7 @@ export class LoansViewComponent implements OnInit {
       if (this.loanDetailsData.canDisburse || this.loanDetailsData.multiDisburseLoan) {
         this.buttonConfig.addButton({
           name: 'Disburse',
-          icon: 'hand-holding-usd',
+          icon: 'arrow-right',
           taskPermissionName: 'DISBURSE_LOAN'
         });
       }

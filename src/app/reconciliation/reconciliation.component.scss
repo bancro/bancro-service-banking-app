@@ -1,3 +1,5 @@
+@import "../../assets/styles/bancro-workspace";
+
 .container {
   padding: 24px;
 }
@@ -29,7 +31,10 @@
 
 .kpis .label {
   font-size: 13px;
-  opacity: 0.72;
+  color: var(--bancro-muted);
+  display: flex;
+  gap: 8px;
+  align-items: center;
 }
 
 .kpis .value {
@@ -76,4 +81,67 @@ table {
   .container {
     padding: 16px;
   }
+}
+
+.reconciliation-page > mat-card {
+  padding: 22px;
+  border-radius: 18px;
+}
+
+.reconciliation-page > mat-card > mat-card-title {
+  margin-bottom: 18px;
+}
+
+.filters mat-form-field {
+  min-width: 130px;
+}
+
+.empty-grid {
+  text-align: center;
+  color: var(--bancro-muted);
+}
+
+button mifosx-bancro-icon {
+  margin-right: 7px;
+}
+
+.kpis mat-card {
+  border-radius: 18px;
+  padding: 18px;
+}
+
+.kpis small {
+  color: var(--bancro-muted);
+}
+
+.kpis .label mifosx-bancro-icon {
+  color: var(--bancro-brand);
+  font-size: 16px;
+}
+
+.reconciliation-page .bc-page-header > div {
+  flex: 1 1 520px;
+}
+
+.reconciliation-page .bc-page-header > button {
+  flex: 0 0 auto;
+}
+
+.exceptions-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.record-count,
+.resolution-intro {
+  color: var(--bancro-muted);
+  font-size: 13px;
+}
+
+.resolution-note {
+  width: 100%;
+  margin-top: 14px;
 }

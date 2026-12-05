@@ -12,7 +12,7 @@
   background: #fff;
   box-shadow: 0 8px 32px rgba(32, 32, 44, 0.04);
   color: var(--bancro-ink);
-  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-family: var(--bancro-font);
 }
 
 .mfa-topline {
@@ -510,7 +510,7 @@ h1 {
   white-space: normal;
 }
 
-.mfa-button-content > fa-icon {
+.mfa-button-content > mifosx-bancro-icon {
   flex-shrink: 0;
 }
 

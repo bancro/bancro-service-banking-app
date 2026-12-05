@@ -1,5 +1,8 @@
-.container {
-  padding: 24px;
+@import "../../assets/styles/bancro-workspace";
+
+:host {
+  display: block;
+  min-width: 0;
 }
 
 .mb-4 {
@@ -8,7 +11,7 @@
 
 .payment-form {
   display: grid;
-  grid-template-columns: repeat(2, minmax(220px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px 20px;
 }
 
@@ -17,6 +20,7 @@
 }
 
 .filters {
+  margin: 0;
   display: flex;
   gap: 16px;
   align-items: center;
@@ -32,9 +36,11 @@ table {
 }
 
 .actions {
-  display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
+  display: contents;
+}
+
+.cancellation-reason {
+  width: 100%;
 }
 
 .notice {
@@ -72,4 +78,251 @@ table {
   white-space: pre-wrap;
   max-height: 320px;
   overflow: auto;
+}
+
+.payment-guidance {
+  margin: 0 0 18px;
+  color: var(--bancro-muted);
+  font-size: 13px;
+}
+
+.card-description {
+  margin: 10px 0 22px;
+  color: var(--bancro-muted);
+  font-size: 13px;
+}
+
+.payments-page > mat-card {
+  padding: 0;
+  border-radius: 18px;
+}
+
+.payments-page > mat-card > mat-card-title {
+  margin-bottom: 18px;
+}
+
+.payment-form mat-form-field {
+  width: 100%;
+  min-width: 0;
+}
+
+.filters mat-form-field {
+  width: 150px;
+}
+
+.empty-grid {
+  text-align: center;
+  color: var(--bancro-muted);
+}
+
+button mifosx-bancro-icon {
+  margin-right: 7px;
+}
+
+table small {
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+.bc-status-chip[data-status="SUCCESS"] {
+  background: #e6f6ee;
+  color: #247960;
+}
+
+.bc-status-chip[data-status="FAILED"] {
+  background: #fff0f4;
+  color: #ac4663;
+}
+
+.bc-status-chip[data-status="PENDING_APPROVAL"],
+.bc-status-chip[data-status="UNKNOWN"] {
+  background: #fff5df;
+  color: #88601f;
+}
+
+@media (max-width: 760px) {
+  .payments-page > mat-card {
+    padding: 0;
+  }
+}
+
+.page-actions,
+.request-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.page-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.request-heading {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--bancro-line);
+  padding-bottom: 16px;
+}
+
+.request-heading h2 {
+  margin-bottom: 0;
+}
+
+.request-heading .eyebrow {
+  font-size: 10px;
+  color: var(--bancro-muted);
+  letter-spacing: 1px;
+}
+
+.rail-status {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.rail-status article {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  background: white;
+  border: 1px solid var(--bancro-line);
+  border-radius: 16px;
+  min-width: 0;
+}
+
+.rail-status article > mifosx-bancro-icon {
+  color: var(--bancro-brand);
+  font-size: 24px;
+}
+
+.rail-status strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rail-status small {
+  display: block;
+  margin-top: 5px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--bancro-muted);
+}
+
+.rail-status .bc-status-chip {
+  margin-left: auto;
+  font-size: 10px;
+}
+
+.records-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 20px 22px 6px;
+  border-bottom: 1px solid var(--bancro-line);
+}
+
+.records-heading h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.records-heading h2::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bancro-brand);
+}
+
+.records-heading p {
+  margin: 6px 0 14px;
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+.records-card .mat-card-content {
+  margin: 0;
+}
+
+.records-card table {
+  min-width: 870px;
+}
+
+.records-card .notice {
+  margin: 16px 22px;
+}
+
+.record-detail {
+  display: block;
+  margin-top: 5px;
+}
+
+@media (max-width: 800px) {
+  .rail-status {
+    grid-template-columns: 1fr;
+  }
+
+  .records-heading {
+    padding: 18px 16px 4px;
+  }
+
+  .filters {
+    gap: 10px;
+  }
+
+  .filters mat-form-field {
+    width: 130px;
+  }
+}
+
+.approval-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  padding: 16px;
+  margin: 16px 0;
+  border: 1px solid #ebe7f2;
+  border-radius: 12px;
+}
+
+.action-approval-card {
+  margin-top: 24px;
+}
+
+.approval-details dt {
+  color: #79758b;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.approval-details dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.approval-note {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.approval-note span {
+  font-size: 12px;
+  color: #79758b;
+}
+
+@media (max-width: 480px) {
+  .approval-details {
+    grid-template-columns: 1fr;
+  }
 }

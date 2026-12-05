@@ -1,5 +1,11 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { AdvancedPaymentAllocation, AdvancedPaymentStrategy, FutureInstallmentAllocationRule, PaymentAllocationOrder, PaymentAllocationTransactionType } from '../payment-allocation-model';
+import {
+  AdvancedPaymentAllocation,
+  AdvancedPaymentStrategy,
+  FutureInstallmentAllocationRule,
+  PaymentAllocationOrder,
+  PaymentAllocationTransactionType,
+} from '../payment-allocation-model';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { MatTable } from '@angular/material/table';
 import { MatDialog } from '@angular/material/dialog';
@@ -9,10 +15,9 @@ import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.co
 @Component({
   selector: 'mifosx-advance-payment-allocation-tab',
   templateUrl: './advance-payment-allocation-tab.component.html',
-  styleUrls: ['./advance-payment-allocation-tab.component.scss']
+  styleUrls: ['./advance-payment-allocation-tab.component.scss'],
 })
 export class AdvancePaymentAllocationTabComponent implements OnInit {
-
   @Input() advancedPaymentAllocation: AdvancedPaymentAllocation;
 
   @Output() paymentAllocationChange = new EventEmitter<boolean>();
@@ -27,19 +32,25 @@ export class AdvancePaymentAllocationTabComponent implements OnInit {
 
   @ViewChild('table') table: MatTable<any>;
 
-  constructor(private dialog: MatDialog,
-    private advancedPaymentStrategy: AdvancedPaymentStrategy) { }
+  constructor(
+    private dialog: MatDialog,
+    private advancedPaymentStrategy: AdvancedPaymentStrategy,
+  ) {}
 
   ngOnInit(): void {
     this.paymentAllocationsData = this.advancedPaymentAllocation.paymentAllocationOrder;
-    this.futureInstallmentAllocationRule.patchValue(this.advancedPaymentAllocation.futureInstallmentAllocationRule.code);
+    this.futureInstallmentAllocationRule.patchValue(
+      this.advancedPaymentAllocation.futureInstallmentAllocationRule.code,
+    );
     this.futureInstallmentAllocationRule.valueChanges.subscribe((value: any) => {
-      this.advancedPaymentAllocation.futureInstallmentAllocationRules.forEach((item: FutureInstallmentAllocationRule) => {
-        if (value === item.code) {
-          this.advancedPaymentAllocation.futureInstallmentAllocationRule = item;
-          this.paymentAllocationChange.emit(true);
-        }
-      });
+      this.advancedPaymentAllocation.futureInstallmentAllocationRules.forEach(
+        (item: FutureInstallmentAllocationRule) => {
+          if (value === item.code) {
+            this.advancedPaymentAllocation.futureInstallmentAllocationRule = item;
+            this.paymentAllocationChange.emit(true);
+          }
+        },
+      );
     });
   }
 
@@ -58,13 +69,12 @@ export class AdvancePaymentAllocationTabComponent implements OnInit {
 
   removeTransaction(): void {
     const dialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: ` the Transaction Type ${this.advancedPaymentAllocation.transaction.value}` }
+      data: { deleteContext: ` the Transaction Type ${this.advancedPaymentAllocation.transaction.value}` },
     });
     dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.transactionTypeRemoved.emit(this.advancedPaymentAllocation.transaction);
       }
     });
   }
-
 }

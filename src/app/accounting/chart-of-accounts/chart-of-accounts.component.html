@@ -15,16 +15,16 @@
     <div #buttonTreeView>
       <mat-button-toggle-group [formControl]="viewGroup">
         <mat-button-toggle value="listView">
-          <fa-icon icon="list"></fa-icon>
+          <mifosx-bancro-icon icon="list"></mifosx-bancro-icon>
         </mat-button-toggle>
         <mat-button-toggle value="treeView">
-          <fa-icon icon="sitemap"></fa-icon>
+          <mifosx-bancro-icon icon="sitemap"></mifosx-bancro-icon>
         </mat-button-toggle>
       </mat-button-toggle-group>
     </div>
     <div #buttonAddAccount>
       <button mat-raised-button color="primary" [routerLink]="['gl-accounts/create']" *mifosxHasPermission="'CREATE_GLACCOUNT'">
-        <fa-icon icon="plus" class="m-r-10"></fa-icon>
+        <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
         {{"labels.buttons.Add Account" |translate}}
       </button>
     </div>
@@ -53,7 +53,7 @@
         <th mat-header-cell *matHeaderCellDef mat-sort-header> {{"labels.inputs.Disabled" |translate}} </th>
         <td mat-cell *matCellDef="let glAccount">
           <div [className]="glAccount.disabled === true ? 'disabled' : 'enabled'">
-            <fa-icon matTooltip="{{ glAccount.disabled === true ? 'Disabled' : 'Enabled' }}" matTooltipPosition="right" icon="circle" size="lg"></fa-icon>
+            <mifosx-bancro-icon matTooltip="{{ glAccount.disabled === true ? 'Disabled' : 'Enabled' }}" matTooltipPosition="right" icon="circle" size="lg"></mifosx-bancro-icon>
           </div>
         </td>
       </ng-container>
@@ -61,8 +61,8 @@
       <ng-container matColumnDef="manualEntriesAllowed">
         <th mat-header-cell *matHeaderCellDef mat-sort-header> {{"labels.inputs.Manual Entries Allowed" |translate}} </th>
         <td mat-cell *matCellDef="let glAccount">
-          <fa-icon *ngIf="glAccount.manualEntriesAllowed" class="manual-entries-allowed" matTooltip="{{ 'tooltips.Allowed' | translate }}" matTooltipPosition="right" icon="check-circle" size="lg"></fa-icon>
-          <fa-icon *ngIf="!glAccount.manualEntriesAllowed" class="manual-entries-not-allowed" matTooltip="{{ 'tooltips.' | translate }}" matTooltipPosition="right" icon="times-circle" size="lg"></fa-icon>
+          <mifosx-bancro-icon *ngIf="glAccount.manualEntriesAllowed" class="manual-entries-allowed" matTooltip="{{ 'tooltips.Allowed' | translate }}" matTooltipPosition="right" icon="check-circle" size="lg"></mifosx-bancro-icon>
+          <mifosx-bancro-icon *ngIf="!glAccount.manualEntriesAllowed" class="manual-entries-not-allowed" matTooltip="{{ 'tooltips.' | translate }}" matTooltipPosition="right" icon="times-circle" size="lg"></mifosx-bancro-icon>
         </td>
       </ng-container>
 
@@ -88,10 +88,10 @@
 <div class="container" [hidden]="viewGroup.value !== 'treeView'">
 
   <div class="m-b-20"  fxLayout="row" fxLayoutAlign="end" fxLayoutGap="20px">
-    <button mat-raised-button (click)="nestedTreeControl.expandAll()">  <!-- Bug(angular-material): https://github.com/angular/material2/issues/12170 -->
+    <button mat-raised-button (click)="nestedTreeControl.expandAll()"><mifosx-bancro-icon icon="chevron-down"></mifosx-bancro-icon>   <!-- Bug(angular-material): https://github.com/angular/material2/issues/12170 -->
       {{"labels.buttons.Expand All" |translate}}
     </button>
-    <button mat-raised-button (click)="nestedTreeControl.collapseAll()">
+    <button mat-raised-button (click)="nestedTreeControl.collapseAll()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> 
       {{"labels.buttons.Collapse All" |translate}}
     </button>
   </div>
@@ -104,7 +104,7 @@
 
         <mat-tree-node *matTreeNodeDef="let node" matTreeNodeToggle>
           <li class="mat-tree-node">
-            <button mat-icon-button disabled></button>
+            <span class="bancro-tree-indent" aria-hidden="true"></span>
             <span (click)="viewGLAccountNode(node)">
               <span *ngIf="node.glCode">{{ '(' + node.glCode + ')' }}</span>&nbsp;&nbsp;
               {{ node.name }}
@@ -116,7 +116,7 @@
           <li>
             <div class="mat-tree-node">
               <button mat-icon-button matTreeNodeToggle [attr.aria-label]="'toggle ' + node.name">
-                <fa-icon class="mat-icon-rtl-mirror" icon="{{ nestedTreeControl.isExpanded(node) ? 'chevron-down' : 'chevron-right' }}"></fa-icon>
+                <mifosx-bancro-icon class="mat-icon-rtl-mirror" icon="{{ nestedTreeControl.isExpanded(node) ? 'chevron-down' : 'chevron-right' }}"></mifosx-bancro-icon>
               </button>
               <span (click)="viewGLAccountNode(node)">
                 <span *ngIf="node.glCode">{{ '(' + node.glCode + ')' }}</span>&nbsp;&nbsp;
@@ -205,9 +205,9 @@
   <h2>{{"labels.heading.Tree View" |translate}}</h2>
   <p class="mw300">{{"labels.text.Alternative way-Tree view" |translate}}</p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()">{{"labels.buttons.Close" |translate}}</button>
-    <button mat-raised-button color="primary" (click)="popover.close();previousStep();">{{"labels.buttons.Back" |translate}}</button>
-    <button mat-raised-button color="primary" (click)="popover.close();showPopover( templateButtonAddAccount, buttonAddAccount, 'bottom', true);">{{"labels.buttons.Next" |translate}}</button>
+    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{"labels.buttons.Close" |translate}}</button>
+    <button mat-raised-button color="primary" (click)="popover.close();previousStep();"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> {{"labels.buttons.Back" |translate}}</button>
+    <button mat-raised-button color="primary" (click)="popover.close();showPopover( templateButtonAddAccount, buttonAddAccount, 'bottom', true);"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> {{"labels.buttons.Next" |translate}}</button>
   </div>
 </ng-template>
 
@@ -215,26 +215,26 @@
   <h2>{{"labels.heading.Add Account" |translate}}</h2>
   <p class="mw300">{{"labels.text.Create New GL Account"|translate}}</p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()">{{"labels.buttons.Close" |translate}}</button>
-    <button mat-raised-button color="primary" (click)="popover.close();showPopover(templateButtonTreeView, buttonTreeView , 'bottom', true);">{{"labels.buttons.Back" |translate}}</button>
-    <button mat-raised-button color="primary" (click)="popover.close();showPopover(templateFilter, filter, 'bottom', true);">{{"labels.buttons.Next" |translate}}</button>
+    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{"labels.buttons.Close" |translate}}</button>
+    <button mat-raised-button color="primary" (click)="popover.close();showPopover(templateButtonTreeView, buttonTreeView , 'bottom', true);"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> {{"labels.buttons.Back" |translate}}</button>
+    <button mat-raised-button color="primary" (click)="popover.close();showPopover(templateFilter, filter, 'bottom', true);"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> {{"labels.buttons.Next" |translate}}</button>
   </div>
 </ng-template>
 
 <ng-template #templateFilter let-popover="popover">
   <h4>{{"labels.heading.Search bar to filter GL accounts." |translate}}</h4>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()">{{"labels.buttons.Close" |translate}}</button>
-    <button mat-raised-button color="primary" (click)="popover.close();showPopover( templateButtonAddAccount, buttonAddAccount, 'bottom', true);">{{"labels.buttons.Back" |translate}}</button>
-    <button mat-raised-button color="primary" (click)="popover.close();showPopover(templateAccountsTable, accountsTable, 'top', true);">{{"labels.buttons.Next" |translate}}</button>
+    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{"labels.buttons.Close" |translate}}</button>
+    <button mat-raised-button color="primary" (click)="popover.close();showPopover( templateButtonAddAccount, buttonAddAccount, 'bottom', true);"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> {{"labels.buttons.Back" |translate}}</button>
+    <button mat-raised-button color="primary" (click)="popover.close();showPopover(templateAccountsTable, accountsTable, 'top', true);"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> {{"labels.buttons.Next" |translate}}</button>
   </div>
 </ng-template>
 
 <ng-template #templateAccountsTable let-popover="popover">
   <h4 class="mw300">{{ "labels.heading.List of chart of all the accounts being used by your organization." |translate}}</h4>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()">{{"labels.buttons.Close" |translate}}</button>
-    <button mat-raised-button color="primary" (click)="popover.close();showPopover(templateFilter, filter, 'bottom', true);">{{"labels.buttons.Back" |translate}}</button>
-    <button mat-raised-button color="primary" (click)="popover.close();nextStep()">{{"labels.buttons.Next" |translate}}</button>
+    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{"labels.buttons.Close" |translate}}</button>
+    <button mat-raised-button color="primary" (click)="popover.close();showPopover(templateFilter, filter, 'bottom', true);"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> {{"labels.buttons.Back" |translate}}</button>
+    <button mat-raised-button color="primary" (click)="popover.close();nextStep()"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> {{"labels.buttons.Next" |translate}}</button>
   </div>
 </ng-template>

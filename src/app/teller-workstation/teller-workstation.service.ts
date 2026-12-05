@@ -22,9 +22,15 @@ export class TellerWorkstationService {
     return this.http.get('/bancro/payments/institutions');
   }
 
-  nibssStatus(): Observable<any> { return this.http.get('/bancro/payments/nibss/status'); }
-  npsStatus(): Observable<any> { return this.http.get('/bancro/payments/nps/status'); }
-  npsParticipants(): Observable<any> { return this.http.get('/bancro/payments/nps/participants'); }
+  nibssStatus(): Observable<any> {
+    return this.http.get('/bancro/payments/nibss/status');
+  }
+  npsStatus(): Observable<any> {
+    return this.http.get('/bancro/payments/nps/status');
+  }
+  npsParticipants(): Observable<any> {
+    return this.http.get('/bancro/payments/nps/participants');
+  }
 
   nameEnquiry(bankCode: string, accountNumber: string): Observable<any> {
     return this.http.post('/bancro/payments/name-enquiry', { bankCode, accountNumber });
@@ -74,22 +80,35 @@ export class TellerWorkstationService {
     return this.http.get(`/bancro/teller/receipts/${encodeURIComponent(reference)}`);
   }
 
-
   commands(status: string = ''): Observable<any> {
-    const params = status ? new HttpParams().set('status', status).set('limit', '100') : new HttpParams().set('limit', '100');
+    const params = status
+      ? new HttpParams().set('status', status).set('limit', '100')
+      : new HttpParams().set('limit', '100');
     return this.http.get('/bancro/teller/commands', { params });
   }
 
   submitCommand(operationType: string, payload: any, idempotencyKey?: string): Observable<any> {
-    return this.http.post(`/bancro/teller/commands/${encodeURIComponent(operationType)}`, payload, { headers: this.headers(idempotencyKey) });
+    return this.http.post(`/bancro/teller/commands/${encodeURIComponent(operationType)}`, payload, {
+      headers: this.headers(idempotencyKey),
+    });
   }
 
   decideCommand(commandId: string, action: 'APPROVE' | 'REJECT', note: string = ''): Observable<any> {
     return this.http.post(`/bancro/teller/commands/${encodeURIComponent(commandId)}/decision`, { action, note });
   }
 
+  executeCommand(commandId: string): Observable<any> {
+    return this.http.post(`/bancro/teller/commands/${encodeURIComponent(commandId)}/execute`, {});
+  }
+
+  withdrawCommand(commandId: string, note: string): Observable<any> {
+    return this.http.post(`/bancro/teller/commands/${encodeURIComponent(commandId)}/withdraw`, { note });
+  }
+
   cashControl(status: string = ''): Observable<any> {
-    const params = status ? new HttpParams().set('status', status).set('limit', '100') : new HttpParams().set('limit', '100');
+    const params = status
+      ? new HttpParams().set('status', status).set('limit', '100')
+      : new HttpParams().set('limit', '100');
     return this.http.get('/bancro/teller/cash-control', { params });
   }
 
@@ -103,7 +122,9 @@ export class TellerWorkstationService {
 
   tellerEod(cashierId: number, businessDate?: string): Observable<any> {
     let params = new HttpParams().set('cashierId', String(cashierId));
-    if (businessDate) { params = params.set('businessDate', businessDate); }
+    if (businessDate) {
+      params = params.set('businessDate', businessDate);
+    }
     return this.http.get('/bancro/operations/teller/eod', { params });
   }
 

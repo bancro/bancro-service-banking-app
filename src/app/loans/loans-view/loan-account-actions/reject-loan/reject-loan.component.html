@@ -27,9 +27,9 @@
         </div>
 
         <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-          <button type="button" mat-raised-button [routerLink]="['../../general']">Cancel</button>
+          <button type="button" mat-raised-button [routerLink]="['../../general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
           <button mat-raised-button color="primary" [disabled]="!rejectLoanForm.valid"
-            *mifosxHasPermission="'REJECT_LOAN'">Submit</button>
+            *mifosxHasPermission="'REJECT_LOAN'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
         </mat-card-actions>
 
       </mat-card-content>

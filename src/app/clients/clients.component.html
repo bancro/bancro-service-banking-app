@@ -1,95 +1,148 @@
-<div class="container">
-  <div fxLayout="row" fxLayoutAlign="start center" class="mb-5">
-    <div class="search-box m-r-30">
-      <div class="search-box">
-        <input
-          placeholder="Search by name, external Id, mobile"
-          class="lg:min-w-[350px] border border-[#DFE5EC] h-11 pl-[15px] max-w-[400px] w-full rounded-lg focus:ring-0 focus:outline-none focus:border-gray-200 text-sm focus-within:outline-none placeholder:text-[#BEBEBE] focus:shadow-none"
-          (keydown.enter)="search($event.target.value)"
-        />
-      </div>
+<div class="bc-page client-directory">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">CUSTOMERS &amp; RELATIONSHIPS</p>
+      <h1>Clients<span>.</span></h1>
+      <p>Find a customer, review their profile and manage their accounts.</p>
     </div>
-    <div class="filter-box" *ngIf="existsClientsToFilter">
-      <mat-checkbox #showClosedAccounts labelPosition="after" class="m-r-10">Show Closed Accounts </mat-checkbox>
-    </div>
-    <div class="action-button" fxLayoutGap="25px">
-      <button
-        mat-raised-button
-        color="primary"
+    <div class="bc-actions">
+      <a
+        class="bc-button bc-button-secondary"
         [routerLink]="['../', 'organization', 'bulk-import', 'Clients']"
         *mifosxHasPermission="'CREATE_CLIENT'"
+        ><mifosx-bancro-icon icon="download" aria-hidden="true"></mifosx-bancro-icon>Import clients</a
       >
-        <fa-icon icon="download" class="m-r-10"></fa-icon>Import Client
-      </button>
-      <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_CLIENT'">
-        <fa-icon icon="plus" class="m-r-10"></fa-icon>Create Client
+      <a class="bc-button bc-button-primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_CLIENT'"
+        ><mifosx-bancro-icon icon="plus" aria-hidden="true"></mifosx-bancro-icon>Create client</a
+      >
+    </div>
+  </header>
+  <section class="bc-panel" aria-labelledby="client-directory-title" [attr.aria-busy]="isLoading">
+    <header class="bc-panel-heading">
+      <div>
+        <h2 id="client-directory-title">Customer directory</h2>
+        <p class="bc-record-count" *ngIf="hasSearched && !isLoading && !error">
+          {{ totalRows | number }} matching clients within your office access
+        </p>
+      </div>
+      <form class="client-filters" (ngSubmit)="search(queryText)">
+        <label class="bc-field" for="client-search"
+          ><span class="cdk-visually-hidden">Search clients</span
+          ><input
+            id="client-search"
+            class="bc-input"
+            type="search"
+            name="query"
+            [(ngModel)]="queryText"
+            placeholder="Name, client number, external ID or mobile"
+        /></label>
+        <button type="submit" class="bc-button bc-button-primary">
+          <mifosx-bancro-icon icon="search" aria-hidden="true"></mifosx-bancro-icon>Search
+        </button>
+        <button
+          type="button"
+          class="bc-button bc-button-quiet"
+          *ngIf="queryText || filterText"
+          (click)="queryText = ''; search('')"
+        >
+          <mifosx-bancro-icon icon="undo" aria-hidden="true"></mifosx-bancro-icon>Reset
+        </button>
+      </form>
+    </header>
+    <div class="bc-alert" *ngIf="error" role="alert">
+      <p>{{ error }}</p>
+      <button type="button" class="bc-button bc-button-secondary" (click)="getClients()">
+        <mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon>Retry
       </button>
     </div>
-  </div>
-
-  <div
-    [hidden]="!existsClientsToFilter"
-    class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden"
-  >
-    <mat-progress-bar mode="indeterminate" *ngIf="isLoading"></mat-progress-bar>
-    <table mat-table [dataSource]="dataSource" matSort (matSortChange)="sortChanged($event)">
-      <!-- Name Column -->
-      <ng-container matColumnDef="displayName">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
-        <td mat-cell *matCellDef="let row" [routerLink]="[row.id, 'general']">{{ row.displayName }}</td>
-      </ng-container>
-
-      <!-- Account no Column -->
-      <ng-container matColumnDef="accountNumber">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>Account No.</th>
-        <td mat-cell *matCellDef="let row">
-          <mifosx-account-number display="left" accountNo="{{ row.accountNumber }}"></mifosx-account-number>
-        </td>
-      </ng-container>
-
-      <!-- External ID Column -->
-      <ng-container matColumnDef="externalId">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>External Id</th>
-        <td mat-cell *matCellDef="let row">
-          <mifosx-external-identifier display="left" externalId="{{ row.externalId }}"></mifosx-external-identifier>
-        </td>
-      </ng-container>
-
-      <!-- Status Column -->
-      <ng-container matColumnDef="status">
-        <th mat-header-cell *matHeaderCellDef>Status</th>
-        <td mat-cell *matCellDef="let row">
-          <div [ngClass]="row.status.code | statusLookup">
-            <fa-icon icon="stop"></fa-icon>
-            <span class="m-l-10 status">
-              {{ row.status.value | translate }}
-            </span>
-          </div>
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="officeName">
-        <th mat-header-cell *matHeaderCellDef>Office Name</th>
-        <td mat-cell *matCellDef="let row">{{ row.officeName }}</td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns" class="select-row"></tr>
-    </table>
-
+    <div class="bc-state" *ngIf="isLoading" role="status">
+      <span class="bc-spinner" aria-hidden="true"></span>
+      <h3>Loading clients</h3>
+      <p>Retrieving the matching customer records…</p>
+    </div>
+    <div class="bc-state" *ngIf="!isLoading && !error && !dataSource.length" role="status">
+      <mifosx-bancro-icon icon="search" aria-hidden="true"></mifosx-bancro-icon>
+      <h3>{{ hasSearched ? 'No matching clients' : 'Find a customer' }}</h3>
+      <p>
+        {{
+          hasSearched
+            ? 'Try a different name, number or mobile number.'
+            : 'Enter a name or client number, or search to view available clients.'
+        }}
+      </p>
+    </div>
+    <div
+      class="table-scroll"
+      *ngIf="!isLoading && !error && dataSource.length"
+      tabindex="0"
+      aria-label="Customer records"
+    >
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th scope="col" [attr.aria-sort]="ariaSort('displayName')">
+              <button type="button" (click)="sortBy('displayName')"><mifosx-bancro-icon icon="sort"></mifosx-bancro-icon> Client <span aria-hidden="true">↕</span></button>
+            </th>
+            <th scope="col" [attr.aria-sort]="ariaSort('accountNumber')">
+              <button type="button" (click)="sortBy('accountNumber')"><mifosx-bancro-icon icon="sort"></mifosx-bancro-icon> 
+                Client number <span aria-hidden="true">↕</span>
+              </button>
+            </th>
+            <th scope="col" [attr.aria-sort]="ariaSort('externalId')">
+              <button type="button" (click)="sortBy('externalId')"><mifosx-bancro-icon icon="sort"></mifosx-bancro-icon> 
+                External ID <span aria-hidden="true">↕</span>
+              </button>
+            </th>
+            <th scope="col" [attr.aria-sort]="ariaSort('status')">
+              <button type="button" (click)="sortBy('status')"><mifosx-bancro-icon icon="sort"></mifosx-bancro-icon> Status <span aria-hidden="true">↕</span></button>
+            </th>
+            <th scope="col">Office</th>
+            <th scope="col">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let client of dataSource">
+            <td>
+              <a class="client-name" [routerLink]="[client.id, 'general']">{{ client.displayName }}</a
+              ><small class="client-id">Client ID {{ client.id }}</small>
+            </td>
+            <td><mifosx-account-number display="left" [accountNo]="client.accountNumber"></mifosx-account-number></td>
+            <td>
+              <mifosx-external-identifier
+                *ngIf="client.externalId; else noId"
+                display="left"
+                [externalId]="client.externalId"
+              ></mifosx-external-identifier
+              ><ng-template #noId>—</ng-template>
+            </td>
+            <td>
+              <span class="bc-status-chip" [ngClass]="client.status.code | statusLookup">{{
+                client.status.value | translate
+              }}</span>
+            </td>
+            <td>{{ client.officeName }}</td>
+            <td>
+              <a
+                class="bc-grid-action"
+                [routerLink]="[client.id, 'general']"
+                [attr.aria-label]="'Open profile for ' + client.displayName"
+                ><mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon
+              ></a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
     <mifosx-pagination
+      *ngIf="hasSearched && !error"
       [pageSize]="pageSize"
-      [pageSizeOptions]="[5, 50, 100]"
+      [pageIndex]="currentPage"
+      [pageSizeOptions]="[10, 25, 50, 100]"
       [length]="totalRows"
+      [disabled]="isLoading"
       (page)="pageChanged($event)"
       showFirstLastButtons
+      aria-label="Customer result pages"
     ></mifosx-pagination>
-  </div>
-
-  <div class="alert" [hidden]="!notExistsClientsToFilter">
-    <div class="message">
-      <i class="fa fa-exclamation-circle alert-check"></i>
-      No client was found
-    </div>
-  </div>
+  </section>
 </div>

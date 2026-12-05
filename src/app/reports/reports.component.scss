@@ -1,68 +1,57 @@
-.container {
-  .action-button {
-    margin-left: auto;
-  }
+@import "./report-workspace";
 
-  .search-button {
-    min-width: 30px;
-    margin: 4px;
-  }
-
-  .search-box {
-    display: flex;
-    grid-column-gap: 10px;
-    align-items: center;
-  }
-
-  .search-container {
-    display: flex;
-    align-items: center;
-    position: relative;
-
-    span {
-      position: absolute;
-      left: 10px;
-    }
-  }
-
-  .search {
-    background: #f5f7f9;
-    border: 1px solid #dfe5ec;
-    border-radius: 5px;
-    padding: 4px 16px 4px 30px;
-    max-width: 400px;
-    min-width: 180px;
-    min-height: 32px;
-  }
+.catalogue-filters {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.6fr) minmax(160px, 1fr) auto;
+  align-items: end;
+  gap: 20px;
+  padding: 0 24px 24px;
 }
 
-table {
-  border: none;
-
-  tr.select-row:hover {
-    cursor: pointer;
-  }
-
-  tr:nth-child(odd).td {
-    color: #0e0f0c;
-  }
+.filtered-count {
+  color: var(--bancro-muted);
+  font-size: 13px;
+  margin: 0 0 12px;
 }
 
-th.mat-header-cell {
-  background-color: #f9fafb;
-  border-bottom-width: 1px;
-  border-color: #eaecf0;
-  color: #0e0f0c;
+.report-name {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  font-weight: 600;
+  color: var(--bancro-ink);
+  text-decoration: none;
+}
+
+.report-name:hover {
+  color: var(--bancro-brand);
+}
+
+.report-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--bancro-brand);
+  background: var(--bancro-brand-soft);
+}
+
+.format-badge {
+  display: inline-block;
+  border-radius: 7px;
+  padding: 5px 9px;
+  background: #f1f7fc;
+  color: #2b6884;
   font-size: 12px;
-  font-weight: 500;
 }
 
-.mat-header-cell {
-  color: #0e0f0c;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-tr.mat-header-row {
-  height: 50px;
+@media (max-width: 767px) {
+  .catalogue-filters {
+    grid-template-columns: 1fr;
+    padding: 0 18px 18px;
+    gap: 14px;
+  }
 }

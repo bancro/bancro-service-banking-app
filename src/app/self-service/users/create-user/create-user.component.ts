@@ -1,82 +1,213 @@
-/** Angular Imports */
-import { Component, OnInit } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
+import { Component, OnDestroy } from '@angular/core';
+import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { defer, Subject, Subscription } from 'rxjs';
+import { finalize, takeUntil, timeout } from 'rxjs/operators';
+import { UsersService } from 'app/users/users.service';
 import { ClientsService } from 'app/clients/clients.service';
-import { SettingsService } from 'app/settings/settings.service';
+import { confirmPasswordValidator } from 'app/login/reset-password/confirm-password.validator';
 
-/**
- * Create self service user component.
- *
- * TODO: Complete functionality once API is available.
- */
 @Component({
   selector: 'mifosx-create-user',
   templateUrl: './create-user.component.html',
-  styleUrls: ['./create-user.component.scss']
+  styleUrls: ['./create-user.component.scss'],
 })
-export class CreateUserComponent implements OnInit {
-  /** Create Client Form */
-  createUserForm: UntypedFormGroup;
+export class CreateUserComponent implements OnDestroy {
+  form: UntypedFormGroup;
+  editing: boolean;
+  unavailable: boolean;
+  user: any;
+  offices: any[];
+  roles: any[];
+  selectedClients: any[];
+  clientResults: any[] = [];
+  searchText = '';
+  searching = false;
+  searched = false;
+  hasMore = false;
+  searchError = '';
+  saving = false;
+  reviewing = false;
+  saveError = '';
+  accepted = false;
+  successMessage = '';
+  private lookup: Subscription;
+  private destroyed = new Subject<void>();
 
-  /** Denotes type of user. */
-  userTypes = ['Existing User', 'New User'];
-  /** Radio button group form control for type of user. */
-  userType = new UntypedFormControl(this.userTypes[0]);
-  /** Placeholder for office data. */
-  offices: any[] = [];
-  /** Placeholder for staff data. */
-  staffOptions: any [] = [];
-  /** Placeholder for staff data. */
-  genderOptions: any [] = [];
-  /** Placeholder for client data. */
-  clientData: any [] = [];
-  /** Placeholder for gender data. */
-  genderData = ['Male', 'Female'];
-  /** Minimum date of birth of user allowed. */
-  minDate = new Date(1900, 0, 1);
-  /** Maximum date of birth of user allowed. */
-  maxDate = new Date();
-
-  /**
-   * @param {SettingsService} settingsService Settings Service
-   */
-  constructor(private formBuilder: UntypedFormBuilder,
+  constructor(
+    builder: UntypedFormBuilder,
     private route: ActivatedRoute,
-    private clientService: ClientsService,
-    private settingsService: SettingsService) {
-    this.route.data.subscribe((data: { offices: any }) => {
-      this.offices = data.offices;
+    private router: Router,
+    private users: UsersService,
+    private clients: ClientsService,
+  ) {
+    const data = route.snapshot.data;
+    this.editing = data.editorMode === 'edit';
+    this.user = this.editing ? data.user : null;
+    this.unavailable = this.editing && this.user?.isSelfServiceUser !== true;
+    this.offices = data.usersTemplate?.allowedOffices || [];
+    // Never offer staff/administrator roles as a fallback for customer access.
+    this.roles = data.usersTemplate?.selfServiceRoles || [];
+    this.selectedClients = [...(this.user?.clients || [])];
+    const nameRules = [Validators.required, Validators.maxLength(100), Validators.pattern(/\S/)];
+    this.form = builder.group({
+      username: [this.user?.username || '', [...nameRules, Validators.pattern(/^\S+$/)]],
+      firstname: [this.user?.firstname || '', nameRules],
+      lastname: [this.user?.lastname || '', nameRules],
+      email: [this.user?.email || '', [Validators.email, Validators.maxLength(100)]],
+      officeId: [this.user?.officeId || '', Validators.required],
+      roles: [(this.user?.selectedRoles || []).map((role: any) => role.id), Validators.required],
     });
+    if (!this.editing) {
+      this.form.addControl('password', builder.control('', [Validators.required, Validators.minLength(8)]));
+      this.form.addControl('repeatPassword', builder.control('', Validators.required));
+      this.form.setValidators(confirmPasswordValidator);
+    }
   }
-
-  ngOnInit() {
-    this.minDate = this.settingsService.minAllowedDate;
-    this.maxDate = this.settingsService.businessDate;
-    this.setClientForm();
-    this.buildDependencies();
+  get valid(): boolean {
+    const selectedRoles: number[] = this.form.value.roles || [];
+    return (
+      !this.unavailable &&
+      this.form.valid &&
+      this.selectedClients.length > 0 &&
+      selectedRoles.length > 0 &&
+      selectedRoles.every((id) => this.roles.some((role) => role.id === id))
+    );
   }
-
-  /**
-   * Creates the client form.
-   */
-  setClientForm() {
-    this.createUserForm = this.formBuilder.group({
-      'officeId': ['', Validators.required],
-      'staffId': ['', Validators.required]
-    });
+  get cancelRoute(): any[] {
+    return this.editing && this.user ? ['/self-service/users/view', this.user.id] : ['/self-service/users'];
   }
-
-  /**
-   * Adds controls conditionally.
-   */
-  buildDependencies() {
-    this.createUserForm.get('officeId').valueChanges.subscribe((officeId: number) => {
-      this.clientService.getClientWithOfficeTemplate(officeId).subscribe((clientTemplate: any) => {
-        this.staffOptions = clientTemplate.staffOptions;
-        this.genderOptions = clientTemplate.genderOptions;
+  toggleRole(id: number, checked: boolean) {
+    if (this.reviewing || this.saving || (checked && !this.roles.some((role) => role.id === id))) {
+      return;
+    }
+    const current: number[] = this.form.value.roles;
+    this.form.get('roles').setValue(checked ? [...new Set([...current, id])] : current.filter((value) => value !== id));
+    this.form.markAsDirty();
+  }
+  get unavailableRoles(): any[] {
+    return (this.user?.selectedRoles || []).filter((role: any) =>
+      this.form.value.roles.includes(role.id) && !this.roles.some(available => available.id === role.id));
+  }
+  searchChanged(value: string) {
+    this.lookup?.unsubscribe();
+    this.searchText = value;
+    this.clientResults = [];
+    this.searched = false;
+    this.hasMore = false;
+    this.searchError = '';
+    this.searching = false;
+  }
+  searchClients() {
+    this.lookup?.unsubscribe();
+    const query = this.searchText.trim();
+    this.clientResults = [];
+    this.searchError = '';
+    this.searched = false;
+    if (!query) {
+      this.searching = false;
+      return;
+    }
+    this.searching = true;
+    this.lookup = this.clients
+      .findAccountPartyClients(query)
+      .pipe(
+        timeout(30000),
+        takeUntil(this.destroyed),
+        finalize(() => (this.searching = false)),
+      )
+      .subscribe({
+        next: (result) => {
+          this.clientResults = result.clients;
+          this.hasMore = result.hasMore;
+          this.searched = true;
+        },
+        error: () => {
+          this.searchError = 'Customer search is unavailable. Try again.';
+        },
       });
-    });
   }
-
+  addClient(client: any) {
+    if (this.reviewing || this.saving || !Number.isSafeInteger(client?.id) || client.id < 1) {
+      return;
+    }
+    if (!this.selectedClients.some((item) => item.id === client.id)) {
+      this.selectedClients = [...this.selectedClients, client];
+      this.form.markAsDirty();
+    }
+  }
+  removeClient(id: number) {
+    if (this.reviewing || this.saving) {
+      return;
+    }
+    this.selectedClients = this.selectedClients.filter((client) => client.id !== id);
+    this.form.markAsDirty();
+  }
+  review() {
+    this.form.markAllAsTouched();
+    this.saveError = '';
+    if (this.valid) {
+      this.lookup?.unsubscribe();
+      this.reviewing = true;
+    }
+  }
+  submit() {
+    if (!this.reviewing || !this.valid || this.saving || this.accepted) {
+      return;
+    }
+    const value = this.form.value;
+    const payload: any = {
+      username: value.username.trim(),
+      firstname: value.firstname.trim(),
+      lastname: value.lastname.trim(),
+      email: value.email.trim(),
+      officeId: Number(value.officeId),
+      roles: [...value.roles],
+      isSelfServiceUser: true,
+      clients: this.selectedClients.map((client) => client.id),
+    };
+    if (!this.editing) {
+      Object.assign(payload, {
+        sendPasswordToEmail: false,
+        password: value.password,
+        repeatPassword: value.repeatPassword,
+      });
+    }
+    this.saving = true;
+    this.saveError = '';
+    defer(() => (this.editing ? this.users.editUser(String(this.user.id), payload) : this.users.createUser(payload)))
+      .pipe(
+        timeout(60000),
+        takeUntil(this.destroyed),
+        finalize(() => (this.saving = false)),
+      )
+      .subscribe({
+        next: (result) => {
+          this.accepted = true;
+          this.form.get('password')?.reset();
+          this.form.get('repeatPassword')?.reset();
+          if (result.resourceId) {
+            this.router.navigate(['/self-service/users/view', result.resourceId]);
+          } else {
+            this.successMessage = 'Request accepted for review. Check user administration for its approval status.';
+          }
+        },
+        error: (error) => {
+          this.saveError =
+            error.name === 'TimeoutError'
+              ? 'The request timed out. Check the user directory before retrying.'
+              : error.error?.errors
+                  ?.map((item: any) => item.defaultUserMessage)
+                  .filter(Boolean)
+                  .join(' ') ||
+                error.error?.defaultUserMessage ||
+                'Unable to save this user. Review the details and try again.';
+        },
+      });
+  }
+  ngOnDestroy() {
+    this.lookup?.unsubscribe();
+    this.destroyed.next();
+    this.destroyed.complete();
+  }
 }

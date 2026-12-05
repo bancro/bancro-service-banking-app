@@ -1,3 +1,4 @@
+import { finalize } from 'rxjs/operators';
 /** Angular Imports */
 import { Component, OnInit } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, FormControl, FormArray } from '@angular/forms';
@@ -22,9 +23,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-edit-tax-group',
   templateUrl: './edit-tax-group.component.html',
-  styleUrls: ['./edit-tax-group.component.scss']
+  styleUrls: ['./edit-tax-group.component.scss'],
 })
 export class EditTaxGroupComponent implements OnInit {
+  saving = false;
+  saveError = '';
 
   /** Minimum start date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -52,13 +55,15 @@ export class EditTaxGroupComponent implements OnInit {
    * @param {MatDialog} dialog Dialog reference.
    * @param {SettingsService} settingsService Settings Service.
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private productsService: ProductsService,
-              private route: ActivatedRoute,
-              private router: Router,
-              private dateUtils: Dates,
-              public dialog: MatDialog,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private productsService: ProductsService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private dateUtils: Dates,
+    public dialog: MatDialog,
+    private settingsService: SettingsService,
+  ) {
     this.route.data.subscribe((data: { taxGroup: any }) => {
       this.taxGroupData = data.taxGroup;
       this.taxComponentOptions = this.taxGroupData.taxComponents;
@@ -76,7 +81,7 @@ export class EditTaxGroupComponent implements OnInit {
    */
   createTaxGroupForm() {
     this.taxGroupForm = this.formBuilder.group({
-      'name': [this.taxGroupData.name, Validators.required]
+      name: [this.taxGroupData.name, Validators.required],
     });
   }
 
@@ -88,28 +93,30 @@ export class EditTaxGroupComponent implements OnInit {
       new SelectBase({
         controlName: 'taxComponentId',
         label: 'Tax Component',
+        required: true,
         options: { label: 'name', value: 'id', data: this.taxComponentOptions },
-        order: 1
+        order: 1,
       }),
       new DatepickerBase({
         controlName: 'startDate',
         label: 'Start Date',
+        required: true,
         minDate: this.minDate,
         maxDate: this.maxDate,
-        order: 2
-      })
+        order: 2,
+      }),
     ];
     const data = {
       title: 'Add Tax Component',
       layout: { addButtonText: 'Add' },
-      formfields: formfields
+      formfields: formfields,
     };
     const taxComponentDialogRef = this.dialog.open(FormDialogComponent, { data });
     taxComponentDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         const val = {
           ...response.data.value,
-          isNew: true
+          isNew: true,
         };
         this.taxComponentsDataSource = this.taxComponentsDataSource.concat(val);
       }
@@ -125,35 +132,39 @@ export class EditTaxGroupComponent implements OnInit {
         controlName: 'taxComponentId',
         value: taxComponent.taxComponentId ? taxComponent.taxComponentId : '',
         label: 'Tax Component',
+        required: true,
         options: { label: 'name', value: 'id', data: this.taxComponentOptions },
-        order: 1
+        order: 1,
       }),
       new DatepickerBase({
         controlName: 'startDate',
         value: taxComponent.startDate ? new Date(taxComponent.startDate) : new Date(),
         label: 'Start Date',
+        required: true,
         minDate: this.minDate,
         maxDate: this.maxDate,
-        order: 2
-      })
+        order: 2,
+      }),
     ];
     if (!taxComponent.isNew) {
-      formfields.push(new DatepickerBase({
-        controlName: 'endDate',
-        label: 'End Date',
-        minDate: this.minDate,
-        maxDate: this.maxDate,
-        order: 3
-      }));
+      formfields.push(
+        new DatepickerBase({
+          controlName: 'endDate',
+          label: 'End Date',
+          minDate: this.minDate,
+          maxDate: this.maxDate,
+          order: 3,
+        }),
+      );
     }
     const data = {
       title: 'Edit Tax Component',
       layout: { addButtonText: 'Submit' },
-      formfields: formfields
+      formfields: formfields,
     };
     const taxComponentDialogRef = this.dialog.open(FormDialogComponent, { data });
     taxComponentDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         const updatedTaxComponent = { ...taxComponent, ...response.data.value };
         this.taxComponentsDataSource.splice(this.taxComponentsDataSource.indexOf(taxComponent), 1, updatedTaxComponent);
         this.taxComponentsDataSource = this.taxComponentsDataSource.concat([]);
@@ -171,7 +182,7 @@ export class EditTaxGroupComponent implements OnInit {
         startDate: taxComponentData.startDate ? new Date(taxComponentData.startDate) : '',
         endDate: taxComponentData.endDate ? new Date(taxComponentData.endDate) : '',
         taxComponentId: taxComponentData.taxComponent.id,
-        isNew: false
+        isNew: false,
       };
       this.taxComponentsDataSource = this.taxComponentsDataSource.concat(chart);
     });
@@ -182,10 +193,10 @@ export class EditTaxGroupComponent implements OnInit {
    */
   delete(index: number) {
     const dialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `this` }
+      data: { deleteContext: `this` },
     });
     dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.taxComponentsDataSource.splice(index, 1);
         this.taxComponentsDataSource = this.taxComponentsDataSource.concat([]);
       }
@@ -197,13 +208,21 @@ export class EditTaxGroupComponent implements OnInit {
    * if successful redirects to Tax Groups.
    */
   submit() {
+    if (this.saving) {
+      return;
+    }
+    this.taxGroupForm.markAllAsTouched();
+    if (this.taxGroupForm.invalid) {
+      return;
+    }
+    this.saveError = '';
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const taxGroup = {
       ...this.taxGroupForm.value,
-      taxComponents: this.taxComponentsDataSource,
+      taxComponents: this.taxComponentsDataSource.map((item: any) => ({ ...item })),
       dateFormat,
-      locale
+      locale,
     };
     for (const taxComponent of taxGroup.taxComponents) {
       taxComponent.startDate = this.dateUtils.formatDate(taxComponent.startDate, dateFormat) || '';
@@ -213,9 +232,23 @@ export class EditTaxGroupComponent implements OnInit {
       }
       delete taxComponent.isNew;
     }
-    this.productsService.updateTaxGroup(this.taxGroupData.id, taxGroup).subscribe((response: any) => {
-      this.router.navigate(['../'], { relativeTo: this.route });
-    });
+    this.saving = true;
+    this.productsService
+      .updateTaxGroup(this.taxGroupData.id, taxGroup)
+      .pipe(finalize(() => (this.saving = false)))
+      .subscribe({
+        next: (response: any) => {
+          this.router.navigate(['../'], { relativeTo: this.route });
+        },
+        error: (error: any) => {
+          this.saveError =
+            error?.error?.errors
+              ?.map((issue: any) => issue.defaultUserMessage)
+              .filter(Boolean)
+              .join(' ') ||
+            error?.error?.message ||
+            'We could not save these details. Your entries are still here; check them and try again.';
+        },
+      });
   }
-
 }

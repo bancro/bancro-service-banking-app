@@ -5,10 +5,10 @@
         <h3>All Transactions</h3>
       </div>
       <div class="action-button m-b-20" fxLayout="row" fxLayoutGap="20px" *ngIf="checkStatus()">
-        <button mat-raised-button color="primary" [routerLink]="['/accounting', 'journal-entries']">
+        <button mat-raised-button color="primary" [routerLink]="['/accounting', 'journal-entries']"><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon> 
           View Journal Entries
         </button>
-        <button mat-raised-button color="primary" [routerLink]="['export']">Export</button>
+        <button mat-raised-button color="primary" [routerLink]="['export']"><mifosx-bancro-icon icon="download"></mifosx-bancro-icon> Export</button>
       </div>
     </div>
     <div class="border overflow-hidden rounded-lg order-[#DFE5EC]">

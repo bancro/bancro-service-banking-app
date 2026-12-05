@@ -20,7 +20,7 @@
         [attr.aria-pressed]="timescale.value === period"
         (click)="timescale.setValue(period)"
       >
-        <fa-icon icon="calendar-alt" aria-hidden="true"></fa-icon><span>{{ period }}</span>
+        <mifosx-bancro-icon icon="calendar-alt" aria-hidden="true"></mifosx-bancro-icon><span>{{ period }}</span>
       </button>
     </div>
   </div>
@@ -36,11 +36,11 @@
     <p>Loading your trends...</p>
   </div>
   <div class="widget-state" *ngIf="error && !loading" role="status">
-    <span class="state-icon"><fa-icon icon="chart-line" aria-hidden="true"></fa-icon></span
+    <span class="state-icon"><mifosx-bancro-icon icon="chart-line" aria-hidden="true"></mifosx-bancro-icon></span
     ><strong>Trend data unavailable</strong>
     <p>{{ error }}</p>
     <button type="button" class="bc-button bc-button-secondary" (click)="officeId.setValue(officeId.value)">
-      <fa-icon icon="sync" aria-hidden="true"></fa-icon><span>Try again</span>
+      <mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon><span>Try again</span>
     </button>
   </div>
 </section>

@@ -1,59 +1,106 @@
-
-<div class="container">
-
-
-  <div fxLayout="row" fxLayoutAlign="space-between" class="mb-5 gap-x-5">
-    <div #filter class="search-box">
-    
-      <input
-        placeholder="Filter"
-        (keyup)="applyFilter($event.target.value)"
-        class="border border-[#DFE5EC] h-11 pl-[15px] min-w-[250px] flex-1 max-w-[400px] w-full rounded-lg focus:ring-0 focus:outline-none focus:border-gray-200 text-sm focus-within:outline-none placeholder:text-[#BEBEBE] focus:shadow-none"
-      />
+<section class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">PRODUCTS / CONFIGURATION</p>
+      <h1>Floating rates<span>.</span></h1>
+      <p>Manage reference rates for variable-rate lending.</p>
     </div>
-    <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_FLOATINGRATE'">
-      <fa-icon icon="plus" class="m-r-10"></fa-icon>
-      Create Floating Rate
-    </button>
-  </div>
-
-  <div class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden">
-
-    <table mat-table [dataSource]="dataSource" matSort>
-
-      <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Name </th>
-        <td mat-cell *matCellDef="let floatingRate"> {{ floatingRate.name }} </td>
-      </ng-container>
-
-      <ng-container matColumnDef="createdBy">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Created By </th>
-        <td mat-cell *matCellDef="let floatingRate"> {{ floatingRate.createdBy }} </td>
-      </ng-container>
-
-      <ng-container matColumnDef="isBaseLendingRate">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Is base lending rate? </th>
-        <td mat-cell *matCellDef="let floatingRate">
-          <fa-icon *ngIf="floatingRate.isBaseLendingRate" icon="check-circle" size="lg" class="is-base-lending-rate-or-active" matTooltip="Yes" matTooltipPosition="right"></fa-icon>
-          <fa-icon *ngIf="!floatingRate.isBaseLendingRate" icon="times-circle" size="lg" class="not-is-base-lending-rate-or-active" matTooltip="No" matTooltipPosition="right"></fa-icon>
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="isActive">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header> Active </th>
+    <div class="bc-actions">
+      <div>
+        <button
+          mat-raised-button
+          color="primary"
+          [routerLink]="['create']"
+          *mifosxHasPermission="'CREATE_FLOATINGRATE'"
+        >
+          <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
+          Create Floating Rate
+        </button>
+      </div>
+    </div>
+  </header>
+  <section class="bc-panel">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Floating rates directory</h2>
+        <p class="bc-result-count">{{ dataSource.filteredData.length | number }} matching records</p>
+      </div>
+      <label class="bc-admin-filter" #filter
+        ><mifosx-bancro-icon icon="search"></mifosx-bancro-icon
+        ><input
+          aria-label="Search floating rates"
+          placeholder="Search floating rates"
+          (input)="applyFilter($event.target.value)"
+      /></label>
+    </div>
+    <div class="table-scroll">
+      <table class="bc-table" mat-table [dataSource]="dataSource" matSort>
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
           <td mat-cell *matCellDef="let floatingRate">
-            <fa-icon *ngIf="floatingRate.isActive" icon="check-circle" size="lg" class="is-base-lending-rate-or-active" matTooltip="Yes" matTooltipPosition="right"></fa-icon>
-            <fa-icon *ngIf="!floatingRate.isActive" icon="times-circle" size="lg" class="not-is-base-lending-rate-or-active" matTooltip="No" matTooltipPosition="right"></fa-icon>
+            <a [routerLink]="[floatingRate.id]"> {{ floatingRate.name }} </a>
           </td>
         </ng-container>
 
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="select-row" [routerLink]="[row.id]"></tr>
+        <ng-container matColumnDef="createdBy">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Created By</th>
+          <td mat-cell *matCellDef="let floatingRate">{{ floatingRate.createdBy }}</td>
+        </ng-container>
 
-    </table>
+        <ng-container matColumnDef="isBaseLendingRate">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Is base lending rate?</th>
+          <td mat-cell *matCellDef="let floatingRate">
+            <mifosx-bancro-icon
+              *ngIf="floatingRate.isBaseLendingRate"
+              icon="check-circle"
+              size="lg"
+              class="is-base-lending-rate-or-active"
+              matTooltip="Yes"
+              matTooltipPosition="right"
+            ></mifosx-bancro-icon>
+            <mifosx-bancro-icon
+              *ngIf="!floatingRate.isBaseLendingRate"
+              icon="times-circle"
+              size="lg"
+              class="not-is-base-lending-rate-or-active"
+              matTooltip="No"
+              matTooltipPosition="right"
+            ></mifosx-bancro-icon>
+          </td>
+        </ng-container>
 
+        <ng-container matColumnDef="isActive">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Active</th>
+          <td mat-cell *matCellDef="let floatingRate">
+            <mifosx-bancro-icon
+              *ngIf="floatingRate.isActive"
+              icon="check-circle"
+              size="lg"
+              class="is-base-lending-rate-or-active"
+              matTooltip="Yes"
+              matTooltipPosition="right"
+            ></mifosx-bancro-icon>
+            <mifosx-bancro-icon
+              *ngIf="!floatingRate.isActive"
+              icon="times-circle"
+              size="lg"
+              class="not-is-base-lending-rate-or-active"
+              matTooltip="No"
+              matTooltipPosition="right"
+            ></mifosx-bancro-icon>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns" class="select-row" [routerLink]="[row.id]"></tr>
+
+        <tr *matNoDataRow>
+          <td class="bc-state" [attr.colspan]="displayedColumns.length">
+            No matching records. Try a different search.
+          </td>
+        </tr>
+      </table>
+    </div>
     <mifosx-pagination [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mifosx-pagination>
-
-  </div>
-
-</div>
+  </section>
+</section>

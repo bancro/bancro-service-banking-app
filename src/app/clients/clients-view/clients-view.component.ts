@@ -1,6 +1,6 @@
 import { appliesToClientLegalForm } from 'app/core/utils/datatables';
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser';
 import { MatDialog } from '@angular/material/dialog';
@@ -27,6 +27,40 @@ export class ClientsViewComponent implements OnInit {
   clientDatatables: any;
   clientImage: any;
   clientTemplateData: any;
+  openClientMenu = '';
+  private clientMenuTrigger: HTMLElement;
+
+  get clientSectionGroup(): string {
+    const section = this.router.url.split('/')[3]?.split('?')[0];
+    if (['kyc-parties', 'identities', 'documents'].includes(section)) { return 'evidence'; }
+    if (['notes', 'datatables'].includes(section)) { return 'forms'; }
+    return 'profile';
+  }
+
+  toggleClientMenu(name: string, event: MouseEvent): void {
+    this.clientMenuTrigger = event.currentTarget as HTMLElement;
+    this.openClientMenu = this.openClientMenu === name ? '' : name;
+  }
+
+  closeClientMenu(restoreFocus: boolean = false): void {
+    this.openClientMenu = '';
+    if (restoreFocus) { this.clientMenuTrigger?.focus(); }
+  }
+
+  @HostListener('document:click', ['$event'])
+  onOutsideClientMenu(event: MouseEvent): void {
+    if (!(event.target as HTMLElement).closest('.client-menu-root')) { this.closeClientMenu(); }
+  }
+
+  @HostListener('document:keydown.escape')
+  onClientMenuEscape(): void { if (this.openClientMenu) { this.closeClientMenu(true); } }
+
+  onClientMenuFocusOut(event: FocusEvent): void {
+    if (event.relatedTarget && !(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node)) {
+      this.closeClientMenu();
+    }
+  }
+
 
   constructor(
     private route: ActivatedRoute,
@@ -62,6 +96,7 @@ export class ClientsViewComponent implements OnInit {
    * @param {string} name action name.
    */
   doAction(name: string) {
+    this.closeClientMenu(true);
     switch (name) {
       case 'Assign Staff':
       case 'Close':
@@ -146,7 +181,7 @@ export class ClientsViewComponent implements OnInit {
       data: { deleteContext: `client with id: ${this.clientViewData.id}` }
     });
     deleteClientDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.clientsService.deleteClient(this.clientViewData.id).subscribe(() => {
           this.router.navigate(['/clients'], { relativeTo: this.route });
         });
@@ -176,15 +211,16 @@ export class ClientsViewComponent implements OnInit {
   private viewSignature() {
     this.clientsService.getClientDocuments(this.clientViewData.id).subscribe((documents: any) => {
       const viewSignatureDialogRef = this.dialog.open(ViewSignatureDialogComponent, {
+        width: '560px', maxWidth: 'calc(100vw - 24px)', maxHeight: 'calc(100vh - 24px)',
         data: {
           documents: documents,
           id: this.clientViewData.id
         }
       });
       viewSignatureDialogRef.afterClosed().subscribe((response: any) => {
-        if (response.upload) {
+        if (response?.upload) {
           this.uploadSignature();
-        } else if (response.delete) {
+        } else if (response?.delete) {
           this.deleteSignature();
         }
       });
@@ -195,13 +231,12 @@ export class ClientsViewComponent implements OnInit {
    * Uploads client signature
    */
   private uploadSignature() {
-    const uploadSignatureDialogRef = this.dialog.open(UploadSignatureDialogComponent);
-    uploadSignatureDialogRef.afterClosed().subscribe((signature: File) => {
-      if (signature) {
-        this.clientsService.uploadClientSignatureImage(this.clientViewData.id, signature).subscribe(() => {
-          this.reload();
-        });
-      }
+    const uploadSignatureDialogRef = this.dialog.open(UploadSignatureDialogComponent, {
+      width: '560px', maxWidth: 'calc(100vw - 24px)', maxHeight: 'calc(100vh - 24px)',
+      data: { clientId: this.clientViewData.id, clientName: this.clientViewData.displayName }
+    });
+    uploadSignatureDialogRef.afterClosed().subscribe((result: { uploaded?: boolean }) => {
+      if (result?.uploaded) { this.reload(); }
     });
   }
 
@@ -214,11 +249,11 @@ export class ClientsViewComponent implements OnInit {
         data: documents
       });
       deleteSignatureDialogRef.afterClosed().subscribe((response: any) => {
-        if (response.delete) {
+        if (response?.delete) {
           this.clientsService.deleteClientDocument(this.clientViewData.id, response.id).subscribe(() => {
             this.reload();
           });
-        } else if (response.upload) {
+        } else if (response?.upload) {
           this.uploadSignature();
         }
       });
@@ -243,13 +278,12 @@ export class ClientsViewComponent implements OnInit {
    * Uploads the clients image.
    */
   private uploadProfileImage() {
-    const uploadImageDialogRef = this.dialog.open(UploadImageDialogComponent);
-    uploadImageDialogRef.afterClosed().subscribe((image: File) => {
-      if (image) {
-        this.clientsService.uploadClientProfileImage(this.clientViewData.id, image).subscribe(() => {
-          this.reload();
-        });
-      }
+    const uploadImageDialogRef = this.dialog.open(UploadImageDialogComponent, {
+      width: '560px', maxWidth: 'calc(100vw - 24px)', maxHeight: 'calc(100vh - 24px)',
+      data: { clientId: this.clientViewData.id, clientName: this.clientViewData.displayName }
+    });
+    uploadImageDialogRef.afterClosed().subscribe((result: { uploaded?: boolean }) => {
+      if (result?.uploaded) { this.reload(); }
     });
   }
 
@@ -261,7 +295,7 @@ export class ClientsViewComponent implements OnInit {
       data: { deleteContext: `the profile image of ${this.clientViewData.displayName}` }
     });
     deleteClientImageDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.clientsService.deleteClientProfileImage(this.clientViewData.id).subscribe(() => {
           this.reload();
         });

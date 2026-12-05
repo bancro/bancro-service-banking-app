@@ -1,7 +1,7 @@
 <div class="charge-page">
   <header class="charge-header">
     <div class="charge-identity">
-      <span class="charge-icon"><fa-icon icon="coins" aria-hidden="true"></fa-icon></span>
+      <span class="charge-icon"><mifosx-bancro-icon icon="coins" aria-hidden="true"></mifosx-bancro-icon></span>
       <div>
         <p class="eyebrow">PRODUCT CONFIGURATION</p>
         <h2>{{ chargeData.name }}</h2>
@@ -10,10 +10,10 @@
     </div>
     <div class="charge-actions">
       <a class="bc-button bc-button-secondary" [routerLink]="['../']"
-        ><fa-icon icon="arrow-left" aria-hidden="true"></fa-icon><span>{{ "Back" | translate }}</span></a
+        ><mifosx-bancro-icon icon="arrow-left" aria-hidden="true"></mifosx-bancro-icon><span>{{ "Back" | translate }}</span></a
       >
       <a class="bc-button bc-button-primary" [routerLink]="['edit']" *mifosxHasPermission="'UPDATE_CHARGE'"
-        ><fa-icon icon="edit" aria-hidden="true"></fa-icon><span>Edit charge</span></a
+        ><mifosx-bancro-icon icon="edit" aria-hidden="true"></mifosx-bancro-icon><span>Edit charge</span></a
       >
       <button
         type="button"
@@ -21,7 +21,7 @@
         (click)="deleteCharge()"
         *mifosxHasPermission="'DELETE_CHARGE'"
       >
-        <fa-icon icon="trash" aria-hidden="true"></fa-icon><span>Delete</span>
+        <mifosx-bancro-icon icon="trash" aria-hidden="true"></mifosx-bancro-icon><span>Delete</span>
       </button>
     </div>
   </header>
@@ -31,7 +31,7 @@
       <strong>{{ chargeData.amount | number: "1.0-6" }}</strong>
       <p>{{ chargeData.chargeCalculationType?.value }} &middot; {{ chargeData.currency?.code }}</p>
       <span class="charge-status" [class.is-active]="chargeData.active"
-        ><fa-icon [icon]="chargeData.active ? 'check-circle' : 'minus-circle'" aria-hidden="true"></fa-icon
+        ><mifosx-bancro-icon [icon]="chargeData.active ? 'check-circle' : 'minus-circle'" aria-hidden="true"></mifosx-bancro-icon
         >{{ chargeData.active ? "Active" : "Inactive" }}</span
       >
       <p class="summary-note">

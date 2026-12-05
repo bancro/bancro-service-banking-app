@@ -1,14 +1,14 @@
 <div class="container m-b-20" fxLayout="row" fxLayout.lt-md="column" fxLayoutAlign="end" fxLayoutGap="2%">
   <button mat-raised-button color="primary" [routerLink]="['edit']">
-    <fa-icon icon="edit" class="m-r-10"></fa-icon>
+    <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
     {{ 'labels.buttons.Edit'  |translate}}
   </button>
   <button mat-raised-button color="warn" (click)="delete()">
-    <fa-icon icon="trash" class="m-r-10"></fa-icon>
+    <mifosx-bancro-icon icon="trash" class="m-r-10"></mifosx-bancro-icon>
     {{ 'labels.buttons.Delete'  |translate}}
   </button>
   <button mat-raised-button color="primary" (click)="changeUserPassword()">
-    <fa-icon icon="cog" class="m-r-10"></fa-icon>
+    <mifosx-bancro-icon icon="cog" class="m-r-10"></mifosx-bancro-icon>
     {{ 'labels.buttons.Change Password'  |translate}}
   </button>
 </div>
@@ -80,7 +80,7 @@
       </div>
 
       <div fxLayout="row" fxLayoutAlign="center" fxLayoutGap="2%" fxLayout.lt-md="column">
-        <button type="button" mat-raised-button color="primary" [routerLink]="['../']">{{ 'Back' | translate }}</button>
+        <button type="button" mat-raised-button color="primary" [routerLink]="['../']"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> {{ 'Back' | translate }}</button>
       </div>
     </mat-card-content>
 

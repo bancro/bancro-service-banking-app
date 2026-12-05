@@ -23,9 +23,9 @@
       </mat-card-content>
 
       <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../']">{{ "labels.buttons.Cancel" | translate}}</button>
+        <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{ "labels.buttons.Cancel" | translate}}</button>
         <button mat-raised-button color="primary" [disabled]="!periodicAccrualsForm.valid" *mifosxHasPermission="'EXECUTE_PERIODICACCRUALACCOUNTING'">
-          <fa-icon icon="play" class="m-r-10"></fa-icon>
+          <mifosx-bancro-icon icon="play" class="m-r-10"></mifosx-bancro-icon>
           {{ "labels.buttons.Run Periodic Accruals" | translate}}
         </button>
       </mat-card-actions>

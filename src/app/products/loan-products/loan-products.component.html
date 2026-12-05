@@ -1,84 +1,134 @@
-<div class="container m-b-20" fxLayout="row" fxLayoutAlign="end" fxLayoutGap="20px">
-<div #buttonCreateLoanProduct class="in-block">
-  <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_LOANPRODUCT'">
-    <fa-icon icon="plus" class="m-r-10"></fa-icon>
-    Create Loan Product
-  </button>
-  </div>
-</div>
+<section class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">PRODUCTS / CATALOG</p>
+      <h1>Loan products<span>.</span></h1>
+      <p>Lending terms, rates and repayment rules.</p>
+    </div>
+    <div class="bc-actions" #buttonCreateLoanProduct>
+      <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_LOANPRODUCT'">
+        <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon> Create loan product
+      </button>
+    </div>
+  </header>
+  <section class="bc-panel" #loanProductsTable>
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Loan products directory</h2>
+        <p class="bc-result-count">{{ dataSource.filteredData.length | number }} matching records</p>
+      </div>
+      <label class="bc-admin-filter" #filter
+        ><mifosx-bancro-icon icon="search"></mifosx-bancro-icon
+        ><input
+          aria-label="Search loan products"
+          placeholder="Search loan products"
+          (input)="applyFilter($event.target.value)"
+      /></label>
+    </div>
+    <div class="table-scroll">
+      <table class="bc-table" mat-table [dataSource]="dataSource" matSort>
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+          <td mat-cell *matCellDef="let loanProduct">
+            <a [routerLink]="[loanProduct.id]"> {{ loanProduct.name }} </a>
+          </td>
+        </ng-container>
 
-<div class="container">
+        <ng-container matColumnDef="shortName">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Short Name</th>
+          <td mat-cell *matCellDef="let loanProduct">{{ loanProduct.shortName }}</td>
+        </ng-container>
 
-  <div #filter fxLayout="row">
-     <mat-form-field appearance="outline"  fxFlex>
-      <mat-label>{{ 'labels.inputs.Filter' | translate }}</mat-label>
-      <input matInput (keyup)="applyFilter($event.target.value)">
-    </mat-form-field>
-  </div>
+        <ng-container matColumnDef="closeDate">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Expiry Date</th>
+          <td mat-cell *matCellDef="let loanProduct">{{ loanProduct.closeDate | dateFormat }}</td>
+        </ng-container>
 
-  <div #loanProductsTable class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden">
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+          <td mat-cell *matCellDef="let loanProduct">
+            <span class="status-label" [class.active]="loanProduct.status === 'loanProduct.active'">{{
+              loanProduct.status === 'loanProduct.active' ? 'Active' : 'Inactive'
+            }}</span>
+          </td>
+        </ng-container>
 
-    <table mat-table [dataSource]="dataSource" matSort>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns" [routerLink]="[row.id]" class="select-row"></tr>
 
-      <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Name </th>
-        <td mat-cell *matCellDef="let loanProduct"> {{ loanProduct.name }} </td>
-      </ng-container>
-
-      <ng-container matColumnDef="shortName">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Short Name </th>
-        <td mat-cell *matCellDef="let loanProduct"> {{ loanProduct.shortName }} </td>
-      </ng-container>
-
-      <ng-container matColumnDef="closeDate">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Expiry Date </th>
-        <td mat-cell *matCellDef="let loanProduct"> {{ loanProduct.closeDate  | dateFormat }} </td>
-      </ng-container>
-
-      <ng-container matColumnDef="status">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Status </th>
-        <td mat-cell *matCellDef="let loanProduct">
-          <div [className]="loanProduct.status | statusLookup">
-            <fa-icon matTooltip="{{ loanProduct.status === 'loanProduct.active' ? 'Active' : 'Inactive' }}" matTooltipPosition="right" icon="circle" size="lg"></fa-icon>
-          </div>
-        </td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;" [routerLink]="[row.id]" class="select-row"></tr>
-
-    </table>
-
+        <tr *matNoDataRow>
+          <td class="bc-state" [attr.colspan]="displayedColumns.length">
+            No matching records. Try a different search.
+          </td>
+        </tr>
+      </table>
+    </div>
     <mifosx-pagination [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mifosx-pagination>
-
-  </div>
-
-</div>
-
+  </section>
+</section>
 <ng-template #templateButtonCreateLoanProduct let-popover="popover">
   <h2>Create loan product</h2>
   <p class="mw300">This option allows you to create new loan product.</p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()">Close</button>
-    <button mat-raised-button color="primary" (click)="popover.close();previousStep()">Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close();showPopover(templateFilter,filter, 'bottom', true)">Next</button>
+    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
+    </button>
+    <button mat-raised-button color="primary" (click)="popover.close(); previousStep()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="popover.close(); showPopover(templateFilter, filter, 'bottom', true)"
+    >
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>
 
 <ng-template #templateFilter let-popover="popover">
   <h4>Search bar to filter loan products.</h4>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()">Close</button>
-    <button mat-raised-button color="primary" (click)="popover.close();showPopover(templateButtonCreateLoanProduct,buttonCreateLoanProduct, 'bottom', true)">Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close();showPopover(templateLoanProductsTable,loanProductsTable, 'top', true)">Next</button>
+    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
+    </button>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="popover.close(); showPopover(templateButtonCreateLoanProduct, buttonCreateLoanProduct, 'bottom', true)"
+    >
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="popover.close(); showPopover(templateLoanProductsTable, loanProductsTable, 'top', true)"
+    >
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>
 
 <ng-template #templateLoanProductsTable let-popover="popover">
-  <h4 class="mw300">List of loan products in the organization. For more details click: <a href="https://mifosforge.jira.com/wiki/spaces/docs/pages/102039585/Loan+Products" target="_blank">Loan Products</a></h4>
+  <h4 class="mw300">
+    List of loan products in the organization. For more details click:
+    <a href="https://mifosforge.jira.com/wiki/spaces/docs/pages/102039585/Loan+Products" target="_blank"
+      >Loan Products</a
+    >
+  </h4>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()">Close</button>
-    <button mat-raised-button color="primary" (click)="popover.close();showPopover(templateFilter,filter, 'bottom', true)">Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close();nextStep()">Next</button>
+    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
+    </button>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="popover.close(); showPopover(templateFilter, filter, 'bottom', true)"
+    >
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button mat-raised-button color="primary" (click)="popover.close(); nextStep()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>

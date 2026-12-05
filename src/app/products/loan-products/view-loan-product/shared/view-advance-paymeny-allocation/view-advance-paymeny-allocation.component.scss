@@ -1,1 +1,55 @@
+:host {
+  display: block;
+  min-width: 0;
+}
 
+.allocation-review {
+  margin: 12px 0;
+  border: 1px solid var(--bancro-line);
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px;
+    color: var(--bancro-ink);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary:focus-visible {
+    outline: 2px solid var(--bancro-brand);
+    outline-offset: -3px;
+  }
+
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0;
+    padding: 16px;
+    border-top: 1px solid var(--bancro-line);
+  }
+
+  span {
+    color: var(--bancro-muted);
+  }
+}
+
+.allocation-chevron {
+  margin-left: auto;
+  color: var(--bancro-brand);
+}
+
+.allocation-review[open] .allocation-chevron {
+  transform: rotate(180deg);
+}
+
+.allocation-table {
+  width: 100%;
+  overflow-x: auto;
+}

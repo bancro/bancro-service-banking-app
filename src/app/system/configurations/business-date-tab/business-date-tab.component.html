@@ -40,16 +40,16 @@
               <div fxLayoutGap="2%" fxFlex="22%" class="options-wrapper">
                 <span *ngIf="isEditInProgress && (dateIndex == 0)">
                   <button mat-raised-button color="primary" [disabled]="businessDateForm.pristine" (click)="submit()"
-                    *mifosxHasPermission="'UPDATE_BUSINESSDATE'">
+                    *mifosxHasPermission="'UPDATE_BUSINESSDATE'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> 
                     Submit
                   </button>
-                  <button mat-raised-button (click)="editInProgressToggle(0)">
+                  <button mat-raised-button (click)="editInProgressToggle(0)"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> 
                     Cancel
                   </button>
                 </span>
                 <button type="button" color="primary" *ngIf="!isEditInProgress" mat-icon-button matTooltip="Edit the Business Date"
                   matTooltipPosition="above" (click)="editInProgressToggle(0)">
-                  <fa-icon icon="edit" size="lg"></fa-icon>
+                  <mifosx-bancro-icon icon="edit" size="lg"></mifosx-bancro-icon>
                 </button>
               </div>
             </div>
@@ -76,16 +76,16 @@
               <div fxLayoutGap="4%" fxFlex="22%" class="options-wrapper">
                 <span *ngIf="isEditInProgress && (dateIndex == 1)">
                   <button mat-stroked-button color="primary" [disabled]="businessDateForm.pristine" (click)="submit()"
-                    *mifosxHasPermission="'UPDATE_BUSINESSDATE'">
+                    *mifosxHasPermission="'UPDATE_BUSINESSDATE'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> 
                     Submit
                   </button>
                 </span>
-                <button mat-button *ngIf="isEditInProgress && (dateIndex == 1)" (click)="editInProgressToggle(1)">
+                <button mat-button *ngIf="isEditInProgress && (dateIndex == 1)" (click)="editInProgressToggle(1)"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> 
                   Cancel
                 </button>
                 <button type="button" color="primary" *ngIf="!isEditInProgress" mat-icon-button matTooltip="Edit the COB Date"
                   matTooltipPosition="above" (click)="editInProgressToggle(1)">
-                  <fa-icon icon="edit" size="lg"></fa-icon>
+                  <mifosx-bancro-icon icon="edit" size="lg"></mifosx-bancro-icon>
                 </button>
               </div>
             </div>

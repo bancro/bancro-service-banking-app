@@ -1,13 +1,13 @@
 <mat-card class="container-card">
   <mat-card-content>
     <mat-tab-group #tabGroup mat-align-tabs="center" (selectedTabChange)="onJobTabChange($event)">
-      <mat-tab label="Scheduler Jobs">
+      <mat-tab><ng-template mat-tab-label><mifosx-bancro-icon icon="clock" aria-hidden="true"></mifosx-bancro-icon>Scheduler Jobs</ng-template>
         <mifosx-manage-scheduler-jobs></mifosx-manage-scheduler-jobs>
       </mat-tab>
-      <mat-tab label="Workflow Jobs">
+      <mat-tab><ng-template mat-tab-label><mifosx-bancro-icon icon="sitemap" aria-hidden="true"></mifosx-bancro-icon>Workflow Jobs</ng-template>
         <mifosx-workflow-jobs></mifosx-workflow-jobs>
       </mat-tab>
-      <mat-tab label="COB">
+      <mat-tab><ng-template mat-tab-label><mifosx-bancro-icon icon="calendar" aria-hidden="true"></mifosx-bancro-icon>COB</ng-template>
         <mifosx-cob-workflow [isCatchUpRunning]="isCatchUpRunning"></mifosx-cob-workflow>
       </mat-tab>
     </mat-tab-group>

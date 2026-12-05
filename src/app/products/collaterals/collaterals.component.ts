@@ -8,10 +8,9 @@ import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'mifosx-collaterals',
   templateUrl: './collaterals.component.html',
-  styleUrls: ['./collaterals.component.scss']
+  styleUrls: ['./collaterals.component.scss'],
 })
 export class CollateralsComponent implements OnInit {
-
   /** Collateral Data */
   collateralData: any;
   /** Columns to be displayed in the Collaterals Table */
@@ -28,8 +27,8 @@ export class CollateralsComponent implements OnInit {
    * Retrieves the Collaterals data from `resolve`.
    * @param {ActivatedRoute} route Activated Route.
    */
-   constructor(private route: ActivatedRoute) {
-    this.route.data.subscribe(( data: { collaterals: any }) => {
+  constructor(private route: ActivatedRoute) {
+    this.route.data.subscribe((data: { collaterals: any }) => {
       this.collateralData = data.collaterals;
     });
   }
@@ -40,6 +39,7 @@ export class CollateralsComponent implements OnInit {
    */
   applyFilter(filterValue: string) {
     this.dataSource.filter = filterValue.trim().toLowerCase();
+    this.dataSource.paginator?.firstPage();
   }
 
   /**
@@ -52,10 +52,9 @@ export class CollateralsComponent implements OnInit {
   /**
    * Initializes the data source, paginator and sorter for collateral table.
    */
-   setCollaterals() {
+  setCollaterals() {
     this.dataSource = new MatTableDataSource(this.collateralData);
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
   }
-
 }

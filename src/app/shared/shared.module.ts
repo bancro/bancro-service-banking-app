@@ -1,3 +1,4 @@
+import { AccountLookupComponent } from './account-lookup/account-lookup.component';
 import { NativeDateDirective } from './native-date/native-date.directive';
 import { BancroReportTableComponent } from '../reports/run-report/bancro-table/bancro-table.component';
 import { RecordDataFormsComponent } from './record-data-forms/record-data-forms.component';
@@ -75,6 +76,7 @@ import { DataImportSvgComponent } from 'assets/images/svgs/data-imports/data-imp
     RouterModule,
     IconsModule,
     MaterialModule,
+    FormsModule,
     ReactiveFormsModule,
     TranslateModule.forRoot(),
     PipesModule,
@@ -84,6 +86,7 @@ import { DataImportSvgComponent } from 'assets/images/svgs/data-imports/data-imp
   ],
   declarations: [
     NativeDateDirective,
+    AccountLookupComponent,
     PaginationComponent,
     BancroReportTableComponent,
     RecordDataFormsComponent,
@@ -130,10 +133,11 @@ import { DataImportSvgComponent } from 'assets/images/svgs/data-imports/data-imp
     SettingsSvgComponent,
     PlusSvgComponent,
     MinusSvgComponent,
-    DataImportSvgComponent
+    DataImportSvgComponent,
   ],
   exports: [
     NativeDateDirective,
+    AccountLookupComponent,
     PaginationComponent,
     DirectivesModule,
     BancroReportTableComponent,
@@ -176,7 +180,7 @@ import { DataImportSvgComponent } from 'assets/images/svgs/data-imports/data-imp
     SettingsSvgComponent,
     PlusSvgComponent,
     MinusSvgComponent,
-    DataImportSvgComponent
+    DataImportSvgComponent,
   ],
 })
 export class SharedModule {}

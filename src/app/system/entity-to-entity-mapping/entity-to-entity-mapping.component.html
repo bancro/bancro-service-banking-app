@@ -69,8 +69,8 @@
               </mat-form-field>
 
               <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-                <button mat-raised-button color="primary" [disabled]="!filterPreferenceForm.valid">Submit</button>
-                <button *ngIf="hasClickedFilters" mat-raised-button color="primary" (click)="showAddScreen(selectedMappingType)">Add</button>
+                <button mat-raised-button color="primary" [disabled]="!filterPreferenceForm.valid"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
+                <button *ngIf="hasClickedFilters" mat-raised-button color="primary" (click)="showAddScreen(selectedMappingType)"><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon> Add</button>
               </mat-card-actions>
             </div>
 
@@ -106,7 +106,7 @@
                 <td mat-cell *matCellDef="let listdata">
                   <button type="button" color="primary" mat-icon-button matTooltip="Edit" matTooltipPosition="above" *mifosxHasPermission="'UPDATE_ENTITYMAPPING'"
                     (click)="showEditScreen(listdata.mapId, selectedMappingType)">
-                    <fa-icon icon="edit" size="lg"></fa-icon>
+                    <mifosx-bancro-icon icon="edit" size="lg"></mifosx-bancro-icon>
                   </button>
                 </td>
               </ng-container>
@@ -116,7 +116,7 @@
                 <td mat-cell *matCellDef="let listdata">
                   <button type="button" color="warn" mat-icon-button matTooltip="Delete" matTooltipPosition="above" *mifosxHasPermission="'DELETE_ENTITYMAPPING'"
                   (click)="delete(listdata.mapId)">
-                    <fa-icon icon="trash" size="lg"></fa-icon>
+                    <mifosx-bancro-icon icon="trash" size="lg"></mifosx-bancro-icon>
                   </button>
                 </td>
               </ng-container>

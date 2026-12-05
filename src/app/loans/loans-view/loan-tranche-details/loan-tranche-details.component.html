@@ -10,10 +10,10 @@
   <div fxLayout="row" class="margin-t" fxLayout.xs="column" fxLayoutAlign="flex-end" fxLayoutGap="2%">
     <button mat-raised-button color="primary" *ngIf="showAddTrancheButtons()"
       (click)="addDisbursementDataEntry()">
-      <fa-icon icon="plus" class="m-r-10"></fa-icon>Add
+      <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>Add
     </button>
     <button mat-raised-button color="primary" *ngIf="!pristine"
-      (click)="editDisbursementData()">
+      (click)="editDisbursementData()"><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon> 
       Apply Changes
     </button>
   </div>
@@ -48,12 +48,12 @@
         <button type="button" mat-icon-button color="primary"
           (click)="editDisbursementDataEntry(rowIndex)" matTooltip="Edit"
           matTooltipPosition="left" *ngIf="!ele.actualDisbursementDate && showActionsTrancheButtons()">
-          <fa-icon icon="edit"></fa-icon>
+          <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>
         </button>
         <button type="button" mat-icon-button color="warn"
           (click)="removeDisbursementDataEntry(rowIndex)" matTooltip="Delete"
           matTooltipPosition="left" *ngIf="!ele.actualDisbursementDate && showActionsTrancheButtons()">
-          <fa-icon icon="trash"></fa-icon>
+          <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
         </button>
       </td>
     </ng-container>

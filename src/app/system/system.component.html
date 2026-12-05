@@ -1,133 +1,136 @@
-<div class="container">
-  <mat-nav-list  class="grid grid-cols-3 gap-6 list-grid">
-    <div #datatables>
-      <mat-list-item   class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4" [routerLink]="['data-tables']">
-        <mat-icon matListIcon>
-          <fa-icon icon="table" size="xs" class="text-[#454745]"></fa-icon>
-        </mat-icon>
-        <h4 matLine>Manage Data tables</h4>
-        <p matLine>Add new extra fields to any entity in the form of data table</p>
-      </mat-list-item>
+<div class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION / SYSTEM</p>
+      <h1>System<span>.</span></h1>
+      <p>Manage access, configuration and the services that support your bank.</p>
     </div>
+  </header>
+  <section class="bc-panel">
+    <div class="bc-panel-heading"><h2>System workspace</h2></div>
+    <nav class="bc-directory" aria-label="System">
+      <div #datatables>
+        <a class="bc-directory-card" [routerLink]="['data-tables']"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="table"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>Manage Data tables</strong
+            ><span>Add new extra fields to any entity in the form of data table</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
+      </div>
 
-    <div #codes>
-      <mat-list-item   class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4" [routerLink]="['codes']">
-        <mat-icon matListIcon>
-          <fa-icon icon="list-ul" size="xs" class="text-[#454745]"></fa-icon>
-        </mat-icon>
-        <h4 matLine>Manage Codes</h4>
-        <p matLine>Codes are used to define drop down values</p>
-      </mat-list-item>
-    </div>
+      <div #codes>
+        <a class="bc-directory-card" [routerLink]="['codes']"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="list-ul"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>Manage Codes</strong><span>Codes are used to define drop down values</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
+      </div>
 
-    <div #rolesandpermission>
-      <mat-list-item   class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4" [routerLink]="['roles-and-permissions']">
-        <mat-icon matListIcon>
-          <fa-icon icon="key" size="xs" class="text-[#454745]"></fa-icon>
-        </mat-icon>
-        <h4 matLine>Manage Roles and Permissions</h4>
-        <p matLine>Define or modify roles and associated permissions</p>
-      </mat-list-item>
-    </div>
+      <div #rolesandpermission>
+        <a class="bc-directory-card" [routerLink]="['roles-and-permissions']"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="key"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>Manage Roles and Permissions</strong
+            ><span>Define or modify roles and associated permissions</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
+      </div>
 
-    <div #makerCheckerTable>
-      <mat-list-item   class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4" [routerLink]="['configure-mc-tasks']">
-        <mat-icon matListIcon>
-          <fa-icon icon="sitemap" size="xs" class="text-[#454745]"></fa-icon>
-        </mat-icon>
-        <h4 matLine>Configure Maker Checker Tasks</h4>
-        <p matLine>Define or modify Maker Checker tasks</p>
-      </mat-list-item>
-    </div>
+      <div #makerCheckerTable>
+        <a class="bc-directory-card" [routerLink]="['configure-mc-tasks']"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="sitemap"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>Configure Maker Checker Tasks</strong><span>Define or modify Maker Checker tasks</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
+      </div>
 
-    <mat-list-item   class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4" [routerLink]="['hooks']">
-      <mat-icon matListIcon>
-        <fa-icon icon="anchor" size="xs" class="text-[#454745]"></fa-icon>
-      </mat-icon>
-      <h4 matLine>Manage Hooks</h4>
-      <p matLine>Define Hooks</p>
-    </mat-list-item>
+      <a class="bc-directory-card" [routerLink]="['hooks']"
+        ><span class="bc-directory-icon"><mifosx-bancro-icon icon="anchor"></mifosx-bancro-icon></span
+        ><span class="bc-directory-copy"><strong>Manage Hooks</strong><span>Define Hooks</span></span
+        ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+      ></a>
 
-    <mat-list-item   class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4" [routerLink]="['entity-to-entity-mapping']">
-      <mat-icon matListIcon>
-        <fa-icon icon="road" size="xs" class="text-[#454745]"></fa-icon>
-      </mat-icon>
-      <h4 matLine>Entity to Entity Mapping</h4>
-      <p matLine>Define or modify entity to entity mappings</p>
-    </mat-list-item>
+      <a class="bc-directory-card" [routerLink]="['entity-to-entity-mapping']"
+        ><span class="bc-directory-icon"><mifosx-bancro-icon icon="road"></mifosx-bancro-icon></span
+        ><span class="bc-directory-copy"
+          ><strong>Entity to Entity Mapping</strong><span>Define or modify entity to entity mappings</span></span
+        ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+      ></a>
 
-    <mat-list-item   class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4" [routerLink]="['surveys']">
-      <mat-icon matListIcon>
-        <fa-icon icon="file-alt" size="xs" class="text-[#454745]"></fa-icon>
-      </mat-icon>
-      <h4 matLine>Manage Surveys</h4>
-      <p matLine>Manage your Services</p>
-    </mat-list-item>
+      <a class="bc-directory-card" [routerLink]="['surveys']"
+        ><span class="bc-directory-icon"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon></span
+        ><span class="bc-directory-copy"><strong>Manage Surveys</strong><span>Manage your Services</span></span
+        ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+      ></a>
 
-    <mat-list-item   class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4" [routerLink]="['external-events']" *mifosxHasPermission="'READ_EXTERNAL_EVENT_CONFIGURATION'">
-      <mat-icon matListIcon>
-        <fa-icon icon="anchor" size="xs" class="text-[#454745]"></fa-icon>
-      </mat-icon>
-      <h4 matLine>Manage External Events</h4>
-      <p matLine>External Events configuration, to enable or disable the event publication</p>
-    </mat-list-item>
+      <a
+        class="bc-directory-card"
+        [routerLink]="['external-events']"
+        *mifosxHasPermission="'READ_EXTERNAL_EVENT_CONFIGURATION'"
+        ><span class="bc-directory-icon"><mifosx-bancro-icon icon="anchor"></mifosx-bancro-icon></span
+        ><span class="bc-directory-copy"
+          ><strong>Manage External Events</strong
+          ><span>External Events configuration, to enable or disable the event publication</span></span
+        ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+      ></a>
 
-    <mat-list-item   class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4" [routerLink]="['audit-trails']">
-      <mat-icon matListIcon>
-        <fa-icon icon="money-check" size="xs" class="text-[#454745]"></fa-icon>
-      </mat-icon>
-      <h4 matLine>Audit Trails</h4>
-      <p matLine>Audit logs of all the activities, such as create client, disburse loans etc</p>
-    </mat-list-item>
+      <a class="bc-directory-card" [routerLink]="['audit-trails']"
+        ><span class="bc-directory-icon"><mifosx-bancro-icon icon="money-check"></mifosx-bancro-icon></span
+        ><span class="bc-directory-copy"
+          ><strong>Audit Trails</strong
+          ><span>Audit logs of all the activities, such as create client, disburse loans etc</span></span
+        ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+      ></a>
 
-    <mat-list-item   class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4" [routerLink]="['reports']">
-      <mat-icon matListIcon>
-        <fa-icon icon="file-word" size="xs" class="text-[#454745]"></fa-icon>
-      </mat-icon>
-      <h4 matLine>Manage Reports</h4>
-      <p matLine>Add new report and classify reports</p>
-    </mat-list-item>
+      <a class="bc-directory-card" [routerLink]="['reports']"
+        ><span class="bc-directory-icon"><mifosx-bancro-icon icon="file-word"></mifosx-bancro-icon></span
+        ><span class="bc-directory-copy"
+          ><strong>Manage Reports</strong><span>Add new report and classify reports</span></span
+        ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+      ></a>
 
-    <mat-list-item   class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4" [routerLink]="['manage-jobs']">
-      <mat-icon matListIcon>
-        <fa-icon icon="clock" size="xs" class="text-[#454745]"></fa-icon>
-      </mat-icon>
-      <h4 matLine>Manage Jobs</h4>
-      <p matLine>Manage Schedule and Workflow jobs, modify jobs or view history and logs</p>
-    </mat-list-item>
+      <a class="bc-directory-card" [routerLink]="['manage-jobs']"
+        ><span class="bc-directory-icon"><mifosx-bancro-icon icon="clock"></mifosx-bancro-icon></span
+        ><span class="bc-directory-copy"
+          ><strong>Manage Jobs</strong
+          ><span>Manage Schedule and Workflow jobs, modify jobs or view history and logs</span></span
+        ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+      ></a>
 
-    <mat-list-item   class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4" [routerLink]="['configurations']">
-      <mat-icon matListIcon>
-        <fa-icon icon="cogs" size="xs" class="text-[#454745]"></fa-icon>
-      </mat-icon>
-      <h4 matLine>Configurations</h4>
-      <p matLine>Global configurations, Cache and Business Date settings</p>
-    </mat-list-item>
+      <a class="bc-directory-card" [routerLink]="['configurations']"
+        ><span class="bc-directory-icon"><mifosx-bancro-icon icon="cogs"></mifosx-bancro-icon></span
+        ><span class="bc-directory-copy"
+          ><strong>Configurations</strong><span>Global configurations, Cache and Business Date settings</span></span
+        ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+      ></a>
 
-    <mat-list-item   class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4" [routerLink]="['account-number-preferences']">
-      <mat-icon matListIcon>
-        <fa-icon icon="key" size="xs" class="text-[#454745]"></fa-icon>
-      </mat-icon>
-      <h4 matLine>Account Number Preferences</h4>
-      <p matLine>Preferences for generating account numbers for client, loan and savings accounts</p>
-    </mat-list-item>
+      <a class="bc-directory-card" [routerLink]="['account-number-preferences']"
+        ><span class="bc-directory-icon"><mifosx-bancro-icon icon="key"></mifosx-bancro-icon></span
+        ><span class="bc-directory-copy"
+          ><strong>Account Number Preferences</strong
+          ><span>Preferences for generating account numbers for client, loan and savings accounts</span></span
+        ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+      ></a>
 
-    <mat-list-item   class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4" [routerLink]="['external-services']">
-      <mat-icon matListIcon>
-        <fa-icon icon="cog" size="xs" class="text-[#454745]"></fa-icon>
-      </mat-icon>
-      <h4 matLine>External Services</h4>
-      <p matLine>External Services Configuration</p>
-    </mat-list-item>
+      <a class="bc-directory-card" [routerLink]="['external-services']"
+        ><span class="bc-directory-icon"><mifosx-bancro-icon icon="cog"></mifosx-bancro-icon></span
+        ><span class="bc-directory-copy"
+          ><strong>External Services</strong><span>External Services Configuration</span></span
+        ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+      ></a>
 
-    <mat-list-item   class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4">
-      <mat-icon matListIcon>
-        <fa-icon icon="key" size="xs" class="text-[#454745]"></fa-icon>
-      </mat-icon>
-      <h4 matLine>Two-Factor Configuration</h4>
-      <p matLine>Two-factor authentication configuration settings</p>
-    </mat-list-item>
-  </mat-nav-list>
+      <div class="bc-directory-card unavailable">
+        <span class="bc-directory-icon"><mifosx-bancro-icon icon="key"></mifosx-bancro-icon></span
+        ><span class="bc-directory-copy"
+          ><strong>Two-factor configuration</strong
+          ><span>Administration settings are not available here yet.</span></span
+        ><span class="availability">Unavailable</span>
+      </div>
+    </nav>
+  </section>
 </div>
 
 <ng-template #templateDatatables let-popover="popover">
@@ -138,10 +141,15 @@
   </p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
       Close
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); previousStepDatatables()">Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close(); nextStepDatatables()">Next</button>
+    <button mat-raised-button color="primary" (click)="popover.close(); previousStepDatatables()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button mat-raised-button color="primary" (click)="popover.close(); nextStepDatatables()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>
 
@@ -153,10 +161,15 @@
   </p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
       Close
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); previousStepCodes()">Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close(); nextStepCodes()">Next</button>
+    <button mat-raised-button color="primary" (click)="popover.close(); previousStepCodes()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button mat-raised-button color="primary" (click)="popover.close(); nextStepCodes()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>
 
@@ -168,10 +181,15 @@
   </p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
       Close
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); previousStepRolesandPermission()">Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close(); nextStepRolesandPermission()">Next</button>
+    <button mat-raised-button color="primary" (click)="popover.close(); previousStepRolesandPermission()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button mat-raised-button color="primary" (click)="popover.close(); nextStepRolesandPermission()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>
 
@@ -183,10 +201,15 @@
   </p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
       Close
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); previousStepMakerCheckerTable()">Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close(); nextStepMakerCheckerTable()">Next</button>
+    <button mat-raised-button color="primary" (click)="popover.close(); previousStepMakerCheckerTable()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button mat-raised-button color="primary" (click)="popover.close(); nextStepMakerCheckerTable()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>
 
@@ -197,10 +220,15 @@
   </p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
       Close
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); previousStepConfigurations()">Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close(); nextStepConfigurations()">Next</button>
+    <button mat-raised-button color="primary" (click)="popover.close(); previousStepConfigurations()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button mat-raised-button color="primary" (click)="popover.close(); nextStepConfigurations()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>
 
@@ -212,10 +240,15 @@
   </p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
       Close
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); previousStepSchedulerJobs()">Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close(); nextStepSchedulerJobs()">Next</button>
+    <button mat-raised-button color="primary" (click)="popover.close(); previousStepSchedulerJobs()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button mat-raised-button color="primary" (click)="popover.close(); nextStepSchedulerJobs()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>
 
@@ -224,9 +257,14 @@
   <p class="mw300">You may add customized reports and edit core reports for your organization.</p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
       Close
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); previousStepManageReports()">Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close(); nextStepManageReports()">Next</button>
+    <button mat-raised-button color="primary" (click)="popover.close(); previousStepManageReports()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button mat-raised-button color="primary" (click)="popover.close(); nextStepManageReports()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>

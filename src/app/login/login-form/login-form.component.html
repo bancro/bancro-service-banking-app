@@ -40,7 +40,7 @@
       (click)="passwordInputType = passwordInputType === 'password' ? 'text' : 'password'"
       [disabled]="loading"
     >
-      <fa-icon [icon]="passwordInputType === 'password' ? 'eye' : 'eye-slash'" aria-hidden="true"></fa-icon>
+      <mifosx-bancro-icon [icon]="passwordInputType === 'password' ? 'eye' : 'eye-slash'" aria-hidden="true"></mifosx-bancro-icon>
     </button>
   </div>
   <p
@@ -56,12 +56,12 @@
     [disabled]="!loginForm.valid || loading"
     [attr.aria-busy]="loading"
   >
-    <fa-icon *ngIf="!loading" icon="arrow-right" aria-hidden="true"></fa-icon
+    <mifosx-bancro-icon *ngIf="!loading" icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon
     ><span *ngIf="loading" class="bc-spinner" aria-hidden="true"></span
     ><span>{{ loading ? "Signing in..." : "Sign in to Bancro" }}</span>
   </button>
   <button type="button" class="bc-button bc-button-quiet login-help" (click)="forgotPassword()" [disabled]="loading">
-    <fa-icon icon="key" aria-hidden="true"></fa-icon><span>Need help signing in?</span>
+    <mifosx-bancro-icon icon="key" aria-hidden="true"></mifosx-bancro-icon><span>Need help signing in?</span>
   </button>
   <p class="password-help" *ngIf="passwordHelp" role="status">
     Contact your Bancro administrator for help resetting your password.

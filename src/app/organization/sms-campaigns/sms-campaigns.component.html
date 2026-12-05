@@ -12,7 +12,7 @@
     </div>
   
     <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_SMSCAMPAIGN'">
-      <fa-icon icon="plus" class="m-r-10"></fa-icon>
+      <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
       Create SMS Campaign
     </button>
   
@@ -46,7 +46,7 @@
         <th mat-header-cell *matHeaderCellDef mat-sort-header> Status </th>
         <td mat-cell *matCellDef="let smsCampaign">
           <div [className]="smsCampaign.campaignStatus.code | statusLookup">
-            <fa-icon matTooltip="{{ smsCampaign.campaignStatus.value | titlecase }}" matTooltipPosition="right" icon="circle" size="lg"></fa-icon>
+            <mifosx-bancro-icon matTooltip="{{ smsCampaign.campaignStatus.value | titlecase }}" matTooltipPosition="right" icon="circle" size="lg"></mifosx-bancro-icon>
           </div>
         </td>
       </ng-container>

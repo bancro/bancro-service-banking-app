@@ -1,5 +1,6 @@
+import { submitProduct } from 'app/products/product-save';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { finalize, timeout, map } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 /** Angular Imports */
 import { inject, Component, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -20,20 +21,28 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-create-share-product',
   templateUrl: './create-share-product.component.html',
-  styleUrls: ['./create-share-product.component.scss']
+  styleUrls: ['./create-share-product.component.scss'],
 })
 export class CreateShareProductComponent implements OnInit {
-  readonly orientation$ = inject(BreakpointObserver).observe('(max-width: 767px)').pipe(map(state => state.matches ? 'vertical' as const : 'horizontal' as const));
+  readonly orientation$ = inject(BreakpointObserver)
+    .observe('(max-width: 767px)')
+    .pipe(map((state) => (state.matches ? ('vertical' as const) : ('horizontal' as const))));
   saving = false;
   saveError = '';
 
-  @ViewChild(ShareProductDetailsStepComponent, { static: true }) shareProductDetailsStep: ShareProductDetailsStepComponent;
-  @ViewChild(ShareProductCurrencyStepComponent, { static: true }) shareProductCurrencyStep: ShareProductCurrencyStepComponent;
+  @ViewChild(ShareProductDetailsStepComponent, { static: true })
+  shareProductDetailsStep: ShareProductDetailsStepComponent;
+  @ViewChild(ShareProductCurrencyStepComponent, { static: true })
+  shareProductCurrencyStep: ShareProductCurrencyStepComponent;
   @ViewChild(ShareProductTermsStepComponent, { static: true }) shareProductTermsStep: ShareProductTermsStepComponent;
-  @ViewChild(ShareProductSettingsStepComponent, { static: true }) shareProductSettingsStep: ShareProductSettingsStepComponent;
-  @ViewChild(ShareProductMarketPriceStepComponent, { static: true }) shareProductMarketPriceStep: ShareProductMarketPriceStepComponent;
-  @ViewChild(ShareProductChargesStepComponent, { static: true }) shareProductChargesStep: ShareProductChargesStepComponent;
-  @ViewChild(ShareProductAccountingStepComponent, { static: true }) shareProductAccountingStep: ShareProductAccountingStepComponent;
+  @ViewChild(ShareProductSettingsStepComponent, { static: true })
+  shareProductSettingsStep: ShareProductSettingsStepComponent;
+  @ViewChild(ShareProductMarketPriceStepComponent, { static: true })
+  shareProductMarketPriceStep: ShareProductMarketPriceStepComponent;
+  @ViewChild(ShareProductChargesStepComponent, { static: true })
+  shareProductChargesStep: ShareProductChargesStepComponent;
+  @ViewChild(ShareProductAccountingStepComponent, { static: true })
+  shareProductAccountingStep: ShareProductAccountingStepComponent;
 
   shareProductsTemplate: any;
   accountingRuleData = ['None', 'Cash'];
@@ -45,17 +54,18 @@ export class CreateShareProductComponent implements OnInit {
    * @param {SettingsService} settingsService Settings Service.
    */
 
-  constructor(private route: ActivatedRoute,
-              private productsService: ProductsService,
-              private router: Router,
-              private settingsService: SettingsService) {
+  constructor(
+    private route: ActivatedRoute,
+    private productsService: ProductsService,
+    private router: Router,
+    private settingsService: SettingsService,
+  ) {
     this.route.data.subscribe((data: { shareProductsTemplate: any }) => {
       this.shareProductsTemplate = data.shareProductsTemplate;
     });
   }
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   get shareProductDetailsForm() {
     return this.shareProductDetailsStep.shareProductDetailsForm;
@@ -100,25 +110,26 @@ export class CreateShareProductComponent implements OnInit {
       ...this.shareProductSettingsStep.shareProductSettings,
       ...this.shareProductMarketPriceStep.shareProductMarketPrice,
       ...this.shareProductChargesStep.shareProductCharges,
-      ...this.shareProductAccountingStep.shareProductAccounting
+      ...this.shareProductAccountingStep.shareProductAccounting,
     };
   }
 
   submit() {
-    if (this.saving) { return; }
-    if (!this.shareProductFormValid) { this.saveError = 'Complete the required fields in each section before saving.'; return; }
-    this.saving = true; this.saveError = '';
+    submitProduct(
+      this,
+      this.shareProductFormValid,
+      () => {
+        const shareProduct = {
+          ...this.shareProduct,
+          chargesSelected: this.shareProduct.chargesSelected.map((charge: any) => ({ id: charge.id })),
+          locale: this.settingsService.language.code, // locale required for digitsAfterDecimal
+        };
 
-    // TODO: Update once language and date settings are setup
-    const shareProduct = {
-      ...this.shareProduct,
-      chargesSelected: this.shareProduct.chargesSelected.map((charge: any) => ({ id: charge.id })),
-      locale: this.settingsService.language.code // locale required for digitsAfterDecimal
-    };
-    this.productsService.createShareProduct(shareProduct).pipe(timeout(60000), finalize(() => this.saving = false)).subscribe({
-        next: (response: any) => { this.router.navigate(['../', response.resourceId], { relativeTo: this.route }); },
-        error: (error: any) => { this.saveError = error?.error?.defaultUserMessage || 'The product could not be confirmed as saved. Your entries are preserved. Check the product list before retrying after a timeout.'; }
-      });
+        return this.productsService.createShareProduct(shareProduct);
+      },
+      (response: any) => {
+        this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
+      },
+    );
   }
-
 }

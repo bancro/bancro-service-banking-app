@@ -1,43 +1,31 @@
-<div class="container">
-
-  <mat-card class="shadow-none">
-
-    <div fxLayout="row" fxLayout.lt-md="column">
-
-      <div fxFlex="50%">
-
-        <mat-nav-list>
-
-          <mat-list-item [routerLink]="['tax-components']" *mifosxHasPermission="'READ_TAXCOMPONENT'">
-            <mat-icon matListIcon>
-              <fa-icon icon="building" size="sm"></fa-icon>
-            </mat-icon>
-            <h4 matLine>Manage Tax Components</h4>
-            <p matLine>Define Tax components</p>
-          </mat-list-item>
-
-        </mat-nav-list>
-
-      </div>
-
-      <div fxFlex="50%">
-
-        <mat-nav-list>
-
-          <mat-list-item [routerLink]="['tax-groups']" *mifosxHasPermission="'READ_TAXGROUP'">
-            <mat-icon matListIcon>
-              <fa-icon icon="building" size="sm"></fa-icon>
-            </mat-icon>
-            <h4 matLine>Manage Tax Groups</h4>
-            <p matLine>Define Tax Groups</p>
-          </mat-list-item>
-
-        </mat-nav-list>
-
-      </div>
-
+<section class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">PRODUCTS / CONFIGURATION</p>
+      <h1>Tax configuration<span>.</span></h1>
+      <p>Manage tax components and the groups used by your products.</p>
     </div>
-
-  </mat-card>
-
-</div>
+    <a class="bc-button bc-button-secondary" [routerLink]="['../']"
+      ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</a
+    >
+  </header>
+  <section class="bc-panel">
+    <div class="bc-panel-heading"><h2>Tax configuration</h2></div>
+    <nav class="bc-directory" aria-label="Tax configuration">
+      <a class="bc-directory-card" [routerLink]="['tax-components']" *mifosxHasPermission="'READ_TAXCOMPONENT'">
+        <span class="bc-directory-icon"><mifosx-bancro-icon icon="coins"></mifosx-bancro-icon></span>
+        <span class="bc-directory-copy"
+          ><strong>Tax components</strong><span>Define rates, effective dates and accounting mappings.</span></span
+        >
+        <mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+      ></a>
+      <a class="bc-directory-card" [routerLink]="['tax-groups']" *mifosxHasPermission="'READ_TAXGROUP'">
+        <span class="bc-directory-icon"><mifosx-bancro-icon icon="list"></mifosx-bancro-icon></span>
+        <span class="bc-directory-copy"
+          ><strong>Tax groups</strong><span>Combine components and manage their effective periods.</span></span
+        >
+        <mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+      ></a>
+    </nav>
+  </section>
+</section>

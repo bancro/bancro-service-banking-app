@@ -3,28 +3,28 @@
     <mat-horizontal-stepper class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden" labelPosition="bottom" #savingProductStepper>
   
       <ng-template matStepperIcon="number">
-        <fa-icon icon="pencil-alt" size="sm"></fa-icon>
+        <mifosx-bancro-icon icon="pencil-alt" size="sm"></mifosx-bancro-icon>
       </ng-template>
   
       <ng-template matStepperIcon="edit">
-        <fa-icon icon="pencil-alt" size="sm"></fa-icon>
+        <mifosx-bancro-icon icon="pencil-alt" size="sm"></mifosx-bancro-icon>
       </ng-template>
   
       <ng-template matStepperIcon="done">
-        <fa-icon icon="check" size="sm"></fa-icon>
+        <mifosx-bancro-icon icon="check" size="sm"></mifosx-bancro-icon>
       </ng-template>
   
       <ng-template matStepperIcon="error">
-        <fa-icon icon="exclamation-triangle" size="lg"></fa-icon>
+        <mifosx-bancro-icon icon="exclamation-triangle" size="lg"></mifosx-bancro-icon>
       </ng-template>
   
       <ng-template matStepperIcon="preview">
-        <fa-icon icon="eye" size="sm"></fa-icon>
+        <mifosx-bancro-icon icon="eye" size="sm"></mifosx-bancro-icon>
       </ng-template>
   
       <mat-step [stepControl]="savingsAccountDetailsForm">
   
-        <ng-template matStepLabel>DETAILS</ng-template>
+        <ng-template matStepLabel><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>Details</ng-template>
   
         <mifosx-savings-account-details-step
           [savingsAccountTemplate]="savingsAccountTemplate" 
@@ -36,7 +36,7 @@
   
       <mat-step [stepControl]="savingsAccountTermsForm">
   
-        <ng-template matStepLabel>TERMS</ng-template>
+        <ng-template matStepLabel><mifosx-bancro-icon icon="list" aria-hidden="true"></mifosx-bancro-icon>Terms</ng-template>
   
         <mifosx-savings-account-terms-step 
           [savingsAccountProductTemplate]="savingsAccountProductTemplate"
@@ -46,7 +46,7 @@
   
       <mat-step>
   
-        <ng-template matStepLabel>CHARGES</ng-template>
+        <ng-template matStepLabel><mifosx-bancro-icon icon="coins" aria-hidden="true"></mifosx-bancro-icon>Charges</ng-template>
   
         <mifosx-savings-account-charges-step
           [savingsAccountProductTemplate]="savingsAccountProductTemplate"
@@ -60,7 +60,7 @@
   
       <mat-step *ngIf="savingsAccountFormValid" completed>
   
-        <ng-template matStepLabel>PREVIEW</ng-template>
+        <ng-template matStepLabel><mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon>Preview</ng-template>
   
         <mifosx-savings-account-preview-step
           [savingsAccountProductTemplate]="savingsAccountProductTemplate"

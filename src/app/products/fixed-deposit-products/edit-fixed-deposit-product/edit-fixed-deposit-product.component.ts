@@ -1,5 +1,8 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { map } from 'rxjs/operators';
+import { submitProduct } from 'app/products/product-save';
 /** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { inject, Component, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 /** Custom Components */
@@ -18,17 +21,29 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-edit-fixed-deposit-product',
   templateUrl: './edit-fixed-deposit-product.component.html',
-  styleUrls: ['./edit-fixed-deposit-product.component.scss']
+  styleUrls: ['./edit-fixed-deposit-product.component.scss'],
 })
 export class EditFixedDepositProductComponent implements OnInit {
+  readonly orientation$ = inject(BreakpointObserver)
+    .observe('(max-width: 767px)')
+    .pipe(map((state) => (state.matches ? ('vertical' as const) : ('horizontal' as const))));
+  saving = false;
+  saveError = '';
 
-  @ViewChild(FixedDepositProductDetailsStepComponent, { static: true }) fixedDepositProductDetailsStep: FixedDepositProductDetailsStepComponent;
-  @ViewChild(FixedDepositProductCurrencyStepComponent, { static: true }) fixedDepositProductCurrencyStep: FixedDepositProductCurrencyStepComponent;
-  @ViewChild(FixedDepositProductTermsStepComponent, { static: true }) fixedDepositProductTermsStep: FixedDepositProductTermsStepComponent;
-  @ViewChild(FixedDepositProductSettingsStepComponent, { static: true }) fixedDepositProductSettingsStep: FixedDepositProductSettingsStepComponent;
-  @ViewChild(FixedDepositProductInterestRateChartStepComponent, { static: true }) fixedDepositProductInterestRateChartStep: FixedDepositProductInterestRateChartStepComponent;
-  @ViewChild(FixedDepositProductChargesStepComponent, { static: true }) fixedDepositProductChargesStep: FixedDepositProductChargesStepComponent;
-  @ViewChild(FixedDepositProductAccountingStepComponent, { static: true }) fixedDepositProductAccountingStep: FixedDepositProductAccountingStepComponent;
+  @ViewChild(FixedDepositProductDetailsStepComponent, { static: true })
+  fixedDepositProductDetailsStep: FixedDepositProductDetailsStepComponent;
+  @ViewChild(FixedDepositProductCurrencyStepComponent, { static: true })
+  fixedDepositProductCurrencyStep: FixedDepositProductCurrencyStepComponent;
+  @ViewChild(FixedDepositProductTermsStepComponent, { static: true })
+  fixedDepositProductTermsStep: FixedDepositProductTermsStepComponent;
+  @ViewChild(FixedDepositProductSettingsStepComponent, { static: true })
+  fixedDepositProductSettingsStep: FixedDepositProductSettingsStepComponent;
+  @ViewChild(FixedDepositProductInterestRateChartStepComponent, { static: true })
+  fixedDepositProductInterestRateChartStep: FixedDepositProductInterestRateChartStepComponent;
+  @ViewChild(FixedDepositProductChargesStepComponent, { static: true })
+  fixedDepositProductChargesStep: FixedDepositProductChargesStepComponent;
+  @ViewChild(FixedDepositProductAccountingStepComponent, { static: true })
+  fixedDepositProductAccountingStep: FixedDepositProductAccountingStepComponent;
 
   fixedDepositProductsTemplate: any;
   accountingRuleData = ['None', 'Cash'];
@@ -40,17 +55,18 @@ export class EditFixedDepositProductComponent implements OnInit {
    * @param {SettingsService} settingsService Settings Service
    */
 
-  constructor(private route: ActivatedRoute,
-              private productsService: ProductsService,
-              private router: Router,
-              private settingsService: SettingsService) {
+  constructor(
+    private route: ActivatedRoute,
+    private productsService: ProductsService,
+    private router: Router,
+    private settingsService: SettingsService,
+  ) {
     this.route.data.subscribe((data: { fixedDepositProductAndTemplate: any }) => {
       this.fixedDepositProductsTemplate = data.fixedDepositProductAndTemplate;
     });
   }
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   get fixedDepositProductDetailsForm() {
     return this.fixedDepositProductDetailsStep.fixedDepositProductDetailsForm;
@@ -84,14 +100,13 @@ export class EditFixedDepositProductComponent implements OnInit {
       this.fixedDepositProductSettingsForm.valid &&
       this.fixedDepositProductInterestRateChartForm.valid &&
       this.fixedDepositProductAccountingForm.valid &&
-      (
-        this.fixedDepositProductDetailsForm.pristine ||
-        this.fixedDepositProductCurrencyForm.pristine ||
-        this.fixedDepositProductTermsForm.pristine ||
-        this.fixedDepositProductSettingsForm.pristine ||
-        this.fixedDepositProductInterestRateChartForm.pristine ||
-        this.fixedDepositProductAccountingForm.pristine
-      )
+      (!this.fixedDepositProductDetailsForm.pristine ||
+        !this.fixedDepositProductCurrencyForm.pristine ||
+        !this.fixedDepositProductTermsForm.pristine ||
+        !this.fixedDepositProductSettingsForm.pristine ||
+        !this.fixedDepositProductInterestRateChartForm.pristine ||
+        !this.fixedDepositProductAccountingForm.pristine ||
+        !this.fixedDepositProductChargesStep.pristine)
     );
   }
 
@@ -103,25 +118,33 @@ export class EditFixedDepositProductComponent implements OnInit {
       ...this.fixedDepositProductSettingsStep.fixedDepositProductSettings,
       ...this.fixedDepositProductInterestRateChartStep.fixedDepositProductInterestRateChart,
       ...this.fixedDepositProductChargesStep.fixedDepositProductCharges,
-      ...this.fixedDepositProductAccountingStep.fixedDepositProductAccounting
+      ...this.fixedDepositProductAccountingStep.fixedDepositProductAccounting,
     };
   }
 
   submit() {
-    // TODO: Update once language and date settings are setup
-    const fixedDepositProduct = {
-      ...this.fixedDepositProduct,
-      charges: this.fixedDepositProduct.charges.map((charge: any) => ({ id: charge.id })),
-      locale: this.settingsService.language.code // locale required for depositAmount
-    };
-    if (!fixedDepositProduct.description) {
-      fixedDepositProduct.description = '';
-    }
-    delete fixedDepositProduct.advancedAccountingRules;
-    this.productsService.updateFixedDepositProduct(this.fixedDepositProductsTemplate.id, fixedDepositProduct)
-      .subscribe((response: any) => {
-        this.router.navigate(['../'], { relativeTo: this.route });
-      });
-  }
+    submitProduct(
+      this,
+      this.fixedDepositProductFormValidAndNotPrinstine,
+      () => {
+        const fixedDepositProduct = {
+          ...this.fixedDepositProduct,
+          charges: this.fixedDepositProduct.charges.map((charge: any) => ({ id: charge.id })),
+          locale: this.settingsService.language.code, // locale required for depositAmount
+        };
+        if (!fixedDepositProduct.description) {
+          fixedDepositProduct.description = '';
+        }
+        delete fixedDepositProduct.advancedAccountingRules;
 
+        return this.productsService.updateFixedDepositProduct(
+          this.fixedDepositProductsTemplate.id,
+          fixedDepositProduct,
+        );
+      },
+      (response: any) => {
+        this.router.navigate(['../'], { relativeTo: this.route });
+      },
+    );
+  }
 }

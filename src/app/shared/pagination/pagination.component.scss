@@ -17,19 +17,19 @@
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 16px 24px;
-  padding: 16px 20px;
+  padding: 13px 21px;
   font-size: 12px;
 }
 
 .page-size {
-  margin-right: auto;
+  margin-left: auto;
   white-space: nowrap;
 }
 
 .page-size select {
   width: auto;
   min-width: 68px;
-  min-height: 38px;
+  min-height: 32px;
   padding: 7px 10px;
   border-color: var(--bancro-line);
 }
@@ -41,8 +41,8 @@
 .page-arrow {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   padding: 8px;
   border: 1px solid var(--bancro-line);
   border-radius: 9px;
@@ -76,8 +76,8 @@
 .current-page {
   display: grid;
   place-items: center;
-  min-width: 34px;
-  height: 34px;
+  min-width: 32px;
+  height: 32px;
   padding: 0 6px;
   border-radius: 9px;
   background: var(--bancro-brand-soft);
@@ -97,6 +97,6 @@
   }
 
   .page-size {
-    margin-right: 0;
+    margin-left: 0;
   }
 }

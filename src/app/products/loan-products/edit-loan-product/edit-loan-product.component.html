@@ -1,118 +1,135 @@
 <div class="container">
+  <header class="product-guide">
+    <span>PRODUCT DESIGN</span>
+    <h1>Edit loan product</h1>
+    <p>Update the sections, then review your changes before saving.</p>
+  </header>
+  <p *ngIf="saveError" class="product-save-error" role="alert">{{ saveError }}</p>
+  <mat-progress-bar *ngIf="saving" mode="indeterminate" aria-label="Saving product"></mat-progress-bar>
 
-    <mat-horizontal-stepper class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden" labelPosition="bottom" #loanProductStepper>
+  <mat-stepper
+    [orientation]="(orientation$ | async) || 'horizontal'"
+    class="bc-product-tabs rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden"
+    labelPosition="bottom"
+    #loanProductStepper
+  >
+    <ng-template matStepperIcon="number" let-index="index"
+      ><span>{{ index + 1 }}</span></ng-template
+    >
 
-      <ng-template matStepperIcon="number">
-        <fa-icon icon="pencil-alt" size="sm"></fa-icon>
-      </ng-template>
+    <ng-template matStepperIcon="edit" let-index="index"
+      ><span>{{ index + 1 }}</span></ng-template
+    >
 
-      <ng-template matStepperIcon="edit">
-        <fa-icon icon="pencil-alt" size="sm"></fa-icon>
-      </ng-template>
+    <ng-template matStepperIcon="done" let-index="index"
+      ><span>{{ index + 1 }}</span></ng-template
+    >
 
-      <ng-template matStepperIcon="done">
-        <fa-icon icon="check" size="sm"></fa-icon>
-      </ng-template>
+    <ng-template matStepperIcon="error" let-index="index"
+      ><span>{{ index + 1 }}</span></ng-template
+    >
 
-      <ng-template matStepperIcon="error">
-        <fa-icon icon="exclamation-triangle" size="lg"></fa-icon>
-      </ng-template>
+    <ng-template matStepperIcon="preview" let-index="index"
+      ><span>{{ index + 1 }}</span></ng-template
+    >
 
-      <ng-template matStepperIcon="preview">
-        <fa-icon icon="eye" size="sm"></fa-icon>
-      </ng-template>
+    <mat-step [stepControl]="loanProductDetailsForm" completed>
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon><span>Details</span></ng-template
+      >
 
-      <mat-step [stepControl]="loanProductDetailsForm" completed>
+      <mifosx-loan-product-details-step
+        [loanProductsTemplate]="loanProductAndTemplate"
+      ></mifosx-loan-product-details-step>
+    </mat-step>
 
-        <ng-template matStepLabel>DETAILS</ng-template>
+    <mat-step [stepControl]="loanProductCurrencyForm" completed>
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="coins" aria-hidden="true"></mifosx-bancro-icon><span>Currency</span></ng-template
+      >
 
-        <mifosx-loan-product-details-step [loanProductsTemplate]="loanProductAndTemplate"></mifosx-loan-product-details-step>
+      <mifosx-loan-product-currency-step
+        [loanProductsTemplate]="loanProductAndTemplate"
+      ></mifosx-loan-product-currency-step>
+    </mat-step>
 
-      </mat-step>
+    <mat-step [stepControl]="loanProductTermsForm" completed>
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="list" aria-hidden="true"></mifosx-bancro-icon><span>Terms</span></ng-template
+      >
 
-      <mat-step [stepControl]="loanProductCurrencyForm" completed>
+      <mifosx-loan-product-terms-step [loanProductsTemplate]="loanProductAndTemplate"></mifosx-loan-product-terms-step>
+    </mat-step>
 
-        <ng-template matStepLabel>CURRENCY</ng-template>
+    <mat-step [stepControl]="loanProductSettingsForm" completed>
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="cog" aria-hidden="true"></mifosx-bancro-icon><span>Settings</span></ng-template
+      >
 
-        <mifosx-loan-product-currency-step [loanProductsTemplate]="loanProductAndTemplate"></mifosx-loan-product-currency-step>
+      <mifosx-loan-product-settings-step
+        [loanProductsTemplate]="loanProductAndTemplate"
+        [isLinkedToFloatingInterestRates]="loanProductTermsForm.get('isLinkedToFloatingInterestRates')"
+        (advancePaymentStrategy)="advancePaymentStrategy($event)"
+      >
+      </mifosx-loan-product-settings-step>
+    </mat-step>
 
-      </mat-step>
+    <mat-step *ngIf="isAdvancedPaymentStrategy" completed>
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="exchange-alt" aria-hidden="true"></mifosx-bancro-icon
+        ><span>Payment allocation</span></ng-template
+      >
 
-      <mat-step [stepControl]="loanProductTermsForm" completed>
+      <mifosx-loan-product-payment-strategy-step
+        [advancedPaymentAllocations]="advancedPaymentAllocations"
+        [advancedPaymentAllocationTransactionTypes]="loanProductAndTemplate.advancedPaymentAllocationTransactionTypes"
+        [paymentAllocationOrderDefault]="loanProductAndTemplate.advancedPaymentAllocationTypes"
+        (setPaymentAllocation)="setPaymentAllocation($event)"
+      >
+      </mifosx-loan-product-payment-strategy-step>
+    </mat-step>
 
-        <ng-template matStepLabel>TERMS</ng-template>
+    <mat-step completed>
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="tag" aria-hidden="true"></mifosx-bancro-icon><span>Charges</span></ng-template
+      >
 
-        <mifosx-loan-product-terms-step [loanProductsTemplate]="loanProductAndTemplate"></mifosx-loan-product-terms-step>
+      <mifosx-loan-product-charges-step
+        [loanProductsTemplate]="loanProductAndTemplate"
+        [currencyCode]="loanProductCurrencyForm.get('currencyCode')"
+        [multiDisburseLoan]="loanProductSettingsForm.get('multiDisburseLoan')"
+      >
+      </mifosx-loan-product-charges-step>
+    </mat-step>
 
-      </mat-step>
+    <mat-step [stepControl]="loanProductAccountingForm" completed>
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="book" aria-hidden="true"></mifosx-bancro-icon><span>Accounting</span></ng-template
+      >
 
-      <mat-step [stepControl]="loanProductSettingsForm" completed>
+      <mifosx-loan-product-accounting-step
+        [loanProductsTemplate]="loanProductAndTemplate"
+        [accountingRuleData]="accountingRuleData"
+        [loanProductFormValid]="loanProductFormValidAndNotPristine"
+      >
+      </mifosx-loan-product-accounting-step>
+    </mat-step>
 
-        <ng-template matStepLabel>SETTINGS</ng-template>
+    <mat-step state="preview" *ngIf="loanProductFormValidAndNotPristine" completed>
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon><span>Preview</span></ng-template
+      >
 
-        <mifosx-loan-product-settings-step
-          [loanProductsTemplate]="loanProductAndTemplate"
-          [isLinkedToFloatingInterestRates]="loanProductTermsForm.get('isLinkedToFloatingInterestRates')"
-          (advancePaymentStrategy)="advancePaymentStrategy($event)"
-        >
-        </mifosx-loan-product-settings-step>
-
-      </mat-step>
-
-      <mat-step *ngIf="isAdvancedPaymentStrategy" completed>
-
-        <ng-template matStepLabel>PAYMENT ALLOCATION</ng-template>
-
-        <mifosx-loan-product-payment-strategy-step
-          [advancedPaymentAllocations]="advancedPaymentAllocations"
-          [advancedPaymentAllocationTransactionTypes]="loanProductAndTemplate.advancedPaymentAllocationTransactionTypes"
-          [paymentAllocationOrderDefault]="loanProductAndTemplate.advancedPaymentAllocationTypes"
-          (setPaymentAllocation)="setPaymentAllocation($event)"
-        >
-        </mifosx-loan-product-payment-strategy-step>
-
-      </mat-step>
-
-      <mat-step completed>
-
-        <ng-template matStepLabel>CHARGES</ng-template>
-
-        <mifosx-loan-product-charges-step
-          [loanProductsTemplate]="loanProductAndTemplate"
-          [currencyCode]="loanProductCurrencyForm.get('currencyCode')"
-          [multiDisburseLoan]="loanProductSettingsForm.get('multiDisburseLoan')"
-        >
-        </mifosx-loan-product-charges-step>
-
-      </mat-step>
-
-      <mat-step [stepControl]="loanProductAccountingForm" completed>
-
-        <ng-template matStepLabel>ACCOUNTING</ng-template>
-
-        <mifosx-loan-product-accounting-step
-          [loanProductsTemplate]="loanProductAndTemplate"
-          [accountingRuleData]="accountingRuleData"
-          [loanProductFormValid]="loanProductFormValidAndNotPristine"
-        >
-        </mifosx-loan-product-accounting-step>
-
-      </mat-step>
-
-      <mat-step state="preview" *ngIf="loanProductFormValidAndNotPristine" completed>
-
-        <ng-template matStepLabel>PREVIEW</ng-template>
-
-        <mifosx-loan-product-preview-step
-          [loanProductsTemplate]="loanProductAndTemplate"
-          [accountingRuleData]="accountingRuleData"
-          [loanProduct]="loanProduct"
-          (submit)="submit()"
-        >
-        </mifosx-loan-product-preview-step>
-
-      </mat-step>
-
-    </mat-horizontal-stepper>
-
-  </div>
+      <mifosx-loan-product-preview-step
+        [cancelRoute]="['/products', 'loan-products', loanProductAndTemplate.id, 'general']"
+        [taskPermission]="'UPDATE_LOANPRODUCT'"
+        [saving]="saving"
+        [loanProductsTemplate]="loanProductAndTemplate"
+        [accountingRuleData]="accountingRuleData"
+        [loanProduct]="loanProduct"
+        (submit)="submit()"
+      >
+      </mifosx-loan-product-preview-step>
+    </mat-step>
+  </mat-stepper>
+</div>

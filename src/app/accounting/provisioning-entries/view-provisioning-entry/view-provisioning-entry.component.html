@@ -2,7 +2,7 @@
 
   <div class="m-b-20" fxLayout="row" fxLayoutAlign="end" fxLayoutGap="20px">
     <button mat-raised-button color="primary" (click)="createProvisioningJournalEntries()" [disabled]="provisioningEntry.journalEntry" *mifosxHasPermission="'CREATE_JOURNAL_ENTRY'">
-      <fa-icon icon="plus" class="m-r-10"></fa-icon>
+      <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
       {{"labels.buttons.Create Journal Entries" |translate}}
     </button>
   </div>

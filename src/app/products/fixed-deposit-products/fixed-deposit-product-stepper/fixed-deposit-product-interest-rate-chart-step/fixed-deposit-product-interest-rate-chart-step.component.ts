@@ -27,12 +27,11 @@ import { Dates } from 'app/core/utils/dates';
     trigger('expandChartSlab', [
       state('collapsed', style({ height: '0px', minHeight: '0' })),
       state('expanded', style({ height: '*' })),
-      transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)'))
-    ])
-  ]
+      transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)')),
+    ]),
+  ],
 })
 export class FixedDepositProductInterestRateChartStepComponent implements OnInit {
-
   @Input() fixedDepositProductsTemplate: any;
 
   fixedDepositProductInterestRateChartForm: UntypedFormGroup;
@@ -48,7 +47,15 @@ export class FixedDepositProductInterestRateChartStepComponent implements OnInit
 
   chartSlabsDisplayedColumns: any[] = [];
   chartSlabsIncentivesDisplayedColumns: string[] = ['incentives'];
-  incentivesDisplayedColumns: string[] = ['entityType', 'attributeName', 'conditionType', 'attributeValue', 'incentiveType', 'amount', 'actions'];
+  incentivesDisplayedColumns: string[] = [
+    'entityType',
+    'attributeName',
+    'conditionType',
+    'attributeValue',
+    'incentiveType',
+    'amount',
+    'actions',
+  ];
 
   minDate = new Date(2000, 0, 1);
   maxDate = new Date(new Date().setFullYear(new Date().getFullYear() + 10));
@@ -64,10 +71,12 @@ export class FixedDepositProductInterestRateChartStepComponent implements OnInit
    * @param {SettingsService} settingsService Settings Service.
    */
 
-  constructor(private formBuilder: UntypedFormBuilder,
-              public dialog: MatDialog,
-              private dateUtils: Dates,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    public dialog: MatDialog,
+    private dateUtils: Dates,
+    private settingsService: SettingsService,
+  ) {
     this.createFixedDepositProductInterestRateChartForm();
   }
 
@@ -102,14 +111,12 @@ export class FixedDepositProductInterestRateChartStepComponent implements OnInit
 
     // Iterates for every chart in charts
     this.charts.controls.forEach((chartDetailControl: UntypedFormGroup, i: number) => {
-
       if (!this.chartsDetail[i]) {
         return;
       }
 
       // Iterate for every chartSlab in chart
       this.chartsDetail[i].chartSlabs.forEach((chartSlabDetail: any, j: number) => {
-
         const chartSlabInfo = this.formBuilder.group({
           amountRangeFrom: [chartSlabDetail.amountRangeFrom],
           amountRangeTo: [chartSlabDetail.amountRangeTo],
@@ -118,7 +125,7 @@ export class FixedDepositProductInterestRateChartStepComponent implements OnInit
           fromPeriod: [chartSlabDetail.fromPeriod, Validators.required],
           toPeriod: [chartSlabDetail.toPeriod],
           periodType: [chartSlabDetail.periodType, Validators.required],
-          incentives: this.formBuilder.array([])
+          incentives: this.formBuilder.array([]),
         });
         const formArray = chartDetailControl.controls['chartSlabs'] as UntypedFormArray;
         formArray.push(chartSlabInfo);
@@ -134,31 +141,29 @@ export class FixedDepositProductInterestRateChartStepComponent implements OnInit
             attribureValue: [chartIncentiveDetail.attribureValue, Validators.required],
             conditionType: [chartIncentiveDetail.conditionType, Validators.required],
             entityType: [chartIncentiveDetail.entityType, Validators.required],
-            incentiveType: [chartIncentiveDetail.incentiveType, Validators.required]
+            incentiveType: [chartIncentiveDetail.incentiveType, Validators.required],
           });
           const newFormArray = chartIncentiveControl['controls']['incentives'] as UntypedFormArray;
           newFormArray.push(incentiveInfo);
         });
-
       });
-
     });
   }
 
   getChartsDetailsData() {
     this.chartDetailData.forEach((chartData: any) => {
       const chart = {
-        endDate: chartData.endDate ? new Date(chartData.endDate) : '',
-        fromDate: chartData.fromDate ? new Date(chartData.fromDate) : '',
+        endDate: chartData.endDate ? this.dateUtils.parseDate(chartData.endDate) : '',
+        fromDate: chartData.fromDate ? this.dateUtils.parseDate(chartData.fromDate) : '',
         isPrimaryGroupingByAmount: chartData.isPrimaryGroupingByAmount,
         name: chartData.name,
         description: chartData.description,
-        chartSlabs: this.getChartSlabsData(chartData)
+        chartSlabs: this.getChartSlabsData(chartData),
       };
       this.chartsDetail.push(chart);
     });
     this.fixedDepositProductInterestRateChartForm.patchValue({
-      'charts': this.chartsDetail
+      charts: this.chartsDetail,
     });
   }
 
@@ -181,7 +186,7 @@ export class FixedDepositProductInterestRateChartStepComponent implements OnInit
         description: eachChartSlabData.description ? eachChartSlabData.description : '',
         fromPeriod: eachChartSlabData.fromPeriod,
         toPeriod: eachChartSlabData.toPeriod,
-        incentives: this.getIncentivesData(chartSlabData)
+        incentives: this.getIncentivesData(chartSlabData),
       };
       chartSlabs.push(chartSlab);
     });
@@ -215,7 +220,7 @@ export class FixedDepositProductInterestRateChartStepComponent implements OnInit
 
   createFixedDepositProductInterestRateChartForm() {
     this.fixedDepositProductInterestRateChartForm = this.formBuilder.group({
-      'charts': this.formBuilder.array([])
+      charts: this.formBuilder.array([]),
     });
   }
 
@@ -225,12 +230,12 @@ export class FixedDepositProductInterestRateChartStepComponent implements OnInit
 
   createChartForm(): UntypedFormGroup {
     return this.formBuilder.group({
-      'name': [''],
-      'description': [''],
-      'fromDate': ['', Validators.required],
-      'endDate': [''],
-      'isPrimaryGroupingByAmount': [false],
-      'chartSlabs': this.formBuilder.array([], Validators.required)
+      name: [''],
+      description: [''],
+      fromDate: ['', Validators.required],
+      endDate: [''],
+      isPrimaryGroupingByAmount: [false],
+      chartSlabs: this.formBuilder.array([], Validators.required),
     });
   }
 
@@ -240,10 +245,20 @@ export class FixedDepositProductInterestRateChartStepComponent implements OnInit
   }
 
   setConditionalControls(chartIndex: number) {
-    this.chartSlabsDisplayedColumns[chartIndex] = ['period', 'amountRange', 'annualInterestRate', 'description', 'actions'];
-    this.charts.at(chartIndex).get('isPrimaryGroupingByAmount').valueChanges
-      .subscribe((isPrimaryGroupingByAmount: boolean) => {
-        this.chartSlabsDisplayedColumns[chartIndex] = isPrimaryGroupingByAmount ? ['amountRange', 'period'] : ['period', 'amountRange'];
+    this.chartSlabsDisplayedColumns[chartIndex] = [
+      'period',
+      'amountRange',
+      'annualInterestRate',
+      'description',
+      'actions',
+    ];
+    this.charts
+      .at(chartIndex)
+      .get('isPrimaryGroupingByAmount')
+      .valueChanges.subscribe((isPrimaryGroupingByAmount: boolean) => {
+        this.chartSlabsDisplayedColumns[chartIndex] = isPrimaryGroupingByAmount
+          ? ['amountRange', 'period']
+          : ['period', 'amountRange'];
         this.chartSlabsDisplayedColumns[chartIndex].push('annualInterestRate', 'description', 'actions');
       });
   }
@@ -256,7 +271,8 @@ export class FixedDepositProductInterestRateChartStepComponent implements OnInit
     const data = { ...this.getData('Slab') };
     const dialogRef = this.dialog.open(FormDialogComponent, { data });
     dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
+        this.fixedDepositProductInterestRateChartForm.markAsDirty();
         response.data.addControl('incentives', this.formBuilder.array([]));
         chartSlabs.push(response.data);
       }
@@ -267,7 +283,8 @@ export class FixedDepositProductInterestRateChartStepComponent implements OnInit
     const data = { ...this.getData('Incentive'), entityType: this.entityTypeData[0].id };
     const dialogRef = this.dialog.open(DepositProductIncentiveFormDialogComponent, { data });
     dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
+        this.fixedDepositProductInterestRateChartForm.markAsDirty();
         incentives.push(response.data);
       }
     });
@@ -277,17 +294,22 @@ export class FixedDepositProductInterestRateChartStepComponent implements OnInit
     const data = { ...this.getData('Slab', chartSlabs.at(chartSlabIndex).value), layout: { addButtonText: 'Edit' } };
     const dialogRef = this.dialog.open(FormDialogComponent, { data });
     dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
+        this.fixedDepositProductInterestRateChartForm.markAsDirty();
         chartSlabs.at(chartSlabIndex).patchValue(response.data.value);
       }
     });
   }
 
   editIncentive(incentives: UntypedFormArray, incentiveIndex: number) {
-    const data = { ...this.getData('Incentive', incentives.at(incentiveIndex).value), layout: { addButtonText: 'Edit' } };
+    const data = {
+      ...this.getData('Incentive', incentives.at(incentiveIndex).value),
+      layout: { addButtonText: 'Edit' },
+    };
     const dialogRef = this.dialog.open(DepositProductIncentiveFormDialogComponent, { data });
     dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
+        this.fixedDepositProductInterestRateChartForm.markAsDirty();
         incentives.at(incentiveIndex).patchValue(response.data.value);
       }
     });
@@ -295,10 +317,11 @@ export class FixedDepositProductInterestRateChartStepComponent implements OnInit
 
   delete(formArray: UntypedFormArray, index: number) {
     const dialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `this` }
+      data: { deleteContext: `this` },
     });
     dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
+        this.fixedDepositProductInterestRateChartForm.markAsDirty();
         formArray.removeAt(index);
       }
     });
@@ -306,8 +329,10 @@ export class FixedDepositProductInterestRateChartStepComponent implements OnInit
 
   getData(formType: string, values?: any) {
     switch (formType) {
-      case 'Slab': return { title: 'Slab', formfields: this.getSlabFormfields(values) };
-      case 'Incentive': return { values, chartTemplate: this.fixedDepositProductsTemplate.chartTemplate };
+      case 'Slab':
+        return { title: 'Slab', formfields: this.getSlabFormfields(values) };
+      case 'Incentive':
+        return { values, chartTemplate: this.fixedDepositProductsTemplate.chartTemplate };
     }
   }
 
@@ -319,7 +344,7 @@ export class FixedDepositProductInterestRateChartStepComponent implements OnInit
         value: values ? values.periodType : this.periodTypeData[0].id,
         options: { label: 'value', value: 'id', data: this.periodTypeData },
         required: true,
-        order: 1
+        order: 1,
       }),
       new InputBase({
         controlName: 'fromPeriod',
@@ -327,28 +352,28 @@ export class FixedDepositProductInterestRateChartStepComponent implements OnInit
         value: values ? values.fromPeriod : undefined,
         type: 'number',
         required: true,
-        order: 2
+        order: 2,
       }),
       new InputBase({
         controlName: 'toPeriod',
         label: 'Period To',
         value: values ? values.toPeriod : undefined,
         type: 'number',
-        order: 3
+        order: 3,
       }),
       new InputBase({
         controlName: 'amountRangeFrom',
         label: 'Amount Range From',
         value: values ? values.amountRangeFrom : undefined,
         type: 'number',
-        order: 4
+        order: 4,
       }),
       new InputBase({
         controlName: 'amountRangeTo',
         label: 'Amount Range To',
         value: values ? values.amountRangeTo : undefined,
         type: 'number',
-        order: 5
+        order: 5,
       }),
       new InputBase({
         controlName: 'annualInterestRate',
@@ -356,15 +381,15 @@ export class FixedDepositProductInterestRateChartStepComponent implements OnInit
         value: values ? values.annualInterestRate : undefined,
         type: 'number',
         required: true,
-        order: 6
+        order: 6,
       }),
       new InputBase({
         controlName: 'description',
         label: 'Description',
         value: values ? values.description : undefined,
         required: true,
-        order: 7
-      })
+        order: 7,
+      }),
     ];
     return formfields;
   }
@@ -373,7 +398,8 @@ export class FixedDepositProductInterestRateChartStepComponent implements OnInit
     // TODO: Update once language and date settings are setup
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
-    const fixedDepositProductInterestRateChart = this.fixedDepositProductInterestRateChartForm.value;
+    const draft = this.fixedDepositProductInterestRateChartForm.value;
+    const fixedDepositProductInterestRateChart = { ...draft, charts: draft.charts.map((chart: any) => ({ ...chart })) };
     for (const chart of fixedDepositProductInterestRateChart.charts) {
       chart.dateFormat = dateFormat;
       chart.locale = locale;
@@ -385,5 +411,4 @@ export class FixedDepositProductInterestRateChartStepComponent implements OnInit
     }
     return fixedDepositProductInterestRateChart;
   }
-
 }

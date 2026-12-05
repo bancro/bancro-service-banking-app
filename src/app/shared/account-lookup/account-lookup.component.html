@@ -1,0 +1,106 @@
+<div class="account-lookup">
+  <label [for]="inputId">{{ label }} <span *ngIf="optional" class="muted">(optional)</span></label>
+  <div class="search-field" [hidden]="!!selected">
+    <mifosx-bancro-icon icon="search" aria-hidden="true"></mifosx-bancro-icon>
+    <input
+      #searchInput
+      [id]="inputId"
+      type="search"
+      class="bc-input"
+      autocomplete="off"
+      maxlength="100"
+      placeholder="Account number, customer name or client ID"
+      [value]="query"
+      [disabled]="disabled || locked"
+      [attr.aria-describedby]="inputId + '-help'"
+      (input)="search($any($event.target).value)"
+      (blur)="touched()"
+      (keydown.enter)="$event.preventDefault(); search(query, 0, 0)"
+    />
+  </div>
+  <p [id]="inputId + '-help'" class="lookup-help" *ngIf="!selected">
+    Enter a full account number to fill the name automatically, or search and select a customer’s account.
+  </p>
+  <section *ngIf="selected" class="selected-account" aria-live="polite" [attr.aria-label]="label + ' selected'">
+    <div class="selection-heading">
+      <mifosx-bancro-icon icon="check-circle" aria-hidden="true"></mifosx-bancro-icon> <span>Account selected</span
+      ><span class="account-status">{{ selected.statusLabel }}</span>
+      <button
+        type="button"
+        class="bc-button bc-button-quiet"
+        [disabled]="disabled || locked"
+        (click)="clear()"
+        [attr.aria-label]="'Change ' + label"
+      >
+        <mifosx-bancro-icon icon="exchange-alt" aria-hidden="true"></mifosx-bancro-icon> Change
+      </button>
+    </div>
+    <span class="muted">Account name</span
+    ><strong class="account-name">{{ selected.clientName || 'Group account' }}</strong>
+    <span>{{ selected.accountNo }} · {{ selected.productName }}</span>
+    <div class="selected-meta">
+      <span
+        >{{ selected.officeName
+        }}<ng-container *ngIf="selected.clientId"> · Client ID {{ selected.clientId }}</ng-container></span
+      >
+      <span
+        >Account balance <b>{{ selected.accountBalance | number: '1.2-2' }} {{ selected.currencyCode }}</b></span
+      >
+    </div>
+  </section>
+  <div role="status" class="lookup-state" *ngIf="loading">Searching accounts…</div>
+  <div *ngIf="error" role="alert" class="lookup-error">
+    {{ error }}
+    <button
+      type="button"
+      class="bc-button bc-button-quiet"
+      (click)="search(query, offset, 0)"
+      [disabled]="disabled || locked"
+    >
+      <mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon> Retry
+    </button>
+  </div>
+  <div *ngIf="searched && !loading && !error && !selected" class="search-results">
+    <p role="status" class="lookup-state">
+      {{
+        total
+          ? total + ' matching accounts — select one below'
+          : 'No matching accounts within your office access. Try another name or account number.'
+      }}
+    </p>
+    <ul *ngIf="results.length" [attr.aria-label]="label + ' search results'">
+      <li *ngFor="let account of results">
+        <button
+          type="button"
+          class="account-result"
+          [disabled]="!account.active || disabled || locked"
+          (click)="select(account)"
+        >
+          <mifosx-bancro-icon icon="money-check" aria-hidden="true"></mifosx-bancro-icon>
+          <span class="result-details"
+            ><strong>{{ account.clientName || 'Group account' }}</strong>
+            <span>{{ account.accountNo }} · {{ account.productName }}</span>
+            <small
+              >{{ account.officeName
+              }}<ng-container *ngIf="account.clientId"> · Client ID {{ account.clientId }}</ng-container></small
+            >
+          </span>
+          <span class="result-status"
+            >{{ account.statusLabel }}<small *ngIf="!account.active">Unavailable for transactions</small></span
+          >
+          <mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon>
+        </button>
+      </li>
+    </ul>
+    <mifosx-pagination
+      *ngIf="total > 5"
+      [length]="total"
+      [pageSize]="5"
+      [pageIndex]="offset / 5"
+      [hidePageSize]="true"
+      [disabled]="disabled || locked"
+      (page)="search(query, $event.pageIndex * 5, 0)"
+      aria-label="Account search pages"
+    ></mifosx-pagination>
+  </div>
+</div>

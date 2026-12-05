@@ -1,33 +1,17 @@
-/** Angular Imports */
-import { Component } from '@angular/core';
-import { MatDialogRef } from '@angular/material/dialog';
+import { Component, Inject } from '@angular/core';
+import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { DomSanitizer } from '@angular/platform-browser';
+import { ClientsService } from 'app/clients/clients.service';
+import { ClientImageUploadDirective, ClientImageUploadData } from '../client-image-upload/client-image-upload';
 
-/**
- * Upload image dialog component.
- */
 @Component({
   selector: 'mifosx-upload-image-dialog',
-  templateUrl: './upload-image-dialog.component.html',
-  styleUrls: ['./upload-image-dialog.component.scss']
+  templateUrl: '../client-image-upload/client-image-upload.html',
+  styleUrls: ['../client-image-upload/client-image-upload.scss'],
 })
-export class UploadImageDialogComponent {
-
-  /** Client Image */
-  image: File;
-
-  /**
-   * @param {MatDialogRef} dialogRef Component reference to dialog.
-   */
-  constructor(public dialogRef: MatDialogRef<UploadImageDialogComponent>) { }
-
-  /**
-   * Sets file form control value.
-   * @param {any} $event file change event.
-   */
-  onFileSelect($event: any) {
-    if ($event.target.files.length > 0) {
-      this.image = $event.target.files[0];
-    }
+export class UploadImageDialogComponent extends ClientImageUploadDirective {
+  constructor(dialogRef: MatDialogRef<UploadImageDialogComponent>, service: ClientsService, sanitizer: DomSanitizer,
+    @Inject(MAT_DIALOG_DATA) data: ClientImageUploadData) {
+    super(dialogRef, data, 'photo', (file) => service.uploadClientProfileImage(data.clientId, file), sanitizer);
   }
-
 }

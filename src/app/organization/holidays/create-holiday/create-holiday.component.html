@@ -67,7 +67,7 @@
 
           <mat-tree [dataSource]="dataSource" [treeControl]="treeControl">
             <mat-tree-node *matTreeNodeDef="let node" matTreeNodeToggle matTreeNodePadding>
-              <button mat-icon-button disabled></button>
+              <span class="bancro-tree-indent" aria-hidden="true"></span>
               <mat-checkbox class="checklist-leaf-node"
                             [checked]="checklistSelection.isSelected(node)"
                             (change)="officeLeafItemSelectionToggle(node);">{{officesDict[node.item].name}}</mat-checkbox>
@@ -76,9 +76,7 @@
             <mat-tree-node *matTreeNodeDef="let node; when: hasChild" matTreeNodePadding>
               <button type="button" mat-icon-button matTreeNodeToggle
                       [attr.aria-label]="'toggle ' + node.filename">
-                <mat-icon class="mat-icon-rtl-mirror">
-                  {{treeControl.isExpanded(node) ? 'expand_more' : 'chevron_right'}}
-                </mat-icon>
+                <mifosx-bancro-icon [icon]="treeControl.isExpanded(node) ? 'chevron-down' : 'chevron-right'"></mifosx-bancro-icon>
               </button>
               <mat-checkbox [checked]="descendantsAllSelected(node)"
                             (change)="officeItemSelectionToggle(node)">{{ officesDict[node.item].name }}</mat-checkbox>
@@ -90,8 +88,8 @@
       </mat-card-content>
 
       <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../']">Cancel</button>
-        <button mat-raised-button color="primary" [disabled]="!holidayForm.valid" *mifosxHasPermission="'CREATE_HOLIDAY'">Submit</button>
+        <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+        <button mat-raised-button color="primary" [disabled]="!holidayForm.valid" *mifosxHasPermission="'CREATE_HOLIDAY'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
       </mat-card-actions>
 
     </form>

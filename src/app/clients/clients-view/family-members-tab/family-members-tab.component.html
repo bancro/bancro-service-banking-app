@@ -6,7 +6,7 @@
 
     <div fxLayout="row" fxLayoutAlign="flex-end">
       <button mat-raised-button color="primary" [routerLink]="['./add']">
-        <fa-icon icon="plus" class="m-r-10"></fa-icon>
+        <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
         Add
       </button>
     </div>
@@ -28,10 +28,10 @@
 
         <div class="family-member-actions" fxLayout="row" fxLayoutAlign="flex-end">
           <button mat-button color="primary">
-            <fa-icon icon="edit" [routerLink]="[member.id,'edit']"></fa-icon>
+            <mifosx-bancro-icon icon="edit" [routerLink]="[member.id,'edit']"></mifosx-bancro-icon>
           </button>
           <button mat-button color="warn" (click)="deleteFamilyMember(member.clientId,member.id,member.firstName,i)">
-            <fa-icon icon="trash"></fa-icon>
+            <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
           </button>
         </div>
 

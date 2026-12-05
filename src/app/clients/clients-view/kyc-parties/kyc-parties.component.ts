@@ -1,7 +1,9 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { ClientsService } from '../../clients.service';
+import { Subject, of, timer } from 'rxjs';
+import { catchError, switchMap, takeUntil } from 'rxjs/operators';
+import { AccountPartyClient, ClientsService } from '../../clients.service';
 @Component({
   selector: 'mifosx-kyc-parties',
   templateUrl: './kyc-parties.component.html',
@@ -25,6 +27,16 @@ export class KycPartiesComponent implements OnInit, OnDestroy {
   previewLoading = false;
   success = '';
   evidenceType = 'Facial capture';
+  clientQuery = '';
+  clientResults: AccountPartyClient[] = [];
+  selectedClient: AccountPartyClient;
+  clientSearchLoading = false;
+  clientSearchOpen = false;
+  clientSearchError = '';
+  clientSearchHasMore = false;
+  activeClientIndex = -1;
+  private clientSearch$ = new Subject<string>();
+  private destroy$ = new Subject<void>();
   private sequence = 0;
   constructor(
     private route: ActivatedRoute,
@@ -32,6 +44,8 @@ export class KycPartiesComponent implements OnInit, OnDestroy {
     private clients: ClientsService,
   ) {}
   ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
     ++this.sequence;
     this.clearPreview();
   }
@@ -54,7 +68,87 @@ export class KycPartiesComponent implements OnInit, OnDestroy {
     this.clearPreview();
   }
   ngOnInit() {
+    this.clientSearch$
+      .pipe(
+        // A new keystroke cancels the previous HTTP lookup immediately, including during the debounce.
+        switchMap((query) =>
+          query.trim()
+            ? timer(250).pipe(
+                switchMap(() => this.clients.findAccountPartyClients(query)),
+                catchError(() =>
+                  of({
+                    clients: [] as AccountPartyClient[],
+                    hasMore: false,
+                    error: 'Unable to search clients. Please try again.',
+                  }),
+                ),
+              )
+            : of({ clients: [] as AccountPartyClient[], hasMore: false }),
+        ),
+        takeUntil(this.destroy$),
+      )
+      .subscribe((result) => {
+        this.clientResults = result.clients;
+        this.clientSearchHasMore = result.hasMore;
+        this.clientSearchError = 'error' in result ? result.error : '';
+        this.clientSearchLoading = false;
+        this.activeClientIndex = -1;
+      });
     this.refresh();
+  }
+  searchClients(query: string) {
+    this.clientQuery = query;
+    this.personId = undefined;
+    this.selectedClient = undefined;
+    this.clientResults = [];
+    this.clientSearchError = '';
+    this.clientSearchHasMore = false;
+    this.activeClientIndex = -1;
+    this.clientSearchOpen = !!query.trim();
+    this.clientSearchLoading = !!query.trim();
+    this.clientSearch$.next(query);
+  }
+  selectClient(client: AccountPartyClient) {
+    if (this.busy || this.loading || !this.clientResults.includes(client)) {
+      return;
+    }
+    this.clientSearch$.next('');
+    this.selectedClient = client;
+    this.personId = client.id;
+    this.clientQuery = client.displayName + ' · Client ID ' + client.id;
+    this.clientSearchOpen = false;
+  }
+  clientSearchKeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape' || event.key === 'Tab') {
+      this.clientSearchOpen = false;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+      }
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (!this.clientResults.length) {
+        return;
+      }
+      this.clientSearchOpen = true;
+      const direction = event.key === 'ArrowDown' ? 1 : -1;
+      this.activeClientIndex =
+        this.activeClientIndex < 0
+          ? direction === 1
+            ? 0
+            : this.clientResults.length - 1
+          : (this.activeClientIndex + direction + this.clientResults.length) % this.clientResults.length;
+      document.getElementById('kyc-client-option-' + this.activeClientIndex)?.scrollIntoView({ block: 'nearest' });
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      if (this.clientSearchOpen && this.activeClientIndex >= 0) {
+        this.selectClient(this.clientResults[this.activeClientIndex]);
+      }
+    }
+  }
+  clientSearchFocusOut(event: FocusEvent) {
+    if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node)) {
+      this.clientSearchOpen = false;
+    }
   }
   async refresh() {
     this.loading = true;
@@ -68,7 +162,15 @@ export class KycPartiesComponent implements OnInit, OnDestroy {
     }
   }
   async link() {
-    if (this.busy || this.loading || !Number.isInteger(this.personId) || this.personId < 1 || !this.role) {
+    if (
+      this.busy ||
+      this.loading ||
+      !this.selectedClient ||
+      this.selectedClient.id !== this.personId ||
+      !Number.isInteger(this.personId) ||
+      this.personId < 1 ||
+      !this.role
+    ) {
       return;
     }
     this.error = '';
@@ -86,7 +188,7 @@ export class KycPartiesComponent implements OnInit, OnDestroy {
       await this.refresh();
       if (!this.error) {
         this.success = 'Party linked successfully.';
-        this.personId = undefined;
+        this.searchClients('');
       }
     } catch {
       this.error = 'Unable to link this person. Check the client ID and office access.';

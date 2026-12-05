@@ -1,112 +1,127 @@
 <div class="container">
+  <header class="product-guide">
+    <span>PRODUCT DESIGN</span>
+    <h1>Edit fixed deposit product</h1>
+    <p>Update the sections, then review your changes before saving.</p>
+  </header>
+  <p *ngIf="saveError" class="product-save-error" role="alert">{{ saveError }}</p>
+  <mat-progress-bar *ngIf="saving" mode="indeterminate" aria-label="Saving product"></mat-progress-bar>
 
-  <mat-horizontal-stepper class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden" labelPosition="bottom" #fixedDepositProductStepper>
+  <mat-stepper
+    [orientation]="(orientation$ | async) || 'horizontal'"
+    class="bc-product-tabs rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden"
+    labelPosition="bottom"
+    #fixedDepositProductStepper
+  >
+    <ng-template matStepperIcon="number" let-index="index"
+      ><span>{{ index + 1 }}</span></ng-template
+    >
 
-    <ng-template matStepperIcon="number">
-      <fa-icon icon="pencil-alt" size="sm"></fa-icon>
-    </ng-template>
+    <ng-template matStepperIcon="edit" let-index="index"
+      ><span>{{ index + 1 }}</span></ng-template
+    >
 
-    <ng-template matStepperIcon="edit">
-      <fa-icon icon="pencil-alt" size="sm"></fa-icon>
-    </ng-template>
+    <ng-template matStepperIcon="done" let-index="index"
+      ><span>{{ index + 1 }}</span></ng-template
+    >
 
-    <ng-template matStepperIcon="done">
-      <fa-icon icon="check" size="sm"></fa-icon>
-    </ng-template>
+    <ng-template matStepperIcon="error" let-index="index"
+      ><span>{{ index + 1 }}</span></ng-template
+    >
 
-    <ng-template matStepperIcon="error">
-      <fa-icon icon="exclamation-triangle" size="lg"></fa-icon>
-    </ng-template>
-
-    <ng-template matStepperIcon="preview">
-      <fa-icon icon="eye" size="sm"></fa-icon>
-    </ng-template>
+    <ng-template matStepperIcon="preview" let-index="index"
+      ><span>{{ index + 1 }}</span></ng-template
+    >
 
     <mat-step [stepControl]="fixedDepositProductDetailsForm">
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon><span>Details</span></ng-template
+      >
 
-      <ng-template matStepLabel>DETAILS</ng-template>
-
-      <mifosx-fixed-deposit-product-details-step
-        [fixedDepositProductsTemplate]="fixedDepositProductsTemplate">
+      <mifosx-fixed-deposit-product-details-step [fixedDepositProductsTemplate]="fixedDepositProductsTemplate">
       </mifosx-fixed-deposit-product-details-step>
-
     </mat-step>
 
     <mat-step [stepControl]="fixedDepositProductCurrencyForm">
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="coins" aria-hidden="true"></mifosx-bancro-icon><span>Currency</span></ng-template
+      >
 
-      <ng-template matStepLabel>CURRENCY</ng-template>
-
-      <mifosx-fixed-deposit-product-currency-step
-        [fixedDepositProductsTemplate]="fixedDepositProductsTemplate">
+      <mifosx-fixed-deposit-product-currency-step [fixedDepositProductsTemplate]="fixedDepositProductsTemplate">
       </mifosx-fixed-deposit-product-currency-step>
-
     </mat-step>
 
     <mat-step [stepControl]="fixedDepositProductTermsForm">
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="list" aria-hidden="true"></mifosx-bancro-icon><span>Terms</span></ng-template
+      >
 
-      <ng-template matStepLabel>TERMS</ng-template>
-
-      <mifosx-fixed-deposit-product-terms-step
-        [fixedDepositProductsTemplate]="fixedDepositProductsTemplate">
+      <mifosx-fixed-deposit-product-terms-step [fixedDepositProductsTemplate]="fixedDepositProductsTemplate">
       </mifosx-fixed-deposit-product-terms-step>
-
     </mat-step>
 
     <mat-step [stepControl]="fixedDepositProductSettingsForm">
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="cog" aria-hidden="true"></mifosx-bancro-icon><span>Settings</span></ng-template
+      >
 
-      <ng-template matStepLabel>SETTINGS</ng-template>
-
-      <mifosx-fixed-deposit-product-settings-step
-        [fixedDepositProductsTemplate]="fixedDepositProductsTemplate">
+      <mifosx-fixed-deposit-product-settings-step [fixedDepositProductsTemplate]="fixedDepositProductsTemplate">
       </mifosx-fixed-deposit-product-settings-step>
-
     </mat-step>
 
     <mat-step [stepControl]="fixedDepositProductInterestRateChartForm">
-
-      <ng-template matStepLabel>INTEREST RATE CHART</ng-template>
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="chart-line" aria-hidden="true"></mifosx-bancro-icon
+        ><span>Interest rate chart</span></ng-template
+      >
 
       <mifosx-fixed-deposit-product-interest-rate-chart-step
-        [fixedDepositProductsTemplate]="fixedDepositProductsTemplate">
+        [fixedDepositProductsTemplate]="fixedDepositProductsTemplate"
+      >
       </mifosx-fixed-deposit-product-interest-rate-chart-step>
-
     </mat-step>
 
     <mat-step>
-
-      <ng-template matStepLabel>CHARGES</ng-template>
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="tag" aria-hidden="true"></mifosx-bancro-icon><span>Charges</span></ng-template
+      >
 
       <mifosx-fixed-deposit-product-charges-step
         [fixedDepositProductsTemplate]="fixedDepositProductsTemplate"
-        [currencyCode]="fixedDepositProductCurrencyForm.get('currencyCode')">
+        [currencyCode]="fixedDepositProductCurrencyForm.get('currencyCode')"
+      >
       </mifosx-fixed-deposit-product-charges-step>
-
     </mat-step>
 
     <mat-step [stepControl]="fixedDepositProductAccountingForm">
-
-      <ng-template matStepLabel>ACCOUNTING</ng-template>
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="book" aria-hidden="true"></mifosx-bancro-icon><span>Accounting</span></ng-template
+      >
 
       <mifosx-fixed-deposit-product-accounting-step
-        [fixedDepositProductsTemplate]="fixedDepositProductsTemplate" [accountingRuleData]="accountingRuleData"
-        [fixedDepositProductFormValid]="fixedDepositProductFormValidAndNotPrinstine">
+        [fixedDepositProductsTemplate]="fixedDepositProductsTemplate"
+        [accountingRuleData]="accountingRuleData"
+        [fixedDepositProductFormValid]="fixedDepositProductFormValidAndNotPrinstine"
+      >
       </mifosx-fixed-deposit-product-accounting-step>
-
     </mat-step>
 
     <mat-step state="preview" *ngIf="fixedDepositProductFormValidAndNotPrinstine" completed>
-
-      <ng-template matStepLabel>PREVIEW</ng-template>
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon><span>Preview</span></ng-template
+      >
 
       <mifosx-fixed-deposit-product-preview-step
+        [cancelRoute]="['/products', 'fixed-deposit-products', fixedDepositProductsTemplate.id, 'general']"
+        [taskPermission]="'UPDATE_FIXEDDEPOSITPRODUCT'"
+        [saving]="saving"
         [fixedDepositProductsTemplate]="fixedDepositProductsTemplate"
         [chartSlabsDisplayedColumns]="fixedDepositProductInterestRateChartStep.chartSlabsDisplayedColumns"
-        [accountingRuleData]="accountingRuleData" [fixedDepositProduct]="fixedDepositProduct"
-        (submit)="submit()">
+        [accountingRuleData]="accountingRuleData"
+        [fixedDepositProduct]="fixedDepositProduct"
+        (submit)="submit()"
+      >
       </mifosx-fixed-deposit-product-preview-step>
-
     </mat-step>
-
-  </mat-horizontal-stepper>
-
+  </mat-stepper>
 </div>

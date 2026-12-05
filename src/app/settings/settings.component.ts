@@ -1,29 +1,17 @@
-/** Angular Imports */
-import { Component, OnInit } from '@angular/core';
-
-/** Custom Service */
-import { SettingsService } from './settings.service';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { UntypedFormControl } from '@angular/forms';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { SettingsService } from './settings.service';
 
-/**
- * Settings component.
- */
 @Component({
   selector: 'mifosx-settings',
   templateUrl: './settings.component.html',
-  styleUrls: ['./settings.component.scss']
+  styleUrls: ['./settings.component.scss'],
 })
-export class SettingsComponent implements OnInit {
-
-  /** Placeholder for languages. update once translations are set up */
-  languages: any[] = [
-    {
-      name: 'English',
-      code: 'en'
-    }
-  ];
-  /** Date formats. */
-  dateFormats: string[] = [
+export class SettingsComponent implements OnInit, OnDestroy {
+  readonly languages = [{ name: 'English', code: 'en' }];
+  readonly dateFormats = [
     'dd MMMM yyyy',
     'dd/MMMM/yyyy',
     'dd-MMMM-yyyy',
@@ -32,65 +20,53 @@ export class SettingsComponent implements OnInit {
     'MMMM dd yyyy',
     'MMMM/dd/yyyy',
     'MM-dd-yy',
-    'yyyy-MM-dd'
+    'yyyy-MM-dd',
   ];
-    /** Decimals. */
-    decimals: string[] = [
-      '0',
-      '1',
-      '2',
-      '3',
-      '4',
-      '5',
-      '6',
-      '7',
-      '8',
-   ];
-  /** Placeholder for fonts. */
-  fonts: any;
+  readonly decimals = ['0', '1', '2', '3', '4', '5', '6', '7', '8'];
+  readonly previewDate = new Date();
+  readonly language = new UntypedFormControl('');
+  readonly dateFormat = new UntypedFormControl('dd MMMM yyyy');
+  readonly decimalsToDisplay = new UntypedFormControl('2');
+  saved = false;
+  saveError = '';
+  private readonly destroyed = new Subject<void>();
 
-  /** Language Setting */
-  language = new UntypedFormControl('');
-  /** Date Format Setting */
-  dateFormat =  new UntypedFormControl('');
-  /** Decimals to Display Setting */
-  decimalsToDisplay =  new UntypedFormControl('');
-
-  /**
-   * @param {SettingsService} settingsService Settings Service
-   */
-  constructor(private settingsService: SettingsService) { }
+  constructor(private settingsService: SettingsService) {}
 
   ngOnInit() {
     this.language.patchValue(this.settingsService.language);
-    this.dateFormat.patchValue(this.settingsService.dateFormat);
-    this.decimalsToDisplay.patchValue(this.settingsService.decimals);
-    this.buildDependencies();
+    const format = this.settingsService.dateFormat;
+    this.dateFormat.patchValue(this.dateFormats.includes(format) ? format : 'dd MMMM yyyy');
+    const decimal = this.settingsService.decimals;
+    this.decimalsToDisplay.patchValue(this.decimals.includes(decimal) ? decimal : '2');
+    this.language.valueChanges
+      .pipe(takeUntil(this.destroyed))
+      .subscribe((value) => this.persist(() => this.settingsService.setLanguage(value)));
+    this.dateFormat.valueChanges
+      .pipe(takeUntil(this.destroyed))
+      .subscribe((value) => this.persist(() => this.settingsService.setDateFormat(value)));
+    this.decimalsToDisplay.valueChanges
+      .pipe(takeUntil(this.destroyed))
+      .subscribe((value) => this.persist(() => this.settingsService.setDecimalToDisplay(value)));
   }
 
-  /**
-   * Subscribe to value changes.
-   */
-  buildDependencies() {
-    this.language.valueChanges.subscribe((language: any) => {
-      this.settingsService.setLanguage(language);
-    });
-    this.dateFormat.valueChanges.subscribe((dateFormat: string) => {
-      this.settingsService.setDateFormat(dateFormat);
-    });
-    this.decimalsToDisplay.valueChanges.subscribe((decimals: string) => {
-      this.settingsService.setDecimalToDisplay(decimals);
-    });
+  private persist(save: () => void) {
+    try {
+      save();
+      this.saved = true;
+      this.saveError = '';
+    } catch {
+      this.saved = false;
+      this.saveError = 'Could not save. Allow browser storage and try again.';
+    }
   }
 
-  /**
-   * Compare function for mat-select.
-   * Useful in patching values if value is an object.
-   * @param {any} option1 option 1
-   * @param {any} option2 option 2.
-   */
-  compareOptions(option1: any, option2: any) {
-    return option1 && option2 && option1.code === option2.code;
+  compareOptions(first: any, second: any) {
+    return first && second && first.code === second.code;
   }
 
+  ngOnDestroy() {
+    this.destroyed.next();
+    this.destroyed.complete();
+  }
 }

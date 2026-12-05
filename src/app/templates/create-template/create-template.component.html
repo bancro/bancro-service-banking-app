@@ -48,7 +48,7 @@
 
     <div role="toggle" fxFlex="13%">
 
-      <button mat-raised-button color="primary" (click)="showAdvanceOptions = !showAdvanceOptions">Advance Options</button>
+      <button mat-raised-button color="primary" (click)="showAdvanceOptions = !showAdvanceOptions"><mifosx-bancro-icon icon="cog"></mifosx-bancro-icon> Advance Options</button>
 
     </div>
 
@@ -67,10 +67,10 @@
         </mat-form-field>
 
         <button *ngIf="i === 0" class="mapper-button" fxFlex="8%" mat-raised-button color="primary" (click)="addMapper()">
-          <fa-icon icon="plus" class="m-r-10"></fa-icon>Add
+          <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>Add
         </button>
         <button *ngIf="!(i === 0)" class="mapper-button" fxFlex="9%" mat-raised-button color="primary" (click)="removeMapper(i)">
-          <fa-icon icon="minus" class="m-r-10"></fa-icon>Remove
+          <mifosx-bancro-icon icon="minus" class="m-r-10"></mifosx-bancro-icon>Remove
         </button>
 
       </div>
@@ -97,7 +97,7 @@
 
           <div fxLayout="row wrap" fxLayout.xs="column" fxLayoutAlign="center">
             <button mat-stroked-button color="primary" class="parameter"
-              *ngFor="let label of clientParameterLabels" (click)="addText(label)">
+              *ngFor="let label of clientParameterLabels" (click)="addText(label)"><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon> 
               {{ label }}
             </button>
           </div>
@@ -114,7 +114,7 @@
 
           <div fxLayout="row wrap" fxLayout.xs="column" fxLayoutAlign="center">
             <button mat-stroked-button color="primary" class="parameter"
-              *ngFor="let label of loanParameterLabels" (click)="addText(label)">
+              *ngFor="let label of loanParameterLabels" (click)="addText(label)"><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon> 
               {{ label }}
             </button>
           </div>
@@ -131,7 +131,7 @@
 
           <div fxLayout="row wrap" fxLayout.xs="column" fxLayoutAlign="center">
             <button mat-stroked-button color="primary" class="parameter"
-              *ngFor="let label of repaymentParameterLabels" (click)="addText(label)">
+              *ngFor="let label of repaymentParameterLabels" (click)="addText(label)"><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon> 
               {{ label }}
             </button>
           </div>
@@ -143,8 +143,8 @@
     </div>
 
     <mat-card-actions class="m-b-20" fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-      <button type="button" mat-raised-button [routerLink]="['../']">Cancel</button>
-      <button mat-raised-button color="primary" (click)="submit()">Submit</button>
+      <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+      <button mat-raised-button color="primary" (click)="submit()"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
     </mat-card-actions>
 
   </mat-card>

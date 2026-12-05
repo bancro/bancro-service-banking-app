@@ -21,7 +21,7 @@
 
         <button mat-raised-button fxFlex color="primary" 
           [disabled]="!currencyForm.valid" *mifosxHasPermission="'UPDATE_CURRENCY'">
-          <fa-icon icon="plus"></fa-icon>
+          <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>
         </button>
 
       </form>
@@ -36,7 +36,7 @@
 
         <div fxLayout="row" fxLayoutAlign="flex-start">
           <button mat-button color="warn" (click)="deleteCurrency(currency.code, i)" *mifosxHasPermission="'UPDATE_CURRENCY'">
-            <fa-icon icon="trash"></fa-icon>
+            <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
           </button>
         </div>
 
@@ -52,9 +52,9 @@
   <h4>Add Currency Form</h4>
   <p class="mw400">This form will be used to add currency. To add currency click on add currency and fill the form and then click add else click back or next. For more details click: <a href="https://mifosforge.jira.com/wiki/spaces/docs/pages/67141734/Currency+Configuration" target="_blank">Currency Configuration</a></p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()">Close</button>
-    <button mat-raised-button color="primary" (click)="popover.close();">Add Currency</button>
-    <button mat-raised-button color="primary" (click)="popover.close();previousStep()">Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close();nextStep()">Next</button>
+    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close</button>
+    <button mat-raised-button color="primary" (click)="popover.close();"><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon> Add Currency</button>
+    <button mat-raised-button color="primary" (click)="popover.close();previousStep()"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</button>
+    <button mat-raised-button color="primary" (click)="popover.close();nextStep()"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next</button>
   </div>
 </ng-template>

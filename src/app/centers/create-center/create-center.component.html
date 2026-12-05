@@ -86,7 +86,7 @@
             <div class="mat-header-row">
               <div class="mat-header-cell">{{"labels.inputs.Group Details" |translate}}</div>
               <button mat-icon-button (click)="addGroup()">
-                <fa-icon icon="plus"></fa-icon>
+                <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>
               </button>
             </div>
             <div class="mat-row">
@@ -107,7 +107,7 @@
             <h3 matSubheader>{{"labels.heading.Selected Groups" |translate}}</h3>
             <div mat-list-item *ngFor="let group of groupMembers index as i">
               <button mat-icon-button (click)="removeGroup(i)">
-                <fa-icon icon="trash"></fa-icon>
+                <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
               </button>
               <span matLine>{{group.name}}</span>
             </div>
@@ -118,8 +118,8 @@
       </mat-card-content>
 
       <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../']">{{ "labels.buttons.Cancel" | translate}}</button>
-        <button mat-raised-button color="primary" [disabled]="!centerForm.valid" (click)="submit()" *mifosxHasPermission="'CREATE_CENTER'">{{ "labels.buttons.Submit" | translate}}</button>
+        <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{ "labels.buttons.Cancel" | translate}}</button>
+        <button mat-raised-button color="primary" [disabled]="!centerForm.valid" (click)="submit()" *mifosxHasPermission="'CREATE_CENTER'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{ "labels.buttons.Submit" | translate}}</button>
       </mat-card-actions>
 
     </form>

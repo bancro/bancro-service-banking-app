@@ -1,5 +1,7 @@
+import { Subject } from 'rxjs';
+import { finalize, takeUntil } from 'rxjs/operators';
 /** Angular Imports */
-import { Component, OnInit, Input, OnDestroy } from '@angular/core';
+import { Component, OnInit, Input, OnDestroy, Output, EventEmitter } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -14,11 +16,16 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-make-repayment',
   templateUrl: './make-repayment.component.html',
-  styleUrls: ['./make-repayment.component.scss']
+  styleUrls: ['./make-repayment.component.scss'],
 })
 export class MakeRepaymentComponent implements OnInit, OnDestroy {
-
   @Input() dataObject: any;
+  @Output() savingChange = new EventEmitter<boolean>();
+  isSubmitting = false;
+  submitError = '';
+  private readonly destroyed = new Subject<void>();
+
+
   /** Loan Id */
   loanId: string;
   /** Payment Type Options */
@@ -39,14 +46,16 @@ export class MakeRepaymentComponent implements OnInit, OnDestroy {
    * @param {Router} router Router for navigation.
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
+  constructor(
+    private formBuilder: UntypedFormBuilder,
     private loanService: LoansService,
     private route: ActivatedRoute,
     private router: Router,
     private dateUtils: Dates,
-    private settingsService: SettingsService) {
-      this.loanId = this.route.snapshot.params['loanId'];
-    }
+    private settingsService: SettingsService,
+  ) {
+    this.loanId = this.route.snapshot.params['loanId'];
+  }
 
   /**
    * Creates the repayment loan form
@@ -59,7 +68,8 @@ export class MakeRepaymentComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-
+    this.destroyed.next();
+    this.destroyed.complete();
   }
 
   /**
@@ -67,18 +77,18 @@ export class MakeRepaymentComponent implements OnInit, OnDestroy {
    */
   createRepaymentLoanForm() {
     this.repaymentLoanForm = this.formBuilder.group({
-      'transactionDate': [this.settingsService.businessDate, Validators.required],
-      'transactionAmount': ['', Validators.required],
-      'externalId': '',
-      'paymentTypeId': '',
-      'note': ''
+      transactionDate: [this.settingsService.businessDate, Validators.required],
+      transactionAmount: ['', Validators.required],
+      externalId: '',
+      paymentTypeId: '',
+      note: '',
     });
   }
 
   setRepaymentLoanDetails() {
     this.paymentTypes = this.dataObject.paymentTypeOptions;
     this.repaymentLoanForm.patchValue({
-      transactionAmount: this.dataObject.amount
+      transactionAmount: this.dataObject.amount,
     });
   }
 
@@ -104,7 +114,16 @@ export class MakeRepaymentComponent implements OnInit, OnDestroy {
 
   /** Submits the repayment form */
   submit() {
-    const repaymentLoanFormData = this.repaymentLoanForm.value;
+    if (this.isSubmitting) {
+      return;
+    }
+    this.repaymentLoanForm.markAllAsTouched();
+    if (this.repaymentLoanForm.invalid) {
+      return;
+    }
+    this.submitError = '';
+    this.setSaving(true);
+    const repaymentLoanFormData = { ...this.repaymentLoanForm.value };
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const prevTransactionDate: Date = this.repaymentLoanForm.value.transactionDate;
@@ -114,13 +133,24 @@ export class MakeRepaymentComponent implements OnInit, OnDestroy {
     const data = {
       ...repaymentLoanFormData,
       dateFormat,
-      locale
+      locale,
     };
     const command = this.dataObject.type.code.split('.')[1];
-    this.loanService.submitLoanActionButton(this.loanId, data, command)
-      .subscribe((response: any) => {
-        this.router.navigate(['../../transactions'], { relativeTo: this.route });
-    });
+    this.loanService
+      .submitLoanActionButton(this.loanId, data, command)
+      .pipe(
+        takeUntil(this.destroyed),
+        finalize(() => this.setSaving(false)),
+      )
+      .subscribe({
+        next: () => this.router.navigate(['../../transactions'], { relativeTo: this.route }),
+        error: () =>
+          (this.submitError =
+            'The payment could not be confirmed. Your details are retained. Check Transactions before trying again.'),
+      });
   }
-
+  private setSaving(value: boolean): void {
+    this.isSubmitting = value;
+    this.savingChange.emit(value);
+  }
 }

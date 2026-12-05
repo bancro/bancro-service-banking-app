@@ -20,7 +20,7 @@
               <td>Loan Officer</td>
               <td>{{dataObject.loanOfficerName}} <span *ngIf="!dataObject.loanOfficerName">Unassigned</span>
                 <span *ngIf="dataObject.loanOfficerName">
-                  <fa-icon icon="times"></fa-icon>
+                  <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
                 </span></td>
             </tr>
             <tr>
@@ -77,7 +77,7 @@
         <div fxLayout="column" fxFlex="50%">
           <div fxLayout="row" fxLayoutAlign="flex-end">
             <button mat-raised-button class="f-right" color="primary"
-              (click)="toggleGuarantorsDetailsOverview()">{{showDeletedGuarantorsAccounts?'Hide Deleted Guarantors':'Show Deleted Guarantors'}}</button>
+              (click)="toggleGuarantorsDetailsOverview()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{showDeletedGuarantorsAccounts?'Hide Deleted Guarantors':'Show Deleted Guarantors'}}</button>
           </div>
         </div>
       </div>
@@ -158,16 +158,16 @@
             <span *ngIf="!guarantor.guarantorFundingDetails">
               <button mat-raised-button class="account-action-button" color="primary"
                 *mifosxHasPermission="'READ_SAVINGSACCOUNT'" (click)="viewGuarantorDetails(guarantor)">
-                <fa-icon icon="eye" class="m-r-10"></fa-icon>
+                <mifosx-bancro-icon icon="eye" class="m-r-10"></mifosx-bancro-icon>
               </button>
               <button mat-raised-button class="account-action-button" color="primary"
                 *ngIf="guarantor.status && guarantor.guarantorType.id == 3 && guarantor.id">
-                <fa-icon icon="edit" class="m-r-10"></fa-icon>
+                <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
               </button>
               <span *ngIf="guarantor.status">
                 <button mat-raised-button class="account-action-button" color="warn"
                   *mifosxHasPermission="'DELETE_GUARANTOR'" (click)="deleteGuarantor(guarantor.id)">
-                  <fa-icon icon="trash" class="m-r-10"></fa-icon>
+                  <mifosx-bancro-icon icon="trash" class="m-r-10"></mifosx-bancro-icon>
                 </button>
               </span>
             </span>

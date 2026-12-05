@@ -1,30 +1,30 @@
 <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column" class="container m-b-20">
   <span *mifosxHasPermission="'CREATE_GLACCOUNT'">
     <button mat-raised-button color="primary" *ngIf="glAccount.usage.value === 'HEADER'" [routerLink]="['/accounting/chart-of-accounts/gl-accounts/create']" [queryParams]="{ parent: glAccount.id, accountType: glAccount.type.id }">
-      <fa-icon icon="plus" class="m-r-10"></fa-icon>
+      <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
       {{"labels.buttons.Subledger Account" |translate}}
     </button>
   </span>
   <span *mifosxHasPermission="'UPDATE_GLACCOUNT'">
     <button mat-raised-button color="primary" [routerLink]="['edit']">
-      <fa-icon icon="edit" class="m-r-10"></fa-icon>
+      <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
       {{"labels.buttons.Edit" |translate}}
     </button>
   </span>
   <span *mifosxHasPermission="'UPDATE_GLACCOUNT'">
     <button mat-raised-button color="warn" *ngIf="!glAccount.disabled" (click)="changeGlAccountState()">
-      <fa-icon icon="lock" class="m-r-10"></fa-icon>
+      <mifosx-bancro-icon icon="lock" class="m-r-10"></mifosx-bancro-icon>
       {{"labels.buttons.Disable" |translate}}
     </button>
   </span>
   <span *mifosxHasPermission="'UPDATE_GLACCOUNT'">
     <button mat-raised-button color="accent" *ngIf="glAccount.disabled" (click)="changeGlAccountState()">
-      <fa-icon icon="lock-open" class="m-r-10"></fa-icon>
+      <mifosx-bancro-icon icon="lock-open" class="m-r-10"></mifosx-bancro-icon>
       {{"labels.buttons.Enable" |translate}}
     </button>
   </span>
   <button mat-raised-button color="warn" (click)="deleteGlAccount()" *mifosxHasPermission="'DELETE_GLACCOUNT'">
-    <fa-icon icon="trash" class="m-r-10"></fa-icon>
+    <mifosx-bancro-icon icon="trash" class="m-r-10"></mifosx-bancro-icon>
     {{"labels.buttons.Delete" |translate}}
   </button>
 </div>

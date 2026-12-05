@@ -12,7 +12,7 @@
       type="button"
       (click)="signOut()"
       [disabled]="busy"
-    >
+    ><mifosx-bancro-icon icon="sign-out-alt"></mifosx-bancro-icon> 
       Sign out
     </button>
   </header>
@@ -46,7 +46,7 @@
         />
       </div>
       <div class="bc-actions">
-        <button mat-flat-button class="bc-primary" type="submit" [disabled]="busy || login.invalid">
+        <button mat-flat-button class="bc-primary" type="submit" [disabled]="busy || login.invalid"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> 
           {{ busy ? 'Checking your login...' : 'Continue securely' }}
         </button>
       </div>
@@ -57,7 +57,7 @@
     </form>
   </section>
   <mifosx-two-factor-authentication *ngIf="stage === 'mfa'" (cancel)="signOut()"></mifosx-two-factor-authentication>
-  <div class="bc-actions" *ngIf="stage === 'review' && !request"><button mat-stroked-button type="button" (click)="refresh()" [disabled]="busy">Try loading request again</button></div>
+  <div class="bc-actions" *ngIf="stage === 'review' && !request"><button mat-stroked-button type="button" (click)="refresh()" [disabled]="busy"><mifosx-bancro-icon icon="sync"></mifosx-bancro-icon> Try loading request again</button></div>
   <div class="bc-loading" *ngIf="busy" role="status">
     <mat-spinner [diameter]="22"></mat-spinner>Checking your request...
   </div>
@@ -105,7 +105,7 @@
           type="button"
           (click)="download(signatory)"
           [disabled]="busy"
-        >
+        ><mifosx-bancro-icon icon="download"></mifosx-bancro-icon> 
           Download evidence
         </button>
       </article>
@@ -147,9 +147,9 @@
           type="button"
           (click)="decide(true)"
           [disabled]="busy || !ready || !confirmed"
-        >
+        ><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> 
           Approve this withdrawal</button
-        ><button mat-stroked-button class="bc-secondary" type="button" (click)="refresh()" [disabled]="busy">
+        ><button mat-stroked-button class="bc-secondary" type="button" (click)="refresh()" [disabled]="busy"><mifosx-bancro-icon icon="sync"></mifosx-bancro-icon> 
           Refresh co-signatory status
         </button>
       </div>
@@ -170,7 +170,7 @@
           type="button"
           (click)="decide(false)"
           [disabled]="busy || !reason.trim()"
-        >
+        ><mifosx-bancro-icon icon="ban"></mifosx-bancro-icon> 
           Reject withdrawal
         </button>
       </div>

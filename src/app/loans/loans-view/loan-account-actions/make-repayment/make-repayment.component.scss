@@ -1,15 +1,53 @@
-.expandcollapsebutton {
-  margin-top: -7px;
+.repayment-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
 }
 
-.container {
-  max-width: 37rem;
+.repayment-breakdown {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  grid-column: 1/-1;
+  order: -1;
+  padding: 16px;
+  margin: 0 0 20px;
+  background: #faf8fe;
+  border: 1px solid var(--bancro-line);
+  border-radius: 12px;
+}
+
+.repayment-breakdown dt {
+  color: var(--bancro-muted);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.repayment-breakdown dd {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .right-input {
   text-align: right;
 }
 
-.right-label {
-  padding-right: 25px !important;
+.wide,
+.payment-details-toggle {
+  grid-column: 1/-1;
+}
+
+.payment-details-toggle {
+  margin: 0 0 20px;
+}
+
+@media (max-width: 600px) {
+  .repayment-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .repayment-breakdown {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

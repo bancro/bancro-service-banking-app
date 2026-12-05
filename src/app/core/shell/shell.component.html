@@ -1,6 +1,5 @@
 <!-- Authenticated Bancro workspace; sign-in routes remain outside this shell. -->
 <mat-sidenav-container id="mifosx-shell-container" class="bancro-internal-shell" autosize>
-
   <mat-sidenav
     #sidenav
     class="sidebar-panel"
@@ -10,15 +9,26 @@
     }"
     [attr.role]="(isHandset$ | async) ? 'dialog' : 'navigation'"
     [mode]="(isHandset$ | async) ? 'over' : 'side'"
-    [opened]="!(isHandset$ | async)">
-
-    <mifosx-sidenav [sidenavCollapsed]="sidenavCollapsed"></mifosx-sidenav>
-
+    [opened]="!(isHandset$ | async)"
+  >
+    <mifosx-sidenav
+      [sidenavCollapsed]="sidenavCollapsed"
+      (expandNavigation)="toggleCollapse(false)"
+      (navigationSelected)="sidenav.mode === 'over' && sidenav.close()"
+    ></mifosx-sidenav>
   </mat-sidenav>
 
   <mat-sidenav-content class="bancro-shell-content">
-    <mifosx-toolbar [sidenav]="sidenav" (collapse)="toggleCollapse($event)"></mifosx-toolbar>
-    <mat-progress-bar class="bancro-progress" [mode]="progressBarMode"></mat-progress-bar>
+    <mifosx-toolbar
+      [sidenav]="sidenav"
+      [sidenavCollapsed]="sidenavCollapsed"
+      (collapse)="toggleCollapse($event)"
+    ></mifosx-toolbar>
+    <mat-progress-bar
+      class="bancro-progress"
+      [class.is-active]="progressBarMode === 'indeterminate'"
+      [mode]="progressBarMode"
+    ></mat-progress-bar>
 
     <main class="bancro-page-stage">
       <mifosx-breadcrumb *ngIf="!hasCustomHeading"></mifosx-breadcrumb>
@@ -29,5 +39,4 @@
 
     <mifosx-footer></mifosx-footer>
   </mat-sidenav-content>
-
 </mat-sidenav-container>

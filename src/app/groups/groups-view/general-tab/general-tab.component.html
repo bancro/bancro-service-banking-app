@@ -70,7 +70,7 @@
       </div>
       <div *ngIf="(loanAccounts|accountsFilter:'loan':'closed').length" class="action-button m-b-10">
         <button mat-raised-button class="f-right" color="primary"
-      (click)="toggleLoanAccountsOverview()">{{showClosedLoanAccounts?'View Active Accounts':'View Closed Accounts'}}</button>
+      (click)="toggleLoanAccountsOverview()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{showClosedLoanAccounts?'View Active Accounts':'View Closed Accounts'}}</button>
       </div>
     </div>
 
@@ -291,7 +291,7 @@
       </div>
       <div class="action-button m-b-10">
         <button *ngIf="(savingAccounts|accountsFilter:'saving':'closed').length" mat-raised-button class="f-right" color="primary"
-        (click)="toggleSavingAccountsOverview()">{{showClosedSavingAccounts?'View Active Accounts':'View Closed Accounts'}}</button>
+        (click)="toggleSavingAccountsOverview()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{showClosedSavingAccounts?'View Active Accounts':'View Closed Accounts'}}</button>
       </div>
     </div>
 

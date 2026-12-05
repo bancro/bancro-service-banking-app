@@ -8,13 +8,13 @@
     </div>
     <div fxFlex="60%" fxLayoutGap="0.5rem">
       <button mat-raised-button color="success" (click)="approveChecker()">
-        <fa-icon icon="check" class="m-r-10"></fa-icon>Approve
+        <mifosx-bancro-icon icon="check" class="m-r-10"></mifosx-bancro-icon>Approve
       </button>
       <button mat-raised-button color="warn" (click)="deleteChecker()">
-        <fa-icon icon="trash" class="m-r-10"></fa-icon>Delete
+        <mifosx-bancro-icon icon="trash" class="m-r-10"></mifosx-bancro-icon>Delete
       </button>
       <button mat-raised-button color="reject" (click)="rejectChecker()">
-        <fa-icon icon="times" class="m-r-10"></fa-icon>Reject
+        <mifosx-bancro-icon icon="times" class="m-r-10"></mifosx-bancro-icon>Reject
       </button>
     </div>
   </div>
@@ -62,7 +62,7 @@
         <input matInput formControlName="resourceId">
       </mat-form-field>
 
-      <button mat-raised-button color="primary" id="search-button" (click)="search()">Search</button>
+      <button mat-raised-button color="primary" id="search-button" (click)="search()"><mifosx-bancro-icon icon="search"></mifosx-bancro-icon> Search</button>
 
     </div>
 

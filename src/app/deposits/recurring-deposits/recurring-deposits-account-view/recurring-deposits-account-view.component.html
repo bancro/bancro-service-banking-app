@@ -44,10 +44,10 @@
       </ng-container>
 
       <ng-container *ngIf="buttonConfig.options.length">
-        <button mat-raised-button [matMenuTriggerFor]="More">More</button>
+        <button mat-raised-button [matMenuTriggerFor]="More"><mifosx-bancro-icon icon="cog"></mifosx-bancro-icon> More</button>
         <mat-menu #More="matMenu">
         <span *ngFor="let option of buttonConfig.options">
-          <button mat-menu-item (click)="doAction(option.name)">{{option.name}}</button>
+          <button mat-menu-item (click)="doAction(option.name)"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon> {{option.name}}</button>
         </span>
         </mat-menu>
       </ng-container>
@@ -352,28 +352,28 @@
 
     <nav mat-tab-nav-bar class="navigation-tabs">
         <a mat-tab-link [routerLink]="['./interest-rate-chart']" routerLinkActive #IRC="routerLinkActive"
-          [active]="IRC.isActive">
+          [active]="IRC.isActive"><mifosx-bancro-icon icon="chart-line" aria-hidden="true"></mifosx-bancro-icon>
           Interest Rate Chart
         </a>
         <ng-container *ngIf="recurringDepositsAccountData.transactions">
           <a mat-tab-link [routerLink]="['./transactions']" routerLinkActive #transactions="routerLinkActive"
-            [active]="transactions.isActive">
+            [active]="transactions.isActive"><mifosx-bancro-icon icon="exchange-alt" aria-hidden="true"></mifosx-bancro-icon>
             Transactions
           </a>
         </ng-container>
-        <a mat-tab-link [routerLink]="['./charges']" routerLinkActive #charges="routerLinkActive" [active]="charges.isActive">
+        <a mat-tab-link [routerLink]="['./charges']" routerLinkActive #charges="routerLinkActive" [active]="charges.isActive"><mifosx-bancro-icon icon="tag" aria-hidden="true"></mifosx-bancro-icon>
           Charges
         </a>
         <ng-container *ngIf="recurringDepositsAccountData.clientId">
           <a mat-tab-link [routerLink]="['./standing-instructions-tab']" routerLinkActive #standingInstructions="routerLinkActive"
-            [active]="standingInstructions.isActive">
+            [active]="standingInstructions.isActive"><mifosx-bancro-icon icon="calendar" aria-hidden="true"></mifosx-bancro-icon>
             Standing Instructions
           </a>
         </ng-container>
         <ng-container *ngFor="let savingsDatatable of savingsDatatables">
           <a mat-tab-link *mifosxHasPermission="'READ_' + savingsDatatable.registeredTableName"
             [routerLink]="['./datatables',savingsDatatable.registeredTableName]" routerLinkActive #datatable="routerLinkActive"
-            [active]="datatable.isActive">
+            [active]="datatable.isActive"><mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon>
             {{savingsDatatable.registeredTableName}}
           </a>
         </ng-container>

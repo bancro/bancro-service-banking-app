@@ -4,7 +4,7 @@
 
     <div fxFlex="10%" *mifosxHasPermission="'CREATE_DOCUMENT'">
       <button mat-raised-button class="f-right" color="primary" (click)="uploadDocument()">
-        <fa-icon icon="plus" class="m-r-10"></fa-icon>Add
+        <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>Add
       </button>
     </div>
   </div>
@@ -35,7 +35,7 @@
             color="primary"
             (click)="downloadDocument(document.id)"
           >
-            <fa-icon icon="cloud-download-alt"></fa-icon>
+            <mifosx-bancro-icon icon="cloud-download-alt"></mifosx-bancro-icon>
           </button>
           <button
             class="document-action-button"
@@ -43,7 +43,7 @@
             color="warn"
             (click)="deleteDocument(document.id, document.name)"
           >
-            <fa-icon icon="times"></fa-icon>
+            <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
           </button>
         </td>
       </ng-container>

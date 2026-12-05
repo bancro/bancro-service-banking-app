@@ -1,0 +1,128 @@
+.bc-button {
+  font-family: var(--bancro-font);
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.bc-button-primary {
+  background: var(--bancro-brand);
+  box-shadow: 0 4px 10px #7549e81a;
+}
+
+/* Shared menu and typography treatment from Bancro_Inviny_Interactive_Mockup.html. */
+:where(mifosx-shell, mifosx-login, .cdk-overlay-container) {
+  font-family: var(--bancro-font);
+
+  button,
+  input,
+  select,
+  textarea,
+  .mat-typography,
+  .mat-menu-item,
+  .mat-option,
+  .mat-select,
+  .mat-table,
+  .mat-dialog-title {
+    font-family: var(--bancro-font);
+  }
+
+  .mat-menu-item,
+  .mat-option {
+    color: var(--bancro-ink);
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .mat-flat-button.mat-primary:not(:disabled),
+  .mat-raised-button.mat-primary:not(:disabled) {
+    background: var(--bancro-brand);
+    box-shadow: 0 4px 10px #7549e81a;
+  }
+
+  .mat-tab-link,
+  .mat-tab-label {
+    font-family: var(--bancro-font);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .mat-tab-label-content,
+  .mat-tab-link {
+    gap: 8px;
+  }
+
+  .mat-tab-label-content > mifosx-bancro-icon,
+  .mat-tab-link > mifosx-bancro-icon {
+    font-size: 17px;
+    color: inherit;
+  }
+
+  .mat-tab-nav-bar .mat-ink-bar,
+  .mat-tab-header .mat-ink-bar {
+    background: var(--bancro-brand);
+  }
+
+  .mat-header-cell {
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0.15px;
+  }
+}
+
+.bc-button > mifosx-bancro-icon {
+  font-size: 17px;
+}
+
+.cdk-overlay-container .mat-menu-panel {
+  border: 1px solid var(--bancro-line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 28px #2e245417;
+}
+
+.cdk-overlay-container .mat-menu-content:not(:empty) {
+  padding: 7px;
+}
+
+.cdk-overlay-container .mat-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  height: auto;
+  padding: 10px 12px;
+  border-radius: 8px;
+  line-height: 1.5;
+}
+
+.cdk-overlay-container .mat-menu-item .mat-icon,
+.cdk-overlay-container .mat-menu-item > fa-icon,
+.cdk-overlay-container .mat-menu-item > mifosx-bancro-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 20px;
+  width: 20px;
+  margin: 0;
+  color: var(--bancro-brand);
+  font-size: 18px;
+}
+
+.cdk-overlay-container .mat-menu-item:disabled {
+  color: #a8a1b2;
+}
+
+.cdk-overlay-container .mat-menu-item:disabled fa-icon,
+.cdk-overlay-container .mat-menu-item:disabled mifosx-bancro-icon {
+  color: inherit;
+}
+
+.cdk-overlay-container .mat-menu-item:hover:not(:disabled),
+.cdk-overlay-container .mat-menu-item:focus:not(:disabled),
+.cdk-overlay-container .mat-option:hover:not(.mat-option-disabled),
+.cdk-overlay-container .mat-option.mat-selected:not(.mat-option-multiple) {
+  background: var(--bancro-brand-soft);
+  color: var(--bancro-brand);
+}
+

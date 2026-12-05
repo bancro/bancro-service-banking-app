@@ -8,7 +8,7 @@
     </div>
   </div>
   <mat-dialog-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="end" fxLayoutGap="12px">
-    <button mat-stroked-button type="button" [mat-dialog-close]="''" [disabled]="saving">{{layout.cancelButtonText}}</button>
-    <button mat-flat-button color="primary" type="submit" [disabled]="!form.valid || saving"><mat-spinner *ngIf="saving" [diameter]="18"></mat-spinner>{{saving ? 'Saving...' : layout.addButtonText}}</button>
+    <button mat-stroked-button type="button" [mat-dialog-close]="''" [disabled]="saving"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{layout.cancelButtonText}}</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="!form.valid || saving"><mat-spinner *ngIf="saving" [diameter]="18"></mat-spinner><mifosx-bancro-icon *ngIf="!saving" icon="check"></mifosx-bancro-icon>{{saving ? 'Saving...' : layout.addButtonText}}</button>
   </mat-dialog-actions>
 </form>

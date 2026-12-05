@@ -22,10 +22,9 @@ import { ProgressBarService } from 'app/core/progress-bar/progress-bar.service';
 @Component({
   selector: 'mifosx-run-report',
   templateUrl: './run-report.component.html',
-  styleUrls: ['./run-report.component.scss']
+  styleUrls: ['./run-report.component.scss'],
 })
 export class RunReportComponent implements OnInit, OnDestroy {
-
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum date allowed. */
@@ -49,7 +48,7 @@ export class RunReportComponent implements OnInit, OnDestroy {
   isCollapsed = false;
   /** Toggles  Table output. */
   hideTable = true;
-   /** Toggles Chart output */
+  /** Toggles Chart output */
   hideChart = true;
   /** Report uses dates */
   reportUsesDates = false;
@@ -60,6 +59,18 @@ export class RunReportComponent implements OnInit, OnDestroy {
   loadingParameters = 0;
   private formSubscriptions = new Subscription();
   private optionRequests = new Map<string, Subscription>();
+  showAdvancedFilters = false;
+
+  get visibleParameters(): ReportParameter[] {
+    return this.paramData.filter((param) => param.displayType !== 'none');
+  }
+  get hasAdvancedFilters(): boolean {
+    return this.paramData.some((param) => param.advanced);
+  }
+
+  isLoanAgeFilter(param: ReportParameter): boolean {
+    return this.report.name === 'Active Loan Clients' && ['cycleX', 'cycleY'].includes(param.variable);
+  }
 
   /**
    * Fetches report specifications from route params and retrieves report parameters data from `resolve`.
@@ -68,19 +79,21 @@ export class RunReportComponent implements OnInit, OnDestroy {
    * @param {SettingsService} settingsService Settings Service
    * @param {Dates} dateUtils Date Utils
    */
-  constructor(private route: ActivatedRoute,
-              private reportsService: ReportsService,
-              private settingsService: SettingsService,
-              private dateUtils: Dates,
-              private progressBarService: ProgressBarService) {
+  constructor(
+    private route: ActivatedRoute,
+    private reportsService: ReportsService,
+    private settingsService: SettingsService,
+    private dateUtils: Dates,
+    private progressBarService: ProgressBarService,
+  ) {
     this.report.name = this.route.snapshot.params['name'];
-    const catalog = this.route.snapshot.data['reports'] || this.route.parent?.snapshot.data['reports'] || [];
+    const catalog = this.route.snapshot.data?.['reports'] || this.route.parent?.snapshot.data['reports'] || [];
     const registeredReport = catalog.find((entry: any) => entry.reportName === this.report.name);
-    this.route.queryParams.subscribe((queryParams: { type: any, id: any }) => {
+    this.route.queryParams.subscribe((queryParams: { type: any; id: any }) => {
       this.report.type = registeredReport?.reportType || queryParams.type;
       this.report.id = registeredReport?.id || queryParams.id;
     });
-    this.route.data.subscribe((data: { reportParameters: ReportParameter[], configurations: any }) => {
+    this.route.data.subscribe((data: { reportParameters: ReportParameter[]; configurations: any }) => {
       this.paramData = data.reportParameters;
       if (this.isTableReport()) {
         data.configurations.globalConfiguration.forEach((config: GlobalConfiguration) => {
@@ -94,9 +107,8 @@ export class RunReportComponent implements OnInit, OnDestroy {
   }
 
   isTableReport(): boolean {
-    return (this.report.type === 'Table' || this.report.type === 'Bancro');
+    return this.report.type === 'Table' || this.report.type === 'Bancro';
   }
-
 
   /**
    * Creates and sets the run report form.
@@ -113,32 +125,60 @@ export class RunReportComponent implements OnInit, OnDestroy {
   createRunReportForm() {
     // Create every control before fetching options: synchronous/default selections
     // must not outrun the child subscriptions or hide required child filters.
-    this.paramData.forEach(param => {
+    this.paramData.forEach((param) => {
       param.childParameters = [];
-      this.reportForm.addControl(param.name, new UntypedFormControl(
-        param.displayType === 'none' ? param.defaultVal : '',
-        param.displayType === 'none' ? [] : [Validators.required]));
+      if (this.isLoanAgeFilter(param)) {
+        param.optional = true;
+        param.advanced = true;
+        param.label =
+          param.variable === 'cycleX' ? 'Minimum days since disbursement' : 'Maximum days since disbursement';
+        param.helpText =
+          param.variable === 'cycleX' ? 'Leave blank to start from day zero.' : 'Leave blank for no upper limit.';
+      }
+      const validators = param.displayType === 'none' || param.optional ? [] : [Validators.required];
+      if (param.displayType === 'text' && ['number', 'integer'].includes(param.formatType)) {
+        validators.push(Validators.pattern(this.isLoanAgeFilter(param) ? /^\d+$/ : /^-?\d+(\.\d+)?$/));
+      }
+      this.reportForm.addControl(
+        param.name,
+        new UntypedFormControl(
+          param.displayType === 'none'
+            ? param.defaultVal
+            : param.displayType === 'text' && !param.optional && param.defaultVal !== 'n/a'
+            ? param.defaultVal || ''
+            : '',
+          validators,
+        ),
+      );
     });
-    this.paramData.forEach(
-      (param: ReportParameter) => {
-        if (param.parentParameterName) {
-          const parent: ReportParameter = this.paramData
-            .find((entry: any) => entry.name === param.parentParameterName);
-          if (parent) {
-            parent.childParameters.push(param);
-            this.updateParentParameters(parent);
-          } else {
-            this.parameterError = `Missing parent filter for ${param.label}.`;
-          }
-        }
+    if (this.report.name === 'Active Loan Clients') {
+      this.reportForm.setValidators((group) => {
+        const minimum = this.paramData.find((param) => param.variable === 'cycleX');
+        const maximum = this.paramData.find((param) => param.variable === 'cycleY');
+        const min = minimum && group.get(minimum.name)?.value;
+        const max = maximum && group.get(maximum.name)?.value;
+        return max !== '' && max != null && Number(max) < Number(min || 0) ? { loanAgeRange: true } : null;
       });
-    this.setChildControls();
-    this.paramData.filter(param => !param.parentParameterName && param.displayType === 'select')
-      .forEach(param => this.fetchSelectOptions(param, param.name));
+    }
+    this.paramData.forEach((param: ReportParameter) => {
+      if (param.parentParameterName) {
+        const parent: ReportParameter = this.paramData.find((entry: any) => entry.name === param.parentParameterName);
+        if (parent) {
+          parent.childParameters.push(param);
+          this.updateParentParameters(parent);
+        } else {
+          this.parameterError = `Missing parent filter for ${param.label}.`;
+        }
+      }
+    });
     if (this.exportToS3Allowed) {
       this.reportForm.addControl('exportOutputToS3', new UntypedFormControl(false));
     }
     this.decimalChoice.patchValue('2');
+    this.setChildControls();
+    this.paramData
+      .filter((param) => !param.parentParameterName && param.displayType === 'select')
+      .forEach((param) => this.fetchSelectOptions(param, param.name));
   }
 
   /**
@@ -146,31 +186,34 @@ export class RunReportComponent implements OnInit, OnDestroy {
    * @param {ReportParameter} parent Parent report parameter
    */
   updateParentParameters(parent: ReportParameter) {
-    const parentNames = this.parentParameters.map(parameter => parameter.name);
-    if (!parentNames.includes(parent.name)) { // Parent's first child.
+    const parentNames = this.parentParameters.map((parameter) => parameter.name);
+    if (!parentNames.includes(parent.name)) {
+      // Parent's first child.
       this.parentParameters.push(parent);
-    } else { // Parent already has a child
+    } else {
+      // Parent already has a child
       const index = parentNames.indexOf(parent.name);
       this.parentParameters[index] = parent;
     }
   }
-
 
   /**
    * Subscribes to changes in parent parameters value, builds child parameter vis-a-vis parent's value.
    */
   setChildControls() {
     this.parentParameters.forEach((param: ReportParameter) => {
-      this.formSubscriptions.add(this.reportForm.get(param.name).valueChanges.subscribe((option: any) => {
-        param.childParameters.forEach((child: ReportParameter) => {
-          this.optionRequests.get(child.name)?.unsubscribe();
-          child.selectOptions = [];
-          this.reportForm.get(child.name).reset(child.displayType === 'none' ? child.defaultVal : '');
-          if (child.displayType === 'select' && option && option.id !== undefined) {
-            this.fetchSelectOptions(child, child.name, { [param.inputName]: option.id });
-          }
-        });
-      }));
+      this.formSubscriptions.add(
+        this.reportForm.get(param.name).valueChanges.subscribe((option: any) => {
+          param.childParameters.forEach((child: ReportParameter) => {
+            this.optionRequests.get(child.name)?.unsubscribe();
+            child.selectOptions = [];
+            this.reportForm.get(child.name).reset(child.displayType === 'none' ? child.defaultVal : '');
+            if (child.displayType === 'select' && option && option.id !== undefined) {
+              this.fetchSelectOptions(child, child.name, { [param.inputName]: option.id });
+            }
+          });
+        }),
+      );
     });
   }
 
@@ -182,27 +225,36 @@ export class RunReportComponent implements OnInit, OnDestroy {
   fetchSelectOptions(param: ReportParameter, inputstring: string, dependencies: Record<string, any> = {}) {
     this.optionRequests.get(param.name)?.unsubscribe();
     this.loadingParameters++;
-    const request = this.reportsService.getSelectOptions(inputstring, dependencies)
-      .pipe(timeout(15000), finalize(() => this.loadingParameters--)).subscribe({
-      next: (options: SelectOption[]) => {
-        param.selectOptions = options;
-        if (param.selectAll === 'Y' && !options.some(option => String(option.id) === '-1')) {
-          param.selectOptions.push({id: '-1', name: 'All'});
-        }
-        const selection = param.selectOptions.find(option => String(option.id) === String(param.defaultVal))
-          || (param.selectOptions.length === 1 ? param.selectOptions[0] : undefined);
-        if (selection) { this.reportForm.get(param.name).setValue(selection); }
-      },
-      error: () => {
-        this.parameterError = `Unable to load ${param.label}. Open this report again to retry.`;
-      }
-    });
+    const request = this.reportsService
+      .getSelectOptions(inputstring, dependencies)
+      .pipe(
+        timeout(15000),
+        finalize(() => this.loadingParameters--),
+      )
+      .subscribe({
+        next: (options: SelectOption[]) => {
+          param.selectOptions = options;
+          if (param.selectAll === 'Y' && !options.some((option) => String(option.id) === '-1')) {
+            param.selectOptions.push({ id: '-1', name: 'All' });
+          }
+          const selection =
+            param.selectOptions.find((option) => String(option.id) === String(param.defaultVal)) ||
+            (param.selectAll === 'Y' ? param.selectOptions.find((option) => String(option.id) === '-1') : undefined) ||
+            (param.selectOptions.length === 1 ? param.selectOptions[0] : undefined);
+          if (selection) {
+            this.reportForm.get(param.name).setValue(selection);
+          }
+        },
+        error: () => {
+          this.parameterError = `Unable to load ${param.label}. Open this report again to retry.`;
+        },
+      });
     this.optionRequests.set(param.name, request);
   }
 
   ngOnDestroy() {
     this.formSubscriptions.unsubscribe();
-    this.optionRequests.forEach(request => request.unsubscribe());
+    this.optionRequests.forEach((request) => request.unsubscribe());
   }
 
   /**
@@ -219,12 +271,16 @@ export class RunReportComponent implements OnInit, OnDestroy {
         continue;
       }
 
-      const param: ReportParameter = this.paramData
-        .find((_entry: any) => _entry.name === key);
+      const param: ReportParameter = this.paramData.find((_entry: any) => _entry.name === key);
       newKey = param.inputName;
       switch (param.displayType) {
         case 'text':
-          formattedResponse[newKey] = value;
+          formattedResponse[newKey] =
+            this.isLoanAgeFilter(param) && (value === '' || value == null)
+              ? param.variable === 'cycleX'
+                ? 0
+                : -1
+              : value;
           break;
         case 'select':
           formattedResponse[newKey] = value['id'];
@@ -266,7 +322,7 @@ export class RunReportComponent implements OnInit, OnDestroy {
       formData = {
         ...userResponseValues,
         locale: this.settingsService.language.code,
-        dateFormat: dateFormat
+        dateFormat: dateFormat,
       };
     }
     if (this.reportToBeExportedInRepository) {
@@ -275,18 +331,17 @@ export class RunReportComponent implements OnInit, OnDestroy {
     this.dataObject = {
       formData: formData,
       report: this.report,
-      decimalChoice: this.decimalChoice.value
+      decimalChoice: this.decimalChoice.value,
     };
     switch (this.report.type) {
       case 'SMS':
       case 'Table':
       case 'Bancro':
         this.hideTable = false;
-       break;
+        break;
       case 'Chart':
         this.hideChart = false;
-       break;
+        break;
     }
   }
-
 }

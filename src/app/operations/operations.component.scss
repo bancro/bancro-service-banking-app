@@ -1,5 +1,8 @@
+@import "../../assets/styles/bancro-workspace";
+
 .operations-page {
-  padding: 20px;
+  padding: 0;
+  min-width: 0;
 }
 
 .header-row {
@@ -11,16 +14,21 @@
 
 .kpis {
   display: grid;
-  grid-template-columns: repeat(4, minmax(150px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   margin: 16px 0;
 }
 
-.kpis mat-card {
+.kpis button {
   padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  text-align: left;
+  border: 1px solid var(--bancro-line);
+  border-radius: 15px;
+  background: #fff;
+  color: var(--bancro-ink);
 }
 
 .kpis strong {
@@ -29,18 +37,22 @@
 
 .section {
   margin: 16px 0;
-  padding: 18px;
+  padding: 22px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 18px;
+  box-shadow: none;
+  min-width: 0;
 }
 
 .two-col {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
 .form-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   align-items: start;
 }
@@ -51,17 +63,21 @@
 
 .readiness-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 
 .readiness-grid div {
   padding: 12px;
   border: 1px solid #ddd;
-  border-radius: 6px;
+  border-radius: 12px;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  border-color: var(--bancro-line);
+  background: #fcfbfe;
+  font-size: 12px;
+  color: var(--bancro-muted);
 }
 
 .simple-table {
@@ -82,6 +98,8 @@
   gap: 12px;
   padding: 10px 0;
   border-bottom: 1px solid #ddd;
+  flex-wrap: wrap;
+  border-color: var(--bancro-line);
 }
 
 .error {
@@ -92,7 +110,7 @@
 
 .message {
   padding: 10px;
-  background: #eef8ee;
+  background: #f5f0fe;
   margin: 10px 0;
 }
 
@@ -128,4 +146,131 @@
 
 .bancro-layout-b7aa1ec0 {
   width: 100%;
+}
+
+.operations-section[hidden] {
+  display: none;
+}
+
+.operations-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 14px;
+  background: #fff;
+  margin: 24px 0 8px;
+}
+
+.operations-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 11px 13px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--bancro-muted);
+  background: transparent;
+}
+
+.operations-tabs [aria-selected="true"] {
+  background: var(--bancro-brand-soft);
+  border-color: #dfd1fb;
+  color: var(--bancro-brand);
+}
+
+.operations-tabs button:focus-visible,
+.kpis button:focus-visible {
+  outline: 2px solid var(--bancro-brand);
+  outline-offset: 2px;
+}
+
+.kpis span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+.kpis small {
+  color: var(--bancro-muted);
+  font-size: 11px;
+}
+
+.kpis mifosx-bancro-icon {
+  color: var(--bancro-brand);
+  font-size: 17px;
+}
+
+.section > h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 17px;
+  font-weight: 650;
+  margin: 0 0 16px;
+}
+
+.section > h3::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: var(--bancro-brand);
+}
+
+.section p {
+  color: var(--bancro-muted);
+  font-size: 12px;
+  line-height: 1.65;
+  margin-bottom: 18px;
+}
+
+.section h4 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 18px 0 12px;
+}
+
+.section mat-form-field {
+  width: 100%;
+  min-width: 0;
+}
+
+.readiness-grid b {
+  color: var(--bancro-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.operations-table-scroll {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.message,
+.error {
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+
+@media (max-width: 600px) {
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .operations-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .section {
+    padding: 16px;
+  }
 }

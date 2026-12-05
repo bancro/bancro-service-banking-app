@@ -18,12 +18,15 @@ describe('KYC design and form safeguards', () => {
       imports: [SharedModule, DirectivesModule],
       declarations: [KycPartiesComponent],
       providers: [
-        { provide: ActivatedRoute, useValue: { parent: { snapshot: { paramMap: convertToParamMap({ clientId: '555' }) } } } },
+        {
+          provide: ActivatedRoute,
+          useValue: { parent: { snapshot: { paramMap: convertToParamMap({ clientId: '555' }) } } },
+        },
         { provide: ClientsService, useValue: {} },
-        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } }
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } },
       ],
       errorOnUnknownElements: true,
-      errorOnUnknownProperties: true
+      errorOnUnknownProperties: true,
     }).compileComponents();
   }));
 
@@ -47,13 +50,15 @@ describe('KYC design and form safeguards', () => {
     expect(button.textContent).toContain('Link party');
     const icon = button.querySelector('svg').getBoundingClientRect();
     const label = button.querySelector('.kyc-button-content > span').getBoundingClientRect();
-    expect(Math.abs((icon.top + icon.height / 2) - (label.top + label.height / 2))).toBeLessThan(3);
+    expect(Math.abs(icon.top + icon.height / 2 - (label.top + label.height / 2))).toBeLessThan(3);
   });
 
   it('retains required-client validation and blocks duplicate submission while busy', async () => {
     await render();
     const button: HTMLButtonElement = fixture.nativeElement.querySelector('.kyc-primary');
-    fixture.componentInstance.personId = 551;
+    const client = { id: 551, displayName: 'Test party', accountNumber: '000551', officeName: 'Test office' };
+    fixture.componentInstance.clientResults = [client];
+    fixture.componentInstance.selectClient(client);
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();

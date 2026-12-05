@@ -6,14 +6,14 @@
       <p>Follow customer, teller, payment and operational events within your access scope.</p>
     </div>
     <button type="button" class="bc-button bc-button-secondary" (click)="refresh()">
-      <fa-icon icon="sync" aria-hidden="true"></fa-icon><span>Refresh activity</span>
+      <mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon><span>Refresh activity</span>
     </button>
   </header>
   <div *ngIf="error" class="error" role="alert">{{ error }}</div>
   <div *ngIf="summaryError" class="error" role="alert">{{ summaryError }}</div>
   <section class="kpis" [attr.aria-busy]="summaryLoading" aria-label="Matching activity totals">
     <article>
-      <span class="kpi-icon"><fa-icon icon="history" aria-hidden="true"></fa-icon></span>
+      <span class="kpi-icon"><mifosx-bancro-icon icon="history" aria-hidden="true"></mifosx-bancro-icon></span>
       <div>
         <span>Matching activities</span
         ><strong *ngIf="summary && !summaryLoading; else totalsPlaceholder">{{
@@ -22,7 +22,7 @@
       </div>
     </article>
     <article>
-      <span class="kpi-icon kpi-error"><fa-icon icon="exclamation-circle" aria-hidden="true"></fa-icon></span>
+      <span class="kpi-icon kpi-error"><mifosx-bancro-icon icon="exclamation-circle" aria-hidden="true"></mifosx-bancro-icon></span>
       <div>
         <span>Failed / blocked</span
         ><strong *ngIf="summary && !summaryLoading; else totalsPlaceholder">{{
@@ -31,7 +31,7 @@
       </div>
     </article>
     <article>
-      <span class="kpi-icon kpi-blue"><fa-icon icon="university" aria-hidden="true"></fa-icon></span>
+      <span class="kpi-icon kpi-blue"><mifosx-bancro-icon icon="university" aria-hidden="true"></mifosx-bancro-icon></span>
       <div>
         <span>Teller activities</span
         ><strong *ngIf="summary && !summaryLoading; else totalsPlaceholder">{{
@@ -40,7 +40,7 @@
       </div>
     </article>
     <article>
-      <span class="kpi-icon kpi-pink"><fa-icon icon="money-check" aria-hidden="true"></fa-icon></span>
+      <span class="kpi-icon kpi-pink"><mifosx-bancro-icon icon="money-check" aria-hidden="true"></mifosx-bancro-icon></span>
       <div>
         <span>Payment activities</span
         ><strong *ngIf="summary && !summaryLoading; else totalsPlaceholder">{{
@@ -50,10 +50,10 @@
     </article>
   </section>
   <ng-template #totalsPlaceholder
-    ><strong>{{ summaryLoading ? "..." : "�" }}</strong></ng-template
+    ><strong>{{ summaryLoading ? "..." : "\u2014" }}</strong></ng-template
   >
   <p class="scope-note">
-    <fa-icon icon="calendar-alt" aria-hidden="true"></fa-icon> All dates � Totals follow the applied filters. Teller and
+    <mifosx-bancro-icon icon="calendar-alt" aria-hidden="true"></mifosx-bancro-icon> All dates &middot; Totals follow the applied filters. Teller and
     payment figures count activity events.
   </p>
   <section class="filters" aria-labelledby="activity-filter-title">
@@ -116,9 +116,9 @@
       <label class="mine-checkbox"><input type="checkbox" formControlName="mine" /><span>My activity only</span></label>
       <div class="filter-actions">
         <button type="submit" class="bc-button bc-button-primary">
-          <fa-icon icon="check" aria-hidden="true"></fa-icon><span>Apply filters</span></button
+          <mifosx-bancro-icon icon="check" aria-hidden="true"></mifosx-bancro-icon><span>Apply filters</span></button
         ><button type="button" class="bc-button bc-button-secondary" (click)="reset()">
-          <fa-icon icon="undo" aria-hidden="true"></fa-icon><span>Reset</span>
+          <mifosx-bancro-icon icon="undo" aria-hidden="true"></mifosx-bancro-icon><span>Reset</span>
         </button>
       </div>
     </form>
@@ -148,7 +148,7 @@
           [class.selected]="selected?.id === a.id"
           [attr.aria-pressed]="selected?.id === a.id"
         >
-          <fa-icon icon="history" class="activity-event-icon" aria-hidden="true"></fa-icon>
+          <mifosx-bancro-icon icon="history" class="activity-event-icon" aria-hidden="true"></mifosx-bancro-icon>
           <span class="activity-main">
             <strong>{{ a.summary }}</strong>
             <span class="meta"
@@ -172,7 +172,7 @@
           aria-label="Close activity detail"
           (click)="selected = null"
         >
-          <fa-icon icon="times" aria-hidden="true"></fa-icon><span>Close</span>
+          <mifosx-bancro-icon icon="times" aria-hidden="true"></mifosx-bancro-icon><span>Close</span>
         </button>
       </header>
       <dl>

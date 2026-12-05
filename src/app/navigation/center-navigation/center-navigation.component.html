@@ -1,12 +1,12 @@
 <mat-card-header fxLayout="row" fxLayoutGap="5%" class="header">
-  <fa-icon class="main-icon" icon="building" size="3x"></fa-icon>
+  <mifosx-bancro-icon class="main-icon" icon="building" size="3x"></mifosx-bancro-icon>
   <mat-card-title-group>
     <div class="mat-typography">
       <mat-card-title>
         <h2>
           {{ centerData.name }}
           <span [className]="centerData.status.code | statusLookup">
-            <fa-icon matTooltip="{{ centerData.status.value }}" matTooltipPosition="right" icon="circle" size="lg"></fa-icon>
+            <mifosx-bancro-icon matTooltip="{{ centerData.status.value }}" matTooltipPosition="right" icon="circle" size="lg"></mifosx-bancro-icon>
           </span>
         </h2>
       </mat-card-title>
@@ -27,7 +27,7 @@
 <mat-card-content>
 
   <mat-tab-group>
-    <mat-tab label="Details">
+    <mat-tab><ng-template mat-tab-label><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>Details</ng-template>
       <div fxLayout="row wrap" class="content">
 
         <div fxFlex="50%" class="mat-body-strong">
@@ -113,11 +113,11 @@
       </div>
     </mat-tab>
 
-    <mat-tab label="Loan Accounts" *ngIf="centerAccountsData && centerAccountsData.loanAccounts">
+    <mat-tab *ngIf="centerAccountsData && centerAccountsData.loanAccounts"><ng-template mat-tab-label><mifosx-bancro-icon icon="money-bill-alt" aria-hidden="true"></mifosx-bancro-icon>Loan Accounts</ng-template>
       <mifosx-loan-account-table [loanAccountData]="centerAccountsData.loanAccounts"></mifosx-loan-account-table>
     </mat-tab>
 
-    <mat-tab label="Savings Accounts" *ngIf="centerAccountsData && centerAccountsData.savingsAccounts">
+    <mat-tab *ngIf="centerAccountsData && centerAccountsData.savingsAccounts"><ng-template mat-tab-label><mifosx-bancro-icon icon="piggy-bank" aria-hidden="true"></mifosx-bancro-icon>Savings Accounts</ng-template>
       <mifosx-savings-account-table [savingsAccountData]="centerAccountsData.savingsAccounts"></mifosx-savings-account-table>
     </mat-tab>
 

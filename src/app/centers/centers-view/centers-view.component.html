@@ -16,7 +16,7 @@
           <div fxFlex="5%" *ngIf="!(centerViewData.status.value==='Closed')">
             <button mat-icon-button [matMenuTriggerFor]="centerMenu" aria-label="Center actions" yPosition="below">
               <mat-icon matListIcon class="actions-menu">
-                <fa-icon icon="bars" size="sm" class="bancro-layout-a35b4d74"></fa-icon>
+                <mifosx-bancro-icon icon="bars" size="sm" class="bancro-layout-a35b4d74"></mifosx-bancro-icon>
               </mat-icon>
             </button>
           </div>
@@ -80,30 +80,30 @@
             <i class="fa fa-file"></i> {{"labels.buttons.Centers Saving Application" |translate}}
           </button>
         </span>
-        <button mat-menu-item [matMenuTriggerFor]="More"> {{"labels.buttons.More" |translate}} </button>
+        <button mat-menu-item [matMenuTriggerFor]="More"><mifosx-bancro-icon icon="cog"></mifosx-bancro-icon>  {{"labels.buttons.More" |translate}} </button>
         <mat-menu #More="matMenu">
           <span *ngIf="centerViewData.collectionMeetingCalendar">
             <button mat-menu-item *mifosxHasPermission="'SAVEORUPDATEATTENDANCE_MEETING'"
-              (click)="doAction('Attendance')"> {{"labels.buttons.Attendance" |translate}} </button>
+              (click)="doAction('Attendance')"><mifosx-bancro-icon icon="calendar"></mifosx-bancro-icon>  {{"labels.buttons.Attendance" |translate}} </button>
           </span>
           <span *ngIf="!(centerViewData.staffId)">
-            <button mat-menu-item *mifosxHasPermission="'ASSIGNSTAFF_GROUP'" (click)="doAction('Assign Staff')"> 
+            <button mat-menu-item *mifosxHasPermission="'ASSIGNSTAFF_GROUP'" (click)="doAction('Assign Staff')"><mifosx-bancro-icon icon="users"></mifosx-bancro-icon>  
               {{"labels.buttons.Assign Staff" |translate}} </button>
           </span>
           <span *ngIf="centerViewData.staffId">
-            <button mat-menu-item *mifosxHasPermission="'UNASSIGNSTAFF_GROUP'" (click)="doAction('Unassign Staff')">
+            <button mat-menu-item *mifosxHasPermission="'UNASSIGNSTAFF_GROUP'" (click)="doAction('Unassign Staff')"><mifosx-bancro-icon icon="users"></mifosx-bancro-icon> 
               {{"labels.buttons.Unassign Staff" |translate}} </button>
           </span>
           <span *ngIf="centerViewData.status.value==='Active'">
-            <button mat-menu-item *mifosxHasPermission="'DELETE_CENTER'" (click)="doAction('Delete')"> {{"labels.buttons.Delete " |translate}}</button>
+            <button mat-menu-item *mifosxHasPermission="'DELETE_CENTER'" (click)="doAction('Delete')"><mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>  {{"labels.buttons.Delete " |translate}}</button>
           </span>
-          <button mat-menu-item *mifosxHasPermission="'CLOSE_CENTER'" (click)="doAction('Close')"> {{"labels.buttons.Close" |translate}} </button>
+          <button mat-menu-item *mifosxHasPermission="'CLOSE_CENTER'" (click)="doAction('Close')"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>  {{"labels.buttons.Close" |translate}} </button>
           <span *ngIf="centerViewData.status.value==='Active' && !(centerViewData.collectionMeetingCalendar)">
-            <button mat-menu-item *mifosxHasPermission="'CREATE_MEETING'" (click)="doAction('Attach Meeting')"> 
+            <button mat-menu-item *mifosxHasPermission="'CREATE_MEETING'" (click)="doAction('Attach Meeting')"><mifosx-bancro-icon icon="calendar"></mifosx-bancro-icon>  
               {{"labels.buttons.Attach Meeting" |translate}} </button>
           </span>
           <button mat-menu-item *mifosxHasPermission="'READ_Staff Assignment History'"
-            (click)="doAction('Staff Assignment History')"> {{"labels.buttons.Staff Assignment History" |translate}} </button>
+            (click)="doAction('Staff Assignment History')"><mifosx-bancro-icon icon="users"></mifosx-bancro-icon>  {{"labels.buttons.Staff Assignment History" |translate}} </button>
         </mat-menu>
       </mat-menu>
     </mat-card-title-group>
@@ -112,17 +112,17 @@
   <mat-card-content>
     <nav mat-tab-nav-bar class="navigation-tabs">
       <a mat-tab-link [routerLink]="['./general']" routerLinkActive #general="routerLinkActive"
-        [active]="general.isActive">
+        [active]="general.isActive"><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>
         {{"labels.inputs.General" |translate}}
       </a>
       <a mat-tab-link *mifosxHasPermission="'READ_GROUPNOTE'" [routerLink]="['./notes']" routerLinkActive
-        #notes="routerLinkActive" [active]="notes.isActive">
+        #notes="routerLinkActive" [active]="notes.isActive"><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>
         {{"labels.inputs.Notes" |translate}}
       </a>
       <span *ngFor="let centerDatatable of centerDatatables">
         <a mat-tab-link *mifosxHasPermission="'READ_' + centerDatatable.registeredTableName"
           [routerLink]="['./datatables',centerDatatable.registeredTableName]" routerLinkActive
-          #datatable="routerLinkActive" [active]="datatable.isActive">
+          #datatable="routerLinkActive" [active]="datatable.isActive"><mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon>
           {{centerDatatable.registeredTableName}}
         </a>
       </span>

@@ -59,11 +59,11 @@
             (click)="expandChartSlabIndex = expandChartSlabIndex === chartSlabIndex ? null : chartSlabIndex"
           >
             <span *ngIf="expandChartSlabIndex !== chartSlabIndex">
-              <fa-icon icon="eye" class="m-r-10"></fa-icon>
+              <mifosx-bancro-icon icon="eye" class="m-r-10"></mifosx-bancro-icon>
               View Incentives
             </span>
             <span *ngIf="expandChartSlabIndex === chartSlabIndex">
-              <fa-icon icon="eye-slash" class="m-r-10"></fa-icon>
+              <mifosx-bancro-icon icon="eye-slash" class="m-r-10"></mifosx-bancro-icon>
               Hide Incentives
             </span>
           </button>
@@ -154,12 +154,12 @@
 
   <div fxLayout="row" class="margin-t" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="2%">
     <button type="button" mat-raised-button matStepperPrevious>
-      <fa-icon icon="arrow-left" class="m-r-10"></fa-icon>
+      <mifosx-bancro-icon icon="arrow-left" class="m-r-10"></mifosx-bancro-icon>
       Previous
     </button>
     <button type="button" mat-raised-button matStepperNext>
       Next
-      <fa-icon icon="arrow-right" class="m-l-10"></fa-icon>
+      <mifosx-bancro-icon icon="arrow-right" class="m-l-10"></mifosx-bancro-icon>
     </button>
   </div>
 </form>

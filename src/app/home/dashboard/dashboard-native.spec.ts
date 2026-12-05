@@ -43,7 +43,7 @@ describe('Native Bancro overview', () => {
     expect(page.querySelector('.metric-blue').textContent).toContain('350');
     expect(page.querySelector('mat-card, mat-form-field, mat-select, mat-button-toggle-group')).toBeNull();
     expect(page.querySelectorAll('select.bc-select').length).toBe(3);
-    page.querySelectorAll('button').forEach(button => expect(button.querySelector('fa-icon, .bc-spinner')).toBeTruthy());
+    page.querySelectorAll('button').forEach(button => expect(button.querySelector('mifosx-bancro-icon svg use, .bc-spinner')).toBeTruthy());
   });
 
   it('shows unavailable states instead of blank charts or fabricated zero amounts', () => {

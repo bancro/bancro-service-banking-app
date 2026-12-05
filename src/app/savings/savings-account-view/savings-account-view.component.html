@@ -49,7 +49,7 @@
               yPosition="below"
             >
               <mat-icon matListIcon class="actions-menu">
-                <fa-icon icon="bars" size="sm" class="bancro-layout-414b8b61"></fa-icon>
+                <mifosx-bancro-icon icon="bars" size="sm" class="bancro-layout-414b8b61"></mifosx-bancro-icon>
               </mat-icon>
             </button>
           </div>
@@ -77,17 +77,17 @@
         <ng-container *ngFor="let item of buttonConfig.singleButtons">
           <button mat-menu-item *mifosxHasPermission="item.taskPermissionName" (click)="doAction(item.name)">
             <mat-icon matListIcon class="!mr-2">
-              <fa-icon icon="{{ item.icon }}" size="sm"></fa-icon>
+              <mifosx-bancro-icon icon="{{ item.icon }}" size="sm"></mifosx-bancro-icon>
             </mat-icon>
             <span> {{ item.name }} </span>
           </button>
         </ng-container>
 
         <ng-container *ngIf="buttonConfig.options && !savingsAccountData.subStatus.block">
-          <button mat-menu-item [matMenuTriggerFor]="More">More</button>
+          <button mat-menu-item [matMenuTriggerFor]="More"><mifosx-bancro-icon icon="cog"></mifosx-bancro-icon> More</button>
           <mat-menu #More="matMenu">
             <span *ngFor="let option of buttonConfig.options">
-              <button mat-menu-item *mifosxHasPermission="option.taskPermissionName" (click)="doAction(option.name)">
+              <button mat-menu-item *mifosxHasPermission="option.taskPermissionName" (click)="doAction(option.name)"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon> 
                 {{ option.name }}
               </button>
             </span>
@@ -424,14 +424,14 @@
     </div>
 
     <nav mat-tab-nav-bar class="navigation-tabs mb-10" *ngIf="isActive">
-      <a mat-tab-link *mifosxHasPermission="'READ_JOINTWITHDRAWAL'" [routerLink]="['./joint-withdrawals']" routerLinkActive #joint="routerLinkActive" [active]="joint.isActive">Joint withdrawals</a>
+      <a mat-tab-link *mifosxHasPermission="'READ_JOINTWITHDRAWAL'" [routerLink]="['./joint-withdrawals']" routerLinkActive #joint="routerLinkActive" [active]="joint.isActive"><mifosx-bancro-icon icon="money-bill-alt" aria-hidden="true"></mifosx-bancro-icon>Joint withdrawals</a>
       <a
         mat-tab-link
         [routerLink]="['./transactions']"
         routerLinkActive
         #transactions="routerLinkActive"
         [active]="transactions.isActive"
-      >
+      ><mifosx-bancro-icon icon="exchange-alt" aria-hidden="true"></mifosx-bancro-icon>
         Transactions
       </a>
       <a
@@ -440,7 +440,7 @@
         routerLinkActive
         #charges="routerLinkActive"
         [active]="charges.isActive"
-      >
+      ><mifosx-bancro-icon icon="tag" aria-hidden="true"></mifosx-bancro-icon>
         Charges
       </a>
       <a
@@ -449,7 +449,7 @@
         routerLinkActive
         #savingsDocuments="routerLinkActive"
         [active]="savingsDocuments.isActive"
-      >
+      ><mifosx-bancro-icon icon="folder" aria-hidden="true"></mifosx-bancro-icon>
         Savings Documents
       </a>
       <a
@@ -459,7 +459,7 @@
         routerLinkActive
         #notes="routerLinkActive"
         [active]="notes.isActive"
-      >
+      ><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>
         Notes
       </a>
       <ng-container *mifosxHasPermission="'READ_SAVINGSACCOUNTCHARGE'">
@@ -470,7 +470,7 @@
           #standingInstructions="routerLinkActive"
           [active]="standingInstructions.isActive"
           *ngIf="savingsAccountData.clientId"
-        >
+        ><mifosx-bancro-icon icon="calendar" aria-hidden="true"></mifosx-bancro-icon>
           Standing Instructions
         </a>
       </ng-container>
@@ -482,7 +482,7 @@
           routerLinkActive
           #datatable="routerLinkActive"
           [active]="datatable.isActive"
-        >
+        ><mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon>
           {{ savingsDatatable.registeredTableName }}
         </a>
       </ng-container>

@@ -1,3 +1,4 @@
+import { finalize } from 'rxjs/operators';
 /** Angular Imports */
 import { Component, OnInit } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
@@ -14,9 +15,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-edit-tax-component',
   templateUrl: './edit-tax-component.component.html',
-  styleUrls: ['./edit-tax-component.component.scss']
+  styleUrls: ['./edit-tax-component.component.scss'],
 })
 export class EditTaxComponentComponent implements OnInit {
+  saving = false;
+  saveError = '';
 
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -36,12 +39,14 @@ export class EditTaxComponentComponent implements OnInit {
    * @param {Dates} dateUtils Date Utils to format date.
    * @param {SettingsService} settingsService Settings Service.
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private productsService: ProductsService,
-              private route: ActivatedRoute,
-              private router: Router,
-              private dateUtils: Dates,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private productsService: ProductsService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private dateUtils: Dates,
+    private settingsService: SettingsService,
+  ) {
     this.route.data.subscribe((data: { taxComponent: any }) => {
       this.taxComponentData = data.taxComponent;
     });
@@ -61,11 +66,18 @@ export class EditTaxComponentComponent implements OnInit {
    */
   editTaxComponent() {
     this.taxComponentForm = this.formBuilder.group({
-      'name': [this.taxComponentData.name, [Validators.required]],
-      'percentage': [this.taxComponentData.percentage, [Validators.required, Validators.pattern('^(0*[1-9][0-9]*(\\.[0-9]+)?|0+\\.[0-9]*[1-9][0-9]*)$'), Validators.max(100)]],
-      'startDate': [this.taxComponentData.startDate && new Date(this.taxComponentData.startDate)],
-      'creditAccountType': [{ value: this.taxComponentData.creditAccountType.value, disabled: true }],
-      'creditAccount': [{ value: this.taxComponentData.creditAccount.name, disabled: true }]
+      name: [this.taxComponentData.name, [Validators.required]],
+      percentage: [
+        this.taxComponentData.percentage,
+        [
+          Validators.required,
+          Validators.pattern('^(0*[1-9][0-9]*(\\.[0-9]+)?|0+\\.[0-9]*[1-9][0-9]*)$'),
+          Validators.max(100),
+        ],
+      ],
+      startDate: [this.taxComponentData.startDate && new Date(this.taxComponentData.startDate)],
+      creditAccountType: [{ value: this.taxComponentData.creditAccountType?.value || 'Not assigned', disabled: true }],
+      creditAccount: [{ value: this.taxComponentData.creditAccount?.name || 'Not assigned', disabled: true }],
     });
   }
 
@@ -74,6 +86,14 @@ export class EditTaxComponentComponent implements OnInit {
    * if successfull redirects to tax component.
    */
   submit() {
+    if (this.saving) {
+      return;
+    }
+    this.taxComponentForm.markAllAsTouched();
+    if (this.taxComponentForm.invalid) {
+      return;
+    }
+    this.saveError = '';
     const taxComponentFormData = this.taxComponentForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -84,11 +104,25 @@ export class EditTaxComponentComponent implements OnInit {
     const data = {
       ...taxComponentFormData,
       dateFormat,
-      locale
+      locale,
     };
-    this.productsService.updateTaxComponent(this.taxComponentData.id, data).subscribe((response: any) => {
-      this.router.navigate(['../../', response.resourceId], { relativeTo: this.route });
-    });
+    this.saving = true;
+    this.productsService
+      .updateTaxComponent(this.taxComponentData.id, data)
+      .pipe(finalize(() => (this.saving = false)))
+      .subscribe({
+        next: (response: any) => {
+          this.router.navigate(['../../', response.resourceId], { relativeTo: this.route });
+        },
+        error: (error: any) => {
+          this.saveError =
+            error?.error?.errors
+              ?.map((issue: any) => issue.defaultUserMessage)
+              .filter(Boolean)
+              .join(' ') ||
+            error?.error?.message ||
+            'We could not save these details. Your entries are still here; check them and try again.';
+        },
+      });
   }
-
 }

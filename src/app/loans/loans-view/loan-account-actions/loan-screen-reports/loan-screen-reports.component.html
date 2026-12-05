@@ -23,9 +23,9 @@
         </div>
 
         <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-          <button type="button" mat-raised-button [routerLink]="['../../general']">Cancel</button>
+          <button type="button" mat-raised-button [routerLink]="['../../general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
           <button mat-raised-button color="primary" [disabled]="!loanScreenReportForm.valid">
-            <fa-icon icon="cogs" size="sm" class="m-r-10"></fa-icon>Generate Report
+            <mifosx-bancro-icon icon="cogs" size="sm" class="m-r-10"></mifosx-bancro-icon>Generate Report
           </button>
         </mat-card-actions>
 
@@ -43,7 +43,7 @@
 
     <div fxLayoutAlign="end">
       <button mat-stroked-button color="primary" [disabled]="!template" (click)="print()">
-        <fa-icon icon="file" class="m-r-10"></fa-icon>
+        <mifosx-bancro-icon icon="file" class="m-r-10"></mifosx-bancro-icon>
         Print
       </button>
     </div>

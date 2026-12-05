@@ -1,154 +1,209 @@
-<div class="container" [class.small-width-container]="userType.value === 'Existing User'">
-
-  <mat-card class="shadow-none">
-
-    <mat-card-header class="m-b-20">
-      <mat-radio-group fxLayout="row" fxLayoutGap="20px" [formControl]="userType">
-        <mat-radio-button *ngFor="let type of userTypes" [value]="type">
-          {{ type }}
-        </mat-radio-button>
-      </mat-radio-group>
-    </mat-card-header>
-
-    <div *ngIf="userType.value === 'Existing User'">
-
-      <form [formGroup]="createUserForm">
-
-        <mat-card-content>
-
-          <div fxLayout="column">
-
-             <mat-form-field appearance="outline" >
-              <mat-label>{{ 'labels.inputs.Office'  |translate}}</mat-label>
-              <mat-select required formControlName="officeId">
-                <mat-option *ngFor="let office of offices" [value]="office.id">
-                  {{ office.name }}
-                </mat-option>
-              </mat-select>
-              <mat-error *ngIf="createUserForm.controls.officeId.hasError('required')">
-                {{ 'labels.inputs.Office'  |translate}} {{ 'labels.commons.is'  |translate}} <strong>{{ 'labels.commons.required'  |translate}}</strong>
-              </mat-error>
-            </mat-form-field>
-
-             <mat-form-field appearance="outline" >
-              <mat-label>{{ 'labels.inputs.Staff'  |translate}}</mat-label>
-              <mat-select formControlName="staffId">
-                <mat-option *ngFor="let staff of staffOptions" [value]="staff.id">
-                  {{ staff.displayName }}
-                </mat-option>
-              </mat-select>
-            </mat-form-field>
-
-             <mat-form-field appearance="outline" >
-              <mat-label>{{ 'labels.inputs.Client'  |translate}}</mat-label>
-              <mat-select>
-                <mat-option *ngFor="let client of clientData" [value]="client">
-                  {{ client }}
-                </mat-option>
-              </mat-select>
-            </mat-form-field>
-
+<section class="bc-page" *ngIf="!unavailable; else unavailableUser">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">SELF SERVICE / CUSTOMER ACCESS</p>
+      <h1>{{ editing ? 'Edit customer sign-in' : 'Create customer sign-in' }}<span>.</span></h1>
+      <p>Link the customer records and choose the permitted self-service roles.</p>
+    </div>
+    <a class="bc-button bc-button-secondary" [routerLink]="cancelRoute"
+      ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Back</a
+    >
+  </header>
+  <p class="form-feedback form-error" role="alert" *ngIf="saveError">{{ saveError }}</p>
+  <p class="form-feedback" role="status" *ngIf="successMessage">{{ successMessage }}</p>
+  <form [formGroup]="form" (ngSubmit)="review()">
+    <fieldset [disabled]="reviewing || saving || accepted">
+      <section class="bc-panel">
+        <div class="bc-panel-heading">
+          <div>
+            <h2>Sign-in details</h2>
+            <p>Fields marked * are required.</p>
           </div>
-
-        </mat-card-content>
-
-        <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-          <button type="button" mat-raised-button [routerLink]="['../']">{{'labels.buttons.Cancel'  |translate}}</button>
-          <button mat-raised-button color="accent">
-            <fa-icon icon="lock-open" class="m-r-10"></fa-icon>
-            {{'labels.buttons.Activate Self Service User'  |translate}}
+        </div>
+        <div class="user-form-grid">
+          <label
+            >Username *<input formControlName="username" autocomplete="off" maxlength="100" /><small
+              *ngIf="form.get('username').touched && form.get('username').invalid"
+              >Enter a username without spaces.</small
+            ></label
+          >
+          <label
+            >Email (optional)<input formControlName="email" type="email" autocomplete="off" maxlength="100" /><small
+              *ngIf="form.get('email').touched && form.get('email').invalid"
+              >Enter a valid email address.</small
+            ></label
+          >
+          <label
+            >First name *<input formControlName="firstname" maxlength="100" /><small
+              *ngIf="form.get('firstname').touched && form.get('firstname').invalid"
+              >First name is required.</small
+            ></label
+          >
+          <label
+            >Last name *<input formControlName="lastname" maxlength="100" /><small
+              *ngIf="form.get('lastname').touched && form.get('lastname').invalid"
+              >Last name is required.</small
+            ></label
+          >
+          <label
+            >Office *<select formControlName="officeId">
+              <option value="" disabled>Choose an office</option>
+              <option *ngFor="let office of offices" [ngValue]="office.id">{{ office.name }}</option>
+            </select></label
+          >
+          <ng-container *ngIf="!editing"
+            ><label
+              >Password *<input formControlName="password" type="password" autocomplete="new-password" /><small
+                >Use at least eight characters. Your organisation's password rules also apply.</small
+              ></label
+            ><label
+              >Repeat password *<input
+                formControlName="repeatPassword"
+                type="password"
+                autocomplete="new-password"
+              /><small *ngIf="form.get('repeatPassword').touched && form.hasError('passwordsDoNotMatch')"
+                >Passwords must match.</small
+              ></label
+            ></ng-container
+          >
+        </div>
+      </section>
+      <section class="bc-panel">
+        <div class="bc-panel-heading">
+          <div>
+            <h2>Self-service roles</h2>
+            <p>Choose at least one customer role.</p>
+          </div>
+        </div>
+        <div class="role-options">
+          <p class="form-feedback" *ngIf="unavailableRoles.length">This user has existing roles outside the customer role list. Review them below and explicitly remove them before choosing replacement customer roles. Cancel keeps the current access unchanged.</p>
+          <label *ngFor="let role of unavailableRoles"><input type="checkbox" checked (change)="toggleRole(role.id, false)" /><span>{{ role.name }}<small>Existing role · unavailable for customer sign-ins</small></span></label>
+          <label *ngFor="let role of roles"
+            ><input
+              type="checkbox"
+              [checked]="form.value.roles.includes(role.id)"
+              (change)="toggleRole(role.id, $event.target.checked)"
+            /><span
+              >{{ role.name }}<small>{{ role.description }}</small></span
+            ></label
+          >
+          <p class="form-feedback" *ngIf="!roles.length">
+            No self-service roles are configured. An administrator must configure a customer role before this user can
+            be saved.
+          </p>
+        </div>
+      </section>
+      <section class="bc-panel">
+        <div class="bc-panel-heading">
+          <div>
+            <h2>Linked customers</h2>
+            <p>Select the records this sign-in may access. At least one is required.</p>
+          </div>
+        </div>
+        <div class="customer-search">
+          <label
+            >Find a customer<input
+              [value]="searchText"
+              (input)="searchChanged($event.target.value)"
+              placeholder="Name, client ID or client number"
+              (keydown.enter)="$event.preventDefault(); searchClients()" /></label
+          ><button
+            type="button"
+            class="bc-button bc-button-secondary"
+            (click)="searchClients()"
+            [disabled]="searching || !searchText.trim()"
+          >
+            <mifosx-bancro-icon icon="search"></mifosx-bancro-icon>{{ searching ? 'Searching…' : 'Search' }}
           </button>
-        </mat-card-actions>
-
-      </form>
-
+        </div>
+        <p class="form-feedback form-error" role="alert" *ngIf="searchError">{{ searchError }}</p>
+        <p class="form-feedback" *ngIf="searched && !clientResults.length">No matching customers.</p>
+        <p class="form-feedback" *ngIf="hasMore">More customers match. Refine your search to narrow the list.</p>
+        <ul class="customer-options" *ngIf="clientResults.length">
+          <li *ngFor="let client of clientResults">
+            <div>
+              <strong>{{ client.displayName || client.name }}</strong
+              ><small
+                >{{ client.accountNumber || client.accountNo }} · Client ID {{ client.id }} ·
+                {{ client.officeName }}</small
+              >
+            </div>
+            <button
+              type="button"
+              class="bc-button bc-button-secondary"
+              (click)="addClient(client)"
+              [attr.aria-label]="'Link client ' + client.id"
+            >
+              <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Link
+            </button>
+          </li>
+        </ul>
+        <ul class="selected-customers">
+          <li *ngFor="let client of selectedClients">
+            <div>
+              <strong>{{ client.displayName || client.name || 'Client ' + client.id }}</strong
+              ><small>Client ID {{ client.id }} · {{ client.accountNumber || client.accountNo }}</small>
+            </div>
+            <button
+              type="button"
+              class="bc-button bc-button-quiet"
+              (click)="removeClient(client.id)"
+              [attr.aria-label]="'Unlink client ' + client.id"
+            >
+              <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Remove
+            </button>
+          </li>
+          <li *ngIf="!selectedClients.length">No customers linked yet.</li>
+        </ul>
+      </section>
+    </fieldset>
+    <section class="bc-panel review-confirmation" *ngIf="reviewing && !accepted">
+      <div class="bc-panel-heading">
+        <div>
+          <h2>Review access</h2>
+          <p>
+            {{ form.value.username }} will have the selected roles and access to {{ selectedClients.length }} linked
+            customer record(s). Review them before saving.
+          </p>
+        </div>
+      </div>
+    </section>
+    <div class="user-form-actions">
+      <a class="bc-button bc-button-secondary" [routerLink]="cancelRoute" *ngIf="!saving"
+        ><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>{{ accepted ? 'Close' : 'Cancel' }}</a
+      ><button
+        type="button"
+        class="bc-button bc-button-secondary"
+        *ngIf="reviewing && !accepted"
+        [disabled]="saving"
+        (click)="reviewing = false"
+      >
+        <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Keep editing</button
+      ><ng-container *mifosxHasPermission="editing ? 'UPDATE_USER' : 'CREATE_USER'"
+        ><button
+          type="button"
+          (click)="reviewing ? submit() : review()"
+          class="bc-button bc-button-primary"
+          [disabled]="saving || !valid"
+          *ngIf="!accepted"
+        >
+          <mifosx-bancro-icon [icon]="reviewing ? 'check' : 'eye'"></mifosx-bancro-icon
+          >{{ saving ? 'Saving…' : reviewing ? (editing ? 'Save changes' : 'Create user') : 'Review access' }}
+        </button></ng-container
+      >
     </div>
-
-    <div *ngIf="userType.value === 'New User'">
-
-      <form [formGroup]="createUserForm">
-
-        <mat-card-content>
-
-          <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
-
-             <mat-form-field appearance="outline" >
-              <mat-label>{{ 'labels.inputs.Office'  |translate}}</mat-label>
-              <mat-select required formControlName="officeId">
-                <mat-option *ngFor="let office of offices" [value]="office.id">
-                  {{ office.name }}
-                </mat-option>
-              </mat-select>
-              <mat-error *ngIf="createUserForm.controls.officeId.hasError('required')">
-                {{ 'labels.inputs.Office'  |translate}} {{ 'labels.commons.is'  |translate}} <strong>{{ 'labels.commons.required'  |translate}}</strong>
-              </mat-error>
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  fxFlex="48%">
-              <mat-label>{{ 'labels.inputs.Staff'  |translate}}</mat-label>
-              <mat-select formControlName="staffId">
-                <mat-option *ngFor="let staff of staffOptions" [value]="staff.id">
-                  {{ staff.displayName }}
-                </mat-option>
-              </mat-select>
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  fxFlex="48%">
-              <mat-label>{{ 'labels.inputs.User Name'  |translate}}</mat-label>
-              <input type="text" matInput>
-            </mat-form-field>
-
-            <span fxFlex="48%" fxHide.lt-md></span>
-
-             <mat-form-field appearance="outline"  fxFlex="48%">
-              <mat-label>{{ 'labels.inputs.First Name'  |translate}}</mat-label>
-              <input type="text" matInput>
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  fxFlex="48%">
-              <mat-label>{{ 'labels.inputs.Last Name'  |translate}}</mat-label>
-              <input type="text" matInput>
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  fxFlex="48%">
-              <mat-label>{{ 'labels.inputs.Gender'  |translate}}</mat-label>
-              <mat-select>
-                <mat-option *ngFor="let gender of genderData" [value]="gender">
-                  {{ gender }}
-                </mat-option>
-              </mat-select>
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  fxFlex="48%" (click)="dateOfBirthDatePicker.open()">
-              <mat-label>{{ 'labels.inputs.Date of Birth'  |translate}}</mat-label>
-              <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="dateOfBirthDatePicker">
-              <mat-datepicker-toggle matSuffix [for]="dateOfBirthDatePicker"></mat-datepicker-toggle>
-              <mat-datepicker #dateOfBirthDatePicker></mat-datepicker>
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  fxFlex="48%">
-              <mat-label>{{ 'labels.inputs.Email'  |translate}}</mat-label>
-              <input type="email" matInput>
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  fxFlex="48%">
-              <mat-label>{{ 'labels.inputs.Mobile No'  |translate}}</mat-label>
-              <input type="tel" matInput>
-            </mat-form-field>
-
-          </div>
-
-        </mat-card-content>
-
-        <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-          <button type="button" mat-raised-button [routerLink]="['../']">{{'labels.buttons.Cancel'  |translate}}</button>
-          <button mat-raised-button color="primary">{{'labels.buttons.Submit'  |translate}}</button>
-        </mat-card-actions>
-
-      </form>
-
-    </div>
-
-  </mat-card>
-
-</div>
+  </form>
+</section>
+<ng-template #unavailableUser
+  ><section class="bc-page">
+    <header class="bc-page-header">
+      <div>
+        <h1>User unavailable</h1>
+        <p>Select a self-service user from the directory.</p>
+      </div>
+    </header>
+    <a class="bc-button bc-button-secondary" routerLink="/self-service/users"
+      ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>All users</a
+    >
+  </section></ng-template
+>

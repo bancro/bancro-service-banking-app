@@ -1,11 +1,11 @@
 <div class="product-workspace">
-  <nav class="product-tabs" aria-label="Loan product sections">
+  <nav *ngIf="!editing" class="product-tabs" aria-label="Loan product sections">
     <a
       [routerLink]="['./general']"
       routerLinkActive="is-active"
       #general="routerLinkActive"
       [attr.aria-current]="general.isActive ? 'page' : null"
-      ><fa-icon icon="cog" aria-hidden="true"></fa-icon><span>General</span></a
+      ><mifosx-bancro-icon icon="cog" aria-hidden="true"></mifosx-bancro-icon><span>General</span></a
     ><ng-container *ngFor="let loanProductDatatable of loanProductDatatables"
       ><a
         [routerLink]="['./datatables', loanProductDatatable.registeredTableName]"
@@ -13,7 +13,7 @@
         #datatable="routerLinkActive"
         [attr.aria-current]="datatable.isActive ? 'page' : null"
         *mifosxHasPermission="'READ_' + loanProductDatatable.registeredTableName"
-        ><fa-icon icon="table" aria-hidden="true"></fa-icon
+        ><mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon
         ><span>{{ loanProductDatatable.registeredTableName }}</span></a
       ></ng-container
     >

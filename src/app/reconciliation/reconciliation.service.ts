@@ -29,6 +29,38 @@ export class ReconciliationService {
     return this.http.get(`/bancro/reconciliation/batches/${id}`);
   }
 
+  batchLinesPage(id: string, offset: number, limit: number): Observable<any> {
+    const params = new HttpParams().set('offset', String(offset)).set('limit', String(limit));
+    return this.http.get(`/bancro/reconciliation/batches/${id}/lines`, { params });
+  }
+
+  batchPage(fromDate: string, toDate: string, rail: string, offset: number, limit: number): Observable<any> {
+    const params = this.pageParams(fromDate, toDate, rail, offset, limit);
+    return this.http.get('/bancro/reconciliation/batches', { params });
+  }
+
+  exceptionPage(
+    fromDate: string,
+    toDate: string,
+    rail: string,
+    resolutionStatus: string,
+    offset: number,
+    limit: number,
+  ): Observable<any> {
+    const params = this.pageParams(fromDate, toDate, rail, offset, limit).set('resolutionStatus', resolutionStatus);
+    return this.http.get('/bancro/reconciliation/exceptions', { params });
+  }
+
+  private pageParams(fromDate: string, toDate: string, rail: string, offset: number, limit: number): HttpParams {
+    return new HttpParams()
+      .set('paged', 'true')
+      .set('fromDate', fromDate)
+      .set('toDate', toDate)
+      .set('rail', rail)
+      .set('offset', String(offset))
+      .set('limit', String(limit));
+  }
+
   createBatch(payload: any): Observable<any> {
     return this.http.post('/bancro/reconciliation/batches', payload);
   }
@@ -38,8 +70,8 @@ export class ReconciliationService {
       '/bancro/reconciliation/batches/simulator',
       {},
       {
-        params: new HttpParams().set('settlementDate', settlementDate).set('scenario', scenario).set('rail', rail)
-      }
+        params: new HttpParams().set('settlementDate', settlementDate).set('scenario', scenario).set('rail', rail),
+      },
     );
   }
 

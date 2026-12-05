@@ -1,5 +1,6 @@
+import { submitProduct } from 'app/products/product-save';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { finalize, timeout, map } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 /** Angular Imports */
 import { inject, Component, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -19,19 +20,26 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-create-saving-product',
   templateUrl: './create-saving-product.component.html',
-  styleUrls: ['./create-saving-product.component.scss']
+  styleUrls: ['./create-saving-product.component.scss'],
 })
 export class CreateSavingProductComponent implements OnInit {
-  readonly orientation$ = inject(BreakpointObserver).observe('(max-width: 767px)').pipe(map(state => state.matches ? 'vertical' as const : 'horizontal' as const));
+  readonly orientation$ = inject(BreakpointObserver)
+    .observe('(max-width: 767px)')
+    .pipe(map((state) => (state.matches ? ('vertical' as const) : ('horizontal' as const))));
   saving = false;
   saveError = '';
 
-  @ViewChild(SavingProductDetailsStepComponent, { static: true }) savingProductDetailsStep: SavingProductDetailsStepComponent;
-  @ViewChild(SavingProductCurrencyStepComponent, { static: true }) savingProductCurrencyStep: SavingProductCurrencyStepComponent;
+  @ViewChild(SavingProductDetailsStepComponent, { static: true })
+  savingProductDetailsStep: SavingProductDetailsStepComponent;
+  @ViewChild(SavingProductCurrencyStepComponent, { static: true })
+  savingProductCurrencyStep: SavingProductCurrencyStepComponent;
   @ViewChild(SavingProductTermsStepComponent, { static: true }) savingProductTermsStep: SavingProductTermsStepComponent;
-  @ViewChild(SavingProductSettingsStepComponent, { static: true }) savingProductSettingsStep: SavingProductSettingsStepComponent;
-  @ViewChild(SavingProductChargesStepComponent, { static: true }) savingProductChargesStep: SavingProductChargesStepComponent;
-  @ViewChild(SavingProductAccountingStepComponent, { static: true }) savingProductAccountingStep: SavingProductAccountingStepComponent;
+  @ViewChild(SavingProductSettingsStepComponent, { static: true })
+  savingProductSettingsStep: SavingProductSettingsStepComponent;
+  @ViewChild(SavingProductChargesStepComponent, { static: true })
+  savingProductChargesStep: SavingProductChargesStepComponent;
+  @ViewChild(SavingProductAccountingStepComponent, { static: true })
+  savingProductAccountingStep: SavingProductAccountingStepComponent;
 
   savingProductsTemplate: any;
   accountingRuleData = ['None', 'Cash'];
@@ -43,17 +51,18 @@ export class CreateSavingProductComponent implements OnInit {
    * @param {SettingsService} settingsService Settings Service.
    */
 
-  constructor(private route: ActivatedRoute,
-              private productsService: ProductsService,
-              private router: Router,
-              private settingsService: SettingsService) {
+  constructor(
+    private route: ActivatedRoute,
+    private productsService: ProductsService,
+    private router: Router,
+    private settingsService: SettingsService,
+  ) {
     this.route.data.subscribe((data: { savingProductsTemplate: any }) => {
       this.savingProductsTemplate = data.savingProductsTemplate;
     });
   }
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   get savingProductDetailsForm() {
     return this.savingProductDetailsStep.savingProductDetailsForm;
@@ -92,26 +101,27 @@ export class CreateSavingProductComponent implements OnInit {
       ...this.savingProductTermsStep.savingProductTerms,
       ...this.savingProductSettingsStep.savingProductSettings,
       ...this.savingProductChargesStep.savingProductCharges,
-      ...this.savingProductAccountingStep.savingProductAccounting
+      ...this.savingProductAccountingStep.savingProductAccounting,
     };
   }
 
   submit() {
-    if (this.saving) { return; }
-    if (!this.savingProductFormValid) { this.saveError = 'Complete the required fields in each section before saving.'; return; }
-    this.saving = true; this.saveError = '';
+    submitProduct(
+      this,
+      this.savingProductFormValid,
+      () => {
+        const savingProduct = {
+          ...this.savingProduct,
+          charges: this.savingProduct.charges.map((charge: any) => ({ id: charge.id })),
+          locale: this.settingsService.language.code, // locale required for nominalAnnualInterestRate
+        };
+        delete savingProduct.advancedAccountingRules;
 
-    // TODO: Update once language and date settings are setup
-    const savingProduct = {
-      ...this.savingProduct,
-      charges: this.savingProduct.charges.map((charge: any) => ({ id: charge.id })),
-      locale: this.settingsService.language.code // locale required for nominalAnnualInterestRate
-    };
-    delete savingProduct.advancedAccountingRules;
-    this.productsService.createSavingProduct(savingProduct).pipe(timeout(60000), finalize(() => this.saving = false)).subscribe({
-        next: (response: any) => { this.router.navigate(['../', response.resourceId], { relativeTo: this.route }); },
-        error: (error: any) => { this.saveError = error?.error?.defaultUserMessage || 'The product could not be confirmed as saved. Your entries are preserved. Check the product list before retrying after a timeout.'; }
-      });
+        return this.productsService.createSavingProduct(savingProduct);
+      },
+      (response: any) => {
+        this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
+      },
+    );
   }
-
 }

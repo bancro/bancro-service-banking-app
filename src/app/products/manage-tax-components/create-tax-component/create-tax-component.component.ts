@@ -1,3 +1,4 @@
+import { finalize } from 'rxjs/operators';
 /** Angular Imports */
 import { Component, OnInit } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormControl } from '@angular/forms';
@@ -14,9 +15,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-create-tax-component',
   templateUrl: './create-tax-component.component.html',
-  styleUrls: ['./create-tax-component.component.scss']
+  styleUrls: ['./create-tax-component.component.scss'],
 })
 export class CreateTaxComponentComponent implements OnInit {
+  saving = false;
+  saveError = '';
 
   /** Minimum start date allowed. */
   minDate = new Date();
@@ -44,12 +47,14 @@ export class CreateTaxComponentComponent implements OnInit {
    * @param {Dates} dateUtils Date Utils to format date.
    * @param {SettingsService} settingsService Settings Service.
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private productsService: ProductsService,
-              private route: ActivatedRoute,
-              private router: Router,
-              private dateUtils: Dates,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private productsService: ProductsService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private dateUtils: Dates,
+    private settingsService: SettingsService,
+  ) {
     this.route.data.subscribe((data: { taxComponentTemplate: any }) => {
       this.taxComponentTemplateData = data.taxComponentTemplate;
     });
@@ -71,11 +76,18 @@ export class CreateTaxComponentComponent implements OnInit {
   createTaxComponentForm() {
     this.creditAccountTypeData = this.debitAccountTypeData = this.taxComponentTemplateData.glAccountTypeOptions;
     this.taxComponentForm = this.formBuilder.group({
-      'name': ['', Validators.required],
-      'percentage': ['', [Validators.required, Validators.pattern('^(0*[1-9][0-9]*(\\.[0-9]+)?|0+\\.[0-9]*[1-9][0-9]*)$'), Validators.max(100)]],
-      'creditAccountType': [''],
-      'debitAccountType': [''],
-      'startDate': ['', Validators.required],
+      name: ['', Validators.required],
+      percentage: [
+        '',
+        [
+          Validators.required,
+          Validators.pattern('^(0*[1-9][0-9]*(\\.[0-9]+)?|0+\\.[0-9]*[1-9][0-9]*)$'),
+          Validators.max(100),
+        ],
+      ],
+      creditAccountType: [''],
+      debitAccountType: [''],
+      startDate: ['', Validators.required],
     });
   }
 
@@ -83,13 +95,21 @@ export class CreateTaxComponentComponent implements OnInit {
    * Sets the conditional controls of the tax Component form
    */
   setConditionalControls() {
-    this.taxComponentForm.get('debitAccountType').valueChanges.subscribe(debitAccountTypeId => {
+    this.taxComponentForm.get('debitAccountType').valueChanges.subscribe((debitAccountTypeId) => {
       this.debitAccountData = this.getAccountsData(debitAccountTypeId);
-      this.taxComponentForm.addControl('debitAcountId', new UntypedFormControl('', Validators.required));
+      if (debitAccountTypeId) {
+        this.taxComponentForm.setControl('debitAcountId', new UntypedFormControl('', Validators.required));
+      } else {
+        this.taxComponentForm.removeControl('debitAcountId');
+      }
     });
-    this.taxComponentForm.get('creditAccountType').valueChanges.subscribe(creditAccountTypeId => {
+    this.taxComponentForm.get('creditAccountType').valueChanges.subscribe((creditAccountTypeId) => {
       this.creditAccountData = this.getAccountsData(creditAccountTypeId);
-      this.taxComponentForm.addControl('creditAcountId', new UntypedFormControl('', Validators.required));
+      if (creditAccountTypeId) {
+        this.taxComponentForm.setControl('creditAcountId', new UntypedFormControl('', Validators.required));
+      } else {
+        this.taxComponentForm.removeControl('creditAcountId');
+      }
     });
   }
 
@@ -117,6 +137,14 @@ export class CreateTaxComponentComponent implements OnInit {
    * if successful redirects to Tax Components.
    */
   submit() {
+    if (this.saving) {
+      return;
+    }
+    this.taxComponentForm.markAllAsTouched();
+    if (this.taxComponentForm.invalid) {
+      return;
+    }
+    this.saveError = '';
     const taxComponentFormData = this.taxComponentForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -127,10 +155,25 @@ export class CreateTaxComponentComponent implements OnInit {
     const data = {
       ...taxComponentFormData,
       dateFormat,
-      locale
+      locale,
     };
-    this.productsService.createTaxComponent(data).subscribe((response: any) => {
-      this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
-    });
+    this.saving = true;
+    this.productsService
+      .createTaxComponent(data)
+      .pipe(finalize(() => (this.saving = false)))
+      .subscribe({
+        next: (response: any) => {
+          this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
+        },
+        error: (error: any) => {
+          this.saveError =
+            error?.error?.errors
+              ?.map((issue: any) => issue.defaultUserMessage)
+              .filter(Boolean)
+              .join(' ') ||
+            error?.error?.message ||
+            'We could not save these details. Your entries are still here; check them and try again.';
+        },
+      });
   }
 }

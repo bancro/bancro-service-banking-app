@@ -1,10 +1,10 @@
 <mat-tab-group [selectedIndex]="customFormsSelected ? 1 : 0">
-  <mat-tab label="Standard imports">
+  <mat-tab><ng-template mat-tab-label><mifosx-bancro-icon icon="upload" aria-hidden="true"></mifosx-bancro-icon>Standard imports</ng-template>
     <section class="import-hub" aria-labelledby="standard-import-title">
       <header><span>BRING YOUR DATA INTO BANCRO</span><h1 id="standard-import-title">Choose what you want to import.</h1><p>Use the current template from the selected import screen. It includes the fields and available values supported by your backend.</p></header>
-      <div class="import-guidance"><mat-icon aria-hidden="true">info</mat-icon><p>Creating customers, accounts or transactions? Choose an option below. Adding extra information to existing records? Open <strong>Custom data forms</strong>. Customer imports explicitly distinguish people and entities.</p></div>
-      <div class="import-options"><ng-container *ngFor="let item of imports"><a *mifosxHasPermission="item.permission" [routerLink]="['/organization/bulk-import', item.name]" class="import-option"><mat-icon aria-hidden="true">upload_file</mat-icon><span><strong>{{item.name}}</strong><small>Template, upload and processing results</small></span><mat-icon aria-hidden="true">arrow_forward</mat-icon></a></ng-container></div>
+      <div class="import-guidance"><mifosx-bancro-icon icon="info"></mifosx-bancro-icon><p>Creating customers, accounts or transactions? Choose an option below. Adding extra information to existing records? Open <strong>Custom data forms</strong>. Customer imports explicitly distinguish people and entities.</p></div>
+      <div class="import-options"><ng-container *ngFor="let item of imports"><a *mifosxHasPermission="item.permission" [routerLink]="['/organization/bulk-import', item.name]" class="import-option"><mifosx-bancro-icon icon="upload"></mifosx-bancro-icon><span><strong>{{item.name}}</strong><small>Template, upload and processing results</small></span><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon></a></ng-container></div>
     </section>
   </mat-tab>
-  <mat-tab label="Custom data forms"><mifosx-form-import></mifosx-form-import></mat-tab>
+  <mat-tab><ng-template mat-tab-label><mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon>Custom data forms</ng-template><mifosx-form-import></mifosx-form-import></mat-tab>
 </mat-tab-group>

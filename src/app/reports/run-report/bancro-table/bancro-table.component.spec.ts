@@ -54,4 +54,18 @@ describe('BancroReportTableComponent export recovery', () => {
     component.ngOnDestroy();
     expect(pending.observers.length).toBe(0);
   });
+  it('requests backend pages while exports retain the original full-result filters', () => {
+    component.changePage({ pageIndex: 2, pageSize: 25, length: 350 });
+    expect(reports.getPagedReportData).toHaveBeenCalledWith('Client Listing', { R_selectoffice: 1 }, 50, 25);
+    component.exportFile('csv');
+    expect(reports.exportReport).toHaveBeenCalledWith('Client Listing', { R_selectoffice: 1 }, 'csv');
+  });
+  it('formats date cells and nulls without changing numeric identifiers', () => {
+    component.columnTypes = ['DATE', 'INTEGER', 'DECIMAL'];
+    expect(component.displayValue([2026, 12, 3], 0)).toBe('2026-12-03');
+    expect(component.displayValue(null, 0)).toBe('\u2014');
+    expect(component.displayValue(0, 1)).toBe('0');
+    expect(component.displayValue(1000, 2)).toBe('1,000.00');
+  });
+
 });

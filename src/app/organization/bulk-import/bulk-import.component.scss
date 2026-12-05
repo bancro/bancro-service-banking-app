@@ -1,24 +1,4 @@
-.bulk-import-hub {
-  padding: 24px;
-}
-
-header {
-  padding: 24px;
-  background: #eff6f0;
-  border-radius: 16px;
-  margin-bottom: 24px;
-}
-
-header span {
-  color: #24533a;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-}
-
-p {
-  max-width: 800px;
-  line-height: 1.6;
-}
+@import "../../../assets/styles/bancro-workspace";
 
 .import-grid {
   display: grid;
@@ -32,9 +12,9 @@ p {
   gap: 14px;
   padding: 22px;
   background: #fff;
-  color: #18402c;
-  border: 1px solid #dae6dd;
-  border-radius: 14px;
+  color: var(--bancro-ink);
+  border: 1px solid var(--bancro-line);
+  border-radius: 16px;
   text-decoration: none;
 }
 
@@ -42,9 +22,15 @@ p {
   flex: 1;
 }
 
+.import-card mifosx-bancro-icon {
+  color: var(--bancro-brand);
+  font-size: 20px;
+}
+
 .import-card:hover,
 .import-card:focus-visible {
-  border-color: #296b49;
+  border-color: var(--bancro-brand);
+  background: var(--bancro-brand-soft);
   outline-offset: 3px;
 }
 

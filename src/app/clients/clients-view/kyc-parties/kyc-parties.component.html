@@ -13,7 +13,7 @@
       </div>
     </div>
     <span class="kyc-count" *ngIf="!loading"
-      >{{ model.parties.length }} linked {{ model.parties.length === 1 ? "party" : "parties" }}</span
+      >{{ model.parties.length }} linked {{ model.parties.length === 1 ? 'party' : 'parties' }}</span
     >
   </header>
   <div class="kyc-notice kyc-error" role="alert" *ngIf="error">{{ error }}</div>
@@ -66,20 +66,76 @@
           </option>
         </select>
       </div>
-      <div class="kyc-field">
-        <label for="kyc-client">Party's client ID <span aria-hidden="true">*</span></label
-        ><input
+      <div class="kyc-field kyc-client-picker" (focusout)="clientSearchFocusOut($event)">
+        <label for="kyc-client">Find a client <span aria-hidden="true">*</span></label>
+        <input
           id="kyc-client"
-          type="number"
-          min="1"
-          step="1"
-          name="person"
-          [(ngModel)]="personId"
-          placeholder="e.g. 1042"
+          type="text"
+          name="personSearch"
+          [ngModel]="clientQuery"
+          (ngModelChange)="searchClients($event)"
+          (keydown)="clientSearchKeydown($event)"
+          (focus)="clientSearchOpen = !!clientQuery.trim() && !selectedClient"
+          placeholder="Client ID, name or number"
           [disabled]="busy || loading"
           required
-          aria-describedby="kyc-client-help"
-        /><small id="kyc-client-help">Use an existing client's numeric ID.</small>
+          autocomplete="off"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-haspopup="listbox"
+          [attr.aria-expanded]="clientSearchOpen"
+          [attr.aria-controls]="clientSearchOpen ? 'kyc-client-results' : null"
+          [attr.aria-activedescendant]="
+            clientSearchOpen && activeClientIndex >= 0 ? 'kyc-client-option-' + activeClientIndex : null
+          "
+          aria-describedby="kyc-client-help kyc-client-status"
+        />
+        <small id="kyc-client-help">Search, then select the person to link.</small>
+        <div class="kyc-client-search-panel" *ngIf="clientSearchOpen">
+          <div
+            id="kyc-client-results"
+            role="listbox"
+            aria-label="Matching clients"
+            [attr.aria-busy]="clientSearchLoading"
+          >
+            <button
+              type="button"
+              role="option"
+              tabindex="-1"
+              class="kyc-client-option"
+              *ngFor="let client of clientResults; let i = index"
+              [id]="'kyc-client-option-' + i"
+              [attr.aria-selected]="activeClientIndex === i"
+              [class.kyc-client-active]="activeClientIndex === i"
+              (mousedown)="$event.preventDefault()"
+              (click)="selectClient(client)"
+            ><mifosx-bancro-icon icon="users"></mifosx-bancro-icon> 
+              <strong>{{ client.displayName }}</strong>
+              <span>Client ID {{ client.id }} · Number {{ client.accountNumber || '—' }}</span>
+              <span>{{ client.officeName || 'Branch unavailable' }}</span>
+            </button>
+          </div>
+          <button type="button" class="kyc-client-retry" *ngIf="clientSearchError" (click)="searchClients(clientQuery)"><mifosx-bancro-icon icon="sync"></mifosx-bancro-icon> 
+            Retry search
+          </button>
+        </div>
+        <small id="kyc-client-status" role="status" aria-live="polite">
+          <ng-container *ngIf="clientSearchLoading">Searching clients…</ng-container>
+          <ng-container *ngIf="clientSearchError">{{ clientSearchError }}</ng-container>
+          <ng-container *ngIf="!clientSearchLoading && !clientSearchError && clientQuery.trim() && !selectedClient">
+            {{
+              clientResults.length
+                ? clientResults.length + ' matching clients. Select a result.'
+                : 'No accessible clients found. Check the ID or try a name.'
+            }}
+            <span *ngIf="clientSearchHasMore">More matches available. Refine your search.</span>
+          </ng-container>
+        </small>
+        <div *ngIf="selectedClient" class="kyc-client-selection">
+          <strong>Selected: {{ selectedClient.displayName }}</strong>
+          <span>Client ID {{ selectedClient.id }} · Number {{ selectedClient.accountNumber || '—' }}</span>
+          <span>{{ selectedClient.officeName || 'Branch unavailable' }}</span>
+        </div>
       </div>
       <div class="kyc-form-footer">
         <p>Linking a party does not verify their KYC.</p>
@@ -88,11 +144,11 @@
           color="primary"
           mat-flat-button
           type="submit"
-          [disabled]="busy || loading || partyForm.invalid || !model.roles[accountType]?.length"
+          [disabled]="busy || loading || !selectedClient || partyForm.invalid || !model.roles[accountType]?.length"
         >
           <span class="kyc-button-content">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-            <span>{{ busy ? "Saving..." : "Link party" }}</span>
+            <span>{{ busy ? 'Saving...' : 'Link party' }}</span>
           </span>
         </button>
       </div>
@@ -105,7 +161,7 @@
         <p>Open a party to review their profile and submitted documents.</p>
       </div>
       <button mat-button class="kyc-secondary" type="button" (click)="refresh()" [disabled]="loading || busy">
-        <fa-icon icon="sync" aria-hidden="true"></fa-icon><span>Refresh</span>
+        <mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon><span>Refresh</span>
       </button>
     </div>
     <div class="kyc-empty" *ngIf="!loading && !error && !model.parties.length">
@@ -152,7 +208,7 @@
                 [attr.aria-expanded]="selected === p"
                 aria-controls="kyc-evidence"
               >
-                <fa-icon icon="eye" aria-hidden="true"></fa-icon><span>View submissions</span>
+                <mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon><span>View submissions</span>
               </button>
             </td>
           </tr>
@@ -174,7 +230,7 @@
         <p>Review submissions against your organisation's KYC requirements.</p>
       </div>
       <button mat-button class="kyc-secondary" type="button" (click)="closeEvidence()">
-        <fa-icon icon="times" aria-hidden="true"></fa-icon><span>Close evidence</span>
+        <mifosx-bancro-icon icon="times" aria-hidden="true"></mifosx-bancro-icon><span>Close evidence</span>
       </button>
     </div>
     <div class="kyc-evidence-layout">
@@ -216,7 +272,7 @@
               [disabled]="previewLoading"
               [attr.aria-label]="'Preview ' + doc.name"
             >
-              <fa-icon icon="eye" aria-hidden="true"></fa-icon><span>Preview</span></button
+              <mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon><span>Preview</span></button
             ><button
               mat-stroked-button
               class="kyc-secondary"
@@ -224,7 +280,7 @@
               (click)="download(doc)"
               [attr.aria-label]="'Download ' + doc.name"
             >
-              <fa-icon icon="download" aria-hidden="true"></fa-icon><span>Download</span>
+              <mifosx-bancro-icon icon="download" aria-hidden="true"></mifosx-bancro-icon><span>Download</span>
             </button>
           </div>
         </div>
@@ -269,7 +325,7 @@
             [disabled]="busy"
             (change)="upload(file)"
           /><small role="status">{{
-            busy ? "Uploading evidence..." : "Saved to the linked client document record."
+            busy ? 'Uploading evidence...' : 'Saved to the linked client document record.'
           }}</small>
         </div>
       </div>

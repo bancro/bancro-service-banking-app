@@ -8,10 +8,9 @@ import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'mifosx-view-tax-group',
   templateUrl: './view-tax-group.component.html',
-  styleUrls: ['./view-tax-group.component.scss']
+  styleUrls: ['./view-tax-group.component.scss'],
 })
 export class ViewTaxGroupComponent {
-
   /** tax Group Data. */
   taxGroupData: any;
 
@@ -24,5 +23,4 @@ export class ViewTaxGroupComponent {
       this.taxGroupData = data.taxGroup;
     });
   }
-
 }

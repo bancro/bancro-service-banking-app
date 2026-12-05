@@ -33,7 +33,7 @@ describe('Native charge detail', () => {
     expect(page.querySelector('.charge-details').textContent).toContain('Fee income (4001)');
     expect(page.textContent).toContain('Test tax');
     expect(page.textContent).toContain('Months');
-    expect(Array.from(page.querySelectorAll('button, a')).every(b => !!b.querySelector('fa-icon'))).toBe(true);
+    expect(Array.from(page.querySelectorAll('button, a')).every(b => !!b.querySelector('mifosx-bancro-icon svg use'))).toBe(true);
   });
 
   it('does not delete when the confirmation dialog is dismissed', () => {

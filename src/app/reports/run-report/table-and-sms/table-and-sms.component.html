@@ -5,7 +5,7 @@
 
     <div class="m-b-10" *ngIf="dataObject.report.type === 'Table'" fxLayoutAlign="end">
       <button mat-raised-button color="primary" (click)="exportFile()" [disabled]="notExistsReportData"
-        matToolTip="Export the data to CSV file">
+        matToolTip="Export the data to CSV file"><mifosx-bancro-icon icon="download"></mifosx-bancro-icon> 
         Export CSV
       </button>
     </div>
@@ -48,7 +48,7 @@
 
   <div class="back-button" *ngIf="!hideOutput">
     <button type="button" color="primary" mat-raised-button [routerLink]="['../..']">
-      <fa-icon icon="arrow-left" class="m-r-10"></fa-icon>Back</button>
+      <mifosx-bancro-icon icon="arrow-left" class="m-r-10"></mifosx-bancro-icon>Back</button>
   </div>
 
 </div>

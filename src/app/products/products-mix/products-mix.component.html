@@ -1,35 +1,56 @@
-
-<div class="container">
-
-  <div fxLayout="row" fxLayoutAlign="space-between" class="mb-5 gap-x-5">
-    <div #filter class="search-box">
-    
-      <input
-        placeholder="Filter"
-        (keyup)="applyFilter($event.target.value)"
-        class="border border-[#DFE5EC] h-11 pl-[15px] min-w-[250px] flex-1 max-w-[400px] w-full rounded-lg focus:ring-0 focus:outline-none focus:border-gray-200 text-sm focus-within:outline-none placeholder:text-[#BEBEBE] focus:shadow-none"
-      />
+<section class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">PRODUCTS / CONFIGURATION</p>
+      <h1>Product mix<span>.</span></h1>
+      <p>Manage which products a customer can hold together.</p>
     </div>
-    <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_PRODUCTMIX'">
-      <fa-icon icon="plus" class="m-r-10"></fa-icon>Add
-    </button>
-  </div>
+    <div class="bc-actions">
+      <div>
+        <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_PRODUCTMIX'">
+          <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>Add
+        </button>
+      </div>
+    </div>
+  </header>
+  <section class="bc-panel">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Product mix directory</h2>
+        <p class="bc-result-count">{{ dataSource.filteredData.length | number }} matching records</p>
+      </div>
+      <label class="bc-admin-filter" #filter
+        ><mifosx-bancro-icon icon="search"></mifosx-bancro-icon
+        ><input
+          aria-label="Search product mix"
+          placeholder="Search product mix"
+          (input)="applyFilter($event.target.value)"
+      /></label>
+    </div>
+    <div class="table-scroll">
+      <table class="bc-table" mat-table [dataSource]="dataSource" matSort>
+        <ng-container matColumnDef="productName">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Product Name</th>
+          <td mat-cell *matCellDef="let productMix">
+            <a [routerLink]="[productMix.productId]"> {{ productMix.productName }} </a>
+          </td>
+        </ng-container>
 
-  <div class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden">
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: displayedColumns"
+          class="select-row"
+          [routerLink]="[row.productId]"
+        ></tr>
 
-    <table mat-table [dataSource]="dataSource" matSort>
-
-      <ng-container matColumnDef="productName">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Product Name </th>
-        <td mat-cell *matCellDef="let productMix"> {{ productMix.productName }} </td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="select-row" [routerLink]="[row.productId]"></tr>
-
-    </table>
-
+        <tr *matNoDataRow>
+          <td class="bc-state" [attr.colspan]="displayedColumns.length">
+            No matching records. Try a different search.
+          </td>
+        </tr>
+      </table>
+    </div>
     <mifosx-pagination [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mifosx-pagination>
-
-  </div>
-</div>
+  </section>
+</section>

@@ -107,6 +107,15 @@ export class BancroReportTableComponent implements OnChanges, OnDestroy {
       });
   }
 
+  displayValue(value: any, index: number): string {
+    if (value === null || value === undefined || value === '') { return '\u2014'; }
+    if (this.isDecimal(index)) { return this.toDecimal(value); }
+    if (this.columnTypes[index] === 'DATE' && Array.isArray(value) && value.length === 3) {
+      return `${value[0]}-${String(value[1]).padStart(2, '0')}-${String(value[2]).padStart(2, '0')}`;
+    }
+    return String(value);
+  }
+
   toDecimal(value: number) {
     const configured = Number(this.dataObject.decimalChoice ?? 2);
     const decimalChoice = Number.isInteger(configured) && configured >= 0 && configured <= 20 ? configured : 2;

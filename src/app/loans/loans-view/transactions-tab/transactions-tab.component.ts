@@ -82,10 +82,11 @@ export class TransactionsTabComponent implements OnInit {
 
   hideAccruals() {
     if (!this.hideAccrualsParam.value) {
-      this.dataSource = new MatTableDataSource(this.tempTransaction);
+      this.dataSource.data = this.tempTransaction;
     } else {
-      this.dataSource = new MatTableDataSource(this.transactions);
+      this.dataSource.data = this.transactions;
     }
+    this.paginator?.firstPage();
   }
 
   applyFilter(filterValue: string = '') {

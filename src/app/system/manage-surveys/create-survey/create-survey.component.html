@@ -43,8 +43,8 @@
             </mat-form-field>
 
             <div fxFlexFill fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px" *ngIf="!questionDatas.length">
-              <button type="button" mat-raised-button [routerLink]="['../']">Cancel</button>
-              <button type="button" mat-raised-button color="primary" [disabled]="!(this.surveyForm.get('key').valid && this.surveyForm.get('name').valid && this.surveyForm.get('countryCode').valid)" (click)="addQuestion()">
+              <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+              <button type="button" mat-raised-button color="primary" [disabled]="!(this.surveyForm.get('key').valid && this.surveyForm.get('name').valid && this.surveyForm.get('countryCode').valid)" (click)="addQuestion()"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> 
                 Proceed
               </button>
             </div>
@@ -66,7 +66,7 @@
               <div fxFlex="98%" fxLayout="row wrap" fxLayoutGap="2%" fxLayoutAlign="space-between center">
                 <h2 class="mat-h2">Question {{ questionIndex + 1 }}</h2>
                 <button mat-raised-button color="warn" (click)="removeQuestion(questionIndex)" [disabled]="questionDatas.controls.length === 1">
-                  <fa-icon icon="trash" class="m-r-10"></fa-icon>
+                  <mifosx-bancro-icon icon="trash" class="m-r-10"></mifosx-bancro-icon>
                   Delete Question
                 </button>
               </div>
@@ -97,7 +97,7 @@
               <div fxFlex="98%" fxLayout="row" fxLayoutAlign="space-between center">
                 <h4 class="mat-h4">Options</h4>
                 <button type="button" mat-raised-button color="primary" (click)="addResponse(questionIndex)">
-                  <fa-icon icon="plus" class="m-r-10"></fa-icon>
+                  <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
                   Add Option
                 </button>
               </div>
@@ -130,7 +130,7 @@
                     <div fxFlex="8%">
                       <div class="delete-wrapper">
                         <button type="button" color="warn" mat-icon-button matTooltip="Delete" matTooltipPosition="above" (click)="removeResponse(getResponseDatas(questionIndex), responseIndex)" [disabled]="getResponseDatas(questionIndex).controls.length === 1">
-                          <fa-icon icon="trash" size="lg"></fa-icon>
+                          <mifosx-bancro-icon icon="trash" size="lg"></mifosx-bancro-icon>
                         </button>
                       </div>
                     </div>
@@ -148,12 +148,12 @@
           <div>
 
             <mat-card-actions *ngIf="isLast" fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-              <button type="button" mat-raised-button (click)="cancelSurvey()">Cancel</button>
+              <button type="button" mat-raised-button (click)="cancelSurvey()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
               <button type="button" mat-raised-button color="primary" (click)="addQuestion()">
-                <fa-icon icon="plus" class="m-r-10"></fa-icon>
+                <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
                 Add Question
               </button>
-              <button mat-raised-button color="primary" [disabled]="!surveyForm.valid">Submit</button>
+              <button mat-raised-button color="primary" [disabled]="!surveyForm.valid"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
             </mat-card-actions>
 
           </div>

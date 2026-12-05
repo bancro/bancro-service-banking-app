@@ -41,7 +41,7 @@
 
     <div fxFlex="98%" class="center m-t-15">
       <button mat-raised-button color="primary" (click)="searchEAO()">
-        <fa-icon icon="search" class="m-r-10"></fa-icon> Search
+        <mifosx-bancro-icon icon="search" class="m-r-10"></mifosx-bancro-icon> Search
       </button>
     </div>
   </div>
@@ -57,7 +57,7 @@
               <tr>
                 <td>
                   <div [ngClass]="itemStatus(record.status)" class="m-r-20">
-                    <fa-icon icon="stop"></fa-icon>
+                    <mifosx-bancro-icon icon="stop"></mifosx-bancro-icon>
                     <span class="m-l-10 status">{{record.status}}</span>
                   </div>
                 </td>
@@ -86,7 +86,7 @@
                 </td>
                 <td fxFlex="25%" class="m-l-5 left">
                   <div [ngClass]="itemStatus(record.status)">
-                    <fa-icon icon="stop"></fa-icon>
+                    <mifosx-bancro-icon icon="stop"></mifosx-bancro-icon>
                     <span class="m-l-5 status">{{record.status}}</span>
                   </div>
                 </td>
@@ -154,7 +154,7 @@
 
         <div class="record-actions" fxLayout="row" fxLayoutAlign="flex-end" *ngIf="canBeCancelled(record)">
           <button mat-button color="warn" (click)="cancelPendingSale(record)" matTooltip="Cancel Pending Sale">
-            <fa-icon icon="trash"></fa-icon>
+            <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
           </button>
         </div>
 

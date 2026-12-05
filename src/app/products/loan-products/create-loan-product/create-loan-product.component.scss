@@ -1,36 +1,7 @@
+@import "../../../../assets/styles/bancro-product-guide";
+
 .container {
   padding-bottom: 30px;
-}
-
-fa-icon {
-  position: relative;
-  left: 5%;
-}
-
-.product-guide {
-  padding: 24px;
-  margin-bottom: 20px;
-  border-radius: 18px;
-  background: linear-gradient(120deg, #123f2c, #23573d);
-  color: #fff;
-}
-
-.product-guide span {
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  color: #d3efb4;
-}
-
-.product-guide h1 {
-  margin: 12px 0;
-  font-size: clamp(24px, 3vw, 32px);
-  line-height: 1.25;
-}
-
-.product-guide p {
-  max-width: 740px;
-  line-height: 1.6;
-  margin: 0;
 }
 
 .product-save-error {

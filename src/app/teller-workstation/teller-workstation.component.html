@@ -1,363 +1,721 @@
 <div class="teller-page">
-  <section class="teller-hero">
+  <header class="teller-header">
     <div class="hero-copy">
       <span class="eyebrow">Branch operations</span>
-      <h1>Teller Workstation</h1>
+      <h1>Teller workstation<span>.</span></h1>
       <p>Serve customers, post cash and transfer transactions, and keep your drawer balanced from one workspace.</p>
     </div>
     <div class="hero-actions">
       <span class="shift-chip" *ngIf="session"><span class="status-dot"></span> Shift active</span>
-      <span class="shift-chip setup" *ngIf="sessionUnavailable"><span class="status-dot"></span> Setup required</span>
-      <button mat-stroked-button (click)="refresh()"><fa-icon icon="sync"></fa-icon> Refresh</button>
+      <span class="shift-chip setup" *ngIf="sessionUnavailable && canPostTransactions()"
+        ><span class="status-dot"></span> Setup required</span
+      >
+      <button (click)="refresh()" [disabled]="loading" type="button" class="bc-button bc-button-secondary">
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon> Refresh
+      </button>
     </div>
-  </section>
+  </header>
 
-  <div *ngIf="message" class="notice success"><fa-icon icon="check-circle"></fa-icon><span>{{ message }}</span></div>
-  <div *ngIf="error" class="notice error"><fa-icon icon="exclamation-circle"></fa-icon><span>{{ error }}</span></div>
+  <div class="loading-state" *ngIf="loading" role="status">
+    <span class="bc-spinner" aria-hidden="true"></span>Loading teller workspace...
+  </div>
+  <div *ngIf="message" class="notice success">
+    <mifosx-bancro-icon icon="check-circle"></mifosx-bancro-icon><span>{{ message }}</span>
+  </div>
+  <div *ngIf="error" class="notice error">
+    <mifosx-bancro-icon icon="exclamation-circle"></mifosx-bancro-icon><span>{{ error }}</span>
+  </div>
 
   <div *ngIf="canReadPayments() && (nibssStatus || npsStatus)" class="connection-strip">
     <span class="connection-dot"></span>
     <div>
       <strong>Interbank transfers: {{ externalConnectionLabel() }}</strong>
-      <span class="connection-help" *ngIf="externalConnectionLabel() === 'Test mode'">Test mode is on. No live bank transfer traffic is being sent.</span>
+      <span class="connection-help" *ngIf="externalConnectionLabel() === 'Test mode'"
+        >Test mode is on. No live bank transfer traffic is being sent.</span
+      >
     </div>
   </div>
 
-  <mat-card *ngIf="sessionUnavailable" class="setup-card">
+  <section *ngIf="sessionUnavailable && canPostTransactions()" class="setup-card">
     <div class="card-heading-row">
-      <div class="card-heading-icon"><fa-icon icon="exclamation-triangle"></fa-icon></div>
+      <div class="card-heading-icon"><mifosx-bancro-icon icon="exclamation-triangle"></mifosx-bancro-icon></div>
       <div>
         <span class="eyebrow">Supervisor action needed</span>
-        <mat-card-title>Your cash drawer is not ready yet</mat-card-title>
+        <h2>Your cash drawer is not ready yet</h2>
       </div>
     </div>
-    <mat-card-content>
+    <div>
       <p>{{ sessionSetupMessage }}</p>
       <div class="setup-steps">
         <span><b>1</b><em>Staff link</em><small>Link this login to the correct staff record.</small></span>
         <span><b>2</b><em>Cashier assignment</em><small>Create or activate today’s teller assignment.</small></span>
         <span><b>3</b><em>Opening cash</em><small>Allocate opening cash to the drawer.</small></span>
       </div>
+      <div class="setup-actions">
+        <a
+          class="bc-button bc-button-secondary"
+          [routerLink]="['/organization/tellers']"
+          *mifosxHasPermission="'READ_TELLER'"
+          ><mifosx-bancro-icon icon="university" aria-hidden="true"></mifosx-bancro-icon
+          ><span>Manage teller assignments</span></a
+        >
+      </div>
       <p class="setup-note">You can stay signed in. Once a supervisor completes the setup, select <b>Refresh</b>.</p>
-    </mat-card-content>
-  </mat-card>
+    </div>
+  </section>
 
   <div class="summary-grid" *ngIf="session">
-    <mat-card class="summary-card identity">
-      <span class="summary-icon"><fa-icon icon="university"></fa-icon></span>
-      <div><small>Teller / Branch</small><strong>{{ session.tellerName }}</strong><span>{{ session.officeName }}</span></div>
-    </mat-card>
-    <mat-card class="summary-card identity">
-      <span class="summary-icon"><fa-icon icon="user"></fa-icon></span>
-      <div><small>Cashier</small><strong>{{ session.cashierName }}</strong><span>Cashier #{{ session.cashierId }}</span></div>
-    </mat-card>
-    <mat-card class="summary-card">
-      <span class="summary-icon"><fa-icon icon="money-bill-alt"></fa-icon></span>
-      <div><small>Opening cash</small><strong>{{ session.drawer?.allocated | number:'1.2-2' }}</strong><span>{{ session.currencyCode }} · vault allocation</span></div>
-    </mat-card>
-    <mat-card class="summary-card">
-      <span class="summary-icon positive"><fa-icon icon="arrow-down"></fa-icon></span>
-      <div><small>Cash in</small><strong>{{ session.drawer?.cashIn | number:'1.2-2' }}</strong><span>{{ session.currencyCode }} · customer deposits</span></div>
-    </mat-card>
-    <mat-card class="summary-card">
-      <span class="summary-icon outgoing"><fa-icon icon="arrow-up"></fa-icon></span>
-      <div><small>Cash out</small><strong>{{ session.drawer?.cashOut | number:'1.2-2' }}</strong><span>{{ session.currencyCode }} · customer withdrawals</span></div>
-    </mat-card>
-    <mat-card class="summary-card net">
-      <span class="summary-icon"><fa-icon icon="coins"></fa-icon></span>
-      <div><small>Current drawer</small><strong>{{ session.drawer?.netCash | number:'1.2-2' }}</strong><span>{{ session.currencyCode }} · cash currently held</span></div>
-    </mat-card>
+    <section class="summary-card identity">
+      <span class="summary-icon"><mifosx-bancro-icon icon="university"></mifosx-bancro-icon></span>
+      <div>
+        <small>Teller / Branch</small><strong>{{ session.tellerName }}</strong
+        ><span>{{ session.officeName }}</span>
+      </div>
+    </section>
+    <section class="summary-card identity">
+      <span class="summary-icon"><mifosx-bancro-icon icon="user"></mifosx-bancro-icon></span>
+      <div>
+        <small>Cashier</small><strong>{{ session.cashierName }}</strong
+        ><span>Cashier #{{ session.cashierId }}</span>
+      </div>
+    </section>
+    <section class="summary-card">
+      <span class="summary-icon"><mifosx-bancro-icon icon="money-bill-alt"></mifosx-bancro-icon></span>
+      <div>
+        <small>Opening cash</small><strong>{{ session.drawer?.allocated | number: '1.2-2' }}</strong
+        ><span>{{ session.currencyCode }} · vault allocation</span>
+      </div>
+    </section>
+    <section class="summary-card">
+      <span class="summary-icon positive"><mifosx-bancro-icon icon="arrow-down"></mifosx-bancro-icon></span>
+      <div>
+        <small>Cash in</small><strong>{{ session.drawer?.cashIn | number: '1.2-2' }}</strong
+        ><span>{{ session.currencyCode }} · customer deposits</span>
+      </div>
+    </section>
+    <section class="summary-card">
+      <span class="summary-icon outgoing"><mifosx-bancro-icon icon="arrow-up"></mifosx-bancro-icon></span>
+      <div>
+        <small>Cash out</small><strong>{{ session.drawer?.cashOut | number: '1.2-2' }}</strong
+        ><span>{{ session.currencyCode }} · customer withdrawals</span>
+      </div>
+    </section>
+    <section class="summary-card net">
+      <span class="summary-icon"><mifosx-bancro-icon icon="coins"></mifosx-bancro-icon></span>
+      <div>
+        <small>Current drawer</small><strong>{{ session.drawer?.netCash | number: '1.2-2' }}</strong
+        ><span>{{ session.currencyCode }} · cash currently held</span>
+      </div>
+    </section>
   </div>
 
   <div class="work-grid" *ngIf="session" [class.with-receipt]="receipt">
-    <mat-card class="transaction-card" [class.full-width]="!receipt">
+    <section class="transaction-card" [class.full-width]="!receipt">
       <div class="card-heading-row transaction-heading">
         <div>
           <span class="eyebrow">New transaction</span>
-          <mat-card-title>Customer transaction</mat-card-title>
+          <h2>Customer transaction</h2>
           <p>Choose what the customer wants to do, confirm the account, then enter the transaction details.</p>
         </div>
-        <span class="step-badge">Post safely</span>
+        <span class="step-badge">Independent review</span>
       </div>
-      <mat-card-content>
+      <div>
         <form [formGroup]="form" class="teller-form">
-          <mat-form-field appearance="outline" class="wide operation-field">
-            <mat-label>What would you like to do?</mat-label>
-            <mat-select formControlName="operation">
-              <mat-option value="CASH_DEPOSIT">Cash Deposit</mat-option>
-              <mat-option value="CASH_WITHDRAWAL">Cash Withdrawal</mat-option>
-              <mat-option value="INTERNAL_TRANSFER">Transfer between Bancro accounts</mat-option>
-              <mat-option value="EXTERNAL_TRANSFER">Transfer to another bank</mat-option>
-            </mat-select>
-          </mat-form-field>
+          <label class="bc-field wide operation-field">
+            <span>What would you like to do?</span>
+            <select class="bc-select" formControlName="operation" [attr.disabled]="posting ? true : null">
+              <option value="CASH_DEPOSIT">Cash Deposit</option>
+              <option value="CASH_WITHDRAWAL">Cash Withdrawal</option>
+              <option value="INTERNAL_TRANSFER">Transfer between Bancro accounts</option>
+              <option value="EXTERNAL_TRANSFER">Transfer to another bank</option>
+            </select>
+          </label>
 
           <div class="form-section-title wide"><span>1</span> Customer account</div>
-          <div class="lookup-row wide">
-            <mat-form-field appearance="outline">
-              <mat-label>{{ isInternalTransfer() || isExternalTransfer() ? 'Source account number' : 'Customer account number' }}</mat-label>
-              <input matInput formControlName="accountNo" (keyup.enter)="lookupSource()">
-            </mat-form-field>
-            <button mat-stroked-button type="button" (click)="lookupSource()"><fa-icon icon="search"></fa-icon> Find account</button>
-          </div>
-
-          <div *ngIf="account" class="account-card wide">
-            <span class="account-status"><fa-icon icon="check-circle"></fa-icon> Account found</span>
-            <strong>{{ account.clientName }}</strong>
-            <span>{{ account.accountNo }} · {{ account.productName }}</span>
-            <span>Available balance: <b>{{ account.accountBalance | number:'1.2-2' }} {{ account.currencyCode }}</b></span>
-            <span *ngIf="!account.active" class="warning">Account is not active</span>
-          </div>
+          <mifosx-account-lookup
+            class="wide"
+            formControlName="accountNo"
+            valueKey="accountNo"
+            [teller]="true"
+            [label]="isInternalTransfer() || isExternalTransfer() ? 'Source account' : 'Customer account'"
+            [locked]="posting"
+            [refreshedAccount]="account"
+            (accountSelected)="account = $event"
+          ></mifosx-account-lookup>
 
           <ng-container *ngIf="isInternalTransfer()">
             <div class="form-section-title wide"><span>2</span> Destination account</div>
-            <div class="lookup-row wide">
-              <mat-form-field appearance="outline">
-                <mat-label>Destination account number</mat-label>
-                <input matInput formControlName="destinationAccountNo" (keyup.enter)="lookupDestination()">
-              </mat-form-field>
-              <button mat-stroked-button type="button" (click)="lookupDestination()"><fa-icon icon="search"></fa-icon> Find destination</button>
-            </div>
-            <div *ngIf="destinationAccount" class="account-card destination wide">
-              <span class="account-status"><fa-icon icon="check-circle"></fa-icon> Destination confirmed</span>
-              <strong>{{ destinationAccount.clientName }}</strong>
-              <span>{{ destinationAccount.accountNo }} · {{ destinationAccount.productName }}</span>
-            </div>
+            <mifosx-account-lookup
+              class="wide"
+              formControlName="destinationAccountNo"
+              valueKey="accountNo"
+              [teller]="true"
+              label="Destination account"
+              [locked]="posting"
+              [refreshedAccount]="destinationAccount"
+              (accountSelected)="destinationAccount = $event"
+            ></mifosx-account-lookup>
           </ng-container>
 
           <ng-container *ngIf="isExternalTransfer()">
             <div class="form-section-title wide"><span>2</span> Receiving bank</div>
-            <mat-form-field appearance="outline" class="wide">
-              <mat-label>Transfer route</mat-label>
-              <mat-select formControlName="externalRail">
-                <mat-option value="NIP">Instant bank transfer (NIP)</mat-option>
-                <mat-option value="NPS">National Payment Stack (NPS / ISO 20022)</mat-option>
-              </mat-select>
-            </mat-form-field>
-            <mat-form-field appearance="outline" class="wide">
-              <mat-label>Destination bank</mat-label>
-              <mat-select formControlName="destinationBankCode">
-                <mat-option *ngFor="let institution of externalInstitutions()" [value]="institution.institutionCode">
+            <label class="bc-field wide">
+              <span>Transfer route</span>
+              <select class="bc-select" formControlName="externalRail">
+                <option value="NIP">Instant bank transfer (NIP)</option>
+                <option value="NPS">National Payment Stack (NPS / ISO 20022)</option>
+              </select>
+            </label>
+            <label class="bc-field wide">
+              <span>Destination bank</span>
+              <select class="bc-select" formControlName="destinationBankCode">
+                <option *ngFor="let institution of externalInstitutions()" [ngValue]="institution.institutionCode">
                   {{ institution.institutionName }} · {{ institution.institutionCode }}
-                </mat-option>
-              </mat-select>
-            </mat-form-field>
+                </option>
+              </select>
+            </label>
 
             <div class="lookup-row wide">
-              <mat-form-field appearance="outline">
-                <mat-label>Beneficiary account number</mat-label>
-                <input matInput formControlName="beneficiaryAccount" (keyup.enter)="!isNpsExternal() && runNameEnquiry()">
-              </mat-form-field>
-              <button *ngIf="!isNpsExternal()" mat-stroked-button type="button" (click)="runNameEnquiry()" [disabled]="enquiring">{{ enquiring ? 'Checking…' : 'Confirm name' }}</button>
+              <label class="bc-field">
+                <span>Beneficiary account number</span>
+                <input
+                  class="bc-input"
+                  formControlName="beneficiaryAccount"
+                  (keyup.enter)="!isNpsExternal() && runNameEnquiry()"
+                />
+              </label>
+              <button
+                *ngIf="!isNpsExternal()"
+                type="button"
+                (click)="runNameEnquiry()"
+                [disabled]="enquiring"
+                class="bc-button bc-button-secondary"
+              >
+                <mifosx-bancro-icon icon="search" aria-hidden="true"></mifosx-bancro-icon
+                ><span>{{ enquiring ? 'Checking…' : 'Confirm name' }}</span>
+              </button>
             </div>
 
-            <mat-form-field appearance="outline" class="wide" *ngIf="isNpsExternal()">
-              <mat-label>Beneficiary name</mat-label>
-              <input matInput formControlName="beneficiaryName">
-              <mat-hint>Enter the beneficiary name exactly as supplied by the receiving bank.</mat-hint>
-            </mat-form-field>
+            <label class="bc-field wide" *ngIf="isNpsExternal()">
+              <span>Beneficiary name</span>
+              <input class="bc-input" formControlName="beneficiaryName" />
+              <small class="field-help">Enter the beneficiary name exactly as supplied by the receiving bank.</small>
+            </label>
 
             <div *ngIf="nameEnquiryResult && !isNpsExternal()" class="account-card destination wide">
-              <span class="account-status"><fa-icon icon="check-circle"></fa-icon> Beneficiary confirmed</span>
+              <span class="account-status"
+                ><mifosx-bancro-icon icon="check-circle"></mifosx-bancro-icon> Beneficiary confirmed</span
+              >
               <strong>{{ nameEnquiryResult.accountName }}</strong>
               <span>{{ nameEnquiryResult.bankName }} · {{ nameEnquiryResult.accountNumber }}</span>
               <span>Enquiry reference: {{ nameEnquiryResult.enquiryReference }}</span>
             </div>
 
-            <mat-form-field appearance="outline" class="wide advanced-test-control" *ngIf="externalMode()?.mode === 'SIMULATOR'">
-              <mat-label>Test outcome</mat-label>
-              <mat-select formControlName="simulationOutcome">
-                <mat-option value="SUCCESS">Successful transfer</mat-option>
-                <mat-option value="UNKNOWN">Timeout / unknown outcome</mat-option>
-                <mat-option value="FAILED">Failed transfer</mat-option>
-              </mat-select>
-              <mat-hint>Available only while interbank services are in test mode.</mat-hint>
-            </mat-form-field>
+            <label class="bc-field wide advanced-test-control" *ngIf="externalMode()?.mode === 'SIMULATOR'">
+              <span>Test outcome</span>
+              <select class="bc-select" formControlName="simulationOutcome">
+                <option value="SUCCESS">Successful transfer</option>
+                <option value="UNKNOWN">Timeout / unknown outcome</option>
+                <option value="FAILED">Failed transfer</option>
+              </select>
+              <small class="field-help">Available only while interbank services are in test mode.</small>
+            </label>
           </ng-container>
 
-          <div class="form-section-title wide"><span>{{ isInternalTransfer() || isExternalTransfer() ? '3' : '2' }}</span> Transaction details</div>
-          <mat-form-field appearance="outline"><mat-label>Amount</mat-label><input matInput type="number" formControlName="amount"></mat-form-field>
-          <mat-form-field appearance="outline" *ngIf="isCashOperation()">
-            <mat-label>Cash payment type</mat-label>
-            <mat-select formControlName="paymentTypeId">
-              <mat-option *ngFor="let p of session?.paymentTypes" [value]="p.id">{{ p.name }}</mat-option>
-            </mat-select>
-          </mat-form-field>
-          <mat-form-field appearance="outline" class="wide"><mat-label>Narration</mat-label><input matInput formControlName="narration"></mat-form-field>
+          <div class="form-section-title wide">
+            <span>{{ isInternalTransfer() || isExternalTransfer() ? '3' : '2' }}</span> Transaction details
+          </div>
+          <label class="bc-field"
+            ><span>Amount</span><input class="bc-input" type="number" step="any" formControlName="amount"
+          /></label>
+          <label *ngIf="isCashOperation()" class="bc-field">
+            <span>Cash payment type</span>
+            <select class="bc-select" formControlName="paymentTypeId">
+              <option *ngFor="let p of session?.paymentTypes" [ngValue]="p.id">{{ p.name }}</option>
+            </select>
+          </label>
+          <label class="bc-field wide"
+            ><span>Narration</span><input class="bc-input" formControlName="narration"
+          /></label>
         </form>
 
         <div class="submit-row">
-          <span>Transactions are checked against Bancro limits and approval rules before posting.</span>
-          <button mat-raised-button color="primary" (click)="post()" [disabled]="posting" *mifosxHasPermission="'CREATE_BANCRO_TELLER_WORKSTATION'">
-            {{ posting ? 'Processing…' : 'Post transaction' }}
+          <span
+            >Every request requires approval by a different authorised user before the originating teller can execute
+            it.</span
+          >
+          <button
+            (click)="post()"
+            [disabled]="posting"
+            *mifosxHasPermission="'CREATE_BANCRO_TELLER_WORKSTATION'"
+            type="button"
+            class="bc-button bc-button-primary"
+          >
+            <mifosx-bancro-icon icon="check" aria-hidden="true"></mifosx-bancro-icon
+            ><span>
+              {{ posting ? 'Sending…' : 'Submit transaction for approval' }}
+            </span>
           </button>
         </div>
-      </mat-card-content>
-    </mat-card>
+      </div>
+    </section>
 
-    <mat-card class="receipt" *ngIf="receipt">
+    <section class="receipt" *ngIf="receipt">
       <div class="card-heading-row">
         <div>
           <span class="eyebrow">Transaction result</span>
-          <mat-card-title>Receipt</mat-card-title>
+          <h2>Receipt</h2>
         </div>
         <span class="receipt-status">{{ receipt.status }}</span>
       </div>
-      <mat-card-content>
-        <div class="receipt-brand">BANCRO</div>
-        <div class="receipt-line"><span>Reference</span><strong>{{ receipt.transactionReference }}</strong></div>
-        <div class="receipt-line"><span>Type</span><strong>{{ receipt.transactionType }}<span *ngIf="receipt.rail"> · {{ receipt.rail }}</span></strong></div>
-        <div class="receipt-line"><span>Account</span><strong>{{ receipt.accountNumber }}</strong></div>
-        <div class="receipt-line" *ngIf="receipt.destinationBankName"><span>Destination bank</span><strong>{{ receipt.destinationBankName }}</strong></div>
-        <div class="receipt-line" *ngIf="receipt.destinationAccountNumber"><span>Destination</span><strong>{{ receipt.destinationAccountNumber }}</strong></div>
-        <div class="receipt-line" *ngIf="receipt.providerReference"><span>Provider reference</span><strong>{{ receipt.providerReference }}</strong></div>
-        <div class="receipt-line amount"><span>Amount</span><strong>{{ receipt.amount | number:'1.2-2' }} {{ receipt.currencyCode }}</strong></div>
-        <div class="receipt-line"><span>Status</span><strong>{{ receipt.status }}</strong></div>
-        <div class="receipt-line"><span>Date</span><strong>{{ receipt.createdAt | date:'medium' }}</strong></div>
-        <div class="receipt-line" *ngIf="receipt.accountBalance !== undefined"><span>Balance</span><strong>{{ receipt.accountBalance | number:'1.2-2' }} {{ receipt.currencyCode }}</strong></div>
+      <div>
+        <div class="receipt-brand"><img src="assets/images/brand/bancro-wordmark.svg" alt="Bancro" /></div>
+        <div class="receipt-line">
+          <span>Reference</span><strong>{{ receipt.transactionReference }}</strong>
+        </div>
+        <div class="receipt-line">
+          <span>Type</span
+          ><strong
+            >{{ receipt.transactionType }}<span *ngIf="receipt.rail"> · {{ receipt.rail }}</span></strong
+          >
+        </div>
+        <div class="receipt-line">
+          <span>Account</span><strong>{{ receipt.accountNumber }}</strong>
+        </div>
+        <div class="receipt-line" *ngIf="receipt.destinationBankName">
+          <span>Destination bank</span><strong>{{ receipt.destinationBankName }}</strong>
+        </div>
+        <div class="receipt-line" *ngIf="receipt.destinationAccountNumber">
+          <span>Destination</span><strong>{{ receipt.destinationAccountNumber }}</strong>
+        </div>
+        <div class="receipt-line" *ngIf="receipt.providerReference">
+          <span>Provider reference</span><strong>{{ receipt.providerReference }}</strong>
+        </div>
+        <div class="receipt-line amount">
+          <span>Amount</span><strong>{{ receipt.amount | number: '1.2-2' }} {{ receipt.currencyCode }}</strong>
+        </div>
+        <div class="receipt-line">
+          <span>Status</span><strong>{{ receipt.status }}</strong>
+        </div>
+        <div class="receipt-line">
+          <span>Date</span><strong>{{ receipt.createdAt | date: 'medium' }}</strong>
+        </div>
+        <div class="receipt-line" *ngIf="receipt.accountBalance !== undefined">
+          <span>Balance</span><strong>{{ receipt.accountBalance | number: '1.2-2' }} {{ receipt.currencyCode }}</strong>
+        </div>
         <p class="narration">{{ receipt.narration }}</p>
-        <p class="warning" *ngIf="receipt.status === 'UNKNOWN'">The transfer is still being confirmed. Use Requery from recent transactions before taking another action.</p>
-        <p class="receipt-audit" *ngIf="receipt.receiptPrintCount">{{ receipt.reprint ? 'REPRINT' : 'ORIGINAL' }} · print count {{ receipt.receiptPrintCount }}<span *ngIf="receipt.lastReceiptPrintedAt"> · {{ receipt.lastReceiptPrintedAt | date:'short' }}</span></p>
-        <button mat-stroked-button (click)="printReceipt()"><fa-icon icon="print"></fa-icon> {{ receipt.receiptPrintCount ? 'Reprint receipt' : 'Print receipt' }}</button>
-      </mat-card-content>
-    </mat-card>
+        <p class="warning" *ngIf="receipt.status === 'UNKNOWN'">
+          The transfer is still being confirmed. Use Requery from recent transactions before taking another action.
+        </p>
+        <p class="receipt-audit" *ngIf="receipt.receiptPrintCount">
+          {{ receipt.reprint ? 'REPRINT' : 'ORIGINAL' }} · print count {{ receipt.receiptPrintCount
+          }}<span *ngIf="receipt.lastReceiptPrintedAt"> · {{ receipt.lastReceiptPrintedAt | date: 'short' }}</span>
+        </p>
+        <button (click)="printReceipt()" type="button" class="bc-button bc-button-secondary">
+          <mifosx-bancro-icon icon="print"></mifosx-bancro-icon>
+          {{ receipt.receiptPrintCount ? 'Reprint receipt' : 'Print receipt' }}
+        </button>
+      </div>
+    </section>
   </div>
 
-  <mat-card class="transactions-card" *ngIf="session">
+  <section class="transactions-card" *ngIf="session">
     <div class="card-heading-row">
       <div>
         <span class="eyebrow">Today</span>
-        <mat-card-title>Recent transactions</mat-card-title>
+        <h2>Recent transactions</h2>
       </div>
       <span class="transaction-count">{{ transactions?.length || 0 }} shown</span>
     </div>
-    <mat-card-content class="table-wrap">
-      <table mat-table [dataSource]="transactions">
-        <ng-container matColumnDef="reference"><th mat-header-cell *matHeaderCellDef>Reference</th><td mat-cell *matCellDef="let row">{{ row.transactionReference }}</td></ng-container>
-        <ng-container matColumnDef="type"><th mat-header-cell *matHeaderCellDef>Type</th><td mat-cell *matCellDef="let row">{{ row.transactionType }}</td></ng-container>
-        <ng-container matColumnDef="account"><th mat-header-cell *matHeaderCellDef>Account</th><td mat-cell *matCellDef="let row">{{ row.accountNumber }}<span *ngIf="row.destinationAccountNumber"> → {{ row.destinationBankName ? row.destinationBankName + ' · ' : '' }}{{ row.destinationAccountNumber }}</span></td></ng-container>
-        <ng-container matColumnDef="amount"><th mat-header-cell *matHeaderCellDef>Amount</th><td mat-cell *matCellDef="let row">{{ row.amount | number:'1.2-2' }} {{ row.currencyCode }}</td></ng-container>
-        <ng-container matColumnDef="status"><th mat-header-cell *matHeaderCellDef>Status</th><td mat-cell *matCellDef="let row"><span class="table-status">{{ row.status }}</span></td></ng-container>
-        <ng-container matColumnDef="created"><th mat-header-cell *matHeaderCellDef>Time</th><td mat-cell *matCellDef="let row">{{ row.createdAt | date:'short' }}</td></ng-container>
-        <ng-container matColumnDef="actions">
-          <th mat-header-cell *matHeaderCellDef>Actions</th>
-          <td mat-cell *matCellDef="let row">
-            <ng-container *mifosxHasPermission="'UPDATE_BANCRO_TELLER_WORKSTATION'">
-              <button mat-button color="warn" *ngIf="row.status === 'SUCCESS' && row.transactionType !== 'INTERNAL_TRANSFER' && row.transactionType !== 'EXTERNAL_TRANSFER'" (click)="reverse(row)">Reverse</button>
-              <button mat-button *ngIf="row.transactionType === 'EXTERNAL_TRANSFER' && row.status === 'UNKNOWN'" (click)="requery(row)">Requery</button>
-              <button mat-button color="warn" *ngIf="row.transactionType === 'EXTERNAL_TRANSFER' && row.status === 'SUCCESS'" (click)="requestExternalReversal(row)">{{ row.rail === 'NPS' ? 'Request return' : 'Request reversal' }}</button>
-              <button mat-button color="warn" *ngIf="row.transactionType === 'EXTERNAL_TRANSFER' && row.rail === 'NPS' && (row.status === 'SUCCESS' || row.status === 'UNKNOWN')" (click)="requestNpsCancellation(row)">Request cancellation</button>
-            </ng-container>
-          </td>
-        </ng-container>
-        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Reference</th>
+            <th scope="col">Type</th>
+            <th scope="col">Account</th>
+            <th scope="col">Amount</th>
+            <th scope="col">Status</th>
+            <th scope="col">Time</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of transactions">
+            <td>{{ row.transactionReference }}</td>
+            <td>{{ row.transactionType }}</td>
+            <td>
+              {{ row.accountNumber
+              }}<span *ngIf="row.destinationAccountNumber">
+                → {{ row.destinationBankName ? row.destinationBankName + ' · ' : ''
+                }}{{ row.destinationAccountNumber }}</span
+              >
+            </td>
+            <td>{{ row.amount | number: '1.2-2' }} {{ row.currencyCode }}</td>
+            <td>
+              <span class="table-status">{{ row.status }}</span>
+            </td>
+            <td>{{ row.createdAt | date: 'short' }}</td>
+            <td>
+              <button
+                type="button"
+                class="bc-button bc-button-quiet"
+                (click)="loadReceipt(row.transactionReference)"
+                [attr.aria-label]="'View receipt ' + row.transactionReference"
+              >
+                <mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon><span>Receipt</span>
+              </button>
+              <ng-container *mifosxHasPermission="'UPDATE_BANCRO_TELLER_WORKSTATION'">
+                <button
+                  *ngIf="
+                    row.status === 'SUCCESS' &&
+                    row.transactionType !== 'INTERNAL_TRANSFER' &&
+                    row.transactionType !== 'EXTERNAL_TRANSFER'
+                  "
+                  (click)="reverse(row)"
+                  type="button"
+                  class="bc-button bc-button-danger"
+                >
+                  <mifosx-bancro-icon icon="undo" aria-hidden="true"></mifosx-bancro-icon><span>Reverse</span>
+                </button>
+                <button
+                  *ngIf="row.transactionType === 'EXTERNAL_TRANSFER' && row.status === 'UNKNOWN'"
+                  (click)="requery(row)"
+                  type="button"
+                  class="bc-button bc-button-quiet"
+                >
+                  <mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon><span>Requery</span>
+                </button>
+                <button
+                  *ngIf="row.transactionType === 'EXTERNAL_TRANSFER' && row.status === 'SUCCESS'"
+                  (click)="requestExternalReversal(row)"
+                  type="button"
+                  class="bc-button bc-button-danger"
+                >
+                  <mifosx-bancro-icon icon="undo" aria-hidden="true"></mifosx-bancro-icon
+                  ><span>{{ row.rail === 'NPS' ? 'Request return' : 'Request reversal' }}</span>
+                </button>
+                <button
+                  *ngIf="
+                    row.transactionType === 'EXTERNAL_TRANSFER' &&
+                    row.rail === 'NPS' &&
+                    (row.status === 'SUCCESS' || row.status === 'UNKNOWN')
+                  "
+                  (click)="requestNpsCancellation(row)"
+                  type="button"
+                  class="bc-button bc-button-danger"
+                >
+                  <mifosx-bancro-icon icon="times-circle" aria-hidden="true"></mifosx-bancro-icon
+                  ><span>Request cancellation</span>
+                </button>
+              </ng-container>
+            </td>
+          </tr>
+          <tr *ngIf="!transactions?.length">
+            <td colspan="7" class="empty-state">No teller transactions to show.</td>
+          </tr>
+        </tbody>
       </table>
-    </mat-card-content>
-  </mat-card>
+    </div>
+  </section>
 
   <div class="secondary-heading" *ngIf="session">
-    <div><span class="eyebrow">Shift controls</span><h2>Cash drawer and approvals</h2></div>
+    <div>
+      <span class="eyebrow">Shift controls</span>
+      <h2>Cash drawer and approvals</h2>
+    </div>
     <p>Use these controls for balancing, approvals and vault movements during the shift or at close of day.</p>
   </div>
 
-  <mat-card class="balance-card" *ngIf="session">
+  <section class="balance-card" *ngIf="session">
     <div class="card-heading-row">
-      <div class="card-heading-icon"><fa-icon icon="coins"></fa-icon></div>
+      <div class="card-heading-icon"><mifosx-bancro-icon icon="coins"></mifosx-bancro-icon></div>
       <div>
         <span class="eyebrow">Drawer control</span>
-        <mat-card-title>Balance drawer</mat-card-title>
+        <h2>Balance drawer</h2>
       </div>
     </div>
-    <mat-card-content>
+    <div>
       <div class="balance-layout" [formGroup]="balanceForm">
         <div class="balance-current">
           <small>System cash</small>
-          <strong>{{ session.drawer?.netCash | number:'1.2-2' }} {{ session.currencyCode }}</strong>
-          <span *ngIf="session.lastBalance">Last count: {{ session.lastBalance.declaredCash | number:'1.2-2' }} · {{ session.lastBalance.status }} · variance {{ session.lastBalance.variance | number:'1.2-2' }}</span>
+          <strong>{{ session.drawer?.netCash | number: '1.2-2' }} {{ session.currencyCode }}</strong>
+          <span *ngIf="session.lastBalance"
+            >Last count: {{ session.lastBalance.declaredCash | number: '1.2-2' }} · {{ session.lastBalance.status }} ·
+            variance {{ session.lastBalance.variance | number: '1.2-2' }}</span
+          >
           <span *ngIf="!session.lastBalance">No physical cash count has been recorded yet.</span>
         </div>
-        <mat-form-field appearance="outline">
-          <mat-label>Physical cash counted</mat-label>
-          <input matInput type="number" formControlName="declaredCash">
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Balance note</mat-label>
-          <input matInput formControlName="note" placeholder="Optional shift/end-of-day note">
-        </mat-form-field>
+        <label class="bc-field">
+          <span>Physical cash counted</span>
+          <input class="bc-input" type="number" step="any" formControlName="declaredCash" />
+        </label>
+        <label class="bc-field">
+          <span>Balance note</span>
+          <input class="bc-input" formControlName="note" placeholder="Optional shift/end-of-day note" />
+        </label>
         <div class="balance-actions">
-          <button mat-stroked-button type="button" (click)="balanceDrawer()" *mifosxHasPermission="'CREATE_BANCRO_TELLER_WORKSTATION'">Check balance</button>
-          <button mat-raised-button color="primary" type="button" (click)="closeDay()" *mifosxHasPermission="'UPDATE_BANCRO_TELLER_WORKSTATION'">Close teller day</button>
+          <button
+            type="button"
+            (click)="balanceDrawer()"
+            *mifosxHasPermission="'CREATE_BANCRO_TELLER_WORKSTATION'"
+            class="bc-button bc-button-secondary"
+          >
+            <mifosx-bancro-icon icon="coins" aria-hidden="true"></mifosx-bancro-icon><span>Check balance</span>
+          </button>
+          <button
+            type="button"
+            (click)="closeDay()"
+            *mifosxHasPermission="'UPDATE_BANCRO_TELLER_WORKSTATION'"
+            class="bc-button bc-button-primary"
+          >
+            <mifosx-bancro-icon icon="lock" aria-hidden="true"></mifosx-bancro-icon><span>Close teller day</span>
+          </button>
         </div>
       </div>
-      <p class="balance-help">Checking the balance records the physical count and any variance. Use the existing vault settlement flow when returning cash.</p>
-    </mat-card-content>
-  </mat-card>
+      <p class="balance-help">
+        Checking the balance records the physical count and any variance. Use the existing vault settlement flow when
+        returning cash.
+      </p>
+    </div>
+  </section>
 
-  <div class="control-grid" *ngIf="session">
-    <mat-card class="control-card" *mifosxHasPermission="'READ_BANCRO_TELLER_CONTROL'">
+  <div class="control-grid">
+    <section class="control-card" *mifosxHasPermission="'READ_BANCRO_TELLER_CONTROL'">
       <div class="card-heading-row">
         <div>
           <span class="eyebrow">Approvals</span>
-          <mat-card-title>Transactions awaiting approval</mat-card-title>
+          <h2>Transaction approvals</h2>
         </div>
         <span class="count-pill">{{ pendingCommands.length }}</span>
       </div>
-      <mat-card-content>
+      <div>
         <div class="control-row" *ngFor="let cmd of pendingCommands">
-          <div><strong>{{ cmd.operation_type }}</strong><span>{{ cmd.amount | number:'1.2-2' }} {{ cmd.currency_code }}</span><small>{{ cmd.request_reference }} · requested by {{ cmd.maker_username || cmd.requested_by }}</small></div>
+          <div>
+            <strong>{{ cmd.operation_type }}</strong
+            ><span>{{ cmd.amount | number: '1.2-2' }} {{ cmd.currency_code }}</span
+            ><small>{{ cmd.request_reference }} · requested by {{ cmd.maker_username || cmd.requested_by }}</small>
+          </div>
+          <span class="bc-status-chip">{{ cmd.status }}</span>
+          <p *ngIf="cmd.status === 'PENDING_APPROVAL' && isCommandMaker(cmd)">Awaiting an independent checker</p>
+          <ng-container *mifosxHasPermission="'CREATE_BANCRO_TELLER_CONTROL'">
+            <button
+              *ngIf="['PENDING_APPROVAL', 'APPROVED'].includes(cmd.status) && isCommandMaker(cmd)"
+              type="button"
+              class="bc-button bc-button-quiet"
+              [disabled]="commandBusy.has(cmd.id)"
+              (click)="decideCommand(cmd, 'WITHDRAW', commandApproval)"
+            >
+              <mifosx-bancro-icon icon="ban"></mifosx-bancro-icon> Withdraw request
+            </button>
+            <button
+              *ngIf="cmd.status === 'APPROVED' && isCommandMaker(cmd)"
+              type="button"
+              class="bc-button bc-button-primary"
+              [disabled]="commandBusy.has(cmd.id)"
+              (click)="executeCommand(cmd)"
+            >
+              <mifosx-bancro-icon icon="play"></mifosx-bancro-icon> Execute approved request
+            </button>
+          </ng-container>
           <div class="row-actions" *mifosxHasPermission="'UPDATE_BANCRO_TELLER_CONTROL'">
-            <button mat-button color="primary" (click)="decideCommand(cmd,'APPROVE')">Approve</button>
-            <button mat-button color="warn" (click)="decideCommand(cmd,'REJECT')">Reject</button>
+            <button
+              *ngIf="cmd.status === 'PENDING_APPROVAL' && !isCommandMaker(cmd)"
+              (click)="decideCommand(cmd, 'APPROVE', commandApproval)"
+              type="button"
+              class="bc-button bc-button-quiet"
+            >
+              <mifosx-bancro-icon icon="check" aria-hidden="true"></mifosx-bancro-icon><span>Approve</span>
+            </button>
+            <button
+              *ngIf="cmd.status === 'PENDING_APPROVAL' && !isCommandMaker(cmd)"
+              (click)="decideCommand(cmd, 'REJECT', commandApproval)"
+              type="button"
+              class="bc-button bc-button-danger"
+            >
+              <mifosx-bancro-icon icon="times" aria-hidden="true"></mifosx-bancro-icon><span>Reject</span>
+            </button>
           </div>
         </div>
-        <div class="empty-state" *ngIf="!pendingCommands.length"><fa-icon icon="check-circle"></fa-icon><span>No teller transactions are waiting for approval.</span></div>
-      </mat-card-content>
-    </mat-card>
+        <p *ngIf="commandsLoading" role="status">Loading transaction approvals…</p>
+        <p *ngIf="commandsError" role="alert" class="notice error">{{ commandsError }}</p>
+        <div class="empty-state" *ngIf="!commandsLoading && !commandsError && !pendingCommands.length">
+          <mifosx-bancro-icon icon="check-circle"></mifosx-bancro-icon
+          ><span>No teller transactions are waiting for approval.</span>
+        </div>
+      </div>
+    </section>
 
-    <mat-card class="control-card" *mifosxHasPermission="'READ_BANCRO_TELLER_CONTROL'">
+    <section class="control-card" *mifosxHasPermission="'READ_BANCRO_TELLER_CONTROL'">
       <div class="card-heading-row">
         <div>
           <span class="eyebrow">Vault cash</span>
-          <mat-card-title>Cash allocation / return</mat-card-title>
+          <h2>Cash allocation / return</h2>
         </div>
         <span class="count-pill">{{ pendingCashControls.length }}</span>
       </div>
-      <mat-card-content>
-        <form [formGroup]="cashControlForm" class="cash-control-form" *mifosxHasPermission="'CREATE_BANCRO_TELLER_CONTROL'">
-          <mat-form-field appearance="outline"><mat-label>Cash movement</mat-label><mat-select formControlName="operationType"><mat-option value="ALLOCATE">Allocate cash from vault</mat-option><mat-option value="SETTLE">Return cash to vault</mat-option></mat-select></mat-form-field>
-          <mat-form-field appearance="outline"><mat-label>Amount</mat-label><input matInput type="number" formControlName="amount"></mat-form-field>
-          <mat-form-field appearance="outline"><mat-label>Note</mat-label><input matInput formControlName="note"></mat-form-field>
-          <button mat-stroked-button color="primary" type="button" (click)="requestCashControl()">Send for approval</button>
-        </form>
+      <div>
+        <ng-container *ngIf="session">
+          <form
+            [formGroup]="cashControlForm"
+            class="cash-control-form"
+            *mifosxHasPermission="'CREATE_BANCRO_TELLER_CONTROL'"
+          >
+            <label class="bc-field"
+              ><span>Cash movement</span
+              ><select class="bc-select" formControlName="operationType">
+                <option value="ALLOCATE">Allocate cash from vault</option>
+                <option value="SETTLE">Return cash to vault</option>
+              </select></label
+            >
+            <label class="bc-field"
+              ><span>Amount</span><input class="bc-input" type="number" step="any" formControlName="amount"
+            /></label>
+            <label class="bc-field"><span>Note</span><input class="bc-input" formControlName="note" /></label>
+            <button type="button" (click)="requestCashControl()" class="bc-button bc-button-secondary">
+              <mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon
+              ><span>Send for approval</span>
+            </button>
+          </form>
+        </ng-container>
         <div class="control-row" *ngFor="let req of pendingCashControls">
-          <div><strong>{{ req.operation_type }}</strong><span>{{ req.amount | number:'1.2-2' }} {{ req.currency_code }}</span><small>{{ req.request_reference }} · {{ req.teller_name }} · {{ req.cashier_name }}</small></div>
+          <div>
+            <strong>{{ req.operation_type }}</strong
+            ><span>{{ req.amount | number: '1.2-2' }} {{ req.currency_code }}</span
+            ><small>{{ req.request_reference }} · {{ req.teller_name }} · {{ req.cashier_name }}</small>
+          </div>
           <div class="row-actions" *mifosxHasPermission="'UPDATE_BANCRO_TELLER_CONTROL'">
-            <button mat-button color="primary" (click)="decideCashControl(req,'APPROVE')">Approve</button>
-            <button mat-button color="warn" (click)="decideCashControl(req,'REJECT')">Reject</button>
+            <button (click)="decideCashControl(req, 'APPROVE')" type="button" class="bc-button bc-button-quiet">
+              <mifosx-bancro-icon icon="check" aria-hidden="true"></mifosx-bancro-icon><span>Approve</span>
+            </button>
+            <button (click)="decideCashControl(req, 'REJECT')" type="button" class="bc-button bc-button-danger">
+              <mifosx-bancro-icon icon="times" aria-hidden="true"></mifosx-bancro-icon><span>Reject</span>
+            </button>
           </div>
         </div>
-        <div class="empty-state" *ngIf="!pendingCashControls.length"><fa-icon icon="check-circle"></fa-icon><span>No vault cash requests are waiting for approval.</span></div>
-      </mat-card-content>
-    </mat-card>
+        <p *ngIf="cashControlsLoading" role="status">Loading vault cash approvals…</p>
+        <p *ngIf="cashControlsError" role="alert" class="notice error">{{ cashControlsError }}</p>
+        <div class="empty-state" *ngIf="!cashControlsLoading && !cashControlsError && !pendingCashControls.length">
+          <mifosx-bancro-icon icon="check-circle"></mifosx-bancro-icon
+          ><span>No vault cash requests are waiting for approval.</span>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <mat-card class="eod-card" *ngIf="eodReport">
+  <section class="eod-card" *ngIf="eodReport">
     <div class="card-heading-row">
       <div>
         <span class="eyebrow">Business day</span>
-        <mat-card-title>Shift activity summary</mat-card-title>
+        <h2>Shift activity summary</h2>
       </div>
     </div>
-    <mat-card-content>
+    <div>
       <div class="eod-grid">
-        <div><small>Allocated</small><strong>{{ eodReport.allocated | number:'1.2-2' }}</strong></div>
-        <div><small>Cash in</small><strong>{{ eodReport.cashIn | number:'1.2-2' }}</strong></div>
-        <div><small>Cash out</small><strong>{{ eodReport.cashOut | number:'1.2-2' }}</strong></div>
-        <div><small>Vault settlement</small><strong>{{ eodReport.settled | number:'1.2-2' }}</strong></div>
-        <div><small>System closing cash</small><strong>{{ eodReport.systemClosingCash | number:'1.2-2' }}</strong></div>
-        <div><small>Pending approvals</small><strong>{{ eodReport.pendingApprovals || 0 }}</strong></div>
+        <div>
+          <small>Allocated</small><strong>{{ eodReport.allocated | number: '1.2-2' }}</strong>
+        </div>
+        <div>
+          <small>Cash in</small><strong>{{ eodReport.cashIn | number: '1.2-2' }}</strong>
+        </div>
+        <div>
+          <small>Cash out</small><strong>{{ eodReport.cashOut | number: '1.2-2' }}</strong>
+        </div>
+        <div>
+          <small>Vault settlement</small><strong>{{ eodReport.settled | number: '1.2-2' }}</strong>
+        </div>
+        <div>
+          <small>System closing cash</small><strong>{{ eodReport.systemClosingCash | number: '1.2-2' }}</strong>
+        </div>
+        <div>
+          <small>Pending approvals</small><strong>{{ eodReport.pendingApprovals || 0 }}</strong>
+        </div>
+        <div>
+          <small>Awaiting execution</small><strong>{{ eodReport.awaitingExecution || 0 }}</strong>
+        </div>
+        <div>
+          <small>Executing</small><strong>{{ eodReport.executing || 0 }}</strong>
+        </div>
       </div>
-      <p class="closure-note" *ngIf="eodReport.closure"><strong>Closed:</strong> {{ eodReport.closure.status }} · declared {{ eodReport.closure.declared_cash | number:'1.2-2' }} · variance {{ eodReport.closure.variance | number:'1.2-2' }}</p>
-    </mat-card-content>
-  </mat-card>
+      <p class="closure-note" *ngIf="eodReport.closure">
+        <strong>Closed:</strong> {{ eodReport.closure.status }} · declared
+        {{ eodReport.closure.declared_cash | number: '1.2-2' }} · variance
+        {{ eodReport.closure.variance | number: '1.2-2' }}
+      </p>
+    </div>
+  </section>
 </div>
+
+<ng-template #commandApproval>
+  <header class="payment-dialog-header">
+    <div>
+      <span class="eyebrow">MAKER–CHECKER REVIEW</span>
+      <h2 mat-dialog-title id="teller-approval-title">
+        {{ commandAction === 'APPROVE' ? 'Approve' : commandAction === 'WITHDRAW' ? 'Withdraw' : 'Reject' }} teller
+        request
+      </h2>
+    </div>
+    <button
+      class="bc-button bc-button-quiet"
+      type="button"
+      (click)="closeCommand()"
+      [disabled]="commandBusy.has(commandReview.id)"
+      aria-label="Close teller approval"
+    >
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
+    </button>
+  </header>
+  <mat-dialog-content>
+    <p>{{ commandReview.request_reference }} · {{ commandReview.operation_type }}</p>
+    <dl class="teller-approval-details">
+      <dt>Maker</dt>
+      <dd>{{ commandReview.maker_username || commandReview.requested_by }}</dd>
+      <dt>Source account</dt>
+      <dd>{{ commandReview.source_account_number }}</dd>
+      <dt>Destination</dt>
+      <dd>{{ commandReview.destination_account_number || '—' }}</dd>
+      <dt>Amount</dt>
+      <dd>{{ commandReview.amount | number: '1.2-2' }} {{ commandReview.currency_code }}</dd>
+    </dl>
+    <p *ngIf="commandAction !== 'WITHDRAW'">
+      Approval releases the request for the originating teller to execute against the original cash drawer and banking
+      date.
+    </p>
+    <p *ngIf="commandAction === 'WITHDRAW'">
+      Withdraw this unexecuted request without moving funds. A replacement request will require a new independent
+      review.
+    </p>
+    <p *ngIf="commandError" role="alert" class="warning">{{ commandError }}</p>
+    <label class="bc-field"
+      ><span>Decision note {{ commandAction !== 'APPROVE' ? '(required)' : '(optional)' }}</span>
+      <textarea
+        class="bc-input"
+        rows="3"
+        maxlength="500"
+        [(ngModel)]="commandNote"
+        [disabled]="commandBusy.has(commandReview.id)"
+      ></textarea>
+    </label>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-stroked-button type="button" (click)="closeCommand()" [disabled]="commandBusy.has(commandReview.id)">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel
+    </button>
+    <button
+      mat-raised-button
+      color="primary"
+      type="button"
+      (click)="saveCommandDecision()"
+      [disabled]="commandBusy.has(commandReview.id)"
+    >
+      <mifosx-bancro-icon [icon]="commandAction === 'APPROVE' ? 'check' : 'ban'"></mifosx-bancro-icon>
+      {{
+        commandAction === 'APPROVE'
+          ? 'Approve request'
+          : commandAction === 'WITHDRAW'
+          ? 'Withdraw request'
+          : 'Reject request'
+      }}
+    </button>
+  </mat-dialog-actions>
+</ng-template>

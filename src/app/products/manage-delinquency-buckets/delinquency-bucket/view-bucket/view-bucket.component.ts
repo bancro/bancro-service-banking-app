@@ -7,39 +7,38 @@ import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.co
 @Component({
   selector: 'mifosx-view-bucket',
   templateUrl: './view-bucket.component.html',
-  styleUrls: ['./view-bucket.component.scss']
+  styleUrls: ['./view-bucket.component.scss'],
 })
 export class ViewBucketComponent implements OnInit {
-
   /** Delinquency Bucket Data. */
   delinquencyBucketData: any;
 
-  constructor(private route: ActivatedRoute,
+  constructor(
+    private route: ActivatedRoute,
     private router: Router,
     private dialog: MatDialog,
-    private productsService: ProductsService) {
+    private productsService: ProductsService,
+  ) {
     this.route.data.subscribe((data: { delinquencyBucket: any }) => {
       this.delinquencyBucketData = data.delinquencyBucket;
       this.delinquencyBucketData.ranges = this.delinquencyBucketData.ranges.sort(
-        (objA: { minimumAge: number; }, objB: { minimumAge: number; }) => objA.minimumAge - objB.minimumAge,
+        (objA: { minimumAge: number }, objB: { minimumAge: number }) => objA.minimumAge - objB.minimumAge,
       );
     });
   }
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   deleteDelinquencyBucket() {
     const dialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: this.delinquencyBucketData.name }
+      data: { deleteContext: this.delinquencyBucketData.name },
     });
     dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.productsService.deleteDelinquencyBucket(this.delinquencyBucketData.id).subscribe(() => {
           this.router.navigate(['../'], { relativeTo: this.route });
         });
       }
     });
   }
-
 }

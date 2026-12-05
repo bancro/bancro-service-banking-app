@@ -7,10 +7,9 @@
         <ng-container matColumnDef="name">
           <th mat-header-cell *matHeaderCellDef>Name</th>
           <td mat-cell *matCellDef="let chargeOverviewData">
-            <i
-              class="fa fa-stop"
+            <mifosx-bancro-icon aria-hidden="true" icon="stop"
               [ngClass]="!(chargeOverviewData.isWaived || chargeOverviewData.isPaid) | statusLookup"
-            ></i>
+            ></mifosx-bancro-icon>
             {{ chargeOverviewData.name }}
           </td>
         </ng-container>

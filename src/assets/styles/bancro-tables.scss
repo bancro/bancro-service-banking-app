@@ -1,0 +1,149 @@
+/* Shared grid presentation from the approved Transactions reference.
+ * Replaces the retired legacy table and paginator skin.
+ * Alignment, sorting, conditional row colors and data paging remain with each grid.
+ */
+html:root :is(mifosx-shell, .bancro-records-dialog) {
+  .bc-grid-action:focus-visible {
+    outline: 3px solid #a98aee;
+    outline-offset: 2px;
+  }
+
+  table,
+  mat-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    font-family: var(--bancro-font);
+    font-size: 13px;
+  }
+
+  table th,
+  table td,
+  mat-header-cell,
+  mat-cell,
+  mat-footer-cell {
+    padding: 14px 22px;
+    border-color: var(--bancro-line);
+    font-family: var(--bancro-font);
+    line-height: 1.5;
+    vertical-align: middle;
+    box-sizing: border-box;
+  }
+
+  table th,
+  mat-header-cell {
+    height: 46px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    background: #fbfaff;
+    color: var(--bancro-muted);
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  table th:not(.r-amount):not(.amount):not(.center) {
+    text-align: left;
+  }
+
+  table td,
+  mat-cell,
+  mat-footer-cell {
+    border-bottom: 1px solid var(--bancro-line);
+    font-size: 13px;
+  }
+
+  table tr,
+  mat-row,
+  mat-header-row,
+  mat-footer-row {
+    height: auto;
+  }
+
+  table tbody tr:nth-child(even),
+  mat-row:nth-child(even) {
+    background-color: #fcfbff;
+  }
+
+  table tbody tr:hover,
+  mat-row:hover {
+    background-color: #f6f2fd;
+  }
+
+  table .mat-icon-button,
+  table .bc-grid-action,
+  mat-table .mat-icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    padding: 7px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--bancro-muted);
+    box-shadow: none;
+    line-height: 1;
+  }
+
+  table .bc-grid-action:hover,
+  table .mat-icon-button:hover:not(:disabled) {
+    background: var(--bancro-brand-soft);
+    color: var(--bancro-brand);
+  }
+
+  .bc-status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: #f0eff3;
+    color: #727181;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .bc-status-chip.status-active,
+  .bc-status-chip.status-approved {
+    background: #e6f6ee;
+    color: #247960;
+  }
+
+  .bc-status-chip.status-pending,
+  .bc-status-chip.status-transfer-hold,
+  .bc-status-chip.status-transfer-progress {
+    background: #fff5df;
+    color: #88601f;
+  }
+
+  .bc-status-chip.status-rejected,
+  .bc-status-chip.status-block,
+  .bc-status-chip.status-chargeoff {
+    background: #fff0f4;
+    color: #ac4663;
+  }
+}
+
+@media (max-width: 767px) {
+  html:root :is(mifosx-shell, .bancro-records-dialog) table th,
+  html:root :is(mifosx-shell, .bancro-records-dialog) table td,
+  html:root :is(mifosx-shell, .bancro-records-dialog) mat-header-cell,
+  html:root :is(mifosx-shell, .bancro-records-dialog) mat-cell,
+  html:root :is(mifosx-shell, .bancro-records-dialog) mat-footer-cell {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+}
+
+.bancro-records-dialog .mat-dialog-container {
+  padding: 24px;
+  border-radius: 18px;
+}

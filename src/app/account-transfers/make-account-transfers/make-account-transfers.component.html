@@ -116,8 +116,8 @@
     </mat-card-content>
 
     <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-      <button type="button" mat-raised-button [routerLink]="['../..']">{{ "Cancel" | translate }}</button>
-      <button mat-raised-button color="primary" [disabled]="!makeAccountTransferForm.valid" *mifosxHasPermission="'CREATE_ACCOUNTTRANSFER'" (click)="submit()">
+      <button type="button" mat-raised-button [routerLink]="['../..']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{ "Cancel" | translate }}</button>
+      <button mat-raised-button color="primary" [disabled]="!makeAccountTransferForm.valid" *mifosxHasPermission="'CREATE_ACCOUNTTRANSFER'" (click)="submit()"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> 
         {{ "Submit" | translate }}
       </button>
     </mat-card-actions>

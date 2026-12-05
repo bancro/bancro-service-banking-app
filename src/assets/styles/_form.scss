@@ -1,5 +1,5 @@
 textarea {
-  resize: both;
+  resize: vertical;
 }
 
 textarea.vertical {
@@ -38,40 +38,40 @@ textarea.noresize {
 }
 
 .mat-content.mat-content-hide-toggle {
-  margin-right: 0 !important;
+  margin-right: 0;
 }
 
 .svg-active {
   path {
-    stroke: #163300;
+    stroke: var(--bancro-brand);
   }
 }
 
 .is-active {
-  color: #163300 !important;
-  background: #9fe870;
+  color: var(--bancro-brand);
+  background: var(--bancro-brand-soft);
   border-radius: 10px;
 
   span {
     div {
       a {
-        color: #163300 !important;
+        color: var(--bancro-brand);
       }
     }
   }
 }
 
 .is-sub-active {
-  color: #163300 !important;
+  color: var(--bancro-brand);
   font-weight: 600;
 }
 
 input:focus {
-  box-shadow: none !important;
+  box-shadow: none;
   outline: none;
 }
 
 button {
-  border-radius: 8px !important;
-  box-shadow: none !important;
+  border-radius: 8px;
+  box-shadow: none;
 }

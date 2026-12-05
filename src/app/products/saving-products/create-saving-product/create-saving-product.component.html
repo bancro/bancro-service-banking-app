@@ -1,75 +1,96 @@
 <div class="container">
-<header class="product-guide"><span>PRODUCT DESIGN</span><h1>Create a savings product</h1><p>Work through the sections, then review the complete configuration before saving. Required fields are marked with an asterisk.</p></header><p *ngIf="saveError" class="product-save-error" role="alert">{{saveError}}</p><mat-progress-bar *ngIf="saving" mode="indeterminate" aria-label="Saving product"></mat-progress-bar>
+  <header class="product-guide">
+    <span>PRODUCT DESIGN</span>
+    <h1>Create a savings product</h1>
+    <p>
+      Work through the sections, then review the complete configuration before saving. Required fields are marked with
+      an asterisk.
+    </p>
+  </header>
+  <p *ngIf="saveError" class="product-save-error" role="alert">{{ saveError }}</p>
+  <mat-progress-bar *ngIf="saving" mode="indeterminate" aria-label="Saving product"></mat-progress-bar>
 
-  <mat-stepper [linear]="true" [orientation]="(orientation$ | async) || 'horizontal'" class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden" labelPosition="bottom" #savingProductStepper>
+  <mat-stepper
+    [linear]="true"
+    [orientation]="(orientation$ | async) || 'horizontal'"
+    class="bc-product-tabs rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden"
+    labelPosition="bottom"
+    #savingProductStepper
+  >
+    <ng-template matStepperIcon="number" let-index="index"
+      ><span>{{ index + 1 }}</span></ng-template
+    >
 
-    <ng-template matStepperIcon="number">
-      <fa-icon icon="pencil-alt" size="sm"></fa-icon>
-    </ng-template>
+    <ng-template matStepperIcon="edit" let-index="index"
+      ><span>{{ index + 1 }}</span></ng-template
+    >
 
-    <ng-template matStepperIcon="edit">
-      <fa-icon icon="pencil-alt" size="sm"></fa-icon>
-    </ng-template>
+    <ng-template matStepperIcon="done" let-index="index"
+      ><span>{{ index + 1 }}</span></ng-template
+    >
 
-    <ng-template matStepperIcon="done">
-      <fa-icon icon="check" size="sm"></fa-icon>
-    </ng-template>
+    <ng-template matStepperIcon="error" let-index="index"
+      ><span>{{ index + 1 }}</span></ng-template
+    >
 
-    <ng-template matStepperIcon="error">
-      <fa-icon icon="exclamation-triangle" size="lg"></fa-icon>
-    </ng-template>
-
-    <ng-template matStepperIcon="preview">
-      <fa-icon icon="eye" size="sm"></fa-icon>
-    </ng-template>
+    <ng-template matStepperIcon="preview" let-index="index"
+      ><span>{{ index + 1 }}</span></ng-template
+    >
 
     <mat-step [stepControl]="savingProductDetailsForm">
-
-      <ng-template matStepLabel>Details</ng-template>
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon><span>Details</span></ng-template
+      >
 
       <mifosx-saving-product-details-step></mifosx-saving-product-details-step>
-
     </mat-step>
 
     <mat-step [stepControl]="savingProductCurrencyForm">
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="coins" aria-hidden="true"></mifosx-bancro-icon><span>Currency</span></ng-template
+      >
 
-      <ng-template matStepLabel>Currency</ng-template>
-
-      <mifosx-saving-product-currency-step [savingProductsTemplate]="savingProductsTemplate"></mifosx-saving-product-currency-step>
-
+      <mifosx-saving-product-currency-step
+        [savingProductsTemplate]="savingProductsTemplate"
+      ></mifosx-saving-product-currency-step>
     </mat-step>
 
     <mat-step [stepControl]="savingProductTermsForm">
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="list" aria-hidden="true"></mifosx-bancro-icon><span>Terms</span></ng-template
+      >
 
-      <ng-template matStepLabel>Terms</ng-template>
-
-      <mifosx-saving-product-terms-step [savingProductsTemplate]="savingProductsTemplate"></mifosx-saving-product-terms-step>
-
+      <mifosx-saving-product-terms-step
+        [savingProductsTemplate]="savingProductsTemplate"
+      ></mifosx-saving-product-terms-step>
     </mat-step>
 
     <mat-step [stepControl]="savingProductSettingsForm">
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="cog" aria-hidden="true"></mifosx-bancro-icon><span>Settings</span></ng-template
+      >
 
-      <ng-template matStepLabel>Settings</ng-template>
-
-      <mifosx-saving-product-settings-step [savingProductsTemplate]="savingProductsTemplate"></mifosx-saving-product-settings-step>
-
+      <mifosx-saving-product-settings-step
+        [savingProductsTemplate]="savingProductsTemplate"
+      ></mifosx-saving-product-settings-step>
     </mat-step>
 
     <mat-step>
-
-      <ng-template matStepLabel>Charges</ng-template>
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="tag" aria-hidden="true"></mifosx-bancro-icon><span>Charges</span></ng-template
+      >
 
       <mifosx-saving-product-charges-step
         [savingProductsTemplate]="savingProductsTemplate"
         [currencyCode]="savingProductCurrencyForm.get('currencyCode')"
       >
       </mifosx-saving-product-charges-step>
-
     </mat-step>
 
     <mat-step [stepControl]="savingProductAccountingForm">
-
-      <ng-template matStepLabel>Accounting</ng-template>
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="book" aria-hidden="true"></mifosx-bancro-icon><span>Accounting</span></ng-template
+      >
 
       <mifosx-saving-product-accounting-step
         [savingProductsTemplate]="savingProductsTemplate"
@@ -78,24 +99,22 @@
         [savingProductFormValid]="savingProductFormValid"
       >
       </mifosx-saving-product-accounting-step>
-
     </mat-step>
 
     <mat-step state="preview" *ngIf="savingProductFormValid" completed>
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon><span>Preview</span></ng-template
+      >
 
-      <ng-template matStepLabel>Preview</ng-template>
-
-      <mifosx-saving-product-preview-step [saving]="saving"
+      <mifosx-saving-product-preview-step
+        [saving]="saving"
         [savingProductsTemplate]="savingProductsTemplate"
         [accountingRuleData]="accountingRuleData"
         [savingProduct]="savingProduct"
-        [taskPermission]="&quot;CREATE_SAVINGSPRODUCT&quot;"
+        [taskPermission]="'CREATE_SAVINGSPRODUCT'"
         (submit)="submit()"
       >
       </mifosx-saving-product-preview-step>
-
     </mat-step>
-
   </mat-stepper>
-
 </div>

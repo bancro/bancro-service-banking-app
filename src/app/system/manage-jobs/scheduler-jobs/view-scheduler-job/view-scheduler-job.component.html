@@ -1,9 +1,9 @@
 <div class="container m-b-20" fxLayout="row" fxLayout.lt-md="column" fxLayoutAlign="end" fxLayoutGap="2%">
   <button mat-raised-button color="primary" [routerLink]="['edit']">
-    <fa-icon icon="edit" class="m-r-10"></fa-icon>
+    <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
     Edit
   </button>
-  <button mat-raised-button color="primary" [routerLink]="['viewhistory']">
+  <button mat-raised-button color="primary" [routerLink]="['viewhistory']"><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon> 
     View History
   </button>
 </div>
@@ -54,7 +54,7 @@
 
     <mat-card-actions>
       <div fxLayout="row" fxLayoutAlign="center" fxLayoutGap="2%" fxLayout.lt-md="column">
-        <button type="button" color="primary" mat-raised-button [routerLink]="['../']">Back</button>
+        <button type="button" color="primary" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</button>
       </div>
     </mat-card-actions>
 

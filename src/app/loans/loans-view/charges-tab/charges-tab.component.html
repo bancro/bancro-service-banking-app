@@ -81,7 +81,7 @@
         <button class="account-action-button" mat-raised-button color="primary" matTooltip="Pay Charge"
           *ngIf="charge.chargePayable && !charge.paid && status=='Active'"
           (click)="routeEdit($event); payCharge(charge.id)">
-          <i class="fa fa-dollar"></i>
+          <mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon>
         </button>
         <button class="account-action-button" mat-raised-button color="primary" matTooltip="Waive Charge"
           *ngIf="!charge.actionFlag" (click)="routeEdit($event); waiveCharge(charge.id)">

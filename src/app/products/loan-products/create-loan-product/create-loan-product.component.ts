@@ -1,5 +1,6 @@
+import { submitProduct } from 'app/products/product-save';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { finalize, timeout, map } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 /** Angular Imports */
 import { inject, Component, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -15,24 +16,33 @@ import { LoanProductAccountingStepComponent } from '../loan-product-stepper/loan
 /** Custom Services */
 import { ProductsService } from 'app/products/products.service';
 import { LoanProducts } from '../loan-products';
-import { AdvancedPaymentAllocation, AdvancedPaymentStrategy, PaymentAllocation } from '../loan-product-stepper/loan-product-payment-strategy-step/payment-allocation-model';
+import {
+  AdvancedPaymentAllocation,
+  AdvancedPaymentStrategy,
+  PaymentAllocation,
+} from '../loan-product-stepper/loan-product-payment-strategy-step/payment-allocation-model';
 
 @Component({
   selector: 'mifosx-create-loan-product',
   templateUrl: './create-loan-product.component.html',
-  styleUrls: ['./create-loan-product.component.scss']
+  styleUrls: ['./create-loan-product.component.scss'],
 })
 export class CreateLoanProductComponent implements OnInit {
-  readonly orientation$ = inject(BreakpointObserver).observe('(max-width: 767px)').pipe(map(state => state.matches ? 'vertical' as const : 'horizontal' as const));
+  readonly orientation$ = inject(BreakpointObserver)
+    .observe('(max-width: 767px)')
+    .pipe(map((state) => (state.matches ? ('vertical' as const) : ('horizontal' as const))));
   saving = false;
   saveError = '';
 
   @ViewChild(LoanProductDetailsStepComponent, { static: true }) loanProductDetailsStep: LoanProductDetailsStepComponent;
-  @ViewChild(LoanProductCurrencyStepComponent, { static: true }) loanProductCurrencyStep: LoanProductCurrencyStepComponent;
+  @ViewChild(LoanProductCurrencyStepComponent, { static: true })
+  loanProductCurrencyStep: LoanProductCurrencyStepComponent;
   @ViewChild(LoanProductTermsStepComponent, { static: true }) loanProductTermsStep: LoanProductTermsStepComponent;
-  @ViewChild(LoanProductSettingsStepComponent, { static: true }) loanProductSettingsStep: LoanProductSettingsStepComponent;
+  @ViewChild(LoanProductSettingsStepComponent, { static: true })
+  loanProductSettingsStep: LoanProductSettingsStepComponent;
   @ViewChild(LoanProductChargesStepComponent, { static: true }) loanProductChargesStep: LoanProductChargesStepComponent;
-  @ViewChild(LoanProductAccountingStepComponent, { static: true }) loanProductAccountingStep: LoanProductAccountingStepComponent;
+  @ViewChild(LoanProductAccountingStepComponent, { static: true })
+  loanProductAccountingStep: LoanProductAccountingStepComponent;
 
   loanProductsTemplate: any;
   accountingRuleData = ['None', 'Cash', 'Accrual (periodic)', 'Accrual (upfront)'];
@@ -42,22 +52,25 @@ export class CreateLoanProductComponent implements OnInit {
   paymentAllocation: PaymentAllocation[] = [];
   advancedPaymentAllocations: AdvancedPaymentAllocation[] = [];
 
-   /**
-    * @param {ActivatedRoute} route Activated Route.
-    * @param {ProductsService} productsService Product Service.
-    * @param {LoanProducts} loanProducts LoanProducts
-    * @param {Router} router Router for navigation.
-    */
-  constructor(private route: ActivatedRoute,
-              private productsService: ProductsService,
-              private loanProducts: LoanProducts,
-              private router: Router,
-              private advancedPaymentStrategy: AdvancedPaymentStrategy) {
-    this.route.data.subscribe((data: { loanProductsTemplate: any, configurations: any }) => {
+  /**
+   * @param {ActivatedRoute} route Activated Route.
+   * @param {ProductsService} productsService Product Service.
+   * @param {LoanProducts} loanProducts LoanProducts
+   * @param {Router} router Router for navigation.
+   */
+  constructor(
+    private route: ActivatedRoute,
+    private productsService: ProductsService,
+    private loanProducts: LoanProducts,
+    private router: Router,
+    private advancedPaymentStrategy: AdvancedPaymentStrategy,
+  ) {
+    this.route.data.subscribe((data: { loanProductsTemplate: any; configurations: any }) => {
       this.loanProductsTemplate = data.loanProductsTemplate;
       const assetAccountData = this.loanProductsTemplate.accountingMappingOptions.assetAccountOptions || [];
       const liabilityAccountData = this.loanProductsTemplate.accountingMappingOptions.liabilityAccountOptions || [];
-      this.loanProductsTemplate.accountingMappingOptions.assetAndLiabilityAccountOptions = assetAccountData.concat(liabilityAccountData);
+      this.loanProductsTemplate.accountingMappingOptions.assetAndLiabilityAccountOptions =
+        assetAccountData.concat(liabilityAccountData);
 
       this.itemsByDefault = loanProducts.setItemsByDefault(data.configurations);
       this.loanProductsTemplate['itemsByDefault'] = this.itemsByDefault;
@@ -84,11 +97,14 @@ export class CreateLoanProductComponent implements OnInit {
   }
 
   advancePaymentStrategy(value: string) {
-    this.isAdvancedPaymentStrategy = (value === 'advanced-payment-allocation-strategy');
+    this.isAdvancedPaymentStrategy = value === 'advanced-payment-allocation-strategy';
   }
 
   buildAdvancedPaymentAllocation(): void {
-    this.advancedPaymentAllocations = this.advancedPaymentStrategy.buildAdvancedPaymentAllocationList(this.loanProductsTemplate);
+    this.advancedPaymentAllocations = this.advancedPaymentStrategy.buildAdvancedPaymentAllocationList(
+      this.loanProductsTemplate,
+    );
+    this.paymentAllocation = this.advancedPaymentStrategy.buildPaymentAllocations(this.advancedPaymentAllocations);
   }
 
   setPaymentAllocation(paymentAllocation: PaymentAllocation[]): void {
@@ -120,7 +136,7 @@ export class CreateLoanProductComponent implements OnInit {
       ...this.loanProductTermsStep.loanProductTerms,
       ...this.loanProductSettingsStep.loanProductSettings,
       ...this.loanProductChargesStep.loanProductCharges,
-      ...this.loanProductAccountingStep.loanProductAccounting
+      ...this.loanProductAccountingStep.loanProductAccounting,
     };
     if (this.isAdvancedPaymentStrategy) {
       loanProduct['paymentAllocation'] = this.paymentAllocation;
@@ -129,16 +145,17 @@ export class CreateLoanProductComponent implements OnInit {
   }
 
   submit() {
-    if (this.saving) { return; }
-    if (!this.loanProductFormValid) { this.saveError = 'Complete the required fields in each section before saving.'; return; }
-    this.saving = true; this.saveError = '';
+    submitProduct(
+      this,
+      this.loanProductFormValid,
+      () => {
+        const loanProduct = this.loanProducts.buildPayload(this.loanProduct, this.itemsByDefault);
 
-    const loanProduct = this.loanProducts.buildPayload(this.loanProduct, this.itemsByDefault);
-
-    this.productsService.createLoanProduct(loanProduct).pipe(timeout(60000), finalize(() => this.saving = false)).subscribe({
-        next: (response: any) => { this.router.navigate(['../', response.resourceId], { relativeTo: this.route }); },
-        error: (error: any) => { this.saveError = error?.error?.defaultUserMessage || 'The product could not be confirmed as saved. Your entries are preserved. Check the product list before retrying after a timeout.'; }
-      });
+        return this.productsService.createLoanProduct(loanProduct);
+      },
+      (response: any) => {
+        this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
+      },
+    );
   }
-
 }

@@ -1,0 +1,67 @@
+:host {
+  display: block;
+  min-width: 0;
+  color: var(--bancro-ink);
+}
+
+h2.mat-h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+h3.mat-h3,
+h4.mat-h4 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 20px 0 8px;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+h3.mat-h3::before,
+h4.mat-h4::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bancro-brand);
+  flex-shrink: 0;
+}
+
+mat-divider {
+  display: none;
+}
+
+.bc-product-review-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.7fr) minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--bancro-line);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.bc-product-review-row > span {
+  max-width: none;
+  width: auto;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.bc-product-review-row > span:first-child {
+  color: var(--bancro-muted);
+}
+
+.margin-t {
+  margin-top: 24px;
+}
+
+@media (max-width: 767px) {
+  .bc-product-review-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}

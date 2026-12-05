@@ -1,9 +1,19 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 
 /** rxjs Imports */
-import { Observable } from 'rxjs';
+import { forkJoin, Observable, of, throwError } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
+import { BANCRO_INLINE_ERRORS } from '../core/http/inline-error-context';
+
+export interface AccountPartyClient {
+  id: number;
+  displayName: string;
+  accountNumber: string;
+  officeName: string;
+}
+
 /**
  * Clients service.
  */
@@ -47,6 +57,35 @@ export class ClientsService {
 
   getClientData(clientId: string) {
     return this.http.get(`/clients/${clientId}`);
+  }
+
+  /** Bounded, office-scoped lookup. Numeric record IDs are checked before text matches. */
+  findAccountPartyClients(query: string): Observable<{ clients: AccountPartyClient[]; hasMore: boolean }> {
+    const text = query.trim();
+    if (!text) {
+      return of({ clients: [], hasMore: false });
+    }
+    const options = { context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) };
+    const numericId = Number(text);
+    const exact = /^\d+$/.test(text) && Number.isSafeInteger(numericId) && numericId > 0
+      ? this.http.get<any>(`/clients/${numericId}`, options).pipe(catchError(error => {
+          // Missing or inaccessible records must not be exposed in search results.
+          return error.status === 404 || error.status === 403 ? of(null) : throwError(error);
+        }))
+      : of(null);
+    const matches = this.http.post<any>('/v2/clients/search', {
+      request: { text }, page: 0, size: 10
+    }, options);
+    return forkJoin({ exact, matches }).pipe(map(result => {
+      const clients: AccountPartyClient[] = [];
+      for (const client of [result.exact, ...(result.matches.content || [])]) {
+        if (client && !clients.some(existing => existing.id === client.id)) {
+          clients.push({ id: client.id, displayName: client.displayName,
+            accountNumber: client.accountNumber || client.accountNo || '', officeName: client.officeName || '' });
+        }
+      }
+      return { clients: clients.slice(0, 10), hasMore: clients.length > 10 || result.matches.totalElements > 10 };
+    }));
   }
 
   createClient(client: any) {
@@ -119,6 +158,11 @@ export class ClientsService {
     return this.http.get(`/clients/${clientId}/charges`);
   }
 
+  getClientChargesPage(clientId: string, offset: number, limit: number) {
+    const params = new HttpParams().set('offset', String(offset)).set('limit', String(limit));
+    return this.http.get(`/clients/${clientId}/charges`, { params });
+  }
+
   /**
    * @param transactionData Transaction Data to be undone.
    */
@@ -155,7 +199,7 @@ export class ClientsService {
   getClientSummary(clientId: string) {
     const httpParams = new HttpParams().set('R_clientId', clientId)
       .set('genericResultSet', 'false');
-    return this.http.get(`/runreports/ClientSummary`, { params: httpParams });
+    return this.http.get(`/runreports/ClientSummary`, { params: httpParams, context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) });
   }
 
   getClientProfileImage(clientId: string) {
@@ -167,7 +211,7 @@ export class ClientsService {
     const formData = new FormData();
     formData.append('file', image);
     formData.append('filename', 'file');
-    return this.http.post(`/clients/${clientId}/images`, formData);
+    return this.http.post(`/clients/${clientId}/images`, formData, { context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) });
   }
 
   uploadCapturedClientProfileImage(clientId: string, imageURL: string) {
@@ -179,15 +223,23 @@ export class ClientsService {
   }
 
   uploadClientSignatureImage(clientId: string, signature: File) {
+    const context = new HttpContext().set(BANCRO_INLINE_ERRORS, true);
     const formData = new FormData();
     formData.append('file', signature);
-    formData.append('filename', signature.name);
-    return this.http.post(`/clients/${clientId}/images`, formData);
+    formData.append('name', 'clientSignature');
+    formData.append('description', 'Customer signature');
+    return this.http.get<any[]>(`/clients/${clientId}/documents`, { context }).pipe(switchMap((documents) => {
+      const existing = documents.find((document) => document.name === 'clientSignature');
+      return existing
+        ? this.http.put(`/clients/${clientId}/documents/${existing.id}`, formData, { context })
+        : this.http.post(`/clients/${clientId}/documents`, formData, { context });
+    }));
   }
 
   getClientSignatureImage(clientId: string, documentId: string) {
-    const httpParams = new HttpParams().set('tenantIdentifier', 'default');
-    return this.http.get(`/clients/${clientId}/documents/${documentId}/attachment`, { params: httpParams, responseType: 'blob' });
+    return this.http.get(`/clients/${clientId}/documents/${documentId}/attachment`, {
+      responseType: 'blob', context: new HttpContext().set(BANCRO_INLINE_ERRORS, true)
+    });
   }
 
   getClientFamilyMembers(clientId: string) {
@@ -382,7 +434,7 @@ export class ClientsService {
     return this.http.get(`/clients/${clientId}/collaterals/template`);
   }
 
-  searchByText(text: string, page: number, pageSize: number, sortAttribute: string = '', sortDirection: string = '') {
+  searchByText(text: string, page: number, pageSize: number, sortAttribute: string = '', sortDirection: string = '', inlineErrors: boolean = false) {
     let request: any = {
         request: {
           text
@@ -401,6 +453,6 @@ export class ClientsService {
         ]
       };
     }
-    return this.http.post(`/v2/clients/search`, request);
+    return this.http.post(`/v2/clients/search`, request, { context: new HttpContext().set(BANCRO_INLINE_ERRORS, inlineErrors) });
   }
 }

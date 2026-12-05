@@ -1,104 +1,172 @@
-
-<div class="container">
-
-
-  <div fxLayout="row" fxLayoutAlign="space-between" class="mb-5 gap-x-5">
-    <div #filter class="search-box">
-      <input
-        placeholder="Filter"
-        (keyup)="applyFilter($event.target.value)"
-        class="border border-[#DFE5EC] h-11 pl-[15px] min-w-[250px] flex-1 max-w-[400px] w-full rounded-lg focus:ring-0 focus:outline-none focus:border-gray-200 text-sm focus-within:outline-none placeholder:text-[#BEBEBE] focus:shadow-none"
-      />
+<section class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">PRODUCTS / CONFIGURATION</p>
+      <h1>Charges<span>.</span></h1>
+      <p>Manage fees and penalties across your product catalog.</p>
     </div>
-    <div #buttonCreateCharge class="in-block">
-      <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_CHARGE'">
-        <fa-icon icon="plus" class="m-r-10"></fa-icon>
-        Create Charge
-      </button>
+    <div class="bc-actions">
+      <div #buttonCreateCharge>
+        <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_CHARGE'">
+          <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
+          Create Charge
+        </button>
+      </div>
     </div>
-  </div>
+  </header>
+  <section class="bc-panel" #chargesTable>
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Charges directory</h2>
+        <p class="bc-result-count">{{ dataSource.filteredData.length | number }} matching records</p>
+      </div>
+      <label class="bc-admin-filter" #filter
+        ><mifosx-bancro-icon icon="search"></mifosx-bancro-icon
+        ><input aria-label="Search charges" placeholder="Search charges" (input)="applyFilter($event.target.value)"
+      /></label>
+    </div>
+    <div class="table-scroll">
+      <table class="bc-table" mat-table [dataSource]="dataSource" matSort>
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+          <td mat-cell *matCellDef="let charge">
+            <a [routerLink]="[charge.id]"> {{ charge.name }} </a>
+          </td>
+        </ng-container>
 
-  <div #chargesTable class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden">
+        <ng-container matColumnDef="chargeAppliesTo">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Applies To</th>
+          <td mat-cell *matCellDef="let charge">{{ charge.chargeAppliesTo.value }}</td>
+        </ng-container>
 
-    <table mat-table [dataSource]="dataSource" matSort>
+        <ng-container matColumnDef="chargeTimeType">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Time</th>
+          <td mat-cell *matCellDef="let charge">{{ charge.chargeTimeType.value }}</td>
+        </ng-container>
 
-      <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Name </th>
-        <td mat-cell *matCellDef="let charge"> {{ charge.name }} </td>
-      </ng-container>
+        <ng-container matColumnDef="chargeCalculationType">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Calculation</th>
+          <td mat-cell *matCellDef="let charge">{{ charge.chargeCalculationType.value }}</td>
+        </ng-container>
 
-      <ng-container matColumnDef="chargeAppliesTo">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Applies To </th>
-        <td mat-cell *matCellDef="let charge"> {{ charge.chargeAppliesTo.value }} </td>
-      </ng-container>
+        <ng-container matColumnDef="amount">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Amount</th>
+          <td mat-cell *matCellDef="let charge" class="r-amount">{{ charge.amount | formatNumber }}</td>
+        </ng-container>
 
-      <ng-container matColumnDef="chargeTimeType">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Time </th>
-        <td mat-cell *matCellDef="let charge"> {{ charge.chargeTimeType.value }} </td>
-      </ng-container>
+        <ng-container matColumnDef="penalty">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Is Penalty?</th>
+          <td mat-cell *matCellDef="let charge" class="center">
+            <mifosx-bancro-icon
+              *ngIf="charge.penalty"
+              icon="check-circle"
+              size="lg"
+              class="ispenalty"
+              matTooltip="Yes"
+              matTooltipPosition="right"
+            ></mifosx-bancro-icon>
+            <mifosx-bancro-icon
+              *ngIf="!charge.penalty"
+              icon="times-circle"
+              size="lg"
+              class="nopenalty"
+              matTooltip="No"
+              matTooltipPosition="right"
+            ></mifosx-bancro-icon>
+          </td>
+        </ng-container>
 
-      <ng-container matColumnDef="chargeCalculationType">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Calculation </th>
-        <td mat-cell *matCellDef="let charge"> {{ charge.chargeCalculationType.value }} </td>
-      </ng-container>
+        <ng-container matColumnDef="active">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Is Active?</th>
+          <td mat-cell *matCellDef="let charge" class="center">
+            <div [className]="charge.active === true ? 'true' : 'false'">
+              <mifosx-bancro-icon
+                matTooltip="{{ charge.active === true ? 'Active' : 'Inactive' }}"
+                matTooltipPosition="right"
+                icon="circle"
+                size="lg"
+              ></mifosx-bancro-icon>
+            </div>
+          </td>
+        </ng-container>
 
-      <ng-container matColumnDef="amount">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Amount </th>
-        <td mat-cell *matCellDef="let charge" class="r-amount"> {{ charge.amount | formatNumber }} </td>
-      </ng-container>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns" [routerLink]="[row.id]" class="select-row"></tr>
 
-      <ng-container matColumnDef="penalty">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Is Penalty? </th>
-        <td mat-cell *matCellDef="let charge" class="center">
-            <fa-icon *ngIf="charge.penalty" icon="check-circle" size="lg" class="ispenalty" matTooltip="Yes" matTooltipPosition="right"></fa-icon>
-            <fa-icon *ngIf="!charge.penalty" icon="times-circle" size="lg" class="nopenalty" matTooltip="No" matTooltipPosition="right"></fa-icon>
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="active">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Is Active? </th>
-        <td mat-cell *matCellDef="let charge" class="center">
-          <div [className]="charge.active === true ? 'true' : 'false'">
-            <fa-icon matTooltip="{{ charge.active === true ? 'Active' : 'Inactive' }}" matTooltipPosition="right" icon="circle" size="lg"></fa-icon>
-          </div>
-        </td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;" [routerLink]="[row.id]" class="select-row"></tr>
-
-    </table>
-
+        <tr *matNoDataRow>
+          <td class="bc-state" [attr.colspan]="displayedColumns.length">
+            No matching records. Try a different search.
+          </td>
+        </tr>
+      </table>
+    </div>
     <mifosx-pagination [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mifosx-pagination>
-
-  </div>
-
-</div>
-
+  </section>
+</section>
 <ng-template #templateButtonCreateCharge let-popover="popover">
   <h2>Create Charge</h2>
-  <p class="mw300">This option allows you to create new charges. It supports Loan charges, Savings &amp; deposits charges and Client charges.</p>
+  <p class="mw300">
+    This option allows you to create new charges. It supports Loan charges, Savings &amp; deposits charges and Client
+    charges.
+  </p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()">Close</button>
-    <button mat-raised-button color="primary" (click)="popover.close();previousStep()">Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close();showPopover(templateFilter,filter, 'bottom', true)">Next</button>
+    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
+    </button>
+    <button mat-raised-button color="primary" (click)="popover.close(); previousStep()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="popover.close(); showPopover(templateFilter, filter, 'bottom', true)"
+    >
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>
 
 <ng-template #templateFilter let-popover="popover">
   <h4>Search bar to filter charges.</h4>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()">Close</button>
-    <button mat-raised-button color="primary" (click)="popover.close();showPopover(templateButtonCreateCharge,buttonCreateCharge , 'bottom', true)">Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close();showPopover(templateChargesTable,chargesTable, 'top', true)">Next</button>
+    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
+    </button>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="popover.close(); showPopover(templateButtonCreateCharge, buttonCreateCharge, 'bottom', true)"
+    >
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="popover.close(); showPopover(templateChargesTable, chargesTable, 'top', true)"
+    >
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>
 
 <ng-template #templateChargesTable let-popover="popover">
-  <h4 class="mw300">List of charges in the organization. For more details click: <a href="https://mifosforge.jira.com/wiki/spaces/docs/pages/72908813/Charges" target="_blank">Charges</a></h4>
+  <h4 class="mw300">
+    List of charges in the organization. For more details click:
+    <a href="https://mifosforge.jira.com/wiki/spaces/docs/pages/72908813/Charges" target="_blank">Charges</a>
+  </h4>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()">Close</button>
-    <button mat-raised-button color="primary" (click)="popover.close();showPopover(templateFilter,filter, 'bottom', true)">Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close();nextStep()">Next</button>
+    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
+    </button>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="popover.close(); showPopover(templateFilter, filter, 'bottom', true)"
+    >
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button mat-raised-button color="primary" (click)="popover.close(); nextStep()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>

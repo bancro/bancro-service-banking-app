@@ -1,0 +1,465 @@
+.bancro-loan-action-dialog .mat-dialog-container {
+  overflow: hidden;
+}
+
+.bancro-payment-dialog .mat-dialog-container {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  overflow: hidden;
+}
+
+.bancro-payment-dialog .mat-dialog-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+  padding: 16px 0;
+}
+
+.bancro-payment-dialog .mat-dialog-actions {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.bancro-action-form .mat-form-field {
+  width: 100%;
+}
+
+/* One form and dialog foundation for existing Material and native Bancro pages. */
+html:root :is(mifosx-shell, .cdk-overlay-container) {
+  .mat-form-field,
+  .mat-checkbox,
+  .mat-slide-toggle,
+  .mat-dialog-container {
+    font-family: var(--bancro-font);
+    font-size: 13px;
+    color: var(--bancro-ink);
+  }
+
+  .mat-form-field {
+    min-width: 0;
+  }
+
+  .mat-form-field-infix {
+    width: auto;
+    min-width: 0;
+    position: static;
+    border: 0;
+    padding: 11px 0;
+  }
+
+  .mat-form-field-wrapper {
+    padding-bottom: 12px;
+  }
+
+  .mat-form-field-flex {
+    position: relative;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 26px;
+    padding: 0 12px;
+    border: 1px solid var(--bancro-line);
+    border-radius: 9px;
+    background: #fff;
+  }
+
+  .mat-form-field-flex:focus-within {
+    border-color: var(--bancro-brand);
+    box-shadow: 0 0 0 3px #7549e812;
+  }
+
+  .mat-input-element:focus {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .mat-form-field-label-wrapper {
+    top: -25px;
+    left: 0;
+    width: 100%;
+    height: 23px;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .mat-form-field .mat-form-field-label {
+    position: static;
+    display: block;
+    width: 100%;
+    margin: 0;
+    color: var(--bancro-ink);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 20px;
+    transform: none;
+    transition: none;
+  }
+
+  .mat-form-field-outline,
+  .mat-form-field-underline {
+    display: none;
+  }
+
+  .mat-form-field-subscript-wrapper {
+    position: relative;
+    margin-top: 6px;
+    padding: 0;
+    font-size: 11px;
+  }
+
+  .mat-form-field-prefix,
+  .mat-form-field-suffix {
+    top: 0;
+    align-self: center;
+  }
+
+  .mat-form-field-prefix {
+    margin-right: 8px;
+  }
+
+  .mat-form-field-suffix {
+    margin-left: 8px;
+  }
+
+  .mat-form-field-invalid .mat-form-field-flex {
+    border-color: #c44262;
+  }
+
+  .mat-form-field-invalid .mat-form-field-label,
+  .mat-error {
+    color: #b52c50;
+  }
+
+  .mat-form-field-disabled .mat-form-field-flex {
+    background: #f7f6fa;
+    color: var(--bancro-muted);
+  }
+
+  .mat-select-arrow-wrapper {
+    transform: none;
+  }
+
+  .mat-dialog-container {
+    padding: 24px;
+    border-radius: 18px;
+    box-shadow: 0 18px 60px #28203b26;
+  }
+
+  .mat-dialog-title {
+    font-family: var(--bancro-font);
+    font-size: 20px;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+  }
+
+  .mat-dialog-actions {
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .mat-button-wrapper > mifosx-bancro-icon {
+    flex-shrink: 0;
+    font-size: 17px;
+  }
+}
+
+.cdk-overlay-dark-backdrop.cdk-overlay-backdrop-showing {
+  background: #241c3e59;
+}
+
+/* Keep the stepper"s validation, keyboard navigation and dynamic steps; present its headers as tabs. */
+html:root mifosx-shell {
+  .mat-stepper-horizontal {
+    border: 1px solid var(--bancro-line);
+    border-radius: 18px;
+    background: #fff;
+    overflow: hidden;
+  }
+
+  .mat-horizontal-stepper-header-container {
+    align-items: stretch;
+    overflow-x: auto;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--bancro-line);
+    background: #fcfbff;
+  }
+
+  .mat-horizontal-stepper-header {
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    height: 50px;
+    min-width: 110px;
+    padding: 0 18px;
+    border-bottom: 2px solid transparent;
+  }
+
+  .mat-horizontal-stepper-header[aria-selected="true"] {
+    background: var(--bancro-brand-soft);
+    border-bottom-color: var(--bancro-brand);
+  }
+
+  .mat-stepper-horizontal-line {
+    display: none;
+  }
+
+  .mat-stepper-horizontal.mat-stepper-label-position-bottom .mat-horizontal-stepper-header:not(:first-child)::before,
+  .mat-stepper-horizontal.mat-stepper-label-position-bottom .mat-horizontal-stepper-header:not(:last-child)::after {
+    display: none;
+  }
+
+  .mat-step-label {
+    color: var(--bancro-muted);
+    font-family: var(--bancro-font);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .mat-step-label-selected {
+    color: var(--bancro-brand);
+    font-weight: 600;
+  }
+
+  .mat-step-icon {
+    width: 22px;
+    height: 22px;
+    background: #ede9f7;
+    color: var(--bancro-muted);
+  }
+
+  .mat-step-icon-selected,
+  .mat-step-icon-state-done,
+  .mat-step-icon-state-edit {
+    background: var(--bancro-brand);
+    color: #fff;
+  }
+
+  .mat-horizontal-stepper-header .mat-step-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 0;
+  }
+
+  .mat-horizontal-stepper-header .mat-step-icon {
+    display: none;
+  }
+
+  .mat-horizontal-stepper-header .mat-step-icon-state-error {
+    display: block;
+    margin: 0 8px 0 0;
+  }
+
+  .mat-step-text-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: inherit;
+  }
+
+  .mat-step-label mifosx-bancro-icon {
+    font-size: 17px;
+  }
+
+  .mat-horizontal-content-container {
+    padding: 24px;
+  }
+}
+
+.bancro-loan-action-dialog .mat-dialog-content {
+  max-height: calc(92vh - 145px);
+  margin: 0;
+  padding: 0;
+}
+
+.bancro-action-form {
+  width: 100%;
+  min-width: 0;
+}
+
+.bancro-action-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: #fff;
+  padding-bottom: 2px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 18px;
+  margin-top: 12px;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.bancro-action-error {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #fff0f4;
+  color: #ac4663;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  html:root :is(mifosx-shell, .cdk-overlay-container) .mat-dialog-container {
+    padding: 18px;
+  }
+
+  html:root mifosx-shell .mat-horizontal-content-container {
+    padding: 18px 14px;
+  }
+}
+
+.bancro-tree-indent {
+  display: inline-block;
+  width: 40px;
+  height: 40px;
+  vertical-align: middle;
+}
+
+mifosx-shell .container.mat-elevation-z8 {
+  box-shadow: none;
+}
+
+.bancro-payment-dialog .payment-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--bancro-line);
+
+  .mat-dialog-title {
+    margin: 0;
+  }
+
+  .eyebrow {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--bancro-muted);
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+
+  > button {
+    flex-shrink: 0;
+  }
+}
+
+/* Product setup uses the same numbered, icon-labelled sections in create and edit. */
+html:root mifosx-shell .bc-product-tabs {
+  border: 1px solid var(--bancro-line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: none;
+
+  .mat-horizontal-stepper-header-container {
+    padding: 12px;
+    gap: 6px;
+    background: #fff;
+  }
+
+  .mat-horizontal-stepper-header {
+    height: 44px;
+    min-width: auto;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+  }
+
+  .mat-step-header[aria-selected="true"] {
+    background: var(--bancro-brand-soft);
+    border-color: #dfd1fb;
+  }
+
+  .mat-step-header .mat-step-icon {
+    display: flex;
+    width: 23px;
+    height: 23px;
+    margin: 0 8px 0 0;
+    font-size: 11px;
+    font-weight: 650;
+    background: #f1eef7;
+    color: var(--bancro-muted);
+  }
+
+  .mat-step-header[aria-selected="true"] .mat-step-icon {
+    background: var(--bancro-brand);
+    color: #fff;
+  }
+
+  .mat-step-header[aria-selected="true"] .mat-step-label {
+    color: var(--bancro-brand);
+  }
+
+  .mat-step-header .mat-step-text-label {
+    gap: 7px;
+  }
+
+  .mat-step-label mifosx-bancro-icon {
+    font-size: 16px;
+  }
+
+  .mat-horizontal-content-container {
+    padding: 24px;
+  }
+
+  .mat-vertical-stepper-header {
+    margin: 8px 12px;
+    padding: 12px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+  }
+
+  .mat-vertical-content-container {
+    margin-left: 24px;
+  }
+
+  .mat-vertical-content {
+    padding: 12px 16px 20px;
+  }
+
+  .mat-vertical-content-container::before {
+    display: none;
+  }
+
+  [matsteppernext]:not(:disabled) {
+    background: var(--bancro-brand);
+    color: #fff;
+    box-shadow: none;
+  }
+
+  [matstepperprevious] {
+    box-shadow: none;
+    border: 1px solid var(--bancro-line);
+  }
+  // Nested product sections use the same rounded, icon-labelled tabs as the wizard.
+  .mat-tab-label {
+    min-width: 100px;
+    height: 44px;
+    padding: 0 16px;
+    margin: 4px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+  }
+
+  .mat-tab-label-active {
+    background: var(--bancro-brand-soft);
+    border-color: #dfd1fb;
+    color: var(--bancro-brand);
+    opacity: 1;
+  }
+
+  .mat-tab-label-content {
+    gap: 8px;
+  }
+
+  .mat-ink-bar {
+    display: none;
+  }
+}

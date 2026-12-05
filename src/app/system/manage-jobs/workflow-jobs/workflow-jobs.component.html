@@ -11,7 +11,7 @@
 
   <div class="action-button" fxLayoutGap="25px" *ngIf="jobStepsData.length > 0">
     <button mat-raised-button color="primary" (click)="addJobStep()">
-      <fa-icon icon="plus" class="m-r-10"></fa-icon>Link Job Step
+      <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>Link Job Step
     </button>
   </div>
 
@@ -35,7 +35,7 @@
         <td mat-cell *matCellDef="let row; let rowIndex = index">
           <button type="button" mat-icon-button color="warn" (click)="removeJobStep(rowIndex)" matTooltip="Delete"
             matTooltipPosition="left">
-            <fa-icon icon="trash"></fa-icon>
+            <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
           </button>
         </td>
       </ng-container>
@@ -47,10 +47,10 @@
 
   <div *ngIf="stepOrderHasChanged" fxLayout="row" class="container margin-t space-top" fxLayout.xs="column"
     fxLayoutAlign="center" fxLayoutGap="2%">
-    <button mat-raised-button [routerLink]="['../']">
+    <button mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> 
       Cancel
     </button>
-    <button mat-raised-button color="primary" (click)="saveChanges()">
+    <button mat-raised-button color="primary" (click)="saveChanges()"><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon> 
       Apply Changes
     </button>
   </div>

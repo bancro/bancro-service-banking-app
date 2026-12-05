@@ -1,0 +1,26 @@
+<section class="image-upload" [attr.aria-busy]="saving || validating">
+  <header class="upload-heading">
+    <span class="upload-heading-icon"><mifosx-bancro-icon [icon]="kind === 'signature' ? 'pen' : 'camera'" aria-hidden="true"></mifosx-bancro-icon></span>
+    <div><p class="upload-eyebrow">CUSTOMER {{ kind === 'signature' ? 'SIGNATURE' : 'PHOTO' }}</p><h2 mat-dialog-title>Upload {{ kind }}</h2><p>{{ data.clientName }}</p></div>
+    <button type="button" class="upload-close bc-button bc-button-quiet" aria-label="Close upload" [disabled]="saving" (click)="cancel()"><mifosx-bancro-icon icon="times" aria-hidden="true"></mifosx-bancro-icon></button>
+  </header>
+  <div class="upload-content">
+    <p class="upload-intro">{{ kind === 'signature' ? 'Use a clear signature on a plain background. Your customer photo stays unchanged.' : 'Choose a clear customer photo. Preview it before saving.' }}</p>
+    <input #fileInput class="upload-file-input" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" aria-label="Choose image file" (change)="onFileSelect($event)" [disabled]="saving" />
+    <div class="upload-dropzone" [class.is-dragging]="dragging" (dragover)="onDragOver($event)" (dragleave)="dragging = false" (drop)="onDrop($event)" *ngIf="!file">
+      <mifosx-bancro-icon icon="cloud-upload-alt" class="dropzone-icon" aria-hidden="true"></mifosx-bancro-icon>
+      <h3>Drop your {{ kind }} here</h3><p>or select an image from your device</p>
+      <button type="button" class="bc-button bc-button-secondary" (click)="fileInput.click()" [disabled]="saving || validating"><mifosx-bancro-icon icon="folder-open" aria-hidden="true"></mifosx-bancro-icon>Choose image</button>
+      <small>PNG or JPEG · Up to 5 MB</small>
+    </div>
+    <div class="upload-preview" *ngIf="file">
+      <div class="preview-image" [class.photo-preview]="kind === 'photo'"><img [src]="previewUrl" [alt]="kind === 'signature' ? 'Selected signature preview' : 'Selected customer photo preview'" /></div>
+      <div class="preview-file"><mifosx-bancro-icon icon="check-circle" aria-hidden="true"></mifosx-bancro-icon><div><strong>{{ file.name }}</strong><span>{{ fileSize }} · {{ width }} × {{ height }} pixels</span></div></div>
+      <div class="preview-actions"><button type="button" class="bc-button bc-button-secondary" [disabled]="saving" (click)="fileInput.click()"><mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon>Change image</button><button type="button" class="bc-button bc-button-quiet" [disabled]="saving" (click)="clear()"><mifosx-bancro-icon icon="trash" aria-hidden="true"></mifosx-bancro-icon>Remove</button></div>
+    </div>
+    <p class="upload-state" role="status" *ngIf="validating"><span class="bc-spinner" aria-hidden="true"></span>Checking image…</p>
+    <p class="upload-error" role="alert" *ngIf="error"><mifosx-bancro-icon icon="exclamation-circle" aria-hidden="true"></mifosx-bancro-icon>{{ error }}</p>
+    <p class="upload-note"><mifosx-bancro-icon icon="info" aria-hidden="true"></mifosx-bancro-icon>{{ kind === 'signature' ? 'Saving replaces the current signature if one is already on file.' : 'Saving replaces the current customer photo.' }}</p>
+  </div>
+  <footer class="upload-footer"><button type="button" class="bc-button bc-button-secondary" [disabled]="saving" (click)="cancel()"><mifosx-bancro-icon icon="times" aria-hidden="true"></mifosx-bancro-icon>Cancel</button><button type="button" class="bc-button bc-button-primary" [disabled]="!file || validating || saving" (click)="save()"><span *ngIf="saving" class="bc-spinner" aria-hidden="true"></span><mifosx-bancro-icon *ngIf="!saving" icon="upload" aria-hidden="true"></mifosx-bancro-icon>{{ saving ? 'Uploading…' : 'Upload ' + kind }}</button></footer>
+</section>

@@ -1,0 +1,76 @@
+@import "bancro-product-preview";
+
+.product-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 28px 0;
+
+  h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 650;
+    letter-spacing: -0.035em;
+  }
+
+  p {
+    color: var(--bancro-muted);
+    line-height: 1.7;
+  }
+
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+  }
+}
+
+.product-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.container,
+.tab-container {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 0 24px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid var(--bancro-line);
+  border-radius: 16px;
+}
+
+.shadow-none {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.product-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.incentives-row {
+  height: 0;
+
+  > td {
+    padding: 0;
+  }
+}
+
+.incentives {
+  overflow: hidden;
+}
+
+@media (max-width: 767px) {
+  .container,
+  .tab-container {
+    padding: 16px;
+  }
+}

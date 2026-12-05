@@ -21,7 +21,7 @@
           <div fxFlex="5%">
             <button mat-icon-button [matMenuTriggerFor]="groupMenu" aria-label="Group actions" yPosition="below">
               <mat-icon matListIcon class="actions-menu">
-                <fa-icon icon="bars" size="sm" class="bancro-layout-a35b4d74"></fa-icon>
+                <mifosx-bancro-icon icon="bars" size="sm" class="bancro-layout-a35b4d74"></mifosx-bancro-icon>
               </mat-icon>
             </button>
           </div>
@@ -63,74 +63,74 @@
         <span *ngIf="!(groupViewData.status.value==='Active')">
           <button mat-menu-item *mifosxHasPermission="'UPDATE_GROUP'" (click)="doAction('Activate')">
             <mat-icon matListIcon>
-              <fa-icon icon="checkSign" size="sm"></fa-icon>
+              <mifosx-bancro-icon icon="checkSign" size="sm"></mifosx-bancro-icon>
             </mat-icon>
             <span>Activate</span>
           </button>
         </span>
         <button mat-menu-item *mifosxHasPermission="'UPDATE_GROUP'" (click)="doAction('Edit')">
           <mat-icon matListIcon>
-            <fa-icon icon="edit" size="sm"></fa-icon>
+            <mifosx-bancro-icon icon="edit" size="sm"></mifosx-bancro-icon>
           </mat-icon>
           <span>Edit</span>
         </button>
         <button mat-menu-item *mifosxHasPermission="'CREATE_CLIENT'" (click)="doAction('Manage Members')">
           <mat-icon matListIcon>
-            <fa-icon icon="plus" size="sm"></fa-icon>
+            <mifosx-bancro-icon icon="plus" size="sm"></mifosx-bancro-icon>
           </mat-icon>
           <span>Add Clients</span>
         </button>
         <button mat-menu-item *mifosxHasPermission="'ASSOCIATECLIENTS_GROUP'"
           (click)="doAction('Transfer Clients')">
           <mat-icon matListIcon>
-            <fa-icon icon="users" size="sm"></fa-icon>
+            <mifosx-bancro-icon icon="users" size="sm"></mifosx-bancro-icon>
           </mat-icon>
           <span>Transfer Clients</span>
         </button>
         <button mat-menu-item *mifosxHasPermission="'TRANSFERCLIENTS_GROUP'" (click)="doAction('Manage Members')">
           <mat-icon matListIcon>
-            <fa-icon icon="user" size="sm"></fa-icon>
+            <mifosx-bancro-icon icon="user" size="sm"></mifosx-bancro-icon>
           </mat-icon>
           <span>Manage Members</span>
         </button>
 
         <button mat-menu-item *ngIf="groupViewData.active" [matMenuTriggerFor]="AccountApplications">
           <mat-icon matListIcon>
-            <fa-icon icon="money-bill-alt" size="sm"></fa-icon>
+            <mifosx-bancro-icon icon="money-bill-alt" size="sm"></mifosx-bancro-icon>
           </mat-icon>
           <span>Applications</span>
         </button>
 
         <mat-menu #AccountApplications="matMenu">
           <span *ngIf="groupViewData.clientMembers">
-            <button mat-menu-item *mifosxHasPermission="'CREATE_LOAN'">Bulk JLG Loan Application</button></span>
+            <button mat-menu-item *mifosxHasPermission="'CREATE_LOAN'"><mifosx-bancro-icon icon="coins"></mifosx-bancro-icon> Bulk JLG Loan Application</button></span>
           <button mat-menu-item *mifosxHasPermission="'CREATE_SAVINGSACCOUNT'"
-            [routerLink]="['savings-accounts', 'create']">Group Saving Application</button>
-          <button mat-menu-item *mifosxHasPermission="'CREATE_LOAN'" [routerLink]="['loans-accounts', 'create']">Group
+            [routerLink]="['savings-accounts', 'create']"><mifosx-bancro-icon icon="users"></mifosx-bancro-icon> Group Saving Application</button>
+          <button mat-menu-item *mifosxHasPermission="'CREATE_LOAN'" [routerLink]="['loans-accounts', 'create']"><mifosx-bancro-icon icon="users"></mifosx-bancro-icon> Group
             Loan Application</button>
-          <button mat-menu-item [routerLink]="['loans-accounts', 'glim-account', 'create']">GLIM Loan
+          <button mat-menu-item [routerLink]="['loans-accounts', 'glim-account', 'create']"><mifosx-bancro-icon icon="coins"></mifosx-bancro-icon> GLIM Loan
             Application</button>
-          <button mat-menu-item [routerLink]="['savings-accounts', 'gsim-account' , 'create']"> GSIM Application
+          <button mat-menu-item [routerLink]="['savings-accounts', 'gsim-account' , 'create']"><mifosx-bancro-icon icon="briefcase"></mifosx-bancro-icon>  GSIM Application
           </button>
         </mat-menu>
 
-        <button mat-menu-item [matMenuTriggerFor]="More">More</button>
+        <button mat-menu-item [matMenuTriggerFor]="More"><mifosx-bancro-icon icon="cog"></mifosx-bancro-icon> More</button>
         <mat-menu #More="matMenu">
           <span *ngIf="groupViewData.collectionMeetingCalendar">
             <button mat-menu-item *mifosxHasPermission="'SAVEORUPDATEATTENDANCE_MEETING'"
-              (click)="doAction('Attendance')">Attendance</button></span>
+              (click)="doAction('Attendance')"><mifosx-bancro-icon icon="calendar"></mifosx-bancro-icon> Attendance</button></span>
           <span *ngIf="!groupViewData.staffId">
-            <button mat-menu-item *mifosxHasPermission="'ASSIGNSTAFF_GROUP'" (click)="doAction('Assign Staff')">Assign
+            <button mat-menu-item *mifosxHasPermission="'ASSIGNSTAFF_GROUP'" (click)="doAction('Assign Staff')"><mifosx-bancro-icon icon="users"></mifosx-bancro-icon> Assign
               Staff</button></span>
           <span *ngIf="groupViewData.staffId">
             <button mat-menu-item *mifosxHasPermission="'UNASSIGNSTAFF_GROUP'"
-              (click)="doAction('Unassign Staff')">Unassign Staff</button></span>
+              (click)="doAction('Unassign Staff')"><mifosx-bancro-icon icon="users"></mifosx-bancro-icon> Unassign Staff</button></span>
           <span
             *ngIf="!(groupViewData.centerId || groupViewData.collectionMeetingCalendar) && groupViewData.status.value==='Active'">
-            <button mat-menu-item *mifosxHasPermission="'CREATE_MEETING'" (click)="doAction('Attach Meeting')">Attach
+            <button mat-menu-item *mifosxHasPermission="'CREATE_MEETING'" (click)="doAction('Attach Meeting')"><mifosx-bancro-icon icon="calendar"></mifosx-bancro-icon> Attach
               Meeting</button></span>
-          <button mat-menu-item *mifosxHasPermission="'CLOSE_GROUP'" (click)="doAction('Close')">Close</button>
-          <button mat-menu-item *mifosxHasPermission="'DELETE_GROUP'" (click)="doAction('Delete')">Delete</button>
+          <button mat-menu-item *mifosxHasPermission="'CLOSE_GROUP'" (click)="doAction('Close')"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close</button>
+          <button mat-menu-item *mifosxHasPermission="'DELETE_GROUP'" (click)="doAction('Delete')"><mifosx-bancro-icon icon="trash"></mifosx-bancro-icon> Delete</button>
         </mat-menu>
       </mat-menu>
     </mat-card-title-group>
@@ -141,21 +141,21 @@
 
     <nav mat-tab-nav-bar class="navigation-tabs">
       <a mat-tab-link [routerLink]="['./general']" routerLinkActive #general="routerLinkActive"
-        [active]="general.isActive">
+        [active]="general.isActive"><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>
         General
       </a>
       <a mat-tab-link [routerLink]="['./notes']" *mifosxHasPermission="'READ_GROUPNOTE'" routerLinkActive
-        #notes="routerLinkActive" [active]="notes.isActive">
+        #notes="routerLinkActive" [active]="notes.isActive"><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>
         Notes
       </a>
       <a mat-tab-link [routerLink]="['./committee']" routerLinkActive #committee="routerLinkActive"
-        [active]="committee.isActive">
+        [active]="committee.isActive"><mifosx-bancro-icon icon="users" aria-hidden="true"></mifosx-bancro-icon>
         Committee
       </a>
       <span *ngFor="let groupDatatable of groupDatatables">
         <a mat-tab-link *mifosxHasPermission="'READ_' + groupDatatable.registeredTableName"
           [routerLink]="['./datatables',groupDatatable.registeredTableName]" routerLinkActive
-          #datatable="routerLinkActive" [active]="datatable.isActive">
+          #datatable="routerLinkActive" [active]="datatable.isActive"><mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon>
           {{groupDatatable.registeredTableName}}
         </a>
       </span>

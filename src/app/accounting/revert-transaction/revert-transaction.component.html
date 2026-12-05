@@ -9,8 +9,8 @@
     </mat-form-field>
   </div>
   <mat-dialog-actions align="end">
-    <button mat-button mat-dialog-close>{{"labels.buttons.No" |translate}}</button>
-    <button mat-button [mat-dialog-close]="{ revert: true, comments: comments.value }">{{"labels.buttons.Yes" |translate}}</button>
+    <button mat-button mat-dialog-close><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{"labels.buttons.No" |translate}}</button>
+    <button mat-button [mat-dialog-close]="{ revert: true, comments: comments.value }"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{"labels.buttons.Yes" |translate}}</button>
   </mat-dialog-actions>
 
 </div>
@@ -24,8 +24,8 @@
       <p>{{"labels.text.Transaction ID" |translate}}: {{ data.transactionId }}</p>
     </div>
     <mat-dialog-actions align="end">
-      <button mat-button mat-dialog-close>{{"labels.buttons.Close" |translate}}</button>
-      <button mat-button [mat-dialog-close]="{ redirect: true }">{{"labels.buttons.Redirect to New Transaction" |translate}}</button>
+      <button mat-button mat-dialog-close><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{"labels.buttons.Close" |translate}}</button>
+      <button mat-button [mat-dialog-close]="{ redirect: true }"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> {{"labels.buttons.Redirect to New Transaction" |translate}}</button>
     </mat-dialog-actions>
 
 </ng-template>

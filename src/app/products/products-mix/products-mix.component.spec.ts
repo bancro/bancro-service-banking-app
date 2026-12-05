@@ -1,25 +1,20 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { of } from 'rxjs';
 import { ProductsMixComponent } from './products-mix.component';
 
-describe('ProductsMixComponent', () => {
-  let component: ProductsMixComponent;
-  let fixture: ComponentFixture<ProductsMixComponent>;
-
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [ ProductsMixComponent ]
-    })
-    .compileComponents();
-  }));
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(ProductsMixComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+describe('Product mix directory', () => {
+  it('does not display the options-only API template as a saved product mix', () => {
+    const component = new ProductsMixComponent({
+      data: of({ products: [{ restrictedProducts: [], allowedProducts: [] }] }),
+    } as any);
+    component.ngOnInit();
+    expect(component.dataSource.data).toEqual([]);
   });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('retains persisted rules and their product navigation identifiers', () => {
+    const saved = { productId: 7, productName: 'Lending product', restrictedProducts: [] as unknown[] };
+    const component = new ProductsMixComponent({ data: of({ products: [saved, { productId: null }] }) } as any);
+    component.ngOnInit();
+    expect(component.dataSource.data).toEqual([saved]);
+    component.applyFilter('LENDING');
+    expect(component.dataSource.filteredData).toEqual([saved]);
   });
 });

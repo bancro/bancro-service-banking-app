@@ -52,9 +52,9 @@
         </div>
 
         <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-          <button type="button" mat-raised-button [routerLink]="['../../general']">Cancel</button>
+          <button type="button" mat-raised-button [routerLink]="['../../general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
           <button mat-raised-button color="primary" [disabled]="!foreclosureForm.valid"
-            *mifosxHasPermission="'FORECLOSURE_LOAN'">Foreclosure</button>
+            *mifosxHasPermission="'FORECLOSURE_LOAN'"><mifosx-bancro-icon icon="heart-broken"></mifosx-bancro-icon> Foreclosure</button>
         </mat-card-actions>
 
       </mat-card-content>

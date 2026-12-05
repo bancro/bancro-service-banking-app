@@ -18,10 +18,10 @@
 <label>Original contractual expiry, if different <input type="date" [(ngModel)]="review.loans[f.id].contractualExpiry"></label>
 <label *ngIf="(review.loans[f.id].contractualExpiry || f.maturity) <= day">Reviewed maturity bucket <select [(ngModel)]="review.loans[f.id].maturityBucket"><option *ngFor="let c of buckets;index as i" [ngValue]="i">{{c}} days</option></select></label>
 </article></fieldset>
-<button mat-button (click)="page=page-1" [disabled]="!page">Previous</button><button mat-button (click)="page=page+1" [disabled]="(page+1)*25 >= data.facilities.length">Next</button>
+<button mat-button (click)="page=page-1" [disabled]="!page"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Previous</button><button mat-button (click)="page=page+1" [disabled]="(page+1)*25 >= data.facilities.length"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next</button>
 <p *ngIf="dirty">Save changes to refresh reconciliation.</p>
 <details *ngIf="data.issues.length"><summary>{{data.issues.length}} reconciliation issue(s)</summary><ul><li *ngFor="let issue of data.issues">{{issue}}</li></ul></details>
-<button mat-raised-button *mifosxHasPermission="'PREPARE_BANCRO_RENDITION'" (click)="save()" [disabled]="busy || data.approved">Save review</button>
-<button mat-raised-button *mifosxHasPermission="'APPROVE_BANCRO_RENDITION'" (click)="approve()" [disabled]="busy || dirty || data.approved || data.issues.length">Approve credit schedules</button>
-<button mat-button (click)="download()" [disabled]="busy || dirty || data.issues.length">Export masterfile (.xls)</button>
+<button mat-raised-button *mifosxHasPermission="'PREPARE_BANCRO_RENDITION'" (click)="save()" [disabled]="busy || data.approved"><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon> Save review</button>
+<button mat-raised-button *mifosxHasPermission="'APPROVE_BANCRO_RENDITION'" (click)="approve()" [disabled]="busy || dirty || data.approved || data.issues.length"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Approve credit schedules</button>
+<button mat-button (click)="download()" [disabled]="busy || dirty || data.issues.length"><mifosx-bancro-icon icon="download"></mifosx-bancro-icon> Export masterfile (.xls)</button>
 </section></mat-card>

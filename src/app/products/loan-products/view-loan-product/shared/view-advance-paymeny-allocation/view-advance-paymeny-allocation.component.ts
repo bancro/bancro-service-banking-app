@@ -1,34 +1,45 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { AdvancePaymentAllocationData, PaymentAllocation } from 'app/products/loan-products/loan-product-stepper/loan-product-payment-strategy-step/payment-allocation-model';
+import {
+  AdvancePaymentAllocationData,
+  PaymentAllocation,
+} from 'app/products/loan-products/loan-product-stepper/loan-product-payment-strategy-step/payment-allocation-model';
 
 @Component({
   selector: 'mifosx-view-advance-paymeny-allocation',
   templateUrl: './view-advance-paymeny-allocation.component.html',
-  styleUrls: ['./view-advance-paymeny-allocation.component.scss']
+  styleUrls: ['./view-advance-paymeny-allocation.component.scss'],
 })
 export class ViewAdvancePaymenyAllocationComponent implements OnInit {
-
   @Input() paymentAllocation: PaymentAllocation;
   @Input() advancePaymentAllocationData: AdvancePaymentAllocationData;
 
-  constructor() { }
+  constructor() {}
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   transactionTypeValue(code: string): string {
-    const transactionType =  this.advancePaymentAllocationData.transactionTypes.find(t => t.code === code);
-    return transactionType.value;
+    return this.label(code, this.advancePaymentAllocationData?.transactionTypes);
   }
 
   allocationRuleValue(code: string): string {
-    const allocationType =  this.advancePaymentAllocationData.allocationTypes.find(t => t.code === code);
-    return allocationType.value;
+    return this.label(code, this.advancePaymentAllocationData?.allocationTypes);
   }
 
   futureInstallmentRuleValue(code: string): string {
-    const futureInstallmentAllocationRule =  this.advancePaymentAllocationData.futureInstallmentAllocationRules.find(t => t.code === code);
-    return futureInstallmentAllocationRule.value;
+    return this.label(code, this.advancePaymentAllocationData?.futureInstallmentAllocationRules);
   }
 
+  private label(code: string, options?: { code: string; value: string }[]): string {
+    const label = options?.find((option) => option.code === code)?.value;
+    // Read-only product responses omit template options; retain the stored rule in readable form.
+    return (
+      label ||
+      (code
+        ? code
+            .replace(/_/g, ' ')
+            .toLowerCase()
+            .replace(/^./, (value) => value.toUpperCase())
+        : '—')
+    );
+  }
 }

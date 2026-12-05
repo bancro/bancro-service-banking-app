@@ -1,11 +1,6 @@
-/** Angular Imports. */
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { MatCheckbox } from '@angular/material/checkbox';
-import { MatPaginator, PageEvent } from '@angular/material/paginator';
-import { MatSort, Sort } from '@angular/material/sort';
-import { MatTableDataSource } from '@angular/material/table';
-
-/** Custom Services */
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { PageEvent } from '@angular/material/paginator';
+import { Subscription } from 'rxjs';
 import { environment } from 'environments/environment';
 import { ClientsService } from './clients.service';
 
@@ -14,81 +9,69 @@ import { ClientsService } from './clients.service';
   templateUrl: './clients.component.html',
   styleUrls: ['./clients.component.scss'],
 })
-export class ClientsComponent implements OnInit {
-  @ViewChild('showClosedAccounts') showClosedAccounts: MatCheckbox;
-
-  displayedColumns = ['displayName', 'accountNumber', 'externalId', 'status', 'officeName'];
-  dataSource: MatTableDataSource<any> = new MatTableDataSource();
-
-  existsClientsToFilter = false;
-  notExistsClientsToFilter = false;
-
-  totalRows: number;
+export class ClientsComponent implements OnInit, OnDestroy {
+  dataSource: any[] = [];
+  totalRows = 0;
   isLoading = false;
-
-  pageSize = 50;
+  hasSearched = false;
+  error = '';
+  pageSize = 10;
   currentPage = 0;
+  queryText = '';
   filterText = '';
-
   sortAttribute = '';
   sortDirection = '';
+  private request: Subscription;
 
-  @ViewChild(MatPaginator) paginator: MatPaginator;
-  @ViewChild(MatSort) sort: MatSort;
-
-  constructor(private clientService: ClientsService) { }
+  constructor(private clientService: ClientsService) {}
 
   ngOnInit() {
     if (environment.preloadClients) {
       this.getClients();
     }
   }
-
-  /**
-   * Searches server for query and resource.
-   */
+  ngOnDestroy() {
+    this.request?.unsubscribe();
+  }
   search(value: string) {
-    this.filterText = value;
-    this.resetPaginator();
+    this.filterText = value.trim();
+    this.currentPage = 0;
     this.getClients();
   }
-
-  private getClients() {
+  getClients() {
+    this.request?.unsubscribe();
     this.isLoading = true;
-    this.clientService.searchByText(this.filterText, this.currentPage, this.pageSize, this.sortAttribute, this.sortDirection)
-    .subscribe((data: any) => {
-      this.dataSource.data = data.content;
-
-      this.totalRows = data.totalElements;
-
-      this.existsClientsToFilter = (data.numberOfElements > 0);
-      this.notExistsClientsToFilter = !this.existsClientsToFilter;
-      this.isLoading = false;
-    }, (error: any) => {
-      this.isLoading = false;
-    });
+    this.hasSearched = true;
+    this.error = '';
+    this.dataSource = [];
+    this.request = this.clientService
+      .searchByText(this.filterText, this.currentPage, this.pageSize, this.sortAttribute, this.sortDirection, true)
+      .subscribe({
+        next: (data: any) => {
+          this.dataSource = data.content || [];
+          this.totalRows = data.totalElements;
+          this.isLoading = false;
+        },
+        error: () => {
+          this.error = 'Unable to load clients. Please try again.';
+          this.totalRows = 0;
+          this.isLoading = false;
+        },
+      });
   }
-
   pageChanged(event: PageEvent) {
     this.pageSize = event.pageSize;
     this.currentPage = event.pageIndex;
     this.getClients();
   }
-
-  sortChanged(event: Sort) {
-    if (event.direction === '') {
-      this.sortDirection = '';
-      this.sortAttribute = '';
-    } else {
-      this.sortAttribute = event.active;
-      this.sortDirection = event.direction;
-    }
-    this.resetPaginator();
+  sortBy(key: string) {
+    this.sortDirection =
+      this.sortAttribute !== key || this.sortDirection === '' ? 'asc' : this.sortDirection === 'asc' ? 'desc' : '';
+    this.sortAttribute = this.sortDirection ? key : '';
+    this.currentPage = 0;
     this.getClients();
   }
-
-  private resetPaginator() {
-    this.currentPage = 0;
-    this.paginator.firstPage();
+  ariaSort(key: string): string {
+    return this.sortAttribute !== key ? 'none' : this.sortDirection === 'asc' ? 'ascending' : 'descending';
   }
 }

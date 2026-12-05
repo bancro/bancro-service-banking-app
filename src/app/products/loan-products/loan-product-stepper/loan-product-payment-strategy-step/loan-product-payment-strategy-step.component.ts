@@ -1,5 +1,11 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { AdvancedPaymentAllocation, AdvancedPaymentStrategy, PaymentAllocation, PaymentAllocationOrder, PaymentAllocationTransactionType } from './payment-allocation-model';
+import {
+  AdvancedPaymentAllocation,
+  AdvancedPaymentStrategy,
+  PaymentAllocation,
+  PaymentAllocationOrder,
+  PaymentAllocationTransactionType,
+} from './payment-allocation-model';
 import { MatDialog } from '@angular/material/dialog';
 import { FormfieldBase } from 'app/shared/form-dialog/formfield/model/formfield-base';
 import { SelectBase } from 'app/shared/form-dialog/formfield/model/select-base';
@@ -9,10 +15,9 @@ import { MatTabGroup } from '@angular/material/tabs';
 @Component({
   selector: 'mifosx-loan-product-payment-strategy-step',
   templateUrl: './loan-product-payment-strategy-step.component.html',
-  styleUrls: ['./loan-product-payment-strategy-step.component.scss']
+  styleUrls: ['./loan-product-payment-strategy-step.component.scss'],
 })
 export class LoanProductPaymentStrategyStepComponent implements OnInit {
-
   @Input() advancedPaymentAllocations: AdvancedPaymentAllocation[] = [];
   @Input() advancedPaymentAllocationTransactionTypes: PaymentAllocationTransactionType[] = [];
   @Input() paymentAllocationOrderDefault: PaymentAllocationOrder[];
@@ -22,10 +27,12 @@ export class LoanProductPaymentStrategyStepComponent implements OnInit {
 
   @ViewChild(MatTabGroup) tabGroup: MatTabGroup;
 
-  constructor(private dialog: MatDialog,
-    private advancedPaymentStrategy: AdvancedPaymentStrategy) { }
+  constructor(
+    private dialog: MatDialog,
+    private advancedPaymentStrategy: AdvancedPaymentStrategy,
+  ) {}
 
-  ngOnInit(): void { }
+  ngOnInit(): void {}
 
   sendPaymentAllocation(): void {
     const data = this.advancedPaymentStrategy.buildPaymentAllocations(this.advancedPaymentAllocations);
@@ -54,28 +61,32 @@ export class LoanProductPaymentStrategyStepComponent implements OnInit {
       new SelectBase({
         controlName: 'code',
         label: 'Transaction Type',
+        required: true,
         options: { label: 'code', value: 'code', data: transactionTypesOptions },
-        order: 1
-      })
+        order: 1,
+      }),
     ];
     const data = {
       title: 'Advanced Payment Allocation Transaction Type',
       layout: { addButtonText: 'Add' },
-      formfields: formfields
+      formfields: formfields,
     };
     const transactionTypeDialogRef = this.dialog.open(FormDialogComponent, { data });
     transactionTypeDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         const defaultPaymentAllocation: AdvancedPaymentAllocation = this.advancedPaymentAllocations[0];
         transactionTypesOptions.forEach((transactionType: PaymentAllocationTransactionType) => {
           if (transactionType.code === response.data.value.code) {
             this.advancedPaymentAllocations.push(
-              this.advancedPaymentStrategy.buildAdvancedPaymentAllocation(true, transactionType,
+              this.advancedPaymentStrategy.buildAdvancedPaymentAllocation(
+                true,
+                transactionType,
                 this.paymentAllocationOrderDefault,
-                defaultPaymentAllocation.futureInstallmentAllocationRules)
+                defaultPaymentAllocation.futureInstallmentAllocationRules,
+              ),
             );
             this.paymentAllocationChange.emit(true);
-            this.tabGroup.selectedIndex = (this.advancedPaymentAllocations.length - 1);
+            this.tabGroup.selectedIndex = this.advancedPaymentAllocations.length - 1;
             this.sendPaymentAllocation();
           }
         });
@@ -88,10 +99,9 @@ export class LoanProductPaymentStrategyStepComponent implements OnInit {
       if (item.transaction.code === transaction.code) {
         this.advancedPaymentAllocations.splice(index, 1);
         this.paymentAllocationChange.emit(true);
-        this.tabGroup.selectedIndex = (index - 1);
+        this.tabGroup.selectedIndex = index - 1;
         this.sendPaymentAllocation();
       }
     });
   }
-
 }

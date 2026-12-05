@@ -1,154 +1,221 @@
-<div class="container">
-  <header class="bulk-import-guide"><span>GUIDED IMPORT</span><h1>{{bulkImport.name}}</h1><p>1. Download the current template. 2. Complete its fields and upload it. 3. Review processing results and correct any rejected rows.</p></header>
-  <p *ngIf="bulkImport.name === 'Users'" class="import-guidance" role="note">Without email delivery, choose False in the Email password column. After import, open each person in Users and choose Change Password before their first sign-in. Passwords never appear in the spreadsheet. Choose True only when SMTP is configured.</p>
-  <p *ngIf="error" class="import-error" role="alert">{{error}}</p><p *ngIf="success" class="import-success" role="status">{{success}}</p>
-  <mat-progress-bar *ngIf="busy" mode="indeterminate"></mat-progress-bar>
-
-  <div fxLayoutGap="2%" class="m-b-20">
-
-    <mat-card fxLayout="column" fxLayoutGap="2%" fxFlex="50%">
-
-      <h3><strong>{{bulkImport.name}} Template</strong></h3>
-
-      <form [formGroup]="bulkImportForm">
-
-        <mat-card-content>
-
-          <div *ngIf="bulkImport.formFields >= 1">
-             <mat-form-field appearance="outline"  fxFlex>
-              <mat-label>Office</mat-label>
-              <mat-select formControlName="officeId">
-                <mat-option *ngFor="let office of officeData" [value]="office.id">
-                {{ office.name }}
-                </mat-option>
-              </mat-select>
-            </mat-form-field>
-          </div>
-
-          <div *ngIf="bulkImport.formFields >= 2">
-             <mat-form-field appearance="outline"  fxFlex>
-              <mat-label>Staff</mat-label>
-              <mat-select formControlName="staffId">
-                <mat-option *ngFor="let staff of staffData" [value]="staff.id">
-                {{ staff.displayName }}
-                </mat-option>
-              </mat-select>
-            </mat-form-field>
-          </div>
-
-          <div *ngIf="bulkImport.formFields === 3">
-             <mat-form-field appearance="outline"  fxFlex>
-              <mat-label>Legal Form</mat-label>
-              <mat-select required formControlName="legalForm">
-                <mat-option value="Entity">Entity</mat-option>
-                <mat-option value="Person">Person</mat-option>
-              </mat-select>
-            </mat-form-field>
-          </div>
-
-        </mat-card-content>
-
-      </form>
-
-      <div fxFlex="13%">
-        <button mat-raised-button color="primary" (click)="downloadTemplate()" [disabled]="busy || bulkImportForm.invalid" *mifosxHasPermission="bulkImport.permission">
-          <mat-icon aria-hidden="true">download</mat-icon>&nbsp;&nbsp;Download
-        </button>
-      </div>
-
-    </mat-card>
-
-    <mat-card fxLayout="column" fxLayoutGap="2%" fxFlex="50%">
-
-      <h3><strong>{{bulkImport.name}}</strong></h3>
-
-      <h4>Select Excel File</h4>
-
-      <mifosx-file-upload flex="75%" (change)="onFileSelect($event)" acceptFilter=".xls,.xlsx"></mifosx-file-upload>
-
-      <mat-hint *ngIf="bulkImport.name === 'Clients'">Select Person or Entity above to match your template. The filename does not determine the customer type.</mat-hint>
-
-      <div fxFlex="13%">
-        <button mat-raised-button color="primary" [disabled]="busy || !template || bulkImportForm.invalid" (click)="uploadTemplate()">
-          <mat-icon aria-hidden="true">upload_file</mat-icon>&nbsp;&nbsp;Upload
-        </button>
-      </div>
-
-      <div *ngIf="bulkImport.formFields >= 2" fxFlex class="cover"></div>
-
-    </mat-card>
-
-  </div>
-
-  <mat-card class="shadow-none">
-
+<section class="bc-page import-page">
+  <header class="bc-page-header">
     <div>
-      <h3 class="documents"><strong>Documents</strong></h3>
+      <p class="eyebrow">OPERATIONS / GUIDED IMPORT</p>
+      <h1>Import {{ bulkImport.name | lowercase }}<span>.</span></h1>
+      <p class="bc-page-description">Download a template, upload your completed workbook and review the results.</p>
     </div>
+    <a class="bc-button bc-button-secondary" routerLink="../"
+      ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>All imports</a
+    >
+  </header>
+  <ol class="import-steps" aria-label="Import steps">
+    <li><span>1</span>Download your template</li>
+    <li><span>2</span>Complete and upload</li>
+    <li><span>3</span>Review the results</li>
+  </ol>
+  <p *ngIf="bulkImport.name === 'Users'" class="import-guidance" role="note">
+    Without email delivery, choose False in the Email password column. After import, open each person in Users and
+    choose Change Password before their first sign-in. Passwords never appear in the spreadsheet. Choose True only when
+    SMTP is configured.
+  </p>
+  <p *ngIf="error" class="import-error" role="alert">{{ error }}</p>
+  <p *ngIf="success" class="import-success" role="status">{{ success }}</p>
+  <mat-progress-bar *ngIf="busy" mode="indeterminate" aria-label="Processing import request"></mat-progress-bar>
+  <div class="import-grid">
+    <section class="bc-panel template-card">
+      <header class="bc-panel-heading">
+        <div>
+          <h2>Download template</h2>
+          <p>Choose the details for this import.</p>
+        </div>
+      </header>
+      <div class="import-card-body">
+        <form [formGroup]="bulkImportForm">
+          <div class="template-fields">
+            <div *ngIf="bulkImport.formFields >= 1">
+              <mat-form-field appearance="outline">
+                <mat-label>Office</mat-label>
+                <mat-select formControlName="officeId">
+                  <mat-option *ngFor="let office of officeData" [value]="office.id">
+                    {{ office.name }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
 
-    <div class="m-b-10" fxLayoutAlign="end">
-      <button  mat-raised-button color="primary" (click)="refreshDocuments()">
-        <mat-icon aria-hidden="true">refresh</mat-icon>&nbsp;&nbsp;Refresh
+            <div *ngIf="bulkImport.formFields >= 2">
+              <mat-form-field appearance="outline">
+                <mat-label>Staff</mat-label>
+                <mat-select formControlName="staffId">
+                  <mat-option *ngFor="let staff of staffData" [value]="staff.id">
+                    {{ staff.displayName }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            <div *ngIf="bulkImport.formFields === 3">
+              <mat-form-field appearance="outline">
+                <mat-label>Customer type</mat-label>
+                <mat-select required formControlName="legalForm">
+                  <mat-option value="Entity">Entity</mat-option>
+                  <mat-option value="Person">Person</mat-option>
+                </mat-select>
+                <mat-error>Select Person or Entity to match the workbook.</mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+        </form>
+        <button
+          class="bc-button bc-button-primary"
+          type="button"
+          (click)="downloadTemplate()"
+          [disabled]="busy || bulkImportForm.invalid"
+          *mifosxHasPermission="bulkImport.permission"
+        >
+          <mifosx-bancro-icon icon="download"></mifosx-bancro-icon>Download template
+        </button>
+      </div>
+    </section>
+    <section class="bc-panel upload-card">
+      <header class="bc-panel-heading">
+        <div>
+          <h2>Upload workbook</h2>
+          <p>Use the template downloaded for this import.</p>
+        </div>
+      </header>
+      <div class="import-card-body">
+        <input
+          #workbookInput
+          class="file-input"
+          type="file"
+          accept=".xls,.xlsx"
+          [disabled]="busy"
+          (change)="onFileSelect($event); workbookInput.value = ''"
+          aria-label="Choose Excel workbook"
+          tabindex="-1"
+        />
+        <div
+          class="workbook-dropzone"
+          [class.has-file]="template"
+          (dragover)="allowDrop($event)"
+          (drop)="onFileDrop($event)"
+        >
+          <mifosx-bancro-icon [icon]="template ? 'file-alt' : 'upload'"></mifosx-bancro-icon>
+          <strong>{{ template ? template.name : 'Drop your workbook here' }}</strong>
+          <span>{{
+            template ? (template.size / 1024 | number: '1.0-1') + ' KB · Ready to upload' : 'XLS or XLSX · Maximum 5 MB'
+          }}</span>
+          <div class="file-actions">
+            <button
+              type="button"
+              class="bc-button bc-button-secondary"
+              [disabled]="busy"
+              (click)="workbookInput.click()"
+            >
+              <mifosx-bancro-icon icon="folder-open"></mifosx-bancro-icon
+              >{{ template ? 'Replace file' : 'Choose file' }}</button
+            ><button
+              *ngIf="template"
+              type="button"
+              class="bc-button bc-button-quiet"
+              [disabled]="busy"
+              (click)="removeFile()"
+            >
+              <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Remove
+            </button>
+          </div>
+        </div>
+        <p class="upload-hint" *ngIf="bulkImport.name === 'Clients'">
+          Choose Person or Entity in the template panel to match your workbook. The filename does not determine the
+          customer type.
+        </p>
+        <button
+          class="bc-button bc-button-primary"
+          type="button"
+          [disabled]="busy || !template || bulkImportForm.invalid"
+          (click)="uploadTemplate()"
+        >
+          <mifosx-bancro-icon icon="upload"></mifosx-bancro-icon>{{ busy ? 'Processing…' : 'Upload workbook' }}
+        </button>
+      </div>
+    </section>
+  </div>
+  <section class="bc-panel history-card">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Import history</h2>
+        <p>
+          {{ dataSource.data.length }} workbook{{ dataSource.data.length === 1 ? '' : 's' }} · Download a result file to
+          review any rejected rows.
+        </p>
+      </div>
+      <button class="bc-button bc-button-secondary" type="button" (click)="refreshDocuments()" [disabled]="refreshing">
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>{{ refreshing ? 'Refreshing…' : 'Refresh' }}
       </button>
-    </div>
-
-    <div class="imports-table mat-elevation-z1">
-
+    </header>
+    <div class="imports-table" role="region" aria-label="Import history" tabindex="0">
       <table #importsTable mat-table [dataSource]="dataSource" matSort>
-
         <ng-container matColumnDef="name">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header> Name </th>
-          <td mat-cell *matCellDef="let import"> {{ import.name }} </td>
-        </ng-container>
-
-        <ng-container matColumnDef="importTime">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header> Import Time </th>
-          <td mat-cell *matCellDef="let import"> {{ import.importTime  | dateFormat }} </td>
-        </ng-container>
-
-        <ng-container matColumnDef="endTime">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header> End Time </th>
-          <td mat-cell *matCellDef="let import"> {{ import.endTime  | dateFormat }} </td>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Workbook</th>
+          <td mat-cell *matCellDef="let import">
+            <span class="workbook-name">{{ import.name }}</span
+            ><small>Imported {{ import.importTime | dateFormat }}</small>
+          </td>
         </ng-container>
 
         <ng-container matColumnDef="completed">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header> Completed </th>
-          <td mat-cell *matCellDef="let import"> {{ import.completed }} </td>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+          <td mat-cell *matCellDef="let import">
+            <span
+              class="bc-status-chip"
+              [class.status-active]="import.completed && !import.failureCount"
+              [class.status-pending]="!import.completed || import.failureCount"
+              >{{ import.completed ? (import.failureCount ? 'With errors' : 'Completed') : 'Processing' }}</span
+            ><small *ngIf="import.endTime">Finished {{ import.endTime | dateFormat }}</small>
+          </td>
         </ng-container>
 
         <ng-container matColumnDef="totalRecords">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header> Total Records </th>
-          <td mat-cell *matCellDef="let import"> {{ import.totalRecords }} </td>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Total Records</th>
+          <td mat-cell *matCellDef="let import">{{ import.totalRecords }}</td>
         </ng-container>
 
         <ng-container matColumnDef="successCount">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header> Success Count </th>
-          <td mat-cell *matCellDef="let import"> {{ import.successCount }} </td>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Success Count</th>
+          <td mat-cell *matCellDef="let import">{{ import.successCount }}</td>
         </ng-container>
 
         <ng-container matColumnDef="failureCount">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header> Failure Count </th>
-          <td mat-cell *matCellDef="let import"> {{ import.failureCount }} </td>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Failure Count</th>
+          <td mat-cell *matCellDef="let import">{{ import.failureCount }}</td>
         </ng-container>
 
         <ng-container matColumnDef="download">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header> Download </th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Download</th>
           <td mat-cell *matCellDef="let import">
-            <button mat-icon-button (click)="downloadDocument(import.name, import.importId)" *mifosxHasPermission="'READ_DOCUMENT'">
-              <fa-icon icon="cloud-download-alt"></fa-icon>
+            <button
+              mat-icon-button
+              [attr.aria-label]="'Download result for ' + import.name"
+              (click)="downloadDocument(import.name, import.importId)"
+              *mifosxHasPermission="'READ_DOCUMENT'"
+            >
+              <mifosx-bancro-icon icon="cloud-download-alt"></mifosx-bancro-icon>
             </button>
           </td>
         </ng-container>
 
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="select-row"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
 
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell empty-grid" [attr.colspan]="displayedColumns.length">
+            {{ refreshing ? 'Loading import history…' : 'No imports yet. Upload a completed workbook to get started.' }}
+          </td>
+        </tr>
       </table>
-
     </div>
-
-    <mifosx-pagination [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mifosx-pagination>
-
-  </mat-card>
-
-</div>
+    <mifosx-pagination [pageSize]="10" [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mifosx-pagination>
+  </section>
+</section>

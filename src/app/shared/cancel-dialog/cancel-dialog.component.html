@@ -4,6 +4,6 @@
   <p *ngIf="data.cancelContext">Are you sure you want to cancel {{ data.cancelContext }} ?</p>
 </div>
 <mat-dialog-actions align="end">
-  <button mat-raised-button mat-dialog-close>No</button>
-  <button mat-raised-button color="warn" [mat-dialog-close]="{ cancel: true }">Yes</button>
+  <button mat-raised-button mat-dialog-close><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> No</button>
+  <button mat-raised-button color="warn" [mat-dialog-close]="{ cancel: true }"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Yes</button>
 </mat-dialog-actions>

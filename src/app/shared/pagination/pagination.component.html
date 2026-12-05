@@ -1,4 +1,5 @@
 <div class="pagination-layout">
+  <span class="page-range" aria-live="polite">{{ _intl.getRangeLabel(pageIndex, pageSize, length) }}</span>
   <label class="page-size" *ngIf="!hidePageSize"
     ><span>{{ _intl.itemsPerPageLabel }}</span
     ><select
@@ -12,7 +13,6 @@
       <option *ngFor="let size of _displayedPageSizeOptions" [ngValue]="size">{{ size }}</option>
     </select></label
   >
-  <span class="page-range" aria-live="polite">{{ _intl.getRangeLabel(pageIndex, pageSize, length) }}</span>
   <div class="page-navigation">
     <button
       *ngIf="showFirstLastButtons"

@@ -18,10 +18,11 @@ import { BulkImports } from './bulk-imports';
 @Component({
   selector: 'mifosx-view-bulk-import',
   templateUrl: './view-bulk-import.component.html',
-  styleUrls: ['./view-bulk-import.component.scss']
+  styleUrls: ['./view-bulk-import.component.scss'],
 })
 export class ViewBulkImportComponent implements OnInit, OnDestroy {
   busy = false;
+  refreshing = false;
   error = '';
   success = '';
   private readonly destroyed = new Subject<void>();
@@ -45,13 +46,11 @@ export class ViewBulkImportComponent implements OnInit, OnDestroy {
   /** Columns to be displayed in imports table. */
   displayedColumns: string[] = [
     'name',
-    'importTime',
-    'endTime',
     'completed',
     'totalRecords',
     'successCount',
     'failureCount',
-    'download'
+    'download',
   ];
 
   /** Paginator for imports table. */
@@ -70,10 +69,10 @@ export class ViewBulkImportComponent implements OnInit, OnDestroy {
   constructor(
     private route: ActivatedRoute,
     private formBuilder: UntypedFormBuilder,
-    private organizationService: OrganizationService
+    private organizationService: OrganizationService,
   ) {
     this.bulkImport.name = this.route.snapshot.params['import-name'];
-    this.route.data.subscribe((data: any) => {
+    this.route.data.pipe(takeUntil(this.destroyed)).subscribe((data: any) => {
       this.officeData = data.offices;
       this.importsData = data.imports;
     });
@@ -83,7 +82,7 @@ export class ViewBulkImportComponent implements OnInit, OnDestroy {
    * Gets bulk import's properties.
    */
   ngOnInit() {
-    this.bulkImport = this.bulkImportsArray.find(entry => entry.name === this.bulkImport.name);
+    this.bulkImport = this.bulkImportsArray.find((entry) => entry.name === this.bulkImport.name);
     this.createBulkImportForm();
     this.buildDependencies();
     this.setImports();
@@ -98,8 +97,8 @@ export class ViewBulkImportComponent implements OnInit, OnDestroy {
       staffId: [''],
       legalForm: [
         this.route.snapshot.queryParamMap.get('legalForm') || '',
-        this.bulkImport.name === 'Clients' ? Validators.required : []
-      ]
+        this.bulkImport.name === 'Clients' ? Validators.required : [],
+      ],
     });
   }
 
@@ -122,9 +121,9 @@ export class ViewBulkImportComponent implements OnInit, OnDestroy {
             catchError(() => {
               this.error = 'Staff options could not be loaded. Choose the office again to retry.';
               return EMPTY;
-            })
+            }),
           );
-        })
+        }),
       )
       .subscribe((data: any) => (this.staffData = data));
   }
@@ -154,12 +153,12 @@ export class ViewBulkImportComponent implements OnInit, OnDestroy {
       .pipe(
         timeout(60000),
         takeUntil(this.destroyed),
-        finalize(() => (this.busy = false))
+        finalize(() => (this.busy = false)),
       )
       .subscribe({
         next: (res: any) =>
           this.download(res, `Bancro_${this.bulkImport.name}_${this.bulkImportForm.value.legalForm || 'Template'}.xls`),
-        error: () => (this.error = 'The template could not be downloaded. Check the selected options and retry.')
+        error: () => (this.error = 'The template could not be downloaded. Check the selected options and retry.'),
       });
   }
 
@@ -168,6 +167,9 @@ export class ViewBulkImportComponent implements OnInit, OnDestroy {
    * @param {any} $event file change event.
    */
   onFileSelect($event: any) {
+    if (this.busy) {
+      return;
+    }
     this.template = $event.target.files?.[0];
     this.error = '';
     this.success = '';
@@ -177,6 +179,23 @@ export class ViewBulkImportComponent implements OnInit, OnDestroy {
     ) {
       this.template = null;
       this.error = 'Choose a completed XLS or XLSX template no larger than 5 MB.';
+    }
+  }
+
+  allowDrop(event: DragEvent): void {
+    event.preventDefault();
+  }
+  onFileDrop(event: DragEvent): void {
+    event.preventDefault();
+    if (!this.busy && event.dataTransfer?.files.length) {
+      this.onFileSelect({ target: { files: event.dataTransfer.files } });
+    }
+  }
+  removeFile(): void {
+    if (!this.busy) {
+      this.template = null;
+      this.error = '';
+      this.success = '';
     }
   }
 
@@ -195,7 +214,7 @@ export class ViewBulkImportComponent implements OnInit, OnDestroy {
       .pipe(
         timeout(120000),
         takeUntil(this.destroyed),
-        finalize(() => (this.busy = false))
+        finalize(() => (this.busy = false)),
       )
       .subscribe({
         next: () => {
@@ -206,7 +225,7 @@ export class ViewBulkImportComponent implements OnInit, OnDestroy {
         },
         error: () =>
           (this.error =
-            'The upload could not be confirmed. Your file is still selected. Check the results before retrying after a timeout.')
+            'The upload could not be confirmed. Your file is still selected. Check the results before retrying after a timeout.'),
       });
   }
 
@@ -214,15 +233,23 @@ export class ViewBulkImportComponent implements OnInit, OnDestroy {
    * Reloads imports data table.
    */
   refreshDocuments() {
+    if (this.refreshing) {
+      return;
+    }
+    this.refreshing = true;
     this.organizationService
       .getImports(this.bulkImport.entityType)
-      .pipe(timeout(30000), takeUntil(this.destroyed))
+      .pipe(
+        timeout(30000),
+        takeUntil(this.destroyed),
+        finalize(() => (this.refreshing = false)),
+      )
       .subscribe({
         next: (data: any) => {
           this.importsData = data;
           this.setImports();
         },
-        error: () => (this.error = 'Processing results could not be refreshed. Please retry.')
+        error: () => (this.error = 'Processing results could not be refreshed. Please retry.'),
       });
   }
 
@@ -237,7 +264,7 @@ export class ViewBulkImportComponent implements OnInit, OnDestroy {
       .pipe(timeout(60000), takeUntil(this.destroyed))
       .subscribe({
         next: (res: any) => this.download(res, name),
-        error: () => (this.error = 'The result file could not be downloaded. Please retry.')
+        error: () => (this.error = 'The result file could not be downloaded. Please retry.'),
       });
   }
 
@@ -257,7 +284,7 @@ export class ViewBulkImportComponent implements OnInit, OnDestroy {
   }
   private download(response: any, name: string): void {
     const blob = new Blob([response.body], {
-      type: response.headers.get('Content-Type') || 'application/octet-stream'
+      type: response.headers.get('Content-Type') || 'application/octet-stream',
     });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');

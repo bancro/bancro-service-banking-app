@@ -14,10 +14,9 @@ import { of } from 'rxjs';
 @Component({
   selector: 'mifosx-manage-tax-groups',
   templateUrl: './manage-tax-groups.component.html',
-  styleUrls: ['./manage-tax-groups.component.scss']
+  styleUrls: ['./manage-tax-groups.component.scss'],
 })
 export class ManageTaxGroupsComponent implements OnInit {
-
   /** Tax Groups data. */
   taxGroupsData: any;
   /** Columns to be displayed in tax groups table. */
@@ -35,7 +34,7 @@ export class ManageTaxGroupsComponent implements OnInit {
    * @param {ActivatedRoute} route Activated Route.
    */
   constructor(private route: ActivatedRoute) {
-    this.route.data.subscribe(( data: { taxGroups: any }) => {
+    this.route.data.subscribe((data: { taxGroups: any }) => {
       this.taxGroupsData = data.taxGroups;
     });
   }
@@ -46,6 +45,7 @@ export class ManageTaxGroupsComponent implements OnInit {
    */
   applyFilter(filterValue: string) {
     this.dataSource.filter = filterValue.trim().toLowerCase();
+    this.dataSource.paginator?.firstPage();
   }
 
   /**
@@ -63,5 +63,4 @@ export class ManageTaxGroupsComponent implements OnInit {
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
   }
-
 }

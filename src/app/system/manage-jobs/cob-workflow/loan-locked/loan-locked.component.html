@@ -8,7 +8,7 @@
     </div>
     <div fxFlex="60%" *ngIf="allowRunInlineJob">
       <button mat-raised-button color="success" *mifosxHasPermission="'EXECUTE_INLINE_JOB'" (click)="runInlineCOB()">
-        <fa-icon icon="play" class="m-r-10"></fa-icon>{{'Start inline COB' | translate}}
+        <mifosx-bancro-icon icon="play" class="m-r-10"></mifosx-bancro-icon>{{'Start inline COB' | translate}}
       </button>
     </div>
   </div>
@@ -52,10 +52,10 @@
       <th mat-header-cell *matHeaderCellDef> Details </th>
       <td mat-cell *matCellDef="let loan" class="view-details">
         <button mat-icon-button class="error-log" matTooltip="Error details" (click)="showDetails(loan)" matTooltipPosition="left">
-          <fa-icon icon="exclamation-circle" size="lg"></fa-icon>
+          <mifosx-bancro-icon icon="exclamation-circle" size="lg"></mifosx-bancro-icon>
         </button>
         <button mat-icon-button matTooltip="View Loan Account" (click)="viewLoanAccount(loan)" matTooltipPosition="right">
-          <fa-icon icon="eye" size="lg"></fa-icon>
+          <mifosx-bancro-icon icon="eye" size="lg"></mifosx-bancro-icon>
         </button>
       </td>
     </ng-container>

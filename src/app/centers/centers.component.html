@@ -14,7 +14,7 @@
 
     <div class="search-box gap-x-5">
       <div class="search-container flex items-center">
-        <span> <fa-icon icon="search" class="text-[#BEBEBE] text-lg"></fa-icon>&nbsp;&nbsp; </span>
+        <span> <mifosx-bancro-icon icon="search" class="text-[#BEBEBE] text-lg"></mifosx-bancro-icon>&nbsp;&nbsp; </span>
         <input
           [formControl]="name"
           class="border border-[#DFE5EC] h-11 pl-[34px] rounded-lg focus:ring-0 focus:outline-none focus:border-gray-200 text-sm focus-within:outline-none placeholder:text-[#BEBEBE] focus:shadow-none"
@@ -22,7 +22,7 @@
         />
       </div>
       <div class="search-container">
-        <span> <fa-icon icon="search" class="text-[#BEBEBE] text-lg"></fa-icon>&nbsp;&nbsp; </span>
+        <span> <mifosx-bancro-icon icon="search" class="text-[#BEBEBE] text-lg"></mifosx-bancro-icon>&nbsp;&nbsp; </span>
         <input
           [formControl]="externalId"
           class="border border-[#DFE5EC] h-11 pl-[34px] rounded-lg outline-none focus:ring-0 focus:outline-none focus:border-gray-200 text-sm focus-within:outline-none placeholder:text-[#BEBEBE] focus:shadow-none"
@@ -42,10 +42,10 @@
         [routerLink]="['../', 'organization', 'bulk-import', 'Centers']"
         *mifosxHasPermission="'CREATE_CENTER'"
       >
-        <fa-icon icon="download" class="m-r-10"></fa-icon>{{ "labels.buttons.Import Center" | translate }}
+        <mifosx-bancro-icon icon="download" class="m-r-10"></mifosx-bancro-icon>{{ "labels.buttons.Import Center" | translate }}
       </button>
       <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_CENTER'">
-        <fa-icon icon="plus" class="m-r-10"></fa-icon>{{ "labels.buttons.Create Center" | translate }}
+        <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>{{ "labels.buttons.Create Center" | translate }}
       </button>
     </div>
   </div>
@@ -71,7 +71,7 @@
         <th mat-header-cell *matHeaderCellDef>{{ "labels.inputs.Status" | translate }}</th>
         <td mat-cell *matCellDef="let row">
           <div [ngClass]="row.status.code | statusLookup">
-            <fa-icon icon="stop"></fa-icon>
+            <mifosx-bancro-icon icon="stop"></mifosx-bancro-icon>
           </div>
         </td>
       </ng-container>

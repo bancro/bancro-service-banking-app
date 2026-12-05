@@ -57,7 +57,7 @@ body.bancro-dore-authenticated,
   --dore-card-shadow: 0 1px 15px rgba(0, 0, 0, 0.04), 0 1px 6px rgba(0, 0, 0, 0.04);
   --dore-menu-shadow: 0 3px 30px rgba(0, 0, 0, 0.1), 0 3px 20px rgba(0, 0, 0, 0.1);
 
-  font-family: "Bancro Dore Nunito", "Nunito", Arial, sans-serif;
+  font-family: "Bancro Dore Nunito", Nunito, Arial, sans-serif;
   color: var(--dore-text);
 }
 
@@ -92,7 +92,7 @@ body.bancro-dore-authenticated,
   textarea,
   select,
   button {
-    font-family: "Bancro Dore Nunito", "Nunito", Arial, sans-serif;
+    font-family: "Bancro Dore Nunito", Nunito, Arial, sans-serif;
   }
 
   h1,
@@ -642,7 +642,7 @@ body.bancro-dore-authenticated .border {
   .mat-datepicker-content,
   .mat-tooltip,
   .mat-snack-bar-container {
-    font-family: "Bancro Dore Nunito", "Nunito", Arial, sans-serif;
+    font-family: "Bancro Dore Nunito", Nunito, Arial, sans-serif;
   }
 
   .mat-dialog-container {

@@ -1,21 +1,37 @@
-.table-output {
-  overflow: auto;
+@import "../../report-workspace";
+
+.result-scroll {
+  max-height: 55vh;
+  border-top: 1px solid var(--bancro-line);
 }
 
-.select-row:hover {
-  cursor: pointer;
+.result-scroll th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  min-width: 140px;
 }
 
-.mat-header-cell,
-.mat-cell {
-  min-width: 150px;
-  margin-left: 5px;
-  margin-right: 5px;
+.result-scroll td {
+  min-width: 140px;
+  max-width: 320px;
+  overflow-wrap: anywhere;
+  vertical-align: top;
 }
 
-.back-button {
-  text-align: center;
-  margin-top: 25px;
-  max-height: 2%;
-  margin-bottom: 2%;
+.result-scroll tbody tr:nth-child(even) {
+  background: #fcfcfe;
+}
+
+.result-scroll .numeric-cell {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.export-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 24px 20px;
+  color: var(--bancro-muted);
 }

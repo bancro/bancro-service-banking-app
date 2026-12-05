@@ -21,8 +21,8 @@
             <input matInput required type="{{ accessKeyInputType }}" formControlName="s3_access_key">
             <button mat-button *ngIf="amazonS3ConfigurationForm.controls.s3_access_key.value" matSuffix mat-icon-button
               (mousedown)="accessKeyInputType = 'text'" (mouseup)="accessKeyInputType = 'password'">
-              <fa-icon *ngIf="accessKeyInputType === 'password'" icon="eye"></fa-icon>
-              <fa-icon *ngIf="accessKeyInputType === 'text'" icon="eye-slash"></fa-icon>
+              <mifosx-bancro-icon *ngIf="accessKeyInputType === 'password'" icon="eye"></mifosx-bancro-icon>
+              <mifosx-bancro-icon *ngIf="accessKeyInputType === 'text'" icon="eye-slash"></mifosx-bancro-icon>
             </button>
             <mat-error *ngIf="amazonS3ConfigurationForm.controls.s3_access_key.hasError('required')">
               S3 Access Key is <strong>required</strong>
@@ -34,8 +34,8 @@
             <input matInput required type="{{ secretKeyInputType }}" formControlName="s3_secret_key">
             <button mat-button *ngIf="amazonS3ConfigurationForm.controls.s3_secret_key.value" matSuffix mat-icon-button
               (mousedown)="secretKeyInputType = 'text'" (mouseup)="secretKeyInputType = 'password'">
-              <fa-icon *ngIf="secretKeyInputType === 'password'" icon="eye"></fa-icon>
-              <fa-icon *ngIf="secretKeyInputType === 'text'" icon="eye-slash"></fa-icon>
+              <mifosx-bancro-icon *ngIf="secretKeyInputType === 'password'" icon="eye"></mifosx-bancro-icon>
+              <mifosx-bancro-icon *ngIf="secretKeyInputType === 'text'" icon="eye-slash"></mifosx-bancro-icon>
             </button>
             <mat-error *ngIf="amazonS3ConfigurationForm.controls.s3_secret_key.hasError('required')">
               S3 Secret Key is <strong>required</strong>
@@ -47,8 +47,8 @@
       </mat-card-content>
 
       <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../']">Cancel</button>
-        <button mat-raised-button color="primary" [disabled]="!amazonS3ConfigurationForm.valid || amazonS3ConfigurationForm.pristine">Submit</button>
+        <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+        <button mat-raised-button color="primary" [disabled]="!amazonS3ConfigurationForm.valid || amazonS3ConfigurationForm.pristine"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
       </mat-card-actions>
 
     </form>

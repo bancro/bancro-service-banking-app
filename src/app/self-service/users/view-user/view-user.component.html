@@ -1,124 +1,105 @@
-<div class="container m-b-20" fxLayout="row" fxLayout.lt-md="column" fxLayoutAlign="end" fxLayoutGap="2%">
-  <!-- TODO: Update to show only Activate/Inactivate button at a time according to status of user. -->
-  <button mat-raised-button color="primary" [routerLink]="['edit']">
-    <fa-icon icon="edit" class="m-r-10"></fa-icon>
-    {{'labels.buttons.Edit'  |translate}}
-  </button>
-  <button mat-raised-button color="primary" (click)="changeUserPassword()">
-    <fa-icon icon="cog" class="m-r-10"></fa-icon>
-    {{'labels.buttons.Change Password'  |translate}}
-  </button>
-  <button mat-raised-button color="accent">
-    <fa-icon icon="lock-open" class="m-r-10"></fa-icon>
-    {{'labels.buttons.Activate'  |translate}}
-  </button>
-  <button mat-raised-button color="warn">
-    <fa-icon icon="lock" class="m-r-10"></fa-icon>
-    {{'labels.buttons.Deactivate'  |translate}}
-  </button>
-</div>
-
-<div class="container">
-
-  <mat-card class="shadow-none">
-
-    <mat-card-content>
-
-      <div fxLayout="row wrap" class="content">
-
-        <div fxFlex="100%" class="header">
-          <fa-icon icon="circle" size="lg" matTooltip="{{ user.status }}" matTooltipPosition="above"></fa-icon>
-          &nbsp;&nbsp;
-          {{ 'labels.inputs.ID'  |translate}}: {{ user.id }}
-        </div>
-
-        <div fxFlex="50%" class="header">
-          {{ 'labels.inputs.User Name'  |translate}}
-        </div>
-
-        <div fxFlex="50%">
-          {{ user.username }}
-        </div>
-
-        <div fxFlex="50%" class="header">
-          {{ 'labels.inputs.First Name'  |translate}}
-        </div>
-
-        <div fxFlex="50%">
-          {{ user.firstName }}
-        </div>
-
-        <div fxFlex="50%" class="header">
-          {{ 'labels.inputs.Last Name'  |translate}}
-        </div>
-
-        <div fxFlex="50%">
-          {{ user.lastName }}
-        </div>
-
-        <div fxFlex="50%" class="header">
-          {{ 'labels.inputs.Gender'  |translate}}
-        </div>
-
-        <div fxFlex="50%">
-          {{ user.gender }}
-        </div>
-
-        <div fxFlex="50%" class="header">
-          {{ 'labels.inputs.Date of Birth'  |translate}}
-        </div>
-
-        <div fxFlex="50%">
-          {{ user.dateOfBirth }}
-        </div>
-
-        <div fxFlex="50%" class="header">
-          {{ 'labels.inputs.Email'  |translate}}
-        </div>
-
-        <div fxFlex="50%">
-          {{ user.email }}
-        </div>
-
-        <div fxFlex="50%" class="header">
-          {{ 'labels.inputs.Mobile'  |translate}}
-        </div>
-
-        <div fxFlex="50%">
-          {{ user.mobile }}
-        </div>
-
-        <div fxFlex="50%" class="header">
-          {{ 'labels.inputs.Office'  |translate}}
-        </div>
-
-        <div fxFlex="50%">
-          {{ user.office }}
-        </div>
-
-        <div fxFlex="50%" class="header">
-          {{ 'labels.inputs.Staff'  |translate}}
-        </div>
-
-        <div fxFlex="50%">
-          {{ user.staff }}
-        </div>
-
-        <div fxFlex="50%" class="header">
-          {{ 'labels.inputs.Activation Date'  |translate}}
-        </div>
-
-        <div fxFlex="50%">
-          {{ user.activationDate }}
-        </div>
-
+<section class="bc-page" *ngIf="user; else unavailable">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">SELF SERVICE / USER PROFILE</p>
+      <h1>{{ user.firstname }} {{ user.lastname }}<span>.</span></h1>
+      <p>{{ user.username }} · User ID {{ user.id }}</p>
+    </div>
+    <div class="bc-actions">
+      <a class="bc-button bc-button-secondary" routerLink="/self-service/users"
+        ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>All users</a
+      ><a class="bc-button bc-button-primary" [routerLink]="['edit']" *mifosxHasPermission="'UPDATE_USER'"
+        ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit profile</a
+      >
+    </div>
+  </header>
+  <section class="bc-panel">
+    <div class="bc-panel-heading"><h2>User details</h2></div>
+    <dl class="user-details">
+      <div>
+        <dt>Username</dt>
+        <dd>{{ user.username }}</dd>
       </div>
-
-    </mat-card-content>
-
-    <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-      <button type="button" color="primary" mat-raised-button [routerLink]="['../../']">{{'labels.buttons.Back'  |translate}}</button>
-    </mat-card-actions>
-  </mat-card>
-
-</div>
+      <div>
+        <dt>Email</dt>
+        <dd>{{ user.email || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Office</dt>
+        <dd>{{ user.officeName || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Assigned staff</dt>
+        <dd>{{ user.staff?.displayName || 'Unassigned' }}</dd>
+      </div>
+      <div>
+        <dt>Account type</dt>
+        <dd>Self service</dd>
+      </div>
+      <div>
+        <dt>Roles</dt>
+        <dd>
+          <span *ngFor="let role of user.selectedRoles; let last = last">{{ role.name }}{{ last ? '' : ', ' }}</span
+          ><span *ngIf="!user.selectedRoles?.length">No roles assigned</span>
+        </dd>
+      </div>
+    </dl>
+  </section>
+  <section class="bc-panel">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Linked customers</h2>
+        <p>Customer records this sign-in can access.</p>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Client ID</th>
+            <th>Office</th>
+            <th>Open</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let client of user.clients">
+            <td>{{ client.displayName || client.name || 'Client ' + client.id }}</td>
+            <td>{{ client.id }}</td>
+            <td>{{ client.officeName || '—' }}</td>
+            <td>
+              <a
+                class="bc-button bc-button-quiet"
+                [routerLink]="['/clients', client.id, 'general']"
+                *mifosxHasPermission="'READ_CLIENT'"
+                [attr.aria-label]="'Open client ' + client.id"
+                ><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon
+              ></a>
+            </td>
+          </tr>
+          <tr *ngIf="!user.clients?.length">
+            <td colspan="4" class="bc-state">No linked customer records.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <p class="user-note">
+    Password changes are available in
+    <a [routerLink]="['/appusers', user.id]" *mifosxHasPermission="'READ_USER'">user administration</a>.
+  </p>
+</section>
+<ng-template #unavailable
+  ><section class="bc-page">
+    <header class="bc-page-header">
+      <div>
+        <p class="eyebrow">SELF SERVICE</p>
+        <h1>User unavailable</h1>
+        <p>This record is not a self-service user. Select a customer sign-in from the directory.</p>
+      </div>
+    </header>
+    <a class="bc-button bc-button-secondary" routerLink="/self-service/users"
+      ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>All users</a
+    >
+  </section></ng-template
+>

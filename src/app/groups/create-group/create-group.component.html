@@ -88,7 +88,7 @@
             <div class="mat-header-row">
               <div class="mat-header-cell">Client Details</div>
               <button mat-icon-button (click)="addClient()">
-                <fa-icon icon="plus"></fa-icon>
+                <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>
               </button>
             </div>
             <div class="mat-row">
@@ -110,7 +110,7 @@
             <div mat-list-item *ngFor="let client of clientMembers index as i">
               <span matLine>{{client.displayName}}</span>
               <button mat-icon-button color="warn" (click)="removeClient(i)">
-                <fa-icon icon="trash"></fa-icon>
+                <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
               </button>
             </div>
           </mat-nav-list>
@@ -120,8 +120,8 @@
       </mat-card-content>
 
       <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../']">Cancel</button>
-        <button mat-raised-button color="primary" [disabled]="!groupForm.valid" (click)="submit()">Submit</button>
+        <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+        <button mat-raised-button color="primary" [disabled]="!groupForm.valid" (click)="submit()"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
       </mat-card-actions>
 
     </form>

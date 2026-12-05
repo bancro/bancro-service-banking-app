@@ -1,69 +1,73 @@
-.container {
-  .action-button {
-    margin-left: auto;
+@import "../../assets/styles/bancro-workspace";
+
+.client-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.client-filters .bc-field {
+  flex: 1 1 270px;
+}
+
+.client-filters .bc-input {
+  min-height: 40px;
+  width: 340px;
+  max-width: 100%;
+  font-size: 13px;
+}
+
+.client-filters .bc-button {
+  min-height: 40px;
+}
+
+.client-name {
+  color: var(--bancro-ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.client-name:hover {
+  color: var(--bancro-brand);
+  text-decoration: underline;
+}
+
+.client-id {
+  display: block;
+  margin-top: 4px;
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+.bc-panel-heading {
+  padding: 19px 22px;
+  border-bottom: 1px solid var(--bancro-line);
+}
+
+.bc-record-count {
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 0;
+}
+
+@media (max-width: 767px) {
+  .client-filters {
+    width: 100%;
+    margin: 0;
   }
 
-  .search-button {
-    min-width: 30px;
-    margin: 4px;
-  }
-
-  .search-box {
-    display: flex;
-    grid-column-gap: 10px;
-    align-items: center;
-  }
-
-  .search-container {
-    display: flex;
-    align-items: center;
-    position: relative;
-
-    span {
-      position: absolute;
-      left: 10px;
-    }
-  }
-
-  .search {
-    background: #f5f7f9;
-    border: 1px solid #dfe5ec;
-    border-radius: 5px;
-    padding: 4px 16px 4px 30px;
-    max-width: 400px;
-    min-width: 180px;
-    min-height: 32px;
+  .client-filters .bc-input {
     width: 100%;
   }
-}
 
-table {
-  border: none;
-
-  tr.select-row:hover {
-    cursor: pointer;
+  .bc-page-header .bc-actions {
+    width: 100%;
   }
 
-  tr:nth-child(odd).td {
-    color: #0e0f0c;
+  .bc-page-header .bc-button {
+    flex: 1;
   }
-}
-
-th.mat-header-cell {
-  background-color: #f9fafb;
-  border-bottom-width: 1px;
-  border-color: #eaecf0;
-  color: #0e0f0c;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.mat-header-cell {
-  color: #0e0f0c;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-tr.mat-header-row {
-  height: 50px;
 }

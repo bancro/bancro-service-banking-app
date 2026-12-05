@@ -1,14 +1,46 @@
-.product-card {
-  margin: 0 auto;
-  max-width: 80rem;
-  width: 90%;
-  padding: 0;
+:host {
+  display: block;
+}
 
-  .navigation-tabs {
-    overflow: auto;
-  }
+.product-workspace {
+  width: 100%;
+  min-width: 0;
+}
 
-  i:hover {
-    cursor: pointer;
-  }
+.product-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  overflow-x: auto;
+  border: 1px solid var(--bancro-line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.product-tabs a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 9px;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--bancro-muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.product-tabs a:hover,
+.product-tabs a.is-active {
+  background: var(--bancro-brand-soft);
+  color: var(--bancro-brand);
+}
+
+.product-tabs a:focus-visible {
+  outline: 2px solid var(--bancro-brand);
+  outline-offset: -2px;
 }

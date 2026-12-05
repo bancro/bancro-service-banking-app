@@ -4,12 +4,12 @@ function totp(secret){const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits
 const runtime=path.resolve(process.argv[2]||'C:/workspace/bancro-test-runtime/local-stack');const password=fs.readFileSync(path.join(runtime,'credentials/admin'),'utf8').trim();const checks=[],failures=[];let browser;
 function check(name,passed,detail){(passed?checks:failures).push({name,detail});console.log((passed?'PASS: ':'FAIL: ')+name+(detail?' - '+detail:''));}
 (async()=>{try{
- browser=await puppeteer.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,pipe:true,timeout:20000,userDataDir:path.join(runtime,'ui-validation-profile'),args:['--no-sandbox','--disable-gpu','--no-first-run','--disable-extensions']});
+ browser=await puppeteer.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:false,pipe:true,timeout:20000,userDataDir:path.join(runtime,'ui-validation-profile'),args:['--headless=new','--no-sandbox','--disable-gpu','--no-first-run','--disable-extensions']});
  const page=await browser.newPage();await page.setViewport({width:1440,height:1000});const errors=[];page.on('response',r=>{if(r.url().includes('/bancro/activity'))console.log('Activity API response: '+r.status());});page.on('pageerror',e=>errors.push(String(e.message).replaceAll(password,'[redacted]')));
  await page.goto('http://127.0.0.1:14200/#/login',{waitUntil:'domcontentloaded',timeout:60000});
  await page.waitForSelector('input[formcontrolname="username"]',{timeout:45000});check('Local login screen renders',true);
  await page.type('input[formcontrolname="username"]','bancro');await page.type('input[formcontrolname="password"]',password);
- const response=page.waitForResponse(r=>r.url().includes('/authentication')&&r.request().method()==='POST',{timeout:45000});await page.click('#login-form button.login-button');const auth=await response;check('Browser authentication succeeds through local proxy',auth.status()===200,'HTTP '+auth.status());
+ const response=page.waitForResponse(r=>r.url().includes('/authentication')&&r.request().method()==='POST',{timeout:45000});await page.click('#login-form button[type="submit"]');const auth=await response;check('Browser authentication succeeds through local proxy',auth.status()===200,'HTTP '+auth.status());
  await page.waitForFunction(()=>!document.querySelector('input[formcontrolname="password"]'),{timeout:45000});check('Browser reaches authenticated application',!page.url().includes('/login'));
  await page.goto('http://127.0.0.1:14200/#/activity-trail',{waitUntil:'domcontentloaded',timeout:45000});
  await page.waitForSelector('.activity-row',{timeout:30000}).catch(async e=>{console.log('Activity diagnostic: '+JSON.stringify(await page.evaluate(()=>({url:location.href,error:document.querySelector('.activity-page .error')?.textContent,title:document.querySelector('h2')?.textContent,rows:document.querySelectorAll('.activity-row').length,shell:!!document.querySelector('#mifosx-shell-container'),nav:document.querySelector('mifosx-sidenav')?.textContent?.trim().slice(0,500)}))));console.log('Page errors: '+errors.join(';'));throw e;});
@@ -20,14 +20,12 @@ function check(name,passed,detail){(passed?checks:failures).push({name,detail});
  check('Current Activity Trail displays readable status and separators',await page.$$eval('.activity-row .status',nodes=>nodes.every(n=>n.textContent.trim().length>0))&&!await page.$eval('.activity-page',el=>el.textContent.includes('\ufffd')));
  for(const name of ['Active Loans - Details','Aging Detail','Portfolio at Risk by Branch','Client Listing','Activity Trail']){
   await page.goto('http://127.0.0.1:14200/#/reports/run/'+encodeURIComponent(name),{waitUntil:'domcontentloaded',timeout:45000});await page.waitForSelector('#runreport',{timeout:30000});
-  check(name+' exposes its report filters',await page.$$eval('form mat-form-field',nodes=>nodes.length>1));
-  for(const input of await page.$$('form input[matinput]')){await input.type('12/01/2026');await input.press('Tab');}
-  // Choose a real option in each required dropdown, including dependent filters.
-  for(const select of await page.$$('form mat-select')){
-   await page.waitForSelector('.input mat-progress-bar',{hidden:true,timeout:20000});
-   if(await select.$('.mat-select-value-text'))continue;
-   console.log('Selecting report filter: '+await select.evaluate(el=>el.getAttribute('formcontrolname')||'decimal places'));
-   await select.click();await page.waitForSelector('.mat-option',{timeout:15000});await page.$$eval('.mat-option',nodes=>nodes.find(n=>!n.classList.contains('mat-option-disabled'))?.click());await page.waitForSelector('.mat-select-panel',{hidden:true});
+  check(name+' exposes its report filters',await page.$$eval('.report-parameters .bc-field',nodes=>nodes.length>1));
+  for(const input of await page.$$('.report-parameters input[type="date"]')){await input.evaluate(el=>{el.value='2026-12-01';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('blur'));});}
+  for(const select of await page.$$('.report-parameters select:not(#report-decimals)')){
+   await page.waitForSelector('.parameter-loading',{hidden:true,timeout:20000});
+   const value=await select.evaluate(el=>el.selectedOptions[0]?.disabled?Array.from(el.options).find(o=>!o.disabled)?.value:null);
+   if(value!==null&&value!==undefined)await select.select(value);
   }
   await page.waitForFunction(()=>!document.querySelector('#runreport')?.disabled,{timeout:15000});
   const response=page.waitForResponse(r=>decodeURIComponent(new URL(r.url()).pathname).endsWith('/runreports/'+name)&&r.request().method()==='GET'&&!r.url().includes('parameterType'),{timeout:45000});await page.click('#runreport');const result=await response;

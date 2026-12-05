@@ -64,7 +64,6 @@ export class FixedDepositProductsComponent implements OnInit, AfterViewInit {
   ) {
     this.route.data.subscribe((data: { fixedDepositProducts: any }) => {
       this.fixedDepositProductData = [...data.fixedDepositProducts].reverse();
-
     });
   }
 
@@ -74,6 +73,7 @@ export class FixedDepositProductsComponent implements OnInit, AfterViewInit {
    */
   applyFilter(filterValue: string) {
     this.dataSource.filter = filterValue.trim().toLowerCase();
+    this.dataSource.paginator?.firstPage();
   }
   handleImport(): void {
     if (this.hiddenFileInput) {
@@ -88,7 +88,7 @@ export class FixedDepositProductsComponent implements OnInit, AfterViewInit {
         () => {
           this.loading = false;
           this.productsService.getFixedDepositProducts().subscribe((data) => {
-          this.fixedDepositProductData = [...data].reverse();
+            this.fixedDepositProductData = [...data].reverse();
 
             this.setFixedDepositProducts();
             this.alertService.alert({ type: 'Import Success', message: 'Data import successful' });

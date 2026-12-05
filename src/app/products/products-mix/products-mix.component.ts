@@ -14,10 +14,9 @@ import { of } from 'rxjs';
 @Component({
   selector: 'mifosx-products-mix',
   templateUrl: './products-mix.component.html',
-  styleUrls: ['./products-mix.component.scss']
+  styleUrls: ['./products-mix.component.scss'],
 })
 export class ProductsMixComponent implements OnInit {
-
   /** productMix data. */
   productMixData: any;
   /** Columns to be displayed in products mix table. */
@@ -34,8 +33,10 @@ export class ProductsMixComponent implements OnInit {
    * @param {ActivatedRoute} route Activated Route.
    */
   constructor(private route: ActivatedRoute) {
-    this.route.data.subscribe(( data: { products: any }) => {
-      this.productMixData = data.products;
+    this.route.data.subscribe((data: { products: any }) => {
+      // The API can return an options-only template when no product mix exists.
+      // It is not a persisted mix and must not become a blank, clickable table row.
+      this.productMixData = (data.products || []).filter((product: any) => product.productId != null);
     });
   }
 
@@ -45,6 +46,7 @@ export class ProductsMixComponent implements OnInit {
    */
   applyFilter(filterValue: string) {
     this.dataSource.filter = filterValue.trim().toLowerCase();
+    this.dataSource.paginator?.firstPage();
   }
 
   /**
@@ -62,5 +64,4 @@ export class ProductsMixComponent implements OnInit {
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
   }
-
 }

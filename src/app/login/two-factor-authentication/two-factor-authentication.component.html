@@ -70,7 +70,7 @@
         [disabled]="loading || retrySeconds > 0"
       >
         <span class="mfa-button-content"
-          ><fa-icon icon="key" aria-hidden="true"></fa-icon
+          ><mifosx-bancro-icon icon="key" aria-hidden="true"></mifosx-bancro-icon
           ><span
             ><span class="bc-spinner" aria-hidden="true" *ngIf="loading"></span
             >{{ loading ? "Preparing your QR code..." : "Set up authenticator" }}</span
@@ -97,7 +97,7 @@
       </ol>
       <button type="button" class="mfa-text-button bc-button bc-button-quiet" (click)="showSecret = !showSecret">
         <span class="mfa-button-content"
-          ><fa-icon icon="eye" aria-hidden="true"></fa-icon
+          ><mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon
           ><span>{{ showSecret ? "Hide setup key" : "Cannot scan? Use a setup key" }}</span></span
         >
       </button>
@@ -106,7 +106,7 @@
         <input id="mfa-secret" [value]="setup.secret" readonly aria-label="Manual authenticator setup key" />
         <button type="button" (click)="copy(setup.secret)" class="bc-button bc-button-quiet">
           <span class="mfa-button-content"
-            ><fa-icon icon="copy" aria-hidden="true"></fa-icon><span>Copy setup key</span></span
+            ><mifosx-bancro-icon icon="copy" aria-hidden="true"></mifosx-bancro-icon><span>Copy setup key</span></span
           >
         </button>
       </div>
@@ -118,7 +118,7 @@
         class="bc-button bc-button-secondary"
       >
         <span class="mfa-button-content"
-          ><fa-icon icon="sync" aria-hidden="true"></fa-icon><span>Generate a new QR code</span></span
+          ><mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon><span>Generate a new QR code</span></span
         >
       </button>
     </div>
@@ -160,7 +160,7 @@
       [disabled]="loading || !codeValid || setupExpired || retrySeconds > 0"
     >
       <span class="mfa-button-content"
-        ><fa-icon *ngIf="!loading" icon="lock" aria-hidden="true"></fa-icon
+        ><mifosx-bancro-icon *ngIf="!loading" icon="lock" aria-hidden="true"></mifosx-bancro-icon
         ><span class="bc-spinner" aria-hidden="true" *ngIf="loading"></span
         ><span>{{
           loading
@@ -179,7 +179,7 @@
       [disabled]="loading"
     >
       <span class="mfa-button-content"
-        ><fa-icon icon="key" aria-hidden="true"></fa-icon
+        ><mifosx-bancro-icon icon="key" aria-hidden="true"></mifosx-bancro-icon
         ><span>{{ recoveryMode ? "Use authenticator code" : "Lost your phone? Use a recovery code" }}</span></span
       >
     </button>
@@ -193,12 +193,12 @@
     <div class="mfa-recovery-actions">
       <button type="button" (click)="downloadRecoveryCodes()" class="bc-button bc-button-secondary">
         <span class="mfa-button-content"
-          ><fa-icon icon="download" aria-hidden="true"></fa-icon><span>Download codes</span></span
+          ><mifosx-bancro-icon icon="download" aria-hidden="true"></mifosx-bancro-icon><span>Download codes</span></span
         >
       </button>
       <button type="button" (click)="copy(recoveryCodes.join('\n'))" class="bc-button bc-button-quiet">
         <span class="mfa-button-content"
-          ><fa-icon icon="copy" aria-hidden="true"></fa-icon><span>Copy codes</span></span
+          ><mifosx-bancro-icon icon="copy" aria-hidden="true"></mifosx-bancro-icon><span>Copy codes</span></span
         >
       </button>
     </div>
@@ -224,13 +224,13 @@
     {{ message }}<span *ngIf="retrySeconds > 0"> Try again in {{ retrySeconds }}s.</span>
   </div>
   <button *ngIf="!status && !loading" type="button" (click)="loadStatus()" class="bc-button bc-button-secondary">
-    <span class="mfa-button-content"><fa-icon icon="sync" aria-hidden="true"></fa-icon><span>Try again</span></span>
+    <span class="mfa-button-content"><mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon><span>Try again</span></span>
   </button>
   <div class="mfa-footer">
     <span>Secure sign-in, built around you.</span
     ><button type="button" (click)="cancel.emit()" class="bc-button bc-button-quiet">
       <span class="mfa-button-content"
-        ><fa-icon icon="user" aria-hidden="true"></fa-icon><span>Use another account</span></span
+        ><mifosx-bancro-icon icon="user" aria-hidden="true"></mifosx-bancro-icon><span>Use another account</span></span
       >
     </button>
   </div>

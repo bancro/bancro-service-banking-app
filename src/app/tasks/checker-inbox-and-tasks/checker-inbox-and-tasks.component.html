@@ -6,23 +6,23 @@
 
       <nav mat-tab-nav-bar class="navigation-tabs">
         <a mat-tab-link [routerLink]="['./checker-inbox']" routerLinkActive #checkerInbox="routerLinkActive"
-        [active]="checkerInbox.isActive" *mifosxHasPermission="'ALL_FUNCTIONS_READ'">
+        [active]="checkerInbox.isActive" *mifosxHasPermission="'ALL_FUNCTIONS_READ'"><mifosx-bancro-icon icon="check-circle" aria-hidden="true"></mifosx-bancro-icon>
           Checker Inbox
         </a>
         <a mat-tab-link [routerLink]="['./client-approval']" routerLinkActive #clientApproval="routerLinkActive"
-          [active]="clientApproval.isActive" *mifosxHasPermission="'READ_CLIENT'">
+          [active]="clientApproval.isActive" *mifosxHasPermission="'READ_CLIENT'"><mifosx-bancro-icon icon="check-circle" aria-hidden="true"></mifosx-bancro-icon>
           Client Approval
         </a>
         <a mat-tab-link [routerLink]="['./loan-approval']" routerLinkActive #loanApproval="routerLinkActive"
-          [active]="loanApproval.isActive" *mifosxHasPermission="'READ_LOAN'">
+          [active]="loanApproval.isActive" *mifosxHasPermission="'READ_LOAN'"><mifosx-bancro-icon icon="check-circle" aria-hidden="true"></mifosx-bancro-icon>
           Loan Approval
         </a>
         <a mat-tab-link [routerLink]="['./loan-disbursal']" routerLinkActive #loanDisbursal="routerLinkActive"
-          [active]="loanDisbursal.isActive" *mifosxHasPermission="'READ_LOAN'">
+          [active]="loanDisbursal.isActive" *mifosxHasPermission="'READ_LOAN'"><mifosx-bancro-icon icon="money-bill-alt" aria-hidden="true"></mifosx-bancro-icon>
           Loan Disbursal
         </a>
         <a mat-tab-link [routerLink]="['./reschedule-loan']" routerLinkActive #rescheduleLoan="routerLinkActive"
-          [active]="rescheduleLoan.isActive" *mifosxHasPermission="'RESCHEDULE_LOAN'">
+          [active]="rescheduleLoan.isActive" *mifosxHasPermission="'RESCHEDULE_LOAN'"><mifosx-bancro-icon icon="calendar" aria-hidden="true"></mifosx-bancro-icon>
           Reschedule Loan
         </a>
       </nav>

@@ -7,7 +7,7 @@
 </mat-dialog-content>
 
 <mat-dialog-actions>
-    <button mat-raised-button color="warn"  [mat-dialog-close]="{ step: 1 }">{{"labels.buttons.Close Configuration Wizard" |translate}}</button>
-    <button mat-raised-button color="primary" [mat-dialog-close]="{ step: 2 }">{{"labels.buttons.Create more" |translate}} {{stepName}}</button>
-    <button mat-raised-button color="primary" [mat-dialog-close]="{ step: 3 }">{{"labels.buttons.Go to next step" |translate}}</button>
+    <button mat-raised-button color="warn"  [mat-dialog-close]="{ step: 1 }"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{"labels.buttons.Close Configuration Wizard" |translate}}</button>
+    <button mat-raised-button color="primary" [mat-dialog-close]="{ step: 2 }"><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon> {{"labels.buttons.Create more" |translate}} {{stepName}}</button>
+    <button mat-raised-button color="primary" [mat-dialog-close]="{ step: 3 }"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> {{"labels.buttons.Go to next step" |translate}}</button>
 </mat-dialog-actions>

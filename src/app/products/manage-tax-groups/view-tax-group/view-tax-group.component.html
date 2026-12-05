@@ -1,58 +1,52 @@
-<div class="container m-b-20" fxLayout="row" fxLayout.lt-md="column" fxLayoutAlign="end" fxLayoutGap="2%">
-  <button mat-raised-button color="primary" [routerLink]="['edit']" *mifosxHasPermission="'UPDATE_TAXGROUP'">
-    <fa-icon icon="edit" class="m-r-10"></fa-icon>
-    Edit
-  </button>
-</div>
+<section class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">PRODUCTS / CONFIGURATION</p>
+      <h1>Tax group<span>.</span></h1>
+      <p>Review the saved configuration and its effective dates.</p>
+    </div>
+    <a class="bc-button bc-button-secondary" [routerLink]="['../']"
+      ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</a
+    >
+  </header>
+  <div class="bc-config-container m-b-20" fxLayout="row" fxLayout.lt-md="column" fxLayoutAlign="end" fxLayoutGap="2%">
+    <button class="bc-button bc-button-primary" [routerLink]="['edit']" *mifosxHasPermission="'UPDATE_TAXGROUP'">
+      <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
+      Edit
+    </button>
+  </div>
 
-<div class="container">
+  <div class="bc-config-container">
+    <mat-card class="shadow-none bc-config-card">
+      <mat-card-content>
+        <div fxLayout="row wrap" class="content">
+          <div fxFlex="33%" class="mat-body-strong">Name</div>
 
-  <mat-card class="shadow-none">
+          <div fxFlex="67%">
+            {{ taxGroupData.name }}
+          </div>
 
-    <mat-card-content>
+          <div fxFlex="34%" class="mat-body-strong">Tax-Component Name</div>
 
-      <div fxLayout="row wrap" class="content">
+          <div fxFlex="33%" class="mat-body-strong">Start Date</div>
 
-        <div fxFlex="33%" class="mat-body-strong">
-          Name
+          <div fxFlex="33%" class="mat-body-strong">End Date</div>
         </div>
 
-        <div fxFlex="67%">
-          {{ taxGroupData.name }}
-        </div>
-
-        <div fxFlex="34%" class="mat-body-strong">
-          Tax-Component Name
-        </div>
-
-        <div fxFlex="33%" class="mat-body-strong">
-          Start Date
-        </div>
-
-        <div fxFlex="33%" class="mat-body-strong">
-          End Date
-        </div>
-
-      </div>
-
-      <div fxLayout="row wrap" class="content"  *ngFor="let taxcomponent of taxGroupData.taxAssociations">
-
+        <div fxLayout="row wrap" class="content" *ngFor="let taxcomponent of taxGroupData.taxAssociations">
           <div fxFlex="34%">
             {{ taxcomponent.taxComponent.name }}
           </div>
 
           <div fxFlex="33%">
-            {{ taxcomponent.startDate  | dateFormat }}
+            {{ taxcomponent.startDate | dateFormat }}
           </div>
 
           <div fxFlex="33%" *ngIf="taxcomponent.endDate !== undefined || taxcomponent.endDate !== null">
-            {{ taxcomponent.endDate  | dateFormat }}
+            {{ taxcomponent.endDate | dateFormat }}
           </div>
-
-      </div>
-
-    </mat-card-content>
-
-  </mat-card>
-
-</div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</section>

@@ -1,25 +1,33 @@
+/* Typography, colors and spacing follow the approved interactive mockup. */
+
 /* Approved Bancro visual foundation. Component layouts migrate in reviewed slices. */
 :root,
 mifosx-shell {
-  --bancro-ink: #20202c;
-  --bancro-muted: #686878;
-  --bancro-line: #e9e9f1;
+  --bancro-font: "Inter", "Segoe UI", system-ui, sans-serif;
+  --bancro-ink: #252334;
+  --bancro-muted: #727181;
+  --bancro-line: #eaeaf0;
   --bancro-surface: #fff;
-  --bancro-surface-soft: #f8f9fc;
-  --bancro-brand: #8428f5;
-  --bancro-brand-hover: #6b18d1;
-  --bancro-brand-soft: #f3ecff;
+  --bancro-surface-soft: #f6f7fb;
+  --bancro-brand: #7549e8;
+  --bancro-brand-hover: #6335d2;
+  --bancro-brand-soft: #f0eafb;
   --bancro-danger: #b42336;
-  --bancro-radius: 16px;
+  --bancro-radius: 18px;
 }
 
 body {
-  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-family: var(--bancro-font);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
   color: var(--bancro-ink);
   background: var(--bancro-surface-soft);
 }
 
 mifosx-shell {
+  font-family: var(--bancro-font);
+
   h1,
   h2,
   h3,
@@ -85,7 +93,7 @@ mifosx-login,
   .mat-button {
     min-height: 44px;
     border-radius: 10px;
-    font-family: inherit, sans-serif;
+    font-family: var(--bancro-font);
     font-weight: 600;
     letter-spacing: 0;
   }
@@ -182,4 +190,24 @@ mifosx-login,
     outline: 3px solid var(--bancro-brand);
     outline-offset: 3px;
   }
+}
+
+/* Each routed page uses the width of its own outlet, including nested account tabs.
+   Dialogs and the individual columns inside a page keep their own layout. */
+.bancro-route-content mifosx-content,
+.bancro-route-content router-outlet + :not(router-outlet) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  box-sizing: border-box;
+}
+
+#mifosx-shell-container .bancro-route-content router-outlet + :not(router-outlet) > .container,
+#mifosx-shell-container .bancro-route-content router-outlet + :not(router-outlet) > .container-fluid {
+  width: 100%;
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+  box-sizing: border-box;
 }

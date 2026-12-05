@@ -5,7 +5,7 @@
       <h2 id="joint-title">Joint withdrawals</h2>
       <p class="bc-lead">Two signatories. Two evidence documents. One carefully controlled withdrawal.</p>
     </div>
-    <button mat-stroked-button class="bc-secondary" type="button" (click)="refresh()" [disabled]="busy">
+    <button mat-stroked-button class="bc-secondary" type="button" (click)="refresh()" [disabled]="busy"><mifosx-bancro-icon icon="sync"></mifosx-bancro-icon> 
       Refresh status
     </button>
   </header>
@@ -52,7 +52,7 @@
           refresh.
         </p>
         <div class="bc-actions">
-          <button mat-flat-button class="bc-primary" type="submit" [disabled]="busy || !mandateValid">
+          <button mat-flat-button class="bc-primary" type="submit" [disabled]="busy || !mandateValid"><mifosx-bancro-icon icon="unlock"></mifosx-bancro-icon> 
             Activate both-signatories mandate
           </button>
         </div>
@@ -108,7 +108,7 @@
               class="bc-primary"
               type="submit"
               [disabled]="busy || requestForm.invalid || !amount || amount <= 0"
-            >
+            ><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon> 
               Create approval request
             </button>
           </div>
@@ -138,7 +138,7 @@
                 <span class="bc-status" [attr.data-status]="item.status">{{ label(item.status) | titlecase }}</span>
               </td>
               <td>
-                <button mat-button type="button" class="bc-secondary" (click)="open(item)" [disabled]="busy">
+                <button mat-button type="button" class="bc-secondary" (click)="open(item)" [disabled]="busy"><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon> 
                   View request
                 </button>
               </td>
@@ -147,9 +147,9 @@
         </table>
       </div>
       <div class="bc-actions" *ngIf="total > 25">
-        <button mat-button type="button" (click)="page(-1)" [disabled]="busy || offset === 0">Previous</button
+        <button mat-button type="button" (click)="page(-1)" [disabled]="busy || offset === 0"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Previous</button
         ><span class="bc-helper">Showing {{ offset + 1 }}-{{ offset + items.length }} of {{ total }}</span
-        ><button mat-button type="button" (click)="page(1)" [disabled]="busy || offset + 25 >= total">Next</button>
+        ><button mat-button type="button" (click)="page(1)" [disabled]="busy || offset + 25 >= total"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next</button>
       </div>
     </section>
     <section class="bc-panel" *ngIf="selected" aria-labelledby="joint-request-title">
@@ -179,7 +179,7 @@
         >
       </div>
       <div class="bc-actions" *ngIf="pending">
-        <button mat-stroked-button class="bc-secondary" type="button" (click)="copyLink()">Copy approval link</button>
+        <button mat-stroked-button class="bc-secondary" type="button" (click)="copyLink()"><mifosx-bancro-icon icon="copy"></mifosx-bancro-icon> Copy approval link</button>
       </div>
       <div class="bc-grid bc-signatories">
         <article class="bc-signatory" *ngFor="let signatory of selected.signatories">
@@ -200,7 +200,7 @@
             class="bc-secondary"
             (click)="download(signatory)"
             [disabled]="busy"
-          >
+          ><mifosx-bancro-icon icon="download"></mifosx-bancro-icon> 
             Download evidence
           </button>
         </article>
@@ -211,7 +211,7 @@
           evidence and confirmed that it supports this withdrawal.</label
         >
         <div class="bc-actions" *ngIf="selected.status === 'APPROVED'">
-          <button mat-flat-button type="button" class="bc-primary" (click)="execute()" [disabled]="busy || !reviewed">
+          <button mat-flat-button type="button" class="bc-primary" (click)="execute()" [disabled]="busy || !reviewed"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> 
             Execute approved withdrawal
           </button>
         </div></ng-container
@@ -235,7 +235,7 @@
             />
           </div>
           <div class="bc-actions">
-            <button mat-stroked-button class="bc-danger" type="submit" [disabled]="busy || !cancelReason.trim()">
+            <button mat-stroked-button class="bc-danger" type="submit" [disabled]="busy || !cancelReason.trim()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> 
               Cancel request
             </button>
           </div>

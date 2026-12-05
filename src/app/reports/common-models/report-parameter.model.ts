@@ -13,6 +13,9 @@ export class ReportParameter {
     inputName: string;
     selectOptions: any[] = [];
     childParameters: any[] = [];
+    optional = false;
+    advanced = false;
+    helpText = '';
 
     constructor(options: any[]) {
         this.name = options[0];

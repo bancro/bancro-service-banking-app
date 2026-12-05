@@ -1,7 +1,7 @@
 <div class="container m-b-20" fxLayout="row" fxLayoutAlign="end" fxLayoutGap="20px">
 
   <button mat-raised-button color="primary" [routerLink]="['edit']" *mifosxHasPermission="'UPDATE_FLOATINGRATE'">
-    <fa-icon icon="edit" class="m-r-10"></fa-icon>
+    <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
     Edit
   </button>
 
@@ -66,10 +66,10 @@
           <ng-container matColumnDef="isDifferential">
             <th mat-header-cell *matHeaderCellDef mat-sort-header> Is Differential? </th>
             <td mat-cell *matCellDef="let floatingRate">
-              <fa-icon *ngIf="floatingRate.isDifferentialToBaseLendingRate" icon="check-circle" size="lg"
-                class="is-differential" matTooltip="Yes" matTooltipPosition="right"></fa-icon>
-              <fa-icon *ngIf="!floatingRate.isDifferentialToBaseLendingRate" icon="times-circle" size="lg"
-                class="not-is-differential" matTooltip="No" matTooltipPosition="right"></fa-icon>
+              <mifosx-bancro-icon *ngIf="floatingRate.isDifferentialToBaseLendingRate" icon="check-circle" size="lg"
+                class="is-differential" matTooltip="Yes" matTooltipPosition="right"></mifosx-bancro-icon>
+              <mifosx-bancro-icon *ngIf="!floatingRate.isDifferentialToBaseLendingRate" icon="times-circle" size="lg"
+                class="not-is-differential" matTooltip="No" matTooltipPosition="right"></mifosx-bancro-icon>
             </td>
           </ng-container>
 

@@ -1,47 +1,178 @@
+@import "../../../../assets/styles/bancro-workspace";
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.import-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  padding: 0;
+  margin: 0 0 24px;
+  list-style: none;
+  color: var(--bancro-muted);
+  font-size: 13px;
+}
+
+.import-steps li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.import-steps span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--bancro-brand-soft);
+  color: var(--bancro-brand);
+  font-weight: 600;
+}
+
+.import-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-bottom: 22px;
+}
+
+.import-card-body {
+  padding: 22px;
+}
+
+.template-fields mat-form-field {
+  display: block;
+  width: 100%;
+}
+
+.bc-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 22px;
+  border-bottom: 1px solid var(--bancro-line);
+}
+
+.bc-panel-heading p {
+  margin: 6px 0 0;
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+.file-input {
+  display: none;
+}
+
+.workbook-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px 16px;
+  border: 1px dashed #c8b9eb;
+  border-radius: 12px;
+  background: #fcfaff;
+  text-align: center;
+}
+
+.workbook-dropzone > mifosx-bancro-icon {
+  font-size: 28px;
+  color: var(--bancro-brand);
+}
+
+.workbook-dropzone strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.workbook-dropzone > span {
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+.file-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.upload-hint {
+  margin: 16px 0;
+  color: var(--bancro-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.upload-card .import-card-body > button {
+  margin-top: 16px;
+}
+
 .imports-table {
   overflow: auto;
 }
 
-.documents {
-  margin: 0;
+.imports-table table {
+  min-width: 760px;
 }
 
-.cover {
-  background-color: #f9fafb;
-  margin-top: 1%;
+.empty-grid {
+  text-align: center;
+  color: var(--bancro-muted);
 }
 
-h4 {
-  font-weight: 400;
-  margin: 1% 0;
-}
-
-.bulk-import-guide {
-  padding: 24px;
-  margin-bottom: 20px;
-  background: #153f2d;
-  color: #fff;
-  border-radius: 16px;
-}
-
-.bulk-import-guide span {
-  color: #d4ecb6;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-}
-
-.bulk-import-guide p {
+.import-error,
+.import-success,
+.import-guidance {
+  padding: 14px 18px;
+  border-radius: 10px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
 .import-error {
-  padding: 16px;
-  background: #fff0ef;
-  color: #962525;
+  background: #fff0f4;
+  color: #ac4663;
 }
 
 .import-success {
-  padding: 16px;
-  background: #ecf7ef;
-  color: #17442c;
+  background: #e6f6ee;
+  color: #247960;
+}
+
+.import-guidance {
+  background: var(--bancro-brand-soft);
+}
+
+@media (max-width: 800px) {
+  .import-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bc-panel-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+.workbook-name {
+  display: block;
+  max-width: 310px;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+
+.imports-table small {
+  display: block;
+  margin-top: 5px;
+  color: var(--bancro-muted);
+  font-size: 11px;
 }

@@ -5,7 +5,7 @@
       <h2>Frequent postings<span>.</span></h2>
       <p>Create a journal entry from an accounting rule.</p>
     </div>
-    <span class="header-icon"><fa-icon icon="book" aria-hidden="true"></fa-icon></span>
+    <span class="header-icon"><mifosx-bancro-icon icon="book" aria-hidden="true"></mifosx-bancro-icon></span>
   </header>
   <fieldset [disabled]="submitting">
     <section class="posting-panel">
@@ -87,7 +87,7 @@
         </div>
       </header>
       <p class="empty-ledger" *ngIf="!debits.length && !credits.length">
-        <fa-icon icon="info" aria-hidden="true"></fa-icon> Debit and credit entries will appear here.
+        <mifosx-bancro-icon icon="info" aria-hidden="true"></mifosx-bancro-icon> Debit and credit entries will appear here.
       </p>
       <div class="ledger-grid">
         <div formArrayName="debits" class="ledger-column" *ngIf="debits.length">
@@ -115,7 +115,7 @@
               (click)="removeAffectedGLEntry(debits, i)"
               [attr.aria-label]="'Remove debit entry ' + (i + 1)"
             >
-              <fa-icon icon="minus-circle" aria-hidden="true"></fa-icon><span>Remove</span></button
+              <mifosx-bancro-icon icon="minus-circle" aria-hidden="true"></mifosx-bancro-icon><span>Remove</span></button
             ><small class="field-error" *ngIf="entry.touched && entry.invalid"
               >Select a GL account and enter an amount.</small
             >
@@ -126,7 +126,7 @@
             *ngIf="allowMultipleDebitEntries"
             (click)="addAffectedGLEntry(debits)"
           >
-            <fa-icon icon="plus" aria-hidden="true"></fa-icon><span>Add debit entry</span>
+            <mifosx-bancro-icon icon="plus" aria-hidden="true"></mifosx-bancro-icon><span>Add debit entry</span>
           </button>
         </div>
         <div formArrayName="credits" class="ledger-column" *ngIf="credits.length">
@@ -154,7 +154,7 @@
               (click)="removeAffectedGLEntry(credits, i)"
               [attr.aria-label]="'Remove credit entry ' + (i + 1)"
             >
-              <fa-icon icon="minus-circle" aria-hidden="true"></fa-icon><span>Remove</span></button
+              <mifosx-bancro-icon icon="minus-circle" aria-hidden="true"></mifosx-bancro-icon><span>Remove</span></button
             ><small class="field-error" *ngIf="entry.touched && entry.invalid"
               >Select a GL account and enter an amount.</small
             >
@@ -165,7 +165,7 @@
             *ngIf="allowMultipleCreditEntries"
             (click)="addAffectedGLEntry(credits)"
           >
-            <fa-icon icon="plus" aria-hidden="true"></fa-icon><span>Add credit entry</span>
+            <mifosx-bancro-icon icon="plus" aria-hidden="true"></mifosx-bancro-icon><span>Add credit entry</span>
           </button>
         </div>
       </div>
@@ -214,7 +214,7 @@
     <span>Fields marked * are required.</span>
     <div>
       <a class="bc-button bc-button-secondary" [routerLink]="['../../']" *ngIf="!submitting"
-        ><fa-icon icon="times" aria-hidden="true"></fa-icon><span>{{ "labels.buttons.Cancel" | translate }}</span></a
+        ><mifosx-bancro-icon icon="times" aria-hidden="true"></mifosx-bancro-icon><span>{{ "labels.buttons.Cancel" | translate }}</span></a
       ><button
         type="submit"
         class="bc-button bc-button-primary"
@@ -222,7 +222,7 @@
         *mifosxHasPermission="'CREATE_JOURNALENTRY'"
       >
         <span *ngIf="submitting" class="bc-spinner" aria-hidden="true"></span
-        ><fa-icon *ngIf="!submitting" icon="check" aria-hidden="true"></fa-icon
+        ><mifosx-bancro-icon *ngIf="!submitting" icon="check" aria-hidden="true"></mifosx-bancro-icon
         ><span>{{ submitting ? "Posting entry..." : ("labels.buttons.Submit" | translate) }}</span>
       </button>
     </div>

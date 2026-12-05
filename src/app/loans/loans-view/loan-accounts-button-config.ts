@@ -88,7 +88,7 @@ export class LoansAccountButtonConfiguration {
         this.buttonsArray = [
           {
             name: 'Disburse',
-            icon: 'hand-holding-usd',
+            icon: 'arrow-right',
             taskPermissionName: 'DISBURSE_LOAN',
           },
           {
@@ -107,7 +107,7 @@ export class LoansAccountButtonConfiguration {
         this.buttonsArray = [
           {
             name: 'Transfer Funds',
-            icon: 'exchange',
+            icon: 'exchange-alt',
             taskPermissionName: 'CREATE_ACCOUNTTRANSFER',
           },
           {

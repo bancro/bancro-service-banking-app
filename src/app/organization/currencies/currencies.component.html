@@ -9,7 +9,7 @@
     </div>
     <div #buttonAddEdit class="in-block">
       <button mat-raised-button color="primary" [routerLink]="'manage'" *mifosxHasPermission="'UPDATE_CURRENCY'">
-        <fa-icon icon="plus" class="m-r-10"></fa-icon>
+        <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
         Add/Edit
       </button>
     </div>
@@ -42,15 +42,15 @@
   <h2>Add/Edit Currency</h2>
   <p class="mw300">This will display a list of all currencies currently in use.</p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> 
       Close
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); previousStep()">Back</button>
+    <button mat-raised-button color="primary" (click)="popover.close(); previousStep()"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</button>
     <button
       mat-raised-button
       color="primary"
       (click)="popover.close(); showPopover(templateFilter, filter, 'bottom', true)"
-    >
+    ><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> 
       Next
     </button>
   </div>
@@ -59,21 +59,21 @@
 <ng-template #templateFilter let-popover="popover">
   <h4>Search bar to filter currencies.</h4>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> 
       Close
     </button>
     <button
       mat-raised-button
       color="primary"
       (click)="popover.close(); showPopover(templateButtonAddEdit, buttonAddEdit, 'bottom', true)"
-    >
+    ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> 
       Back
     </button>
     <button
       mat-raised-button
       color="primary"
       (click)="popover.close(); showPopover(templateTableCurrencies, tableCurrencies, 'top', true)"
-    >
+    ><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> 
       Next
     </button>
   </div>
@@ -82,16 +82,16 @@
 <ng-template #templateTableCurrencies let-popover="popover">
   <h4>List of currencies available.</h4>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> 
       Close
     </button>
     <button
       mat-raised-button
       color="primary"
       (click)="popover.close(); showPopover(templateFilter, filter, 'bottom', true)"
-    >
+    ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> 
       Back
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); nextStep()">Next</button>
+    <button mat-raised-button color="primary" (click)="popover.close(); nextStep()"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next</button>
   </div>
 </ng-template>

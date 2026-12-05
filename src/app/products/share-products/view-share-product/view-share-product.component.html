@@ -1,23 +1,22 @@
-<mat-card class="product-card">
-
-  <mat-card-content>
-
-    <nav mat-tab-nav-bar class="navigation-tabs">
-      <a mat-tab-link [routerLink]="['./general']" routerLinkActive #general="routerLinkActive"
-        [active]="general.isActive">
-        General
-      </a>
-      <ng-container *ngFor="let shareProductDatatable of shareProductDatatables">
-        <a mat-tab-link [routerLink]="['./datatables',shareProductDatatable.registeredTableName]" routerLinkActive
-          #datatable="routerLinkActive" [active]="datatable.isActive"
-          *mifosxHasPermission="'READ_' + shareProductDatatable.registeredTableName">
-          {{shareProductDatatable.registeredTableName}}
-        </a>
-      </ng-container>
-    </nav>
-
-    <router-outlet></router-outlet>
-
-  </mat-card-content>
-
-</mat-card>
+<div class="product-workspace">
+  <nav *ngIf="!editing" class="product-tabs" aria-label="Share product sections">
+    <a
+      [routerLink]="['./general']"
+      routerLinkActive="is-active"
+      #general="routerLinkActive"
+      [attr.aria-current]="general.isActive ? 'page' : null"
+      ><mifosx-bancro-icon icon="cog" aria-hidden="true"></mifosx-bancro-icon><span>General</span></a
+    ><ng-container *ngFor="let productDatatable of shareProductDatatables"
+      ><a
+        [routerLink]="['./datatables', productDatatable.registeredTableName]"
+        routerLinkActive="is-active"
+        #datatable="routerLinkActive"
+        [attr.aria-current]="datatable.isActive ? 'page' : null"
+        *mifosxHasPermission="'READ_' + productDatatable.registeredTableName"
+        ><mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon
+        ><span>{{ productDatatable.registeredTableName }}</span></a
+      ></ng-container
+    >
+  </nav>
+  <router-outlet></router-outlet>
+</div>

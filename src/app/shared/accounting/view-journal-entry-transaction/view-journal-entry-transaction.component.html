@@ -1,7 +1,7 @@
 <div fxLayout="row" fxLayoutAlign="end" class="container m-b-20" *ngIf="dataSource?.data[0].manualEntry">
   <button mat-raised-button color="primary" (click)="revertTransaction()" *mifosxHasPermission="'REVERSE_JOURNALENTRY'" [disabled]="dataSource?.data[0].reversed">
     <span *ngIf="!dataSource.data[0].reversed">
-      <fa-icon icon="undo" class="m-r-10"></fa-icon>Revert Transaction
+      <mifosx-bancro-icon icon="undo" class="m-r-10"></mifosx-bancro-icon>Revert Transaction
     </span>
     <span *ngIf="dataSource.data[0].reversed">Transaction Reverted</span>
   </button>
@@ -95,7 +95,7 @@
   </table>
 
   <div fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px" class="m-t-15 m-b-15">
-    <button type="button" color="primary" mat-raised-button (click)="goBack()">Back</button>
+    <button type="button" color="primary" mat-raised-button (click)="goBack()"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</button>
   </div>
 
 </div>

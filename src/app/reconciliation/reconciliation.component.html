@@ -1,89 +1,415 @@
-<div class="container">
-  <div class="header-row">
+<div class="bc-page reconciliation-page">
+  <header class="bc-page-header">
     <div>
-      <h2>Settlement &amp; Reconciliation</h2>
-      <p>Match Bancro payments to provider settlement records, verify linked core debits and GL balance, and manage reconciliation exceptions.</p>
+      <p class="eyebrow">BANKING / SETTLEMENT WORKSPACE</p>
+      <h1>Reconciliation</h1>
+      <p>
+        Match Bancro payments to provider settlement records, verify linked core debits and GL balance, and manage
+        reconciliation exceptions.
+      </p>
     </div>
-  </div>
+    <button
+      type="button"
+      class="bc-button bc-button-primary"
+      (click)="generateSimulatorBatch()"
+      [disabled]="busy || (rail !== 'NIP' && rail !== 'NPS')"
+      *mifosxHasPermission="'CREATE_BANCRO_RECONCILIATION'"
+    >
+      <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Generate {{ rail || 'NIP/NPS' }} simulator batch
+    </button>
+  </header>
 
-  <div *ngIf="message" class="notice success">{{ message }}</div>
-  <div *ngIf="error" class="notice error">{{ error }}</div>
+  <div *ngIf="message" class="notice success" role="status">{{ message }}</div>
+  <div *ngIf="error" class="notice error" role="alert">{{ error }}</div>
 
   <mat-card class="mb-4">
     <mat-card-content>
       <div class="filters">
-        <mat-form-field appearance="outline"><mat-label>From</mat-label><input matInput type="date" [(ngModel)]="fromDate"></mat-form-field>
-        <mat-form-field appearance="outline"><mat-label>To</mat-label><input matInput type="date" [(ngModel)]="toDate"></mat-form-field>
-        <mat-form-field appearance="outline"><mat-label>Rail</mat-label><mat-select [(value)]="rail"><mat-option value="NIP">NIP</mat-option><mat-option value="NPS">NPS</mat-option><mat-option value="POS">POS</mat-option><mat-option value="CARD">Card</mat-option><mat-option value="">All</mat-option></mat-select></mat-form-field>
-        <mat-form-field appearance="outline"><mat-label>UAT scenario</mat-label><mat-select [(value)]="simulatorScenario"><mat-option value="NORMAL">Normal match</mat-option><mat-option value="AMOUNT_MISMATCH">Amount mismatch</mat-option><mat-option value="UNMATCHED">Unmatched provider line</mat-option><mat-option value="DUPLICATE">Duplicate settlement line</mat-option></mat-select></mat-form-field>
-        <button mat-stroked-button (click)="refresh()">Refresh</button>
-        <button mat-raised-button color="primary" (click)="generateSimulatorBatch()" [disabled]="rail !== 'NIP' && rail !== 'NPS'" *mifosxHasPermission="'CREATE_BANCRO_RECONCILIATION'">Generate {{ rail || 'NIP/NPS' }} simulator batch</button>
+        <mat-form-field appearance="outline"
+          ><mat-label>From</mat-label><input matInput type="date" [(ngModel)]="fromDate" [disabled]="busy"
+        /></mat-form-field>
+        <mat-form-field appearance="outline"
+          ><mat-label>To</mat-label><input matInput type="date" [(ngModel)]="toDate" [disabled]="busy"
+        /></mat-form-field>
+        <mat-form-field appearance="outline"
+          ><mat-label>Rail</mat-label
+          ><mat-select [(value)]="rail" [disabled]="busy"
+            ><mat-option value="NIP">NIP</mat-option><mat-option value="NPS">NPS</mat-option
+            ><mat-option value="POS">POS</mat-option><mat-option value="CARD">Card</mat-option
+            ><mat-option value="">All</mat-option></mat-select
+          ></mat-form-field
+        >
+        <mat-form-field appearance="outline"
+          ><mat-label>UAT scenario</mat-label
+          ><mat-select [(value)]="simulatorScenario" [disabled]="busy"
+            ><mat-option value="NORMAL">Normal match</mat-option
+            ><mat-option value="AMOUNT_MISMATCH">Amount mismatch</mat-option
+            ><mat-option value="UNMATCHED">Unmatched provider line</mat-option
+            ><mat-option value="DUPLICATE">Duplicate settlement line</mat-option></mat-select
+          ></mat-form-field
+        >
+        <button mat-stroked-button (click)="refresh()" [disabled]="busy">
+          <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
+        </button>
       </div>
     </mat-card-content>
   </mat-card>
 
+  <p *ngIf="loading" role="status">Loading reconciliation summary...</p>
+  <div *ngIf="summaryError" class="notice error" role="alert">
+    {{ summaryError }}
+    <button mat-button type="button" (click)="loadSummary()">
+      <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry summary
+    </button>
+  </div>
   <div class="kpis" *ngIf="summary">
-    <mat-card><mat-card-content><div class="label">Successful payments</div><div class="value">{{summary.payments?.successCount || 0}}</div><small>{{summary.payments?.successAmount || 0 | number:'1.2-2'}} NGN</small></mat-card-content></mat-card>
-    <mat-card><mat-card-content><div class="label">Unsettled success</div><div class="value">{{summary.payments?.unsettledCount || 0}}</div><small>{{summary.payments?.unsettledAmount || 0 | number:'1.2-2'}} NGN</small></mat-card-content></mat-card>
-    <mat-card><mat-card-content><div class="label">Matched settlement lines</div><div class="value">{{summary.settlement?.matchedCount || 0}}</div><small>of {{summary.settlement?.itemCount || 0}} lines</small></mat-card-content></mat-card>
-    <mat-card><mat-card-content><div class="label">Open exceptions</div><div class="value">{{summary.openExceptions || 0}}</div><small>Require investigation</small></mat-card-content></mat-card>
+    <mat-card
+      ><mat-card-content
+        ><div class="label"><mifosx-bancro-icon icon="check-circle"></mifosx-bancro-icon>Successful payments</div>
+        <div class="value">{{ summary.payments?.successCount || 0 }}</div>
+        <small>{{ summary.payments?.successAmount || 0 | number: '1.2-2' }} NGN</small></mat-card-content
+      ></mat-card
+    >
+    <mat-card
+      ><mat-card-content
+        ><div class="label"><mifosx-bancro-icon icon="clock"></mifosx-bancro-icon>Unsettled success</div>
+        <div class="value">{{ summary.payments?.unsettledCount || 0 }}</div>
+        <small>{{ summary.payments?.unsettledAmount || 0 | number: '1.2-2' }} NGN</small></mat-card-content
+      ></mat-card
+    >
+    <mat-card
+      ><mat-card-content
+        ><div class="label"><mifosx-bancro-icon icon="link"></mifosx-bancro-icon>Matched settlement lines</div>
+        <div class="value">{{ summary.settlement?.matchedCount || 0 }}</div>
+        <small>of {{ summary.settlement?.itemCount || 0 }} lines</small></mat-card-content
+      ></mat-card
+    >
+    <mat-card
+      ><mat-card-content
+        ><div class="label"><mifosx-bancro-icon icon="exclamation-circle"></mifosx-bancro-icon>Open exceptions</div>
+        <div class="value">{{ summary.openExceptions || 0 }}</div>
+        <small>Require investigation</small></mat-card-content
+      ></mat-card
+    >
   </div>
 
   <mat-card class="mb-4">
     <mat-card-title>Settlement batches</mat-card-title>
+    <p class="record-count">{{ batchTotal }} matching batches</p>
+    <div *ngIf="batchesError" class="notice error" role="alert">
+      {{ batchesError }}
+      <button mat-button type="button" (click)="loadBatches()">
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry batches
+      </button>
+    </div>
     <mat-card-content>
-      <div class="table-wrap">
+      <div class="table-wrap" tabindex="0" aria-label="Reconciliation records">
         <table mat-table [dataSource]="batches">
-          <ng-container matColumnDef="reference"><th mat-header-cell *matHeaderCellDef>Batch</th><td mat-cell *matCellDef="let b"><button mat-button (click)="selectBatch(b)">{{b.batchReference}}</button></td></ng-container>
-          <ng-container matColumnDef="date"><th mat-header-cell *matHeaderCellDef>Date</th><td mat-cell *matCellDef="let b">{{b.settlementDate | date}}</td></ng-container>
-          <ng-container matColumnDef="rail"><th mat-header-cell *matHeaderCellDef>Rail</th><td mat-cell *matCellDef="let b">{{b.rail}}</td></ng-container>
-          <ng-container matColumnDef="source"><th mat-header-cell *matHeaderCellDef>Source</th><td mat-cell *matCellDef="let b">{{b.source}}</td></ng-container>
-          <ng-container matColumnDef="grossDebit"><th mat-header-cell *matHeaderCellDef>Gross debit</th><td mat-cell *matCellDef="let b">{{b.grossDebit | number:'1.2-2'}} {{b.currencyCode}}</td></ng-container>
-          <ng-container matColumnDef="matched"><th mat-header-cell *matHeaderCellDef>Matched</th><td mat-cell *matCellDef="let b">{{b.matchedCount}} / {{b.itemCount}}</td></ng-container>
-          <ng-container matColumnDef="exceptions"><th mat-header-cell *matHeaderCellDef>Exceptions</th><td mat-cell *matCellDef="let b">{{b.exceptionCount}}</td></ng-container>
-          <ng-container matColumnDef="status"><th mat-header-cell *matHeaderCellDef>Status</th><td mat-cell *matCellDef="let b"><strong>{{b.status}}</strong></td></ng-container>
-          <ng-container matColumnDef="actions"><th mat-header-cell *matHeaderCellDef>Actions</th><td mat-cell *matCellDef="let b"><button mat-button (click)="selectBatch(b)">View</button><button mat-button color="primary" (click)="reconcile(b)" *mifosxHasPermission="'UPDATE_BANCRO_RECONCILIATION'">Reconcile</button></td></ng-container>
-          <tr mat-header-row *matHeaderRowDef="batchColumns"></tr><tr mat-row *matRowDef="let row; columns: batchColumns"></tr>
+          <ng-container matColumnDef="reference"
+            ><th mat-header-cell *matHeaderCellDef>Batch</th>
+            <td mat-cell *matCellDef="let b">
+              <button mat-button (click)="selectBatch(b)">
+                <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>{{ b.batchReference }}
+              </button>
+            </td></ng-container
+          >
+          <ng-container matColumnDef="date"
+            ><th mat-header-cell *matHeaderCellDef>Date</th>
+            <td mat-cell *matCellDef="let b">{{ b.settlementDate | date }}</td></ng-container
+          >
+          <ng-container matColumnDef="rail"
+            ><th mat-header-cell *matHeaderCellDef>Rail</th>
+            <td mat-cell *matCellDef="let b">{{ b.rail }}</td></ng-container
+          >
+          <ng-container matColumnDef="source"
+            ><th mat-header-cell *matHeaderCellDef>Source</th>
+            <td mat-cell *matCellDef="let b">{{ b.source }}</td></ng-container
+          >
+          <ng-container matColumnDef="grossDebit"
+            ><th mat-header-cell *matHeaderCellDef>Gross debit</th>
+            <td mat-cell *matCellDef="let b">
+              {{ b.grossDebit | number: '1.2-2' }} {{ b.currencyCode }}
+            </td></ng-container
+          >
+          <ng-container matColumnDef="matched"
+            ><th mat-header-cell *matHeaderCellDef>Matched</th>
+            <td mat-cell *matCellDef="let b">{{ b.matchedCount }} / {{ b.itemCount }}</td></ng-container
+          >
+          <ng-container matColumnDef="exceptions"
+            ><th mat-header-cell *matHeaderCellDef>Exceptions</th>
+            <td mat-cell *matCellDef="let b">{{ b.exceptionCount }}</td></ng-container
+          >
+          <ng-container matColumnDef="status"
+            ><th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let b">
+              <strong>{{ b.status }}</strong>
+            </td></ng-container
+          >
+          <ng-container matColumnDef="actions"
+            ><th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let b">
+              <button mat-button (click)="selectBatch(b)">
+                <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>View</button
+              ><button
+                mat-button
+                color="primary"
+                (click)="reconcile(b)"
+                [disabled]="busy"
+                *mifosxHasPermission="'UPDATE_BANCRO_RECONCILIATION'"
+              >
+                <mifosx-bancro-icon icon="random"></mifosx-bancro-icon>Reconcile
+              </button>
+            </td></ng-container
+          >
+          <tr mat-header-row *matHeaderRowDef="batchColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: batchColumns"></tr>
+          <tr *matNoDataRow>
+            <td class="empty-grid" [attr.colspan]="batchColumns.length">
+              {{
+                batchesLoading
+                  ? 'Loading batches…'
+                  : batchesError
+                  ? 'Batch records are unavailable.'
+                  : 'No matching batches.'
+              }}
+            </td>
+          </tr>
         </table>
       </div>
+      <mifosx-pagination
+        [length]="batchTotal"
+        [pageIndex]="batchPageIndex"
+        [pageSize]="batchPageSize"
+        [pageSizeOptions]="[10, 25, 50, 100]"
+        [disabled]="batchesLoading || !!batchesError || busy"
+        (page)="changeBatchPage($event)"
+        showFirstLastButtons
+        aria-label="Settlement batch pages"
+      ></mifosx-pagination>
     </mat-card-content>
   </mat-card>
 
   <mat-card class="mb-4" *ngIf="selectedBatch">
-    <mat-card-title>{{selectedBatch.batchReference}} · reconciliation detail</mat-card-title>
+    <mat-card-title>{{ selectedBatch.batchReference }} · reconciliation detail</mat-card-title>
     <mat-card-content>
-      <p><strong>{{selectedBatch.status}}</strong> · {{selectedBatch.matchedCount}} matched · {{selectedBatch.exceptionCount}} exception(s) · net {{selectedBatch.netAmount | number:'1.2-2'}} {{selectedBatch.currencyCode}}</p>
-      <div class="table-wrap">
+      <p>
+        <strong>{{ selectedBatch.status }}</strong> · {{ selectedBatch.matchedCount }} matched ·
+        {{ selectedBatch.exceptionCount }} exception(s) · net {{ selectedBatch.netAmount | number: '1.2-2' }}
+        {{ selectedBatch.currencyCode }}
+      </p>
+      <p class="record-count">{{ detailTotal }} settlement lines</p>
+      <div *ngIf="detailError" class="notice error" role="alert">
+        {{ detailError }}
+        <button mat-button type="button" (click)="selectBatch(selectedBatch, false)">
+          <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry settlement lines
+        </button>
+      </div>
+      <div class="table-wrap" tabindex="0" aria-label="Settlement line records">
         <table mat-table [dataSource]="selectedBatch.items || []">
-          <ng-container matColumnDef="line"><th mat-header-cell *matHeaderCellDef>#</th><td mat-cell *matCellDef="let i">{{i.lineNo}}</td></ng-container>
-          <ng-container matColumnDef="provider"><th mat-header-cell *matHeaderCellDef>Provider ref</th><td mat-cell *matCellDef="let i">{{i.providerReference || i.providerSessionId || '-'}}</td></ng-container>
-          <ng-container matColumnDef="bancro"><th mat-header-cell *matHeaderCellDef>Bancro ref</th><td mat-cell *matCellDef="let i">{{i.transactionReference || '-'}}<br><small>{{i.matchMethod || ''}}</small></td></ng-container>
-          <ng-container matColumnDef="amount"><th mat-header-cell *matHeaderCellDef>Amount</th><td mat-cell *matCellDef="let i">{{i.amount | number:'1.2-2'}} {{i.currencyCode}}</td></ng-container>
-          <ng-container matColumnDef="status"><th mat-header-cell *matHeaderCellDef>Reconciliation</th><td mat-cell *matCellDef="let i"><strong>{{i.reconciliationStatus}}</strong><br><small>{{i.exceptionMessage}}</small></td></ng-container>
-          <ng-container matColumnDef="gl"><th mat-header-cell *matHeaderCellDef>GL</th><td mat-cell *matCellDef="let i">{{i.glStatus || '-'}}<br><small *ngIf="i.glDebit !== null">Dr {{i.glDebit | number:'1.2-2'}} / Cr {{i.glCredit | number:'1.2-2'}}</small></td></ng-container>
-          <ng-container matColumnDef="resolution"><th mat-header-cell *matHeaderCellDef>Resolution</th><td mat-cell *matCellDef="let i">{{i.resolutionStatus}}<br><small>{{i.resolutionNote}}</small></td></ng-container>
-          <tr mat-header-row *matHeaderRowDef="itemColumns"></tr><tr mat-row *matRowDef="let row; columns: itemColumns"></tr>
+          <ng-container matColumnDef="line"
+            ><th mat-header-cell *matHeaderCellDef>#</th>
+            <td mat-cell *matCellDef="let i">{{ i.lineNo }}</td></ng-container
+          >
+          <ng-container matColumnDef="provider"
+            ><th mat-header-cell *matHeaderCellDef>Provider ref</th>
+            <td mat-cell *matCellDef="let i">{{ i.providerReference || i.providerSessionId || '-' }}</td></ng-container
+          >
+          <ng-container matColumnDef="bancro"
+            ><th mat-header-cell *matHeaderCellDef>Bancro ref</th>
+            <td mat-cell *matCellDef="let i">
+              {{ i.transactionReference || '-' }}<br /><small>{{ i.matchMethod || '' }}</small>
+            </td></ng-container
+          >
+          <ng-container matColumnDef="amount"
+            ><th mat-header-cell *matHeaderCellDef>Amount</th>
+            <td mat-cell *matCellDef="let i">{{ i.amount | number: '1.2-2' }} {{ i.currencyCode }}</td></ng-container
+          >
+          <ng-container matColumnDef="status"
+            ><th mat-header-cell *matHeaderCellDef>Reconciliation</th>
+            <td mat-cell *matCellDef="let i">
+              <strong>{{ i.reconciliationStatus }}</strong
+              ><br /><small>{{ i.exceptionMessage }}</small>
+            </td></ng-container
+          >
+          <ng-container matColumnDef="gl"
+            ><th mat-header-cell *matHeaderCellDef>GL</th>
+            <td mat-cell *matCellDef="let i">
+              {{ i.glStatus || '-' }}<br /><small *ngIf="i.glDebit != null"
+                >Dr {{ i.glDebit | number: '1.2-2' }} / Cr {{ i.glCredit | number: '1.2-2' }}</small
+              >
+            </td></ng-container
+          >
+          <ng-container matColumnDef="resolution"
+            ><th mat-header-cell *matHeaderCellDef>Resolution</th>
+            <td mat-cell *matCellDef="let i">
+              {{ i.resolutionStatus }}<br /><small>{{ i.resolutionNote }}</small>
+            </td></ng-container
+          >
+          <tr mat-header-row *matHeaderRowDef="itemColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: itemColumns"></tr>
+          <tr *matNoDataRow>
+            <td class="empty-grid" [attr.colspan]="itemColumns.length">
+              {{
+                detailLoading
+                  ? 'Loading settlement lines…'
+                  : detailError
+                  ? 'Settlement lines are unavailable.'
+                  : 'No settlement lines.'
+              }}
+            </td>
+          </tr>
         </table>
       </div>
+      <mifosx-pagination
+        [length]="detailTotal"
+        [pageIndex]="detailPageIndex"
+        [pageSize]="detailPageSize"
+        [pageSizeOptions]="[10, 25, 50, 100]"
+        [disabled]="detailLoading || !!detailError || busy"
+        (page)="changeDetailPage($event)"
+        showFirstLastButtons
+        aria-label="Settlement line pages"
+      ></mifosx-pagination>
     </mat-card-content>
   </mat-card>
 
   <mat-card>
-    <mat-card-title>Open exceptions</mat-card-title>
+    <mat-card-title>Reconciliation exceptions</mat-card-title>
+    <div class="exceptions-heading">
+      <p class="record-count">{{ exceptionTotal }} matching exceptions</p>
+      <mat-form-field appearance="outline"
+        ><mat-label>Resolution</mat-label>
+        <mat-select [(value)]="resolutionStatus" (selectionChange)="loadExceptions(true)" [disabled]="busy">
+          <mat-option value="OPEN">Open</mat-option><mat-option value="RESOLVED">Acknowledged</mat-option
+          ><mat-option value="">All</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <div *ngIf="exceptionsError" class="notice error" role="alert">
+      {{ exceptionsError }}
+      <button mat-button type="button" (click)="loadExceptions()">
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry exceptions
+      </button>
+    </div>
     <mat-card-content>
-      <p>Resolving an exception records an operational acknowledgement only. Customer balances, payment outcomes and GL entries are never modified from this screen.</p>
-      <div class="table-wrap">
+      <p>
+        Resolving an exception records an operational acknowledgement only. Customer balances, payment outcomes and GL
+        entries are never modified from this screen.
+      </p>
+      <div class="table-wrap" tabindex="0" aria-label="Reconciliation records">
         <table mat-table [dataSource]="exceptions">
-          <ng-container matColumnDef="batch"><th mat-header-cell *matHeaderCellDef>Batch</th><td mat-cell *matCellDef="let i">{{i.batchReference}}</td></ng-container>
-          <ng-container matColumnDef="provider"><th mat-header-cell *matHeaderCellDef>Provider ref</th><td mat-cell *matCellDef="let i">{{i.providerReference || '-'}}</td></ng-container>
-          <ng-container matColumnDef="reference"><th mat-header-cell *matHeaderCellDef>Bancro ref</th><td mat-cell *matCellDef="let i">{{i.transactionReference || '-'}}</td></ng-container>
-          <ng-container matColumnDef="amount"><th mat-header-cell *matHeaderCellDef>Amount</th><td mat-cell *matCellDef="let i">{{i.amount | number:'1.2-2'}} {{i.currencyCode}}</td></ng-container>
-          <ng-container matColumnDef="exception"><th mat-header-cell *matHeaderCellDef>Exception</th><td mat-cell *matCellDef="let i"><strong>{{i.reconciliationStatus}}</strong><br><small>{{i.exceptionMessage}}</small></td></ng-container>
-          <ng-container matColumnDef="resolution"><th mat-header-cell *matHeaderCellDef>Resolution</th><td mat-cell *matCellDef="let i">{{i.resolutionStatus}}</td></ng-container>
-          <ng-container matColumnDef="actions"><th mat-header-cell *matHeaderCellDef>Actions</th><td mat-cell *matCellDef="let i"><button mat-button (click)="resolveException(i)" *mifosxHasPermission="'UPDATE_BANCRO_RECONCILIATION'">Acknowledge</button></td></ng-container>
-          <tr mat-header-row *matHeaderRowDef="exceptionColumns"></tr><tr mat-row *matRowDef="let row; columns: exceptionColumns"></tr>
+          <ng-container matColumnDef="batch"
+            ><th mat-header-cell *matHeaderCellDef>Batch</th>
+            <td mat-cell *matCellDef="let i">{{ i.batchReference }}</td></ng-container
+          >
+          <ng-container matColumnDef="provider"
+            ><th mat-header-cell *matHeaderCellDef>Provider ref</th>
+            <td mat-cell *matCellDef="let i">{{ i.providerReference || '-' }}</td></ng-container
+          >
+          <ng-container matColumnDef="reference"
+            ><th mat-header-cell *matHeaderCellDef>Bancro ref</th>
+            <td mat-cell *matCellDef="let i">{{ i.transactionReference || '-' }}</td></ng-container
+          >
+          <ng-container matColumnDef="amount"
+            ><th mat-header-cell *matHeaderCellDef>Amount</th>
+            <td mat-cell *matCellDef="let i">{{ i.amount | number: '1.2-2' }} {{ i.currencyCode }}</td></ng-container
+          >
+          <ng-container matColumnDef="exception"
+            ><th mat-header-cell *matHeaderCellDef>Exception</th>
+            <td mat-cell *matCellDef="let i">
+              <strong>{{ i.reconciliationStatus }}</strong
+              ><br /><small>{{ i.exceptionMessage }}</small>
+            </td></ng-container
+          >
+          <ng-container matColumnDef="resolution"
+            ><th mat-header-cell *matHeaderCellDef>Resolution</th>
+            <td mat-cell *matCellDef="let i">{{ i.resolutionStatus }}</td></ng-container
+          >
+          <ng-container matColumnDef="actions"
+            ><th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let i">
+              <ng-container *mifosxHasPermission="'UPDATE_BANCRO_RECONCILIATION'">
+                <button
+                  *ngIf="i.resolutionStatus === 'OPEN'"
+                  mat-button
+                  type="button"
+                  (click)="openResolution(i, resolutionForm)"
+                  [disabled]="busy"
+                >
+                  <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Acknowledge
+                </button>
+                <button
+                  *ngIf="i.resolutionStatus === 'RESOLVED'"
+                  mat-button
+                  type="button"
+                  (click)="openResolution(i, resolutionForm, 'REOPEN')"
+                  [disabled]="busy"
+                >
+                  <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon>Reopen
+                </button>
+              </ng-container>
+            </td></ng-container
+          >
+          <tr mat-header-row *matHeaderRowDef="exceptionColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: exceptionColumns"></tr>
+          <tr *matNoDataRow>
+            <td class="empty-grid" [attr.colspan]="exceptionColumns.length">
+              {{
+                exceptionsLoading
+                  ? 'Loading exceptions…'
+                  : exceptionsError
+                  ? 'Exception records are unavailable.'
+                  : 'No matching exceptions.'
+              }}
+            </td>
+          </tr>
         </table>
       </div>
+      <mifosx-pagination
+        [length]="exceptionTotal"
+        [pageIndex]="exceptionPageIndex"
+        [pageSize]="exceptionPageSize"
+        [pageSizeOptions]="[10, 25, 50, 100]"
+        [disabled]="exceptionsLoading || !!exceptionsError || busy"
+        (page)="changeExceptionPage($event)"
+        showFirstLastButtons
+        aria-label="Exception pages"
+      ></mifosx-pagination>
     </mat-card-content>
   </mat-card>
 </div>
+<ng-template #resolutionForm>
+  <h2 mat-dialog-title id="resolution-title">
+    {{ resolutionAction === 'RESOLVE' ? 'Acknowledge exception' : 'Reopen exception' }}
+  </h2>
+  <mat-dialog-content>
+    <p class="resolution-intro">
+      {{ resolutionItem?.batchReference }} ·
+      {{ resolutionItem?.providerReference || resolutionItem?.transactionReference }}
+    </p>
+    <p>
+      This records an operational acknowledgement in the audit trail. It does not change customer balances, payment
+      outcomes or journal entries.
+    </p>
+    <div *ngIf="resolutionError" class="notice error" role="alert">{{ resolutionError }}</div>
+    <mat-form-field appearance="outline" class="resolution-note"
+      ><mat-label>Resolution note</mat-label>
+      <textarea matInput [(ngModel)]="resolutionNote" rows="4" maxlength="2000" required [disabled]="busy"></textarea>
+      <mat-hint>Describe the investigation or reason for reopening this exception.</mat-hint>
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button type="button" class="bc-button bc-button-secondary" (click)="closeResolution()" [disabled]="busy">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel
+    </button>
+    <button
+      type="button"
+      class="bc-button bc-button-primary"
+      (click)="saveResolution()"
+      [disabled]="busy || !resolutionNote.trim() || resolutionNote.length > 2000"
+    >
+      <mifosx-bancro-icon icon="check"></mifosx-bancro-icon
+      >{{ busy ? 'Saving…' : resolutionAction === 'RESOLVE' ? 'Acknowledge' : 'Reopen' }}
+    </button>
+  </mat-dialog-actions>
+</ng-template>

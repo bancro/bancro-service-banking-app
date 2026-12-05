@@ -3,28 +3,28 @@
   <mat-horizontal-stepper class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden" labelPosition="bottom" #clientStepper>
 
     <ng-template matStepperIcon="number">
-      <fa-icon icon="pencil-alt" size="sm"></fa-icon>
+      <mifosx-bancro-icon icon="pencil-alt" size="sm"></mifosx-bancro-icon>
     </ng-template>
 
     <ng-template matStepperIcon="edit">
-      <fa-icon icon="pencil-alt" size="sm"></fa-icon>
+      <mifosx-bancro-icon icon="pencil-alt" size="sm"></mifosx-bancro-icon>
     </ng-template>
 
     <ng-template matStepperIcon="done">
-      <fa-icon icon="check" size="sm"></fa-icon>
+      <mifosx-bancro-icon icon="check" size="sm"></mifosx-bancro-icon>
     </ng-template>
 
     <ng-template matStepperIcon="error">
-      <fa-icon icon="exclamation-triangle" size="lg"></fa-icon>
+      <mifosx-bancro-icon icon="exclamation-triangle" size="lg"></mifosx-bancro-icon>
     </ng-template>
 
     <ng-template matStepperIcon="preview">
-      <fa-icon icon="eye" size="sm"></fa-icon>
+      <mifosx-bancro-icon icon="eye" size="sm"></mifosx-bancro-icon>
     </ng-template>
 
     <mat-step [stepControl]="clientGeneralForm">
 
-      <ng-template matStepLabel>GENERAL</ng-template>
+      <ng-template matStepLabel><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>General</ng-template>
 
       <mifosx-client-general-step [clientTemplate]="clientTemplate" (legalFormChangeEvent)="legalFormChange($event)"></mifosx-client-general-step>
 
@@ -32,7 +32,7 @@
 
     <mat-step>
 
-      <ng-template matStepLabel>FAMILY MEMBERS</ng-template>
+      <ng-template matStepLabel><mifosx-bancro-icon icon="users" aria-hidden="true"></mifosx-bancro-icon>Family members</ng-template>
 
       <mifosx-client-family-members-step #clientFamily [clientTemplate]="clientTemplate"></mifosx-client-family-members-step>
 
@@ -40,7 +40,7 @@
 
     <mat-step *ngIf="clientTemplate.isAddressEnabled">
 
-      <ng-template matStepLabel>ADDRESS</ng-template>
+      <ng-template matStepLabel><mifosx-bancro-icon icon="building" aria-hidden="true"></mifosx-bancro-icon>Address</ng-template>
 
       <mifosx-client-address-step #clientAddress [clientTemplate]="clientTemplate"
         [clientAddressFieldConfig]="clientAddressFieldConfig">
@@ -50,7 +50,7 @@
 
     <mat-step *ngFor="let datatable of datatables">
 
-      <ng-template matStepLabel>{{datatable.registeredTableName}}</ng-template>
+      <ng-template matStepLabel><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>{{datatable.registeredTableName}}</ng-template>
 
       <mifosx-client-datatable-step [datatableData]="datatable" #dtclient></mifosx-client-datatable-step>
 
@@ -58,7 +58,7 @@
 
     <mat-step *ngIf="areFormvalids()" completed>
 
-      <ng-template matStepLabel>PREVIEW</ng-template>
+      <ng-template matStepLabel><mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon>Preview</ng-template>
 
       <mifosx-client-preview-step
         [clientTemplate]="clientTemplate"

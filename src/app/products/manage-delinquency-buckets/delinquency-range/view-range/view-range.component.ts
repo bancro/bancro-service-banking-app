@@ -7,36 +7,35 @@ import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.co
 @Component({
   selector: 'mifosx-view-range',
   templateUrl: './view-range.component.html',
-  styleUrls: ['./view-range.component.scss']
+  styleUrls: ['./view-range.component.scss'],
 })
 export class ViewRangeComponent implements OnInit {
-
   /** Delinquency Range Data. */
   delinquencyRangeData: any;
 
-  constructor(private route: ActivatedRoute,
+  constructor(
+    private route: ActivatedRoute,
     private router: Router,
     private dialog: MatDialog,
-    private productsService: ProductsService) {
+    private productsService: ProductsService,
+  ) {
     this.route.data.subscribe((data: { delinquencyRange: any }) => {
       this.delinquencyRangeData = data.delinquencyRange;
     });
   }
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   deleteDelinquencyRange() {
     const dialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: this.delinquencyRangeData.classification }
+      data: { deleteContext: this.delinquencyRangeData.classification },
     });
     dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.productsService.deleteDelinquencyRange(this.delinquencyRangeData.id).subscribe(() => {
           this.router.navigate(['../'], { relativeTo: this.route });
         });
       }
     });
   }
-
 }

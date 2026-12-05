@@ -1,1 +1,23 @@
-<section class="container bulk-import-hub"><header><span>IMPORT YOUR RECORDS</span><h1>Choose a guided import</h1><p>Download a current template, upload your completed workbook and review the processing results. For extra fields on existing records, use custom data forms.</p><a mat-stroked-button routerLink="/data-import">Open custom data forms and import hub</a></header><div class="import-grid"><ng-container *ngFor="let item of imports"><a *mifosxHasPermission="item.permission" [routerLink]="[item.name]" class="import-card"><mat-icon aria-hidden="true">upload_file</mat-icon><span>{{item.name === 'Reccuring Deposit Accounts' ? 'Recurring Deposit Accounts' : item.name}}</span><mat-icon aria-hidden="true">arrow_forward</mat-icon></a></ng-container></div></section>
+<section class="bc-page bulk-import-hub">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">OPERATIONS / GUIDED IMPORT</p>
+      <h1>Choose a guided import</h1>
+      <p>
+        Download a current template, upload your completed workbook and review the processing results. For extra fields
+        on existing records, use custom data forms.
+      </p>
+      <a mat-stroked-button routerLink="/data-import"
+        ><mifosx-bancro-icon icon="upload"></mifosx-bancro-icon> Open custom data forms and import hub</a
+      >
+    </div>
+  </header>
+  <div class="import-grid">
+    <ng-container *ngFor="let item of imports"
+      ><a *mifosxHasPermission="item.permission" [routerLink]="[item.name]" class="import-card"
+        ><mifosx-bancro-icon icon="upload"></mifosx-bancro-icon
+        ><span>{{ item.name === 'Reccuring Deposit Accounts' ? 'Recurring Deposit Accounts' : item.name }}</span
+        ><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon></a
+    ></ng-container>
+  </div>
+</section>

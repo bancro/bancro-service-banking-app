@@ -1,190 +1,97 @@
-<div class="bancro-sidebar" [ngClass]="{ 'sidebar-full': !sidenavCollapsed, 'sidebar-compact': sidenavCollapsed }">
-  <div class="navigation-panel">
-    <div class="navigation-body">
-      <aside class="main-menu" aria-label="Bancro navigation sections">
-        <a class="app-brand" [routerLink]="['/home']" aria-label="Bancro home">
-          <img *ngIf="sidenavCollapsed" src="assets/images/brand/bancro-mark.svg" alt="Bancro" class="brand-icon" />
-          <img *ngIf="!sidenavCollapsed" src="assets/images/brand/bancro-wordmark.svg" alt="Bancro" class="brand-wordmark" />
-        </a>
-
-        <div class="main-menu-scroll">
-          <button type="button" class="main-nav-item" [class.active]="activeSection === 'workspace'"
-            aria-label="Workspace" [attr.aria-pressed]="activeSection === 'workspace'" (click)="selectSection('workspace')" matTooltip="Workspace" matTooltipPosition="right">
-            <fa-icon icon="home"></fa-icon>
-            <span>Workspace</span>
-          </button>
-
-          <button type="button" class="main-nav-item" [class.active]="activeSection === 'customer'"
-            aria-label="Customer Banking" [attr.aria-pressed]="activeSection === 'customer'" (click)="selectSection('customer')" matTooltip="Customer Banking" matTooltipPosition="right">
-            <fa-icon icon="users"></fa-icon>
-            <span>Customer</span>
-          </button>
-
-          <button type="button" class="main-nav-item" [class.active]="activeSection === 'branch'"
-            aria-label="Branch and Payments" [attr.aria-pressed]="activeSection === 'branch'" (click)="selectSection('branch')" matTooltip="Branch &amp; Payments" matTooltipPosition="right">
-            <fa-icon icon="university"></fa-icon>
-            <span>Branch</span>
-          </button>
-
-          <button type="button" class="main-nav-item" [class.active]="activeSection === 'control'"
-            aria-label="Control and Administration" [attr.aria-pressed]="activeSection === 'control'" (click)="selectSection('control')" matTooltip="Control &amp; Administration" matTooltipPosition="right">
-            <fa-icon icon="cogs"></fa-icon>
-            <span>Control</span>
-          </button>
-
-          <button type="button" class="main-nav-item" [class.active]="activeSection === 'self-service'"
-            aria-label="Self Service" [attr.aria-pressed]="activeSection === 'self-service'" (click)="selectSection('self-service')" matTooltip="Self Service" matTooltipPosition="right">
-            <fa-icon icon="user"></fa-icon>
-            <span>Self Service</span>
-          </button>
+<div class="bancro-sidebar" [class.sidebar-compact]="sidenavCollapsed">
+  <a class="app-brand" [routerLink]="['/home']" aria-label="Bancro home" (click)="navigationSelected.emit()">
+    <img *ngIf="sidenavCollapsed" src="assets/images/brand/bancro-mark.svg" alt="Bancro" class="brand-icon" />
+    <img *ngIf="!sidenavCollapsed" src="assets/images/brand/bancro-wordmark.svg" alt="Bancro" class="brand-wordmark" />
+    <span class="brand-caption" *ngIf="!sidenavCollapsed">CORE BANKING</span>
+  </a>
+  <nav class="navigation-scroll" aria-label="Main navigation">
+    <div class="nav-item" *ngFor="let item of visibleNavigation">
+      <a
+        *ngIf="item.path; else parentMenu"
+        class="sub-nav-link"
+        [routerLink]="item.path"
+        routerLinkActive="is-active"
+        #link="routerLinkActive"
+        [routerLinkActiveOptions]="{ exact: !!item.exact }"
+        [attr.aria-current]="link.isActive ? 'page' : null"
+        [attr.aria-label]="item.label"
+        [title]="sidenavCollapsed ? item.label : ''"
+        (click)="navigationSelected.emit()"
+      >
+        <mifosx-bancro-icon [icon]="item.icon" aria-hidden="true"></mifosx-bancro-icon><span>{{ item.label }}</span>
+      </a>
+      <ng-template #parentMenu>
+        <button
+          type="button"
+          class="nav-group-toggle"
+          [class.current-section]="activeSection === item.id"
+          [attr.aria-expanded]="openSection === item.id && !sidenavCollapsed"
+          [attr.aria-controls]="'nav-' + item.id"
+          [attr.aria-label]="item.label"
+          [title]="sidenavCollapsed ? item.label : ''"
+          (click)="selectSection(item.id)"
+        >
+          <mifosx-bancro-icon [icon]="item.icon" aria-hidden="true"></mifosx-bancro-icon><span>{{ item.label }}</span
+          ><mifosx-bancro-icon
+            class="group-chevron"
+            [icon]="openSection === item.id && !sidenavCollapsed ? 'chevron-down' : 'chevron-right'"
+            aria-hidden="true"
+          ></mifosx-bancro-icon>
+        </button>
+        <div class="nav-group-links" [id]="'nav-' + item.id" *ngIf="openSection === item.id && !sidenavCollapsed">
+          <a
+            *ngFor="let child of item.children"
+            class="sub-nav-link"
+            [routerLink]="child.path"
+            routerLinkActive="is-active"
+            #childLink="routerLinkActive"
+            [routerLinkActiveOptions]="{ exact: !!child.exact }"
+            [attr.aria-current]="childLink.isActive ? 'page' : null"
+            (click)="navigationSelected.emit()"
+            ><mifosx-bancro-icon [icon]="child.icon" aria-hidden="true"></mifosx-bancro-icon><span>{{ child.label }}</span></a
+          >
         </div>
-      </aside>
-
-      <aside class="sub-menu" *ngIf="!sidenavCollapsed" aria-label="Selected navigation section">
-        <div class="sub-menu-scroll" *ngIf="activeSection === 'workspace'">
-          <div class="sub-menu-title">Workspace</div>
-          <a class="sub-nav-link" [routerLink]="['/home']" routerLinkActive="is-active"
-            [routerLinkActiveOptions]="{ exact: true }">
-            <fa-icon icon="home"></fa-icon>
-            <span>Home</span>
-          </a>
-          <a class="sub-nav-link" [routerLink]="['/dashboard']" routerLinkActive="is-active">
-            <fa-icon icon="tachometer-alt"></fa-icon>
-            <span>Dashboard</span>
-          </a>
-        </div>
-
-        <div class="sub-menu-scroll" *ngIf="activeSection === 'customer'">
-          <div class="sub-menu-title">Customer Banking</div>
-          <a class="sub-nav-link" [routerLink]="['/clients']" routerLinkActive="is-active">
-            <fa-icon icon="users"></fa-icon>
-            <span>Clients</span>
-          </a>
-          <a class="sub-nav-link" [routerLink]="['/groups']" routerLinkActive="is-active">
-            <fa-icon icon="user-circle"></fa-icon>
-            <span>Groups</span>
-          </a>
-          <a class="sub-nav-link" [routerLink]="['/centers']" routerLinkActive="is-active">
-            <fa-icon icon="building"></fa-icon>
-            <span>Centers</span>
-          </a>
-        </div>
-
-        <div class="sub-menu-scroll" *ngIf="activeSection === 'branch'">
-          <div class="sub-menu-title">Branch &amp; Payments</div>
-          <a class="sub-nav-link" [routerLink]="['/teller-workstation']" routerLinkActive="is-active"
-            *mifosxHasPermission="'READ_BANCRO_TELLER_WORKSTATION'">
-            <fa-icon icon="money-bill-alt"></fa-icon>
-            <span>Teller Workstation</span>
-          </a>
-          <a class="sub-nav-link" [routerLink]="['/organization/tellers']" routerLinkActive="is-active"
-            *mifosxHasPermission="'READ_TELLER'">
-            <fa-icon icon="university"></fa-icon>
-            <span>Teller Operations</span>
-          </a>
-          <a class="sub-nav-link" [routerLink]="['/payments']" routerLinkActive="is-active"
-            *mifosxHasPermission="'READ_BANCRO_PAYMENT'">
-            <fa-icon icon="money-check"></fa-icon>
-            <span>Payments</span>
-          </a>
-          <a class="sub-nav-link" [routerLink]="['/reconciliation']" routerLinkActive="is-active"
-            *mifosxHasPermission="'READ_BANCRO_RECONCILIATION'">
-            <fa-icon icon="random"></fa-icon>
-            <span>Settlement &amp; Reconciliation</span>
-          </a>
-        </div>
-
-        <div class="sub-menu-scroll" *ngIf="activeSection === 'control'">
-          <div class="sub-menu-title">Control &amp; Administration</div>
-          <a class="sub-nav-link" [routerLink]="['/activity-trail']" routerLinkActive="is-active"
-            *mifosxHasPermission="'READ_BANCRO_ACTIVITY_TRAIL'">
-            <fa-icon icon="history"></fa-icon><span>Current Activity Trail</span>
-          </a>
-          <a class="sub-nav-link" [routerLink]="['/accounting']" routerLinkActive="is-active">
-            <fa-icon icon="coins"></fa-icon>
-            <span>Accounting</span>
-          </a>
-
-          <button type="button" class="sub-nav-link sub-nav-toggle" [class.is-active]="isReportsRoute()"
-            [attr.aria-expanded]="reportsOpenState" (click)="toggleReports()">
-            <fa-icon icon="chart-bar"></fa-icon>
-            <span>Bancro Reports</span>
-            <fa-icon class="sub-nav-chevron" [icon]="reportsOpenState ? 'chevron-down' : 'chevron-right'"></fa-icon>
-          </button>
-          <div class="report-submenu" *ngIf="reportsOpenState">
-            <a [routerLink]="['/reports']" routerLinkActive="is-active"
-              [routerLinkActiveOptions]="{ exact: true }">All Reports</a>
-            <a [routerLink]="['/reports', 'Client']" routerLinkActive="is-active">Client Reports</a>
-            <a [routerLink]="['/reports', 'Loan']" routerLinkActive="is-active">Loan Reports</a>
-            <a [routerLink]="['/reports', 'Savings']" routerLinkActive="is-active">Savings Reports</a>
-            <a [routerLink]="['/reports', 'Fund']" routerLinkActive="is-active">Fund Reports</a>
-            <a [routerLink]="['/reports', 'Accounting']" routerLinkActive="is-active">Accounting Reports</a>
-            <a *mifosxHasPermission="'READ_BANCRO_RENDITION'" [routerLink]="['/cbn-credit-return']" routerLinkActive="is-active">CBN Credit Rendition</a>
-            <a [routerLink]="['/xbrl']" routerLinkActive="is-active">XBRL</a>
-          </div>
-
-          <a class="sub-nav-link" [routerLink]="['/operations']" routerLinkActive="is-active"
-            *mifosxHasPermission="'READ_BANCRO_OPERATIONS'">
-            <fa-icon icon="cogs"></fa-icon>
-            <span>Bancro Administration</span>
-          </a>
-          <a class="sub-nav-link" [routerLink]="['/appusers']" routerLinkActive="is-active">
-            <fa-icon icon="user-shield"></fa-icon>
-            <span>Users</span>
-          </a>
-          <a class="sub-nav-link" [routerLink]="['/organization']" routerLinkActive="is-active">
-            <fa-icon icon="sitemap"></fa-icon>
-            <span>Organization</span>
-          </a>
-          <a class="sub-nav-link" [routerLink]="['/products']" routerLinkActive="is-active">
-            <fa-icon icon="briefcase"></fa-icon>
-            <span>Products</span>
-          </a>
-          <a class="sub-nav-link" [routerLink]="['/system']" routerLinkActive="is-active">
-            <fa-icon icon="cog"></fa-icon>
-            <span>System</span>
-          </a>
-          <a class="sub-nav-link" [routerLink]="['/templates']" routerLinkActive="is-active">
-            <fa-icon icon="file-alt"></fa-icon>
-            <span>Templates</span>
-          </a>
-          <a class="sub-nav-link" [routerLink]="['/settings']" routerLinkActive="is-active">
-            <fa-icon icon="cog"></fa-icon>
-            <span>Settings</span>
-          </a>
-        </div>
-
-        <div class="sub-menu-scroll" *ngIf="activeSection === 'self-service'">
-          <div class="sub-menu-title">Self Service</div>
-          <a class="sub-nav-link" [routerLink]="['/self-service/users']" routerLinkActive="is-active">
-            <fa-icon icon="user"></fa-icon>
-            <span>User Management</span>
-          </a>
-          <a class="sub-nav-link" [routerLink]="['/self-service/app-configuration']" routerLinkActive="is-active">
-            <fa-icon icon="tasks"></fa-icon>
-            <span>App Configuration</span>
-          </a>
-          <a class="sub-nav-link" [routerLink]="['/self-service/task-management']" routerLinkActive="is-active">
-            <fa-icon icon="tasks"></fa-icon>
-            <span>Task Management</span>
-          </a>
-        </div>
-      </aside>
+      </ng-template>
     </div>
-
-    <div class="sidebar-user-panel" [ngClass]="{ 'is-compact': sidenavCollapsed }">
-      <div class="sidebar-user-main" [matTooltip]="sidenavCollapsed ? username : ''" matTooltipPosition="right">
-        <div class="sidebar-user-avatar">{{ (username || 'U').charAt(0) | uppercase }}</div>
-        <div class="sidebar-user-copy" *ngIf="!sidenavCollapsed">
-          <p>{{ username }}</p>
-          <span>{{ officeName }}</span>
-        </div>
+  </nav>
+  <div class="sidebar-utility">
+    <button
+      type="button"
+      class="sub-nav-link"
+      (click)="help()"
+      aria-label="Help"
+      [title]="sidenavCollapsed ? 'Help' : ''"
+    >
+      <mifosx-bancro-icon icon="question-circle" aria-hidden="true"></mifosx-bancro-icon><span>Help</span>
+    </button>
+    <a
+      class="sub-nav-link"
+      [routerLink]="['/settings']"
+      routerLinkActive="is-active"
+      aria-label="Settings"
+      [title]="sidenavCollapsed ? 'Settings' : ''"
+      (click)="navigationSelected.emit()"
+      ><mifosx-bancro-icon icon="cog" aria-hidden="true"></mifosx-bancro-icon><span>Settings</span></a
+    >
+  </div>
+  <div class="sidebar-user-panel" [ngClass]="{ 'is-compact': sidenavCollapsed }">
+    <div class="sidebar-user-main" [matTooltip]="sidenavCollapsed ? username : ''" matTooltipPosition="right">
+      <div class="sidebar-user-avatar">{{ (username || "U").charAt(0) | uppercase }}</div>
+      <div class="sidebar-user-copy" *ngIf="!sidenavCollapsed">
+        <p>{{ username }}</p>
+        <span>{{ officeName }}</span>
       </div>
-      <button type="button" class="sidebar-signout" (click)="logout()" matTooltip="Sign out"
-        matTooltipPosition="right" aria-label="Sign out">
-        <fa-icon icon="sign-out-alt"></fa-icon>
-        <span *ngIf="!sidenavCollapsed">Sign out</span>
-      </button>
     </div>
+    <button
+      type="button"
+      class="sidebar-signout"
+      (click)="logout()"
+      matTooltip="Sign out"
+      matTooltipPosition="right"
+      aria-label="Sign out"
+    >
+      <mifosx-bancro-icon icon="sign-out-alt"></mifosx-bancro-icon>
+      <span *ngIf="!sidenavCollapsed">Sign out</span>
+    </button>
   </div>
 </div>

@@ -4,7 +4,7 @@
 
     <div fxLayout="row" fxLayoutAlign="flex-end" class="m-b-20">
       <button mat-raised-button color="primary" (click)="addFamilyMember()">
-        <fa-icon icon="plus" class="m-r-10"></fa-icon>Add
+        <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>Add
       </button>
     </div>
 
@@ -28,10 +28,10 @@
 
         <div class="family-member-actions" fxLayout="row" fxLayoutAlign="flex-end">
           <button mat-button color="primary">
-            <fa-icon icon="edit" (click)="editFamilyMember(member, i)"></fa-icon>
+            <mifosx-bancro-icon icon="edit" (click)="editFamilyMember(member, i)"></mifosx-bancro-icon>
           </button>
           <button mat-button color="warn" (click)="deleteFamilyMember(member.firstName,i)">
-            <fa-icon icon="trash"></fa-icon>
+            <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
           </button>
         </div>
 
@@ -55,12 +55,12 @@
 
     <div fxLayout="row" class="margin-t" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="2%">
       <button mat-raised-button matStepperPrevious>
-        <fa-icon icon="arrow-left" class="m-r-10"></fa-icon>
+        <mifosx-bancro-icon icon="arrow-left" class="m-r-10"></mifosx-bancro-icon>
         Previous
       </button>
       <button mat-raised-button matStepperNext>
         Next
-        <fa-icon icon="arrow-right" class="m-l-10"></fa-icon>
+        <mifosx-bancro-icon icon="arrow-right" class="m-l-10"></mifosx-bancro-icon>
       </button>
     </div>
 

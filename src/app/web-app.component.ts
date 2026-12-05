@@ -25,6 +25,7 @@ import { SettingsService } from './settings/settings.service';
 import { Alert } from './core/alert/alert.model';
 import { KeyboardShortcutsConfiguration } from './keyboards-shortcut-config';
 import { Dates } from './core/utils/dates';
+import { recordRecentPage } from './core/utils/recent-pages';
 import { animate, style, transition, trigger } from '@angular/animations';
 
 /** Initialize Logger */
@@ -122,17 +123,9 @@ export class WebAppComponent implements OnInit {
         }
       });
 
-    // Stores top 100 user activites as local storage object.
-    let activities: string[] = [];
-    if (localStorage.getItem('mifosXLocation')) {
-      const activitiesArray: string[] = JSON.parse(localStorage.getItem('mifosXLocation'));
-      const length = activitiesArray.length;
-      activities = length > 100 ? activitiesArray.slice(length - 100) : activitiesArray;
-    }
-    // Store route URLs array in local storage on navigation end.
+    // Resolve ownership on every navigation, including account changes in this tab.
     onNavigationEnd.subscribe(() => {
-      activities.push(this.router.url);
-      localStorage.setItem('mifosXLocation', JSON.stringify(activities));
+      recordRecentPage(this.authenticationService.getCredentials()?.userId, this.router.url);
     });
 
     // Setup theme

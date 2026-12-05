@@ -19,7 +19,7 @@ import { TaskManagementComponent } from './task-management/task-management.compo
 
 /** Custom Resolvers */
 import { ViewUserResolver } from './users/view-user/view-user.resolver';
-import { OfficesResolver } from 'app/organization/offices/common-resolvers/offices.resolver';
+import { UsersTemplateResolver } from 'app/users/users-template.resolver';
 import { UsersResolver } from 'app/users/users.resolver';
 import { DataImportComponent } from 'app/data-import/data-import.component';
 
@@ -39,55 +39,61 @@ const routes: Routes = [
               path: '',
               component: UsersComponent,
               resolve: {
-                users: UsersResolver
-              }
+                users: UsersResolver,
+              },
             },
             {
               path: 'create',
               component: CreateUserComponent,
               data: { title: extract('Create Self Service User'), breadcrumb: 'Create' },
               resolve: {
-                offices: OfficesResolver
-              }
+                usersTemplate: UsersTemplateResolver,
+              },
             },
             {
               path: 'view/:id',
               data: { title: extract('View Self Service User'), routeResolveBreadcrumb: ['user', 'username'] },
               resolve: {
-                user: ViewUserResolver
+                user: ViewUserResolver,
               },
               children: [
                 {
                   path: '',
-                  component: ViewUserComponent
+                  component: ViewUserComponent,
                 },
                 {
                   path: 'edit',
                   component: EditUserComponent,
-                  data: { title: extract('Edit Self Service User'), breadcrumb: 'Edit', routeResolveBreadcrumb: false }
-                }
-              ]
-            }
-          ]
+                  data: {
+                    title: extract('Edit Self Service User'),
+                    breadcrumb: 'Edit',
+                    routeResolveBreadcrumb: false,
+                    editorMode: 'edit',
+                  },
+                  resolve: { usersTemplate: UsersTemplateResolver },
+                },
+              ],
+            },
+          ],
         },
         {
           path: 'app-configuration',
           component: AppConfigurationComponent,
-          data: { title: extract('Self Service App Configuration'), breadcrumb: 'App Configuration' }
+          data: { title: extract('Self Service App Configuration'), breadcrumb: 'App Configuration' },
         },
         {
           path: 'task-management',
           component: TaskManagementComponent,
-          data: { title: extract('Self Service Task Management'), breadcrumb: 'Task Management' }
+          data: { title: extract('Self Service Task Management'), breadcrumb: 'Task Management' },
         },
-         {
-              path: 'data-import',
-              component: DataImportComponent,
-              data: { title: extract('Imports'), breadcrumb: 'Data Import', routeParamBreadcrumb: false },
-            },
-      ]
-    }
-  ])
+        {
+          path: 'data-import',
+          component: DataImportComponent,
+          data: { title: extract('Imports'), breadcrumb: 'Data Import', routeParamBreadcrumb: false },
+        },
+      ],
+    },
+  ]),
 ];
 
 /**
@@ -98,8 +104,6 @@ const routes: Routes = [
 @NgModule({
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
-  providers: [
-    ViewUserResolver
-  ]
+  providers: [ViewUserResolver, UsersTemplateResolver],
 })
-export class SelfServiceRoutingModule { }
+export class SelfServiceRoutingModule {}
