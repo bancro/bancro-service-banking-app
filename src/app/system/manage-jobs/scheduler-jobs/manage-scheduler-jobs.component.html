@@ -1,190 +1,223 @@
-<div class="container m-b-20 space-top" fxLayout="row" fxLayoutGap="20px">
-  <div #schedulerStatus>
-    <h2 class="no-m">Scheduler Status:<span class="m-l-20 m-r-20">{{ schedulerActive ? 'Active' : 'Inactive' }}</span>
-    </h2>
-  </div>
-  <button mat-raised-button class="suspend" (click)="suspendScheduler()" *ngIf="schedulerActive">
-    <mifosx-bancro-icon icon="times-circle" class="m-r-10"></mifosx-bancro-icon>
-    Suspend
-  </button>
-  <button mat-raised-button class="activate" (click)="activateScheduler()" *ngIf="!schedulerActive">
-    <mifosx-bancro-icon icon="times-circle" class="m-r-10"></mifosx-bancro-icon>
-    Activate
-  </button>
-
-</div>
-
-<div class="container">
-
-  <div #filter fxLayout="row" fxLayoutGap="20px">
-     <mat-form-field appearance="outline"  fxFlex>
-      <mat-label>{{ 'labels.inputs.Filter' | translate }}</mat-label>
-      <input matInput (keyup)="applyFilter($event.target.value)">
-    </mat-form-field>
-  </div>
-
-  <div fxLayout="row" fxLayoutAlign="space-between" class="mb-5 gap-x-5">
-    <div #filter class="search-box">
-      <input
-        placeholder="Filter"
-        (keyup)="applyFilter($event.target.value)"
-        class="border border-[#DFE5EC] h-11 pl-[15px] min-w-[250px] flex-1 max-w-[400px] w-full rounded-lg focus:ring-0 focus:outline-none focus:border-gray-200 text-sm focus-within:outline-none placeholder:text-[#BEBEBE] focus:shadow-none"
-      />
+<section class="scheduler-workspace">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">OPERATIONS / SCHEDULED PROCESSING</p>
+      <h1>Scheduled jobs<span>.</span></h1>
+      <p>Review processing schedules, recent outcomes and job settings.</p>
     </div>
-    <div #buttonAddEdit class="in-block">
-      <button mat-raised-button color="primary" [routerLink]="'manage'" *mifosxHasPermission="'UPDATE_CURRENCY'">
-        <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
-        Add/Edit
-      </button>
+    <button class="bc-button bc-button-secondary" (click)="refresh()" [disabled]="loading || pending">
+      <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
+    </button>
+  </header>
+  <div class="scheduler-summary">
+    <div class="summary-item" #schedulerStatus>
+      <span>Scheduler status</span
+      ><strong>{{ schedulerData ? (schedulerActive ? 'Active' : 'Suspended') : 'Unavailable' }}</strong>
+    </div>
+    <div class="summary-item">
+      <span>Configured jobs</span><strong>{{ jobsError ? 'Unavailable' : jobsCounter }}</strong>
+    </div>
+    <div class="summary-item">
+      <span>Selected jobs</span><strong>{{ selection.selected.length }}</strong>
     </div>
   </div>
-
-  <div class="container space-top" fxLayout="row" fxLayoutGap="20px">
-    <button mat-raised-button color="primary" (click)="runSelectedJobs()" [disabled]="!isAnyJobSelected()">
-      <mifosx-bancro-icon icon="play" class="m-r-10"></mifosx-bancro-icon>
-      Run Selected Jobs
-    </button>
-    <button mat-raised-button color="primary" (click)="openCustomParametersDialog()" [disabled]="!isAnyJobSelected()">
-      <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
-      Add Custom Parameters
-    </button>
-  </div>
-
-  <div #jobsTable class="mat-elevation-z8 space-top">
-
-    <table mat-table [dataSource]="dataSource" matSort>
-
-      <ng-container matColumnDef="select">
-        <th mat-header-cell *matHeaderCellDef>
-          <mat-checkbox class="m-r-10" (change)="$event ? masterToggle() : null"
-            [checked]="selection.hasValue() && isAllSelected()"
-            [indeterminate]="selection.hasValue() && !isAllSelected()">
-          </mat-checkbox>
-        </th>
-        <td mat-cell *matCellDef="let row">
-          <mat-checkbox class="m-r-10" *ngIf="!row.currentlyRunning && row.active" (click)="$event.stopPropagation()"
-            (change)="$event ? selection.toggle(row) : null" [checked]="selection.isSelected(row)">
-          </mat-checkbox>
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="displayName">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Name </th>
-        <td mat-cell *matCellDef="let job"> {{ job.displayName }} </td>
-      </ng-container>
-
-      <ng-container matColumnDef="active">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Active ? </th>
-        <td mat-cell *matCellDef="let job" class="center">
-          <div [className]="job.active === true ? 'currently-running' : 'not-currently-running'">
-            <mifosx-bancro-icon matTooltip="{{ job.active === true ? 'Yes' : 'No' }}" matTooltipPosition="right" icon="circle"
-              size="lg"></mifosx-bancro-icon>
-          </div>
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="nextRunTime">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Next Run </th>
-        <td mat-cell *matCellDef="let job"> {{ job.nextRunTime }} </td>
-      </ng-container>
-
-      <ng-container matColumnDef="previousRunTime">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Previous Run </th>
-        <td mat-cell *matCellDef="let job"><span *ngIf="job.lastRunHistory">{{ job.lastRunHistory.jobRunStartTime
-            }}</span></td>
-      </ng-container>
-
-      <ng-container matColumnDef="previousRunStatus">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Previous Run Status </th>
-        <td mat-cell *matCellDef="let job" class="center">
-          <div *ngIf="job.lastRunHistory">
-            <mifosx-bancro-icon *ngIf="job.lastRunHistory.status === 'success'" class="success" matTooltip="Successful"
-              matTooltipPosition="right" icon="check-circle" size="lg"></mifosx-bancro-icon>
-            <mifosx-bancro-icon *ngIf="!(job.lastRunHistory.status == 'success')" class="fail" matTooltip="Failed"
-              matTooltipPosition="right" icon="times-circle" size="lg"></mifosx-bancro-icon>
-          </div>
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="currentlyRunning">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Currently Running </th>
-        <td mat-cell *matCellDef="let job" class="center">
-          <div [className]="job.currentlyRunning === true ? 'currently-running' : 'not-currently-running'">
-            <mifosx-bancro-icon matTooltip="{{ job.currentlyRunning === true ? 'Yes' : 'No' }}" matTooltipPosition="right"
-              icon="circle" size="lg"></mifosx-bancro-icon>
-          </div>
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="errorLog">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Error Log </th>
-        <td mat-cell *matCellDef="let job" class="center">
-          <button mat-icon-button class="errorlog"
-            *ngIf="!(job.lastRunHistory && job.lastRunHistory.status == 'success')" matTooltip="Error Log"
-            matTooltipPosition="right">
-            <mifosx-bancro-icon icon="exclamation-circle" size="lg"></mifosx-bancro-icon>
-          </button>
-        </td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;" [routerLink]="[row.jobId]" class="select-row"></tr>
-
-    </table>
-
-    <mifosx-pagination [pageSizeOptions]="[50, 100]" showFirstLastButtons></mifosx-pagination>
-
-  </div>
-
-</div>
-
-<div class="container space-top" fxLayout="row" fxLayoutGap="20px">
-  <button mat-raised-button color="primary" (click)="runSelectedJobs()" [disabled]="!isAnyJobSelected()">
-    <mifosx-bancro-icon icon="play" class="m-r-10"></mifosx-bancro-icon>
-    Run Selected Jobs<ng-template #templateSchedulerJobs let-data let-popover="popover">
-      <h2>Template</h2>
-      <p>This is the template I am trying to use. Is that fine.</p>
-      <button (click)="popover.close();nextStepSchedulerJobs()"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next</button>
-    </ng-template>
-  </button>
-  <button mat-raised-button color="primary" (click)="refresh()">
-    <mifosx-bancro-icon icon="sync" class="m-r-10"></mifosx-bancro-icon>
-    Refresh
-  </button>
-</div>
-
+  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+  <p class="bc-alert" role="alert" *ngIf="jobsError">{{ jobsError }}</p>
+  <p class="bc-alert" role="alert" *ngIf="schedulerError && schedulerError !== jobsError">{{ schedulerError }}</p>
+  <p class="scheduler-notice" role="status" *ngIf="notice">{{ notice }}</p>
+  <section class="bc-panel" #jobsTable>
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Job directory</h2>
+        <p>{{ jobsError ? 'Job list unavailable' : dataSource.filteredData.length + ' matching jobs' }}</p>
+      </div>
+      <label class="scheduler-search" #filter
+        ><span class="cdk-visually-hidden">Search jobs</span
+        ><input
+          type="search"
+          aria-label="Search jobs"
+          placeholder="Search jobs"
+          [value]="search"
+          (input)="applyFilter($event.target.value)"
+      /></label>
+      <div class="bc-actions">
+        <button
+          class="bc-button bc-button-secondary"
+          *ngIf="can('UPDATE_SCHEDULER')"
+          [disabled]="pending || !schedulerData"
+          (click)="changeScheduler(schedulerActive ? 'stop' : 'start')"
+        >
+          <mifosx-bancro-icon [icon]="schedulerActive ? 'stop' : 'play'"></mifosx-bancro-icon
+          >{{ schedulerActive ? 'Suspend scheduler' : 'Activate scheduler' }}
+        </button>
+        <button
+          class="bc-button bc-button-secondary"
+          *ngIf="can('EXECUTEJOB_SCHEDULER')"
+          [disabled]="pending || !isAnyJobSelected()"
+          (click)="openCustomParametersDialog()"
+        >
+          <mifosx-bancro-icon icon="cog"></mifosx-bancro-icon>Custom parameters
+        </button>
+        <button
+          class="bc-button bc-button-primary"
+          *ngIf="can('EXECUTEJOB_SCHEDULER')"
+          [disabled]="pending || !isAnyJobSelected()"
+          (click)="runSelectedJobs()"
+        >
+          <mifosx-bancro-icon icon="play"></mifosx-bancro-icon>Run selected jobs
+        </button>
+      </div>
+    </header>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Scheduled jobs">
+      <table mat-table class="bc-table" [dataSource]="dataSource" matSort>
+        <ng-container matColumnDef="select"
+          ><th mat-header-cell *matHeaderCellDef>
+            <input
+              type="checkbox"
+              aria-label="Select all matching runnable jobs"
+              [disabled]="pending || !eligibleJobs.length || !can('EXECUTEJOB_SCHEDULER')"
+              [checked]="isAllSelected()"
+              [indeterminate]="selection.hasValue() && !isAllSelected()"
+              (change)="masterToggle()"
+            />
+          </th>
+          <td mat-cell *matCellDef="let job">
+            <input
+              type="checkbox"
+              [attr.aria-label]="'Select ' + job.displayName"
+              [disabled]="pending || !job.active || job.currentlyRunning || !can('EXECUTEJOB_SCHEDULER')"
+              [checked]="selection.isSelected(job)"
+              (change)="toggleJob(job)"
+            /></td
+        ></ng-container>
+        <ng-container matColumnDef="displayName"
+          ><th mat-header-cell *matHeaderCellDef mat-sort-header>Job</th>
+          <td mat-cell *matCellDef="let job">
+            <a [routerLink]="[job.jobId]">{{ job.displayName }}</a>
+          </td></ng-container
+        >
+        <ng-container matColumnDef="active"
+          ><th mat-header-cell *matHeaderCellDef mat-sort-header>Schedule</th>
+          <td mat-cell *matCellDef="let job">
+            <span class="status-badge" [class.success]="job.active">{{ job.active ? 'Active' : 'Inactive' }}</span>
+          </td></ng-container
+        >
+        <ng-container matColumnDef="nextRunTime"
+          ><th mat-header-cell *matHeaderCellDef mat-sort-header>Next run</th>
+          <td mat-cell *matCellDef="let job">{{ job.nextRunTime || '—' }}</td></ng-container
+        >
+        <ng-container matColumnDef="previousRunTime"
+          ><th mat-header-cell *matHeaderCellDef mat-sort-header>Last run</th>
+          <td mat-cell *matCellDef="let job">{{ job.lastRunHistory?.jobRunStartTime || 'Never run' }}</td></ng-container
+        >
+        <ng-container matColumnDef="previousRunStatus"
+          ><th mat-header-cell *matHeaderCellDef mat-sort-header>Last outcome</th>
+          <td mat-cell *matCellDef="let job">
+            <span
+              class="status-badge"
+              [class.success]="job.lastRunHistory?.status === 'success'"
+              [class.failed]="job.lastRunHistory && job.lastRunHistory.status !== 'success'"
+              >{{ job.lastRunHistory?.status || 'Not run' }}</span
+            >
+          </td></ng-container
+        >
+        <ng-container matColumnDef="currentlyRunning"
+          ><th mat-header-cell *matHeaderCellDef mat-sort-header>Running</th>
+          <td mat-cell *matCellDef="let job">{{ job.currentlyRunning ? 'Yes' : 'No' }}</td></ng-container
+        >
+        <ng-container matColumnDef="errorLog"
+          ><th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let job">
+            <div class="bc-actions">
+              <a
+                class="bc-button bc-button-secondary"
+                [routerLink]="[job.jobId]"
+                [attr.aria-label]="'View ' + job.displayName"
+                ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon
+              ></a>
+              <button
+                class="bc-button bc-button-secondary"
+                *ngIf="job.lastRunHistory && job.lastRunHistory.status !== 'success'"
+                [attr.aria-label]="'View error for ' + job.displayName"
+                (click)="openError(job, $event)"
+              >
+                <mifosx-bancro-icon icon="exclamation-circle"></mifosx-bancro-icon>
+              </button>
+            </div></td
+        ></ng-container>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </div>
+    <p class="scheduler-empty" role="status" *ngIf="loading">Loading scheduled jobs…</p>
+    <p class="scheduler-empty" *ngIf="!loading && !jobsError && !dataSource.filteredData.length">
+      No jobs match this search.
+    </p>
+    <mifosx-pagination [pageSize]="10" [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mifosx-pagination>
+  </section>
+</section>
 <ng-template #templateSchedulerStatus let-data let-popover="popover">
   <h4>Scheduler Status. Button will be used to change the status.</h4>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn"
-      (click)="popover.close();configurationWizardService.closeConfigWizard()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close</button>
-    <button mat-raised-button color="primary" (click)="popover.close();previousStep()"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</button>
-    <button mat-raised-button color="primary"
-      (click)="popover.close();showPopover(templateFilter, filter, 'bottom', true)"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next</button>
+    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
+    </button>
+    <button mat-raised-button color="primary" (click)="popover.close(); previousStep()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="popover.close(); showPopover(templateFilter, filter, 'bottom', true)"
+    >
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>
 
 <ng-template #templateFilter let-data let-popover="popover">
   <h4>Search bar to filter jobs.</h4>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn"
-      (click)="popover.close();configurationWizardService.closeConfigWizard()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close</button>
-    <button mat-raised-button color="primary"
-      (click)="popover.close();showPopover(templateSchedulerStatus,schedulerStatus, 'bottom', true)"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</button>
-    <button mat-raised-button color="primary"
-      (click)="popover.close();showPopover(templateJobsTable,jobsTable, 'top', true)"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next</button>
+    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
+    </button>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="popover.close(); showPopover(templateSchedulerStatus, schedulerStatus, 'bottom', true)"
+    >
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="popover.close(); showPopover(templateJobsTable, jobsTable, 'top', true)"
+    >
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>
 
 <ng-template #templateJobsTable let-data let-popover="popover">
-  <h4>List of all scheduled batch jobs <a
-      href="https://mifosforge.jira.com/wiki/spaces/docs/pages/67895356/Manage+Scheduler+Jobs" target="_blank">Schedular
-      Jobs</a></h4>
+  <h4>
+    List of all scheduled batch jobs
+    <a href="https://mifosforge.jira.com/wiki/spaces/docs/pages/67895356/Manage+Scheduler+Jobs" target="_blank"
+      >Schedular Jobs</a
+    >
+  </h4>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn"
-      (click)="popover.close();configurationWizardService.closeConfigWizard()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close</button>
-    <button mat-raised-button color="primary"
-      (click)="popover.close();showPopover(templateFilter, filter, 'bottom', true)"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close();nextStep()"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next</button>
+    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
+    </button>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="popover.close(); showPopover(templateFilter, filter, 'bottom', true)"
+    >
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button mat-raised-button color="primary" (click)="popover.close(); nextStep()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>

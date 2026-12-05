@@ -126,3 +126,13 @@
   color: var(--bancro-brand);
 }
 
+// The system workspaces scroll with their page; their tables own horizontal overflow.
+.bancro-system-tabs .mat-tab-body-content {
+  height: auto;
+  margin-bottom: 0;
+  overflow: visible;
+}
+
+.bancro-system-tabs .mat-tab-body.mat-tab-body-active {
+  overflow-y: visible;
+}

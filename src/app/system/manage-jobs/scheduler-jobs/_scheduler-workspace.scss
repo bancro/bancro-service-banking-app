@@ -1,0 +1,193 @@
+@import "assets/styles/bancro-admin-workspace";
+
+.scheduler-workspace {
+  min-width: 0;
+  padding: 20px;
+}
+
+.bc-panel {
+  margin-bottom: 20px;
+}
+
+.scheduler-summary,
+.scheduler-fields,
+.scheduler-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding: 22px;
+}
+
+.scheduler-summary {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0;
+  margin-bottom: 22px;
+}
+
+.summary-item {
+  border: 1px solid var(--bancro-line);
+  border-radius: 14px;
+  padding: 18px;
+  background: #fff;
+}
+
+.summary-item strong {
+  display: block;
+  margin-top: 9px;
+  font-size: 23px;
+}
+
+.summary-item span,
+.scheduler-details dt {
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+.scheduler-details {
+  margin: 0;
+}
+
+.scheduler-details dd {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.bc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.bc-field input,
+.scheduler-search input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--bancro-ink);
+  font: inherit;
+}
+
+.bc-field input:focus-visible,
+.scheduler-search input:focus-visible {
+  outline: 2px solid var(--bancro-brand);
+  outline-offset: 2px;
+}
+
+.scheduler-search {
+  width: min(100%, 300px);
+}
+
+.field-error {
+  color: #a02340;
+}
+
+.scheduler-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--bancro-brand);
+}
+
+.scheduler-footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 18px 22px;
+  border-top: 1px solid var(--bancro-line);
+  background: #fcfaff;
+}
+
+.scheduler-fields {
+  margin: 0;
+  border: 0;
+}
+
+.bc-table {
+  min-width: 720px;
+}
+
+.bc-table a {
+  color: var(--bancro-brand);
+}
+
+.status-badge {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: #f1eef7;
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+.status-badge.success {
+  background: #e8f6ef;
+  color: #18724d;
+}
+
+.status-badge.failed {
+  background: #fff0f3;
+  color: #a02340;
+}
+
+.scheduler-notice {
+  margin: 0 0 18px;
+  padding: 16px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 12px;
+  background: #f7f2ff;
+}
+
+.scheduler-workspace > .bc-alert {
+  margin: 0 0 18px;
+}
+
+.scheduler-help {
+  margin: 0;
+  padding: 0 22px 22px;
+  color: var(--bancro-muted);
+}
+
+.scheduler-empty {
+  padding: 28px;
+  text-align: center;
+  color: var(--bancro-muted);
+}
+
+@media (max-width: 700px) {
+  .scheduler-workspace {
+    padding: 14px;
+  }
+
+  .scheduler-summary,
+  .scheduler-fields,
+  .scheduler-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scheduler-summary {
+    gap: 10px;
+  }
+
+  .summary-item {
+    padding: 14px;
+  }
+
+  .bc-actions {
+    width: 100%;
+  }
+}

@@ -65,6 +65,9 @@ describe('Shell route headings and lifecycle', () => {
 
   it('uses one heading throughout the tax and delinquency configuration flows', () => {
     for (const url of [
+      '/system/configurations',
+      '/system/configurations/10/edit',
+      '/system/manage-jobs/7/viewhistory',
       '/products/tax-configurations',
       '/products/saving-products/39/edit',
       '/products/loan-products/2/edit',

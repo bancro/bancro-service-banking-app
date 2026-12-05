@@ -1,65 +1,96 @@
-<div class="container">
-
-  <div fxLayout="row" fxLayoutGap="20px">
-
-     <mat-form-field appearance="outline"  fxFlex>
-      <mat-label>Filter By Version</mat-label>
-      <input matInput (keyup)="applyFilter($event.target.value)">
-    </mat-form-field>
-  </div>
-
-  <div class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden">
-
-    <table mat-table [dataSource]="dataSource" matSort>
-
-      <ng-container matColumnDef="version" >
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Version </th>
-        <td mat-cell *matCellDef="let jobHistoryData"> {{ jobHistoryData.version }} </td>
-      </ng-container>
-
-      <ng-container matColumnDef="run_start_time">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Start time </th>
-        <td mat-cell *matCellDef="let jobHistoryData">{{ jobHistoryData.jobRunStartTime | datetimeFormat }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="run_end_time">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> End time </th>
-        <td mat-cell *matCellDef="let jobHistoryData">{{ jobHistoryData.jobRunEndTime | datetimeFormat }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="status">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Status </th>
-        <td mat-cell *matCellDef="let jobHistoryData">
-          <mifosx-bancro-icon *ngIf="jobHistoryData.status === 'success'" class="success" matTooltip="Successful" matTooltipPosition="right" icon="check-circle" size="lg"></mifosx-bancro-icon>
-          <mifosx-bancro-icon *ngIf="!(jobHistoryData.status == 'success')" class="fail" matTooltip="Failed" matTooltipPosition="right" icon="times-circle" size="lg"></mifosx-bancro-icon>
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="run_type">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Run Type </th>
-        <td mat-cell *matCellDef="let jobHistoryData">{{ jobHistoryData.triggerType }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="error_log">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Error Log </th>
-        <td mat-cell *matCellDef="let jobHistoryData">
-          <button mat-icon-button class="errorlog" *ngIf="!(jobHistoryData.status == 'success')" matTooltip="Error Log" matTooltipPosition="right" (click)="openError(jobHistoryData.version)">
-            <mifosx-bancro-icon icon="exclamation-circle" size="lg"></mifosx-bancro-icon>
-          </button>
-        </td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="select-row"></tr>
-
-    </table>
-
-    <mifosx-pagination [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mifosx-pagination>
-
-    <div fxLayout="row" fxLayoutAlign="center" fxLayoutGap="2%" fxLayout.lt-md="column">
-      <button type="button" color="primary" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</button>
+<section class="scheduler-workspace">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">OPERATIONS / SCHEDULED PROCESSING</p>
+      <h1>Job run history<span>.</span></h1>
+      <p>Review outcomes, run times and error details.</p>
     </div>
+    <a class="bc-button bc-button-secondary" [routerLink]="['../']"
+      ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Back to job</a
+    >
+  </header>
+  <section class="bc-panel">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Processing history</h2>
+        <p>{{ dataSource.filteredData.length }} matching runs</p>
+      </div>
+      <label class="scheduler-search"
+        ><span class="cdk-visually-hidden">Filter by version</span
+        ><input
+          type="search"
+          inputmode="numeric"
+          aria-label="Filter by version"
+          placeholder="Filter by version"
+          (input)="applyFilter($event.target.value)"
+      /></label>
+    </header>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Job run history">
+      <table class="bc-table" mat-table [dataSource]="dataSource" matSort>
+        <ng-container matColumnDef="version">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Version</th>
+          <td mat-cell *matCellDef="let jobHistoryData">{{ jobHistoryData.version }}</td>
+        </ng-container>
 
-  </div>
+        <ng-container matColumnDef="run_start_time">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Start time</th>
+          <td mat-cell *matCellDef="let jobHistoryData">{{ jobHistoryData.jobRunStartTime | datetimeFormat }}</td>
+        </ng-container>
 
-</div>
+        <ng-container matColumnDef="run_end_time">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>End time</th>
+          <td mat-cell *matCellDef="let jobHistoryData">{{ jobHistoryData.jobRunEndTime | datetimeFormat }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+          <td mat-cell *matCellDef="let jobHistoryData">
+            <span>{{ jobHistoryData.status }}</span>
+            <mifosx-bancro-icon
+              *ngIf="jobHistoryData.status === 'success'"
+              class="success"
+              matTooltip="Successful"
+              matTooltipPosition="right"
+              icon="check-circle"
+              size="lg"
+            ></mifosx-bancro-icon>
+            <mifosx-bancro-icon
+              *ngIf="!(jobHistoryData.status == 'success')"
+              class="fail"
+              matTooltip="Failed"
+              matTooltipPosition="right"
+              icon="times-circle"
+              size="lg"
+            ></mifosx-bancro-icon>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="run_type">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Run Type</th>
+          <td mat-cell *matCellDef="let jobHistoryData">{{ jobHistoryData.triggerType }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="error_log">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Error Log</th>
+          <td mat-cell *matCellDef="let jobHistoryData">
+            <button
+              class="bc-button bc-button-secondary"
+              [attr.aria-label]="'View error for run ' + jobHistoryData.version"
+              *ngIf="!(jobHistoryData.status == 'success')"
+              matTooltip="Error Log"
+              matTooltipPosition="right"
+              (click)="openError(jobHistoryData.version)"
+            >
+              <mifosx-bancro-icon icon="exclamation-circle" size="lg"></mifosx-bancro-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </div>
+    <p class="scheduler-empty" *ngIf="!dataSource.filteredData.length">No run history matches this filter.</p>
+    <mifosx-pagination [pageSize]="10" [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mifosx-pagination>
+  </section>
+</section>

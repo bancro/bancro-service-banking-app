@@ -1,84 +1,146 @@
-<div class="container">
-
-  <div #filter fxLayout="row">
-     <mat-form-field appearance="outline"  fxFlex>
-      <mat-label>{{ 'labels.inputs.Filter' | translate }}</mat-label>
-      <input matInput (keyup)="applyFilter($event.target.value)">
-    </mat-form-field>
-  </div>
-
-  <div #configurationsTable class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden">
-
-    <table mat-table [dataSource]="dataSource" matSort>
-
-      <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Name </th>
-        <td mat-cell *matCellDef="let configuration"> {{ configuration.name }}&nbsp;&nbsp;
-        <mifosx-bancro-icon icon="question-circle" matTooltip="{{ configuration.description === undefined ? 'No Description' : configuration.description }}" matTooltipPosition="right"></mifosx-bancro-icon>
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="enabled">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Status </th>
-        <td mat-cell *matCellDef="let configuration">
-          <mat-slide-toggle [(ngModel)]="configuration.enabled" name="{{configuration.name}}" (click)="toggleStatus(configuration)">
-            <div [className]="configuration.enabled ? 'enabled' : 'disabled'">
-              <span *ngIf="configuration.enabled">Enabled</span>
-              <span *ngIf="!configuration.enabled">Disabled</span>
-            </div>
-          </mat-slide-toggle>
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="value">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Value </th>
-        <td mat-cell *matCellDef="let configuration"> {{ configuration.value }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="stringValue">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> String Value </th>
-        <td mat-cell *matCellDef="let configuration"> {{ configuration.stringValue }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="dateValue">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Date Value </th>
-        <td mat-cell *matCellDef="let configuration"> {{ configuration.dateValue | dateFormat }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="edit">
-        <th mat-header-cell *matHeaderCellDef> Edit </th>
-        <td mat-cell *matCellDef="let configuration">
-          <button mat-button color="primary" [routerLink]="[configuration.id, 'edit']">
-            <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>
-          </button>
-        </td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-
-    </table>
-
-    <mifosx-pagination [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mifosx-pagination>
-
-  </div>
-
-</div>
-
+<section class="configuration-workspace">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">OPERATIONS / SYSTEM SETTINGS</p>
+      <h1>Global configurations<span>.</span></h1>
+      <p>Review system settings and manage their values and availability.</p>
+    </div>
+    <button
+      class="bc-button bc-button-secondary"
+      (click)="setConfigurationData()"
+      [disabled]="loading || pendingId !== null"
+    >
+      <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
+    </button>
+  </header>
+  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+  <p class="configuration-notice" role="status" *ngIf="notice">{{ notice }}</p>
+  <section class="bc-panel" #configurationsTable>
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Configuration directory</h2>
+        <p>{{ dataSource.filteredData.length }} matching settings</p>
+      </div>
+      <label class="configuration-search" #filter
+        ><span class="cdk-visually-hidden">Search configurations</span
+        ><input
+          type="search"
+          aria-label="Search configurations"
+          placeholder="Search name or description"
+          [value]="search"
+          (input)="applyFilter($event.target.value)"
+      /></label>
+    </header>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Global configurations">
+      <table mat-table class="bc-table" [dataSource]="dataSource" matSort>
+        <ng-container matColumnDef="name"
+          ><th mat-header-cell *matHeaderCellDef mat-sort-header>Configuration</th>
+          <td mat-cell *matCellDef="let configuration">
+            <strong class="configuration-name">{{ configuration.name }}</strong
+            ><small class="configuration-description">{{
+              configuration.description || 'No description supplied.'
+            }}</small>
+          </td></ng-container
+        >
+        <ng-container matColumnDef="enabled"
+          ><th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+          <td mat-cell *matCellDef="let configuration">
+            <button
+              class="configuration-switch"
+              type="button"
+              role="switch"
+              [attr.aria-checked]="configuration.enabled"
+              [attr.aria-label]="configuration.name + ' enabled'"
+              [disabled]="!canUpdate || pendingId !== null || loading || !!error"
+              (click)="toggleStatus(configuration)"
+            >
+              <span class="switch-track" [class.on]="configuration.enabled"><span></span></span
+              >{{ configuration.enabled ? 'Enabled' : 'Disabled' }}
+            </button>
+          </td></ng-container
+        >
+        <ng-container matColumnDef="value"
+          ><th mat-header-cell *matHeaderCellDef mat-sort-header>Number</th>
+          <td mat-cell *matCellDef="let configuration">
+            {{ configuration.value == null ? '—' : configuration.value }}
+          </td></ng-container
+        >
+        <ng-container matColumnDef="stringValue"
+          ><th mat-header-cell *matHeaderCellDef mat-sort-header>Text</th>
+          <td mat-cell *matCellDef="let configuration">{{ configuration.stringValue || '—' }}</td></ng-container
+        >
+        <ng-container matColumnDef="dateValue"
+          ><th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+          <td mat-cell *matCellDef="let configuration">
+            {{ configuration.dateValue ? (configuration.dateValue | dateFormat) : '—' }}
+          </td></ng-container
+        >
+        <ng-container matColumnDef="edit"
+          ><th mat-header-cell *matHeaderCellDef>Action</th>
+          <td mat-cell *matCellDef="let configuration">
+            <a
+              *ngIf="canUpdate"
+              class="bc-button bc-button-secondary"
+              [routerLink]="[configuration.id, 'edit']"
+              [attr.aria-label]="'Edit ' + configuration.name"
+              ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit</a
+            >
+          </td></ng-container
+        >
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </div>
+    <p class="configuration-empty" role="status" *ngIf="loading">Loading configurations…</p>
+    <p class="configuration-empty" *ngIf="!loading && !error && !dataSource.filteredData.length">
+      No configurations match this search.
+    </p>
+    <mifosx-pagination [pageSize]="10" [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mifosx-pagination>
+  </section>
+</section>
 <ng-template #templateFilter let-data let-popover="popover">
- <h4>Search bar to filter configurations.</h4>
+  <h4>Search bar to filter configurations.</h4>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close</button>
-    <button mat-raised-button color="primary" (click)="popover.close();previousStep()"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close();showPopover(templateConfigurationsTable, configurationsTable, 'top', true)"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next</button>
+    <button
+      class="bc-button bc-button-secondary"
+      (click)="popover.close(); configurationWizardService.closeConfigWizard()"
+    >
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
+    </button>
+    <button class="bc-button bc-button-secondary" (click)="popover.close(); previousStep()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button
+      class="bc-button bc-button-secondary"
+      (click)="popover.close(); showPopover(templateConfigurationsTable, configurationsTable, 'top', true)"
+    >
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>
 
 <ng-template #templateConfigurationsTable let-data let-popover="popover">
-  <h4 class="mw300">Global Configuration options and their current status. For more details click: <a href="https://mifosforge.jira.com/wiki/spaces/docs/pages/67895362/Global+Configuration" target="_blank">Global Configurations</a></h4>
+  <h4 class="mw300">
+    Global Configuration options and their current status. For more details click:
+    <a href="https://mifosforge.jira.com/wiki/spaces/docs/pages/67895362/Global+Configuration" target="_blank"
+      >Global Configurations</a
+    >
+  </h4>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close</button>
-    <button mat-raised-button color="primary" (click)="popover.close();showPopover(templateFilter, filter, 'bottom', true)"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close();nextStep()"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next</button>
+    <button
+      class="bc-button bc-button-secondary"
+      (click)="popover.close(); configurationWizardService.closeConfigWizard()"
+    >
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
+    </button>
+    <button
+      class="bc-button bc-button-secondary"
+      (click)="popover.close(); showPopover(templateFilter, filter, 'bottom', true)"
+    >
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button class="bc-button bc-button-secondary" (click)="popover.close(); nextStep()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>

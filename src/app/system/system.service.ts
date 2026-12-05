@@ -1,9 +1,10 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpContext } from '@angular/common/http';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
+import { BANCRO_INLINE_ERRORS } from 'app/core/http/inline-error-context';
 import { RunJobWithParamPayloadType } from './manage-jobs/scheduler-jobs/custom-parameters-popover/custom-parameters-popover.component';
 
 /**
@@ -245,7 +246,7 @@ export class SystemService {
    * @returns {Observable<any>} Fetches Jobs.
    */
   getJobs(): Observable<any> {
-    return this.http.get('/jobs');
+    return this.http.get('/jobs', { context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) });
   }
 
   /**
@@ -287,7 +288,7 @@ export class SystemService {
    * @returns {Observable<any>} Fetches Scheduler.
    */
   getScheduler(): Observable<any> {
-    return this.http.get('/scheduler');
+    return this.http.get('/scheduler', { context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) });
   }
 
   /**

@@ -1,9 +1,23 @@
-.message {
-  height: auto;
-  font-weight: 500;
-  color: #f44366;
+@import "../scheduler-workspace";
+
+.jobs-container {
+  display: grid;
+  gap: 16px;
 }
 
-.message.green {
-  color: #32cd32;
+.parameter-intro {
+  margin: 0 0 18px;
+  color: var(--bancro-muted);
+}
+
+.parameter-message {
+  padding: 12px;
+  border-radius: 10px;
+  background: #fff0f3;
+  color: #a02340;
+}
+
+.parameter-message.success {
+  background: #e8f6ef;
+  color: #18724d;
 }

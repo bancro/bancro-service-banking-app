@@ -1,31 +1,32 @@
-<h1 mat-dialog-title>Edit Job Custom Parameters</h1>
-
-<mat-dialog-content>
+<h1 mat-dialog-title>Run jobs with custom parameters</h1>
+<mat-dialog-content
+  ><p class="parameter-intro">
+    Review each job before submitting. Accepted requests will not be sent again when you retry a failed job.
+  </p>
+  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
   <div class="jobs-container">
-    <div *ngFor="let job of selectedJobs">
-      <mifosx-custom-parameters-table
+    <mifosx-custom-parameters-table
+      *ngFor="let job of selectedJobs"
       [displayName]="job.displayName"
       [jobId]="job.jobId"
       [jobParameters]="job.jobParameters"
-      (retrieveData)="runSelectedJobs($event)"
-      >
-      </mifosx-custom-parameters-table>
-    </div>
+      [disabled]="pending || completedIds.has('' + job.jobId)"
+    ></mifosx-custom-parameters-table>
   </div>
+  <p class="parameter-message" *ngFor="let message of messages" [class.success]="message.success" role="status">
+    {{ message.message }}
+  </p>
 </mat-dialog-content>
-
-<mat-list>
-  <mat-list-item *ngFor="let message of messages" class="message" [ngClass]="{'green' : message.status}">
-    {{message.message}}
-  </mat-list-item>
-</mat-list>
-
-<mat-dialog-actions>
-  <button mat-raised-button color="primary" (click)="runSelectedJobs()">
-    <mifosx-bancro-icon icon="play" class="m-r-10"></mifosx-bancro-icon>
-    Run Selected Jobs
+<mat-dialog-actions align="end"
+  ><button class="bc-button bc-button-secondary" [disabled]="pending" mat-dialog-close>
+    <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Close
   </button>
-  <button mat-raised-button color="warn" [mat-dialog-close]="{ show: 0 }"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> 
-    Close Custom Parameters
-  </button>
-</mat-dialog-actions>
+  <button
+    class="bc-button bc-button-primary"
+    [disabled]="pending || !canExecute || complete || !selectedJobs.length"
+    (click)="runSelectedJobs()"
+  >
+    <mifosx-bancro-icon icon="play"></mifosx-bancro-icon
+    >{{ pending ? 'Submitting…' : complete ? 'Requests accepted' : 'Review and run' }}
+  </button></mat-dialog-actions
+>

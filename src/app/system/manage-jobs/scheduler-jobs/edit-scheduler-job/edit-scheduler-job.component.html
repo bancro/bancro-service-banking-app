@@ -1,44 +1,52 @@
-<div class="container">
-
-  <mat-card class="shadow-none">
-
-    <form [formGroup]="jobForm" (ngSubmit)="submit()">
-
-      <mat-card-content>
-
-        <div fxLayout="column">
-
-           <mat-form-field appearance="outline" >
-            <mat-label>Job Name</mat-label>
-            <input matInput required formControlName="displayName">
-            <mat-error *ngIf="jobForm.controls.displayName.hasError('required')">
-              Job Name is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline" >
-            <mat-label>Cron Expression</mat-label>
-            <input matInput required formControlName="cronExpression">
-            <mat-error *ngIf="jobForm.controls.cronExpression.hasError('required')">
-              Cron Expression is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
-
-          <mat-checkbox labelPosition="before" formControlName="active">
-            Is job active?
-          </mat-checkbox>
-  
-        </div>
-
-        <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-          <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-          <button mat-raised-button color="primary" [disabled]="!jobForm.valid" *mifosxHasPermission="'UPDATE_SCHEDULER'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
-        </mat-card-actions>
-  
-      </mat-card-content>
-
-    </form>
-
-  </mat-card>
-
-</div>
+<section class="scheduler-workspace">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">OPERATIONS / SCHEDULED PROCESSING</p>
+      <h1>Edit scheduled job<span>.</span></h1>
+      <p>{{ jobData?.displayName }}</p>
+    </div>
+  </header>
+  <form class="bc-panel" [formGroup]="jobForm" (ngSubmit)="submit()">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Schedule settings</h2>
+        <p>Required fields are marked *. Changes apply when saved.</p>
+      </div>
+    </header>
+    <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+    <p class="bc-alert" *ngIf="!canEdit">You have read-only access to this job.</p>
+    <fieldset class="scheduler-fields" [disabled]="saving || !canEdit">
+      <label class="bc-field" for="scheduler-name"
+        >Job name *<input id="scheduler-name" formControlName="displayName" required />
+        <span class="field-error" *ngIf="jobForm.controls.displayName.touched && jobForm.controls.displayName.invalid"
+          >Enter a job name.</span
+        ></label
+      >
+      <label class="bc-field" for="scheduler-cron"
+        >Cron expression *<input
+          id="scheduler-cron"
+          formControlName="cronExpression"
+          required
+          aria-describedby="cron-help"
+        />
+        <span id="cron-help">Seconds, minutes, hours, day, month, weekday and optional year.</span>
+        <span
+          class="field-error"
+          *ngIf="jobForm.controls.cronExpression.touched && jobForm.controls.cronExpression.invalid"
+          >Enter a six- or seven-field schedule.</span
+        ></label
+      >
+      <label class="scheduler-check"
+        ><input type="checkbox" formControlName="active" />Enable this job's schedule</label
+      >
+    </fieldset>
+    <footer class="scheduler-footer">
+      <a *ngIf="!saving" class="bc-button bc-button-secondary" [routerLink]="['../']"
+        ><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</a
+      >
+      <button type="submit" class="bc-button bc-button-primary" [disabled]="saving || jobForm.invalid || !canEdit">
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ saving ? 'Saving…' : 'Save changes' }}
+      </button>
+    </footer>
+  </form>
+</section>

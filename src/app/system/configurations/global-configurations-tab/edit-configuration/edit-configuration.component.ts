@@ -1,96 +1,107 @@
-/** Angular Imports */
-import { Component, OnInit } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { UntypedFormBuilder, UntypedFormGroup, Validators, AbstractControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { SettingsService } from 'app/settings/settings.service';
-
-/** Custom Services */
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SystemService } from '../../../system.service';
 
-/**
- * Edit Configuration Component
- */
 @Component({
   selector: 'mifosx-edit-configuration',
   templateUrl: './edit-configuration.component.html',
-  styleUrls: ['./edit-configuration.component.scss']
+  styleUrls: ['./edit-configuration.component.scss'],
 })
-export class EditConfigurationComponent implements OnInit {
-
-  /** Minimum transaction date allowed. */
-  minDate = new Date(2000, 0, 1);
-  /** Maximum transaction date allowed. */
-  maxDate = new Date();
-
-  /** Global Configuration form. */
+export class EditConfigurationComponent implements OnInit, OnDestroy {
   configurationForm: UntypedFormGroup;
-  /** Configuration. */
   configuration: any;
+  saving = false;
+  error = '';
+  private destroy$ = new Subject<void>();
 
-  /**
-   * Retrieves the configuration data from `resolve`.
-   * @param {FormBuilder} formBuilder Form Builder.
-   * @param {SystemService} systemService System Service.
-   * @param {SettingsService} settingsService Setting Service.
-   * @param {ActivatedRoute} route Activated Route.
-   * @param {Router} router Router for navigation.
-   */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private systemService: SystemService,
-              private settingsService: SettingsService,
-              private route: ActivatedRoute,
-              private router: Router) {
-    this.route.data.subscribe((data: { configuration: any }) => {
-      this.configuration = data.configuration;
-    });
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private systemService: SystemService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private authenticationService: AuthenticationService,
+  ) {
+    this.route.data
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((data: { configuration: any }) => (this.configuration = data.configuration));
   }
-
-  /**
-   * Creates and sets the configuration form.
-   */
+  get canUpdate(): boolean {
+    const permissions = this.authenticationService.getCredentials()?.permissions || [];
+    return permissions.includes('ALL_FUNCTIONS') || permissions.includes('UPDATE_CONFIGURATION');
+  }
   ngOnInit() {
-    this.maxDate = this.settingsService.businessDate;
-    this.createConfigurationForm();
-  }
-
-  /**
-   * Creates and sets the global configuration form.
-   */
-  createConfigurationForm() {
     this.configurationForm = this.formBuilder.group({
-      'name': [{ value: this.configuration.name, disabled: true }, Validators.required],
-      'description': [{ value: this.configuration.description, disabled: true }],
-      'value': [this.configuration.value],
-      'stringValue': [this.configuration.stringValue],
-      'dateValue': [this.configuration.dateValue]
+      value: [
+        this.configuration.value,
+        [
+          (control: AbstractControl) =>
+            control.value == null ||
+            control.value === '' ||
+            (Number.isSafeInteger(Number(control.value)) && Number(control.value) >= 0)
+              ? null
+              : { wholeNumber: true },
+        ],
+      ],
+      stringValue: [this.configuration.stringValue || ''],
+      dateValue: [this.toDateInput(this.configuration.dateValue), [Validators.pattern(/^\d{4}-\d{2}-\d{2}$/)]],
     });
   }
-
-  /**
-   * Submits the global configuration form and updates global configuration,
-   * if successful redirects to view all global configurations.
-   */
-  submit() {
-    if (this.configurationForm.value.value != null || this.configurationForm.value.stringValue != null || this.configurationForm.value.dateValue != null) {
-      const payload = {
-        ...this.configurationForm.value
-      };
-      if (!this.configurationForm.value.stringValue) {
-        delete payload.stringValue;
-      }
-      if (this.configurationForm.value.dateValue != null) {
-        payload.locale = this.settingsService.language.code;
-        payload.dateFormat = this.settingsService.dateFormat;
-      } else {
-        delete payload.dateValue;
-      }
-
-      this.systemService
-        .updateConfiguration(this.configuration.id, payload)
-        .subscribe((response: any) => {
-          this.router.navigate(['../../'], { relativeTo: this.route });
-        });
+  private toDateInput(value: any): string {
+    if (!value) {
+      return '';
     }
+    if (Array.isArray(value)) {
+      return value.map((part, index) => (index ? String(part).padStart(2, '0') : String(part))).join('-');
+    }
+    return String(value).slice(0, 10);
   }
-
+  submit() {
+    if (!this.canUpdate || this.saving) {
+      return;
+    }
+    this.configurationForm.markAllAsTouched();
+    if (this.configurationForm.invalid || this.configurationForm.pristine) {
+      return;
+    }
+    const payload: any = {};
+    for (const name of ['value', 'stringValue', 'dateValue']) {
+      const control = this.configurationForm.get(name);
+      if (!control.dirty) {
+        continue;
+      }
+      if (name === 'dateValue' && !control.value) {
+        this.error = 'Enter a date. This setting does not support clearing its date value.';
+        return;
+      }
+      payload[name] =
+        name === 'value' && control.value !== null && control.value !== '' ? Number(control.value) : control.value;
+    }
+    if (payload.dateValue) {
+      payload.locale = 'en';
+      payload.dateFormat = 'yyyy-MM-dd';
+    }
+    this.saving = true;
+    this.error = '';
+    this.systemService
+      .updateConfiguration(this.configuration.id, payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.saving = false;
+          this.router.navigate(['../../'], { relativeTo: this.route });
+        },
+        error: () => {
+          this.saving = false;
+          this.error = 'The configuration could not be saved. Your entered values have been kept.';
+        },
+      });
+  }
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
 }

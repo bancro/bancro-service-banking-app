@@ -1,63 +1,52 @@
-<div class="container m-b-20" fxLayout="row" fxLayout.lt-md="column" fxLayoutAlign="end" fxLayoutGap="2%">
-  <button mat-raised-button color="primary" [routerLink]="['edit']">
-    <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
-    Edit
-  </button>
-  <button mat-raised-button color="primary" [routerLink]="['viewhistory']"><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon> 
-    View History
-  </button>
-</div>
-
-<div class="container">
-
-  <mat-card class="shadow-none">
-
-    <mat-card-content>
-
-      <div fxLayout="row wrap" class="content">
-
-        <div fxFlex="50%" class="mat-body-strong">
-          Job Name
-        </div>
-
-        <div fxFlex="50%">
-          {{ jobData.displayName }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong">
-          Cron Expression
-        </div>
-
-        <div fxFlex="50%">
-          {{ jobData.cronExpression }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong">
-          Is Active Job?
-        </div>
-
-        <div fxFlex="50%">
-          {{ jobData.active }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong">
-          Follow
-        </div>
-
-        <div fxFlex="50%">
-          <a href="http://www.cronmaker.com/">	Click Here To Generate Cron Expression </a>
-        </div>
-
+<section class="scheduler-workspace">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">OPERATIONS / SCHEDULED PROCESSING</p>
+      <h1>{{ jobData.displayName }}<span>.</span></h1>
+      <p>Review the schedule and inspect previous processing runs.</p>
+    </div>
+    <div class="bc-actions">
+      <a class="bc-button bc-button-secondary" [routerLink]="['../']"
+        ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Back to jobs</a
+      >
+      <a class="bc-button bc-button-secondary" [routerLink]="['viewhistory']"
+        ><mifosx-bancro-icon icon="history"></mifosx-bancro-icon>Run history</a
+      >
+      <a class="bc-button bc-button-primary" [routerLink]="['edit']" *mifosxHasPermission="'UPDATE_SCHEDULER'"
+        ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit schedule</a
+      >
+    </div>
+  </header>
+  <section class="bc-panel">
+    <header class="bc-panel-heading">
+      <h2>Job details</h2>
+      <span class="status-badge" [class.success]="jobData.active">{{ jobData.active ? 'Active' : 'Inactive' }}</span>
+    </header>
+    <dl class="scheduler-details">
+      <div>
+        <dt>Job name</dt>
+        <dd>{{ jobData.displayName }}</dd>
       </div>
-
-    </mat-card-content>
-
-    <mat-card-actions>
-      <div fxLayout="row" fxLayoutAlign="center" fxLayoutGap="2%" fxLayout.lt-md="column">
-        <button type="button" color="primary" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</button>
+      <div>
+        <dt>Cron expression</dt>
+        <dd>{{ jobData.cronExpression }}</dd>
       </div>
-    </mat-card-actions>
-
-  </mat-card>
-
-</div>
+      <div>
+        <dt>Next run</dt>
+        <dd>{{ jobData.nextRunTime || 'Not scheduled' }}</dd>
+      </div>
+      <div>
+        <dt>Currently running</dt>
+        <dd>{{ jobData.currentlyRunning ? 'Yes' : 'No' }}</dd>
+      </div>
+      <div>
+        <dt>Last run</dt>
+        <dd>{{ jobData.lastRunHistory?.jobRunStartTime || 'Never run' }}</dd>
+      </div>
+      <div>
+        <dt>Last outcome</dt>
+        <dd>{{ jobData.lastRunHistory?.status || 'Not run' }}</dd>
+      </div>
+    </dl>
+  </section>
+</section>

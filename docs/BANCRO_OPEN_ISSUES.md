@@ -1,4 +1,4 @@
-# Current open issues — 5 December 2026
+# Current open issues — 6 December 2026
 
 This is the consolidated follow-up list for the requested backend/frontend push. It supersedes duplicate unchecked continuation entries in historical UI checkpoints. Checked items below describe validated local scope, not whole-application or production sign-off.
 
@@ -21,9 +21,11 @@ This is the consolidated follow-up list for the requested backend/frontend push.
 - [x] **OPEN-06 loan actions/exports:** Make Repayment opened as a popup and Cancel preserved the loan. Repayment schedule CSV downloaded; loan report CSV/PDF contained all 6 matching rows. Hide Accruals pointer/keyboard controls, date guards, stale-result clearing and export layout passed.
 - [x] **OPEN-06 shared PDF formatting:** readable A4 orientation, measured columns, labelled wide-table continuation, repeated headers/row identities, spacing, page numbers and embedded Unicode font. Source decimal precision is retained. Narrow/wide/empty/160-row/precision regressions pass; local loan report downloaded and both pages inspected.
 
+- [x] **OPEN-01 / OPEN-10 scheduler and configuration UI:** native editors, consistent tables/icons, full-width parents, confirmed configuration switches and scheduler request safeguards passed the local build, app/spec/HTML/SCSS checks and 42 focused tests. Configuration directory/editor/Cancel, negative-number validation and 390 px layouts passed browser checks. See BANCRO_SYSTEM_ADMIN_CHECKPOINT_20261206.md; real job execution and configuration writes remain open.
+
 ## Open work (one ID per workstream)
 
-- [ ] **OPEN-01 — Administration:** finish advanced Accounting, System configuration, jobs/services and linked create/edit/error/permission walkthroughs. Complete unavailable two-factor/branding/contact configuration where supported.
+- [ ] **OPEN-01 — Administration:** finish advanced Accounting, System configuration, jobs/services and linked create/edit/error/permission walkthroughs. Complete unavailable two-factor/branding/contact configuration where supported. Scheduler live list/detail/save/history/execution is blocked locally by HTTP 405 (batch-manager mode disabled); mode was not changed. Global configuration real save/approval, Business Date, Workflow Jobs and COB acceptance remain open.
 - [ ] **OPEN-02 — Self service:** implement App configuration and Task management; complete real user provisioning/access acceptance and remaining mobile interactions. Review/Keep editing/footer Cancel and profile/editor/directory 390 px width checks passed on 5 December; original roles and linked customer were retained. The earlier transition concern was not reproduced. Unit/mock save tests do not establish real access provisioning acceptance.
 - [ ] **OPEN-03 — Products:** optional product combinations, all mobile editor interactions and direct restricted-role API rejection acceptance. Existing standard five-family acceptance remains complete. Automatic approval review blocked empty POST/PUT probes because they could modify records; no bypass or live attempt was made.
 - [ ] **OPEN-04 — Teller:** vault allocation/return, close/reopen, cash variance, external failure/recall and remaining office/role acceptance. Existing withdrawal/context/close-blocking and receipt audit checks remain complete.
