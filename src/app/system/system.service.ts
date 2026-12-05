@@ -253,14 +253,14 @@ export class SystemService {
    * @returns {Observable<any>} Fetches Jobs.
    */
   getWorkflowJobNames(): Observable<any> {
-    return this.http.get('/jobs/names');
+    return this.http.get('/jobs/names', { context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) });
   }
 
   /**
    * @returns {Observable<any>} Fetches Jobs.
    */
   getWorkflowJobSteps(jobName: String): Observable<any> {
-    return this.http.get(`/jobs/${jobName}/steps`);
+    return this.http.get(`/jobs/${jobName}/steps`, { context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) });
   }
 
   /**
@@ -281,7 +281,7 @@ export class SystemService {
    * @returns {Observable<any>} Fetches Steps.
    */
   getAvailablesJobSteps(jobCategory: String): Observable<any> {
-    return this.http.get(`/jobs/${jobCategory}/available-steps`);
+    return this.http.get(`/jobs/${jobCategory}/available-steps`, { context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) });
   }
 
   /**

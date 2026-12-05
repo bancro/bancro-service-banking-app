@@ -1,153 +1,213 @@
-import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { UntypedFormControl, Validators } from '@angular/forms';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { UntypedFormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
-import { MatTable } from '@angular/material/table';
-import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
-import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
-import { FormfieldBase } from 'app/shared/form-dialog/formfield/model/formfield-base';
-import { SelectBase } from 'app/shared/form-dialog/formfield/model/select-base';
+import { forkJoin, Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
 import { SystemService } from 'app/system/system.service';
-import { JobStep } from './workflow-diagram/workflow-diagram.component';
+
+interface WorkflowStep {
+  stepName: string;
+  order: number;
+  stepDescription?: string;
+}
 
 @Component({
   selector: 'mifosx-workflow-jobs',
   templateUrl: './workflow-jobs.component.html',
-  styleUrls: ['./workflow-jobs.component.scss']
+  styleUrls: ['./workflow-jobs.component.scss'],
 })
-export class WorkflowJobsComponent implements OnInit {
-  stepOrderHasChanged = false;
-
-  jobNameOptions: any = [];
-  jobStepsData: any = [];
-  jobAvailableStepsData: any = [];
-  jobStepsDataBase: any = [];
-  jobStepName: String = null;
-
-  jobName = new UntypedFormControl('', Validators.required);
-
-  @ViewChild('table') table: MatTable<JobStep>;
-
-  /** Columns to be displayed in the table. */
-  displayedColumns: string[] = ['stepName', 'stepOrder', 'actions'];
-
-  constructor(private systemService: SystemService,
-    public dialog: MatDialog) {}
-
+export class WorkflowJobsComponent implements OnInit, OnDestroy {
+  jobName = new UntypedFormControl('');
+  stepChoice = new UntypedFormControl('');
+  jobNameOptions: string[] = [];
+  jobStepsData: WorkflowStep[] = [];
+  private savedSteps: WorkflowStep[] = [];
+  private availableSteps: WorkflowStep[] = [];
+  loading = false;
+  pending = false;
+  loaded = false;
+  error = '';
+  notice = '';
+  private destroyed = new Subject<void>();
+  constructor(
+    private systemService: SystemService,
+    private auth: AuthenticationService,
+    public dialog: MatDialog,
+  ) {}
+  get canUpdate(): boolean {
+    const permissions = this.auth.getCredentials()?.permissions || [];
+    return permissions.includes('ALL_FUNCTIONS') || permissions.includes('UPDATE_BATCH_BUSINESS_STEP');
+  }
+  get stepOrderHasChanged(): boolean {
+    return this.jobStepsData.map((s) => s.stepName).join('|') !== this.savedSteps.map((s) => s.stepName).join('|');
+  }
+  get jobAvailableStepsData(): WorkflowStep[] {
+    return this.availableSteps.filter((s) => !this.jobStepsData.some((row) => row.stepName === s.stepName));
+  }
+  get editable(): boolean {
+    return this.canUpdate && this.loaded && !this.loading && !this.pending && !this.error;
+  }
   ngOnInit(): void {
-    this.systemService.getWorkflowJobNames().toPromise()
-    .then(jobNames => {
-      this.jobNameOptions = jobNames.businessJobs.sort(function (a: any, b: any) {
-        return a.stepName - b.stepName;
-      });
-    });
+    this.refresh();
   }
-
-  /**
-   * Get the Workflow Job steps data
-   * @param {string} jobName Value to Workflow Job name.
-   */
-  getWorkflowJobSteps(jobName: string) {
-    this.systemService.getWorkflowJobSteps(jobName).toPromise()
-    .then(data => {
-      this.jobStepName = jobName;
-      this.jobStepsData = data.businessSteps.sort(function (a: JobStep, b: JobStep) {
-        return a.order - b.order;
-      });
-      this.jobStepsDataBase = this.jobStepsData;
-    });
-  }
-
-  dropTable(event: CdkDragDrop<JobStep[]>) {
-    const prevIndex = this.jobStepsData.findIndex((d: JobStep) => d === event.item.data);
-    moveItemInArray(this.jobStepsData, prevIndex, event.currentIndex);
-    this.jobStepsData = [...this.jobStepsData];
-    this.table.renderRows();
-    this.stepOrderHasChanged = true;
-  }
-
-  /**
-   * Delete particular Job Step from Workflow Job
-   */
-  removeJobStep(index: number) {
-    const dialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `this` }
-    });
-    dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
-        this.jobStepsData.splice(index, 1);
-        this.jobStepsData = this.jobStepsData.concat([]);
-        this.jobStepsData = [...this.jobStepsData];
-        this.stepOrderHasChanged = true;
-      }
-    });
-  }
-
-  /**
-   * Add Job Step to Workflow
-   */
-  addJobStep() {
-    if (this.jobStepName != null) {
-      const jobDatas = this.jobStepName.split('_');
-      this.jobAvailableStepsData = [];
-      this.systemService.getAvailablesJobSteps(jobDatas[0]).toPromise()
-      .then(jobData => {
-        this.jobAvailableStepsData = jobData.availableBusinessSteps.sort(function (a: any, b: any) {
-          return a.stepName - b.stepName;
-        });
-
-        const tmpStepsNames: any = [];
-        this.jobStepsData.forEach((step: any) => {
-          return tmpStepsNames.push(step.stepName);
-        });
-
-        if (this.jobAvailableStepsData.length > 0) {
-          this.jobAvailableStepsData = this.jobAvailableStepsData.filter((item: any) => {
-            return (tmpStepsNames.indexOf(item.stepName) < 0);
-          });
-        }
-
-        if (this.jobAvailableStepsData.length > 0) {
-          const frmFields: FormfieldBase[] = [
-            new SelectBase({
-              controlName: 'stepName',
-              label: 'Step',
-              options: { label: 'stepDescription', value: 'stepName', data: this.jobAvailableStepsData },
-              order: 1
-            })
-          ];
-          const data = {
-            title: 'Add Job Step to Workflow',
-            layout: { addButtonText: 'Add' },
-            formfields: frmFields
-          };
-          const stepDialogRef = this.dialog.open(FormDialogComponent, { data });
-          stepDialogRef.afterClosed().subscribe((response: any) => {
-            if (response.data) {
-              this.jobStepsData = this.jobStepsData.concat(response.data.value);
-              this.stepOrderHasChanged = true;
-            }
-          });
-        }
-      });
+  refresh(): void {
+    if (this.loading || this.pending || this.stepOrderHasChanged) {
+      return;
     }
+    this.loading = true;
+    this.loaded = false;
+    this.error = '';
+    this.systemService
+      .getWorkflowJobNames()
+      .pipe(takeUntil(this.destroyed))
+      .subscribe({
+        next: (data) => {
+          this.jobNameOptions = [...(data.businessJobs || [])].sort((a, b) => a.localeCompare(b));
+          this.loading = false;
+          if (this.jobNameOptions.includes(this.jobName.value)) {
+            this.loadSteps();
+          } else {
+            this.jobName.setValue('');
+            this.jobStepsData = [];
+            this.savedSteps = [];
+          }
+        },
+        error: (response) => this.fail(response),
+      });
   }
-
-  saveChanges() {
-    // Set the new Order
-    let stepOrder = 1;
-    this.jobStepsData.forEach((jobStep: JobStep) => {
-      jobStep.order = stepOrder++;
-    });
-
-    const payload = {
-      'businessSteps': this.jobStepsData
-    };
-
-    this.systemService.putWorkflowJobSteps(this.jobStepName, payload).toPromise()
-    .then(data => {
-      this.stepOrderHasChanged = false;
-    });
+  selectJob(): void {
+    if (this.loading || this.pending || this.stepOrderHasChanged) {
+      return;
+    }
+    this.notice = '';
+    this.loadSteps();
   }
-
+  private loadSteps(): void {
+    const name = this.jobName.value;
+    if (!name || !this.jobNameOptions.includes(name)) {
+      return;
+    }
+    this.loading = true;
+    this.loaded = false;
+    this.error = '';
+    this.jobStepsData = [];
+    this.savedSteps = [];
+    this.stepChoice.setValue('');
+    forkJoin([
+      this.systemService.getWorkflowJobSteps(name),
+      this.systemService.getAvailablesJobSteps(name.split('_')[0]),
+    ])
+      .pipe(takeUntil(this.destroyed))
+      .subscribe({
+        next: ([configured, available]) => {
+          this.savedSteps = [...(configured.businessSteps || [])]
+            .map((step) => ({ ...step }))
+            .sort((a, b) => a.order - b.order);
+          this.jobStepsData = this.savedSteps.map((step) => ({ ...step }));
+          this.availableSteps = [...(available.availableBusinessSteps || [])].sort((a, b) =>
+            a.stepName.localeCompare(b.stepName),
+          );
+          this.loading = false;
+          this.loaded = true;
+        },
+        error: (response) => this.fail(response),
+      });
+  }
+  private fail(response: any): void {
+    this.loading = false;
+    this.loaded = false;
+    this.error =
+      response?.error?.userMessageGlobalisationCode === 'error.msg.invalid.instance.type'
+        ? 'Workflow configuration is unavailable on this server. Open the batch-processing server to manage it.'
+        : 'Workflow configuration could not be loaded. Refresh to try again.';
+  }
+  move(index: number, direction: number): void {
+    const target = index + direction;
+    if (
+      !this.editable ||
+      index < 0 ||
+      index >= this.jobStepsData.length ||
+      target < 0 ||
+      target >= this.jobStepsData.length
+    ) {
+      return;
+    }
+    const steps = [...this.jobStepsData];
+    [steps[index], steps[target]] = [steps[target], steps[index]];
+    this.jobStepsData = steps.map((step, i) => ({ ...step, order: i + 1 }));
+  }
+  addJobStep(): void {
+    if (!this.editable) {
+      return;
+    }
+    const step = this.jobAvailableStepsData.find((item) => item.stepName === this.stepChoice.value);
+    if (!step) {
+      return;
+    }
+    this.jobStepsData = [...this.jobStepsData, { ...step, order: this.jobStepsData.length + 1 }];
+    this.stepChoice.setValue('');
+  }
+  removeJobStep(index: number): void {
+    if (!this.editable || index < 0 || index >= this.jobStepsData.length) {
+      return;
+    }
+    this.jobStepsData = this.jobStepsData.filter((_, i) => i !== index).map((step, i) => ({ ...step, order: i + 1 }));
+  }
+  cancel(): void {
+    if (this.pending || this.loading) {
+      return;
+    }
+    this.jobStepsData = this.savedSteps.map((step) => ({ ...step }));
+    this.stepChoice.setValue('');
+    this.notice = 'Unsaved changes discarded.';
+  }
+  saveChanges(): void {
+    if (!this.editable || !this.stepOrderHasChanged || !this.jobStepsData.length) {
+      return;
+    }
+    const name = this.jobName.value;
+    const payload = { businessSteps: this.jobStepsData.map((step, i) => ({ stepName: step.stepName, order: i + 1 })) };
+    this.pending = true;
+    this.dialog
+      .open(ConfirmationDialogComponent, {
+        width: '560px',
+        maxWidth: '95vw',
+        data: {
+          heading: 'Update workflow',
+          type: 'warning',
+          dialogContext:
+            'Submit the ' + payload.businessSteps.length + ' configured steps for ' + name + ' in the displayed order',
+        },
+      })
+      .afterClosed()
+      .pipe(takeUntil(this.destroyed))
+      .subscribe((response) => {
+        if (!response?.confirm) {
+          this.pending = false;
+          return;
+        }
+        this.systemService
+          .putWorkflowJobSteps(name, payload)
+          .pipe(takeUntil(this.destroyed))
+          .subscribe({
+            next: () => {
+              this.pending = false;
+              this.notice =
+                'Request submitted. The list shows confirmed server steps; pending approvals may not appear yet.';
+              this.loadSteps();
+            },
+            error: () => {
+              this.pending = false;
+              this.error =
+                'The update could not be confirmed. Your edits are retained. Cancel and refresh to check the saved workflow before retrying.';
+            },
+          });
+      });
+  }
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
+  }
 }

@@ -25,6 +25,8 @@ This is the consolidated follow-up list for the requested backend/frontend push.
 
 - [x] **OPEN-01 / OPEN-10 business dates and COB status:** separate native date editors, correct update permission/type, confirmation/Cancel, 390 px layout and cancellable non-overlapping COB polling passed build/type/template/style checks and 25 focused tests. No real processing date or job was changed. See BANCRO_BUSINESS_DATE_CHECKPOINT_20261206.md.
 
+- [x] **OPEN-01 / OPEN-10 workflow editor controls:** native selector/table, independent Cancel state, ordered step editing, backend-matched update permission, guarded confirmation/save and error recovery passed all six local gates and 20 focused tests. Desktop/390 px unavailable-server layout verified. Real populated workflow/approval/execution remains open. See BANCRO_WORKFLOW_CHECKPOINT_20261206.md.
+
 ## Open work (one ID per workstream)
 
 - [ ] **OPEN-01 — Administration:** finish advanced Accounting, System configuration, jobs/services and linked create/edit/error/permission walkthroughs. Complete unavailable two-factor/branding/contact configuration where supported. Scheduler live list/detail/save/history/execution is blocked locally by HTTP 405 (batch-manager mode disabled); mode was not changed. Global configuration and Business Date real save/approval, Workflow Jobs, COB processing and locked-loan acceptance remain open; the checked date editor and polling controls are complete.
