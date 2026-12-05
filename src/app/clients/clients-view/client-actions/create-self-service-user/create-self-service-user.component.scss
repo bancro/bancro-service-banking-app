@@ -12,8 +12,8 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-* {
-  -webkit-box-sizing: border-box;
-  -moz-box-sizing: border-box;
+input,
+button,
+label {
   box-sizing: border-box;
 }

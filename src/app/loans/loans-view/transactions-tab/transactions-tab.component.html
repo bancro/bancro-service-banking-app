@@ -8,7 +8,7 @@
   </header>
 
   <div class="transaction-buttons" *ngIf="checkStatus()">
-    <mat-checkbox [formControl]="hideAccrualsParam" (click)="hideAccruals()" class="accruals"
+    <mat-checkbox [formControl]="hideAccrualsParam" (change)="hideAccruals()" class="accruals"
       >Hide Accruals</mat-checkbox
     >
     <button mat-raised-button color="primary" class="transaction-button" [routerLink]="['export']">

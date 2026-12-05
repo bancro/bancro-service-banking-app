@@ -1,10 +1,11 @@
-.import-button {
-  border-color: #c7c5c5 !important;
-  color: #454745 !important;
+.import-button,
+.mat-button-base.import-button {
+  border-color: #c7c5c5;
+  color: #454745;
 }
 
 .search-field {
-  height: 48px !important;
+  height: 48px;
 }
 
 

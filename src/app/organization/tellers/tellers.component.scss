@@ -1,11 +1,3 @@
-table {
-  width: 100%;
-
-  .select-row:hover {
-    cursor: pointer;
-  }
-}
-
 .container {
   .action-button {
     margin-left: auto;
@@ -46,6 +38,12 @@ table {
 }
 
 table {
+  width: 100%;
+
+  .select-row:hover {
+    cursor: pointer;
+  }
+
   border: none;
 
   tr.select-row:hover {

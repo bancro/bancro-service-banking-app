@@ -82,7 +82,7 @@ export class ClientRecordsDialogComponent implements OnInit, OnDestroy {
       case 'savings':
         return [...base, 'savings-accounts', row.id, 'transactions'];
       case 'fixed':
-        return [...base, 'fixed-deposits-account', row.id];
+        return [...base, 'fixed-deposits-accounts', row.id, 'interest-rate-chart'];
       case 'recurring':
         return [...base, 'recurringdeposits', row.id, 'interest-rate-chart'];
       case 'shares':

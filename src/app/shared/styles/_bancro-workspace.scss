@@ -1,5 +1,13 @@
 $ink: #183e2d;
 
+.bc-checkbox input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 3px;
+  accent-color: #28563a;
+}
+
 .bc-workspace {
   box-sizing: border-box;
   padding: 28px;
@@ -112,7 +120,7 @@ $ink: #183e2d;
   color: #718176;
 }
 
-.bc-field input[readonly] {
+.bc-field [readonly] {
   background: #f6f8f4;
 }
 
@@ -252,14 +260,6 @@ $ink: #183e2d;
   font-size: 13px;
   line-height: 1.7;
   margin-top: 20px;
-}
-
-.bc-checkbox input {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  margin-top: 3px;
-  accent-color: #28563a;
 }
 
 .bc-summary {

@@ -156,4 +156,37 @@ describe('Customer account actions and SVG icons', () => {
     fixture.destroy();
     expect(pending.observers.length).toBe(0);
   });
+  it('names each visible account action and prevents the row destination overriding it', () => {
+    const router = TestBed.inject(Router);
+    const navigate = spyOn(router, 'navigateByUrl').and.returnValue(Promise.resolve(true));
+    const page: HTMLElement = fixture.nativeElement;
+    const buttons = Array.from(page.querySelectorAll<HTMLButtonElement>('.account-action-button'));
+    expect(buttons.length).toBeGreaterThan(3);
+    expect(buttons.every(button => !!button.getAttribute('aria-label'))).toBe(true);
+    for (const action of ['Deposit', 'Withdrawal']) {
+      navigate.calls.reset();
+      page.querySelector<HTMLButtonElement>('button[aria-label="' + action + '"]').click();
+      expect(navigate).toHaveBeenCalledTimes(1);
+      expect(router.serializeUrl(navigate.calls.mostRecent().args[0] as any))
+        .toContain('/savings-accounts/31/actions/' + action);
+    }
+  });
+  it('keeps savings approval actions distinct from opening the parent account', () => {
+    fixture.componentInstance.savingAccounts = [{
+      id: 32, accountNo: 'S000032', productName: 'Savings',
+      status: { code: 'savingsAccountStatusType.approved', active: false, submittedAndPendingApproval: false },
+      depositType: { value: 'Savings' }
+    }];
+    fixture.detectChanges();
+    const router = TestBed.inject(Router);
+    const navigate = spyOn(router, 'navigateByUrl').and.returnValue(Promise.resolve(true));
+    for (const action of ['Undo Approval', 'Activate']) {
+      navigate.calls.reset();
+      fixture.nativeElement.querySelector('button[aria-label="' + action + '"]').click();
+      expect(navigate).toHaveBeenCalledTimes(1);
+      expect(decodeURIComponent(router.serializeUrl(navigate.calls.mostRecent().args[0] as any)))
+        .toContain('/savings-accounts/32/actions/' + action);
+    }
+  });
+
 });

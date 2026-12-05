@@ -3,7 +3,9 @@ import { Injectable } from '@angular/core';
 import { Resolve, ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
-import { Observable } from 'rxjs';
+import { forkJoin, Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { UsersService } from 'app/users/users.service';
 
 /** Custom Services */
 import { ClientsService } from '../clients.service';
@@ -20,7 +22,8 @@ export class ClientActionsResolver implements Resolve<Object> {
    * @param {ProductsService} productsService Products Service
    */
   constructor(private clientsService: ClientsService,
-    private productsService: ProductsService) { }
+    private productsService: ProductsService,
+    private usersService: UsersService) { }
 
   /**
    * Returns the clients actions data.
@@ -57,7 +60,10 @@ export class ClientActionsResolver implements Resolve<Object> {
       case 'Reject Transfer':
         return this.clientsService.getClientTransferProposalDate(clientId);
       case 'Create Self Service User':
-        return this.clientsService.getClientData(clientId);
+        return forkJoin({
+          client: this.clientsService.getClientData(clientId),
+          usersTemplate: this.usersService.getUsersTemplate()
+        }).pipe(map(selfServiceSetup => ({ selfServiceSetup })));
       default:
         return undefined;
     }

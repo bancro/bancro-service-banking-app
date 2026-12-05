@@ -17,6 +17,7 @@ export class CreateUserComponent implements OnDestroy {
   editing: boolean;
   unavailable: boolean;
   user: any;
+  sourceClient: any;
   offices: any[];
   roles: any[];
   selectedClients: any[];
@@ -45,17 +46,21 @@ export class CreateUserComponent implements OnDestroy {
     this.editing = data.editorMode === 'edit';
     this.user = this.editing ? data.user : null;
     this.unavailable = this.editing && this.user?.isSelfServiceUser !== true;
-    this.offices = data.usersTemplate?.allowedOffices || [];
+    const setup = data.clientActionData?.selfServiceSetup;
+    this.sourceClient = !this.editing && Number.isSafeInteger(setup?.client?.id) && setup.client.id > 0
+      ? setup.client : null;
+    const template = setup?.usersTemplate || data.usersTemplate;
+    this.offices = template?.allowedOffices || [];
     // Never offer staff/administrator roles as a fallback for customer access.
-    this.roles = data.usersTemplate?.selfServiceRoles || [];
-    this.selectedClients = [...(this.user?.clients || [])];
+    this.roles = template?.selfServiceRoles || [];
+    this.selectedClients = this.sourceClient ? [this.sourceClient] : [...(this.user?.clients || [])];
     const nameRules = [Validators.required, Validators.maxLength(100), Validators.pattern(/\S/)];
     this.form = builder.group({
       username: [this.user?.username || '', [...nameRules, Validators.pattern(/^\S+$/)]],
-      firstname: [this.user?.firstname || '', nameRules],
-      lastname: [this.user?.lastname || '', nameRules],
+      firstname: [this.user?.firstname || this.sourceClient?.firstname || '', nameRules],
+      lastname: [this.user?.lastname || this.sourceClient?.lastname || '', nameRules],
       email: [this.user?.email || '', [Validators.email, Validators.maxLength(100)]],
-      officeId: [this.user?.officeId || '', Validators.required],
+      officeId: [this.user?.officeId || this.sourceClient?.officeId || '', Validators.required],
       roles: [(this.user?.selectedRoles || []).map((role: any) => role.id), Validators.required],
     });
     if (!this.editing) {
@@ -69,12 +74,16 @@ export class CreateUserComponent implements OnDestroy {
     return (
       !this.unavailable &&
       this.form.valid &&
+      this.offices.some(office => Number(office.id) === Number(this.form.value.officeId)) &&
       this.selectedClients.length > 0 &&
       selectedRoles.length > 0 &&
       selectedRoles.every((id) => this.roles.some((role) => role.id === id))
     );
   }
   get cancelRoute(): any[] {
+    if (this.sourceClient) {
+      return ['/clients', this.sourceClient.id, 'general'];
+    }
     return this.editing && this.user ? ['/self-service/users/view', this.user.id] : ['/self-service/users'];
   }
   toggleRole(id: number, checked: boolean) {

@@ -88,6 +88,7 @@ export class ShellComponent implements OnInit, OnDestroy {
       ) ||
       /^\/self-service\/users\/view\/[^/]+(?:\/edit)?(?:[?#].*)?$/.test(this.router.url) ||
       /^\/clients(?:[?#].*)?$/.test(this.router.url) ||
+      /^\/clients\/[^/]+\/actions\/(?:Create%20Self%20Service%20User|Create Self Service User)(?:[?#].*)?$/.test(this.router.url) ||
       /^\/clients\/[^/]+\/loans-accounts\/\d+(?:\/|$)/.test(this.router.url)
     );
   }

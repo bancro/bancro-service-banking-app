@@ -333,6 +333,8 @@
           <th mat-header-cell class="center" *matHeaderCellDef>Actions</th>
           <td mat-cell class="center" *matCellDef="let element">
             <button
+              aria-label="Deposit"
+              matTooltip="Deposit"
               *ngIf="element.status.active"
               class="account-action-button"
               mat-raised-button
@@ -343,6 +345,8 @@
               <mifosx-bancro-icon aria-hidden="true" icon="arrow-up"></mifosx-bancro-icon>
             </button>
             <button
+              aria-label="Withdrawal"
+              matTooltip="Withdrawal"
               *ngIf="element.status.active"
               class="account-action-button"
               mat-raised-button
@@ -353,6 +357,8 @@
               <mifosx-bancro-icon aria-hidden="true" icon="arrow-down"></mifosx-bancro-icon>
             </button>
             <button
+              aria-label="Approve"
+              matTooltip="Approve"
               *ngIf="element.status.submittedAndPendingApproval"
               class="account-action-button"
               mat-raised-button
@@ -363,6 +369,9 @@
               <mifosx-bancro-icon aria-hidden="true" icon="check"></mifosx-bancro-icon>
             </button>
             <button
+              (click)="routeEdit($event)"
+              aria-label="Undo Approval"
+              matTooltip="Undo Approval"
               *ngIf="!element.status.submittedAndPendingApproval && !element.status.active"
               class="account-action-button"
               mat-raised-button
@@ -372,6 +381,9 @@
               <mifosx-bancro-icon aria-hidden="true" icon="undo"></mifosx-bancro-icon>
             </button>
             <button
+              (click)="routeEdit($event)"
+              aria-label="Activate"
+              matTooltip="Activate"
               *ngIf="!element.status.submittedAndPendingApproval && !element.status.active"
               class="account-action-button"
               mat-raised-button
@@ -448,6 +460,8 @@
           <th mat-header-cell class="center" *matHeaderCellDef>Actions</th>
           <td mat-cell class="center" *matCellDef="let element">
             <button
+              aria-label="Approve"
+              matTooltip="Approve"
               *ngIf="element.status.submittedAndPendingApproval"
               class="account-action-button"
               mat-raised-button
@@ -458,6 +472,9 @@
               <mifosx-bancro-icon aria-hidden="true" icon="check"></mifosx-bancro-icon>
             </button>
             <button
+              (click)="routeEdit($event)"
+              aria-label="Undo Approval"
+              matTooltip="Undo Approval"
               *ngIf="!element.status.submittedAndPendingApproval && !element.status.active"
               class="account-action-button"
               mat-raised-button
@@ -467,6 +484,9 @@
               <mifosx-bancro-icon aria-hidden="true" icon="undo"></mifosx-bancro-icon>
             </button>
             <button
+              (click)="routeEdit($event)"
+              aria-label="Activate"
+              matTooltip="Activate"
               *ngIf="!element.status.submittedAndPendingApproval && !element.status.active"
               class="account-action-button"
               mat-raised-button
@@ -546,6 +566,9 @@
           <td mat-cell class="center" *matCellDef="let element">
             <ng-container *ngIf="element.status.submittedAndPendingApproval">
               <button
+              (click)="routeEdit($event)"
+              aria-label="Approve"
+              matTooltip="Approve"
                 class="account-action-button"
                 mat-raised-button
                 *mifosxHasPermission="'APPROVE_SAVINGSACCOUNT'"
@@ -557,6 +580,8 @@
             </ng-container>
             <ng-container *ngIf="!element.status.submittedAndPendingApproval && !element.status.active">
               <button
+              aria-label="Undo Approval"
+              matTooltip="Undo Approval"
                 class="account-action-button"
                 mat-raised-button
                 color="primary"
@@ -567,6 +592,8 @@
                 <mifosx-bancro-icon aria-hidden="true" icon="undo"></mifosx-bancro-icon>
               </button>
               <button
+              aria-label="Activate"
+              matTooltip="Activate"
                 class="account-action-button"
                 mat-raised-button
                 color="primary"
@@ -646,6 +673,8 @@
           <th mat-header-cell class="center" *matHeaderCellDef>Actions</th>
           <td mat-cell class="center" *matCellDef="let element">
             <button
+              aria-label="Approve"
+              matTooltip="Approve"
               *ngIf="element.status.submittedAndPendingApproval"
               class="account-action-button"
               mat-raised-button
@@ -656,6 +685,8 @@
               <mifosx-bancro-icon aria-hidden="true" icon="check"></mifosx-bancro-icon>
             </button>
             <button
+              aria-label="Undo Approval"
+              matTooltip="Undo Approval"
               *ngIf="!element.status.submittedAndPendingApproval && !element.status.active"
               class="account-action-button"
               mat-raised-button
@@ -666,6 +697,8 @@
               <mifosx-bancro-icon aria-hidden="true" icon="undo"></mifosx-bancro-icon>
             </button>
             <button
+              aria-label="Activate"
+              matTooltip="Activate"
               *ngIf="!element.status.submittedAndPendingApproval && !element.status.active"
               class="account-action-button"
               mat-raised-button

@@ -1,3 +1,24 @@
+
+
+.gl-account-tree {
+  ul,
+  li {
+    margin-top: 0;
+    margin-bottom: 0;
+    list-style-type: none;
+  }
+
+  li {
+    span {
+      cursor: pointer;
+    }
+  }
+
+  .gl-account-tree-invisible {
+    display: none;
+  }
+}
+
 .container {
   .action-button {
     margin-left: auto;
@@ -65,25 +86,6 @@ th.mat-header-cell {
 
 tr.mat-header-row {
   height: 50px;
-}
-
-.gl-account-tree {
-  ul,
-  li {
-    margin-top: 0;
-    margin-bottom: 0;
-    list-style-type: none;
-  }
-
-  li {
-    span {
-      cursor: pointer;
-    }
-  }
-
-  .gl-account-tree-invisible {
-    display: none;
-  }
 }
 
 .content {

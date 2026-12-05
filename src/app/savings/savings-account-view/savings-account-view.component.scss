@@ -4,6 +4,11 @@
   width: 90%;
   padding: 0;
 
+  i,
+  img:hover {
+    cursor: pointer;
+  }
+
   .header {
     padding: 1%;
 
@@ -56,11 +61,6 @@
         text-align: left;
       }
     }
-  }
-
-  i,
-  img:hover {
-    cursor: pointer;
   }
 }
 

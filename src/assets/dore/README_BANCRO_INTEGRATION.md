@@ -1,3 +1,7 @@
+# Historical Dore reference
+
+The active application uses the approved shared Bancro styles and Inter typography. The unused legacy stylesheet is preserved at `docs/design-reference/legacy-dore.scss`; it is not imported by the application. The integration notes below describe the earlier design only.
+
 # Bancro Dore UI integration — MVP12.9 full conformance
 
 The Dore light/bluenavy template supplied by the user is the visual source of truth for the **authenticated** Bancro frontend.

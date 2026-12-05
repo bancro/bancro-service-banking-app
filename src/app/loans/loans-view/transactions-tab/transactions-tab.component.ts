@@ -1,4 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UntypedFormControl } from '@angular/forms';
 import { MatPaginator } from '@angular/material/paginator';
@@ -15,7 +16,8 @@ import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/conf
   templateUrl: './transactions-tab.component.html',
   styleUrls: ['./transactions-tab.component.scss']
 })
-export class TransactionsTabComponent implements OnInit {
+export class TransactionsTabComponent implements OnInit, OnDestroy {
+  private routeSubscription: Subscription;
 
   /** Loan Details Data */
   transactions: any;
@@ -42,10 +44,10 @@ export class TransactionsTabComponent implements OnInit {
     private dialog: MatDialog,
     private loansService: LoansService,
     private settingsService: SettingsService) {
-    this.route.parent.parent.data.subscribe((data: { loanDetailsData: any }) => {
-      this.transactions = data.loanDetailsData.transactions;
-      this.tempTransaction = data.loanDetailsData.transactions;
+    this.routeSubscription = this.route.parent.parent.data.subscribe((data: { loanDetailsData: any }) => {
+      this.transactions = data.loanDetailsData.transactions || [];
       this.status = data.loanDetailsData.status.value;
+      if (this.dataSource) { this.setLoanTransactions(this.transactions); }
     });
   }
 
@@ -55,18 +57,18 @@ export class TransactionsTabComponent implements OnInit {
   }
 
   setLoanTransactions(transactions: any) {
-    this.transactions = transactions;
-    this.transactions.forEach((element: any) => {
-      element.date = this.dateUtils.parseDate(element.date);
-    });
+    this.transactions = (transactions || []).map((element: any) => ({
+      ...element, date: this.dateUtils.parseDate(element.date)
+    }));
+    this.tempTransaction = this.transactions.filter((element: any) => !this.isAccrual(element.type));
     this.dataSource = new MatTableDataSource(this.transactions);
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
-    this.tempTransaction.forEach((element: any) => {
-      if (this.isAccrual(element.type)) {
-        this.tempTransaction = this.removeItem(this.tempTransaction, element);
-      }
-    });
+    this.hideAccruals();
+  }
+
+  ngOnDestroy() {
+    this.routeSubscription?.unsubscribe();
   }
 
   /**
@@ -81,7 +83,7 @@ export class TransactionsTabComponent implements OnInit {
   }
 
   hideAccruals() {
-    if (!this.hideAccrualsParam.value) {
+    if (this.hideAccrualsParam.value) {
       this.dataSource.data = this.tempTransaction;
     } else {
       this.dataSource.data = this.transactions;
@@ -91,6 +93,7 @@ export class TransactionsTabComponent implements OnInit {
 
   applyFilter(filterValue: string = '') {
     this.dataSource.filter = filterValue.trim().toLowerCase();
+    this.paginator?.firstPage();
   }
 
   removeItem(arr: any, item: any) {
@@ -181,7 +184,7 @@ export class TransactionsTabComponent implements OnInit {
       data: { heading: 'Undo Transaction', dialogContext: `Are you sure you want undo the transaction type ${transaction.type.value} with id ${transaction.id}` }
     });
     undoTransactionAccountDialogRef.afterClosed().subscribe((response: { confirm: any }) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         let transactionId = transaction.id;
         if (this.isChargeOff(transaction.type)) {
           transactionId = null;

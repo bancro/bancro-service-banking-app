@@ -4,6 +4,10 @@
   width: 90%;
   padding: 0;
 
+  i:hover {
+    cursor: pointer;
+  }
+
   .header {
     padding: 1%;
 
@@ -31,8 +35,7 @@
       align-self: flex-end;
       width: 300px;
 
-      div,
-      ng-template > div {
+      div {
         background-color: #0a6aac;
 
         p {
@@ -55,10 +58,6 @@
 
   .navigation-tabs {
     overflow: auto;
-  }
-
-  i:hover {
-    cursor: pointer;
   }
 }
 

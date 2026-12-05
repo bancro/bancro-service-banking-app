@@ -101,7 +101,7 @@ describe('Customer record dialogs', () => {
     render();
     const routes = {
       savings: 'savings-accounts',
-      fixed: 'fixed-deposits-account',
+      fixed: 'fixed-deposits-accounts',
       recurring: 'recurringdeposits',
       shares: 'shares-accounts',
       charges: 'charges',
@@ -111,4 +111,14 @@ describe('Customer record dialogs', () => {
       expect(fixture.componentInstance.recordLink({ id: 8 })[2]).toBe(routes[kind]);
     }
   });
+  it('opens a closed fixed deposit at its configured account tab', () => {
+    data.kind = 'fixed';
+    render();
+    expect(fixture.componentInstance.recordLink({ id: 8 })).toEqual([
+      '/clients', '17', 'fixed-deposits-accounts', 8, 'interest-rate-chart'
+    ]);
+    const link: HTMLAnchorElement = fixture.nativeElement.querySelector('tbody a');
+    expect(link.getAttribute('href')).toContain('/fixed-deposits-accounts/1/interest-rate-chart');
+  });
+
 });

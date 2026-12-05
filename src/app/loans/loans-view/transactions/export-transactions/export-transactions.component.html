@@ -1,38 +1,38 @@
-<h2>Bancro loans report</h2>
-<p>Review transactions by date. Export the complete filtered results as CSV or PDF.</p>
-<p role="alert" *ngIf="dateRangeError">{{ dateRangeError }}</p>
-<form class="m-t-20" fxLayout="column" [formGroup]="transactionsReportForm" (ngSubmit)="generate()">
-
-  <div fxLayout="row" fxLayoutGap="3%" fxLayoutAlign="center">
-
-     <mat-form-field appearance="outline"  fxFlex="30%" (click)="fromDatePicker.open()">
-      <mat-label>From Date</mat-label>
-      <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="fromDatePicker" required formControlName="fromDate">
-      <mat-datepicker-toggle matSuffix [for]="fromDatePicker"></mat-datepicker-toggle>
-      <mat-datepicker #fromDatePicker></mat-datepicker>
-      <mat-error>
-        From date is <strong>required</strong>
-      </mat-error>
-    </mat-form-field>
-
-     <mat-form-field appearance="outline"  fxFlex="30%" (click)="toDatePicker.open()">
-      <mat-label>To Date</mat-label>
-      <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="toDatePicker" required formControlName="toDate">
-      <mat-datepicker-toggle matSuffix [for]="toDatePicker"></mat-datepicker-toggle>
-      <mat-datepicker #toDatePicker></mat-datepicker>
-      <mat-error>
-        To date is <strong>required</strong>
-      </mat-error>
-    </mat-form-field>
-
-  </div>
-
-  <div class="generate-button" fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5%">
-    <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-    <button mat-raised-button color="primary" [disabled]="!transactionsReportForm.valid">
-    <mifosx-bancro-icon icon="table" class="m-r-10"></mifosx-bancro-icon>View report</button>
-  </div>
-
-</form>
-
-<mifosx-bancro-report-table *ngIf="dataObject" [dataObject]="dataObject"></mifosx-bancro-report-table>
+<section class="loan-report-workspace">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ACCOUNT ACTIVITY / REPORTS</p>
+      <h2>Loan account report<span>.</span></h2>
+      <p>Review the schedule and transaction activity, then download the complete results.</p>
+    </div>
+    <a class="bc-button bc-button-secondary" [routerLink]="['../']">
+      <mifosx-bancro-icon icon="arrow-left" aria-hidden="true"></mifosx-bancro-icon>Back to transactions
+    </a>
+  </header>
+  <form class="bc-panel" [formGroup]="transactionsReportForm" (ngSubmit)="generate()">
+    <header class="bc-panel-heading">
+      <div><h2>Report dates</h2><p>Account {{ loansAccountId || 'unavailable' }} · Required fields are marked *.</p></div>
+    </header>
+    <p class="bc-alert" role="alert" *ngIf="!loansAccountId">The loan account could not be identified. Return to transactions and reopen this report.</p>
+    <div class="report-date-fields">
+      <label class="bc-field" for="loan-report-from">From date *
+        <input id="loan-report-from" type="date" formControlName="fromDate" [min]="minDate" [max]="maxDate" required
+          [attr.aria-invalid]="transactionsReportForm.controls.fromDate.touched && (transactionsReportForm.controls.fromDate.invalid || !!transactionsReportForm.errors)">
+        <span class="field-error" *ngIf="transactionsReportForm.controls.fromDate.touched && transactionsReportForm.controls.fromDate.hasError('required')">Choose a start date.</span>
+      </label>
+      <label class="bc-field" for="loan-report-to">To date *
+        <input id="loan-report-to" type="date" formControlName="toDate" [min]="minDate" [max]="maxDate" required
+          [attr.aria-invalid]="transactionsReportForm.controls.toDate.touched && (transactionsReportForm.controls.toDate.invalid || !!transactionsReportForm.errors)">
+        <span class="field-error" *ngIf="transactionsReportForm.controls.toDate.touched && transactionsReportForm.controls.toDate.hasError('required')">Choose an end date.</span>
+      </label>
+    </div>
+    <p class="bc-alert" role="alert" *ngIf="dateRangeError">{{ dateRangeError }}</p>
+    <footer class="report-filter-actions">
+      <p>Dates filter transaction activity. The full repayment schedule is included in the table and exports.</p>
+      <button type="submit" class="bc-button bc-button-primary" [disabled]="transactionsReportForm.invalid || !loansAccountId">
+        <mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon>View report
+      </button>
+    </footer>
+  </form>
+  <mifosx-bancro-report-table *ngIf="dataObject" [dataObject]="dataObject"></mifosx-bancro-report-table>
+</section>

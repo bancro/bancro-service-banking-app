@@ -4,6 +4,11 @@
   width: 90%;
   padding: 0;
 
+  i,
+  img:hover {
+    cursor: pointer;
+  }
+
   .header {
     padding: 1%;
 
@@ -57,11 +62,6 @@
         padding: 3px;
       }
     }
-  }
-
-  i,
-  img:hover {
-    cursor: pointer;
   }
 }
 
