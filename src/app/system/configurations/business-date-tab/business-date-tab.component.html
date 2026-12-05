@@ -1,97 +1,74 @@
-<div class="container space">
-
-  <div class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden">
-    <div *ngIf="!isBusinessDateEnabled">
-      <p>The Business Date functionality is not enabled. If you need that, Go to Global Configurations and enable the
-        configuration: <code>{{configurationName}}</code></p>
+<section class="configuration-workspace">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">OPERATIONS / PROCESSING DATES</p>
+      <h1>Business dates<span>.</span></h1>
+      <p>Review the confirmed dates for banking operations and close-of-business processing.</p>
     </div>
-
-    <div *ngIf="isBusinessDateEnabled">
-
-      <mat-card class="shadow-none">
-        <form [formGroup]="businessDateForm">
-          <mat-card-content>
-            <div fxFlexFill fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column" class="space">
-              <div fxFlex="50%">
-                <span fxFlex="40%" class="date-type">User date format: </span>
-                <span fxFlex="60%" class="date-value">{{userDateFormat}}</span>
-              </div>
-            </div>
-
-            <!-- Business Date -->
-            <div fxFlexFill fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
-              <div fxFlex="50%" *ngIf="!isEditInProgress">
-                <span fxFlex="40%" class="date-type">Business Date: </span>
-                <span fxFlex="60%" class="date-value">{{businessDate | dateFormat}}</span>
-              </div>
-
-               <mat-form-field appearance="outline"  (click)="businessDatePicker.open()" *ngIf="isEditInProgress && (dateIndex == 0)">
-                <mat-label>Business Date</mat-label>
-                <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="businessDatePicker"
-                  formControlName="businessDate">
-                <mat-datepicker-toggle matSuffix [for]="businessDatePicker">
-                </mat-datepicker-toggle>
-                <mat-datepicker #businessDatePicker></mat-datepicker>
-                <mat-error *ngIf="businessDateForm.controls.businessDate.hasError('required')">
-                  Business Date is <strong>required</strong>
-                </mat-error>
-              </mat-form-field>
-
-              <div fxLayoutGap="2%" fxFlex="22%" class="options-wrapper">
-                <span *ngIf="isEditInProgress && (dateIndex == 0)">
-                  <button mat-raised-button color="primary" [disabled]="businessDateForm.pristine" (click)="submit()"
-                    *mifosxHasPermission="'UPDATE_BUSINESSDATE'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> 
-                    Submit
-                  </button>
-                  <button mat-raised-button (click)="editInProgressToggle(0)"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> 
-                    Cancel
-                  </button>
-                </span>
-                <button type="button" color="primary" *ngIf="!isEditInProgress" mat-icon-button matTooltip="Edit the Business Date"
-                  matTooltipPosition="above" (click)="editInProgressToggle(0)">
-                  <mifosx-bancro-icon icon="edit" size="lg"></mifosx-bancro-icon>
-                </button>
-              </div>
-            </div>
-
-            <!-- COB Date -->
-            <div fxFlexFill fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
-              <div fxFlex="50%" *ngIf="!isEditInProgress">
-                <span fxFlex="40%" class="date-type">COB Date: </span>
-                <span fxFlex="60%" class="date-value">{{cobDate | dateFormat}}</span>
-              </div>
-
-               <mat-form-field appearance="outline"  (click)="cobDatePicker.open()" *ngIf="isEditInProgress && (dateIndex == 1)">
-                <mat-label>COB Date</mat-label>
-                <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="cobDatePicker"
-                  formControlName="businessDate">
-                <mat-datepicker-toggle matSuffix [for]="cobDatePicker">
-                </mat-datepicker-toggle>
-                <mat-datepicker #cobDatePicker></mat-datepicker>
-                <mat-error *ngIf="businessDateForm.controls.cobDate.hasError('required')">
-                  COB Date is <strong>required</strong>
-                </mat-error>
-              </mat-form-field>
-
-              <div fxLayoutGap="4%" fxFlex="22%" class="options-wrapper">
-                <span *ngIf="isEditInProgress && (dateIndex == 1)">
-                  <button mat-stroked-button color="primary" [disabled]="businessDateForm.pristine" (click)="submit()"
-                    *mifosxHasPermission="'UPDATE_BUSINESSDATE'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> 
-                    Submit
-                  </button>
-                </span>
-                <button mat-button *ngIf="isEditInProgress && (dateIndex == 1)" (click)="editInProgressToggle(1)"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> 
-                  Cancel
-                </button>
-                <button type="button" color="primary" *ngIf="!isEditInProgress" mat-icon-button matTooltip="Edit the COB Date"
-                  matTooltipPosition="above" (click)="editInProgressToggle(1)">
-                  <mifosx-bancro-icon icon="edit" size="lg"></mifosx-bancro-icon>
-                </button>
-              </div>
-            </div>
-          </mat-card-content>
-        </form>
-      </mat-card>
+    <button class="bc-button bc-button-secondary" (click)="refresh()" [disabled]="pending || loading">
+      <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
+    </button>
+  </header>
+  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+  <p class="configuration-notice" role="status" *ngIf="notice">{{ notice }}</p>
+  <p class="configuration-notice" role="status" *ngIf="loading">Loading confirmed processing dates…</p>
+  <p class="configuration-notice" *ngIf="!loading && !error && !isBusinessDateEnabled">
+    Business date processing is disabled. Review <strong>{{ configurationName }}</strong> in Global Configurations.
+  </p>
+  <form [formGroup]="businessDateForm" (ngSubmit)="submit()" *ngIf="isBusinessDateEnabled">
+    <div class="business-date-grid">
+      <section class="bc-panel" *ngFor="let date of dates">
+        <header class="bc-panel-heading">
+          <div>
+            <h2>{{ date.label }}</h2>
+            <p>{{ date.description }}</p>
+          </div>
+        </header>
+        <div class="date-content" *ngIf="editing !== date.key">
+          <p class="confirmed-date">
+            <mifosx-bancro-icon icon="calendar"></mifosx-bancro-icon>{{ confirmedDates[date.key] || 'Unavailable' }}
+          </p>
+          <span class="date-format">Year · month · day</span>
+        </div>
+        <fieldset class="date-content" *ngIf="editing === date.key" [disabled]="pending">
+          <label class="bc-field" [for]="date.key"
+            ><span>{{ date.label }}</span
+            ><input [id]="date.key" type="date" min="2000-01-01" max="2100-01-01" [formControlName]="date.key" /><small
+              class="field-error"
+              *ngIf="businessDateForm.get(date.key).touched && businessDateForm.get(date.key).invalid"
+              >Enter a valid date between 2000-01-01 and 2100-01-01.</small
+            ></label
+          >
+        </fieldset>
+        <footer class="configuration-footer">
+          <button
+            type="button"
+            class="bc-button bc-button-secondary"
+            *ngIf="canUpdate && editing !== date.key"
+            [disabled]="pending || loading || !!error || !!editing"
+            (click)="edit(date.key)"
+          >
+            <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit {{ date.label.toLowerCase() }}
+          </button>
+          <ng-container *ngIf="editing === date.key"
+            ><button type="button" class="bc-button bc-button-secondary" (click)="cancel()" [disabled]="pending">
+              <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+            ><button
+              type="submit"
+              class="bc-button bc-button-primary"
+              [disabled]="
+                pending ||
+                loading ||
+                businessDateForm.get(date.key).invalid ||
+                businessDateForm.get(date.key).value === confirmedDates[date.key]
+              "
+            >
+              <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Confirming…' : 'Review change' }}
+            </button></ng-container
+          >
+          <span class="date-format" *ngIf="!canUpdate">View only</span>
+        </footer>
+      </section>
     </div>
-  </div>
-</div>
+  </form>
+</section>

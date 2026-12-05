@@ -1,5 +1,5 @@
 <section class="container-card bancro-system-tabs">
-  <mat-tab-group #tabGroup mat-align-tabs="center" (selectedTabChange)="onJobTabChange($event)">
+  <mat-tab-group #tabGroup mat-align-tabs="center">
     <mat-tab
       ><ng-template mat-tab-label
         ><mifosx-bancro-icon icon="clock" aria-hidden="true"></mifosx-bancro-icon>Scheduler Jobs</ng-template
@@ -10,13 +10,13 @@
       ><ng-template mat-tab-label
         ><mifosx-bancro-icon icon="sitemap" aria-hidden="true"></mifosx-bancro-icon>Workflow Jobs</ng-template
       >
-      <mifosx-workflow-jobs></mifosx-workflow-jobs>
+      <ng-template matTabContent><mifosx-workflow-jobs></mifosx-workflow-jobs></ng-template>
     </mat-tab>
     <mat-tab
       ><ng-template mat-tab-label
         ><mifosx-bancro-icon icon="calendar" aria-hidden="true"></mifosx-bancro-icon>COB</ng-template
       >
-      <mifosx-cob-workflow [isCatchUpRunning]="isCatchUpRunning"></mifosx-cob-workflow>
+      <ng-template matTabContent><mifosx-cob-workflow></mifosx-cob-workflow></ng-template>
     </mat-tab>
   </mat-tab-group>
 </section>

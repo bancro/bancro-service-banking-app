@@ -1,14 +1,29 @@
 <div class="container m-b-20 space-top" fxLayout="row" fxLayoutGap="20px">
   <div #cobCatchUpStatus>
-    <h2 class="no-m">COB Catch-Up is:<span class="m-l-20 m-r-20">{{ isCatchUpRunning ? 'Running' : 'Inactive' }}</span>
+    <h2 class="no-m">
+      COB Catch-Up is:<span class="m-l-20 m-r-20">{{
+        statusKnown ? (isCatchUpRunning ? 'Running' : 'Inactive') : 'Unavailable'
+      }}</span>
     </h2>
   </div>
-  <button mat-raised-button class="activate" (click)="runCatchUp()" *ngIf="!isCatchUpRunning">
+  <button
+    mat-raised-button
+    class="activate"
+    (click)="runCatchUp()"
+    *ngIf="statusKnown && !isCatchUpRunning"
+    [disabled]="loading || starting"
+  >
     <mifosx-bancro-icon icon="times-circle" class="m-r-10"></mifosx-bancro-icon>
     Run Catch-Up
   </button>
 </div>
 
-<div class="container space-top">
+<p class="container bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+<div class="container">
+  <button class="bc-button bc-button-secondary" [disabled]="loading || starting" (click)="getCOBCatchUpStatus()">
+    <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh status
+  </button>
+</div>
+<div class="container space-top" *ngIf="statusKnown">
   <mifosx-loan-locked></mifosx-loan-locked>
 </div>

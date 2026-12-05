@@ -733,7 +733,7 @@ export class SystemService {
   }
 
   getCOBCatchUpStatus() {
-    return this.http.get(`/loans/is-catch-up-running`);
+    return this.http.get('/loans/is-catch-up-running', { context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) });
   }
 
   runCOBCatchUp() {
