@@ -1,0 +1,219 @@
+<section class="bc-page template-workspace">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">OPERATIONS / TEMPLATES</p>
+      <h1>{{ mode === 'create' ? 'Create a template' : 'Edit template' }}<span>.</span></h1>
+      <p>Design reusable documents and messages for your customers and loan accounts.</p>
+    </div>
+    <button type="button" class="bc-button bc-button-secondary" (click)="cancel()" [disabled]="pending">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>{{ mode === 'edit' ? 'Back to template' : 'Template library' }}
+    </button>
+  </header>
+  <div *ngIf="loading" class="bc-panel bc-state" role="status">Loading template options…</div>
+  <div *ngIf="loadError" class="bc-panel bc-state" role="alert">
+    <p>{{ loadError }}</p>
+    <button type="button" class="bc-button bc-button-secondary" (click)="load()">
+      <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Try again
+    </button>
+  </div>
+  <form *ngIf="form && !loading" [formGroup]="form" (ngSubmit)="submit()">
+    <p *ngIf="!canSave" class="template-notice" role="status">
+      Your role can view this template but cannot save changes.
+    </p>
+    <p *ngIf="notice" class="template-notice" role="status">{{ notice }}</p>
+    <p *ngIf="error" class="bc-alert" role="alert">{{ error }}</p>
+    <section class="bc-panel">
+      <header class="bc-panel-heading">
+        <div>
+          <h2>Template details</h2>
+          <p>Give your template a clear name and choose where it will be used.</p>
+        </div>
+      </header>
+      <fieldset class="template-details" [disabled]="pending || !canSave">
+        <label class="bc-field name-field"
+          ><span>Template name <span aria-hidden="true">*</span></span
+          ><input
+            formControlName="name"
+            maxlength="255"
+            autocomplete="off"
+            required
+            placeholder="e.g. Customer welcome letter"
+          /><small class="field-error" *ngIf="form.get('name').touched && form.get('name').invalid"
+            >Enter a name of up to 255 characters.</small
+          ></label
+        >
+        <label class="bc-field"
+          ><span>Used for <span aria-hidden="true">*</span></span
+          ><select formControlName="entity" (change)="entityChanged()" required>
+            <option *ngFor="let entity of options.entities" [ngValue]="entity.id">
+              {{ entity.name === 'client' ? 'Customers' : entity.name === 'loan' ? 'Loans' : entity.name }}
+            </option>
+          </select></label
+        >
+        <label class="bc-field"
+          ><span>Format <span aria-hidden="true">*</span></span
+          ><select formControlName="type" required>
+            <option *ngFor="let type of options.types" [ngValue]="type.id">{{ type.name }}</option>
+          </select></label
+        >
+      </fieldset>
+      <nav class="template-tabs" aria-label="Template sections">
+        <button
+          type="button"
+          [class.selected]="activeSection === 'content'"
+          [attr.aria-pressed]="activeSection === 'content'"
+          (click)="activeSection = 'content'"
+        >
+          <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon><span>1. Content</span>
+        </button>
+        <button
+          type="button"
+          [class.selected]="activeSection === 'mappings'"
+          [attr.aria-pressed]="activeSection === 'mappings'"
+          (click)="activeSection = 'mappings'"
+        >
+          <mifosx-bancro-icon icon="link"></mifosx-bancro-icon><span>2. Data mappings</span>
+        </button>
+        <button
+          type="button"
+          [class.selected]="activeSection === 'preview'"
+          [attr.aria-pressed]="activeSection === 'preview'"
+          (click)="activeSection = 'preview'"
+        >
+          <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon><span>3. Preview</span>
+        </button>
+      </nav>
+      <section class="template-content" [hidden]="activeSection !== 'content'" aria-label="Template content">
+        <div class="editor-layout">
+          <div class="editor-main">
+            <label class="content-label" for="sms-body">{{ isSms ? 'Message content' : 'Document content' }} *</label>
+            <textarea
+              *ngIf="isSms"
+              id="sms-body"
+              formControlName="text"
+              rows="12"
+              [attr.disabled]="pending || !canSave ? '' : null"
+              placeholder="Write your message and add customer or loan placeholders."
+            ></textarea>
+            <ckeditor
+              *ngIf="!isSms"
+              #ckEditor
+              [editor]="Editor"
+              [config]="editorConfig"
+              formControlName="text"
+              [disabled]="pending || !canSave"
+            ></ckeditor>
+            <small class="field-error" *ngIf="form.get('text').touched && form.get('text').invalid"
+              >Add content before saving.</small
+            >
+          </div>
+          <aside class="placeholder-panel">
+            <h3>Insert a placeholder</h3>
+            <p>Add details that fill automatically when this template is used.</p>
+            <label class="bc-field"
+              ><span>Find a field</span
+              ><input
+                type="search"
+                [value]="parameterSearch"
+                (input)="parameterSearch = $any($event.target).value"
+                placeholder="Search placeholders"
+            /></label>
+            <div class="placeholder-list">
+              <button
+                type="button"
+                *ngFor="let label of parameterLabels"
+                (click)="addText(label)"
+                [disabled]="pending || !canSave"
+              >
+                <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon><span>{{ label }}</span>
+              </button>
+              <p *ngIf="!parameterLabels.length">No matching placeholders.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+      <section class="template-content" [hidden]="activeSection !== 'mappings'" aria-label="Template data mappings">
+        <div class="section-toolbar">
+          <div>
+            <h3>Data mappings</h3>
+            <p>
+              Each unique key supplies data for the placeholders in your template. The default uses your signed-in
+              tenant.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="bc-button bc-button-secondary"
+            (click)="addMapper()"
+            [disabled]="pending || !canSave"
+          >
+            <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Add mapping
+          </button>
+        </div>
+        <p *ngIf="mappers.hasError('duplicate')" class="field-error" role="alert">
+          Each mapping must have a unique key.
+        </p>
+        <fieldset formArrayName="mappers" [disabled]="pending || !canSave">
+          <div class="mapping-row" *ngFor="let mapper of mappers.controls; let i = index" [formGroupName]="i">
+            <span class="mapping-number">{{ i + 1 }}</span
+            ><label class="bc-field"
+              ><span>Key *</span><input formControlName="mapperskey" maxlength="255" required /><small
+                class="field-error"
+                *ngIf="mapper.get('mapperskey').touched && mapper.get('mapperskey').invalid"
+                >Enter a key.</small
+              ></label
+            >
+            <label class="bc-field"
+              ><span>Data source *</span><input formControlName="mappersvalue" maxlength="255" required /><small
+                class="field-error"
+                *ngIf="mapper.get('mappersvalue').touched && mapper.get('mappersvalue').invalid"
+                >Enter a data source.</small
+              ></label
+            >
+            <button
+              type="button"
+              class="bc-button bc-button-secondary"
+              (click)="removeMapper(i)"
+              [attr.aria-label]="'Remove mapping ' + (i + 1)"
+            >
+              <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon><span>Remove</span>
+            </button>
+          </div>
+        </fieldset>
+        <p *ngIf="!mappers.length" class="template-notice">
+          No data mappings. Static content can be saved without a mapping.
+        </p>
+      </section>
+      <section
+        class="template-content preview-stage"
+        [hidden]="activeSection !== 'preview'"
+        aria-label="Template layout preview"
+      >
+        <p class="preview-note">
+          <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>Layout preview · Placeholders are replaced when the
+          template is used with a customer or loan.
+        </p>
+        <article class="template-paper">
+          <pre *ngIf="isSms">{{ form.get('text').value || 'Add message content to see it here.' }}</pre>
+          <div *ngIf="!isSms" [innerHTML]="form.get('text').value"></div>
+          <p *ngIf="!isSms && !form.get('text').value" class="preview-note">Add document content to see it here.</p>
+        </article>
+      </section>
+      <footer class="template-footer">
+        <span>Required fields are marked with an asterisk.</span>
+        <div class="bc-actions">
+          <button type="button" class="bc-button bc-button-secondary" (click)="cancel()" [disabled]="pending">
+            <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+          ><button
+            type="submit"
+            class="bc-button bc-button-primary"
+            *ngIf="canSave"
+            [disabled]="pending || form.invalid"
+          >
+            <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Saving…' : 'Save template' }}
+          </button>
+        </div>
+      </footer>
+    </section>
+  </form>
+</section>

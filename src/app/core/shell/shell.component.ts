@@ -83,7 +83,7 @@ export class ShellComponent implements OnInit, OnDestroy {
         this.router.url,
       ) ||
       /^\/products\/(tax-configurations|delinquency-bucket-configurations)([/?#]|$)/.test(this.router.url) ||
-      /^\/(home|dashboard|activity-trail|teller-workstation|reports|payments|reconciliation|organization\/bulk-import)([/?#]|$)/.test(
+      /^\/(home|dashboard|activity-trail|teller-workstation|reports|payments|reconciliation|templates|organization\/bulk-import)([/?#]|$)/.test(
         this.router.url,
       ) ||
       /^\/system\/(configurations|manage-jobs)(?:[/?#]|$)/.test(this.router.url) ||

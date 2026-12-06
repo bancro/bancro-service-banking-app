@@ -1,59 +1,91 @@
-<div class="container m-b-20" fxLayout="row" fxLayoutAlign="end" fxLayoutGap="20px">
-
-  <button mat-raised-button color="primary" [routerLink]="['edit']" *mifosxHasPermission="'UPDATE_TEMPLATE'">
-    <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
-    Edit
-  </button>
-
-  <button mat-raised-button color="warn" (click)="delete()" *mifosxHasPermission="'DELETE_TEMPLATE'">
-    <mifosx-bancro-icon icon="trash" class="m-r-10"></mifosx-bancro-icon>
-    Delete
-  </button>
-
-</div>
-
-<div class="container">
-
-  <mat-card class="shadow-none">
-
-    <mat-card-content>
-
-      <div fxLayout="row wrap" class="content">
-
-        <div fxFlex="50%" class="mat-body-strong">
-          Name
-        </div>
-
-        <div fxFlex="50%">
-          {{ templateData.name }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong">
-          Entity
-        </div>
-
-        <div fxFlex="50%">
-          {{ templateData.entity }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong">
-          Type
-        </div>
-
-        <div fxFlex="50%">
-          {{ templateData.type }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong">
-          Text
-        </div>
-
-        <div fxFlex="50%" [innerHTML]="templateData.text"></div>
-
+<section class="bc-page template-workspace">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">OPERATIONS / TEMPLATES</p>
+      <h1>{{ templateData?.name || 'Template preview' }}<span>.</span></h1>
+      <p>Review the layout and data mappings before using this template.</p>
+    </div>
+    <div class="bc-actions">
+      <a class="bc-button bc-button-secondary" routerLink="/templates"
+        ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Template library</a
+      ><a *ngIf="templateData && can('UPDATE') && !pending" class="bc-button bc-button-primary" [routerLink]="['edit']"
+        ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit template</a
+      ><button
+        *ngIf="templateData && can('DELETE')"
+        type="button"
+        class="bc-button bc-button-secondary"
+        (click)="delete()"
+        [disabled]="pending || confirming"
+      >
+        <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>{{ pending ? 'Deleting…' : 'Delete' }}
+      </button>
+    </div>
+  </header>
+  <p *ngIf="error" class="bc-alert" role="alert">{{ error }}</p>
+  <div *ngIf="loading" class="bc-panel bc-state" role="status">Loading template…</div>
+  <div *ngIf="!loading && !templateData" class="bc-panel bc-state">
+    <button type="button" class="bc-button bc-button-secondary" (click)="load()">
+      <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Try again
+    </button>
+  </div>
+  <section *ngIf="templateData" class="bc-panel">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Template preview</h2>
+        <p>Placeholders are replaced when this template is used with a customer or loan.</p>
       </div>
-
-    </mat-card-content>
-
-  </mat-card>
-
-</div>
+    </header>
+    <dl class="template-meta">
+      <div>
+        <dt>Used for</dt>
+        <dd>
+          {{
+            templateData.entity === 'client'
+              ? 'Customers'
+              : templateData.entity === 'loan'
+              ? 'Loans'
+              : templateData.entity
+          }}
+        </dd>
+      </div>
+      <div>
+        <dt>Format</dt>
+        <dd>{{ templateData.type }}</dd>
+      </div>
+      <div>
+        <dt>Template reference</dt>
+        <dd>{{ templateData.id }}</dd>
+      </div>
+    </dl>
+    <div class="template-content preview-stage">
+      <article class="template-paper">
+        <pre *ngIf="templateData.type === 'SMS'">{{ templateData.text }}</pre>
+        <div *ngIf="templateData.type !== 'SMS'" [innerHTML]="templateData.text"></div>
+      </article>
+    </div>
+    <details class="template-content">
+      <summary>Data mappings · {{ templateData.mappers?.length || 0 }}</summary>
+      <div class="table-scroll">
+        <table class="bc-table">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Key</th>
+              <th>Data source</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let mapper of templateData.mappers; let i = index">
+              <td>{{ i + 1 }}</td>
+              <td>{{ mapper.mapperkey }}</td>
+              <td>{{ mapper.mappervalue }}</td>
+            </tr>
+            <tr *ngIf="!templateData.mappers?.length">
+              <td colspan="3">This template uses static content.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+</section>

@@ -1,5 +1,7 @@
 # Current open issues — 6 December 2026
 
+- [x] Templates UI checkpoint: native library/editor/preview, signed-in tenant mapping, create/edit/Cancel and 31 focused tests validated. See [Templates evidence](BANCRO_TEMPLATES_CHECKPOINT_20261206.md). Template delivery/merge rendering and SMS delivery remain open.
+
 This is the consolidated follow-up list for the requested backend/frontend push. It supersedes duplicate unchecked continuation entries in historical UI checkpoints. Checked items below describe validated local scope, not whole-application or production sign-off.
 
 ## Validated checkpoint

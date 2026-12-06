@@ -30,17 +30,11 @@ const routes: Routes = [
         {
           path: '',
           component: TemplatesComponent,
-          resolve: {
-            templates: TemplatesResolver
-          }
         },
         {
           path: 'create',
           data: { title: extract('Create Template'), breadcrumb: 'Create Template' },
           component: CreateTemplateComponent,
-          resolve: {
-            createTemplateData: CreateTemplateResolver
-          }
         },
         {
           path: ':id',
@@ -49,23 +43,17 @@ const routes: Routes = [
             {
               path: '',
               component: ViewTemplateComponent,
-              resolve: {
-                template: TemplateResolver
-              }
             },
             {
               path: 'edit',
               component: EditTemplateComponent,
               data: { title: extract('Edit Template'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
-              resolve: {
-                editTemplateData: EditTemplateResolver
-              }
-            }
-          ]
-        }
-      ]
-    }
-  ])
+            },
+          ],
+        },
+      ],
+    },
+  ]),
 ];
 
 /**
@@ -76,11 +64,6 @@ const routes: Routes = [
 @NgModule({
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
-  providers: [
-    TemplatesResolver,
-    TemplateResolver,
-    EditTemplateResolver,
-    CreateTemplateResolver
-  ]
+  providers: [TemplatesResolver, TemplateResolver, EditTemplateResolver, CreateTemplateResolver],
 })
-export class TemplatesRoutingModule { }
+export class TemplatesRoutingModule {}

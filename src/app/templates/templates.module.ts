@@ -13,23 +13,21 @@ import { ViewTemplateComponent } from './view-template/view-template.component';
 import { EditTemplateComponent } from './edit-template/edit-template.component';
 import { CreateTemplateComponent } from './create-template/create-template.component';
 
+import { TemplateEditorComponent } from './template-editor.component';
+
 /**
  * Templates Module
  *
  * Templates components should be declared here.
  */
 @NgModule({
-  imports: [
-    CKEditorModule,
-    SharedModule,
-    DirectivesModule,
-    TemplatesRoutingModule
-  ],
+  imports: [CKEditorModule, SharedModule, DirectivesModule, TemplatesRoutingModule],
   declarations: [
+    TemplateEditorComponent,
     TemplatesComponent,
     ViewTemplateComponent,
     EditTemplateComponent,
     CreateTemplateComponent,
-  ]
+  ],
 })
-export class TemplatesModule { }
+export class TemplatesModule {}
