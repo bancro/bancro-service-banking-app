@@ -1,27 +1,80 @@
-<div class="container m-b-20" fxLayout="row" fxLayoutAlign="end" fxLayoutGap="20px">
-  <button mat-raised-button color="primary" [routerLink]="['edit']">
-    <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
-    Edit
-  </button>
-</div>
-
-<div class="container mat-elevation-z8">
-
-  <table mat-table [dataSource]="dataSource" matSort>
-
-    <ng-container matColumnDef="name">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header> Name </th>
-      <td mat-cell *matCellDef="let configuration"> {{ configuration.name }} </td>
-    </ng-container>
-
-    <ng-container matColumnDef="value">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header> Value </th>
-      <td mat-cell *matCellDef="let configuration"> {{ configuration.value }} </td>
-    </ng-container>
-
-    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-
-  </table>
-
-</div>
+<section class="email-workspace">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">OPERATIONS / EXTERNAL SERVICES</p>
+      <h1>Email settings<span>.</span></h1>
+      <p>Manage the sending account used for outgoing Bancro email.</p>
+    </div>
+    <a class="bc-button bc-button-secondary" [routerLink]="['../']"
+      ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>External services</a
+    >
+  </header>
+  <section class="bc-panel" [attr.aria-busy]="loading">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Outgoing email</h2>
+        <p>SMTP connection and sender identity</p>
+      </div>
+      <a *ngIf="configuration && canUpdate" class="bc-button bc-button-primary" [routerLink]="['edit']"
+        ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit settings</a
+      >
+    </header>
+    <p class="email-state" role="status" *ngIf="loading">Loading email settings…</p>
+    <div class="email-state" role="alert" *ngIf="error">
+      <p>{{ error }}</p>
+      <button type="button" class="bc-button bc-button-secondary" (click)="load()">
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry
+      </button>
+    </div>
+    <ng-container *ngIf="configuration"
+      ><dl class="email-summary">
+        <div>
+          <dt><mifosx-bancro-icon icon="cloud"></mifosx-bancro-icon>SMTP host</dt>
+          <dd>{{ configuration.host || 'Not configured' }}</dd>
+        </div>
+        <div>
+          <dt><mifosx-bancro-icon icon="globe"></mifosx-bancro-icon>Port</dt>
+          <dd>{{ configuration.port || 'Not configured' }}</dd>
+        </div>
+        <div>
+          <dt><mifosx-bancro-icon icon="user"></mifosx-bancro-icon>SMTP username</dt>
+          <dd>{{ configuration.username || 'Not configured' }}</dd>
+        </div>
+        <div>
+          <dt><mifosx-bancro-icon icon="envelope"></mifosx-bancro-icon>Sender email</dt>
+          <dd>{{ configuration.fromEmail || 'Not configured' }}</dd>
+        </div>
+        <div>
+          <dt><mifosx-bancro-icon icon="id-badge"></mifosx-bancro-icon>Sender name</dt>
+          <dd>{{ configuration.fromName || 'Not configured' }}</dd>
+        </div>
+        <div>
+          <dt><mifosx-bancro-icon icon="shield-alt"></mifosx-bancro-icon>Transport security</dt>
+          <dd>{{ configuration.useTLS ? 'TLS enabled' : 'TLS disabled' }}</dd>
+        </div>
+        <div>
+          <dt><mifosx-bancro-icon icon="lock"></mifosx-bancro-icon>Password</dt>
+          <dd>{{ configuration.hasStoredPassword ? 'Stored value protected' : 'Not configured' }}</dd>
+        </div>
+      </dl>
+      <p class="email-note">
+        <mifosx-bancro-icon icon="info"></mifosx-bancro-icon>Saved settings do not confirm delivery. Verify the
+        sending account before sending customer messages.
+      </p>
+      <p class="email-note" *ngIf="!canUpdate">
+        Your role can view these settings but cannot change them.
+      </p></ng-container
+    >
+  </section>
+  <section class="bc-panel email-help">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Templates and delivery</h2>
+        <p>Document and SMS templates are managed separately. Sending saved templates by email is not connected yet.</p>
+      </div>
+      <a class="bc-button bc-button-secondary" routerLink="/templates"
+        ><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon>Template library</a
+      >
+    </header>
+  </section>
+</section>

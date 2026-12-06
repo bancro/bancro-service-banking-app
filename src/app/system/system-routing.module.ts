@@ -196,18 +196,12 @@ const routes: Routes = [
               children: [
                 {
                   path: '',
-                  component: EmailComponent,
-                  resolve: {
-                    emailConfiguration: EmailConfigurationResolver
-                  }
+                  component: EmailComponent
                 },
                 {
                   path: 'edit',
                   component: EditEmailComponent,
-                  data: { title: extract('Edit Email Configuration'), breadcrumb: 'Edit' },
-                  resolve: {
-                    emailConfiguration: EmailConfigurationResolver
-                  }
+                  data: { title: extract('Edit Email Configuration'), breadcrumb: 'Edit' }
                 }
               ]
             },

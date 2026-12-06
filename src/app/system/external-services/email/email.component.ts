@@ -1,52 +1,50 @@
-/** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { MatSort } from '@angular/material/sort';
-import { MatTableDataSource } from '@angular/material/table';
-
-/**
- * Email Configuration Component.
- */
-@Component({
-  selector: 'mifosx-email',
-  templateUrl: './email.component.html',
-  styleUrls: ['./email.component.scss']
-})
-export class EmailComponent implements OnInit {
-
-  /** Email configuration data. */
-  emailConfigurationData: any;
-  /** Columns to be displayed in Email configuration table. */
-  displayedColumns: string[] = ['name', 'value'];
-  /** Data source for Email configuration table. */
-  dataSource: MatTableDataSource<any>;
-
-  /** Sorter for Email configuration table. */
-  @ViewChild(MatSort, { static: true }) sort: MatSort;
-
-  /**
-   * Retrieves the Email configuration data from `resolve`.
-   * @param {ActivatedRoute} route Activated Route.
-   */
-  constructor(private route: ActivatedRoute) {
-    this.route.data.subscribe((data: { emailConfiguration: any }) => {
-      this.emailConfigurationData = data.emailConfiguration;
-    });
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { timeout } from 'rxjs/operators';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { SystemService } from 'app/system/system.service';
+import { readSmtpConfiguration, SmtpConfiguration } from './smtp-configuration';
+@Component({ selector: 'mifosx-email', templateUrl: './email.component.html', styleUrls: ['./email.component.scss'] })
+export class EmailComponent implements OnInit, OnDestroy {
+  configuration: SmtpConfiguration;
+  loading = true;
+  error = '';
+  private request: Subscription;
+  constructor(
+    private service: SystemService,
+    private authentication: AuthenticationService,
+  ) {}
+  get canUpdate(): boolean {
+    const permissions = this.authentication.getCredentials()?.permissions || [];
+    return permissions.includes('ALL_FUNCTIONS') || permissions.includes('UPDATE_EXTERNALSERVICES');
   }
-
-  /**
-   * Sets the Email Configuration table.
-   */
   ngOnInit() {
-    this.setEmailConfiguration();
+    this.load();
   }
-
-  /**
-   * Initializes the data source and sorter for Email configuration table.
-   */
-  setEmailConfiguration() {
-    this.dataSource = new MatTableDataSource(this.emailConfigurationData);
-    this.dataSource.sort = this.sort;
+  load() {
+    this.request?.unsubscribe();
+    this.loading = true;
+    this.error = '';
+    this.configuration = null;
+    this.request = this.service
+      .getExternalConfiguration('SMTP')
+      .pipe(timeout(15000))
+      .subscribe({
+        next: (rows) => {
+          try {
+            this.configuration = readSmtpConfiguration(rows);
+          } catch {
+            this.error = 'Email settings could not be read. Reload the configuration and try again.';
+          }
+          this.loading = false;
+        },
+        error: () => {
+          this.loading = false;
+          this.error = 'Email settings are unavailable. Check your access or connection, then try again.';
+        },
+      });
   }
-
+  ngOnDestroy() {
+    this.request?.unsubscribe();
+  }
 }

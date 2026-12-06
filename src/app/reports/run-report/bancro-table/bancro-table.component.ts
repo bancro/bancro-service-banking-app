@@ -3,6 +3,7 @@ import { PageEvent } from '@angular/material/paginator';
 import { DecimalPipe } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { timeout } from 'rxjs/operators';
+import { displayReportColumn } from './report-column-labels';
 import { ReportsService } from '../../reports.service';
 
 @Component({
@@ -59,7 +60,7 @@ export class BancroReportTableComponent implements OnChanges, OnDestroy {
           this.totalRows = res.totalFilteredRecords;
           this.notExistsReportData = this.totalRows === 0;
           this.columnTypes = res.columnHeaders.map((header: any) => header.columnDisplayType);
-          this.displayedColumns = res.columnHeaders.map((header: any) => header.columnName);
+          this.displayedColumns = res.columnHeaders.map((header: any) => displayReportColumn(header.columnName));
         }
         this.hideOutput = false;
       },
@@ -120,6 +121,10 @@ export class BancroReportTableComponent implements OnChanges, OnDestroy {
     const configured = Number(this.dataObject.decimalChoice ?? 2);
     const decimalChoice = Number.isInteger(configured) && configured >= 0 && configured <= 20 ? configured : 2;
     return this.decimalPipe.transform(value, `1.${decimalChoice}-${decimalChoice}`);
+  }
+
+  isNumeric(index: number) {
+    return this.isDecimal(index) || this.columnTypes[index] === 'INTEGER';
   }
 
   isDecimal(index: number) {

@@ -13,9 +13,9 @@
 }
 
 .result-scroll td {
-  min-width: 140px;
+  min-width: 240px;
   max-width: 320px;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   vertical-align: top;
 }
 
@@ -24,6 +24,8 @@
 }
 
 .result-scroll .numeric-cell {
+  min-width: 140px;
+  white-space: nowrap;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }

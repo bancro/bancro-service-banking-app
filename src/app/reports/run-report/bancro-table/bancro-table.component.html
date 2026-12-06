@@ -47,12 +47,12 @@
       <table class="report-table">
         <thead>
           <tr>
-            <th scope="col" *ngFor="let column of displayedColumns">{{ column }}</th>
+            <th scope="col" *ngFor="let column of displayedColumns; index as i" [class.numeric-cell]="isNumeric(i)">{{ column }}</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let record of dataSource">
-            <td *ngFor="let column of displayedColumns; index as i" [class.numeric-cell]="isDecimal(i)">
+            <td *ngFor="let column of displayedColumns; index as i" [class.numeric-cell]="isNumeric(i)">
               {{ displayValue(record.row[i], i) }}
             </td>
           </tr>

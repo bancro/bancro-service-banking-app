@@ -1,59 +1,40 @@
-<div class="container">
-
-  <mat-card class="shadow-none">
-
-    <div fxLayout="row" fxLayout.lt-md="column">
-
-      <div fxFlex="50%">
-
-        <mat-nav-list>
-
-          <mat-list-item [routerLink]="['amazon-s3']">
-            <mat-icon matListIcon>
-              <mifosx-bancro-icon icon="cloud" size="sm"></mifosx-bancro-icon>
-            </mat-icon>
-            <h4 matLine>S3 Amazon External Service</h4>
-            <p matLine>S3 Amazon Service Configuration</p>
-          </mat-list-item>
-
-          <mat-list-item [routerLink]="['sms']">
-            <mat-icon matListIcon>
-              <mifosx-bancro-icon icon="comment-alt" size="sm"></mifosx-bancro-icon>
-            </mat-icon>
-            <h4 matLine>SMS External Service</h4>
-            <p matLine>SMS Service Configuration</p>
-          </mat-list-item>
-
-        </mat-nav-list>
-
-      </div>
-
-      <div fxFlex="50%">
-
-        <mat-nav-list>
-
-          <mat-list-item [routerLink]="['email']">
-            <mat-icon matListIcon>
-              <mifosx-bancro-icon icon="envelope" size="sm"></mifosx-bancro-icon>
-            </mat-icon>
-            <h4 matLine>Email External Service</h4>
-            <p matLine>Email Service Configuration</p>
-          </mat-list-item>
-
-          <mat-list-item [routerLink]="['notification']">
-            <mat-icon matListIcon>
-              <mifosx-bancro-icon icon="bell" size="sm"></mifosx-bancro-icon>
-            </mat-icon>
-            <h4 matLine>Notification External Service</h4>
-            <p matLine>Notification Service Configuration</p>
-          </mat-list-item>
-
-        </mat-nav-list>
-
-      </div>
-
+<section class="bc-admin-workspace">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">OPERATIONS / SYSTEM</p>
+      <h1>External services<span>.</span></h1>
+      <p>Configure the connections used for messages, notifications and file storage.</p>
     </div>
-
-  </mat-card>
-
-</div>
+  </header>
+  <section class="bc-panel">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Service connections</h2>
+        <p>Choose a service to review its settings.</p>
+      </div>
+    </header>
+    <nav class="bc-directory" aria-label="External services">
+      <a class="bc-directory-card" routerLink="email"
+        ><span class="bc-directory-icon"><mifosx-bancro-icon icon="envelope"></mifosx-bancro-icon></span
+        ><span class="bc-directory-copy"
+          ><strong>Email</strong><span>SMTP connection and sender identity for outgoing messages.</span></span
+        ><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon></a
+      ><a class="bc-directory-card" routerLink="sms"
+        ><span class="bc-directory-icon"><mifosx-bancro-icon icon="comment-alt"></mifosx-bancro-icon></span
+        ><span class="bc-directory-copy"
+          ><strong>SMS</strong><span>Message gateway connection and delivery settings.</span></span
+        ><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon></a
+      ><a class="bc-directory-card" routerLink="amazon-s3"
+        ><span class="bc-directory-icon"><mifosx-bancro-icon icon="cloud"></mifosx-bancro-icon></span
+        ><span class="bc-directory-copy"
+          ><strong>File storage</strong><span>Amazon S3 storage for files and report exports.</span></span
+        ><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon></a
+      ><a class="bc-directory-card" routerLink="notification"
+        ><span class="bc-directory-icon"><mifosx-bancro-icon icon="bell"></mifosx-bancro-icon></span
+        ><span class="bc-directory-copy"
+          ><strong>Notifications</strong><span>Push notification provider settings.</span></span
+        ><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon
+      ></a>
+    </nav>
+  </section>
+</section>

@@ -1,81 +1,159 @@
-<div class="container">
-
-  <mat-card class="shadow-none">
-
-    <form [formGroup]="emailConfigurationForm" (ngSubmit)="submit()">
-
-      <mat-card-content>
-
-        <div fxLayout="column">
-
-           <mat-form-field appearance="outline" >
-            <mat-label>Username</mat-label>
-            <input matInput required formControlName="username">
-            <mat-error *ngIf="emailConfigurationForm.controls.username.hasError('required')">
-              Username is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline" >
-            <mat-label>Password</mat-label>
-            <input matInput required type="{{ passwordInputType }}" formControlName="password">
-            <button mat-button *ngIf="emailConfigurationForm.controls.password.value" matSuffix mat-icon-button
-              (mousedown)="passwordInputType = 'text'" (mouseup)="passwordInputType = 'password'">
-              <mifosx-bancro-icon *ngIf="passwordInputType === 'password'" icon="eye"></mifosx-bancro-icon>
-              <mifosx-bancro-icon *ngIf="passwordInputType === 'text'" icon="eye-slash"></mifosx-bancro-icon>
-            </button>
-            <mat-error *ngIf="emailConfigurationForm.controls.password.hasError('required')">
-              Password is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline" >
-            <mat-label>Host</mat-label>
-            <input matInput required formControlName="host">
-            <mat-error *ngIf="emailConfigurationForm.controls.host.hasError('required')">
-              Host is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline" >
-            <mat-label>Port</mat-label>
-            <input matInput type="number" required formControlName="port">
-            <mat-error *ngIf="emailConfigurationForm.controls.port.hasError('required')">
-              Port is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
-
-          <mat-checkbox fxFlex="48%" labelPosition="before" formControlName="useTLS" class="margin-v">
-            Use TLS?
-          </mat-checkbox>
-
-           <mat-form-field appearance="outline" >
-            <mat-label>From Email</mat-label>
-            <input matInput type="email" required formControlName="fromEmail">
-            <mat-error *ngIf="emailConfigurationForm.controls.fromEmail.hasError('required')">
-              From Email is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline" >
-            <mat-label>From Name</mat-label>
-            <input matInput required formControlName="fromName">
-            <mat-error *ngIf="emailConfigurationForm.controls.fromName.hasError('required')">
-              From Name is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
-        </div>
-
-      </mat-card-content>
-
-      <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-        <button mat-raised-button color="primary"
-          [disabled]="!emailConfigurationForm.valid || emailConfigurationForm.pristine"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
-      </mat-card-actions>
-
-    </form>
-
-  </mat-card>
-
-</div>
+<section class="email-workspace">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">OPERATIONS / EXTERNAL SERVICES</p>
+      <h1>Edit email settings<span>.</span></h1>
+      <p>Connect your sending account and choose the sender customers will see.</p>
+    </div>
+  </header>
+  <p class="email-state" role="status" *ngIf="loading">Loading email settings…</p>
+  <div class="bc-panel email-state" role="alert" *ngIf="loadError">
+    <p>{{ loadError }}</p>
+    <button type="button" class="bc-button bc-button-secondary" (click)="load()">
+      <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry</button
+    ><a class="bc-button bc-button-secondary" [routerLink]="['../']"
+      ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Back to email settings</a
+    >
+  </div>
+  <form *ngIf="loaded" [formGroup]="emailConfigurationForm" (ngSubmit)="submit()" novalidate>
+    <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+    <p class="email-note" *ngIf="!canUpdate">Your role can view these settings but cannot change them.</p>
+    <div class="email-editor-grid">
+      <section class="bc-panel">
+        <header class="bc-panel-heading">
+          <div>
+            <h2>Mail server</h2>
+            <p>Use the connection details from your email provider.</p>
+          </div>
+        </header>
+        <fieldset class="email-fields" [disabled]="saving || !canUpdate">
+          <legend class="visually-hidden">Mail server connection</legend>
+          <label class="email-field" for="smtp-host"
+            ><span>SMTP host *</span
+            ><input
+              id="smtp-host"
+              type="text"
+              formControlName="host"
+              [attr.aria-invalid]="invalid('host')"
+              [attr.aria-describedby]="invalid('host') ? 'smtp-host-error' : null"
+            /><small>Enter a host name, without https:// or a port.</small
+            ><small id="smtp-host-error" class="field-error" *ngIf="invalid('host')"
+              >Enter a valid SMTP host name.</small
+            ></label
+          >
+          <label class="email-field" for="smtp-port"
+            ><span>Port *</span
+            ><input
+              id="smtp-port"
+              type="number"
+              formControlName="port"
+              min="1"
+              max="65535"
+              step="1"
+              [attr.aria-invalid]="invalid('port')"
+              [attr.aria-describedby]="invalid('port') ? 'smtp-port-error' : null"
+            /><small>Use the port specified by your email provider.</small
+            ><small id="smtp-port-error" class="field-error" *ngIf="invalid('port')"
+              >Enter a whole number from 1 to 65535.</small
+            ></label
+          >
+          <label class="email-field" for="smtp-username"
+            ><span>SMTP username *</span
+            ><input
+              id="smtp-username"
+              type="text"
+              formControlName="username"
+              [attr.aria-invalid]="invalid('username')"
+              [attr.aria-describedby]="invalid('username') ? 'smtp-username-error' : null"
+            /><small>The username for your sending account.</small
+            ><small id="smtp-username-error" class="field-error" *ngIf="invalid('username')"
+              >Enter the SMTP username.</small
+            ></label
+          >
+          <label class="email-field" for="smtp-password"
+            ><span>{{ hasStoredPassword ? 'New password' : 'Password *' }}</span
+            ><span class="password-input"
+              ><input
+                id="smtp-password"
+                [type]="passwordVisible ? 'text' : 'password'"
+                formControlName="password"
+                autocomplete="new-password"
+                [attr.aria-invalid]="invalid('password')"
+                aria-describedby="password-help" /><button
+                type="button"
+                class="password-toggle"
+                [attr.aria-label]="passwordVisible ? 'Hide new password' : 'Show new password'"
+                [attr.aria-pressed]="passwordVisible"
+                (click)="passwordVisible = !passwordVisible"
+                [disabled]="!emailConfigurationForm.get('password').value"
+              >
+                <mifosx-bancro-icon [icon]="passwordVisible ? 'eye-slash' : 'eye'"></mifosx-bancro-icon></button></span
+            ><small id="password-help">{{
+              hasStoredPassword
+                ? 'Leave blank to keep the stored password.'
+                : 'Enter the password supplied for this sending account.'
+            }}</small
+            ><small class="field-error" *ngIf="invalid('password')"
+              >Enter a password, not a masked placeholder.</small
+            ></label
+          >
+          <label class="email-checkbox"
+            ><input type="checkbox" formControlName="useTLS" /><span>Use TLS encryption</span></label
+          >
+        </fieldset>
+      </section>
+      <section class="bc-panel">
+        <header class="bc-panel-heading">
+          <div>
+            <h2>Sender identity</h2>
+            <p>These details identify your outgoing messages.</p>
+          </div>
+        </header>
+        <fieldset class="email-fields" [disabled]="saving || !canUpdate">
+          <legend class="visually-hidden">Sender identity</legend>
+          <label class="email-field" for="smtp-fromName"
+            ><span>Sender name *</span
+            ><input
+              id="smtp-fromName"
+              type="text"
+              formControlName="fromName"
+              [attr.aria-invalid]="invalid('fromName')"
+              [attr.aria-describedby]="invalid('fromName') ? 'smtp-fromName-error' : null"
+            /><small>For example, your bank or customer support team.</small
+            ><small id="smtp-fromName-error" class="field-error" *ngIf="invalid('fromName')"
+              >Enter a sender name.</small
+            ></label
+          >
+          <label class="email-field" for="smtp-fromEmail"
+            ><span>Sender email *</span
+            ><input
+              id="smtp-fromEmail"
+              type="email"
+              formControlName="fromEmail"
+              [attr.aria-invalid]="invalid('fromEmail')"
+              [attr.aria-describedby]="invalid('fromEmail') ? 'smtp-fromEmail-error' : null"
+            /><small>Use an address your email provider allows this account to send from.</small
+            ><small id="smtp-fromEmail-error" class="field-error" *ngIf="invalid('fromEmail')"
+              >Enter a valid sender email address.</small
+            ></label
+          >
+        </fieldset>
+        <p class="email-note">
+          <mifosx-bancro-icon icon="info"></mifosx-bancro-icon>Saving updates the configuration. It does not send
+          a test email.
+        </p>
+      </section>
+    </div>
+    <footer class="email-footer">
+      <a *ngIf="!saving" class="bc-button bc-button-secondary" [routerLink]="['../']"
+        ><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</a
+      ><button
+        type="submit"
+        class="bc-button bc-button-primary"
+        [disabled]="saving || !canUpdate || emailConfigurationForm.pristine || emailConfigurationForm.invalid"
+      >
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ saving ? 'Saving…' : 'Save changes' }}
+      </button>
+    </footer>
+  </form>
+</section>
