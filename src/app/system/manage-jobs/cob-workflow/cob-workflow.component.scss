@@ -1,33 +1,13 @@
-.success {
-  color: #32cd32;
+@import "../../configurations/global-configurations-tab/configuration-workspace";
+
+.processing-status {
+  margin-bottom: 24px;
 }
 
-.fail {
-  color: #f44366;
-}
-
-.currently-running {
-  color: #32cd32;
-}
-
-.not-currently-running {
-  color: #f44366;
-}
-
-.errorlog {
-  color: #ffa726;
-}
-
-.suspend {
-  background: #32cd32;
-  color: #fff;
-}
-
-.activate {
-  background: #f44366;
-  color: #fff;
-}
-
-.space-top {
-  margin-top: 30px;
+.status-label {
+  border-radius: 20px;
+  padding: 8px 12px;
+  background: #f3edff;
+  color: var(--bancro-brand);
+  font-size: 12px;
 }

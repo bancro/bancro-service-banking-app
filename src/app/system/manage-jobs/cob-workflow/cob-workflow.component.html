@@ -1,29 +1,41 @@
-<div class="container m-b-20 space-top" fxLayout="row" fxLayoutGap="20px">
-  <div #cobCatchUpStatus>
-    <h2 class="no-m">
-      COB Catch-Up is:<span class="m-l-20 m-r-20">{{
-        statusKnown ? (isCatchUpRunning ? 'Running' : 'Inactive') : 'Unavailable'
-      }}</span>
-    </h2>
-  </div>
-  <button
-    mat-raised-button
-    class="activate"
-    (click)="runCatchUp()"
-    *ngIf="statusKnown && !isCatchUpRunning"
-    [disabled]="loading || starting"
-  >
-    <mifosx-bancro-icon icon="times-circle" class="m-r-10"></mifosx-bancro-icon>
-    Run Catch-Up
-  </button>
-</div>
-
-<p class="container bc-alert" role="alert" *ngIf="error">{{ error }}</p>
-<div class="container">
-  <button class="bc-button bc-button-secondary" [disabled]="loading || starting" (click)="getCOBCatchUpStatus()">
-    <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh status
-  </button>
-</div>
-<div class="container space-top" *ngIf="statusKnown">
-  <mifosx-loan-locked></mifosx-loan-locked>
-</div>
+<section class="configuration-workspace">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">OPERATIONS / CLOSE OF BUSINESS</p>
+      <h1>Processing workspace<span>.</span></h1>
+      <p>Monitor catch-up processing and review locked loan accounts.</p>
+    </div>
+    <button class="bc-button bc-button-secondary" [disabled]="loading || starting" (click)="getCOBCatchUpStatus()">
+      <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh status
+    </button>
+  </header>
+  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+  <section class="bc-panel processing-status">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Catch-up status</h2>
+        <p>
+          {{
+            loading
+              ? 'Checking processing status…'
+              : statusKnown
+              ? isCatchUpRunning
+                ? 'Processing is running.'
+                : 'No catch-up process is running.'
+              : 'Processing status is unavailable.'
+          }}
+        </p>
+      </div>
+      <span class="status-label">{{ statusKnown ? (isCatchUpRunning ? 'Running' : 'Inactive') : 'Unavailable' }}</span>
+    </header>
+    <div class="configuration-footer" *ngIf="statusKnown && !isCatchUpRunning">
+      <button class="bc-button bc-button-primary" [disabled]="loading || starting" (click)="runCatchUp()">
+        <mifosx-bancro-icon icon="play"></mifosx-bancro-icon>{{ starting ? 'Starting…' : 'Run catch-up' }}
+      </button>
+    </div>
+  </section>
+  <mifosx-loan-locked
+    *ngIf="statusKnown"
+    [canProcess]="!isCatchUpRunning && !loading && !starting"
+  ></mifosx-loan-locked>
+</section>

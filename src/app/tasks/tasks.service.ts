@@ -1,9 +1,10 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpContext } from '@angular/common/http';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
+import { BANCRO_INLINE_ERRORS } from 'app/core/http/inline-error-context';
 
 /**
  * Tasks Service
@@ -73,7 +74,7 @@ export class TasksService {
    */
   getAllLoansLocked(page: number, limit: number): Observable<any> {
     const httpParams = new HttpParams().set('page', page).set('limit', limit);
-    return this.http.get('/loans/locked', { params: httpParams });
+    return this.http.get('/loans/locked', { params: httpParams, context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) });
   }
 
   /**

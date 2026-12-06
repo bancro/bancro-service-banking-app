@@ -1,33 +1,52 @@
-.tab-container {
-  padding: 1%;
-  margin: 1%;
+@import "../../../configurations/global-configurations-tab/configuration-workspace";
 
-  .mat-raised-button.mat-success {
-    color: #fff;
-    background-color: #32cd32;
-  }
-
-  .mat-raised-button.mat-reject {
-    color: #fff;
-    background-color: #ffa726;
-  }
-
-  #search-button {
-    height: 2.5rem;
-    margin-top: 1rem;
-  }
-
-  .view-details {
-    cursor: pointer;
-  }
-
-  table {
-    tr.select-row:hover {
-      cursor: pointer;
-    }
-  }
+.loan-controls,
+.loan-paging {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 24px;
 }
 
-.error-log {
-  color: #ffa726;
+.loan-controls .bc-field {
+  flex: 1 1 260px;
+  max-width: 460px;
+}
+
+.loan-paging {
+  border-top: 1px solid var(--bancro-line);
+  font-size: 12px;
+  color: var(--bancro-muted);
+}
+
+.loan-paging select {
+  margin-left: 8px;
+  min-height: 40px;
+  padding: 8px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+}
+
+.loan-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.loan-error {
+  max-width: 320px;
+  overflow-wrap: anywhere;
+}
+
+[type="checkbox"] {
+  accent-color: var(--bancro-brand);
+}
+
+.bc-alert,
+.configuration-notice {
+  margin: 16px 24px;
+  padding: 16px;
 }
