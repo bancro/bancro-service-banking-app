@@ -1,174 +1,300 @@
-/** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort } from '@angular/material/sort';
-import { MatTableDataSource } from '@angular/material/table';
-import { UntypedFormGroup, UntypedFormBuilder, UntypedFormControl, Validators } from '@angular/forms';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-
-/** Custom Services */
+import { Subject } from 'rxjs';
+import { finalize, takeUntil, timeout } from 'rxjs/operators';
 import { OrganizationService } from '../organization.service';
-import { SettingsService } from 'app/settings/settings.service';
-import { Dates } from 'app/core/utils/dates';
 
-/**
- * Fund Mapping Component.
- */
+interface Comparison {
+  enabled: boolean;
+  operator: string;
+  minimum: number | null;
+  maximum: number | null;
+  value: number | null;
+}
 @Component({
   selector: 'mifosx-fund-mapping',
   templateUrl: './fund-mapping.component.html',
-  styleUrls: ['./fund-mapping.component.scss']
+  styleUrls: ['./fund-mapping.component.scss'],
 })
-export class FundMappingComponent implements OnInit {
-
-  /** Minimum Date allowed. */
-  minDate = new Date(2000, 0, 1);
-  /** Maximum Date allowed. */
-  maxDate = new Date();
-  /** Fund mapping form. */
-  fundMappingForm: UntypedFormGroup;
-  /** Advance Search Template */
-  advanceSearchTemplate: any;
-  /** Toggles b/w form and table */
-  isCollapsed = false;
-
-  /** Columns to be displayed in loans table. */
-  displayedColumns: string[] = ['officeName', 'productName', 'count', 'outstanding', 'percentage'];
-  /** Data source for loans table. */
-  dataSource: MatTableDataSource<any>;
-
-  /** Paginator for loans table. */
-  @ViewChild(MatPaginator) paginator: MatPaginator;
-  /** Sorter for loans table. */
-  @ViewChild(MatSort) sort: MatSort;
-
-  /**
-   * Retrieves the advance search template from `resolve`.
-   * @param {FormBuilder} formBuilder Form Builder.
-   * @param {OrganizationService} organizationService Organization Service.
-   * @param {SettingsService} settingsService Settings Service.
-   * @param {Router} router Router for navigation.
-   * @param {Dates} dateUtils Date Utils to format date.
-   */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private organizationService: OrganizationService,
-              private settingsService: SettingsService,
-              private route: ActivatedRoute,
-              private dateUtils: Dates) {
-    this.route.data.subscribe((data: { advanceSearchTemplate: any }) => {
-      this.advanceSearchTemplate = data.advanceSearchTemplate;
-    });
+export class FundMappingComponent implements OnInit, OnDestroy {
+  products: any[] = [];
+  offices: any[] = [];
+  productIds: number[] = [];
+  officeIds: number[] = [];
+  selectedStatuses: string[] = [];
+  dateType = '';
+  fromDate = '';
+  toDate = '';
+  amount = this.emptyComparison();
+  percentage = this.emptyComparison();
+  readonly operators = [
+    { value: 'between', label: 'Between' },
+    { value: '>=', label: 'At least' },
+    { value: '<=', label: 'At most' },
+    { value: '>', label: 'Greater than' },
+    { value: '<', label: 'Less than' },
+    { value: '=', label: 'Exactly' },
+  ];
+  readonly statuses = [
+    { value: 'active', label: 'Active' },
+    { value: 'overpaid', label: 'Overpaid' },
+    { value: 'closed', label: 'Closed (obligations met)' },
+    { value: 'writeoff', label: 'Closed (written off)' },
+  ];
+  readonly dates = [
+    { value: 'approvalDate', label: 'Approval date' },
+    { value: 'createdDate', label: 'Creation date' },
+    { value: 'disbursalDate', label: 'Disbursement date' },
+  ];
+  rows: any[] = [];
+  loaded = false;
+  loading = false;
+  searching = false;
+  searched = false;
+  error = '';
+  query = '';
+  page = 0;
+  pageSize = 10;
+  sortKey = 'officeName';
+  descending = false;
+  searchedScope = '';
+  private destroyed = new Subject<void>();
+  constructor(
+    private route: ActivatedRoute,
+    private service: OrganizationService,
+  ) {}
+  private emptyComparison(): Comparison {
+    return { enabled: false, operator: 'between', minimum: null, maximum: null, value: null };
   }
-
-  ngOnInit() {
-    this.maxDate = this.settingsService.businessDate;
-    this.createFundMappingForm();
-    this.buildDependencies();
+  ngOnInit(): void {
+    this.route.data
+      .pipe(takeUntil(this.destroyed))
+      .subscribe((data) => this.acceptTemplate(data.advanceSearchTemplate));
   }
-
-  /**
-   * Creates the Fund Mapping Form
-   */
-  createFundMappingForm() {
-    this.fundMappingForm = this.formBuilder.group({
-      'loanStatus': [''],
-      'loanProducts': [''],
-      'offices': [''],
-      'loanDateOption': ['', Validators.required],
-      'loanFromDate': ['', Validators.required],
-      'loanToDate': ['', Validators.required],
-      'includeOutStandingAmountPercentage': [false],
-      'includeOutstandingAmount': [false]
-    });
-  }
-
-  /**
-   * Sets conditional child controls.
-   */
-  buildDependencies() {
-    this.fundMappingForm.get('includeOutStandingAmountPercentage').valueChanges.subscribe((value: boolean) => {
-      if (value) {
-        this.fundMappingForm.addControl('outStandingAmountPercentageCondition', new UntypedFormControl('', Validators.required));
-        this.fundMappingForm.get('outStandingAmountPercentageCondition').valueChanges.subscribe((_value: string) => {
-          if (_value === 'between') {
-            this.fundMappingForm.addControl('minOutStandingAmountPercentage', new UntypedFormControl('', Validators.required));
-            this.fundMappingForm.addControl('maxOutStandingAmountPercentage', new UntypedFormControl('', Validators.required));
-            this.fundMappingForm.removeControl('outStandingAmountPercentage');
-          } else {
-            this.fundMappingForm.addControl('outStandingAmountPercentage', new UntypedFormControl('', Validators.required));
-            this.fundMappingForm.removeControl('minOutStandingAmountPercentage');
-            this.fundMappingForm.removeControl('maxOutStandingAmountPercentage');
-          }
-        });
-        this.fundMappingForm.get('outStandingAmountPercentageCondition').patchValue('between');
-      } else {
-        this.fundMappingForm.removeControl('outStandingAmountPercentageCondition');
-        this.fundMappingForm.removeControl('minOutStandingAmountPercentage');
-        this.fundMappingForm.removeControl('maxOutStandingAmountPercentage');
-        this.fundMappingForm.removeControl('outStandingAmountPercentage');
-      }
-    });
-    this.fundMappingForm.get('includeOutStandingAmountPercentage').patchValue(true);
-    this.fundMappingForm.get('includeOutstandingAmount').valueChanges.subscribe((value: boolean) => {
-      if (value) {
-        this.fundMappingForm.addControl('outstandingAmountCondition', new UntypedFormControl('', Validators.required));
-        this.fundMappingForm.get('outstandingAmountCondition').valueChanges.subscribe((_value: string) => {
-          if (_value === 'between') {
-            this.fundMappingForm.addControl('minOutstandingAmount', new UntypedFormControl('', Validators.required));
-            this.fundMappingForm.addControl('maxOutstandingAmount', new UntypedFormControl('', Validators.required));
-            this.fundMappingForm.removeControl('outstandingAmount');
-          } else {
-            this.fundMappingForm.addControl('outstandingAmount', new UntypedFormControl('', Validators.required));
-            this.fundMappingForm.removeControl('minOutstandingAmount');
-            this.fundMappingForm.removeControl('maxOutstandingAmount');
-          }
-        });
-        this.fundMappingForm.get('outstandingAmountCondition').patchValue('between');
-      } else {
-        this.fundMappingForm.removeControl('outstandingAmountCondition');
-        this.fundMappingForm.removeControl('minOutstandingAmount');
-        this.fundMappingForm.removeControl('maxOutstandingAmount');
-        this.fundMappingForm.removeControl('outstandingAmount');
-      }
-    });
-    this.fundMappingForm.get('includeOutstandingAmount').patchValue(true);
-  }
-
-  /**
-   * Initializes the data source, paginator and sorter for loans table.
-   * @param {any} data
-   */
-  setLoans(data: any) {
-    this.dataSource = new MatTableDataSource(data);
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
-  }
-
-  /**
-   * Searches standing loans.
-   */
-  submit() {
-    this.isCollapsed = true;
-    const fundMappingFormData = this.fundMappingForm.value;
-    const locale = this.settingsService.language.code;
-    const dateFormat = this.settingsService.dateFormat;
-    const prevLoanFromDate: Date = this.fundMappingForm.value.loanFromDate;
-    const prevLoanToDate: Date = this.fundMappingForm.value.loanToDate;
-    if (fundMappingFormData.loanFromDate instanceof Date) {
-      fundMappingFormData.loanFromDate = this.dateUtils.formatDate(prevLoanFromDate, dateFormat);
+  acceptTemplate(data: any): void {
+    this.loaded = false;
+    if (
+      !data ||
+      !Array.isArray(data.loanProducts) ||
+      !Array.isArray(data.offices) ||
+      [...data.loanProducts, ...data.offices].some(
+        (x) => !Number.isSafeInteger(x.id) || x.id <= 0 || typeof x.name !== 'string',
+      )
+    ) {
+      this.error = 'Search options could not be read. Reload the options before continuing.';
+      return;
     }
-    if (fundMappingFormData.loanToDate instanceof Date) {
-      fundMappingFormData.loanToDate = this.dateUtils.formatDate(prevLoanToDate, dateFormat);
+    this.products = data.loanProducts.map((x: any) => ({ ...x }));
+    this.offices = data.offices.map((x: any) => ({ ...x }));
+    this.loaded = true;
+  }
+  reloadOptions(): void {
+    if (this.loading || this.searching) {
+      return;
     }
-    const data = {
-      ...fundMappingFormData,
+    this.loading = true;
+    this.error = '';
+    this.service
+      .getAdvanceSearchTemplate()
+      .pipe(
+        timeout(30000),
+        takeUntil(this.destroyed),
+        finalize(() => (this.loading = false)),
+      )
+      .subscribe({
+        next: (data) => this.acceptTemplate(data),
+        error: () => (this.error = 'Search options are unavailable. Try again.'),
+      });
+  }
+  toggleSelection(kind: 'productIds' | 'officeIds', id: number, checked: boolean): void {
+    if (this.searching || this.loading) {
+      return;
+    }
+    const allowed = kind === 'productIds' ? this.products : this.offices;
+    if (!allowed.some((x) => x.id === id)) {
+      return;
+    }
+    this[kind] = checked ? Array.from(new Set([...this[kind], id])) : this[kind].filter((x) => x !== id);
+  }
+  toggleStatus(value: string, checked: boolean): void {
+    if (this.searching || this.loading || !this.statuses.some((x) => x.value === value)) {
+      return;
+    }
+    this.selectedStatuses = checked
+      ? Array.from(new Set([...this.selectedStatuses, value]))
+      : this.selectedStatuses.filter((x) => x !== value);
+  }
+  private nonnegative(value: any): boolean {
+    return typeof value === 'number' && Number.isFinite(value) && value >= 0;
+  }
+  comparisonValid(c: Comparison): boolean {
+    return (
+      !c.enabled ||
+      (this.operators.some((x) => x.value === c.operator) &&
+        (c.operator === 'between'
+          ? this.nonnegative(c.minimum) && this.nonnegative(c.maximum) && c.minimum <= c.maximum
+          : this.nonnegative(c.value)))
+    );
+  }
+  private validDate(value: string): boolean {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      return false;
+    }
+    const date = new Date(value + 'T00:00:00Z');
+    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+  }
+  get valid(): boolean {
+    return (
+      this.loaded &&
+      this.selectedStatuses.every((value) => this.statuses.some((x) => x.value === value)) &&
+      this.productIds.every((id) => this.products.some((x) => x.id === id)) &&
+      this.officeIds.every((id) => this.offices.some((x) => x.id === id)) &&
+      (!this.dateType ||
+        (this.dates.some((x) => x.value === this.dateType) &&
+          this.validDate(this.fromDate) &&
+          this.validDate(this.toDate) &&
+          this.fromDate <= this.toDate)) &&
+      this.comparisonValid(this.amount) &&
+      this.comparisonValid(this.percentage)
+    );
+  }
+  payload(): any {
+    const result: any = {
       entities: ['loans'],
-      dateFormat,
-      locale
+      locale: 'en',
+      dateFormat: 'yyyy-MM-dd',
+      includeOutstandingAmount: this.amount.enabled,
+      includeOutStandingAmountPercentage: this.percentage.enabled,
     };
-    this.organizationService.retrieveAdvanceSearchResults(data).subscribe((response: any) => {
-      this.setLoans(response);
-    });
+    if (this.selectedStatuses.length) {
+      result.loanStatus = [...this.selectedStatuses];
+    }
+    if (this.productIds.length) {
+      result.loanProducts = [...this.productIds];
+    }
+    if (this.officeIds.length) {
+      result.offices = [...this.officeIds];
+    }
+    if (this.dateType) {
+      Object.assign(result, { loanDateOption: this.dateType, loanFromDate: this.fromDate, loanToDate: this.toDate });
+    }
+    if (this.amount.enabled) {
+      result.outstandingAmountCondition = this.amount.operator;
+      Object.assign(
+        result,
+        this.amount.operator === 'between'
+          ? { minOutstandingAmount: this.amount.minimum, maxOutstandingAmount: this.amount.maximum }
+          : { outstandingAmount: this.amount.value },
+      );
+    }
+    if (this.percentage.enabled) {
+      result.outStandingAmountPercentageCondition = this.percentage.operator;
+      Object.assign(
+        result,
+        this.percentage.operator === 'between'
+          ? {
+              minOutStandingAmountPercentage: this.percentage.minimum,
+              maxOutStandingAmountPercentage: this.percentage.maximum,
+            }
+          : { outStandingAmountPercentage: this.percentage.value },
+      );
+    }
+    return result;
   }
-
+  get resultsStale(): boolean {
+    return this.searched && this.searchedScope !== JSON.stringify(this.payload());
+  }
+  search(): void {
+    if (!this.valid || this.loading || this.searching) {
+      return;
+    }
+    const payload = this.payload();
+    this.searching = true;
+    this.error = '';
+    this.rows = [];
+    this.searched = false;
+    this.page = 0;
+    this.query = '';
+    this.service
+      .retrieveAdvanceSearchResults(payload)
+      .pipe(
+        timeout(30000),
+        takeUntil(this.destroyed),
+        finalize(() => (this.searching = false)),
+      )
+      .subscribe({
+        next: (rows) => {
+          if (
+            !Array.isArray(rows) ||
+            rows.some(
+              (x) =>
+                typeof x.officeName !== 'string' ||
+                typeof x.loanProductName !== 'string' ||
+                !Number.isSafeInteger(x.count) ||
+                x.count < 0 ||
+                typeof x.loanOutStanding !== 'number' ||
+                !Number.isFinite(x.loanOutStanding) ||
+                typeof x.percentage !== 'number' ||
+                !Number.isFinite(x.percentage),
+            )
+          ) {
+            this.error = 'The summary response could not be read. Run the search again.';
+            return;
+          }
+          this.rows = rows.map((x) => ({ ...x }));
+          this.searchedScope = JSON.stringify(payload);
+          this.searched = true;
+        },
+        error: () => (this.error = 'The loan summary could not be loaded. Check your connection and try again.'),
+      });
+  }
+  reset(): void {
+    if (this.searching || this.loading) {
+      return;
+    }
+    this.productIds = [];
+    this.officeIds = [];
+    this.selectedStatuses = [];
+    this.dateType = '';
+    this.fromDate = '';
+    this.toDate = '';
+    this.amount = this.emptyComparison();
+    this.percentage = this.emptyComparison();
+    this.rows = [];
+    this.searched = false;
+    this.error = '';
+    this.page = 0;
+    this.query = '';
+  }
+  get filtered(): any[] {
+    const q = this.query.trim().toLowerCase();
+    return this.rows
+      .filter((x) => [x.officeName, x.loanProductName].some((v) => v.toLowerCase().includes(q)))
+      .sort((a, b) => {
+        const left = a[this.sortKey],
+          right = b[this.sortKey];
+        return (
+          (this.descending ? -1 : 1) *
+          (typeof left === 'number' ? left - right : String(left).localeCompare(String(right)))
+        );
+      });
+  }
+  get visibleRows(): any[] {
+    return this.filtered.slice(this.page * this.pageSize, (this.page + 1) * this.pageSize);
+  }
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.filtered.length / this.pageSize));
+  }
+  sort(key: string): void {
+    if (!['officeName', 'loanProductName', 'count', 'loanOutStanding', 'percentage'].includes(key)) {
+      return;
+    }
+    this.descending = this.sortKey === key ? !this.descending : false;
+    this.sortKey = key;
+    this.page = 0;
+  }
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
+  }
 }

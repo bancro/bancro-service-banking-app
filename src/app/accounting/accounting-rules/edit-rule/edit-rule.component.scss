@@ -1,14 +1,82 @@
-.rule-wrapper {
-  margin: 17.5px 0 0 0;
+@import "../../../../assets/styles/bancro-admin-workspace";
+
+.rule-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  padding: 0 22px 24px;
+  border: 0;
+  margin: 0;
+  min-width: 0;
 }
 
-.entries-wrapper {
-  position: relative;
+.rule-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
 
-  .entries {
-    padding: 0 0 17.5px 0;
-    position: absolute;
-    bottom: 0;
-    right: 0;
+.rule-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.rule-wide {
+  grid-column: 1 / -1;
+}
+
+.rule-check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.rule-check input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--bancro-brand);
+}
+
+.rule-tags {
+  display: grid;
+  gap: 12px;
+  max-height: 200px;
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 10px;
+}
+
+.rule-label {
+  font-size: 13px;
+  margin: 0 0 10px;
+}
+
+.rule-footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 20px 0;
+}
+
+.rule-error {
+  color: #a02340;
+}
+
+.rule-notice {
+  padding: 16px;
+  background: #f4effc;
+  border-radius: 12px;
+}
+
+@media (max-width: 700px) {
+  .rule-fields,
+  .rule-sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rule-fields {
+    padding: 0 16px 20px;
   }
 }

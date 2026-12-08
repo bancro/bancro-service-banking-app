@@ -1,51 +1,51 @@
-<div class="container">
-
-  <mat-card class="shadow-none">
-
+<section class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ACCOUNTING / CLOSING ENTRIES</p>
+      <h1>Create closing entry<span>.</span></h1>
+      <p>Close an accounting period for the selected office.</p>
+    </div>
+  </header>
+  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+  <p class="closure-notice" role="status" *ngIf="notice">{{ notice }}</p>
+  <section class="bc-panel">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Closing details</h2>
+        <p>Posting on or before this date will be restricted for this office.</p>
+      </div>
+    </header>
     <form [formGroup]="accountingClosureForm" (ngSubmit)="submit()">
-
-      <mat-card-content>
-
-        <div fxLayout="column">
-
-           <mat-form-field appearance="outline" >
-            <mat-label>{{"labels.inputs.Office" |translate}}</mat-label>
-            <mat-select required formControlName="officeId">
-              <mat-option *ngFor="let office of officeData" [value]="office.id">
-                {{ office.name }}
-              </mat-option>
-            </mat-select>
-            <mat-error *ngIf="accountingClosureForm.controls.officeId.hasError('required')">
-              {{"labels.inputs.Office" |translate}} {{ "labels.commons.is"  |translate}} <strong>{{ "labels.commons.required" | translate}}</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  (click)="closingDatePicker.open()">
-            <mat-label>{{ "labels.inputs.Closing Date" |translate}}</mat-label>
-            <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="closingDatePicker" required formControlName="closingDate">
-            <mat-datepicker-toggle matSuffix [for]="closingDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #closingDatePicker></mat-datepicker>
-            <mat-error *ngIf="accountingClosureForm.controls.closingDate.hasError('required')">
-              {{ "labels.inputs.Closing Date" |translate}} {{ "labels.commons.is"  |translate}} <strong>{{ "labels.commons.required" | translate}}</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline" >
-            <mat-label>{{ "labels.inputs.Comments" |translate}}</mat-label>
-            <textarea matInput formControlName="comments" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
-          </mat-form-field>
-
-        </div>
-
-      </mat-card-content>
-
-      <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{ "labels.buttons.Cancel" | translate}}</button>
-        <button mat-raised-button color="primary" [disabled]="!accountingClosureForm.valid" *mifosxHasPermission="'CREATE_GLCLOSURE'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{"labels.buttons.Submit" | translate}}</button>
-      </mat-card-actions>
-
+      <fieldset class="closure-fields" [disabled]="pending || !!notice || !canSave">
+        <label class="bc-field"
+          ><span>Office *</span
+          ><select class="bc-select" formControlName="officeId">
+            <option [ngValue]="null">Choose an office</option>
+            <option *ngFor="let office of officeData" [ngValue]="office.id">{{ office.name }}</option>
+          </select></label
+        ><label class="bc-field"
+          ><span>Closing date *</span
+          ><input class="bc-input" type="date" formControlName="closingDate" min="2000-01-01" [max]="maxDate" /><small
+            >On or before {{ maxDate || 'the business date' }}.</small
+          ></label
+        >
+        <label class="bc-field closure-wide"
+          ><span>Comments</span
+          ><textarea class="bc-input" rows="4" maxlength="500" formControlName="comments"></textarea
+          ><small>{{ accountingClosureForm.value.comments?.length || 0 }}/500 characters</small></label
+        >
+      </fieldset>
+      <footer class="closure-footer">
+        <button type="button" class="bc-button bc-button-secondary" [disabled]="pending" (click)="cancel()">
+          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+        ><button
+          type="submit"
+          class="bc-button bc-button-primary"
+          [disabled]="pending || !!notice || !canSave || accountingClosureForm.invalid"
+        >
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Saving…' : 'Save closing entry' }}
+        </button>
+      </footer>
     </form>
-
-  </mat-card>
-
-</div>
+  </section>
+</section>

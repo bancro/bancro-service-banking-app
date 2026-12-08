@@ -1,42 +1,62 @@
-<div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" class="container m-b-20">
-  <button mat-raised-button color="primary" [routerLink]="['edit']" *mifosxHasPermission="'UPDATE_FINANCIALACTIVITYACCOUNT'">
-    <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
-    {{"labels.buttons.Edit" |translate}}
-  </button>
-  <button mat-raised-button color="warn" (click)="deleteFinancialActivityAccount()" *mifosxHasPermission="'DELETE_FINANCIALACTIVITYACCOUNT'">
-    <mifosx-bancro-icon icon="trash" class="m-r-10"></mifosx-bancro-icon>
-    {{"labels.buttons.Delete" |translate}}
-  </button>
-</div>
-
-<div class="container">
-
-  <mat-card class="shadow-none">
-
-    <mat-card-content>
-
-      <div fxLayout="row wrap" class="content">
-
-        <div fxFlex="50%" class="header">
-          {{"labels.inputs.Financial Activity" |translate}}
-        </div>
-
-        <div fxFlex="50%">
-          {{ financialActivityAccount?.financialActivityData.name }}
-        </div>
-
-        <div fxFlex="50%" class="header">
-          {{"labels.inputs.Account Name" |translate}}
-        </div>
-
-        <div fxFlex="50%">
-          {{ financialActivityAccount?.glAccountData.name }}
-        </div>
-
+<section class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ACCOUNTING / ACTIVITY MAPPINGS</p>
+      <h1>Activity mapping<span>.</span></h1>
+      <p>Review the activity and its linked general-ledger account.</p>
+    </div>
+    <div class="bc-actions">
+      <a class="bc-button bc-button-secondary" routerLink="/accounting/financial-activity-mappings"
+        ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>All mappings</a
+      ><a class="bc-button bc-button-primary" routerLink="edit" *ngIf="allowed('UPDATE_FINANCIALACTIVITYACCOUNT')"
+        ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit mapping</a
+      ><button
+        class="bc-button bc-button-secondary"
+        *ngIf="allowed('DELETE_FINANCIALACTIVITYACCOUNT')"
+        [disabled]="pending || !!notice"
+        (click)="deleteFinancialActivityAccount()"
+      >
+        <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Delete mapping
+      </button>
+    </div>
+  </header>
+  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+  <p class="mapping-notice" role="status" *ngIf="notice">{{ notice }}</p>
+  <section class="bc-panel">
+    <header class="bc-panel-heading">
+      <div><h2>Account mapping</h2></div>
+    </header>
+    <dl class="mapping-details">
+      <div>
+        <dt>Financial activity</dt>
+        <dd>{{ activityLabel }}</dd>
       </div>
-
-    </mat-card-content>
-
-  </mat-card>
-
-</div>
+      <div>
+        <dt>GL account</dt>
+        <dd>
+          <a
+            *ngIf="financialActivityAccount.glAccountData"
+            [routerLink]="['/accounting/chart-of-accounts/gl-accounts/view', financialActivityAccount.glAccountData.id]"
+            >{{ financialActivityAccount.glAccountData.glCode }} · {{ financialActivityAccount.glAccountData.name }}</a
+          >
+        </dd>
+      </div>
+    </dl>
+  </section>
+</section>
+<ng-template #confirmation
+  ><section class="mapping-dialog">
+    <h2 id="mapping-confirm-title">Delete activity mapping</h2>
+    <p>
+      Remove the mapping for {{ activityLabel }}? This activity may need a replacement account before it can be used.
+    </p>
+    <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+    <div class="bc-actions">
+      <button class="bc-button bc-button-secondary" [disabled]="pending" (click)="cancel()">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+      ><button class="bc-button bc-button-primary" [disabled]="pending" (click)="confirm()">
+        <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>{{ pending ? 'Deleting…' : 'Delete mapping' }}
+      </button>
+    </div>
+  </section></ng-template
+>

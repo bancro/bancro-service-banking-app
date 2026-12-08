@@ -1,3 +1,5 @@
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { of } from 'rxjs';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { LoanDocumentsTabComponent } from './loan-documents-tab.component';
@@ -8,9 +10,24 @@ describe('LoanDocumentsTabComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ LoanDocumentsTabComponent ]
-    })
-    .compileComponents();
+      declarations: [LoanDocumentsTabComponent],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { params: {}, data: { loanDocuments: [] }, paramMap: convertToParamMap({}), queryParams: {} },
+            data: of({ loanDocuments: [] }),
+            params: of({}),
+            queryParams: of({}),
+            fragment: of(null),
+            parent: {
+              snapshot: { params: { loanId: '42' }, data: {}, paramMap: convertToParamMap({ loanId: '42' }) },
+              parent: null,
+            },
+          },
+        },
+      ],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -21,5 +38,6 @@ describe('LoanDocumentsTabComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+    expect(component.entityId).toBe('42');
   });
 });

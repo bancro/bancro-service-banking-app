@@ -1,19 +1,23 @@
-.tab-container {
-  padding: 1%;
-  margin: 1%;
+@import "../../../system/document-types/document-types.component";
 
-  h3 {
-    margin: 1% auto;
-  }
+.checklist {
+  margin: 0 22px 22px;
+  padding: 16px 20px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 12px;
+  background: #faf8ff;
+}
 
-  table {
-    width: 100%;
+.checklist h3 {
+  font-size: 15px;
+  margin: 0 0 10px;
+}
 
-    .document-action-button {
-      min-width: 26px;
-      padding: 0 6px;
-      margin: 4px;
-      line-height: 25px;
-    }
-  }
+.checklist p,
+.checklist ul {
+  margin: 0;
+}
+
+.checklist li + li {
+  margin-top: 6px;
 }

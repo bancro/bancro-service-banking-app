@@ -1,19 +1,18 @@
-.tab-container {
-  padding: 1%;
-  margin: 1%;
+@import "../../../system/document-types/document-types.component";
 
-  h3 {
-    margin: 1% auto;
-  }
+.legacy {
+  color: #95621d;
+  max-width: 260px;
+}
 
-  table {
-    width: 100%;
-
-    .identity-action-button {
-      min-width: 26px;
-      padding: 0 6px;
-      margin: 4px;
-      line-height: 25px;
-    }
-  }
+.download {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--bancro-brand);
+  font: inherit;
+  padding: 8px 0;
+  cursor: pointer;
 }

@@ -1,60 +1,67 @@
-<form [formGroup]="fixedDepositAccountDetailsForm">
-
-  <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
-
-    <mat-form-field appearance="outline" fxFlex="48%">
-      <mat-label>Product Name</mat-label>
-      <mat-select formControlName="productId" required>
-        <mat-option *ngFor="let product of productData" [value]="product.id">
-          {{ product.name }}
-        </mat-option>
-      </mat-select>
-      <mat-error>
-        Product Name is <strong>required</strong>
-      </mat-error>
-    </mat-form-field>
-    <mat-form-field appearance="outline" fxFlex="48%">
-      <mat-label>Savings Account</mat-label>
-      <mat-select formControlName="fundingSavingsAccountId" required>
-        <mat-option *ngFor="let account of fundingSavingsAccountData|accountsFilter:'saving':'open':'isSavings'" [value]="account.id">
-          {{ account.accountNo }} <span *ngIf="account.currency || account.currencyCode">- {{ account.currency?.code || account.currencyCode }}</span>
-        </mat-option>
-      </mat-select>
-      <mat-hint *ngIf="selectedProductCurrencyCode">Only {{ selectedProductCurrencyCode }} accounts can fund this fixed deposit.</mat-hint>
-      <mat-error>Funding savings account is <strong>required</strong></mat-error>
-    </mat-form-field>
-
-    <mat-form-field appearance="outline" fxFlex="48%" (click)="submittedOnDatePicker.open()">
-      <mat-label>Submitted On</mat-label>
-      <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="submittedOnDatePicker"
-        formControlName="submittedOnDate" required>
-      <mat-datepicker-toggle matSuffix [for]="submittedOnDatePicker"></mat-datepicker-toggle>
-      <mat-datepicker #submittedOnDatePicker></mat-datepicker>
-      <mat-error>
-        Submission Date is <strong>required</strong>
-      </mat-error>
-    </mat-form-field>
-
-    <mat-form-field appearance="outline" fxFlex="48%">
-      <mat-label>Field Officer</mat-label>
-      <mat-select formControlName="fieldOfficerId">
-        <mat-option *ngFor="let officer of fieldOfficerData" [value]="officer.id">
-          {{ officer.displayName }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
-
+<form [formGroup]="fixedDepositAccountDetailsForm" class="fd-form">
+  <div class="fd-fields">
+    <label>
+      <span>Product name <span aria-hidden="true">*</span></span>
+      <select formControlName="productId" required>
+        <option value="">Choose a product</option>
+        <option *ngFor="let product of productData" [ngValue]="product.id">{{ product.name }}</option>
+      </select>
+    </label>
+    <label>
+      <span>Funding savings account <span aria-hidden="true">*</span></span>
+      <select formControlName="fundingSavingsAccountId" required>
+        <option value="">Choose a funding account</option>
+        <option *ngFor="let account of fundingSavingsAccountData" [ngValue]="account.id">
+          {{ account.accountNo }} · {{ account.productName }} · {{ account.currency?.code || account.currencyCode }}
+        </option>
+      </select>
+      <small *ngIf="selectedProductCurrencyCode">Active {{ selectedProductCurrencyCode }} savings accounts only.</small>
+    </label>
+    <label>
+      <span>Submitted on <span aria-hidden="true">*</span></span>
+      <input type="date" formControlName="submittedOnDate" min="2000-01-01" [max]="maxDateValue" required />
+      <small>Must not be later than the business date.</small>
+    </label>
+    <label
+      >Field officer
+      <select formControlName="fieldOfficerId">
+        <option value="">Unassigned</option>
+        <option *ngFor="let officer of fieldOfficerData" [ngValue]="officer.id">{{ officer.displayName }}</option>
+      </select>
+    </label>
   </div>
-
-  <div fxLayout="row" class="margin-t" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="2%">
-    <button mat-raised-button matStepperPrevious disabled>
-      <mifosx-bancro-icon icon="arrow-left" class="m-r-10"></mifosx-bancro-icon>
-      Previous
-    </button>
-    <button mat-raised-button matStepperNext>
-      Next
-      <mifosx-bancro-icon icon="arrow-right" class="m-l-10"></mifosx-bancro-icon>
+  <p *ngIf="loadingProduct || loadingAccounts" role="status">Loading product and funding details…</p>
+  <p *ngIf="fundingSelectionNotice" role="status" class="fd-notice">{{ fundingSelectionNotice }}</p>
+  <p
+    *ngIf="
+      !loadingAccounts &&
+      !loadingProduct &&
+      selectedProductCurrencyCode &&
+      !fundingError &&
+      fundingSavingsAccountData.length === 0
+    "
+    class="fd-notice"
+  >
+    No eligible funding accounts are available for this product.
+  </p>
+  <div *ngIf="productError" role="alert" class="fd-error">
+    {{ productError }}
+    <button type="button" class="fd-button" (click)="retryProduct()">
+      <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry product
     </button>
   </div>
-
+  <div *ngIf="fundingError" role="alert" class="fd-error">
+    {{ fundingError }}
+    <button type="button" class="fd-button" (click)="retryFundingAccounts()">
+      <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry accounts
+    </button>
+  </div>
+  <div class="fd-form-actions">
+    <button type="button" class="fd-button" matStepperPrevious disabled>
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Previous
+    </button>
+    <button type="button" class="fd-button fd-button-primary" matStepperNext [disabled]="!canContinue">
+      Next<mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>
+    </button>
+  </div>
 </form>

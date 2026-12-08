@@ -48,7 +48,7 @@ import { SavingDocumentsResolver } from './common-resolvers/saving-documents.res
 import { SavingsTransactionGeneralTabComponent } from './savings-account-view/transactions/view-transaction/savings-transaction-general-tab/savings-transaction-general-tab.component';
 
 /** Savings Routes */
-const routes: Routes = [
+export const savingsRoutes: Routes = [
   {
     path: '',
     data: { title: extract('All Savings'), breadcrumb: 'Savings', routeParamBreadcrumb: false },
@@ -58,8 +58,8 @@ const routes: Routes = [
         data: { title: extract('Create Savings Account'), breadcrumb: 'Create Savings Account' },
         component: CreateSavingsAccountComponent,
         resolve: {
-          savingsAccountTemplate: SavingsAccountTemplateResolver
-        }
+          savingsAccountTemplate: SavingsAccountTemplateResolver,
+        },
       },
       {
         path: ':savingAccountId',
@@ -67,54 +67,67 @@ const routes: Routes = [
         component: SavingsAccountViewComponent,
         resolve: {
           savingsAccountData: SavingsAccountViewResolver,
-          savingsDatatables: SavingsDatatablesResolver
+          savingsDatatables: SavingsDatatablesResolver,
         },
         children: [
-          { path: 'joint-withdrawals', component: JointWithdrawalsComponent, data: { title: 'Joint withdrawals', breadcrumb: 'Joint withdrawals' } },
+          { path: 'general', redirectTo: 'transactions', pathMatch: 'full' },
+          {
+            path: 'joint-withdrawals',
+            component: JointWithdrawalsComponent,
+            data: { title: 'Joint withdrawals', breadcrumb: 'Joint withdrawals' },
+          },
           {
             path: '',
             redirectTo: 'transactions',
-            pathMatch: 'full'
+            pathMatch: 'full',
           },
           {
             path: 'transactions',
-            data: { title: extract('Savings Account Transactions'), breadcrumb: 'Transactions', routeParamBreadcrumb: false },
+            data: {
+              title: extract('Savings Account Transactions'),
+              breadcrumb: 'Transactions',
+              routeParamBreadcrumb: false,
+            },
             children: [
               {
                 path: '',
-                component: TransactionsTabComponent
+                component: TransactionsTabComponent,
               },
               {
                 path: 'export',
-                component: ExportTransactionsComponent
-              }
-            ]
+                component: ExportTransactionsComponent,
+              },
+            ],
           },
           {
             path: 'charges',
             component: ChargesTabComponent,
-            data: { title: extract('Savings Account Charges'), breadcrumb: 'Charges', routeParamBreadcrumb: false }
+            data: { title: extract('Savings Account Charges'), breadcrumb: 'Charges', routeParamBreadcrumb: false },
           },
           {
             path: 'standing-instructions',
             component: StandingInstructionsTabComponent,
-            data: { title: extract('Savings Account SIH'), breadcrumb: 'Standing Instructions', routeParamBreadcrumb: false }
+            data: {
+              title: extract('Savings Account SIH'),
+              breadcrumb: 'Standing Instructions',
+              routeParamBreadcrumb: false,
+            },
           },
           {
             path: 'notes',
             component: NotesTabComponent,
             data: { title: extract('Savings Account Notes'), breadcrumb: 'Notes', routeParamBreadcrumb: false },
             resolve: {
-              savingAccountNotes: SavingNotesResolver
-            }
+              savingAccountNotes: SavingNotesResolver,
+            },
           },
           {
             path: 'documents',
             component: SavingsDocumentsTabComponent,
             data: { title: extract('Savings Account Documents'), breadcrumb: 'Documents', routeParamBreadcrumb: false },
             resolve: {
-              savingsDocuments: SavingDocumentsResolver
-            }
+              savingsDocuments: SavingDocumentsResolver,
+            },
           },
           {
             path: 'datatables',
@@ -124,43 +137,47 @@ const routes: Routes = [
                 component: DatatableTabsComponent,
                 data: { title: extract('View Data Table'), routeParamBreadcrumb: 'datatableName' },
                 resolve: {
-                  savingsDatatable: SavingsDatatableResolver
-                }
-              }
-            ]
-          }
-        ]
+                  savingsDatatable: SavingsDatatableResolver,
+                },
+              },
+            ],
+          },
+        ],
       },
       {
         path: ':savingAccountId/edit',
         data: { title: extract('Edit Savings Account'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
         component: EditSavingsAccountComponent,
         resolve: {
-          savingsAccountAndTemplate: SavingsAccountAndTemplateResolver
-        }
+          savingsAccountAndTemplate: SavingsAccountAndTemplateResolver,
+        },
       },
       {
         path: ':savingAccountId/transactions/:id',
-        data: { title: extract('Savings Account Transactions'), breadcrumb: 'Transactions', routeParamBreadcrumb: false },
+        data: {
+          title: extract('Savings Account Transactions'),
+          breadcrumb: 'Transactions',
+          routeParamBreadcrumb: false,
+        },
         children: [
           {
             path: '',
             component: ViewTransactionComponent,
             resolve: {
-              transactionDatatables: TransactionDatatablesResolver
+              transactionDatatables: TransactionDatatablesResolver,
             },
             children: [
               {
                 path: '',
                 redirectTo: 'general',
-                pathMatch: 'full'
+                pathMatch: 'full',
               },
               {
                 path: 'general',
                 component: SavingsTransactionGeneralTabComponent,
                 resolve: {
                   savingsAccountTransaction: SavingsAccountTransactionResolver,
-                }
+                },
               },
               {
                 path: 'datatables',
@@ -170,30 +187,30 @@ const routes: Routes = [
                     component: DatatableTransactionTabComponent,
                     data: { title: extract('View Data table'), routeParamBreadcrumb: 'datatableName' },
                     resolve: {
-                      transactionDatatable: TransactionDatatableResolver
-                    }
-                  }
-                ]
-              }
-            ]
+                      transactionDatatable: TransactionDatatableResolver,
+                    },
+                  },
+                ],
+              },
+            ],
           },
           {
             path: 'edit',
             component: EditTransactionComponent,
             data: { breadcrumb: 'Edit', routeParamBreadcrumb: false },
             resolve: {
-              savingsAccountTransactionTemplate: SavingsAccountTransactionTemplateResolver
-            }
+              savingsAccountTransactionTemplate: SavingsAccountTransactionTemplateResolver,
+            },
           },
           {
             path: 'reciept',
             component: ViewRecieptComponent,
             data: { breadcrumb: 'Reciept', routeParamBreadcrumb: false },
             resolve: {
-              savingsTransactionReciept: SavingsTransactionRecieptResolver
-            }
-          }
-        ]
+              savingsTransactionReciept: SavingsTransactionRecieptResolver,
+            },
+          },
+        ],
       },
       {
         path: ':savingAccountId/charges',
@@ -201,7 +218,8 @@ const routes: Routes = [
         children: [
           {
             path: '',
-            redirectTo: '../charges', pathMatch: 'prefix'
+            redirectTo: '../charges',
+            pathMatch: 'prefix',
           },
           {
             path: ':id',
@@ -209,22 +227,27 @@ const routes: Routes = [
             component: ViewChargeComponent,
             resolve: {
               savingsAccountData: SavingsAccountViewResolver,
-              savingsAccountCharge: SavingsAccountChargeResolver
-            }
-          }
-        ]
+              savingsAccountCharge: SavingsAccountChargeResolver,
+            },
+          },
+        ],
       },
       {
         path: ':savingAccountId/actions/:name',
-        data: { title: extract('Savings Account Actions'), breadcrumb: 'Savings Account Actions', routeParamBreadcrumb: 'name' },
+        data: {
+          title: extract('Savings Account Actions'),
+          breadcrumb: 'Savings Account Actions',
+          routeParamBreadcrumb: 'name',
+        },
         component: SavingAccountActionsComponent,
         resolve: {
-          savingsAccountActionData: SavingsAccountActionsResolver
-        }
+          savingsAccountActionData: SavingsAccountActionsResolver,
+        },
       },
       {
         path: ':savingAccountId/transfer-funds',
-        loadChildren: () => import('../account-transfers/account-transfers.module').then(m => m.AccountTransfersModule)
+        loadChildren: () =>
+          import('../account-transfers/account-transfers.module').then((m) => m.AccountTransfersModule),
       },
       {
         path: 'gsim-account',
@@ -235,7 +258,7 @@ const routes: Routes = [
             component: CreateGsimAccountComponent,
             resolve: {
               groupsData: GroupViewResolver,
-              savingsAccountTemplate: SavingsAccountTemplateResolver
+              savingsAccountTemplate: SavingsAccountTemplateResolver,
             },
           },
           {
@@ -248,21 +271,22 @@ const routes: Routes = [
                 resolve: {
                   gsimData: GSIMViewResolver,
                   savingAccountData: SavingsAccountViewResolver,
-                  groupsData: GroupAccountsResolver
+                  groupsData: GroupAccountsResolver,
                 },
               },
-            ]
+            ],
           },
-        ]
-      }
-    ]
+        ],
+      },
+    ],
   },
 ];
 @NgModule({
-  imports: [RouterModule.forChild(routes)],
+  imports: [RouterModule.forChild(savingsRoutes)],
   exports: [RouterModule],
   declarations: [],
-  providers: [SavingsAccountViewResolver,
+  providers: [
+    SavingsAccountViewResolver,
     SavingsDatatablesResolver,
     SavingsDatatableResolver,
     TransactionDatatableResolver,
@@ -276,6 +300,7 @@ const routes: Routes = [
     SavingsAccountTransactionTemplateResolver,
     GSIMAccountsResolver,
     GroupAccountsResolver,
-    GSIMViewResolver]
+    GSIMViewResolver,
+  ],
 })
-export class SavingsRoutingModule { }
+export class SavingsRoutingModule {}

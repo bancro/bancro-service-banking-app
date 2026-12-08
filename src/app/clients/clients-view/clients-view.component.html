@@ -76,7 +76,8 @@
             [routerLink]="['loans-accounts', 'create']"
             (click)="closeClientMenu(false)"
           >
-            <mifosx-bancro-icon icon="money-bill-alt" aria-hidden="true"></mifosx-bancro-icon><span>New Loan Account</span>
+            <mifosx-bancro-icon icon="money-bill-alt" aria-hidden="true"></mifosx-bancro-icon
+            ><span>New Loan Account</span>
           </button>
           <button
             type="button"
@@ -85,7 +86,8 @@
             [routerLink]="['savings-accounts', 'create']"
             (click)="closeClientMenu(false)"
           >
-            <mifosx-bancro-icon icon="university" aria-hidden="true"></mifosx-bancro-icon><span>New Savings Account</span>
+            <mifosx-bancro-icon icon="university" aria-hidden="true"></mifosx-bancro-icon
+            ><span>New Savings Account</span>
           </button>
           <button
             type="button"
@@ -103,7 +105,8 @@
             [routerLink]="['recurringdeposits', 'create-recurring-deposits-account']"
             (click)="closeClientMenu(false)"
           >
-            <mifosx-bancro-icon icon="calendar-alt" aria-hidden="true"></mifosx-bancro-icon><span>New Recurring Deposit Account</span>
+            <mifosx-bancro-icon icon="calendar-alt" aria-hidden="true"></mifosx-bancro-icon
+            ><span>New Recurring Deposit Account</span>
           </button>
           <button
             type="button"
@@ -112,7 +115,8 @@
             [routerLink]="['fixed-deposits-accounts', 'create']"
             (click)="closeClientMenu(false)"
           >
-            <mifosx-bancro-icon icon="lock" aria-hidden="true"></mifosx-bancro-icon><span>New Fixed Deposits Account</span>
+            <mifosx-bancro-icon icon="lock" aria-hidden="true"></mifosx-bancro-icon
+            ><span>New Fixed Deposits Account</span>
           </button>
         </details>
         <details>
@@ -197,7 +201,12 @@
             *mifosxHasPermission="'DELETE_CLIENTIMAGE'"
           >
             <mifosx-bancro-icon icon="trash" aria-hidden="true"></mifosx-bancro-icon><span>Delete Image</span></button
-          ><button type="button" class="client-menu-link" (click)="doAction('View Signature')" *mifosxHasPermission="'READ_DOCUMENT'">
+          ><button
+            type="button"
+            class="client-menu-link"
+            (click)="doAction('View Signature')"
+            *mifosxHasPermission="'READ_DOCUMENT'"
+          >
             <mifosx-bancro-icon icon="edit" aria-hidden="true"></mifosx-bancro-icon><span>View Signature</span>
           </button>
         </details>
@@ -242,7 +251,8 @@
             <mifosx-bancro-icon icon="trash" aria-hidden="true"></mifosx-bancro-icon><span>Delete Signature</span>
           </button>
           <button type="button" class="client-menu-link" (click)="doAction('Client Screen Reports')">
-            <mifosx-bancro-icon icon="chart-bar" aria-hidden="true"></mifosx-bancro-icon><span>Client Screen Reports</span>
+            <mifosx-bancro-icon icon="chart-bar" aria-hidden="true"></mifosx-bancro-icon
+            ><span>Client Screen Reports</span>
           </button>
           <button
             type="button"
@@ -250,7 +260,8 @@
             (click)="doAction('Create Standing Instructions')"
             *mifosxHasPermission="'CREATE_STANDINGINSTRUCTION'"
           >
-            <mifosx-bancro-icon icon="plus" aria-hidden="true"></mifosx-bancro-icon><span>Create Standing Instructions</span>
+            <mifosx-bancro-icon icon="plus" aria-hidden="true"></mifosx-bancro-icon
+            ><span>Create Standing Instructions</span>
           </button>
           <span *ngIf="clientViewData.status.value != 'Transfer on hold'">
             <button
@@ -259,11 +270,13 @@
               (click)="doAction('View Standing Instructions')"
               *mifosxHasPermission="'READ_STANDINGINSTRUCTION'"
             >
-              <mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon><span>View Standing Instructions</span>
+              <mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon
+              ><span>View Standing Instructions</span>
             </button>
           </span>
           <button type="button" class="client-menu-link" (click)="doAction('Create Self Service User')">
-            <mifosx-bancro-icon icon="user" aria-hidden="true"></mifosx-bancro-icon><span>Create Self Service User</span>
+            <mifosx-bancro-icon icon="user" aria-hidden="true"></mifosx-bancro-icon
+            ><span>Create Self Service User</span>
           </button>
         </details>
       </div>
@@ -284,7 +297,8 @@
             *ngIf="clientViewData.externalId; else noExternalId"
             [externalId]="clientViewData.externalId"
             completed="true"
-          ></mifosx-external-identifier><ng-template #noExternalId>—</ng-template>
+          ></mifosx-external-identifier
+          ><ng-template #noExternalId>—</ng-template>
         </dd>
       </div>
       <div>
@@ -303,6 +317,41 @@
       </div>
     </dl>
   </header>
+  <section class="corporate-card" *ngIf="clientViewData.legalForm?.id === 2" aria-labelledby="corporate-details-title">
+    <h2 id="corporate-details-title">Company details</h2>
+    <dl class="profile-facts">
+      <div>
+        <dt><mifosx-bancro-icon icon="building"></mifosx-bancro-icon>Constitution</dt>
+        <dd>{{ clientViewData.clientNonPersonDetails?.constitution?.name || 'Not provided' }}</dd>
+      </div>
+      <div>
+        <dt><mifosx-bancro-icon icon="briefcase"></mifosx-bancro-icon>Main business line</dt>
+        <dd>{{ clientViewData.clientNonPersonDetails?.mainBusinessLine?.name || 'Not provided' }}</dd>
+      </div>
+      <div>
+        <dt><mifosx-bancro-icon icon="address-card"></mifosx-bancro-icon>Incorporation number</dt>
+        <dd>{{ clientViewData.clientNonPersonDetails?.incorpNumber || 'Not provided' }}</dd>
+      </div>
+      <div>
+        <dt><mifosx-bancro-icon icon="calendar-alt"></mifosx-bancro-icon>Incorporation date</dt>
+        <dd>{{ clientViewData.dateOfBirth ? (clientViewData.dateOfBirth | dateFormat) : 'Not provided' }}</dd>
+      </div>
+      <div>
+        <dt><mifosx-bancro-icon icon="calendar-alt"></mifosx-bancro-icon>Incorporation expiry</dt>
+        <dd>
+          {{
+            clientViewData.clientNonPersonDetails?.incorpValidityTillDate
+              ? (clientViewData.clientNonPersonDetails.incorpValidityTillDate | dateFormat)
+              : 'Not recorded'
+          }}
+        </dd>
+      </div>
+      <div>
+        <dt><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon>Remarks</dt>
+        <dd>{{ clientViewData.clientNonPersonDetails?.remarks || 'Not provided' }}</dd>
+      </div>
+    </dl>
+  </section>
   <nav class="client-section-menus" aria-label="Client sections">
     <div class="client-menu-root" (focusout)="onClientMenuFocusOut($event)">
       <button
@@ -374,7 +423,8 @@
           routerLinkActive="is-active"
           #kyc="routerLinkActive"
           [attr.aria-current]="kyc.isActive ? 'page' : null"
-          ><mifosx-bancro-icon icon="user-shield" aria-hidden="true"></mifosx-bancro-icon><span>Parties and KYC</span></a
+          ><mifosx-bancro-icon icon="user-shield" aria-hidden="true"></mifosx-bancro-icon
+          ><span>Parties and KYC</span></a
         ><a
           class="client-menu-link"
           (click)="closeClientMenu(false)"
@@ -433,7 +483,8 @@
             [attr.aria-current]="datatable.isActive ? 'page' : null"
             *mifosxHasPermission="'READ_' + clientDatatable.registeredTableName"
           >
-            <mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon><span>{{ clientDatatable.registeredTableName }}</span>
+            <mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon
+            ><span>{{ clientDatatable.registeredTableName }}</span>
           </a></ng-container
         >
       </nav>

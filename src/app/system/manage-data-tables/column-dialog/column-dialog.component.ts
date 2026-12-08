@@ -1,165 +1,42 @@
-/** Angular Imports */
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, Inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
-
-/** Data Import */
 import { columnTypeData } from '../column-type-data';
-
-/**
- * Column Dialog Component.
- */
+import { DataTableField, validField } from '../data-table-fields';
 @Component({
   selector: 'mifosx-column-dialog',
   templateUrl: './column-dialog.component.html',
-  styleUrls: ['./column-dialog.component.scss']
+  styleUrls: ['./column-dialog.component.scss'],
 })
-export class ColumnDialogComponent implements OnInit {
-  /** Column Form. */
-  columnForm: UntypedFormGroup;
-  /** Column Type Data */
+export class ColumnDialogComponent {
   columnTypeData = columnTypeData;
-
-  /**
-   * @param {MatDialogRef} dialogRef Component reference to dialog.
-   * @param {FormBuilder} formBuilder Form Builder.
-   * @param {any} data Provides the column codes and values for the form (if available).
-   */
+  draft: DataTableField;
+  error = '';
   constructor(
     public dialogRef: MatDialogRef<ColumnDialogComponent>,
-    public formBuilder: UntypedFormBuilder,
-    @Inject(MAT_DIALOG_DATA) public data: any
-  ) {}
-
-  /**
-   * Creates the add column form.
-   */
-  ngOnInit() {
-    this.columnForm = this.formBuilder.group({
-      name: [
-        this.data ? this.data.columnName : '',
-        [
-          Validators.required,
-          Validators.maxLength(50),
-          Validators.pattern(/^[A-Za-z][A-Za-z0-9 _-]*$/),
-          (control: any) => {
-            const value = String(control.value || '')
-              .trim()
-              .toLowerCase();
-            if (
-              [
-                'id',
-                'created_at',
-                'updated_at',
-                'client_id',
-                'staff_id',
-                'office_id',
-                'loan_id',
-                'group_id',
-                'center_id',
-                'savings_account_id',
-                'savings_transaction_id',
-                'product_loan_id',
-                'savings_product_id',
-                'share_product_id'
-              ].includes(value)
-            ) {
-              return { reserved: true };
-            }
-            return (this.data.existingColumnNames || []).some((name: string) => name.trim().toLowerCase() === value)
-              ? { duplicate: true }
-              : null;
-          }
-        ]
-      ],
-      type: [
-        {
-          value: this.data
-            ? this.data.columnDisplayType === ''
-              ? ''
-              : this.getColumnType(this.data.columnDisplayType)
-            : '',
-          disabled: this.data.type === 'existing'
-        },
-        Validators.required
-      ],
-      length: [
-        {
-          value: this.data ? +this.data.columnLength : '',
-          disabled: this.getColumnType(this.data.columnDisplayType) !== 'String' || this.data.type === 'existing'
-        },
-        Validators.required
-      ],
-      mandatory: [{ value: this.data.isColumnNullable, disabled: this.data.type === 'existing' }],
-      unique: [
-        { value: this.data.isColumnUnique, disabled: this.data.isColumnNullable || this.data.type === 'existing' }
-      ],
-      indexed: [{ value: this.data.isColumnIndexed, disabled: this.data.type === 'existing' }],
-      code: [
-        {
-          value: this.data ? this.data.columnCode : '',
-          disabled: this.getColumnType(this.data.columnDisplayType) !== 'Dropdown' || this.data.type === 'existing'
-        },
-        Validators.required
-      ]
-    });
-    this.onColumnTypeChanges();
+    @Inject(MAT_DIALOG_DATA) public data: any,
+  ) {
+    this.draft = data?.field
+      ? { ...data.field }
+      : { name: '', type: 'String', length: 100, mandatory: false, unique: false, indexed: false };
   }
-
-  /**
-   * Returns the modified Column Type.
-   * @param {string} columnDisplayType Column Display Type.
-   * @returns {string} Column Type.
-   */
-  getColumnType(columnDisplayType: string): string {
-    switch (columnDisplayType) {
-      case undefined: {
-        return '';
-      }
-      case 'INTEGER': {
-        return 'Number';
-      }
-      case 'CODELOOKUP': {
-        return 'Dropdown';
-      }
-      default: {
-        return columnDisplayType[0] + columnDisplayType.substr(1).toLowerCase();
-      }
-    }
+  get existing(): boolean {
+    return !!this.draft.originalName;
   }
-
-  /**
-   * Watches on Column Type field to enable/diable certain fields.
-   */
-  onColumnTypeChanges() {
-    this.columnForm.get('type').valueChanges.subscribe(type => {
-      switch (type) {
-        case 'String': {
-          this.columnForm.get('length').enable();
-          this.columnForm.get('code').disable();
-          break;
-        }
-        case 'Dropdown': {
-          this.columnForm.get('code').enable();
-          this.columnForm.get('length').disable();
-          break;
-        }
-        default: {
-          this.columnForm.get('code').disable();
-          this.columnForm.get('length').disable();
-        }
-      }
-    });
+  get valid(): boolean {
+    return validField(this.draft, this.data?.names || [], this.data?.codes || []);
   }
-
-  /**
-   * Closes the dialog and returns value of the form.
-   */
-  submit() {
-    this.columnForm.markAllAsTouched();
-    if (this.columnForm.invalid) {
+  typeChanged(): void {
+    this.draft.code = '';
+    this.draft.length = this.draft.type === 'String' ? 100 : undefined;
+  }
+  submit(): void {
+    if (!this.valid) {
+      this.error = 'Use a unique field name, select its type and complete its required settings.';
       return;
     }
-    this.dialogRef.close(this.columnForm.getRawValue());
+    this.dialogRef.close({ ...this.draft, name: this.draft.name.trim() });
+  }
+  cancel(): void {
+    this.dialogRef.close();
   }
 }

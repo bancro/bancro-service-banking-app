@@ -9,6 +9,8 @@ import { Route } from '../core/route/route.service';
 import { extract } from '../core/i18n/i18n.service';
 
 /** Custom Components */
+import { EmailDeliveriesComponent } from './email-deliveries/email-deliveries.component';
+import { EmailRulesComponent } from './email-rules/email-rules.component';
 import { TemplatesComponent } from './templates.component';
 import { ViewTemplateComponent } from './view-template/view-template.component';
 import { EditTemplateComponent } from './edit-template/edit-template.component';
@@ -35,6 +37,16 @@ const routes: Routes = [
           path: 'create',
           data: { title: extract('Create Template'), breadcrumb: 'Create Template' },
           component: CreateTemplateComponent,
+        },
+        {
+          path: 'email-rules',
+          component: EmailRulesComponent,
+          data: { title: extract('Email rules'), breadcrumb: 'Email rules' },
+        },
+        {
+          path: 'email-deliveries',
+          component: EmailDeliveriesComponent,
+          data: { title: extract('Email delivery'), breadcrumb: 'Email delivery' },
         },
         {
           path: ':id',

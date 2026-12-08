@@ -1,20 +1,125 @@
-.password-never-expires-wrapper {
-  padding: 17.5px 0 17.5px 0;
+@import "assets/styles/bancro-admin-workspace";
+
+.bc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
 }
 
-.send-password-to-email-wrapper {
-  padding: 17.5px 0 17.5px 0;
+.bc-field input,
+.bc-field select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #fff;
+  color: var(--bancro-ink);
+  font: inherit;
+  box-sizing: border-box;
 }
 
-.reset-password-error {
-  color: #f44336;
-  font-size: 80%;
+:host {
+  display: block;
+  min-width: 0;
+}
+
+fieldset {
+  border: 0;
+  padding: 0;
   margin: 0;
+  min-width: 0;
 }
 
-.email-password-hint {
-  margin-top: 6px;
-  color: rgba(0, 0, 0, 0.6);
-  font-size: 12px;
-  line-height: 1.35;
+.bc-panel {
+  margin-bottom: 20px;
+}
+
+.user-fields,
+.role-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding: 24px;
+}
+
+.user-section {
+  padding: 24px;
+  display: grid;
+  gap: 20px;
+}
+
+.password-fields {
+  padding: 0;
+}
+
+.check-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  line-height: 1.5;
+}
+
+.check-option input {
+  margin-top: 4px;
+  accent-color: #783cff;
+}
+
+.bc-field input:focus,
+.bc-field select:focus {
+  outline: 2px solid var(--bancro-brand);
+  outline-offset: 1px;
+}
+
+.check-option small {
+  display: block;
+  color: #777489;
+  margin-top: 4px;
+}
+
+.welcome-note {
+  display: flex;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid #e5dcfb;
+  background: #f7f3ff;
+  border-radius: 12px;
+  line-height: 1.6;
+}
+
+.welcome-note p {
+  margin: 8px 0 0;
+}
+
+.welcome-note a {
+  color: #7035d4;
+}
+
+.field-error {
+  color: #b4233b;
+}
+
+.user-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 4px 0 20px;
+}
+
+@media (max-width: 700px) {
+  .user-fields,
+  .role-options {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+
+  .user-section {
+    padding: 18px;
+  }
+
+  .password-fields {
+    padding: 0;
+  }
 }

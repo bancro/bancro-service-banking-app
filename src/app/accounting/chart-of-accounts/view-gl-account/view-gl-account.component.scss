@@ -1,14 +1,61 @@
-.container {
-  max-width: 37rem;
+@import "../../../../assets/styles/bancro-admin-workspace";
 
-  .content {
-    div {
-      margin: 1rem 0;
-      word-wrap: break-word;
+.gl-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0 22px 26px;
+}
 
-      &.header {
-        font-weight: 500;
-      }
-    }
+.gl-details dt {
+  color: var(--bancro-muted);
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.gl-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+
+.gl-wide {
+  grid-column: 1 / -1;
+}
+
+.gl-notice {
+  padding: 16px;
+  background: #f4effc;
+  border-radius: 12px;
+}
+
+.gl-dialog {
+  padding: 20px;
+}
+
+.gl-dialog h2 {
+  font-size: 20px;
+  font-weight: 650;
+  margin: 0 0 12px;
+}
+
+.gl-dialog p {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.gl-dialog .bc-actions {
+  justify-content: flex-end;
+}
+
+@media (max-width: 700px) {
+  .gl-details {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 16px 20px;
+  }
+
+  .gl-dialog {
+    padding: 12px;
   }
 }

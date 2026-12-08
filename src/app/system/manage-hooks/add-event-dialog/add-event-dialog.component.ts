@@ -1,73 +1,60 @@
-/** Angular Imports */
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
-
-/**
- * Add Event Dialog Component.
- */
+import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 @Component({
   selector: 'mifosx-add-event-dialog',
   templateUrl: './add-event-dialog.component.html',
-  styleUrls: ['./add-event-dialog.component.scss']
+  styleUrls: ['./add-event-dialog.component.scss'],
 })
-export class AddEventDialogComponent implements OnInit {
-
-  /** Event Form. */
+export class AddEventDialogComponent implements OnInit, OnDestroy {
   eventForm: UntypedFormGroup;
-  /** Entity Data. */
-  entityData: Array<any> = new Array<any>();
-  /** Action Data. */
-  actionData: Array<any> = new Array<any>();
-
-  /**
-   * @param {MatDialogRef} dialogRef Component reference to dialog.
-   * @param {FormBuilder} formBuilder Form Builder.
-   * @param {any} data Provides grouping, entities and actions data to fill dropdowns.
-   */
-  constructor(public dialogRef: MatDialogRef<AddEventDialogComponent>,
-              public formBuilder: UntypedFormBuilder,
-              @Inject(MAT_DIALOG_DATA) public data: any) {
-  }
-
-  /**
-   * Creates add event form.
-   */
-  ngOnInit() {
-    this.eventForm = this.formBuilder.group({
-      'grouping': ['', Validators.required],
-      'entity': ['', Validators.required],
-      'action': ['', Validators.required]
-    });
-    this.setGroupingListener();
-    this.setEntityListener();
-  }
-
-  /**
-   * Subscribes to the grouping dropdown to set entity data for that row accordingly.
-   */
-  setGroupingListener() {
-    this.eventForm.get('grouping').valueChanges
-      .subscribe(changedGrouping => {
-        this.entityData = this.data.groupings.find((grouping: any) => grouping.name === changedGrouping).entities;
+  entityData: any[] = [];
+  actionData: string[] = [];
+  private destroyed = new Subject<void>();
+  constructor(
+    public dialogRef: MatDialogRef<AddEventDialogComponent>,
+    public formBuilder: UntypedFormBuilder,
+    @Inject(MAT_DIALOG_DATA) public data: any,
+  ) {}
+  ngOnInit(): void {
+    this.eventForm = this.formBuilder.group({ grouping: [''], entity: [''], action: [''] });
+    this.eventForm
+      .get('grouping')
+      .valueChanges.pipe(takeUntil(this.destroyed))
+      .subscribe((name) => {
+        this.entityData = (this.data.groupings || []).find((g: any) => g.name === name)?.entities || [];
+        this.actionData = [];
+        this.eventForm.patchValue({ entity: '', action: '' }, { emitEvent: false });
+      });
+    this.eventForm
+      .get('entity')
+      .valueChanges.pipe(takeUntil(this.destroyed))
+      .subscribe((name) => {
+        this.actionData = this.entityData.find((e) => e.name === name)?.actions || [];
+        this.eventForm.patchValue({ action: '' }, { emitEvent: false });
       });
   }
-
-  /**
-   * Subscribes to the entity dropdown to set entity data for that row accordingly.
-   */
-  setEntityListener() {
-    this.eventForm.get('entity').valueChanges
-      .subscribe(changedEntity => {
-        this.actionData = this.entityData[0].actions;
-      });
+  get valid(): boolean {
+    const v = this.eventForm?.value;
+    return (
+      !!v &&
+      (this.data.groupings || []).some((g: any) => g.name === v.grouping) &&
+      this.entityData.some((e) => e.name === v.entity) &&
+      this.actionData.includes(v.action)
+    );
   }
-
-  /**
-   * Closes the dialog and returns value of the form.
-   */
-  submit() {
-    this.dialogRef.close(this.eventForm.value);
+  submit(): void {
+    if (this.valid) {
+      this.dialogRef.close({ ...this.eventForm.value });
+    }
   }
-
+  cancel(): void {
+    this.dialogRef.close();
+  }
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
+  }
 }

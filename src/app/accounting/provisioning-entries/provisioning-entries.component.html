@@ -1,74 +1,320 @@
-<div class="container m-b-20" fxLayout="row" fxLayoutAlign="end" fxLayoutGap="20px">
-  <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'VIEW_ALL_PROVISIONING_ENTRIES'">
-    <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
-    {{"labels.buttons.Create Provisioning Entry" |translate}}
-  </button>
-</div>
-
-<div class="container">
-
-  <div fxLayout="row">
-     <mat-form-field appearance="outline"  fxFlex>
-      <mat-label>{{ 'labels.inputs.Filter' | translate }}</mat-label>
-      <input matInput (keyup)="applyFilter($event.target.value)">
-    </mat-form-field>
-  </div>
-
-  <div class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden">
-
-    <table mat-table [dataSource]="dataSource" matSort>
-
-      <ng-container matColumnDef="createdUser">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> {{"labels.inputs.Created By" |translate}} </th>
-        <td mat-cell *matCellDef="let provisioningEntry"> {{ provisioningEntry.createdUser }} </td>
-      </ng-container>
-
-      <ng-container matColumnDef="createdDate">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> {{"labels.inputs.Created On" |translate}} </th>
-        <td mat-cell *matCellDef="let provisioningEntry"> {{ provisioningEntry.createdDate }} </td>
-      </ng-container>
-
-      <ng-container matColumnDef="journalEntry">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> {{"labels.inputs.Journal Entry Created" |translate}} </th>
-        <td mat-cell *matCellDef="let provisioningEntry">
-          <mat-checkbox [disabled]="true" [checked]="provisioningEntry.journalEntry"></mat-checkbox>
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="viewReport">
-        <th mat-header-cell *matHeaderCellDef> {{"labels.inputs.View Report" |translate}} </th>
-        <td mat-cell *matCellDef="let provisioningEntry">
-          <button mat-button color="primary" [routerLink]="['view', provisioningEntry.id]">
-            <mifosx-bancro-icon icon="eye" class="m-r-10"></mifosx-bancro-icon>{{"labels.buttons.View" |translate}}
-          </button>
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="recreateProvisioning">
-        <th mat-header-cell *matHeaderCellDef> {{"labels.inputs.Recreate Provisioning" |translate}} </th>
-        <td mat-cell *matCellDef="let provisioningEntry">
-          <button mat-button (click)="recreateProvisioning($event, provisioningEntry.id)" [disabled]="provisioningEntry.journalEntry" color="primary">
-            <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>{{"labels.buttons.Recreate" |translate}}
-          </button>
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="viewJournalEntry">
-        <th mat-header-cell *matHeaderCellDef> {{"labels.inputs.View Journal Entry" |translate}} </th>
-        <td mat-cell *matCellDef="let provisioningEntry">
-          <button mat-button (click)="viewJournalEntry($event, provisioningEntry.id)" [disabled]="!provisioningEntry.journalEntry" color="primary">
-            <mifosx-bancro-icon icon="eye" class="m-r-10"></mifosx-bancro-icon>{{"labels.buttons.View" |translate}}
-          </button>
-        </td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-
-    </table>
-
-    <mifosx-pagination [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mifosx-pagination>
-
-  </div>
-
-</div>
+<section class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ACCOUNTING / PROVISIONING</p>
+      <h1>{{ title }}<span>.</span></h1>
+      <p>
+        {{
+          mode === 'list'
+            ? 'Review provision runs, their reports and linked journal entries.'
+            : 'Review the provision and its matching records.'
+        }}
+      </p>
+    </div>
+    <div class="provision-actions">
+      <button
+        *ngIf="mode !== 'list'"
+        class="bc-button bc-button-secondary"
+        (click)="back()"
+        [disabled]="pending || confirming"
+      >
+        <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Back</button
+      ><button class="bc-button bc-button-secondary" (click)="load()" [disabled]="loading || pending || confirming">
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh</button
+      ><a
+        *ngIf="mode === 'list' && has('CREATE_PROVISIONENTRIES')"
+        class="bc-button bc-button-primary"
+        routerLink="/accounting/provisioning-entries/create"
+        ><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Create provision</a
+      >
+    </div>
+  </header>
+  <p *ngIf="error" class="bc-alert" role="alert">{{ error }}</p>
+  <p *ngIf="notice" class="provision-notice" role="status">{{ notice }}</p>
+  <section class="bc-panel" *ngIf="mode === 'detail'">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Provision #{{ entryId }}</h2>
+        <p>{{ entry.journalEntry ? 'Journal entries created' : 'Journal entries not created' }}</p>
+      </div>
+      <div class="provision-actions">
+        <button
+          class="bc-button bc-button-primary"
+          *ngIf="has('CREATE_PROVISIONJOURNALENTRIES')"
+          [disabled]="!canAct(entry, 'journal')"
+          (click)="review(entry, 'journal', confirmation)"
+        >
+          <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Create journal entries</button
+        ><a
+          *ngIf="entry.journalEntry"
+          class="bc-button bc-button-secondary"
+          [routerLink]="['/accounting/provisioning-entries/journal-entries/view', entryId]"
+          ><mifosx-bancro-icon icon="book"></mifosx-bancro-icon>View journals</a
+        >
+      </div>
+    </header>
+    <dl class="provision-metadata">
+      <div>
+        <dt>Created by</dt>
+        <dd>{{ entry.createdUser || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Provision date</dt>
+        <dd>{{ date(entry.createdDate) || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Reserved amount</dt>
+        <dd>{{ entry.reservedAmount | number: '1.2-2' }}</dd>
+      </div>
+    </dl>
+  </section>
+  <section class="bc-panel" *ngIf="mode === 'detail'">
+    <header class="bc-panel-heading"><h2>Report filters</h2></header>
+    <form class="provision-filters" (ngSubmit)="applyFilters()">
+      <label class="bc-field"
+        ><span>Office</span
+        ><select class="bc-select" name="officeId" [(ngModel)]="officeId">
+          <option value="">All offices</option>
+          <option *ngFor="let office of officeData" [value]="office.id">{{ office.name }}</option>
+        </select></label
+      ><label class="bc-field"
+        ><span>Loan product</span
+        ><select class="bc-select" name="productId" [(ngModel)]="productId">
+          <option value="">All products</option>
+          <option *ngFor="let product of loanProductData" [value]="product.id">{{ product.name }}</option>
+        </select></label
+      ><label class="bc-field"
+        ><span>Provision category</span
+        ><select class="bc-select" name="categoryId" [(ngModel)]="categoryId">
+          <option value="">All categories</option>
+          <option *ngFor="let category of categoryData" [value]="category.id">{{ category.categoryName }}</option>
+        </select></label
+      >
+      <div class="provision-actions">
+        <button
+          class="bc-button bc-button-secondary"
+          type="button"
+          (click)="resetFilters()"
+          [disabled]="loading || pending || confirming"
+        >
+          <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Reset</button
+        ><button class="bc-button bc-button-primary" type="submit" [disabled]="loading || pending || confirming">
+          <mifosx-bancro-icon icon="search"></mifosx-bancro-icon>Apply filters
+        </button>
+      </div>
+    </form>
+  </section>
+  <section class="bc-panel">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>{{ mode === 'list' ? 'Provision runs' : mode === 'detail' ? 'Provision report' : 'Ledger entries' }}</h2>
+        <p>{{ total }} matching records across all pages</p>
+      </div>
+      <label class="bc-field"
+        ><span>Find on this page</span
+        ><input
+          type="search"
+          class="bc-input"
+          [(ngModel)]="search"
+          [disabled]="loading"
+          placeholder="Search displayed records"
+      /></label>
+    </header>
+    <div class="bc-table-scroll">
+      <table class="bc-table" *ngIf="mode === 'list'">
+        <thead>
+          <tr>
+            <th>Provision / date</th>
+            <th>Created by</th>
+            <th>Journal status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of visibleRows">
+            <td>
+              <strong>#{{ row.id }}</strong
+              ><small>{{ date(row.createdDate) || '—' }}</small>
+            </td>
+            <td>{{ row.createdUser || '—' }}</td>
+            <td>
+              <span class="status-label" [class.active]="row.journalEntry">{{
+                row.journalEntry ? 'Created' : 'Not created'
+              }}</span>
+            </td>
+            <td>
+              <div class="provision-actions">
+                <a
+                  class="bc-button bc-button-secondary"
+                  [routerLink]="['/accounting/provisioning-entries/view', row.id]"
+                  ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>Report</a
+                ><button
+                  *ngIf="has('RECREATE_PROVISIONENTRIES')"
+                  class="bc-button bc-button-secondary"
+                  [disabled]="!canAct(row, 'recreate')"
+                  (click)="review(row, 'recreate', confirmation)"
+                >
+                  <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Recreate</button
+                ><a
+                  *ngIf="row.journalEntry"
+                  class="bc-button bc-button-secondary"
+                  [routerLink]="['/accounting/provisioning-entries/journal-entries/view', row.id]"
+                  ><mifosx-bancro-icon icon="book"></mifosx-bancro-icon>Journals</a
+                >
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="!visibleRows.length">
+            <td colspan="4" class="bc-empty">
+              {{ loading ? 'Loading provision runs…' : 'No provision runs match this page.' }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <table class="bc-table" *ngIf="mode === 'detail'">
+        <thead>
+          <tr>
+            <th>Office / product</th>
+            <th>Category</th>
+            <th>Currency</th>
+            <th class="provision-number">Reserved amount</th>
+            <th>Liability account (CR)</th>
+            <th>Expense account (DR)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of visibleRows">
+            <td>
+              <strong>{{ row.officeName || '—' }}</strong
+              ><small>{{ row.productName || '—' }}</small>
+            </td>
+            <td>{{ row.categoryName || '—' }}</td>
+            <td>{{ row.currencyCode || '—' }}</td>
+            <td class="provision-number">{{ row.amountreserved | number: '1.2-2' }}</td>
+            <td>{{ row.liabilityAccountCode }} · {{ row.liabilityAccountName || '—' }}</td>
+            <td>{{ row.expenseAccountCode }} · {{ row.expenseAccountName || '—' }}</td>
+          </tr>
+          <tr *ngIf="!visibleRows.length">
+            <td colspan="6" class="bc-empty">
+              {{ loading ? 'Loading provision report…' : 'No provision lines match the filters.' }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <table class="bc-table" *ngIf="mode === 'journal'">
+        <thead>
+          <tr>
+            <th>Entry / transaction</th>
+            <th>Office / date</th>
+            <th>GL account</th>
+            <th>Created by</th>
+            <th class="provision-number">Debit</th>
+            <th class="provision-number">Credit</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of visibleRows">
+            <td>
+              <strong>#{{ row.id }}</strong
+              ><small>{{ row.transactionId }}</small>
+            </td>
+            <td>
+              <strong>{{ row.officeName || '—' }}</strong
+              ><small>{{ date(row.transactionDate) || '—' }}</small>
+            </td>
+            <td>
+              <strong>{{ row.glAccountCode }} · {{ row.glAccountName || '—' }}</strong
+              ><small>{{ row.glAccountType?.value || '—' }}</small>
+            </td>
+            <td>{{ row.createdByUserName || '—' }}</td>
+            <td class="provision-number">
+              <ng-container *ngIf="row.entryType?.value === 'DEBIT'; else dash"
+                >{{ row.currency?.code }} {{ row.amount | number: '1.2-2' }}</ng-container
+              >
+            </td>
+            <td class="provision-number">
+              <ng-container *ngIf="row.entryType?.value === 'CREDIT'; else dash"
+                >{{ row.currency?.code }} {{ row.amount | number: '1.2-2' }}</ng-container
+              >
+            </td>
+            <td>
+              <a
+                *ngIf="row.transactionId"
+                class="bc-button bc-button-secondary"
+                [routerLink]="['/accounting/journal-entries/transactions/view', row.transactionId]"
+                [attr.aria-label]="'View transaction ' + row.transactionId"
+                ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon
+              ></a>
+            </td>
+          </tr>
+          <tr *ngIf="!visibleRows.length">
+            <td colspan="7" class="bc-empty">
+              {{ loading ? 'Loading journal entries…' : 'No journal entries found for this provision.' }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <footer class="provision-footer">
+      <span
+        >{{ start }}–{{ end }} of {{ total }} records<span *ngIf="search">
+          · {{ visibleRows.length }} shown on this page</span
+        ></span
+      >
+      <div class="provision-actions">
+        <label
+          >Rows per page
+          <select
+            class="bc-select"
+            [ngModel]="pageSize"
+            (ngModelChange)="setSize($event)"
+            [disabled]="loading || pending || confirming"
+          >
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="25">25</option>
+            <option [ngValue]="50">50</option>
+            <option [ngValue]="100">100</option>
+          </select></label
+        ><button
+          class="bc-button bc-button-secondary"
+          aria-label="Previous page"
+          [disabled]="loading || pending || confirming || page === 0"
+          (click)="setPage(page - 1)"
+        >
+          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
+        ><button
+          class="bc-button bc-button-secondary"
+          aria-label="Next page"
+          [disabled]="loading || pending || confirming || end >= total"
+          (click)="setPage(page + 1)"
+        >
+          <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+        </button>
+      </div>
+    </footer>
+  </section>
+</section>
+<ng-template #dash>—</ng-template
+><ng-template #confirmation
+  ><div class="provision-dialog">
+    <h2>{{ action === 'recreate' ? 'Recreate provision' : 'Create provision journals' }}</h2>
+    <p>
+      Provision <strong>#{{ selected?.id }}</strong> · {{ date(selected?.createdDate) }}
+    </p>
+    <p>
+      {{
+        action === 'recreate'
+          ? 'Recalculate this provision using the current criteria. Existing journal entries prevent recreation.'
+          : 'Create financial journal entries for this provision. The current provision state will be checked before submitting.'
+      }}
+    </p>
+    <footer class="provision-footer">
+      <button class="bc-button bc-button-secondary" (click)="closeReview(false)">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+      ><button class="bc-button bc-button-primary" (click)="closeReview(true)">
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Confirm request
+      </button>
+    </footer>
+  </div></ng-template
+>

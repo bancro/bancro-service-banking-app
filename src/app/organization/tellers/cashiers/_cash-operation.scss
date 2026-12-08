@@ -1,0 +1,100 @@
+@import "../../../../assets/styles/bancro-admin-workspace";
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.bc-panel + .bc-panel {
+  margin-top: 20px;
+}
+
+.cash-fields,
+.cash-context {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  padding: 0 24px 24px;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.cash-context {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.cash-context dt,
+.cash-fields small,
+.cash-hint {
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+.cash-context dd {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.cash-fields .bc-field {
+  align-content: start;
+}
+
+.cash-fields .bc-input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.cash-fields textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.cash-hint {
+  margin: 0 24px 20px;
+}
+
+.cash-footer {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  padding: 18px 24px;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.cash-message {
+  padding: 16px;
+  border-radius: 12px;
+  background: #f2ecfd;
+  margin-bottom: 20px;
+}
+
+.cash-message.error {
+  background: #fff0f3;
+  color: #a42d43;
+}
+
+.cash-fields .cash-invalid {
+  color: #a42d43;
+}
+
+@media (max-width: 800px) {
+  .cash-context {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .cash-fields,
+  .cash-context {
+    grid-template-columns: 1fr;
+    padding: 0 16px 20px;
+    gap: 16px;
+  }
+
+  .cash-footer {
+    padding: 16px;
+  }
+}

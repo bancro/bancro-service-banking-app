@@ -1,0 +1,109 @@
+@import "../../../assets/styles/bancro-admin-workspace";
+
+.bc-page > .bc-panel + .bc-panel {
+  margin-top: 20px;
+}
+
+.provision-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.provision-notice {
+  padding: 16px;
+  border-radius: 12px;
+  background: #f2ecfd;
+}
+
+.provision-metadata {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  padding: 0 22px 22px;
+  margin: 0;
+}
+
+.provision-metadata dt {
+  color: #777588;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.provision-metadata dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.provision-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  padding: 0 22px 22px;
+}
+
+.provision-filters .provision-actions {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}
+
+.provision-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 18px 22px;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.provision-footer label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.provision-footer select {
+  width: 85px;
+}
+
+.bc-table small {
+  display: block;
+  color: #777588;
+  margin-top: 6px;
+}
+
+.bc-table .provision-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.provision-dialog {
+  padding: 6px;
+  max-height: 75vh;
+  overflow: auto;
+}
+
+.provision-dialog h2 {
+  font-size: 22px;
+  font-weight: 650;
+  margin-bottom: 18px;
+}
+
+.provision-dialog p {
+  line-height: 1.6;
+}
+
+.provision-dialog .provision-footer {
+  padding: 18px 0 0;
+  justify-content: flex-end;
+}
+
+@media (max-width: 700px) {
+  .provision-metadata,
+  .provision-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

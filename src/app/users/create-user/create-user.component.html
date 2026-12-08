@@ -1,144 +1,131 @@
-<div class="container">
-
-  <mat-card class="shadow-none">
-
-    <form [formGroup]="userForm" (ngSubmit)="submit()">
-
-      <mat-card-content>
-
-        <div #userFormRef fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>{{ 'labels.inputs.Username'  |translate}}</mat-label>
-            <input matInput required formControlName="username">
-            <mat-error *ngIf="userForm.controls.username.hasError('required')">
-              {{ 'labels.inputs.Username'  |translate}} {{ "labels.commons.is"  |translate}} <strong>{{ "labels.commons.required"  |translate}}</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>{{ 'labels.inputs.Email'  |translate}}</mat-label>
-            <input matInput [required]="userForm.controls.sendPasswordToEmail.value" formControlName="email">
-            <mat-error *ngIf="userForm.controls.email.hasError('email')">
-              {{ 'labels.inputs.Email'  |translate}} {{ "labels.commons.is"  |translate}} <strong>{{ "labels.commons.invalid'  |translate}}</strong>
-            </mat-error>
-            <mat-error *ngIf="userForm.controls.email.hasError('required')">
-              {{ 'labels.inputs.Email'  |translate}} {{ "labels.commons.is"  |translate}} <strong>{{ "labels.commons.required"  |translate}}</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>{{ 'labels.inputs.First Name'  |translate}}</mat-label>
-            <input matInput required formControlName="firstname">
-            <mat-error *ngIf="userForm.controls.firstname.hasError('pattern')">
-              {{ 'labels.inputs.First Name'  |translate}} <strong>{{ "labels.commons.cannot begin with a special character or number"  |translate}}</strong>
-            </mat-error>
-            <mat-error *ngIf="userForm.controls.firstname.hasError('required')">
-              {{ 'labels.inputs.First Name'  |translate}} {{ "labels.commons.is"  |translate}} <strong>{{ "labels.commons.required"  |translate}}</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>{{ 'labels.inputs.Last Name'  |translate}}</mat-label>
-            <input matInput required formControlName="lastname">
-            <mat-error *ngIf="userForm.controls.lastname.hasError('pattern')">
-              {{ 'labels.inputs.Last Name'  |translate}} <strong>{{ "labels.commons.cannot begin with a special character or number"  |translate}}</strong>
-            </mat-error>
-            <mat-error *ngIf="userForm.controls.lastname.hasError('required')">
-              {{ 'labels.inputs.Last Name'  |translate}} {{ "labels.commons.is"  |translate}} <strong>{{ "labels.commons.required"  |translate}}</strong>
-            </mat-error>
-          </mat-form-field>
-
-          <div fxFlex="48%" class="password-never-expires-wrapper">
-            <mat-checkbox labelPosition="before" formControlName="passwordNeverExpires" >
-              {{ 'labels.inputs.Override password expiry policy'  |translate}}
-            </mat-checkbox>
-          </div>
-
-          <div fxFlex="48%" class="send-password-to-email-wrapper">
-            <mat-checkbox labelPosition="before" formControlName="sendPasswordToEmail">
-              Email temporary password to user
-            </mat-checkbox>
-            <div class="email-password-hint">Turn this on only when outgoing email is configured. User creation no longer depends on email delivery.</div>
-          </div>
-
-           <mat-form-field appearance="outline"  fxFlex="48%" *ngIf="!userForm.controls.sendPasswordToEmail.value">
-            <mat-label>{{ 'labels.inputs.Password'  |translate}}</mat-label>
-            <input matInput required type="password" formControlName="password">
-            <mat-error *ngIf="userForm.controls.password.hasError('required')">
-              {{ 'labels.inputs.Password'  |translate}} {{ "labels.commons.is"  |translate}} <strong>{{ "labels.commons.required"  |translate}}</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  fxFlex="48%" *ngIf="!userForm.controls.sendPasswordToEmail.value">
-            <mat-label>{{ 'labels.inputs.Repeat Password'  |translate}}</mat-label>
-            <input matInput required type="password" formControlName="repeatPassword">
-            <mat-error *ngIf="userForm.controls.repeatPassword.hasError('required')">
-              {{ 'labels.inputs.Password'  |translate}} {{ "labels.commons.is"  |translate}} <strong>{{ "labels.commons.required"  |translate}}</strong>
-            </mat-error>
-          </mat-form-field>
-
-          <p fxFlex="98%" class="reset-password-error" *ngIf="userForm.errors?.passwordsDoNotMatch &&
-          (!userForm.controls.password.hasError('required') && !userForm.controls.repeatPassword.hasError('required'))">
-          {{ 'labels.inputs.Passwords'  |translate}} <strong>{{ "labels.commons.do not match'  |translate}}</strong>
-          </p>      
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>{{ 'labels.inputs.Office'  |translate}}</mat-label>
-            <mat-select required formControlName="officeId">
-              <mat-option *ngFor="let office of officesData" [value]="office.id">
-                {{ office.name }}
-              </mat-option>
-            </mat-select>
-            <mat-error *ngIf="userForm.controls.officeId.hasError('required')">
-              {{ 'labels.inputs.Office'  |translate}} {{ "labels.commons.is"  |translate}} <strong>{{ "labels.commons.required"  |translate}}</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>{{ 'labels.inputs.Staff'  |translate}}</mat-label>
-            <mat-select formControlName="staffId">
-              <mat-option *ngFor="let staff of staffData" [value]="staff.id">
-                {{ staff.displayName }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>{{ 'labels.inputs.Roles'  |translate}}</mat-label>
-            <mat-select required formControlName="roles" multiple>
-              <mat-option *ngFor="let role of rolesData" [value]="role.id">
-                {{ role.name }}
-              </mat-option>
-            </mat-select>
-            <mat-error *ngIf="userForm.controls.roles.hasError('required')">
-              {{ "labels.commons.At least one role"  |translate}} <strong>{{ "labels.commons.must be selected"  |translate}}</strong>
-            </mat-error>
-          </mat-form-field>
-
+<section class="bc-page user-editor">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">OPERATIONS / USER ACCESS</p>
+      <h1>Create a user<span>.</span></h1>
+      <p>Set up the sign-in, office and permissions for your new team member.</p>
+    </div>
+    <a class="bc-button bc-button-secondary" [routerLink]="['../']"
+      ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Users</a
+    >
+  </header>
+  <form *ngIf="userForm" [formGroup]="userForm" (ngSubmit)="submit()" #userFormRef>
+    <p *ngIf="error" class="bc-alert" role="alert">{{ error }}</p>
+    <p *ngIf="notice" class="welcome-note" role="status">{{ notice }}</p>
+    <fieldset [disabled]="pending || !!notice">
+      <section class="bc-panel">
+        <header class="bc-panel-heading">
+          <h2>User details</h2>
+          <p>Required fields are marked with an asterisk.</p>
+        </header>
+        <div class="user-fields">
+          <label class="bc-field"
+            >Username *<input formControlName="username" required autocomplete="off" maxlength="100"
+          /></label>
+          <label class="bc-field"
+            >Email {{ userForm.value.sendPasswordToEmail ? '*' : '(optional)'
+            }}<input formControlName="email" type="email" autocomplete="off" maxlength="100" /><small
+              *ngIf="userForm.get('email').touched && userForm.get('email').invalid"
+              class="field-error"
+              >Enter a valid email address for the welcome message.</small
+            ></label
+          >
+          <label class="bc-field">First name *<input formControlName="firstname" required maxlength="100" /></label>
+          <label class="bc-field">Last name *<input formControlName="lastname" required maxlength="100" /></label>
+          <label class="bc-field"
+            >Office *<select formControlName="officeId" required>
+              <option value="" disabled>Choose an office</option>
+              <option *ngFor="let office of officesData" [ngValue]="office.id">{{ office.name }}</option>
+            </select></label
+          >
+          <label class="bc-field"
+            >Staff member (optional)<select formControlName="staffId">
+              <option value="">Not linked</option>
+              <option *ngFor="let staff of staffData" [ngValue]="staff.id">{{ staff.displayName }}</option>
+            </select></label
+          >
         </div>
-
-      </mat-card-content>
-
-      <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{ 'labels.buttons.Cancel'  |translate}}</button>
-        <button mat-raised-button color="primary" [disabled]="!userForm.valid"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{ 'labels.buttons.Submit'  |translate}}</button>
-      </mat-card-actions>
-
-    </form>
-
-  </mat-card>
-
-</div>
-
-<ng-template #templateUserFormRef let-popover="popover">
-  <h2>{{ 'labels.heading.Create User'  |translate}}</h2>
-  <p class="mw400">{{ 'labels.text.Filling Details'  |translate}}: <a href="https://mifosforge.jira.com/wiki/spaces/docs/pages/67141740/Users" target="_blank">{{ 'labels.inputs.Users'  |translate}}</a></p>
-  <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{ 'labels.buttons.Close'  |translate}}</button>
-    <button mat-raised-button color="primary" (click)="popover.close()"><mifosx-bancro-icon icon="users"></mifosx-bancro-icon> {{ 'labels.buttons.Create User'  |translate}}</button>
-    <button mat-raised-button color="primary" (click)="popover.close();previousStep()"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> {{ 'labels.buttons.Back'  |translate}}</button>
-    <button mat-raised-button color="primary" (click)="popover.close();nextStep()"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> {{ 'labels.buttons.Next'  |translate}}</button>
-  </div>
-</ng-template>
-
+      </section>
+      <section class="bc-panel">
+        <header class="bc-panel-heading">
+          <h2>Welcome email &amp; password</h2>
+          <p>Give the user a clear first step into Bancro.</p>
+        </header>
+        <div class="user-section">
+          <label class="check-option"
+            ><input type="checkbox" formControlName="sendPasswordToEmail" /><span
+              ><strong>Email sign-in details</strong
+              ><small
+                >Send the username and a generated temporary password using the Bancro user welcome template.</small
+              ></span
+            ></label
+          >
+          <div *ngIf="userForm.value.sendPasswordToEmail" class="welcome-note">
+            <mifosx-bancro-icon icon="envelope"></mifosx-bancro-icon>
+            <div>
+              The user must change their temporary password on first login. SMTP must be configured before sending.
+              <p>
+                <a routerLink="/templates">Manage welcome template</a> ·
+                <a routerLink="/system/external-services/email">Email settings</a>
+              </p>
+            </div>
+          </div>
+          <div class="user-fields password-fields" *ngIf="!userForm.value.sendPasswordToEmail">
+            <label class="bc-field"
+              >Password *<input
+                formControlName="password"
+                type="password"
+                autocomplete="new-password"
+                required /></label
+            ><label class="bc-field"
+              >Repeat password *<input
+                formControlName="repeatPassword"
+                type="password"
+                autocomplete="new-password"
+                required
+            /></label>
+            <p *ngIf="userForm.hasError('passwordsDoNotMatch')" class="field-error">Passwords must match.</p>
+          </div>
+          <label class="check-option"
+            ><input type="checkbox" formControlName="passwordNeverExpires" /><span
+              >Exclude from periodic password expiry<small
+                >This does not bypass the first-login password change for emailed credentials.</small
+              ></span
+            ></label
+          >
+        </div>
+      </section>
+      <section class="bc-panel">
+        <header class="bc-panel-heading">
+          <h2>Access roles</h2>
+          <p>Select at least one role. Only grant the access this user needs.</p>
+        </header>
+        <div class="role-options">
+          <label class="check-option" *ngFor="let role of rolesData"
+            ><input
+              type="checkbox"
+              [checked]="userForm.value.roles.includes(role.id)"
+              (change)="toggleRole(role.id, $event.target.checked)"
+            /><span
+              >{{ role.name }}<small>{{ role.description }}</small></span
+            ></label
+          >
+        </div>
+      </section>
+    </fieldset>
+    <footer class="user-footer">
+      <a class="bc-button bc-button-secondary" [routerLink]="['../']"
+        ><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</a
+      ><button type="submit" class="bc-button bc-button-primary" [disabled]="userForm.invalid || pending || !!notice">
+        <mifosx-bancro-icon icon="user-plus"></mifosx-bancro-icon>{{ pending ? 'Creating…' : 'Create user' }}
+      </button>
+    </footer>
+  </form>
+</section>
+<ng-template #templateUserFormRef let-popover="popover"
+  ><h2>Create a user</h2>
+  <p>Complete the details and choose the user's roles.</p>
+  <button class="bc-button bc-button-secondary" (click)="popover.close()">
+    <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Close
+  </button></ng-template
+>

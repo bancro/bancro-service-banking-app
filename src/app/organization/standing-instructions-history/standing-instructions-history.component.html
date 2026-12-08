@@ -1,141 +1,233 @@
-<div class="container input">
-
-  <mat-card *ngIf="!isCollapsed">
-
-    <form [formGroup]="instructionForm" (ngSubmit)="search()">
-
-      <mat-card-content>
-
-        <div fxLayout="column">
-
-           <mat-form-field appearance="outline" >
-            <mat-label>Client Name</mat-label>
-            <input matInput formControlName="clientName">
-          </mat-form-field>
-
-           <mat-form-field appearance="outline" >
-            <mat-label>Client Id</mat-label>
-            <input matInput formControlName="clientId">
-          </mat-form-field>
-
-           <mat-form-field appearance="outline" >
-            <mat-label>Transfer Type</mat-label>
-            <mat-select formControlName="transferType">
-              <mat-option *ngFor="let transferType of standingInstructionsTemplate.transferTypeOptions" [value]="transferType.id">
-                {{ transferType.value }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline" >
-            <mat-label>Account Type</mat-label>
-            <mat-select formControlName="fromAccountType">
-              <mat-option *ngFor="let accountType of standingInstructionsTemplate.fromAccountTypeOptions" [value]="accountType.id">
-                {{ accountType.value }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  *ngIf="instructionForm.contains('fromAccountId')">
-            <mat-label>From Account ID</mat-label>
-            <input matInput formControlName="fromAccountId">
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  (click)="fromDatePicker.open()">
-            <mat-label>From Date</mat-label>
-            <input matInput [min]="minDate" [max]="maxDate" formControlName="fromDate" [matDatepicker]="fromDatePicker">
-            <mat-datepicker-toggle matSuffix [for]="fromDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #fromDatePicker></mat-datepicker>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  (click)="toDatePicker.open()">
-            <mat-label>To Date</mat-label>
-            <input matInput [min]="minDate" [max]="maxDate" formControlName="toDate" [matDatepicker]="toDatePicker">
-            <mat-datepicker-toggle matSuffix [for]="toDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #toDatePicker></mat-datepicker>
-          </mat-form-field>
-
-        </div>
-
-      </mat-card-content>
-
-      <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-        <button mat-raised-button color="primary" *mifosxHasPermission="'READ_STANDINGINSTRUCTION'">
-          <mifosx-bancro-icon icon="search"></mifosx-bancro-icon>
-          &nbsp; Search Instructions
-        </button>
-      </mat-card-actions>
-
-    </form>
-
-  </mat-card>
-
-</div>
-
-<div class="container output" *ngIf="isCollapsed">
-
-  <mat-card class="shadow-none">
-
-    <div class="m-b-20">
-      <button mat-raised-button color="primary" (click)="isCollapsed = false"><mifosx-bancro-icon icon="cog"></mifosx-bancro-icon> 
-        Parameters
+<div class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION / AUTOMATED TRANSFERS</p>
+      <h1>Standing-instruction history<span>.</span></h1>
+      <p>Review logged executions, account details and failure messages.</p>
+    </div>
+    <a routerLink="../" class="bc-button bc-button-secondary"
+      ><mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Organization</a
+    >
+  </header>
+  <p *ngIf="!canRead" class="bc-alert" role="alert">You do not have permission to view standing-instruction history.</p>
+  <p *ngIf="error" class="bc-alert" role="alert">{{ error }}</p>
+  <button
+    *ngIf="!loaded && canRead"
+    type="button"
+    class="bc-button bc-button-secondary"
+    [disabled]="loading"
+    (click)="reloadOptions()"
+  >
+    <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Reload options
+  </button>
+  <form *ngIf="loaded && canRead" class="bc-panel" (ngSubmit)="search()">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>History filters</h2>
+        <p>All filters are optional. Both start and end dates are included.</p>
+      </div>
+    </div>
+    <fieldset class="history-fields" [disabled]="loading || searching">
+      <label class="bc-field"
+        >Client ID<input
+          class="bc-input"
+          name="clientId"
+          type="number"
+          min="1"
+          step="1"
+          [(ngModel)]="clientId"
+          placeholder="Any client"
+      /></label>
+      <label class="bc-field"
+        >Exact client name<input
+          class="bc-input"
+          name="clientName"
+          type="text"
+          maxlength="200"
+          [(ngModel)]="clientName"
+          [disabled]="!!clientId"
+          placeholder="Any client"
+        /><small>{{
+          clientId
+            ? 'Client ID is being used for this search.'
+            : 'Enter the complete name as saved on the client profile.'
+        }}</small></label
+      >
+      <label class="bc-field"
+        >Transfer type<select class="bc-input" name="transferType" [(ngModel)]="transferType">
+          <option [ngValue]="null">All transfer types</option>
+          <option *ngFor="let type of transferTypes" [ngValue]="type.id">{{ type.value }}</option>
+        </select></label
+      >
+      <label class="bc-field"
+        >Source account type<select
+          class="bc-input"
+          name="accountType"
+          [(ngModel)]="accountType"
+          (ngModelChange)="accountTypeChanged()"
+        >
+          <option [ngValue]="null">Any account</option>
+          <option *ngFor="let type of accountTypes" [ngValue]="type.id">{{ type.value }}</option></select
+        ><small>Choose a type to filter by a source account ID.</small></label
+      >
+      <label *ngIf="accountType" class="bc-field"
+        >Source account ID<input
+          class="bc-input"
+          name="accountId"
+          type="number"
+          min="1"
+          step="1"
+          [(ngModel)]="accountId"
+          placeholder="Any source account"
+        /><small>Use the internal account ID, not the account number.</small></label
+      >
+      <label class="bc-field"
+        >From date<input class="bc-input" name="fromDate" type="date" [(ngModel)]="fromDate"
+      /></label>
+      <label class="bc-field"
+        >To date<input
+          class="bc-input"
+          name="toDate"
+          type="date"
+          [(ngModel)]="toDate"
+          [min]="fromDate"
+          max="9999-12-30"
+      /></label>
+    </fieldset>
+    <p *ngIf="!valid" class="history-hint">
+      Check the IDs and dates. IDs must be positive whole numbers, and the end date cannot precede the start date.
+    </p>
+    <div class="history-footer">
+      <button class="bc-button bc-button-secondary" type="button" [disabled]="loading || searching" (click)="reset()">
+        <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon>Reset filters</button
+      ><button class="bc-button bc-button-primary" type="submit" [disabled]="!valid || loading || searching">
+        <mifosx-bancro-icon icon="search"></mifosx-bancro-icon>{{ searching ? 'Searching…' : 'Search history' }}
       </button>
     </div>
-
-    <table class="mat-elevation-z1" mat-table [dataSource]="dataSource" matSort>
-
-      <ng-container matColumnDef="fromClient">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> From Client </th>
-        <td mat-cell *matCellDef="let instruction"> {{ instruction.fromClient.displayName }}({{ instruction.fromClient.id }}) </td>
-      </ng-container>
-
-      <ng-container matColumnDef="fromAccount">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> From Account </th>
-        <td mat-cell *matCellDef="let instruction"> {{ instruction.fromAccount.productName }}({{ instruction.fromAccount.id }}) </td>
-      </ng-container>
-
-      <ng-container matColumnDef="toClient">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> To Client </th>
-        <td mat-cell *matCellDef="let instruction"> {{ instruction.toClient.displayName }}({{ instruction.toClient.id }}) </td>
-      </ng-container>
-
-      <ng-container matColumnDef="toAccount">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> To Account </th>
-        <td mat-cell *matCellDef="let instruction"> {{ instruction.toAccount.productName }}({{ instruction.toAccount.id }}) </td>
-      </ng-container>
-
-      <ng-container matColumnDef="executionTime">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Execution Time </th>
-        <td mat-cell *matCellDef="let instruction"> {{ instruction.executionTime }} </td>
-      </ng-container>
-
-      <ng-container matColumnDef="amount">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Amount </th>
-        <td mat-cell *matCellDef="let instruction"> {{ instruction.amount | formatNumber }} </td>
-      </ng-container>
-
-      <ng-container matColumnDef="status">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Status </th>
-        <td mat-cell *matCellDef="let instruction"> {{ instruction.status }} </td>
-      </ng-container>
-
-      <ng-container matColumnDef="errorLog">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Error Log </th>
-        <td mat-cell *matCellDef="let instruction">
-          <button *ngIf="instruction.status === 'failed'" class="error-log" mat-raised-button color="warn" [matTooltip]="instruction.errorLog">
-            <i class="fa fa-exclamation"></i>
-          </button>
-        </td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-
-    </table>
-
-    <mifosx-pagination [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mifosx-pagination>
-
-  </mat-card>
-
+  </form>
+  <p *ngIf="searching" role="status">Loading execution history…</p>
+  <section *ngIf="searched && canRead" class="bc-panel">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Execution history</h2>
+        <p>{{ total }} matching executions · Newest first</p>
+      </div>
+    </div>
+    <p *ngIf="stale" class="history-stale" role="status">
+      Filters have changed. Select Search history to update the results.
+    </p>
+    <div class="table-scroll">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th>From client / account</th>
+            <th>To client / account</th>
+            <th>Execution date</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of rows">
+            <td>
+              <strong>{{ row.fromClient?.displayName || '—' }}</strong
+              ><small
+                >{{ row.fromAccount?.accountNo || row.fromAccount?.id || '—' }} ·
+                {{ row.fromAccount?.productName || '—' }}</small
+              >
+            </td>
+            <td>
+              <strong>{{ row.toClient?.displayName || '—' }}</strong
+              ><small
+                >{{ row.toAccount?.accountNo || row.toAccount?.id || '—' }} ·
+                {{ row.toAccount?.productName || '—' }}</small
+              >
+            </td>
+            <td>{{ row.executionTime | dateFormat }}</td>
+            <td class="history-number">{{ row.amount == null ? '—' : (row.amount | number: '1.2-2') }}</td>
+            <td>
+              <span class="history-status" [class.failed]="row.status.toLowerCase() === 'failed'">{{
+                row.status | titlecase
+              }}</span>
+            </td>
+            <td>
+              <button
+                type="button"
+                class="bc-button bc-button-secondary"
+                [attr.aria-label]="'View execution ' + row.id"
+                (click)="showDetails(row, details)"
+              >
+                <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>View
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="!rows.length">
+            <td colspan="6" class="history-empty">No executions match the selected filters.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="history-footer">
+      <span>{{ firstRow }}–{{ lastRow }} of {{ total }}</span
+      ><label
+        >Rows per page<select
+          class="bc-input"
+          [(ngModel)]="pageSize"
+          [disabled]="searching || stale"
+          (ngModelChange)="pageSizeChanged()"
+        >
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="25">25</option>
+          <option [ngValue]="50">50</option>
+        </select></label
+      >
+      <div class="history-actions">
+        <button
+          type="button"
+          class="bc-button bc-button-secondary"
+          aria-label="Previous page"
+          [disabled]="searching || stale || page === 0"
+          (click)="loadPage(page - 1)"
+        >
+          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
+        ><button
+          type="button"
+          class="bc-button bc-button-secondary"
+          aria-label="Next page"
+          [disabled]="searching || stale || page + 1 >= totalPages"
+          (click)="loadPage(page + 1)"
+        >
+          <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+        </button>
+      </div>
+    </div>
+  </section>
 </div>
+<ng-template #details let-dialogRef="dialogRef"
+  ><div class="history-dialog">
+    <h2>Execution details</h2>
+    <p>{{ selected?.name || 'Standing instruction' }} · {{ selected?.executionTime | dateFormat }}</p>
+    <dl>
+      <dt>Status</dt>
+      <dd>{{ selected?.status | titlecase }}</dd>
+      <dt>Source</dt>
+      <dd>
+        {{ selected?.fromClient?.displayName || '—' }} ·
+        {{ selected?.fromAccount?.accountNo || selected?.fromAccount?.id || '—' }}
+      </dd>
+      <dt>Destination</dt>
+      <dd>
+        {{ selected?.toClient?.displayName || '—' }} ·
+        {{ selected?.toAccount?.accountNo || selected?.toAccount?.id || '—' }}
+      </dd>
+      <dt>Execution message</dt>
+      <dd class="history-message">{{ selected?.errorLog || 'No error message was recorded.' }}</dd>
+    </dl>
+    <div class="history-footer">
+      <button type="button" class="bc-button bc-button-secondary" (click)="dialogRef.close()">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Close
+      </button>
+    </div>
+  </div></ng-template
+>

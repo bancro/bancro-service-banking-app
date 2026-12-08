@@ -28,7 +28,8 @@
             ></label
           >
           <label
-            >Email (optional)<input formControlName="email" type="email" autocomplete="off" maxlength="100" /><small
+            >Email {{ form.value.sendPasswordToEmail ? '*' : '(optional)'
+            }}<input formControlName="email" type="email" autocomplete="off" maxlength="100" /><small
               *ngIf="form.get('email').touched && form.get('email').invalid"
               >Enter a valid email address.</small
             ></label
@@ -51,7 +52,14 @@
               <option *ngFor="let office of offices" [ngValue]="office.id">{{ office.name }}</option>
             </select></label
           >
-          <ng-container *ngIf="!editing"
+          <label *ngIf="!editing"
+            ><span><input type="checkbox" formControlName="sendPasswordToEmail" /> Email sign-in details</span
+            ><small
+              >Send the username and a generated temporary password using the Bancro welcome template. A password change
+              is required on first login. SMTP must be configured.</small
+            ></label
+          >
+          <ng-container *ngIf="!editing && !form.value.sendPasswordToEmail"
             ><label
               >Password *<input formControlName="password" type="password" autocomplete="new-password" /><small
                 >Use at least eight characters. Your organisation's password rules also apply.</small
@@ -76,8 +84,19 @@
           </div>
         </div>
         <div class="role-options">
-          <p class="form-feedback" *ngIf="unavailableRoles.length">This user has existing roles outside the customer role list. Review them below and explicitly remove them before choosing replacement customer roles. Cancel keeps the current access unchanged.</p>
-          <label *ngFor="let role of unavailableRoles"><input type="checkbox" checked (change)="toggleRole(role.id, false)" /><span>{{ role.name }}<small>Existing role · unavailable for customer sign-ins</small></span></label>
+          <p class="form-feedback" role="alert" *ngIf="!roles.length">
+            No active customer role is available. Enable and configure the Self Service User role before creating or changing customer access.
+            <a routerLink="/system/roles-and-permissions" *mifosxHasPermission="'READ_ROLE'">Open roles and permissions</a>.
+          </p>
+          <p class="form-feedback" *ngIf="unavailableRoles.length">
+            This user has existing roles outside the customer role list. Review them below and explicitly remove them
+            before choosing replacement customer roles. Cancel keeps the current access unchanged.
+          </p>
+          <label *ngFor="let role of unavailableRoles"
+            ><input type="checkbox" checked (change)="toggleRole(role.id, false)" /><span
+              >{{ role.name }}<small>Existing role · unavailable for customer sign-ins</small></span
+            ></label
+          >
           <label *ngFor="let role of roles"
             ><input
               type="checkbox"
@@ -87,10 +106,6 @@
               >{{ role.name }}<small>{{ role.description }}</small></span
             ></label
           >
-          <p class="form-feedback" *ngIf="!roles.length">
-            No self-service roles are configured. An administrator must configure a customer role before this user can
-            be saved.
-          </p>
         </div>
       </section>
       <section class="bc-panel">

@@ -1,104 +1,113 @@
-<div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column" class="container m-b-20">
-  <span *mifosxHasPermission="'CREATE_GLACCOUNT'">
-    <button mat-raised-button color="primary" *ngIf="glAccount.usage.value === 'HEADER'" [routerLink]="['/accounting/chart-of-accounts/gl-accounts/create']" [queryParams]="{ parent: glAccount.id, accountType: glAccount.type.id }">
-      <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
-      {{"labels.buttons.Subledger Account" |translate}}
-    </button>
-  </span>
-  <span *mifosxHasPermission="'UPDATE_GLACCOUNT'">
-    <button mat-raised-button color="primary" [routerLink]="['edit']">
-      <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
-      {{"labels.buttons.Edit" |translate}}
-    </button>
-  </span>
-  <span *mifosxHasPermission="'UPDATE_GLACCOUNT'">
-    <button mat-raised-button color="warn" *ngIf="!glAccount.disabled" (click)="changeGlAccountState()">
-      <mifosx-bancro-icon icon="lock" class="m-r-10"></mifosx-bancro-icon>
-      {{"labels.buttons.Disable" |translate}}
-    </button>
-  </span>
-  <span *mifosxHasPermission="'UPDATE_GLACCOUNT'">
-    <button mat-raised-button color="accent" *ngIf="glAccount.disabled" (click)="changeGlAccountState()">
-      <mifosx-bancro-icon icon="lock-open" class="m-r-10"></mifosx-bancro-icon>
-      {{"labels.buttons.Enable" |translate}}
-    </button>
-  </span>
-  <button mat-raised-button color="warn" (click)="deleteGlAccount()" *mifosxHasPermission="'DELETE_GLACCOUNT'">
-    <mifosx-bancro-icon icon="trash" class="m-r-10"></mifosx-bancro-icon>
-    {{"labels.buttons.Delete" |translate}}
-  </button>
-</div>
-
-<div class="container">
-
-  <mat-card class="shadow-none">
-
-    <mat-card-content>
-
-      <div fxLayout="row wrap" class="content">
-
-        <div fxFlex="50%" class="header">
-          {{"labels.inputs.Account Type" |translate}}
-        </div>
-
-        <div fxFlex="50%">
-          {{ glAccount.type?.value }}
-        </div>
-
-        <div fxFlex="50%" class="header">
-          {{"labels.inputs.GL Code" |translate}}        
-        </div>
-
-        <div fxFlex="50%">
-          {{ glAccount.glCode }}
-        </div>
-
-        <div fxFlex="50%" class="header" *ngIf="glAccount.parent">
-          {{"labels.inputs.Parent Account Name" |translate}}
-        </div>
-
-        <div fxFlex="50%" *ngIf="glAccount.parent">
-          <a class="tab-link" [routerLink]="['/accounting/chart-of-accounts/gl-accounts/view/' + glAccount.parent.id]">
-            ({{ glAccount.parent.glCode }}) {{ glAccount.parent.name }}
-          </a>
-        </div>
-
-        <div fxFlex="50%" class="header" *ngIf="glAccount.tagId.id">
-           {{"labels.inputs.Tag" |translate}}
-        </div>
-
-        <div fxFlex="50%" *ngIf="glAccount.tagId.id">
-          {{ glAccount.tagId.name }}
-        </div>
-
-        <div fxFlex="50%" class="header">
-          {{"labels.inputs.Account Usage" |translate}}
-        </div>
-
-        <div fxFlex="50%">
-          {{ glAccount.usage?.value }}
-        </div>
-
-        <div fxFlex="50%" class="header">
-          {{"labels.inputs.Manual Entries Allowed" |translate}}
-        </div>
-
-        <div fxFlex="50%">
-          {{ glAccount.manualEntriesAllowed ? 'Yes' : 'No' }}
-        </div>
-
-        <div fxFlex="50%" class="header" *ngIf="glAccount.description">
-          {{"labels.inputs.Description" |translate}}
-        </div>
-
-        <div fxFlex="50%" *ngIf="glAccount.description">
-          {{ glAccount.description }}
-        </div>
-
+<section class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ACCOUNTING / CHART OF ACCOUNTS</p>
+      <h1>{{ glAccount.name || 'GL account' }}<span>.</span></h1>
+      <p>Review the account hierarchy and posting controls.</p>
+    </div>
+    <div class="bc-actions">
+      <a class="bc-button bc-button-secondary" routerLink="/accounting/chart-of-accounts"
+        ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Chart of accounts</a
+      >
+    </div>
+  </header>
+  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+  <p class="gl-notice" role="status" *ngIf="notice">{{ notice }}</p>
+  <section class="bc-panel">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Account details</h2>
+        <p>{{ glAccount.glCode }} · {{ glAccount.disabled ? 'Disabled' : 'Enabled' }}</p>
       </div>
-
-    </mat-card-content>
-
-  </mat-card>
-
-</div>
+      <div class="bc-actions">
+        <a
+          class="bc-button bc-button-secondary"
+          *ngIf="allowed('CREATE_GLACCOUNT') && glAccount.usage?.id === 2"
+          routerLink="/accounting/chart-of-accounts/gl-accounts/create"
+          [queryParams]="{ parent: glAccount.id, accountType: glAccount.type?.id }"
+          ><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Add subledger</a
+        >
+        <a class="bc-button bc-button-primary" *ngIf="allowed('UPDATE_GLACCOUNT')" [routerLink]="['edit']"
+          ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit account</a
+        >
+        <button
+          class="bc-button bc-button-secondary"
+          *ngIf="allowed('UPDATE_GLACCOUNT')"
+          [disabled]="pending || refreshing || !!notice"
+          (click)="changeGlAccountState()"
+        >
+          <mifosx-bancro-icon [icon]="glAccount.disabled ? 'lock-open' : 'lock'"></mifosx-bancro-icon
+          >{{ glAccount.disabled ? 'Enable' : 'Disable' }}
+        </button>
+        <button
+          class="bc-button bc-button-secondary"
+          *ngIf="allowed('DELETE_GLACCOUNT')"
+          [disabled]="pending || refreshing || !!notice"
+          (click)="deleteGlAccount()"
+        >
+          <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Delete
+        </button>
+      </div>
+    </header>
+    <dl class="gl-details">
+      <div>
+        <dt>Account type</dt>
+        <dd>{{ glAccount.type?.value || '—' }}</dd>
+      </div>
+      <div>
+        <dt>GL code</dt>
+        <dd>{{ glAccount.glCode || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Account usage</dt>
+        <dd>{{ glAccount.usage?.value || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Manual journal entries</dt>
+        <dd>{{ glAccount.manualEntriesAllowed ? 'Allowed' : 'Not allowed' }}</dd>
+      </div>
+      <div>
+        <dt>Parent account</dt>
+        <dd>
+          <a
+            *ngIf="glAccount.parent; else noParent"
+            [routerLink]="['/accounting/chart-of-accounts/gl-accounts/view', glAccount.parent.id]"
+            >{{ glAccount.parent.glCode }} · {{ glAccount.parent.name }}</a
+          ><ng-template #noParent>No parent</ng-template>
+        </dd>
+      </div>
+      <div>
+        <dt>Tag</dt>
+        <dd>{{ glAccount.tagId?.name || 'No tag' }}</dd>
+      </div>
+      <div class="gl-wide">
+        <dt>Description</dt>
+        <dd>{{ glAccount.description || 'No description' }}</dd>
+      </div>
+    </dl>
+  </section>
+</section>
+<ng-template #confirmation
+  ><section class="gl-dialog">
+    <h2 id="gl-confirm-title">{{ actionLabel }}</h2>
+    <p>{{ glAccount.name }} · {{ glAccount.glCode }}</p>
+    <p>
+      {{
+        action === 'delete'
+          ? 'Delete this GL account? Accounts linked to transactions or configuration may not be deletable.'
+          : glAccount.disabled
+          ? 'Enable this account for use in accounting?'
+          : 'Disable this account to prevent new postings?'
+      }}
+    </p>
+    <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+    <div class="bc-actions">
+      <button class="bc-button bc-button-secondary" [disabled]="pending" (click)="cancel()">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+      ><button class="bc-button bc-button-primary" [disabled]="pending" (click)="confirm()">
+        <mifosx-bancro-icon [icon]="action === 'delete' ? 'trash' : 'check'"></mifosx-bancro-icon
+        >{{ pending ? 'Saving…' : actionLabel }}
+      </button>
+    </div>
+  </section></ng-template
+>

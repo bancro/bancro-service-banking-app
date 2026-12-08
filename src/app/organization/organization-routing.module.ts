@@ -458,7 +458,8 @@ const routes: Routes = [
                           component: ViewCashierComponent,
                           data: { title: extract('View Cashier'), breadcrumb: 'View Cashier', routeParamBreadcrumb: false },
                           resolve: {
-                            cashier: CashierResolver
+                            cashier: CashierResolver,
+                            cashierTemplate: EditCashierResolver
                           }
                         },
                         {

@@ -7,7 +7,12 @@
     </div>
     <div class="bc-actions">
       <div #buttonCreateCharge>
-        <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_CHARGE'">
+        <button
+          type="button"
+          class="bc-button bc-button-primary"
+          [routerLink]="['create']"
+          *mifosxHasPermission="'CREATE_CHARGE'"
+        >
           <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
           Create Charge
         </button>
@@ -55,38 +60,18 @@
         </ng-container>
 
         <ng-container matColumnDef="penalty">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>Is Penalty?</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Type</th>
           <td mat-cell *matCellDef="let charge" class="center">
-            <mifosx-bancro-icon
-              *ngIf="charge.penalty"
-              icon="check-circle"
-              size="lg"
-              class="ispenalty"
-              matTooltip="Yes"
-              matTooltipPosition="right"
-            ></mifosx-bancro-icon>
-            <mifosx-bancro-icon
-              *ngIf="!charge.penalty"
-              icon="times-circle"
-              size="lg"
-              class="nopenalty"
-              matTooltip="No"
-              matTooltipPosition="right"
-            ></mifosx-bancro-icon>
+            <span>{{ charge.penalty ? 'Penalty' : 'Fee' }}</span>
           </td>
         </ng-container>
 
         <ng-container matColumnDef="active">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>Is Active?</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
           <td mat-cell *matCellDef="let charge" class="center">
-            <div [className]="charge.active === true ? 'true' : 'false'">
-              <mifosx-bancro-icon
-                matTooltip="{{ charge.active === true ? 'Active' : 'Inactive' }}"
-                matTooltipPosition="right"
-                icon="circle"
-                size="lg"
-              ></mifosx-bancro-icon>
-            </div>
+            <span class="charge-status" [class.is-active]="charge.active">{{
+              charge.active ? 'Active' : 'Inactive'
+            }}</span>
           </td>
         </ng-container>
 

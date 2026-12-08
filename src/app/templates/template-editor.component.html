@@ -2,11 +2,12 @@
   <header class="bc-page-header">
     <div>
       <p class="eyebrow">OPERATIONS / TEMPLATES</p>
-      <h1>{{ mode === 'create' ? 'Create a template' : 'Edit template' }}<span>.</span></h1>
+      <h1>{{ mode === "create" ? "Create a template" : "Edit template" }}<span>.</span></h1>
       <p>Design reusable documents and messages for your customers and loan accounts.</p>
     </div>
     <button type="button" class="bc-button bc-button-secondary" (click)="cancel()" [disabled]="pending">
-      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>{{ mode === 'edit' ? 'Back to template' : 'Template library' }}
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon
+      >{{ mode === "edit" ? "Back to template" : "Template library" }}
     </button>
   </header>
   <div *ngIf="loading" class="bc-panel bc-state" role="status">Loading template options…</div>
@@ -46,7 +47,7 @@
           ><span>Used for <span aria-hidden="true">*</span></span
           ><select formControlName="entity" (change)="entityChanged()" required>
             <option *ngFor="let entity of options.entities" [ngValue]="entity.id">
-              {{ entity.name === 'client' ? 'Customers' : entity.name === 'loan' ? 'Loans' : entity.name }}
+              {{ entity.name === "client" ? "Customers" : entity.name === "loan" ? "Loans" : entity.name }}
             </option>
           </select></label
         >
@@ -86,9 +87,11 @@
       <section class="template-content" [hidden]="activeSection !== 'content'" aria-label="Template content">
         <div class="editor-layout">
           <div class="editor-main">
-            <label class="content-label" for="sms-body">{{ isSms ? 'Message content' : 'Document content' }} *</label>
+            <label class="content-label" for="sms-body"
+              >{{ isSms ? "Message content" : isEmail ? "Email content" : "Document content" }} *</label
+            >
             <textarea
-              *ngIf="isSms"
+              *ngIf="isSms || isEmail"
               id="sms-body"
               formControlName="text"
               rows="12"
@@ -96,13 +99,16 @@
               placeholder="Write your message and add customer or loan placeholders."
             ></textarea>
             <ckeditor
-              *ngIf="!isSms"
+              *ngIf="!isSms && !isEmail"
               #ckEditor
               [editor]="Editor"
               [config]="editorConfig"
               formControlName="text"
               [disabled]="pending || !canSave"
             ></ckeditor>
+            <p *ngIf="isEmail">
+              Edit the email HTML here to preserve its layout, colours and spacing. Use Preview to check the content.
+            </p>
             <small class="field-error" *ngIf="form.get('text').touched && form.get('text').invalid"
               >Add content before saving.</small
             >
@@ -136,6 +142,10 @@
         <div class="section-toolbar">
           <div>
             <h3>Data mappings</h3>
+            <p *ngIf="isEmail">
+              Action emails use the customer and loan fields listed in the content tab. Custom data mappings are not
+              used for emails.
+            </p>
             <p>
               Each unique key supplies data for the placeholders in your template. The default uses your signed-in
               tenant.
@@ -145,7 +155,7 @@
             type="button"
             class="bc-button bc-button-secondary"
             (click)="addMapper()"
-            [disabled]="pending || !canSave"
+            [disabled]="pending || !canSave || isEmail"
           >
             <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Add mapping
           </button>
@@ -153,7 +163,7 @@
         <p *ngIf="mappers.hasError('duplicate')" class="field-error" role="alert">
           Each mapping must have a unique key.
         </p>
-        <fieldset formArrayName="mappers" [disabled]="pending || !canSave">
+        <fieldset formArrayName="mappers" [disabled]="pending || !canSave || isEmail">
           <div class="mapping-row" *ngFor="let mapper of mappers.controls; let i = index" [formGroupName]="i">
             <span class="mapping-number">{{ i + 1 }}</span
             ><label class="bc-field"
@@ -191,10 +201,11 @@
       >
         <p class="preview-note">
           <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>Layout preview · Placeholders are replaced when the
-          template is used with a customer or loan.
+          template is used.
         </p>
-        <article class="template-paper">
-          <pre *ngIf="isSms">{{ form.get('text').value || 'Add message content to see it here.' }}</pre>
+        <mifosx-email-preview *ngIf="isEmail" [html]="form.get('text').value"></mifosx-email-preview>
+        <article *ngIf="!isEmail" class="template-paper">
+          <pre *ngIf="isSms">{{ form.get("text").value || "Add message content to see it here." }}</pre>
           <div *ngIf="!isSms" [innerHTML]="form.get('text').value"></div>
           <p *ngIf="!isSms && !form.get('text').value" class="preview-note">Add document content to see it here.</p>
         </article>
@@ -210,7 +221,7 @@
             *ngIf="canSave"
             [disabled]="pending || form.invalid"
           >
-            <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Saving…' : 'Save template' }}
+            <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? "Saving…" : "Save template" }}
           </button>
         </div>
       </footer>

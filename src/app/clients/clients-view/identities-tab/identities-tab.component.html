@@ -1,65 +1,186 @@
-<div class="tab-container mat-typography">
-
-    <h3>Identities</h3>
-
-    <button mat-raised-button class="f-right" color="primary" (click)="addIdentifier()" *mifosxHasPermission="'CREATE_CLIENTIDENTIFIER'">
-      <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon> Add
-    </button>
-
-    <table mat-table #identifiersTable [dataSource]="clientIdentities">
-
-        <ng-container matColumnDef="id">
-          <th mat-header-cell *matHeaderCellDef> Id </th>
-          <td mat-cell *matCellDef="let identity">{{identity.id}}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="type">
-          <th mat-header-cell *matHeaderCellDef> type </th>
-          <td mat-cell *matCellDef="let identity"> {{identity.documentType.name}}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="documentKey">
-          <th mat-header-cell *matHeaderCellDef> Key </th>
-          <td mat-cell *matCellDef="let identity"> {{identity.documentKey}} </td>
-        </ng-container>
-
-        <ng-container matColumnDef="description">
-          <th mat-header-cell *matHeaderCellDef> Description </th>
-          <td mat-cell *matCellDef="let identity"> {{identity.description}} </td>
-        </ng-container>
-
-        <ng-container matColumnDef="documents">
-          <th mat-header-cell *matHeaderCellDef>Identity Documents </th>
-          <td mat-cell *matCellDef="let identity">
-            <div *ngFor="let document of identity.documents">
-              {{document.name}}
-              <mifosx-bancro-icon icon="cloud-download-alt" (click)="download(document.parentEntityId,document.id)" *mifosxHasPermission="'READ_DOCUMENT'"></mifosx-bancro-icon>
+<section class="bc-panel">
+  <div class="bc-panel-heading">
+    <div>
+      <h2>Customer identifiers</h2>
+      <p>Manage identity numbers and their supporting evidence.</p>
+    </div>
+    <div class="bc-actions">
+      <button class="secondary" type="button" (click)="refresh()" [disabled]="loading">
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon> Refresh
+      </button>
+      <button
+        class="primary"
+        type="button"
+        (click)="open()"
+        *mifosxHasPermission="'CREATE_CLIENTIDENTIFIER'"
+        [disabled]="loading"
+      >
+        <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon> Add identifier
+      </button>
+    </div>
+  </div>
+  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+  <div class="filters">
+    <label
+      >Search identifiers<input
+        type="search"
+        [(ngModel)]="search"
+        (ngModelChange)="page = 0"
+        placeholder="Type, identifier number or description"
+    /></label>
+  </div>
+  <div class="table-scroll" tabindex="0" aria-label="Customer identifiers">
+    <table class="bc-table">
+      <thead>
+        <tr>
+          <th>Identifier</th>
+          <th>Description</th>
+          <th>Evidence</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of rows">
+          <td>
+            <strong>{{ row.documentType?.name || "Unclassified" }}</strong
+            ><small>{{ row.documentKey }}</small
+            ><small *ngIf="!compatible(row)" class="legacy"
+              >Needs reclassification — edit to choose an available type</small
+            >
+          </td>
+          <td>{{ row.description || "—" }}</td>
+          <td>
+            <span *ngIf="!row.documents?.length">{{
+              row.evidenceUnavailable ? "Evidence unavailable — refresh to retry" : "No evidence uploaded"
+            }}</span>
+            <div *ngFor="let document of row.documents">
+              <button
+                class="download"
+                type="button"
+                (click)="download(document)"
+                *mifosxHasPermission="'READ_DOCUMENT'"
+              >
+                <mifosx-bancro-icon icon="download"></mifosx-bancro-icon> {{ document.name }}
+              </button>
             </div>
           </td>
-        </ng-container>
-
-        <ng-container matColumnDef="status">
-          <th mat-header-cell *matHeaderCellDef> Status </th>
-          <td mat-cell *matCellDef="let identity">
-              {{(identity.status==='clientIdentifierStatusType.active')?'active':'inactive'}}
+          <td>
+            <span class="badge" [class.inactive]="!active(row)">{{ active(row) ? "Active" : "Inactive" }}</span>
           </td>
-        </ng-container>
-
-        <ng-container matColumnDef="actions">
-          <th mat-header-cell *matHeaderCellDef> Actions </th>
-          <td mat-cell *matCellDef="let identity; let i = index">
-            <button class="identity-action-button" mat-raised-button color="primary" (click)="uploadDocument(i,identity.id)" *mifosxHasPermission="'CREATE_DOCUMENT'">
-              <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>
-            </button>
-            <button class="identity-action-button" mat-raised-button color="warn" (click)="deleteIdentifier(identity.clientId,identity.id,i)" *mifosxHasPermission="'DELETE_CLIENTIDENTIFIER'">
-              <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
-            </button>
+          <td>
+            <div class="bc-actions">
+              <button
+                class="secondary"
+                type="button"
+                (click)="open(row)"
+                *mifosxHasPermission="'UPDATE_CLIENTIDENTIFIER'"
+              >
+                <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon> Edit
+              </button>
+              <button
+                class="secondary"
+                type="button"
+                (click)="openEvidence(row)"
+                *mifosxHasPermission="'CREATE_DOCUMENT'"
+              >
+                <mifosx-bancro-icon icon="upload"></mifosx-bancro-icon> Evidence
+              </button>
+              <button
+                class="secondary"
+                type="button"
+                (click)="remove(row)"
+                *mifosxHasPermission="'DELETE_CLIENTIDENTIFIER'"
+              >
+                <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon> Delete
+              </button>
+            </div>
           </td>
-        </ng-container>
-
-        <tr mat-header-row *matHeaderRowDef="identitiesColumns"></tr>
-        <tr mat-row *matRowDef="let row; columns: identitiesColumns;"></tr>
-
+        </tr>
+        <tr *ngIf="!rows.length">
+          <td colspan="5" class="bc-state">{{ loading ? "Loading identifiers…" : "No matching identifiers." }}</td>
+        </tr>
+      </tbody>
     </table>
-
-</div>
+  </div>
+  <div class="bc-panel-heading">
+    <span>{{ filtered.length }} matching identifiers</span>
+    <div class="bc-actions">
+      <button class="secondary" type="button" [disabled]="page === 0" (click)="page = page - 1">
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon> Previous</button
+      ><span>Page {{ page + 1 }}</span
+      ><button
+        class="secondary"
+        type="button"
+        [disabled]="(page + 1) * 10 >= filtered.length"
+        (click)="page = page + 1"
+      >
+        <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon> Next
+      </button>
+    </div>
+  </div>
+</section>
+<ng-template #identifierEditor
+  ><form class="type-editor" [formGroup]="form" (ngSubmit)="save()">
+    <header>
+      <h2>{{ editing ? "Edit customer identifier" : "Add customer identifier" }}</h2>
+      <p>Only active types for this customer's legal form are available. Existing evidence stays attached.</p>
+    </header>
+    <div class="editor-body">
+      <p class="bc-alert" *ngIf="!types.length">
+        No identifier types are configured. Ask an administrator to add one in System → Document types &amp;
+        requirements.
+      </p>
+      <p class="bc-alert" *ngIf="editing && !compatible(editing)">
+        The existing type is retired or belongs to another customer category. Choose its replacement; the identifier
+        number and evidence are retained.
+      </p>
+      <label
+        >Identifier type *<select formControlName="documentTypeId">
+          <option value="">Choose an identifier type</option>
+          <option *ngFor="let type of types" [value]="type.id">{{ type.name }}</option>
+        </select></label
+      >
+      <label>Identifier number *<input formControlName="documentKey" maxlength="50" autocomplete="off" /></label>
+      <label
+        >Status *<select formControlName="status">
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select></label
+      >
+      <label>Description<textarea formControlName="description" rows="3" maxlength="500"></textarea></label>
+      <p class="bc-alert" role="alert" *ngIf="editorError">{{ editorError }}</p>
+    </div>
+    <footer>
+      <button type="button" class="secondary" (click)="dialogRef.close()" [disabled]="busy">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button
+      ><button type="submit" class="primary" [disabled]="busy || uncertain || !types.length">
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{ busy ? "Saving…" : "Save identifier" }}
+      </button>
+    </footer>
+  </form></ng-template
+>
+<ng-template #evidenceEditor
+  ><form class="type-editor" (ngSubmit)="upload()">
+    <header>
+      <h2>Upload identifier evidence</h2>
+      <p>{{ editing?.documentType?.name }} · {{ editing?.documentKey }}</p>
+    </header>
+    <div class="editor-body">
+      <label>Evidence name *<input [(ngModel)]="evidenceName" name="evidenceName" maxlength="250" /></label
+      ><label
+        >Evidence file *<input type="file" accept=".pdf,.png,.jpg,.jpeg" (change)="selectFile($event)" /><small
+          >PDF, PNG or JPEG up to 10 MB.</small
+        ></label
+      >
+      <p class="bc-alert" role="alert" *ngIf="editorError">{{ editorError }}</p>
+    </div>
+    <footer>
+      <button type="button" class="secondary" (click)="dialogRef.close()" [disabled]="busy">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button
+      ><button type="submit" class="primary" [disabled]="busy || uncertain">
+        <mifosx-bancro-icon icon="upload"></mifosx-bancro-icon> {{ busy ? "Uploading…" : "Upload evidence" }}
+      </button>
+    </footer>
+  </form></ng-template
+>

@@ -1,7 +1,52 @@
-table {
-  width: 100%;
+@import "../../../assets/styles/bancro-admin-workspace";
 
-  .select-row:hover {
-    cursor: pointer;
-  }
+.rule-table-scroll {
+  overflow: auto;
+}
+
+.bc-table {
+  min-width: 700px;
+}
+
+.rule-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+
+.rule-sort:focus-visible {
+  outline: 2px solid var(--bancro-brand);
+  outline-offset: 5px;
+}
+
+.rule-empty {
+  text-align: center;
+  padding: 30px;
+}
+
+.rule-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 22px;
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+.rule-footer label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rule-footer select {
+  width: 70px;
 }

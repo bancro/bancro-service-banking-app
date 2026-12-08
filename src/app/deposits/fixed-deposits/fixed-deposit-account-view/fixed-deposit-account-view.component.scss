@@ -1,115 +1,377 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
 .fixed-deposits-account-card {
-  margin: 0 auto;
-  max-width: 80rem;
-  width: 90%;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  background: #fff;
+  border: 1px solid var(--bancro-line);
+  border-radius: 18px;
+  overflow: hidden;
+  color: var(--bancro-ink);
+}
+
+.fd-summary {
+  padding: 24px;
+  border-bottom: 1px solid var(--bancro-line);
+}
+
+.fd-identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.fd-identity > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.fd-account-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 15px;
+  color: var(--bancro-brand);
+  background: #f2ecfd;
+  font-size: 23px;
+}
+
+.fd-eyebrow {
+  color: var(--bancro-muted);
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+
+h1 {
+  margin: 7px 0;
+  font-size: 24px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.fd-identity p {
+  margin: 0;
+  color: var(--bancro-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.fd-status {
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: #f2ecfd;
+  color: #6337b0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fd-summary-values {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin: 24px 0 0;
+}
+
+.fd-summary-values div {
+  min-width: 0;
+}
+
+dt {
+  color: var(--bancro-muted);
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+dd {
+  margin: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.fd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.fd-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  background: #fff;
+  color: var(--bancro-ink);
+  cursor: pointer;
+}
+
+.fd-action:focus-visible {
+  outline: 2px solid var(--bancro-brand);
+  outline-offset: 2px;
+}
+
+.fd-primary {
+  background: var(--bancro-brand);
+  border-color: var(--bancro-brand);
+  color: #fff;
+}
+
+.event-history {
+  margin: 20px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 14px;
+  padding: 18px;
+  background: #fff;
+}
+
+.event-history summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.event-history summary span {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--bancro-muted);
+}
+
+.event-history p {
+  color: var(--bancro-muted);
+  font-size: 13px;
+  margin: 16px 0;
+}
+
+.event-table-scroll {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.event-history table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.event-history th,
+.event-history td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--bancro-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.event-history th {
+  background: #faf8fe;
+  color: var(--bancro-muted);
+  font-weight: 500;
+}
+
+.event-history tr:nth-child(even) {
+  background: #fcfbff;
+}
+
+.event-history small {
+  display: block;
+  color: var(--bancro-muted);
+  margin-top: 6px;
+}
+
+.event-history .number {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.event-outcome {
+  max-width: 260px;
+  overflow-wrap: anywhere;
+}
+
+.event-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.event-history footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding-top: 16px;
+}
+
+.event-history footer span {
+  margin-right: auto;
+  font-size: 12px;
+  color: var(--bancro-muted);
+}
+
+.fixed-deposits-account-tables {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  padding: 24px;
+}
+
+.fd-information-column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.fd-section-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 16px;
   padding: 0;
+  font-size: 17px;
+  font-weight: 650;
+  background: #fff;
+  color: var(--bancro-ink);
+}
 
-  i,
-  img:hover {
-    cursor: pointer;
-  }
+.fd-section-title::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--bancro-brand);
+}
 
-  .header {
-    padding: 1%;
+.fixed-deposits-account-tables table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
 
-    .header-title-group {
-      .account-card-title {
-        color: #454745;
-        width: 90%;
+.fixed-deposits-account-tables td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--bancro-line);
+  overflow-wrap: anywhere;
+}
 
-        p {
-          color: #454745;
-        }
-      }
-    }
+.fixed-deposits-account-tables td:first-child {
+  color: var(--bancro-muted);
+}
 
-    .profile-image-container {
-      margin: 1%;
+.fixed-deposits-account-tables td:last-child {
+  text-align: right;
+}
 
-      .profile-image {
-        object-fit: cover;
-        border-radius: 20px;
-      }
-    }
-
-    .account-actions {
-      align-self: flex-end;
-      margin: 0 1%;
-
-      i {
-        margin-bottom: 2px;
-        margin-right: 4px;
-      }
-    }
-  }
-
-  .navigation-tabs {
-    background-color: #f9fafb;
-    overflow: auto;
-  }
-
-  .content {
-    .fixed-deposits-account-tables {
-      padding: 1%;
-      margin: 1%;
-
-      .table-headers {
-        margin: 0;
-        padding: 6px;
-      }
-
-      td {
-        padding: 3px;
-      }
-    }
-  }
+.navigation-tabs {
+  max-width: 100%;
+  overflow: auto;
+  background: #fcfaff;
 }
 
 .bancro-status-message,
-.bancro-warning-message {
-  margin: 1rem;
-  padding: 0.75rem 1rem;
-  border-radius: 4px;
+.bancro-warning-message,
+.bancro-rate-note {
+  padding: 14px 18px;
+  margin: 18px 24px;
+  border-radius: 10px;
+  background: #f7f3ff;
+  color: var(--bancro-ink);
 }
 
-.bancro-status-message {
-  background: #eef7ff;
-}
-
 .bancro-warning-message {
-  background: #fff8e1;
+  background: #fff5f7;
+  color: #a02340;
 }
 
 .bancro-rate-badge {
   display: inline-block;
-  margin-left: 0.5rem;
-  padding: 0.15rem 0.4rem;
-  border-radius: 10px;
-  background: #e8f5e9;
-  color: #2e7d32;
-  font-size: 0.75rem;
-  font-weight: 600;
+  padding: 3px 7px;
+  margin-left: 6px;
+  background: #f2ecfd;
+  color: #6337b0;
+  font-size: 11px;
+  border-radius: 6px;
 }
 
 .bancro-rate-change-row {
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 0.25rem;
+  gap: 12px;
+  margin-bottom: 6px;
 }
 
-.bancro-rate-note {
-  margin: 0 1rem 1rem;
-  padding: 0.75rem 1rem;
-  border-radius: 4px;
-  background: #f1f8e9;
-  color: #33691e;
-}
-
-.bancro-option-note {
-  display: block;
+.fd-menu-note {
+  margin: 3px 4px 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f6f3fc;
   white-space: normal;
-  font-size: 11px;
-  line-height: 14px;
-  opacity: 0.75;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #625873;
+}
+
+.fd-menu-group + .fd-menu-group {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bancro-line);
+}
+
+@media (max-width: 900px) {
+  .fd-summary-values {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fixed-deposits-account-tables {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .fd-summary,
+  .fixed-deposits-account-tables {
+    padding: 18px;
+  }
+
+  .fd-identity {
+    flex-wrap: wrap;
+  }
+
+  .fd-status {
+    margin-left: 68px;
+  }
+
+  h1 {
+    font-size: 20px;
+  }
+
+  .fd-actions {
+    justify-content: flex-start;
+  }
+
+  .fd-action {
+    flex: 1 1 auto;
+  }
 }

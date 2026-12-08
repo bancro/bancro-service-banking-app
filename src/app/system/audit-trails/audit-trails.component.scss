@@ -1,7 +1,168 @@
-table {
-  width: 100%;
+@import "assets/styles/bancro-admin-workspace";
 
-  .select-row:hover {
-    cursor: pointer;
+.audit-workspace {
+  display: block;
+  min-width: 0;
+  padding: 20px;
+}
+
+.audit-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  padding: 22px;
+}
+
+.bc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.bc-field input,
+.bc-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--bancro-ink);
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.audit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 18px 22px;
+  border-top: 1px solid var(--bancro-line);
+  background: #fcfaff;
+}
+
+.audit-history {
+  margin-top: 24px;
+}
+
+.audit-table-scroll {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.audit-table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.audit-table-scroll th,
+.audit-table-scroll td {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--bancro-line);
+  text-align: left;
+  font-size: 12px;
+}
+
+.audit-table-scroll th {
+  background: #faf8ff;
+  color: var(--bancro-muted);
+}
+
+.audit-table-scroll tr:nth-child(even) td {
+  background: #fcfaff;
+}
+
+.audit-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.bc-field input:focus-visible,
+.bc-field select:focus-visible,
+.audit-sort:focus-visible,
+.audit-table-scroll:focus-visible {
+  outline: 2px solid var(--bancro-brand);
+  outline-offset: 2px;
+}
+
+.audit-empty {
+  text-align: center;
+  color: var(--bancro-muted);
+}
+
+.field-error {
+  color: #a42645;
+  font-size: 12px;
+}
+
+.audit-notice {
+  margin: 0 22px 18px;
+}
+
+.audit-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 24px;
+}
+
+.audit-detail dl {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) minmax(0, 2fr);
+  gap: 16px;
+  margin: 0;
+  padding: 22px;
+  font-size: 13px;
+}
+
+.audit-detail dt {
+  color: var(--bancro-muted);
+}
+
+.audit-detail dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.audit-value {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  margin: 0;
+  max-width: 600px;
+}
+
+@media (max-width: 1100px) {
+  .audit-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .audit-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .audit-workspace {
+    padding: 12px;
+  }
+
+  .audit-filters {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px;
+  }
+
+  .audit-actions {
+    flex-wrap: wrap;
+    padding: 16px;
   }
 }

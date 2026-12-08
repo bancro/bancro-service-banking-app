@@ -1,13 +1,20 @@
 /** Angular Imports */
-import { Component, Inject, OnInit } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { AbstractControl, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { Subject } from 'rxjs';
+import { takeUntil, timeout } from 'rxjs/operators';
+import { SettingsService } from 'app/settings/settings.service';
+import { FixedDepositsService } from '../../../fixed-deposits.service';
 
 export interface BancroCommandDialogData {
   command: string;
   title: string;
   accountId: string | number;
   bancroDetails?: any;
+  activatedOnDate?: number[];
+  eventId?: number;
+  postedReversal?: boolean;
 }
 
 /**
@@ -18,21 +25,24 @@ export interface BancroCommandDialogData {
 @Component({
   selector: 'mifosx-bancro-command-dialog',
   templateUrl: './bancro-command-dialog.component.html',
-  styleUrls: ['./bancro-command-dialog.component.scss']
+  styleUrls: ['./bancro-command-dialog.component.scss'],
 })
-export class BancroCommandDialogComponent implements OnInit {
-
+export class BancroCommandDialogComponent implements OnInit, OnDestroy {
   form: UntypedFormGroup;
+  submitting = false;
+  locked = false;
+  error = '';
+  maximumDate = '';
+  minimumDate = '';
+  private changed = false;
+  private readonly destroyed = new Subject<void>();
+  private readonly requestId = crypto.randomUUID();
 
   /** Pay upfront interest is calculated by the backend, so no amount is required. */
   readonly transactionWithoutAmountCommands = ['payUpfrontInterest'];
 
   /** Commands that need one amount value. */
-  readonly transactionAmountCommands = [
-    'liquidateInterest',
-    'liquidatePrincipal',
-    'topupPrincipal'
-  ];
+  readonly transactionAmountCommands = ['liquidateInterest', 'liquidatePrincipal', 'topupPrincipal'];
 
   /** Principal + interest liquidation needs separate principal and interest values. */
   readonly principalInterestCommands = ['liquidatePrincipalAndInterest'];
@@ -75,32 +85,74 @@ export class BancroCommandDialogComponent implements OnInit {
   }
 
   get requiresPayoutAccount(): boolean {
-    return ['payUpfrontInterest', 'liquidateInterest', 'liquidatePrincipal', 'liquidatePrincipalAndInterest'].includes(this.data.command);
+    return ['payUpfrontInterest', 'liquidateInterest', 'liquidatePrincipal', 'liquidatePrincipalAndInterest'].includes(
+      this.data.command,
+    );
   }
 
   get requiresEventId(): boolean {
     return this.data.command === 'reverseBancroEvent';
   }
 
+  get isDeleteCommand(): boolean {
+    return this.data.command === 'deleteApplication';
+  }
+
+  get selectedFundingAccount(): any {
+    return this.customerFundingAccounts.find(
+      (account) => account.id === this.form?.get('fundingSavingsAccountId')?.value,
+    );
+  }
+
   constructor(
     public dialogRef: MatDialogRef<BancroCommandDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: BancroCommandDialogData,
-    private fb: UntypedFormBuilder
+    private fb: UntypedFormBuilder,
+    private service: FixedDepositsService,
+    private settings: SettingsService,
   ) {}
 
   ngOnInit(): void {
     this.customerFundingAccounts = this.data?.bancroDetails?.customerFundingAccounts || [];
+    const date = this.settings.businessDate;
+    if (date instanceof Date && Number.isFinite(date.getTime())) {
+      this.maximumDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
+        date.getDate(),
+      ).padStart(2, '0')}`;
+    }
+    const maturity = this.data.bancroDetails?.maturityDate;
+    if (this.maximumDate && /^\d{4}-\d{2}-\d{2}$/.test(maturity) && maturity < this.maximumDate) {
+      this.maximumDate = maturity;
+    }
+    const activation = this.data.activatedOnDate;
+    if (Array.isArray(activation) && activation.length === 3) {
+      this.minimumDate = `${activation[0]}-${String(activation[1]).padStart(2, '0')}-${String(activation[2]).padStart(
+        2,
+        '0',
+      )}`;
+    }
+    const dateValidator = (control: AbstractControl) => {
+      const value = control.value;
+      const parsed = new Date(value + 'T00:00:00Z');
+      return this.maximumDate &&
+        /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+        Number.isFinite(parsed.getTime()) &&
+        parsed.toISOString().slice(0, 10) === value &&
+        value <= this.maximumDate &&
+        (!this.minimumDate || value >= this.minimumDate)
+        ? null
+        : { businessDate: true };
+    };
 
     if (this.isTransactionDateCommand) {
       this.form = this.fb.group({
-        transactionDate: [null, Validators.required],
-        amount: [null],
+        transactionDate: [this.maximumDate, [Validators.required, dateValidator]],
+        amount: [null, Validators.min(0.01)],
         principalAmount: [null],
         interestAmount: [null],
-        paymentTypeId: [1],
         fundingSavingsAccountId: [null],
         payoutSavingsAccountId: [null],
-        note: ['']
+        note: [''],
       });
 
       if (this.isTransactionAmountCommand) {
@@ -123,48 +175,50 @@ export class BancroCommandDialogComponent implements OnInit {
       this.form.get('payoutSavingsAccountId').updateValueAndValidity();
     } else if (this.isInterestRateCommand) {
       this.form = this.fb.group({
-        effectiveDate: [null, Validators.required],
-        newAnnualInterestRate: [null, [Validators.required, Validators.min(0)]],
-        reason: ['', Validators.required]
+        effectiveDate: [this.maximumDate, [Validators.required, dateValidator]],
+        newAnnualInterestRate: [null, [Validators.required, Validators.min(0.000001)]],
+        reason: ['', Validators.required],
       });
     } else if (this.isAccountingCommand) {
       this.form = this.fb.group({
-        eventId: [null, this.requiresEventId ? Validators.required : []],
-        reason: ['']
+        eventId: [
+          this.data.eventId ?? null,
+          this.requiresEventId
+            ? [Validators.required, Validators.min(1), Validators.pattern(/^\d+$/)]
+            : [Validators.min(1), Validators.pattern(/^\d+$/)],
+        ],
+        reason: ['', this.requiresEventId ? [Validators.required, Validators.pattern(/\S/)] : []],
       });
+    } else if (this.isDeleteCommand) {
+      this.form = this.fb.group({});
     } else {
       this.form = this.fb.group({});
+      this.locked = true;
+      this.error = 'This action is not supported.';
     }
   }
 
-  private formatDate(date: Date): string {
-    if (!date) { return ''; }
-    const d = new Date(date);
-    const day = String(d.getDate()).padStart(2, '0');
-    const months = ['January', 'February', 'March', 'April', 'May', 'June',
-                    'July', 'August', 'September', 'October', 'November', 'December'];
-    const month = months[d.getMonth()];
-    const year = d.getFullYear();
-    return `${day} ${month} ${year}`;
-  }
-
   submit(): void {
-    if (this.form.invalid) { return; }
+    if (this.submitting || this.locked) {
+      return;
+    }
+    this.form.markAllAsTouched();
+    if (this.form.invalid) {
+      return;
+    }
 
     const raw = this.form.value;
     let payload: any = {
-      command: this.data.command,
-      accountId: this.data.accountId,
-      dateFormat: 'dd MMMM yyyy',
-      locale: 'en'
+      dateFormat: 'yyyy-MM-dd',
+      locale: 'en',
+      requestId: this.requestId,
     };
 
     if (this.isTransactionDateCommand) {
       payload = {
         ...payload,
-        transactionDate: this.formatDate(raw.transactionDate),
-        paymentTypeId: raw.paymentTypeId || 1,
-        note: raw.note
+        transactionDate: raw.transactionDate,
+        note: raw.note,
       };
 
       if (this.requiresFundingAccount) {
@@ -184,9 +238,9 @@ export class BancroCommandDialogComponent implements OnInit {
     } else if (this.isInterestRateCommand) {
       payload = {
         ...payload,
-        effectiveDate: this.formatDate(raw.effectiveDate),
+        effectiveDate: raw.effectiveDate,
         newAnnualInterestRate: raw.newAnnualInterestRate,
-        reason: raw.reason
+        reason: raw.reason,
       };
     } else if (this.isAccountingCommand) {
       if (raw.eventId) {
@@ -197,6 +251,118 @@ export class BancroCommandDialogComponent implements OnInit {
       }
     }
 
-    this.dialogRef.close({ confirm: true, payload });
+    const selectedId = this.requiresFundingAccount ? raw.fundingSavingsAccountId : raw.payoutSavingsAccountId;
+    if (
+      (this.requiresFundingAccount || this.requiresPayoutAccount) &&
+      !this.customerFundingAccounts.some((account) => account.id === selectedId)
+    ) {
+      this.error = 'Select an available customer account.';
+      return;
+    }
+    if (this.isInterestRateCommand && !raw.reason.trim()) {
+      this.error = 'Enter a reason for the rate change.';
+      return;
+    }
+    if (this.requiresFundingAccount) {
+      const available = this.selectedFundingAccount?.availableBalance;
+      if (available != null && Number.isFinite(Number(available)) && Number(raw.amount) > Number(available)) {
+        this.error = 'The top-up exceeds the funding account’s available balance after holds and required reserves.';
+        return;
+      }
+      const principal = this.data.bancroDetails?.currentPrincipalBalance;
+      const minimum = this.data.bancroDetails?.minDepositAmount;
+      const maximum = this.data.bancroDetails?.maxDepositAmount;
+      if (principal != null && Number.isFinite(Number(principal))) {
+        const result = Number(principal) + Number(raw.amount);
+        if ((minimum != null && result < Number(minimum)) || (Number(maximum) > 0 && result > Number(maximum))) {
+          this.error = 'The resulting principal must be within the product’s minimum and maximum deposit amounts.';
+          return;
+        }
+      }
+    }
+    this.error = '';
+    this.submitting = true;
+    this.dialogRef.disableClose = true;
+    const request = this.isDeleteCommand
+      ? this.service.deleteFixedDepositsAccount(String(this.data.accountId))
+      : this.service.executeBancroCommand(this.data.accountId, this.data.command, payload);
+    request.pipe(timeout(30000), takeUntil(this.destroyed)).subscribe({
+      next: (response) => {
+        this.submitting = false;
+        this.dialogRef.disableClose = false;
+        if (this.isDeleteCommand && String(response?.resourceId) === String(this.data.accountId)) {
+          this.dialogRef.close({ completed: true, message: 'Submitted application deleted.' });
+          return;
+        }
+        if (response?.succeeded === false || response?.alreadyTriggered || response?.status === 'ALREADY_TRIGGERED') {
+          this.error = response.message || 'The action was not completed.';
+          if (response.status !== 'VALIDATION_FAILED') {
+            this.lock('Close this dialog and review the account history before taking another action.');
+          }
+          return;
+        }
+        const posted = (item: any) => ['POSTED', 'NOT_REQUIRED', 'REVERSED'].includes(item?.accountingStatus);
+        const batch =
+          this.isAccountingCommand &&
+          String(response?.accountId) === String(this.data.accountId) &&
+          Array.isArray(response?.results) &&
+          Number.isInteger(response.processed) &&
+          response.processed === response.results.length;
+        const completed = batch
+          ? response.results.every(posted)
+          : this.isAccountingCommand
+          ? posted(response) && Number(response?.eventId) === Number(raw.eventId) && Number(raw.eventId) > 0
+          : response?.succeeded === true &&
+            response?.status === 'POSTED' &&
+            String(response?.resourceId) === String(this.data.accountId);
+        if (!completed) {
+          this.error = response?.error || response?.accounting?.error || 'Posting could not be confirmed.';
+          this.lock(
+            'Review the account history and use Retry accounting for a recorded failed event; do not enter the movement again.',
+          );
+          return;
+        }
+        this.changed = true;
+        this.dialogRef.close({
+          completed: true,
+          refresh: true,
+          message:
+            batch && response.processed === 0
+              ? 'No eligible events were found to post.'
+              : 'Fixed deposit action completed.',
+        });
+      },
+      error: (error) => {
+        this.submitting = false;
+        this.dialogRef.disableClose = false;
+        this.error =
+          error?.error?.errors?.[0]?.defaultUserMessage ||
+          error?.error?.defaultUserMessage ||
+          'The server could not confirm this action.';
+        if (![400, 401, 403, 404, 422].includes(error?.status)) {
+          this.lock('The outcome is uncertain. Close this dialog and check the account history before retrying.');
+        }
+      },
+    });
+  }
+
+  invalid(name: string): boolean {
+    const control = this.form.get(name);
+    return !!control && control.invalid && control.touched;
+  }
+  private lock(message: string): void {
+    this.locked = true;
+    this.changed = true;
+    this.error += ' ' + message;
+    this.form.disable();
+  }
+  cancel(): void {
+    if (!this.submitting) {
+      this.dialogRef.close({ refresh: this.changed });
+    }
+  }
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
   }
 }

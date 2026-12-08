@@ -1,78 +1,189 @@
-<div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column" class="container m-b-20">
-
-  <div #buttonEdit class="in-block">
-    <button mat-raised-button color="primary" (click)="editTask(); backupCheckValues();" *mifosxHasPermission="'UPDATE_PERMISSION'">
-      <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
-      Edit
-    </button>
-  </div>
-</div>
-
-<div class="container">
-
-  <mat-card class="shadow-none">
-
-    <ng-container>
-
-      <div fxLayout="row">
-
-        <div #mcTable fxFlex="30" fxLayout="column">
-          <mat-list>
-            <mat-list-item [ngClass]="selectedItem == grouping ? 'active' : 'inactive'" *ngFor="let grouping of groupings" (click)="showPermissions(grouping)">
-              <span class="groupingName">
-                {{ formatName(grouping) }}
-              </span>
-            </mat-list-item>
-          </mat-list>
-        </div>
-
-        <mat-divider [vertical]="true"></mat-divider>
-
-        <div fxFlex="70" fxLayout="column" class="listPermission">
-          <form [formGroup]="formGroup" (submit)="submit()">
-
-            <div *ngFor="let permission of permissions.permissions" class="displayPermissions">
-                <div formArrayName="roster">
-                  <div [formGroupName]="permission.id">
-                    <mat-checkbox name="cp" [id]="permission.code" formControlName="selected">
-                    {{ permissionName(permission.code) }}
-                  </mat-checkbox>
-                  </div>
-                </div>
-              </div>
-
-            </form>
-        </div>
-
-      </div>
-    </ng-container>
-
-    <div fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px" *ngIf="!isDisabled">
-      <mat-card-actions>
-        <button type="button" mat-raised-button (click)="cancel(); restoreCheckboxes();"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-        <button mat-raised-button color="primary" (click)="submit()" *mifosxHasPermission="'UPDATE_PERMISSION'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
-      </mat-card-actions>
+<section class="maker-checker-workspace bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION / APPROVALS</p>
+      <h1>Maker-checker tasks<span>.</span></h1>
+      <p>Choose which actions require an independent check before they take effect.</p>
     </div>
-
-  </mat-card>
-
-</div>
-
+    <div class="bc-actions" #buttonEdit>
+      <button class="bc-button bc-button-secondary" (click)="refresh()" [disabled]="loading || pending || editing">
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
+      </button>
+      <button
+        class="bc-button bc-button-primary"
+        *ngIf="canEdit && !editing"
+        (click)="editTask()"
+        [disabled]="loading || pending || !tasks.length"
+      >
+        <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit tasks
+      </button>
+    </div>
+  </header>
+  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+  <p class="task-notice" role="status" *ngIf="notice">{{ notice }}</p>
+  <p class="task-notice" role="status" *ngIf="loading">Loading task configuration…</p>
+  <section class="bc-panel" #mcTable>
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Approval requirements</h2>
+        <p>Enabled tasks require maker-checker approval when maker-checker processing is active.</p>
+      </div>
+      <span class="bc-result-count">{{ tasks.length }} tasks</span>
+    </header>
+    <div class="task-filters">
+      <label class="bc-field"
+        ><span>Category</span
+        ><select class="bc-select" [ngModel]="selectedItem" (ngModelChange)="showPermissions($event)">
+          <option value="">All categories</option>
+          <option *ngFor="let group of groupings" [value]="group">{{ formatName(group) }}</option>
+        </select></label
+      >
+      <label class="bc-field"
+        ><span>Find a task</span
+        ><input
+          class="bc-input"
+          type="search"
+          [(ngModel)]="search"
+          (ngModelChange)="page = 0"
+          placeholder="Search action or task code"
+      /></label>
+      <span class="task-count" role="status">{{ changes.length }} unsaved changes</span>
+    </div>
+    <div class="bc-table-scroll">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th scope="col">Task</th>
+            <th scope="col">Category</th>
+            <th scope="col">Approval required</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let task of visible">
+            <td>
+              <strong>{{ permissionName(task.code) }}</strong
+              ><small>{{ task.code }}</small>
+            </td>
+            <td>{{ formatName(task.grouping) }}</td>
+            <td>
+              <label class="task-switch"
+                ><input
+                  type="checkbox"
+                  [checked]="task.selected"
+                  (change)="toggle(task, $any($event.target).checked)"
+                  [disabled]="!canEdit || !editing || pending || loading"
+                  [attr.aria-label]="'Require approval for ' + permissionName(task.code)"
+                /><span>{{ task.selected ? 'Required' : 'Not required' }}</span
+                ><span class="task-modified" *ngIf="task.selected !== task.saved">Changed</span></label
+              >
+            </td>
+          </tr>
+          <tr *ngIf="!visible.length">
+            <td colspan="3" class="task-empty">
+              {{ loading ? 'Loading tasks…' : 'No tasks match this category and search.' }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <footer class="task-footer">
+      <span>{{ filtered.length ? page * pageSize + 1 : 0 }}–{{ lastVisible }} of {{ filtered.length }} tasks</span>
+      <div class="bc-actions">
+        <button class="bc-button bc-button-secondary" (click)="changePage(-1)" [disabled]="page === 0">
+          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Previous</button
+        ><button
+          class="bc-button bc-button-secondary"
+          (click)="changePage(1)"
+          [disabled]="lastVisible >= filtered.length"
+        >
+          <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>Next
+        </button>
+      </div>
+    </footer>
+    <div class="task-save" *ngIf="editing">
+      <p>Review changes across all categories before saving.</p>
+      <div class="bc-actions">
+        <button class="bc-button bc-button-secondary" (click)="cancel()" [disabled]="pending">
+          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+        ><button
+          class="bc-button bc-button-primary"
+          (click)="submit()"
+          [disabled]="pending || !changes.length || !canEdit"
+        >
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Processing…' : 'Review changes' }}
+        </button>
+      </div>
+    </div>
+  </section>
+</section>
+<ng-template #reviewDialog>
+  <section class="task-dialog">
+    <h2 id="approval-review-title">Review approval changes</h2>
+    <p>
+      {{ reviewChanges.length }} {{ reviewChanges.length === 1 ? 'change' : 'changes' }} to task approval requirements.
+    </p>
+    <div class="task-review-list">
+      <div class="task-review-row" *ngFor="let task of reviewChanges">
+        <strong>{{ permissionName(task.code) }}</strong
+        ><span
+          >{{ task.saved ? 'Required' : 'Not required' }} →
+          <b>{{ task.selected ? 'Required' : 'Not required' }}</b></span
+        >
+      </div>
+    </div>
+    <div class="bc-actions">
+      <button class="bc-button bc-button-secondary" [mat-dialog-close]="false">
+        <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Keep editing</button
+      ><button class="bc-button bc-button-primary" [mat-dialog-close]="true">
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Confirm changes
+      </button>
+    </div>
+  </section>
+</ng-template>
 <ng-template #templateButtonEdit let-popover="popover">
   <h2>Edit</h2>
   <p class="mw300">To add or remove a task from the Maker-Checker list.</p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close</button>
-    <button mat-raised-button color="primary" (click)="popover.close();previousStep()"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close();showPopover(templateMcTable,mcTable,'top', true);"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next</button>
+    <button
+      class="bc-button bc-button-secondary"
+      (click)="popover.close(); configurationWizardService.closeConfigWizard()"
+    >
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
+    </button>
+    <button class="bc-button bc-button-primary" (click)="popover.close(); previousStep()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button
+      class="bc-button bc-button-primary"
+      (click)="popover.close(); showPopover(templateMcTable, mcTable, 'top', true)"
+    >
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>
 
 <ng-template #templateMcTable let-popover="popover">
-  <h4 class="mw300">List of all maker checker tasks. For more details click: <a href="https://mifosforge.jira.com/wiki/spaces/docs/pages/67895359/Configure+Maker-Checker+Tasks" target="_blank">Configure Maker-Checker Tasks</a></h4>
+  <h4 class="mw300">
+    List of all maker checker tasks. For more details click:
+    <a href="https://mifosforge.jira.com/wiki/spaces/docs/pages/67895359/Configure+Maker-Checker+Tasks" target="_blank"
+      >Configure Maker-Checker Tasks</a
+    >
+  </h4>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close</button>
-    <button mat-raised-button color="primary" (click)="popover.close();showPopover(templateButtonEdit,buttonEdit,'bottom', true);"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close();nextStep()"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next</button>
+    <button
+      class="bc-button bc-button-secondary"
+      (click)="popover.close(); configurationWizardService.closeConfigWizard()"
+    >
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
+    </button>
+    <button
+      class="bc-button bc-button-primary"
+      (click)="popover.close(); showPopover(templateButtonEdit, buttonEdit, 'bottom', true)"
+    >
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button class="bc-button bc-button-primary" (click)="popover.close(); nextStep()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>

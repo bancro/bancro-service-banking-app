@@ -1,55 +1,34 @@
-<h1 mat-dialog-title>Add Event</h1>
-
-<mat-dialog-content>
-
-  <form [formGroup]="eventForm">
-
-    <div fxLayout="column">
-
-       <mat-form-field appearance="outline" >
-        <mat-label>Select Grouping</mat-label>
-        <mat-select required formControlName="grouping">
-          <mat-option *ngFor="let grouping of data.groupings" [value]="grouping.name">
-            {{ grouping.name }}
-          </mat-option>
-        </mat-select>
-        <mat-error *ngIf="eventForm.controls.grouping.hasError('required')">
-          Grouping is <strong>required</strong>
-        </mat-error>
-      </mat-form-field>
-
-       <mat-form-field appearance="outline" >
-        <mat-label>Select Entity</mat-label>
-        <mat-select required formControlName="entity">
-          <mat-option *ngFor="let entity of entityData" [value]="entity.name">
-            {{ entity.name }}
-          </mat-option>
-        </mat-select>
-        <mat-error *ngIf="eventForm.controls.entity.hasError('required')">
-          Entity is <strong>required</strong>
-        </mat-error>
-      </mat-form-field>
-
-       <mat-form-field appearance="outline" >
-        <mat-label>Select Action</mat-label>
-        <mat-select required formControlName="action">
-          <mat-option *ngFor="let action of actionData" [value]="action">
-            {{ action }}
-          </mat-option>
-        </mat-select>
-        <mat-error *ngIf="eventForm.controls.action.hasError('required')">
-          Action is <strong>required</strong>
-        </mat-error>
-      </mat-form-field>
-
-    </div>
-
+<section class="hook-dialog">
+  <h2>Add event</h2>
+  <p>Choose the event group, entity and action.</p>
+  <form [formGroup]="eventForm" (ngSubmit)="submit()">
+    <fieldset class="hook-fields">
+      <label class="bc-field"
+        ><span>Event group *</span
+        ><select class="bc-input" formControlName="grouping">
+          <option value="">Choose a group</option>
+          <option *ngFor="let group of data.groupings" [value]="group.name">{{ group.name }}</option>
+        </select></label
+      ><label class="bc-field"
+        ><span>Entity *</span
+        ><select class="bc-input" formControlName="entity">
+          <option value="">Choose an entity</option>
+          <option *ngFor="let entity of entityData" [value]="entity.name">{{ entity.name }}</option>
+        </select></label
+      ><label class="bc-field"
+        ><span>Action *</span
+        ><select class="bc-input" formControlName="action">
+          <option value="">Choose an action</option>
+          <option *ngFor="let action of actionData" [value]="action">{{ action }}</option>
+        </select></label
+      >
+    </fieldset>
+    <footer class="hook-footer">
+      <button type="button" class="bc-button bc-button-secondary" (click)="cancel()">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+      ><button type="submit" class="bc-button bc-button-primary" [disabled]="!valid">
+        <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Add event
+      </button>
+    </footer>
   </form>
-
-</mat-dialog-content>
-
-<mat-dialog-actions align="end">
-  <button mat-button mat-dialog-close><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-  <button mat-raised-button color="primary"
-    [disabled]="!eventForm.valid || eventForm.pristine" (click)="submit()"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
-</mat-dialog-actions>
+</section>

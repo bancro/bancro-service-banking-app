@@ -1,53 +1,55 @@
-<h1 mat-dialog-title>{{ data.columnName ? "Edit" : "Add" }} field</h1>
-
-<mat-dialog-content>
-  <form [formGroup]="columnForm" class="column-dialog-form">
-    <div fxLayout="column" fxLayoutGap="6px">
-      <mat-form-field appearance="outline">
-        <mat-label>Field name</mat-label>
-        <input matInput required formControlName="name">
-        <mat-error *ngIf="columnForm.controls.name.hasError('required')">
-          Field name is <strong>required</strong>
-        </mat-error>
-        <mat-error *ngIf="columnForm.controls.name.hasError('duplicate')">Another field already uses this name.</mat-error>
-        <mat-error *ngIf="columnForm.controls.name.hasError('reserved')">This name is reserved for the record identifier or audit fields.</mat-error>
-        <mat-error *ngIf="columnForm.controls.name.hasError('pattern') || columnForm.controls.name.hasError('maxlength')">Start with a letter and use up to 50 letters, numbers, spaces, hyphens or underscores.</mat-error>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Field type</mat-label>
-        <mat-select required formControlName="type">
-          <mat-option *ngFor="let columnType of columnTypeData" [value]="columnType.value">
-            {{ columnType.displayValue }}
-          </mat-option>
-        </mat-select>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" *ngIf="columnForm.value.type === 'String'">
-        <mat-label>Maximum characters</mat-label>
-        <input matInput required type="number" formControlName="length">
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" *ngIf="columnForm.value.type === 'Dropdown'">
-        <mat-label>Dropdown list</mat-label>
-        <mat-select required formControlName="code">
-          <mat-option *ngFor="let columnCode of data.columnCodes" [value]="columnCode.name">
-            {{ columnCode.name }}
-          </mat-option>
-        </mat-select>
-      </mat-form-field>
-
-      <div class="column-options">
-        <mat-checkbox labelPosition="after" formControlName="mandatory">Required</mat-checkbox>
-        <mat-checkbox labelPosition="after" formControlName="unique">Unique</mat-checkbox>
-        <mat-checkbox labelPosition="after" formControlName="indexed">Indexed</mat-checkbox>
-      </div>
+<section class="dt-dialog">
+  <h2>{{ data?.field ? 'Edit field' : 'Add field' }}</h2>
+  <p *ngIf="existing">Existing field types and constraints are retained. You can rename the field.</p>
+  <p role="alert" class="bc-alert" *ngIf="error">{{ error }}</p>
+  <form (ngSubmit)="submit()">
+    <div class="dt-fields">
+      <label class="bc-field"
+        ><span>Field name *</span
+        ><input class="bc-input" name="name" [(ngModel)]="draft.name" maxlength="50" required /></label
+      ><label class="bc-field"
+        ><span>Field type *</span
+        ><select
+          class="bc-input"
+          name="type"
+          [(ngModel)]="draft.type"
+          (ngModelChange)="typeChanged()"
+          [disabled]="existing"
+        >
+          <option *ngFor="let type of columnTypeData" [value]="type.value">{{ type.displayValue }}</option>
+        </select></label
+      ><label class="bc-field" *ngIf="draft.type === 'String'"
+        ><span>Maximum characters *</span
+        ><input
+          class="bc-input"
+          type="number"
+          min="1"
+          step="1"
+          name="length"
+          [(ngModel)]="draft.length"
+          [disabled]="existing" /></label
+      ><label class="bc-field" *ngIf="draft.type === 'Dropdown'"
+        ><span>Lookup code *</span
+        ><select class="bc-input" name="code" [(ngModel)]="draft.code" [disabled]="existing">
+          <option value="">Choose a code</option>
+          <option *ngFor="let code of data.codes" [value]="code.name">{{ code.name }}</option>
+        </select></label
+      ><label class="dt-check"
+        ><input type="checkbox" name="mandatory" [(ngModel)]="draft.mandatory" [disabled]="existing" />Required
+        field</label
+      ><label class="dt-check"
+        ><input type="checkbox" name="unique" [(ngModel)]="draft.unique" [disabled]="existing" />Unique values</label
+      ><label class="dt-check"
+        ><input type="checkbox" name="indexed" [(ngModel)]="draft.indexed" [disabled]="existing" />Indexed for
+        lookup</label
+      >
     </div>
+    <footer class="dt-footer">
+      <button type="button" class="bc-button bc-button-secondary" (click)="cancel()">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+      ><button type="submit" class="bc-button bc-button-primary" [disabled]="!valid">
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ data?.field ? 'Update field' : 'Add field' }}
+      </button>
+    </footer>
   </form>
-</mat-dialog-content>
-
-<mat-dialog-actions align="end">
-  <button mat-button mat-dialog-close><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-  <button mat-raised-button color="primary" [disabled]="!columnForm.valid || columnForm.pristine"
-    (click)="submit()"><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon> Save field</button>
-</mat-dialog-actions>
+</section>

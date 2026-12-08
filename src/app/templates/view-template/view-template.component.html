@@ -2,7 +2,7 @@
   <header class="bc-page-header">
     <div>
       <p class="eyebrow">OPERATIONS / TEMPLATES</p>
-      <h1>{{ templateData?.name || 'Template preview' }}<span>.</span></h1>
+      <h1>{{ templateData?.name || "Template preview" }}<span>.</span></h1>
       <p>Review the layout and data mappings before using this template.</p>
     </div>
     <div class="bc-actions">
@@ -17,7 +17,7 @@
         (click)="delete()"
         [disabled]="pending || confirming"
       >
-        <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>{{ pending ? 'Deleting…' : 'Delete' }}
+        <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>{{ pending ? "Deleting…" : "Delete" }}
       </button>
     </div>
   </header>
@@ -32,7 +32,7 @@
     <header class="bc-panel-heading">
       <div>
         <h2>Template preview</h2>
-        <p>Placeholders are replaced when this template is used with a customer or loan.</p>
+        <p>Placeholders are replaced with the recipient and action details when the message is sent.</p>
       </div>
     </header>
     <dl class="template-meta">
@@ -40,10 +40,12 @@
         <dt>Used for</dt>
         <dd>
           {{
-            templateData.entity === 'client'
-              ? 'Customers'
-              : templateData.entity === 'loan'
-              ? 'Loans'
+            templateData.entity === "client"
+              ? "Customers"
+              : templateData.entity === "loan"
+              ? "Loans"
+              : templateData.entity === "user"
+              ? "Users"
               : templateData.entity
           }}
         </dd>
@@ -58,7 +60,8 @@
       </div>
     </dl>
     <div class="template-content preview-stage">
-      <article class="template-paper">
+      <mifosx-email-preview *ngIf="templateData.type === 'Email'" [html]="templateData.text"></mifosx-email-preview>
+      <article *ngIf="templateData.type !== 'Email'" class="template-paper">
         <pre *ngIf="templateData.type === 'SMS'">{{ templateData.text }}</pre>
         <div *ngIf="templateData.type !== 'SMS'" [innerHTML]="templateData.text"></div>
       </article>

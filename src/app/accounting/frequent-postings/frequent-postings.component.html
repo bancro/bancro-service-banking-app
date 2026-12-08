@@ -1,230 +1,232 @@
-<form class="postings-page" [formGroup]="frequentPostingsForm" (ngSubmit)="submit()" [attr.aria-busy]="submitting">
-  <header class="postings-header">
+<section class="bc-page" *ngIf="form">
+  <header class="bc-page-header">
     <div>
-      <p class="eyebrow">JOURNAL ENTRIES</p>
-      <h2>Frequent postings<span>.</span></h2>
-      <p>Create a journal entry from an accounting rule.</p>
+      <p class="eyebrow">ACCOUNTING / JOURNAL ENTRIES</p>
+      <h1>{{ frequent ? 'Frequent postings' : 'Create journal entry' }}<span>.</span></h1>
+      <p>
+        {{
+          frequent
+            ? 'Choose a posting rule, then review the accounts and balanced amounts.'
+            : 'Record balanced debit and credit entries for an office.'
+        }}
+      </p>
     </div>
-    <span class="header-icon"><mifosx-bancro-icon icon="book" aria-hidden="true"></mifosx-bancro-icon></span>
   </header>
-  <fieldset [disabled]="submitting">
-    <section class="posting-panel">
-      <header>
-        <span class="section-number">01</span>
-        <div>
-          <h3>Transaction details</h3>
-          <p>Choose the branch, rule and currency for this entry.</p>
+  <p *ngIf="error" class="bc-alert" role="alert">{{ error }}</p>
+  <p *ngIf="notice" class="posting-notice" role="status">{{ notice }}</p>
+  <p *ngIf="!canSave" class="bc-alert" role="status">You do not have permission to create journal entries.</p>
+  <form [formGroup]="form" (ngSubmit)="submit()" #createJournalFormRef>
+    <fieldset [disabled]="locked" class="posting-fieldset">
+      <section class="bc-panel">
+        <header class="bc-panel-heading">
+          <div>
+            <h2>Posting details</h2>
+            <p>Required fields are marked with an asterisk.</p>
+          </div>
+        </header>
+        <div class="posting-fields">
+          <label class="bc-field"
+            ><span>Office *</span
+            ><select class="bc-select" formControlName="officeId">
+              <option [ngValue]="null">Choose an office</option>
+              <option *ngFor="let office of officeData" [ngValue]="office.id">{{ office.name }}</option>
+            </select></label
+          >
+          <label class="bc-field"
+            ><span>Currency *</span
+            ><select class="bc-select" formControlName="currencyCode">
+              <option value="">Choose a currency</option>
+              <option *ngFor="let currency of currencyData" [value]="currency.code">
+                {{ currency.displayLabel || currency.name || currency.code }}
+              </option>
+            </select></label
+          >
+          <label class="bc-field" *ngIf="frequent"
+            ><span>Accounting rule *</span
+            ><select class="bc-select" formControlName="accountingRule">
+              <option [ngValue]="null">Choose a rule</option>
+              <option *ngFor="let rule of accountingRuleData" [ngValue]="rule">{{ rule.name }}</option></select
+            ><small *ngIf="!accountingRuleData.length"
+              >No accounting rules are available. Configure an accounting rule first.</small
+            ></label
+          >
+          <label class="bc-field"
+            ><span>Transaction date *</span
+            ><input
+              class="bc-input"
+              type="date"
+              formControlName="transactionDate"
+              min="2000-01-01"
+              [max]="maxDate"
+            /><small>On or before {{ maxDate || 'the business date' }}.</small></label
+          >
+          <label class="bc-field"
+            ><span>Reference number</span><input class="bc-input" formControlName="referenceNumber" maxlength="100"
+          /></label>
         </div>
-      </header>
-      <div class="form-grid">
-        <label class="bc-field" for="posting-officeId"
-          ><span>Office *</span
-          ><select id="posting-officeId" class="bc-select" formControlName="officeId" required>
-            <option [ngValue]="''">Choose office</option>
-            <option *ngFor="let item of officeData" [ngValue]="item.id">{{ item.name }}</option></select
-          ><small
-            class="field-error"
-            *ngIf="frequentPostingsForm.controls.officeId.touched && frequentPostingsForm.controls.officeId.invalid"
-            >Choose a valid office.</small
-          ></label
-        ><label class="bc-field" for="posting-accountingRule"
-          ><span>Accounting rule *</span
-          ><select id="posting-accountingRule" class="bc-select" formControlName="accountingRule" required>
-            <option [ngValue]="''">Choose accounting rule</option>
-            <option *ngFor="let item of accountingRuleData" [ngValue]="item">{{ item.name }}</option></select
-          ><small
-            class="field-error"
-            *ngIf="
-              frequentPostingsForm.controls.accountingRule.touched &&
-              frequentPostingsForm.controls.accountingRule.invalid
-            "
-            >Choose a valid accounting rule.</small
-          ></label
-        ><label class="bc-field" for="posting-currencyCode"
-          ><span>Currency *</span
-          ><select id="posting-currencyCode" class="bc-select" formControlName="currencyCode" required>
-            <option [ngValue]="''">Choose currency</option>
-            <option *ngFor="let item of currencyData" [ngValue]="item.code">{{ item.displayLabel }}</option></select
-          ><small
-            class="field-error"
-            *ngIf="
-              frequentPostingsForm.controls.currencyCode.touched && frequentPostingsForm.controls.currencyCode.invalid
-            "
-            >Choose a valid currency.</small
-          ></label
-        ><label class="bc-field" for="posting-transactionDate"
-          ><span>Transaction date *</span
-          ><input
-            id="posting-transactionDate"
-            type="date"
-            class="bc-input"
-            mifosxNativeDate
-            [nativeMin]="minDate"
-            [nativeMax]="maxDate"
-            formControlName="transactionDate"
-            required
-            aria-describedby="posting-date-help"
-          /><small
-            class="field-error"
-            *ngIf="
-              frequentPostingsForm.controls.transactionDate.touched &&
-              frequentPostingsForm.controls.transactionDate.invalid
-            "
-            >Choose a valid transaction date.</small
-          ></label
+      </section>
+      <div class="posting-ledgers">
+        <section class="bc-panel">
+          <header class="bc-panel-heading">
+            <div>
+              <h2>Debit entries</h2>
+              <p>{{ form.value.currencyCode || 'Select a currency' }} · {{ decimalPlaces }} decimal places</p>
+            </div>
+            <button
+              *ngIf="allowMultipleDebitEntries"
+              type="button"
+              class="bc-button bc-button-secondary"
+              (click)="addAffectedGLEntry(debits)"
+            >
+              <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Add debit
+            </button>
+          </header>
+          <div class="posting-lines" formArrayName="debits">
+            <p class="bc-empty" *ngIf="!debits.length">Choose an accounting rule to load the posting accounts.</p>
+            <div class="posting-line" *ngFor="let row of debits.controls; let i = index" [formGroupName]="i">
+              <div class="posting-line-title">
+                <strong>Debit {{ i + 1 }}</strong
+                ><button
+                  type="button"
+                  class="bc-button bc-button-secondary"
+                  *ngIf="debits.length > 1"
+                  [attr.aria-label]="'Remove debit ' + (i + 1)"
+                  (click)="removeAffectedGLEntry(debits, i)"
+                >
+                  <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
+                </button>
+              </div>
+              <label class="bc-field"
+                ><span>Debit account {{ i + 1 }} *</span
+                ><select class="bc-select" formControlName="glAccountId">
+                  <option [ngValue]="null">Choose a GL account</option>
+                  <option *ngFor="let account of debitAccountData" [ngValue]="account.id">
+                    {{ account.glCode }} · {{ account.name }}
+                  </option>
+                </select></label
+              >
+              <label class="bc-field"
+                ><span>Debit amount {{ i + 1 }} *</span
+                ><input
+                  class="bc-input"
+                  type="text"
+                  inputmode="decimal"
+                  formControlName="amount"
+                  autocomplete="off"
+                /><small *ngIf="row.get('amount').touched && units(row.value.amount) === null" class="posting-error"
+                  >Enter a positive amount with up to {{ decimalPlaces }} decimal places.</small
+                ></label
+              >
+            </div>
+          </div>
+        </section>
+        <section class="bc-panel">
+          <header class="bc-panel-heading">
+            <div>
+              <h2>Credit entries</h2>
+              <p>{{ form.value.currencyCode || 'Select a currency' }} · {{ decimalPlaces }} decimal places</p>
+            </div>
+            <button
+              *ngIf="allowMultipleCreditEntries"
+              type="button"
+              class="bc-button bc-button-secondary"
+              (click)="addAffectedGLEntry(credits)"
+            >
+              <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Add credit
+            </button>
+          </header>
+          <div class="posting-lines" formArrayName="credits">
+            <p class="bc-empty" *ngIf="!credits.length">Choose an accounting rule to load the posting accounts.</p>
+            <div class="posting-line" *ngFor="let row of credits.controls; let i = index" [formGroupName]="i">
+              <div class="posting-line-title">
+                <strong>Credit {{ i + 1 }}</strong
+                ><button
+                  type="button"
+                  class="bc-button bc-button-secondary"
+                  *ngIf="credits.length > 1"
+                  [attr.aria-label]="'Remove credit ' + (i + 1)"
+                  (click)="removeAffectedGLEntry(credits, i)"
+                >
+                  <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
+                </button>
+              </div>
+              <label class="bc-field"
+                ><span>Credit account {{ i + 1 }} *</span
+                ><select class="bc-select" formControlName="glAccountId">
+                  <option [ngValue]="null">Choose a GL account</option>
+                  <option *ngFor="let account of creditAccountData" [ngValue]="account.id">
+                    {{ account.glCode }} · {{ account.name }}
+                  </option>
+                </select></label
+              >
+              <label class="bc-field"
+                ><span>Credit amount {{ i + 1 }} *</span
+                ><input
+                  class="bc-input"
+                  type="text"
+                  inputmode="decimal"
+                  formControlName="amount"
+                  autocomplete="off"
+                /><small *ngIf="row.get('amount').touched && units(row.value.amount) === null" class="posting-error"
+                  >Enter a positive amount with up to {{ decimalPlaces }} decimal places.</small
+                ></label
+              >
+            </div>
+          </div>
+        </section>
+      </div>
+      <section class="posting-balance" aria-live="polite">
+        <mifosx-bancro-icon [icon]="balanced ? 'check' : 'exchange-alt'"></mifosx-bancro-icon
+        ><strong>{{ balanced ? 'Debits and credits balance' : 'Debits and credits must balance' }}</strong
+        ><span
+          >{{ form.value.currencyCode }} · Debits {{ totalLabel(debits) }} · Credits {{ totalLabel(credits) }}</span
         >
-      </div>
-      <p id="posting-date-help" class="field-help">
-        Choose a date from 1 January 2000 through the current business date.
-      </p>
-    </section>
-    <section class="posting-panel">
-      <header>
-        <span class="section-number section-blue">02</span>
-        <div>
-          <h3>Ledger entries</h3>
-          <p>Select an accounting rule to load the permitted debit and credit accounts.</p>
-        </div>
-      </header>
-      <p class="empty-ledger" *ngIf="!debits.length && !credits.length">
-        <mifosx-bancro-icon icon="info" aria-hidden="true"></mifosx-bancro-icon> Debit and credit entries will appear here.
-      </p>
-      <div class="ledger-grid">
-        <div formArrayName="debits" class="ledger-column" *ngIf="debits.length">
-          <h4>Debit entries</h4>
-          <div class="ledger-row" *ngFor="let entry of debits.controls; let i = index" [formGroupName]="i">
-            <label class="bc-field" [for]="'debits-account-' + i"
-              ><span>GL account *</span
-              ><select class="bc-select" [id]="'debits-account-' + i" formControlName="glAccountId" required>
-                <option [ngValue]="''">Choose an account</option>
-                <option *ngFor="let account of debitAccountData" [ngValue]="account.id">{{ account.name }}</option>
-              </select></label
-            ><label class="bc-field" [for]="'debits-amount-' + i"
-              ><span>Debit amount *</span
-              ><input
-                type="number"
-                step="any"
-                class="bc-input"
-                [id]="'debits-amount-' + i"
-                formControlName="amount"
-                required /></label
-            ><button
-              type="button"
-              class="bc-button bc-button-quiet remove-entry"
-              *ngIf="i > 0"
-              (click)="removeAffectedGLEntry(debits, i)"
-              [attr.aria-label]="'Remove debit entry ' + (i + 1)"
-            >
-              <mifosx-bancro-icon icon="minus-circle" aria-hidden="true"></mifosx-bancro-icon><span>Remove</span></button
-            ><small class="field-error" *ngIf="entry.touched && entry.invalid"
-              >Select a GL account and enter an amount.</small
-            >
+      </section>
+      <section class="bc-panel">
+        <header class="bc-panel-heading">
+          <div>
+            <h2>Payment details &amp; notes</h2>
+            <p>Add supporting information when applicable.</p>
           </div>
-          <button
-            type="button"
-            class="bc-button bc-button-secondary"
-            *ngIf="allowMultipleDebitEntries"
-            (click)="addAffectedGLEntry(debits)"
+        </header>
+        <div class="posting-fields">
+          <label class="bc-field"
+            ><span>Payment type</span
+            ><select class="bc-select" formControlName="paymentTypeId">
+              <option [ngValue]="null">None</option>
+              <option *ngFor="let payment of paymentTypeData" [ngValue]="payment.id">{{ payment.name }}</option>
+            </select></label
           >
-            <mifosx-bancro-icon icon="plus" aria-hidden="true"></mifosx-bancro-icon><span>Add debit entry</span>
-          </button>
-        </div>
-        <div formArrayName="credits" class="ledger-column" *ngIf="credits.length">
-          <h4>Credit entries</h4>
-          <div class="ledger-row" *ngFor="let entry of credits.controls; let i = index" [formGroupName]="i">
-            <label class="bc-field" [for]="'credits-account-' + i"
-              ><span>GL account *</span
-              ><select class="bc-select" [id]="'credits-account-' + i" formControlName="glAccountId" required>
-                <option [ngValue]="''">Choose an account</option>
-                <option *ngFor="let account of creditAccountData" [ngValue]="account.id">{{ account.name }}</option>
-              </select></label
-            ><label class="bc-field" [for]="'credits-amount-' + i"
-              ><span>Credit amount *</span
-              ><input
-                type="number"
-                step="any"
-                class="bc-input"
-                [id]="'credits-amount-' + i"
-                formControlName="amount"
-                required /></label
-            ><button
-              type="button"
-              class="bc-button bc-button-quiet remove-entry"
-              *ngIf="i > 0"
-              (click)="removeAffectedGLEntry(credits, i)"
-              [attr.aria-label]="'Remove credit entry ' + (i + 1)"
-            >
-              <mifosx-bancro-icon icon="minus-circle" aria-hidden="true"></mifosx-bancro-icon><span>Remove</span></button
-            ><small class="field-error" *ngIf="entry.touched && entry.invalid"
-              >Select a GL account and enter an amount.</small
-            >
-          </div>
-          <button
-            type="button"
-            class="bc-button bc-button-secondary"
-            *ngIf="allowMultipleCreditEntries"
-            (click)="addAffectedGLEntry(credits)"
+          <label class="bc-field"
+            ><span>Account number</span><input class="bc-input" formControlName="accountNumber" maxlength="50"
+          /></label>
+          <label class="bc-field"
+            ><span>Cheque number</span><input class="bc-input" formControlName="checkNumber" maxlength="50"
+          /></label>
+          <label class="bc-field"
+            ><span>Routing code</span><input class="bc-input" formControlName="routingCode" maxlength="50"
+          /></label>
+          <label class="bc-field"
+            ><span>Receipt number</span><input class="bc-input" formControlName="receiptNumber" maxlength="50"
+          /></label>
+          <label class="bc-field"
+            ><span>Bank number</span><input class="bc-input" formControlName="bankNumber" maxlength="50"
+          /></label>
+          <label class="bc-field posting-wide"
+            ><span>Comments</span
+            ><textarea class="bc-input" rows="3" maxlength="500" formControlName="comments"></textarea
+            ><small>{{ form.value.comments?.length || 0 }}/500 characters</small></label
           >
-            <mifosx-bancro-icon icon="plus" aria-hidden="true"></mifosx-bancro-icon><span>Add credit entry</span>
-          </button>
         </div>
-      </div>
-    </section>
-    <section class="posting-panel">
-      <header>
-        <span class="section-number section-pink">03</span>
-        <div>
-          <h3>Payment &amp; reference</h3>
-          <p>Record payment details and supporting references where available.</p>
-        </div>
-      </header>
-      <div class="form-grid">
-        <label class="bc-field" for="posting-paymentTypeId"
-          ><span>Payment type</span
-          ><select id="posting-paymentTypeId" class="bc-select" formControlName="paymentTypeId">
-            <option [ngValue]="''">Choose payment type</option>
-            <option *ngFor="let item of paymentTypeData" [ngValue]="item.id">{{ item.name }}</option>
-          </select></label
-        ><label class="bc-field" for="posting-referenceNumber"
-          ><span>Reference number</span
-          ><input id="posting-referenceNumber" class="bc-input" formControlName="referenceNumber" /></label
-        ><label class="bc-field" for="posting-accountNumber"
-          ><span>Account number</span
-          ><input id="posting-accountNumber" class="bc-input" formControlName="accountNumber" /></label
-        ><label class="bc-field" for="posting-checkNumber"
-          ><span>Cheque number</span
-          ><input id="posting-checkNumber" class="bc-input" formControlName="checkNumber" /></label
-        ><label class="bc-field" for="posting-routingCode"
-          ><span>Routing code</span
-          ><input id="posting-routingCode" class="bc-input" formControlName="routingCode" /></label
-        ><label class="bc-field" for="posting-receiptNumber"
-          ><span>Receipt number</span
-          ><input id="posting-receiptNumber" class="bc-input" formControlName="receiptNumber" /></label
-        ><label class="bc-field" for="posting-bankNumber"
-          ><span>Bank number</span
-          ><input id="posting-bankNumber" class="bc-input" formControlName="bankNumber" /></label
-        ><label class="bc-field comments" for="posting-comments"
-          ><span>Comments</span
-          ><textarea id="posting-comments" class="bc-input" formControlName="comments" rows="3"></textarea>
-        </label>
-      </div>
-    </section>
-  </fieldset>
-  <footer class="posting-actions">
-    <span>Fields marked * are required.</span>
-    <div>
-      <a class="bc-button bc-button-secondary" [routerLink]="['../../']" *ngIf="!submitting"
-        ><mifosx-bancro-icon icon="times" aria-hidden="true"></mifosx-bancro-icon><span>{{ "labels.buttons.Cancel" | translate }}</span></a
-      ><button
-        type="submit"
-        class="bc-button bc-button-primary"
-        [disabled]="frequentPostingsForm.invalid || submitting"
-        *mifosxHasPermission="'CREATE_JOURNALENTRY'"
-      >
-        <span *ngIf="submitting" class="bc-spinner" aria-hidden="true"></span
-        ><mifosx-bancro-icon *ngIf="!submitting" icon="check" aria-hidden="true"></mifosx-bancro-icon
-        ><span>{{ submitting ? "Posting entry..." : ("labels.buttons.Submit" | translate) }}</span>
+      </section>
+    </fieldset>
+    <footer class="posting-footer">
+      <button type="button" class="bc-button bc-button-secondary" [disabled]="submitting" (click)="cancel()">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon
+        >{{ uncertain || notice ? 'Review journal entries' : 'Cancel' }}</button
+      ><button class="bc-button bc-button-primary" type="submit" [disabled]="locked || form.invalid || !balanced">
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ submitting ? 'Submitting…' : 'Submit journal entry' }}
       </button>
-    </div>
-  </footer>
-</form>
+    </footer>
+  </form>
+</section>

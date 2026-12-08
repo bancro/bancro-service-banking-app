@@ -1,104 +1,109 @@
-<div class="container">
-
-  <mat-card class="shadow-none">
-
-    <form [formGroup]="editUserForm" (ngSubmit)="submit()">
-
-      <mat-card-content>
-        
-        <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>{{ 'labels.inputs.Username'  |translate}}</mat-label>
-            <input matInput required formControlName="username"/>
-            <mat-error *ngIf="editUserForm.controls.username.hasError('required')">
-              {{ 'labels.inputs.Username'  |translate}} {{ "labels.commons.is"  |translate}} <strong>{{ "labels.commons.required"  |translate}}</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>{{ 'labels.inputs.Email'  |translate}}</mat-label>
-            <input matInput required formControlName="email">
-            <mat-error *ngIf="editUserForm.controls.email.hasError('email')">
-              {{ 'labels.inputs.Email'  |translate}} {{ "labels.commons.is"  |translate}} <strong>{{ "labels.commons.invalid'  |translate}}</strong>
-            </mat-error>
-            <mat-error *ngIf="editUserForm.controls.email.hasError('required')">
-              {{ 'labels.inputs.Email'  |translate}} {{ "labels.commons.is"  |translate}} <strong>{{ "labels.commons.required"  |translate}}</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>{{ 'labels.inputs.First Name'  |translate}}</mat-label>
-            <input matInput required formControlName="firstname"/>
-            <mat-error *ngIf="editUserForm.controls.firstname.hasError('pattern')">
-              {{ 'labels.inputs.First Name'  |translate}} <strong>{{ "labels.commons.cannot begin with a special character or number"  |translate}}</strong>
-            </mat-error>
-            <mat-error *ngIf="editUserForm.controls.firstname.hasError('required')">
-              {{ 'labels.inputs.First Name'  |translate}} {{ "labels.commons.is"  |translate}} <strong>{{ "labels.commons.required"  |translate}}</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>{{ 'labels.inputs.Last Name'  |translate}}</mat-label>
-            <input matInput required formControlName="lastname"/>
-            <mat-error *ngIf="editUserForm.controls.lastname.hasError('pattern')">
-              {{ 'labels.inputs.Last Name'  |translate}} <strong>{{ "labels.commons.cannot begin with a special character or number"  |translate}}</strong>
-            </mat-error>
-            <mat-error *ngIf="editUserForm.controls.lastname.hasError('required')">
-              {{ 'labels.inputs.Last Name'  |translate}} {{ "labels.commons.is"  |translate}} <strong>{{ "labels.commons.required"  |translate}}</strong>
-            </mat-error>
-          </mat-form-field>
-
-          <div class="password-never-expires-wrapper" fxFlex="48%">
-            <mat-checkbox labelPosition="before" formControlName="passwordNeverExpires" >
-              {{ 'labels.inputs.Override password expiry policy'  |translate}}
-            </mat-checkbox>
-          </div>
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>{{ 'labels.inputs.Office'  |translate}}</mat-label>
-            <mat-select required formControlName="officeId" (selectionChange)="officeChanged($event.value)">
-              <mat-option *ngFor="let office of officesData" [value]="office.id">
-                {{ office.name }}
-              </mat-option>
-            </mat-select>
-            <mat-error *ngIf="editUserForm.controls.officeId.hasError('required')">
-              {{ 'labels.inputs.Office'  |translate}} {{ "labels.commons.is"  |translate}} <strong>{{ "labels.commons.required"  |translate}}</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>{{ 'labels.inputs.Staff'  |translate}}</mat-label>
-            <mat-select formControlName="staffId">
-              <mat-option *ngFor="let staff of staffData" [value]="staff.id">
-                {{ staff.displayName }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>{{ 'labels.inputs.Roles'  |translate}}</mat-label>
-            <mat-select required formControlName="roles" multiple>
-              <mat-option *ngFor="let role of rolesData" [value]="role.id">
-                {{ role.name }}
-              </mat-option>
-            </mat-select>
-            <mat-error *ngIf="editUserForm.controls.roles.hasError('required')">
-              {{ "labels.commons.At least one role"  |translate}} <strong>{{ "labels.commons.must be selected"  |translate}}</strong>
-            </mat-error>
-          </mat-form-field>
-        
+<section class="user-workspace">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">OPERATIONS / USER ACCESS</p>
+      <h1>Edit user<span>.</span></h1>
+      <p>Update profile details, office assignment and roles.</p>
+    </div>
+    <a class="bc-button bc-button-secondary" [routerLink]="['/appusers', userData.id]"
+      ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>User profile</a
+    >
+  </header>
+  <p class="bc-alert" role="alert" *ngIf="error || !canEdit()">
+    {{ error || 'You do not have permission to edit this user.' }}
+  </p>
+  <p class="bc-alert" role="status" *ngIf="notice">{{ notice }}</p>
+  <form *ngIf="editUserForm" [formGroup]="editUserForm" (ngSubmit)="submit()">
+    <fieldset [disabled]="pending || !!notice || !canEdit()">
+      <section class="bc-panel">
+        <header class="bc-panel-heading"><h2>Profile details</h2></header>
+        <div class="user-fields">
+          <label class="bc-field" *ngFor="let field of ['username', 'firstname', 'lastname']"
+            >{{ field === 'username' ? 'Username' : field === 'firstname' ? 'First name' : 'Last name' }} *<input
+              [formControlName]="field"
+              maxlength="100"
+              [attr.aria-invalid]="invalid(field)"
+            /><small class="field-error" *ngIf="invalid(field)">Enter a name of up to 100 characters.</small></label
+          >
+          <label class="bc-field"
+            >Email<input type="email" formControlName="email" maxlength="100" /><small
+              class="field-error"
+              *ngIf="invalid('email')"
+              >Enter a valid email address.</small
+            ></label
+          >
+          <label class="bc-field"
+            >Office *<select formControlName="officeId" (change)="officeChanged(editUserForm.value.officeId)">
+              <option [ngValue]="null">Choose an office</option>
+              <option *ngFor="let office of officesData" [ngValue]="office.id">{{ office.name }}</option>
+            </select></label
+          >
+          <label class="bc-field"
+            >Assigned staff<select formControlName="staffId">
+              <option [ngValue]="null">Unassigned</option>
+              <option *ngFor="let staff of staffData" [ngValue]="staff.id">
+                {{ staff.displayName || staff.firstname || staff.name }}
+              </option></select
+            ><small *ngIf="staffLoading">Loading staff…</small></label
+          >
         </div>
-      
-      </mat-card-content>
-
-      <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{ 'labels.buttons.Cancel'  |translate}}</button>
-        <button mat-raised-button color="primary" [disabled]="!editUserForm.valid"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{ 'labels.buttons.Submit'  |translate}}</button>
-      </mat-card-actions>
-    
-    </form>
-  
-  </mat-card>
-
-</div>
+        <div class="user-section" *ngIf="staffError">
+          <p class="field-error" role="alert">{{ staffError }}</p>
+          <button
+            class="bc-button bc-button-secondary"
+            type="button"
+            (click)="officeChanged(editUserForm.value.officeId, false)"
+          >
+            <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry staff lookup
+          </button>
+        </div>
+      </section>
+      <section class="bc-panel">
+        <header class="bc-panel-heading">
+          <div>
+            <h2>Roles and access</h2>
+            <p>At least one role is required. Existing assignments are retained until you change them.</p>
+          </div>
+        </header>
+        <div class="role-options">
+          <label class="check-option" *ngFor="let role of rolesData"
+            ><input
+              type="checkbox"
+              [checked]="editUserForm.value.roles.includes(role.id)"
+              (change)="toggleRole(role.id, $event.target.checked)"
+            /><span
+              >{{ role.name }}<small>{{ role.description }}</small></span
+            ></label
+          >
+        </div>
+        <p class="field-error user-section" *ngIf="invalid('roles')">Select at least one role.</p>
+        <div class="user-section">
+          <label class="check-option"
+            ><input type="checkbox" formControlName="passwordNeverExpires" /><span
+              >Password never expires<small>First-login password replacement still applies where required.</small></span
+            ></label
+          >
+        </div>
+      </section>
+    </fieldset>
+    <footer class="user-footer">
+      <a class="bc-button bc-button-secondary" [routerLink]="['/appusers', userData.id]" *ngIf="!pending"
+        ><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</a
+      ><button
+        class="bc-button bc-button-primary"
+        type="submit"
+        [disabled]="
+          !canEdit() ||
+          pending ||
+          !!notice ||
+          staffLoading ||
+          !!staffError ||
+          editUserForm.invalid ||
+          !editUserForm.dirty
+        "
+      >
+        <mifosx-bancro-icon icon="save"></mifosx-bancro-icon>{{ pending ? 'Saving…' : 'Save changes' }}
+      </button>
+    </footer>
+  </form>
+</section>

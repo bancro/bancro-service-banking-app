@@ -1,0 +1,339 @@
+<section class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION / CUSTOM FORMS</p>
+      <h1>{{title}}<span>.</span></h1>
+      <p>Define the additional information captured against banking records.</p>
+    </div>
+    <div class="dt-actions">
+      <button
+        *ngIf="mode!=='list'"
+        class="bc-button bc-button-secondary"
+        (click)="cancel()"
+        [disabled]="pending||confirming"
+      >
+        <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>All data tables</button
+      ><button
+        *ngIf="mode==='list'||mode==='view'"
+        class="bc-button bc-button-secondary"
+        (click)="refresh()"
+        [disabled]="loading||pending||confirming"
+      >
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh</button
+      ><a *ngIf="mode==='list'&&has('CREATE_DATATABLE')" class="bc-button bc-button-primary" routerLink="create"
+        ><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Create data table</a
+      >
+    </div>
+  </header>
+  <aside class="dt-guide" *ngIf="guided">
+    <h2>Guided setup</h2>
+    <p>
+      {{guideSaved?'Your table is saved. Choose what to do next.':'Create the custom fields your team needs, then
+      continue to lookup codes.'}}
+    </p>
+    <div class="dt-actions">
+      <button class="bc-button bc-button-secondary" (click)="guideBack()" [disabled]="pending||confirming">
+        <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Previous step</button
+      ><button *ngIf="guideSaved" class="bc-button bc-button-secondary" (click)="createAnother()">
+        <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Create another</button
+      ><button class="bc-button bc-button-primary" (click)="guideNext()" [disabled]="pending||confirming">
+        <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>Next setup step
+      </button>
+    </div>
+  </aside>
+  <p class="bc-alert" role="alert" *ngIf="error">{{error}}</p>
+  <p class="dt-notice" role="status" *ngIf="notice">{{notice}}</p>
+  <p role="status" *ngIf="loading">Loading data tables…</p>
+  <section class="bc-panel" *ngIf="mode==='list'">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Data table directory</h2>
+        <p>{{filtered.length}} matching tables</p>
+      </div>
+      <label class="bc-field"
+        ><span>Search data tables</span
+        ><input
+          class="bc-input"
+          type="search"
+          [(ngModel)]="query"
+          (ngModelChange)="filter()"
+          placeholder="Table name or linked record"
+      /></label>
+    </header>
+    <div class="table-scroll">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th>Table name</th>
+            <th>Linked record</th>
+            <th>Applies to</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of visibleRows">
+            <td><strong>{{row.registeredTableName}}</strong></td>
+            <td>{{entityLabel(row.applicationTableName)}}</td>
+            <td>{{row.entitySubType||'All'}}</td>
+            <td>
+              <a
+                class="bc-button bc-button-secondary"
+                [routerLink]="[row.registeredTableName]"
+                [attr.aria-label]="'View table '+row.registeredTableName"
+                ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>View</a
+              >
+            </td>
+          </tr>
+          <tr *ngIf="!filtered.length">
+            <td colspan="4">No data tables match your search.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <footer class="dt-footer">
+      <span>Page {{page+1}}</span>
+      <div class="dt-actions">
+        <label
+          >Rows per page<select class="bc-input" [ngModel]="pageSize" (ngModelChange)="size($event)">
+            <option *ngFor="let value of [10,25,50,100]" [ngValue]="value">{{value}}</option>
+          </select></label
+        ><button
+          class="bc-button bc-button-secondary"
+          aria-label="Previous page"
+          (click)="move(-1)"
+          [disabled]="page===0"
+        >
+          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
+        ><button
+          class="bc-button bc-button-secondary"
+          aria-label="Next page"
+          (click)="move(1)"
+          [disabled]="(page+1)*pageSize>=filtered.length"
+        >
+          <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+        </button>
+      </div>
+    </footer>
+  </section>
+  <ng-container *ngIf="mode==='view'&&record"
+    ><section class="bc-panel">
+      <header class="bc-panel-heading">
+        <div>
+          <h2>{{record.registeredTableName}}</h2>
+          <p>{{entityLabel(record.applicationTableName)}} · {{record.entitySubType||'All records'}}</p>
+        </div>
+        <div class="dt-actions">
+          <a *ngIf="has('UPDATE_DATATABLE')" class="bc-button bc-button-secondary" routerLink="edit"
+            ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit fields</a
+          ><button
+            *ngIf="has('DELETE_DATATABLE')"
+            class="bc-button bc-button-secondary"
+            (click)="review(reviewDialog,'delete')"
+            [disabled]="locked"
+          >
+            <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Delete table
+          </button>
+        </div>
+      </header>
+      <div class="table-scroll">
+        <table class="bc-table">
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Type</th>
+              <th>Length / lookup</th>
+              <th>Required</th>
+              <th>Unique</th>
+              <th>Indexed</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of record.columnHeaderData">
+              <td><strong>{{friendlyName(c.columnName,c.columnCode)}}</strong></td>
+              <td>{{c.columnDisplayType}}</td>
+              <td>{{c.columnCode||c.columnLength||'—'}}</td>
+              <td>{{c.isColumnNullable?'No':'Yes'}}</td>
+              <td>{{c.isColumnUnique?'Yes':'No'}}</td>
+              <td>{{c.isColumnIndexed?'Yes':'No'}}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section></ng-container
+  >
+  <form *ngIf="mode==='create'||mode==='edit'" (ngSubmit)="review(reviewDialog)">
+    <section class="bc-panel">
+      <header class="bc-panel-heading">
+        <div>
+          <h2>Table settings</h2>
+          <p>
+            {{mode==='edit'?'The table name and linked record are retained.':'Choose where this information will be
+            captured.'}}
+          </p>
+        </div>
+      </header>
+      <fieldset class="dt-fields" [disabled]="!editable||mode==='edit'">
+        <label class="bc-field"
+          ><span>Table name *</span
+          ><input class="bc-input" name="name" [(ngModel)]="draft.datatableName" maxlength="50" required /></label
+        ><label class="bc-field"
+          ><span>Linked record *</span
+          ><select
+            class="bc-input"
+            name="record"
+            [(ngModel)]="draft.apptableName"
+            (ngModelChange)="applicationChanged()"
+            required
+          >
+            <option value="">Choose a record type</option>
+            <option *ngFor="let item of appTableData" [value]="item.value">{{item.displayValue}}</option>
+          </select></label
+        ><label class="bc-field" *ngIf="subtypes.length"
+          ><span>Applies to</span
+          ><select class="bc-input" name="subtype" [(ngModel)]="draft.entitySubType">
+            <option value="">All</option>
+            <option *ngFor="let item of subtypes" [value]="item.value">{{item.displayValue}}</option>
+          </select></label
+        ><label class="dt-check"
+          ><input type="checkbox" name="multiRow" [(ngModel)]="draft.multiRow" />Allow multiple entries per
+          record</label
+        >
+      </fieldset>
+    </section>
+    <section class="bc-panel">
+      <header class="bc-panel-heading">
+        <div>
+          <h2>Custom fields</h2>
+          <p>{{fields.length}} fields · System identifiers are managed automatically.</p>
+        </div>
+        <button
+          type="button"
+          class="bc-button bc-button-secondary"
+          (click)="editField()"
+          [disabled]="!editable||fields.length>=100"
+        >
+          <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Add field
+        </button>
+      </header>
+      <div class="table-scroll">
+        <table class="bc-table">
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Type</th>
+              <th>Length / lookup</th>
+              <th>Required</th>
+              <th>Unique</th>
+              <th>Indexed</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of fields;let i=index">
+              <td>
+                <strong>{{c.name}}</strong><br /><small *ngIf="c.originalName&&c.originalName!==storedName(c)"
+                  >Previously {{c.originalName}}</small
+                >
+              </td>
+              <td>{{c.type}}</td>
+              <td>{{c.code||c.length||'—'}}</td>
+              <td>{{c.mandatory?'Yes':'No'}}</td>
+              <td>{{c.unique?'Yes':'No'}}</td>
+              <td>{{c.indexed?'Yes':'No'}}</td>
+              <td>
+                <div class="dt-actions">
+                  <button
+                    type="button"
+                    class="bc-button bc-button-secondary"
+                    [attr.aria-label]="'Edit field '+c.name"
+                    (click)="editField(i)"
+                    [disabled]="!editable"
+                  >
+                    <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon></button
+                  ><button
+                    type="button"
+                    class="bc-button bc-button-secondary"
+                    [attr.aria-label]="'Remove field '+c.name"
+                    (click)="removeField(i,reviewDialog)"
+                    [disabled]="!editable"
+                  >
+                    <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="!fields.length">
+              <td colspan="7">Add at least one custom field.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <footer class="dt-footer">
+        <button type="button" class="bc-button bc-button-secondary" (click)="cancel()" [disabled]="pending||confirming">
+          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+        ><button type="submit" class="bc-button bc-button-primary" [disabled]="locked||!valid||!changed">
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{pending?'Saving…':'Review changes'}}
+        </button>
+      </footer>
+    </section>
+  </form>
+</section>
+<ng-template #reviewDialog
+  ><section class="dt-dialog">
+    <h2>{{action==='delete'?'Delete data table':action==='remove-field'?'Remove field':'Review data table'}}</h2>
+    <ng-container *ngIf="action==='save'"
+      ><p><strong>{{draft.datatableName}}</strong> · {{entityLabel(draft.apptableName)}}</p>
+      <p>{{changeSummary}}</p>
+      <p *ngIf="mode==='edit'&&payload().dropColumns?.length">
+        Removing saved fields permanently removes their stored values.
+      </p>
+      <div class="table-scroll">
+        <table class="bc-table">
+          <thead>
+            <tr>
+              <th>Change</th>
+              <th>Field</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngIf="mode==='create'"
+              ><tr *ngFor="let c of fields">
+                <td>Add {{c.type}}</td>
+                <td>{{c.name}}</td>
+              </tr></ng-container
+            ><ng-container *ngIf="mode==='edit'"
+              ><tr *ngFor="let c of payload().addColumns">
+                <td>Add {{c.type}}</td>
+                <td>{{c.name}}</td>
+              </tr>
+              <tr *ngFor="let c of payload().changeColumns">
+                <td>Rename</td>
+                <td>{{c.name}} → {{c.newName}}</td>
+              </tr>
+              <tr *ngFor="let c of payload().dropColumns">
+                <td>Remove</td>
+                <td>{{c.name}}</td>
+              </tr></ng-container
+            >
+          </tbody>
+        </table>
+      </div></ng-container
+    >
+    <p *ngIf="action==='delete'">
+      Delete <strong>{{record?.registeredTableName}}</strong>? Only an empty table can be deleted. This cannot be
+      undone.
+    </p>
+    <p *ngIf="action==='remove-field'">
+      Remove <strong>{{removalName}}</strong> from this draft? Saved data is affected only when you submit the final
+      changes.
+    </p>
+    <footer class="dt-footer">
+      <button class="bc-button bc-button-secondary" (click)="closeReview(false)">
+        <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Cancel</button
+      ><button class="bc-button bc-button-primary" (click)="closeReview(true)">
+        <mifosx-bancro-icon [icon]="action==='save'?'check':'trash'"></mifosx-bancro-icon>{{action==='save'?'Save
+        table':action==='delete'?'Delete table':'Remove field'}}
+      </button>
+    </footer>
+  </section></ng-template
+>

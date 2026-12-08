@@ -1,4 +1,5 @@
 import { NgModule } from '@angular/core';
+import { DocumentTypesComponent } from './document-types/document-types.component';
 
 /** Routing Imports */
 import { Routes, RouterModule } from '@angular/router';
@@ -99,6 +100,11 @@ const routes: Routes = [
         {
           path: '',
           component: SystemComponent
+        },
+        {
+          path: 'document-types',
+          component: DocumentTypesComponent,
+          data: { title: extract('Document types & requirements'), breadcrumb: 'Document types & requirements' }
         },
         {
           path: 'codes',

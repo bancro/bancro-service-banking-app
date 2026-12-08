@@ -1,10 +1,11 @@
+import { isMultiRowDatatable } from 'app/core/utils/datatable-shape';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mifosx-saving-product-datatable-tab',
   templateUrl: './saving-product-datatable-tab.component.html',
-  styleUrls: ['./saving-product-datatable-tab.component.scss']
+  styleUrls: ['./saving-product-datatable-tab.component.scss'],
 })
 export class SavingProductDatatableTabComponent implements OnInit {
   entityId: string;
@@ -16,11 +17,9 @@ export class SavingProductDatatableTabComponent implements OnInit {
 
     this.route.data.subscribe((data: { savingProductDatatable: any }) => {
       this.entityDatatable = data.savingProductDatatable;
-      this.multiRowDatatableFlag = this.entityDatatable.columnHeaders[0].columnName === 'id' ? true : false;
+      this.multiRowDatatableFlag = isMultiRowDatatable(this.entityDatatable);
     });
   }
 
-  ngOnInit(): void {
-  }
-
+  ngOnInit(): void {}
 }

@@ -1,12 +1,133 @@
-.input {
-  max-width: 37rem;
+@import "../../../assets/styles/bancro-admin-workspace";
+
+.bc-panel + .bc-panel {
+  margin-top: 24px;
 }
 
-.output {
-  .error-log {
-    min-width: 26px;
-    padding: 0 6px;
-    margin: 4px;
-    line-height: 25px;
+.history-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  border: 0;
+  padding: 0 24px 24px;
+  margin: 0;
+  min-width: 0;
+}
+
+.history-fields small,
+.bc-table small {
+  color: var(--bancro-muted);
+  display: block;
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.history-fields .bc-field {
+  align-content: start;
+}
+
+.history-fields .bc-input {
+  height: 44px;
+}
+
+.history-footer {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 18px 24px;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.history-footer label,
+.history-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.history-footer select {
+  width: 80px;
+}
+
+.history-hint,
+.history-stale {
+  margin: 0 24px 20px;
+  color: var(--bancro-muted);
+}
+
+.history-stale {
+  padding: 14px;
+  background: #f2ecfd;
+  border-radius: 10px;
+}
+
+.history-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-status {
+  padding: 5px 9px;
+  background: #f2ecfd;
+  border-radius: 7px;
+}
+
+.history-status.failed {
+  color: #a42d43;
+  background: #fcebf0;
+}
+
+.history-empty {
+  text-align: center;
+  padding: 30px;
+}
+
+.history-dialog {
+  padding: 6px;
+  max-height: 75vh;
+  overflow: auto;
+}
+
+.history-dialog h2 {
+  font-size: 22px;
+  margin: 0 0 18px;
+}
+
+.history-dialog dl {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 18px;
+  margin: 24px 0;
+}
+
+.history-dialog dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.history-dialog dt {
+  color: var(--bancro-muted);
+}
+
+.history-message {
+  white-space: pre-wrap;
+}
+
+@media (max-width: 850px) {
+  .history-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 550px) {
+  .history-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .history-dialog dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
   }
 }

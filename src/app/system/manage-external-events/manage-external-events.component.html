@@ -1,46 +1,158 @@
-<div class="container">
-
-  <div #filter fxLayout="row">
-     <mat-form-field appearance="outline"  fxFlex>
-      <mat-label>{{ 'labels.inputs.Filter' | translate }}</mat-label>
-      <input matInput (keyup)="applyFilter($event.target.value)">
-    </mat-form-field>
-
-    <div class="action-button" fxLayoutGap="25px">
-      <button mat-raised-button color="primary" (click)="applyChanges()"
-        [disabled]="!existAnyUpdate" *mifosxHasPermission="'UPDATE_EXTERNAL_EVENT_CONFIGURATION'"><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon> 
-        Apply Changes
+<section class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION / EVENT DELIVERY</p>
+      <h1>External events<span>.</span></h1>
+      <p>Choose which banking events are published to your configured event channel.</p>
+    </div>
+    <button
+      class="bc-button bc-button-secondary"
+      (click)="refresh()"
+      [disabled]="busy || (changes.length > 0 && !uncertain && !notice)"
+    >
+      <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
+    </button>
+  </header>
+  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+  <p class="event-notice" role="status" *ngIf="notice">{{ notice }}</p>
+  <p role="status" *ngIf="loading">Loading event settings…</p>
+  <section class="bc-panel">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Event publication</h2>
+        <p>{{ rows.length }} events · {{ enabledCount }} saved as enabled · Unsaved changes: {{ changes.length }}</p>
+      </div>
+      <div class="event-actions" *ngIf="canUpdate">
+        <button class="bc-button bc-button-secondary" (click)="discard()" [disabled]="locked || !changes.length">
+          <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon>Discard changes
+        </button>
+        <button
+          class="bc-button bc-button-primary"
+          (click)="review(reviewDialog)"
+          [disabled]="locked || !changes.length"
+        >
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Saving…' : 'Review changes' }}
+        </button>
+      </div>
+    </header>
+    <div class="event-filters">
+      <label class="bc-field"
+        ><span>Search events</span
+        ><input
+          class="bc-input"
+          type="search"
+          [(ngModel)]="query"
+          (ngModelChange)="filter()"
+          placeholder="Find an event type"
+      /></label>
+      <label class="bc-field"
+        ><span>Publication status</span
+        ><select class="bc-input" [(ngModel)]="status" (ngModelChange)="filter()">
+          <option value="all">All events</option>
+          <option value="enabled">Enabled</option>
+          <option value="disabled">Disabled</option>
+          <option value="changed">Unsaved changes</option>
+        </select></label
+      >
+      <button class="bc-button bc-button-secondary" (click)="resetFilters()">
+        <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon>Reset filters
       </button>
     </div>
-  </div>
-
-  <div #eventsTable class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden">
-
-    <table mat-table [dataSource]="dataSource" matSort>
-
-      <ng-container matColumnDef="eventType">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Event Type </th>
-        <td mat-cell *matCellDef="let event"> {{ event.type }} </td>
-      </ng-container>
-
-      <ng-container matColumnDef="status">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Status </th>
-        <td mat-cell *matCellDef="let event">
-          <mat-slide-toggle [(ngModel)]="event.enabled" name="{{event.type}}" (click)="toggleStatus(event)">
-            <div [className]="event.enabled ? 'enabled' : 'disabled'">
-              <span *ngIf="event.enabled">Enabled</span>
-              <span *ngIf="!event.enabled">Disabled</span>
-            </div>
-          </mat-slide-toggle>
-        </td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="select-row"></tr>
-    </table>
-
-    <mifosx-pagination [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mifosx-pagination>
-
-  </div>
-
-</div>
+    <div class="table-scroll">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th>Event type</th>
+            <th>Saved status</th>
+            <th>Publish event</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of visibleRows">
+            <td class="event-name">
+              <strong>{{ row.type }}</strong
+              ><small *ngIf="row.enabled !== row.saved">Unsaved change</small>
+            </td>
+            <td>
+              <span class="status-label" [class.active]="row.saved">{{ row.saved ? 'Enabled' : 'Disabled' }}</span>
+            </td>
+            <td>
+              <label class="event-check"
+                ><input
+                  type="checkbox"
+                  [checked]="row.enabled"
+                  (change)="toggle(row, $event.target.checked)"
+                  [disabled]="locked || !canUpdate"
+                  [attr.aria-label]="'Publish ' + row.type"
+                /><span>{{ row.enabled ? 'Enabled' : 'Disabled' }}</span></label
+              >
+            </td>
+          </tr>
+          <tr *ngIf="!filtered.length">
+            <td colspan="3">
+              {{ rows.length ? 'No events match these filters.' : 'No event settings are available.' }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <footer class="event-footer">
+      <span>Matching events: {{ filtered.length }} · Page {{ page + 1 }} of {{ pageCount }}</span>
+      <div class="event-actions">
+        <label
+          >Rows per page<select class="bc-input" [ngModel]="pageSize" (ngModelChange)="size($event)">
+            <option *ngFor="let value of [10, 25, 50, 100]" [ngValue]="value">{{ value }}</option>
+          </select></label
+        ><button
+          class="bc-button bc-button-secondary"
+          aria-label="Previous page"
+          (click)="move(-1)"
+          [disabled]="page === 0"
+        >
+          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
+        ><button
+          class="bc-button bc-button-secondary"
+          aria-label="Next page"
+          (click)="move(1)"
+          [disabled]="page + 1 >= pageCount"
+        >
+          <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+        </button>
+      </div>
+    </footer>
+  </section>
+</section>
+<ng-template #reviewDialog
+  ><section class="event-dialog">
+    <h2>Review event changes</h2>
+    <p>
+      Changes to submit: {{ reviewRows.length }}. Enabling publication sends future matching events to
+      the configured event channel.
+    </p>
+    <div class="table-scroll">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th>Event</th>
+            <th>From</th>
+            <th>To</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of reviewRows">
+            <td class="event-name">{{ row.type }}</td>
+            <td>{{ row.saved ? 'Enabled' : 'Disabled' }}</td>
+            <td>{{ row.enabled ? 'Enabled' : 'Disabled' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <footer class="event-footer">
+      <button class="bc-button bc-button-secondary" (click)="closeReview(false)">
+        <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Keep editing</button
+      ><button class="bc-button bc-button-primary" (click)="closeReview(true)">
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Save changes
+      </button>
+    </footer>
+  </section></ng-template
+>

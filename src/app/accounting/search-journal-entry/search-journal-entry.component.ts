@@ -1,330 +1,177 @@
-/** Angular Imports */
-import { Component, OnInit, ViewChild, AfterViewInit } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort } from '@angular/material/sort';
-import { UntypedFormControl } from '@angular/forms';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-
-/** rxjs Imports */
-import { merge } from 'rxjs';
-import { tap, startWith, map, distinctUntilChanged, debounceTime} from 'rxjs/operators';
-
-/** Custom Services */
+import { Subject, Subscription } from 'rxjs';
+import { finalize, takeUntil, timeout } from 'rxjs/operators';
 import { AccountingService } from '../accounting.service';
 import { SettingsService } from 'app/settings/settings.service';
-/** Custom Data Source */
-import { JournalEntriesDataSource } from './journal-entry.datasource';
-import { Dates } from 'app/core/utils/dates';
-
-/**
- * Search journal entry component.
- */
+import { closureDate } from '../closing-entries/closure-date';
 @Component({
   selector: 'mifosx-search-journal-entry',
   templateUrl: './search-journal-entry.component.html',
-  styleUrls: ['./search-journal-entry.component.scss']
+  styleUrls: ['./search-journal-entry.component.scss'],
 })
-export class SearchJournalEntryComponent implements OnInit, AfterViewInit {
-
-  /** Minimum transaction date allowed. */
-  minDate = new Date(2000, 0, 1);
-  /** Maximum transaction date allowed. */
-  maxDate = new Date();
-  /** Office name filter form control.  */
-  officeName = new UntypedFormControl();
-  /** Office data. */
-  officeData: any;
-  /** Filtered office data for autocomplete. */
-  filteredOfficeData: any;
-  /** Gl Account filter form control. */
-  glAccount = new UntypedFormControl();
-  /** Gl Account data. */
-  glAccountData: any;
-  /** Filtered gl account data. */
-  filteredGLAccountData: any;
-  /** Entry type filter form control. */
-  entryTypeFilter = new UntypedFormControl('');
-  /** Entry type filter data. */
-  entryTypeFilterData = [
-    {
-      option: 'All',
-      value: ''
-    },
-    {
-      option: 'Manual Entries',
-      value: true
-    },
-    {
-      option: 'System Entries',
-      value: false  // Bug: unable to implement from server side
+export class SearchJournalEntryComponent implements OnInit, OnDestroy {
+  form: UntypedFormGroup;
+  offices: any[] = [];
+  accounts: any[] = [];
+  rows: any[] = [];
+  total = 0;
+  page = 0;
+  pageSize = 10;
+  loading = false;
+  error = '';
+  sortField = 'id';
+  direction = 'desc';
+  maxDate = '';
+  maxSubmittedDate = closureDate(new Date());
+  readonly date = closureDate;
+  private filters: any[] = [];
+  private request: Subscription;
+  private destroyed = new Subject<void>();
+  constructor(
+    private service: AccountingService,
+    private settings: SettingsService,
+    private route: ActivatedRoute,
+    private fb: UntypedFormBuilder,
+  ) {
+    this.form = this.fb.group(this.defaults());
+    route.data.pipe(takeUntil(this.destroyed)).subscribe((data) => {
+      this.offices = data.offices || [];
+      this.accounts = data.glAccounts || [];
+    });
+  }
+  private defaults(): any {
+    const end = this.settings.businessDate;
+    const start = end instanceof Date && Number.isFinite(end.getTime()) ? new Date(end) : new Date();
+    start.setDate(start.getDate() - 30);
+    this.maxDate = closureDate(end);
+    return {
+      officeId: '',
+      glAccountId: '',
+      entryOrigin: '',
+      transactionId: '',
+      fromDate: closureDate(start),
+      toDate: this.maxDate,
+      submittedOnDateFrom: '',
+      submittedOnDateTo: '',
+    };
+  }
+  ngOnInit(): void {
+    this.search();
+  }
+  search(): void {
+    this.error = '';
+    const value = this.form.value;
+    for (const [key, options] of [
+      ['officeId', this.offices],
+      ['glAccountId', this.accounts],
+    ] as [string, any[]][]) {
+      if (value[key] && !options.some((option) => String(option.id) === String(value[key]))) {
+        this.error = 'Choose an office and GL account from the available options.';
+        return;
+      }
     }
-  ];
-  /** Transaction date from form control. */
-  transactionDateFrom = new UntypedFormControl(new Date(new Date().setMonth(new Date().getMonth() - 1)));
-  /** Transaction date to form control. */
-  transactionDateTo = new UntypedFormControl(new Date());
-  /** Transaction ID form control. */
-  transactionId = new UntypedFormControl();
-  /** Submitted on date from form control. */
-  submittedOnDateFrom = new UntypedFormControl();
-  /** Submitted on date to form control. */
-  submittedOnDateTo = new UntypedFormControl();
-  /** Columns to be displayed in journal entries table. */
-  displayedColumns: string[] = ['id', 'officeName', 'transactionId', 'transactionDate', 'glAccountType', 'createdByUserName', 'submittedOnDate', 'glAccountCode', 'glAccountName', 'currency', 'debit', 'credit'];
-  /** Data source for journal entries table. */
-  dataSource: JournalEntriesDataSource;
-  /** Journal entries filter. */
-  filterJournalEntriesBy = [
-    {
-      type: 'officeId',
-      value: ''
-    },
-    {
-      type: 'glAccountId',
-      value: ''
-    },
-    {
-      type: 'manualEntriesOnly',
-      value: ''
-    },
-    {
-      type: 'transactionId',
-      value: ''
-    },
-    {
-      type: 'fromDate',
-      value: this.dateUtils.formatDate(new Date(new Date().setMonth(new Date().getMonth() - 1)), this.settingsService.dateFormat)
-    },
-    {
-      type: 'toDate',
-      value: this.dateUtils.formatDate(new Date(), this.settingsService.dateFormat)
-    },
-    {
-      type: 'submittedOnDateFrom',
-      value: ''
-    },
-    {
-      type: 'submittedOnDateTo',
-      value: ''
-    },
-    {
-      type: 'dateFormat',
-      value: this.settingsService.dateFormat
-    },
-    {
-      type: 'locale',
-      value: this.settingsService.language.code
+    for (const [from, to, max] of [
+      ['fromDate', 'toDate', this.maxDate],
+      ['submittedOnDateFrom', 'submittedOnDateTo', this.maxSubmittedDate],
+    ]) {
+      if (
+        [from, to].some(
+          (key) => value[key] && (!closureDate(value[key]) || value[key] < '2000-01-01' || (max && value[key] > max)),
+        ) ||
+        (value[from] && value[to] && value[from] > value[to])
+      ) {
+        this.error = 'Choose valid date ranges with the start on or before the end.';
+        return;
+      }
     }
-  ];
-
-  /** Paginator for journal entries table. */
-  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
-  /** Sorter for journal entries table. */
-  @ViewChild(MatSort, { static: true }) sort: MatSort;
-
-  /**
-   * Retrieves the offices and gl accounts data from `resolve`.
-   * @param {AccountingService} accountingService Accounting Service.
-   * @param {ActivatedRoute} route Activated Route.
-   * @param {SettingsService} settingsService Settings Service.
-   */
-  constructor(private accountingService: AccountingService,
-              private settingsService: SettingsService,
-              private dateUtils: Dates,
-              private route: ActivatedRoute) {
-    this.route.data.subscribe((data: {
-        offices: any,
-        glAccounts: any
-      }) => {
-        this.officeData = data.offices;
-        this.glAccountData = data.glAccounts;
+    if (!['', 'manual', 'system'].includes(value.entryOrigin)) {
+      this.error = 'Choose a valid entry origin.';
+      return;
+    }
+    this.filters = Object.entries(value)
+      .filter(([key, item]) => key !== 'entryOrigin' && item !== '' && item !== null)
+      .map(([type, item]) => ({ type, value: typeof item === 'string' ? item.trim() : item }));
+    this.filters.push(
+      { type: 'dateFormat', value: 'yyyy-MM-dd' },
+      { type: 'locale', value: this.settings.language.code },
+    );
+    if (value.entryOrigin) {
+      this.filters.push({
+        type: value.entryOrigin === 'manual' ? 'manualEntriesOnly' : 'systemEntriesOnly',
+        value: true,
+      });
+    }
+    this.page = 0;
+    this.load();
+  }
+  reset(): void {
+    this.form.reset(this.defaults());
+    this.sortField = 'id';
+    this.direction = 'desc';
+    this.search();
+  }
+  load(): void {
+    this.request?.unsubscribe();
+    this.loading = true;
+    this.error = '';
+    this.rows = [];
+    this.total = 0;
+    this.request = this.service
+      .getJournalEntries(this.filters, this.sortField, this.direction, this.page * this.pageSize, this.pageSize)
+      .pipe(
+        timeout(30000),
+        takeUntil(this.destroyed),
+        finalize(() => (this.loading = false)),
+      )
+      .subscribe({
+        next: (result: any) => {
+          this.rows = result?.pageItems || [];
+          this.total = result?.totalFilteredRecords || 0;
+        },
+        error: () =>
+          (this.error = 'Journal entries could not be loaded. Check your connection and access, then search again.'),
       });
   }
-
-  /**
-   * Sets filtered offices and gl accounts for autocomplete and journal entries table.
-   */
-  ngOnInit() {
-    this.maxDate = this.settingsService.businessDate;
-    this.setFilteredOffices();
-    this.setFilteredGlAccounts();
-    this.getJournalEntries();
-  }
-
-  /**
-   * Subscribes to all search filters:
-   * Office Name, GL Account, Transaction ID, Transaction Date From, Transaction Date To,
-   * sort change and page change.
-   */
-  ngAfterViewInit() {
-    this.officeName.valueChanges
-      .pipe(
-        map(value => value.id ? value.id : ''),
-        debounceTime(500),
-        distinctUntilChanged(),
-        tap((filterValue) => {
-          this.applyFilter(filterValue, 'officeId');
-        })
-      )
-      .subscribe();
-
-    this.glAccount.valueChanges
-      .pipe(
-        map(value => value.id ? value.id : ''),
-        debounceTime(500),
-        distinctUntilChanged(),
-        tap((filterValue) => {
-          this.applyFilter(filterValue, 'glAccountId');
-        })
-      )
-      .subscribe();
-
-    this.transactionId.valueChanges
-      .pipe(
-        debounceTime(500),
-        distinctUntilChanged(),
-        tap((filterValue) => {
-          this.applyFilter(filterValue, 'transactionId');
-        })
-      )
-      .subscribe();
-
-    this.transactionDateFrom.valueChanges
-      .pipe(
-        debounceTime(500),
-        distinctUntilChanged(),
-        tap((filterValue) => {
-          this.applyFilter(this.dateUtils.formatDate(filterValue, this.settingsService.dateFormat), 'fromDate');
-        })
-      )
-      .subscribe();
-
-    this.transactionDateTo.valueChanges
-      .pipe(
-        debounceTime(500),
-        distinctUntilChanged(),
-        tap((filterValue) => {
-          this.applyFilter(this.dateUtils.formatDate(filterValue, this.settingsService.dateFormat), 'toDate');
-        })
-      )
-      .subscribe();
-
-      this.submittedOnDateFrom.valueChanges
-      .pipe(
-        debounceTime(500),
-        distinctUntilChanged(),
-        tap((filterValue) => {
-          this.applyFilter(this.dateUtils.formatDate(filterValue, this.settingsService.dateFormat), 'submittedOnDateFrom');
-        })
-      )
-      .subscribe();
-
-    this.submittedOnDateTo.valueChanges
-      .pipe(
-        debounceTime(500),
-        distinctUntilChanged(),
-        tap((filterValue) => {
-          this.applyFilter(this.dateUtils.formatDate(filterValue, this.settingsService.dateFormat), 'submittedOnDateTo');
-        })
-      )
-      .subscribe();
-
-    this.sort.sortChange.subscribe(() => this.paginator.pageIndex = 0);
-
-    merge(this.sort.sortChange, this.paginator.page)
-      .pipe(
-        tap(() => this.loadJournalEntriesPage())
-      )
-      .subscribe();
-  }
-
-  /**
-   * Loads a page of journal entries.
-   */
-  loadJournalEntriesPage() {
-    if (!this.sort.direction) {
-      delete this.sort.active;
+  sort(field: string): void {
+    if (!['id', 'transactionId', 'transactionDate', 'glAccountCode', 'amount'].includes(field)) {
+      return;
     }
-    this.dataSource.getJournalEntries(this.filterJournalEntriesBy, this.sort.active, this.sort.direction, this.paginator.pageIndex, this.paginator.pageSize);
+    this.direction = this.sortField === field && this.direction === 'asc' ? 'desc' : 'asc';
+    this.sortField = field;
+    this.page = 0;
+    this.load();
   }
-
-  /**
-   * Filters data in journal entries table based on passed value and poperty.
-   * @param {string} filterValue Value to filter data.
-   * @param {string} property Property to filter data by.
-   */
-  applyFilter(filterValue: string, property: string) {
-    this.paginator.pageIndex = 0;
-    const findIndex = this.filterJournalEntriesBy.findIndex(filter => filter.type === property);
-    this.filterJournalEntriesBy[findIndex].value = filterValue;
-    this.loadJournalEntriesPage();
+  get start(): number {
+    return this.total ? this.page * this.pageSize + 1 : 0;
   }
-
-  /**
-   * Displays office name in form control input.
-   * @param {any} office Office data.
-   * @returns {string} Office name if valid otherwise undefined.
-   */
-  displayOfficeName(office?: any): string | undefined {
-    return office ? office.name : undefined;
+  get end(): number {
+    return Math.min((this.page + 1) * this.pageSize, this.total);
   }
-
-  /**
-   * Displays gl account name in form control input.
-   * @param {any} glAccount Gl Account data.
-   * @returns {string} Gl Account name if valid otherwise undefined.
-   */
-  displayGLAccount(glAccount?: any): string | undefined {
-    return glAccount ? glAccount.name + ' (' + glAccount.glCode + ')' : undefined;
+  changePageSize(value: string): void {
+    const size = Number(value);
+    if (![10, 25, 50, 100].includes(size)) {
+      return;
+    }
+    this.pageSize = size;
+    this.page = 0;
+    this.load();
   }
-
-  /**
-   * Sets filtered offices for autocomplete.
-   */
-  setFilteredOffices() {
-    this.filteredOfficeData = this.officeName.valueChanges
-      .pipe(
-        startWith(''),
-        map((office: any) => typeof office === 'string' ? office : office.name),
-        map((officeName: string) => officeName ? this.filterOfficeAutocompleteData(officeName) : this.officeData)
-      );
+  previous(): void {
+    if (this.page > 0 && !this.loading) {
+      this.page--;
+      this.load();
+    }
   }
-
-  /**
-   * Sets filtered gl accounts for autocomplete.
-   */
-  setFilteredGlAccounts() {
-    this.filteredGLAccountData = this.glAccount.valueChanges
-      .pipe(
-        startWith(''),
-        map((glAccount: any) => typeof glAccount === 'string' ? glAccount : glAccount.name + ' (' + glAccount.glCode + ')'),
-        map((glAccount: string) => glAccount ? this.filterGLAccountAutocompleteData(glAccount) : this.glAccountData)
-      );
+  next(): void {
+    if (this.end < this.total && !this.loading) {
+      this.page++;
+      this.load();
+    }
   }
-
-  /**
-   * Filters offices.
-   * @param {string} officeName Office name to filter office by.
-   * @returns {any} Filtered offices.
-   */
-  private filterOfficeAutocompleteData(officeName: string): any {
-    return this.officeData.filter((office: any) => office.name.toLowerCase().includes(officeName.toLowerCase()));
-  }
-
-  /**
-   * Filters gl accounts.
-   * @param {string} glAccount Gl Account name to filter gl account by.
-   * @returns {any} Filtered gl accounts.
-   */
-  private filterGLAccountAutocompleteData(glAccount: string): any {
-    return this.glAccountData.filter((option: any) => (option.name + ' (' + option.glCode + ')').toLowerCase().includes(glAccount.toLowerCase()));
-  }
-
-  /**
-   * Initializes the data source for journal entries table and loads the first page.
-   */
-  getJournalEntries() {
-    this.dataSource = new JournalEntriesDataSource(this.accountingService);
-    this.dataSource.getJournalEntries(this.filterJournalEntriesBy, this.sort.active, this.sort.direction, this.paginator.pageIndex, this.paginator.pageSize);
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
   }
 }

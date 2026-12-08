@@ -1,4 +1,5 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, TemplateRef, ViewChild } from '@angular/core';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { Subject, of, timer } from 'rxjs';
@@ -26,7 +27,6 @@ export class KycPartiesComponent implements OnInit, OnDestroy {
   documentsLoading = false;
   previewLoading = false;
   success = '';
-  evidenceType = 'Facial capture';
   clientQuery = '';
   clientResults: AccountPartyClient[] = [];
   selectedClient: AccountPartyClient;
@@ -38,16 +38,31 @@ export class KycPartiesComponent implements OnInit, OnDestroy {
   private clientSearch$ = new Subject<string>();
   private destroy$ = new Subject<void>();
   private sequence = 0;
+  @ViewChild('changeDialog') changeDialog: TemplateRef<any>;
+  changeRef: MatDialogRef<any>;
+  changing: any;
+  changeAction = 'CHANGE_ROLE';
+  changeRole = '';
+  changeReason = '';
+  changeError = '';
+  changeUncertain = false;
+  history: any[] = [];
+  historyOpen = false;
+  historyLoading = false;
+  historyMore = false;
+  historyOffset = 0;
   constructor(
     private route: ActivatedRoute,
     private http: HttpClient,
     private clients: ClientsService,
+    private dialog: MatDialog,
   ) {}
   ngOnDestroy() {
     this.destroy$.next();
     this.destroy$.complete();
     ++this.sequence;
     this.clearPreview();
+    this.changeRef?.close();
   }
   private clearPreview() {
     if (this.preview) {
@@ -88,7 +103,7 @@ export class KycPartiesComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$),
       )
       .subscribe((result) => {
-        this.clientResults = result.clients;
+        this.clientResults = result.clients.filter((client) => Number(client.id) !== Number(this.owner));
         this.clientSearchHasMore = result.hasMore;
         this.clientSearchError = 'error' in result ? result.error : '';
         this.clientSearchLoading = false;
@@ -109,7 +124,7 @@ export class KycPartiesComponent implements OnInit, OnDestroy {
     this.clientSearch$.next(query);
   }
   selectClient(client: AccountPartyClient) {
-    if (this.busy || this.loading || !this.clientResults.includes(client)) {
+    if (this.busy || this.loading || Number(client.id) === Number(this.owner) || !this.clientResults.includes(client)) {
       return;
     }
     this.clientSearch$.next('');
@@ -169,6 +184,7 @@ export class KycPartiesComponent implements OnInit, OnDestroy {
       this.selectedClient.id !== this.personId ||
       !Number.isInteger(this.personId) ||
       this.personId < 1 ||
+      Number(this.personId) === Number(this.owner) ||
       !this.role
     ) {
       return;
@@ -194,6 +210,87 @@ export class KycPartiesComponent implements OnInit, OnDestroy {
       this.error = 'Unable to link this person. Check the client ID and office access.';
     } finally {
       this.busy = false;
+    }
+  }
+  reviewChange(party: any) {
+    if (this.busy || this.loading || !this.model.parties.includes(party) || !party.linkId) {
+      return;
+    }
+    this.changing = party;
+    this.changeAction = Number(party.personId) === Number(this.owner) ? 'REMOVE' : 'CHANGE_ROLE';
+    this.changeRole = '';
+    this.changeReason = '';
+    this.changeError = '';
+    this.changeUncertain = false;
+    this.changeRef = this.dialog.open(this.changeDialog, { width: '600px', maxWidth: 'calc(100vw - 24px)' });
+  }
+  cancelChange() {
+    if (!this.busy) {
+      this.changeRef?.close();
+    }
+  }
+  async saveChange() {
+    const party = this.changing;
+    if (
+      this.busy ||
+      this.changeUncertain ||
+      !party ||
+      this.changeReason.trim().length < 5 ||
+      this.changeReason.trim().length > 500 ||
+      (this.changeAction === 'CHANGE_ROLE' &&
+        (!this.model.roles[party.accountType]?.includes(this.changeRole) || this.changeRole === party.role))
+    ) {
+      return;
+    }
+    this.busy = true;
+    this.changeRef.disableClose = true;
+    this.changeError = '';
+    try {
+      await this.http
+        .post('/bancro/kyc/' + this.owner + '/' + party.linkId + '/changes', {
+          action: this.changeAction,
+          expectedRole: party.role,
+          expectedVersion: party.version,
+          role: this.changeAction === 'CHANGE_ROLE' ? this.changeRole : null,
+          reason: this.changeReason.trim(),
+        })
+        .toPromise();
+      this.changeRef.close();
+      this.closeEvidence();
+      await this.refresh();
+      this.success = 'Relationship updated. The previous details and your reason are retained in change history.';
+      if (this.historyOpen) {
+        await this.loadHistory(0);
+      }
+    } catch (error) {
+      this.changeUncertain = !error.status || error.status >= 500;
+      const detail =
+        error.error?.message || error.error?.errors?.[0]?.defaultUserMessage || error.error?.defaultUserMessage;
+      this.changeError = this.changeUncertain
+        ? 'The outcome could not be confirmed. Close this popup and refresh the register and history before another change.'
+        : typeof detail === 'string'
+        ? detail
+        : 'The change was rejected. Refresh the register and check the relationship and mandate requirements.';
+    } finally {
+      this.busy = false;
+      this.changeRef.disableClose = false;
+    }
+  }
+  async loadHistory(offset: number = 0) {
+    if (this.historyLoading) {
+      return;
+    }
+    this.historyOpen = true;
+    this.historyLoading = true;
+    try {
+      const result: any = await this.http.get('/bancro/kyc/' + this.owner + '/history?offset=' + offset).toPromise();
+      this.history = result.entries;
+      this.historyMore = result.hasMore;
+      this.historyOffset = offset;
+    } catch {
+      this.error = 'Unable to load relationship history. Please try again.';
+    } finally {
+      this.historyLoading = false;
     }
   }
   async open(party: any) {
@@ -274,31 +371,6 @@ export class KycPartiesComponent implements OnInit, OnDestroy {
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch {
       this.error = 'Unable to download this document.';
-    }
-  }
-  async upload(input: HTMLInputElement) {
-    const file = input.files && input.files[0];
-    const party = this.selected;
-    if (!file || !party || this.busy) {
-      return;
-    }
-    this.error = '';
-    this.success = '';
-    const form = new FormData();
-    form.append('name', this.evidenceType + ' ' + new Date().toISOString());
-    form.append('file', file);
-    this.busy = true;
-    try {
-      await this.clients.uploadClientDocument(String(party.personId), form).toPromise();
-      if (this.selected === party) {
-        await this.open(party);
-        this.success = 'KYC evidence uploaded successfully.';
-      }
-    } catch {
-      this.error = 'Unable to save the submitted KYC evidence.';
-    } finally {
-      this.busy = false;
-      input.value = '';
     }
   }
 }

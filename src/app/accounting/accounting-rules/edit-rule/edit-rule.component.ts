@@ -1,152 +1,178 @@
-/** Angular Imports */
-import { Component, OnInit } from '@angular/core';
-import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
-import { Router, ActivatedRoute } from '@angular/router';
-
-/** Custom Services */
+import { Component, OnDestroy } from '@angular/core';
+import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subject, Subscription } from 'rxjs';
+import { finalize, takeUntil, timeout } from 'rxjs/operators';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { AccountingService } from '../../accounting.service';
-
-/** Custom Validators */
 import { oneOfTheFieldsIsRequiredValidator } from '../one-of-the-fields-is-required.validator';
-
-/**
- * Edit accounting rule component.
- */
 @Component({
   selector: 'mifosx-edit-rule',
   templateUrl: './edit-rule.component.html',
-  styleUrls: ['./edit-rule.component.scss']
+  styleUrls: ['./edit-rule.component.scss'],
 })
-export class EditRuleComponent implements OnInit {
-
-  /** Accounting rule form. */
+export class EditRuleComponent implements OnDestroy {
+  accountingRule: any = {};
   accountingRuleForm: UntypedFormGroup;
-  /** Accounting rule. */
-  accountingRule: any;
-  /** Office data. */
-  officeData: any;
-  /** GL Account data. */
-  glAccountData: any;
-  /** Debit tag data. */
-  debitTagData: any;
-  /** Credit tag data. */
-  creditTagData: any;
-
-  /**
-   * Retrieves the offices, gl accounts, debit tags, credit tags and accounting rule data from `resolve`.
-   * @param {FormBuilder} formBuilder Form Builder.
-   * @param {AccountingService} accountingService Accounting Service.
-   * @param {ActivatedRoute} route Activated Route.
-   * @param {Router} router Router for navigation.
-   */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private accountingService: AccountingService,
-              private route: ActivatedRoute,
-              private router: Router) {
-    this.route.data.subscribe((data: {
-        accountingRulesTemplate: any,
-        accountingRule: any
-      }) => {
-        this.officeData = data.accountingRulesTemplate.allowedOffices;
-        this.glAccountData = data.accountingRulesTemplate.allowedAccounts;
-        this.debitTagData = data.accountingRulesTemplate.allowedDebitTagOptions;
-        this.creditTagData = data.accountingRulesTemplate.allowedCreditTagOptions;
-        this.accountingRule = data.accountingRule;
+  officeData: any[] = [];
+  glAccountData: any[] = [];
+  debitTagData: any[] = [];
+  creditTagData: any[] = [];
+  pending = false;
+  error = '';
+  notice = '';
+  readonly sides = ['debit', 'credit'];
+  private destroyed = new Subject<void>();
+  private request: Subscription;
+  private changes = new Subscription();
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private accountingService: AccountingService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private auth: AuthenticationService,
+  ) {
+    route.data.pipe(takeUntil(this.destroyed)).subscribe((data) => {
+      this.request?.unsubscribe();
+      this.changes.unsubscribe();
+      this.changes = new Subscription();
+      this.pending = false;
+      this.error = '';
+      this.notice = '';
+      const template = data.accountingRulesTemplate || {};
+      this.accountingRule = data.accountingRule || {};
+      this.officeData = template.allowedOffices || [];
+      this.glAccountData = template.allowedAccounts || [];
+      this.debitTagData = template.allowedDebitTagOptions || [];
+      this.creditTagData = template.allowedCreditTagOptions || [];
+      this.createAccountingRuleForm();
+    });
+  }
+  get canSave(): boolean {
+    const grants = this.auth.getCredentials()?.permissions || [];
+    return !!this.accountingRule.id && (grants.includes('ALL_FUNCTIONS') || grants.includes('UPDATE_ACCOUNTINGRULE'));
+  }
+  createAccountingRuleForm(): void {
+    const rule = this.accountingRule;
+    this.accountingRuleForm = this.formBuilder.group(
+      {
+        name: [rule.name || '', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(100)]],
+        officeId: [rule.officeId || null, Validators.required],
+        description: [rule.description || '', Validators.maxLength(500)],
+        debitRuleType: [
+          rule.debitAccounts?.length ? 'fixedAccount' : rule.debitTags?.length ? 'listOfAccounts' : 'fixedAccount',
+        ],
+        accountToDebit: [rule.debitAccounts?.[0]?.id || null],
+        debitTags: [(rule.debitTags || []).map((item: any) => item.tag.id)],
+        allowMultipleDebitEntries: [!!rule.allowMultipleDebitEntries],
+        creditRuleType: [
+          rule.creditAccounts?.length ? 'fixedAccount' : rule.creditTags?.length ? 'listOfAccounts' : 'fixedAccount',
+        ],
+        accountToCredit: [rule.creditAccounts?.[0]?.id || null],
+        creditTags: [(rule.creditTags || []).map((item: any) => item.tag.id)],
+        allowMultipleCreditEntries: [!!rule.allowMultipleCreditEntries],
+      },
+      { validators: oneOfTheFieldsIsRequiredValidator },
+    );
+    this.sides.forEach((side) =>
+      this.changes.add(
+        this.accountingRuleForm.get(side + 'RuleType').valueChanges.subscribe(() => {
+          this.accountingRuleForm.patchValue({
+            [this.accountField(side)]: null,
+            [side + 'Tags']: [],
+            [this.multipleField(side)]: false,
+          });
+        }),
+      ),
+    );
+  }
+  accountField(side: string): string {
+    return side === 'debit' ? 'accountToDebit' : 'accountToCredit';
+  }
+  multipleField(side: string): string {
+    return side === 'debit' ? 'allowMultipleDebitEntries' : 'allowMultipleCreditEntries';
+  }
+  tags(side: string): any[] {
+    return side === 'debit' ? this.debitTagData : this.creditTagData;
+  }
+  toggleTag(side: string, id: number, selected: boolean): void {
+    if (this.pending || !this.canSave) {
+      return;
+    }
+    const control = this.accountingRuleForm.get(side + 'Tags');
+    const ids = control.value || [];
+    control.setValue(selected ? Array.from(new Set([...ids, id])) : ids.filter((value: number) => value !== id));
+    control.markAsDirty();
+    control.markAsTouched();
+  }
+  invalid(field: string): boolean {
+    const control = this.accountingRuleForm.get(field);
+    return control.touched && control.invalid;
+  }
+  submit(): void {
+    if (this.pending || this.notice || !this.canSave) {
+      return;
+    }
+    this.accountingRuleForm.markAllAsTouched();
+    if (this.accountingRuleForm.invalid) {
+      return;
+    }
+    const value = this.accountingRuleForm.value;
+    if (
+      !this.officeData.some((item) => item.id === value.officeId) ||
+      this.sides.some((side) =>
+        value[side + 'RuleType'] === 'fixedAccount'
+          ? !this.glAccountData.some((item) => item.id === value[this.accountField(side)])
+          : value[side + 'Tags'].some((id: number) => !this.tags(side).some((item) => item.id === id)),
+      )
+    ) {
+      this.error = 'Choose an office, accounts and tags from the available options.';
+      return;
+    }
+    const payload: any = {
+      name: value.name.trim(),
+      officeId: value.officeId,
+      description: value.description.trim() || null,
+    };
+    this.sides.forEach((side) => {
+      if (value[side + 'RuleType'] === 'fixedAccount') {
+        payload[this.accountField(side)] = value[this.accountField(side)];
+        payload[this.multipleField(side)] = false;
+      } else {
+        payload[side + 'Tags'] = [...value[side + 'Tags']];
+        payload[this.multipleField(side)] = !!value[this.multipleField(side)];
+      }
+    });
+    this.pending = true;
+    this.error = '';
+    this.request = this.accountingService
+      .updateAccountingRule(this.accountingRule.id, payload)
+      .pipe(
+        timeout(30000),
+        takeUntil(this.destroyed),
+        finalize(() => (this.pending = false)),
+      )
+      .subscribe({
+        next: (result: any) => {
+          if (!result?.resourceId) {
+            this.notice = 'Request submitted for approval. The saved rule remains unchanged until approval.';
+            return;
+          }
+          this.router.navigate(['/accounting/accounting-rules/view', result.resourceId]);
+        },
+        error: () =>
+          (this.error =
+            'The rule could not be saved. Check its name and selected accounts or tags. Your input is retained.'),
       });
   }
-
-  /**
-   * Creates and sets accounting rule form.
-   */
-  ngOnInit() {
-    this.createAccountingRuleForm();
-    this.setAccountingRulesForm();
-  }
-
-  /**
-   * Creates accounting rule form.
-   */
-  createAccountingRuleForm() {
-    this.accountingRuleForm = this.formBuilder.group({
-      'name': [this.accountingRule.name, Validators.required],
-      'officeId': [this.accountingRule.officeId, Validators.required],
-      'debitRuleType': [''],
-      'accountToDebit': [''],
-      'debitTags': [''],
-      'allowMultipleDebitEntries': [''],
-      'creditRuleType': [''],
-      'accountToCredit': [''],
-      'creditTags': [''],
-      'allowMultipleCreditEntries': [''],
-      'description': [this.accountingRule.description]
-    }, { validator: oneOfTheFieldsIsRequiredValidator });
-  }
-
-  /**
-   * Sets accounting rule form for selected accounting rule type.
-   */
-  setAccountingRulesForm() {
-    this.accountingRuleForm.get('debitRuleType').valueChanges.subscribe(debitRuleType => {
-      if (debitRuleType === 'fixedAccount') {
-        this.accountingRuleForm.get('debitTags').reset();
-        this.accountingRuleForm.get('allowMultipleDebitEntries').reset();
-      } else {
-        this.accountingRuleForm.get('accountToDebit').reset();
-        this.accountingRuleForm.get('allowMultipleDebitEntries').setValue(false);
-      }
-    });
-    this.accountingRuleForm.get('creditRuleType').valueChanges.subscribe(creditRuleType => {
-      if (creditRuleType === 'fixedAccount') {
-        this.accountingRuleForm.get('creditTags').reset();
-        this.accountingRuleForm.get('allowMultipleCreditEntries').reset();
-      } else {
-        this.accountingRuleForm.get('accountToCredit').reset();
-        this.accountingRuleForm.get('allowMultipleCreditEntries').setValue(false);
-      }
-    });
-
-    if (this.accountingRule.debitAccounts) {
-      this.accountingRuleForm.get('debitRuleType').setValue('fixedAccount');
-      this.accountingRuleForm.get('accountToDebit').setValue(this.accountingRule.debitAccounts[0].id);
-    } else {
-      this.accountingRuleForm.get('debitRuleType').setValue('listOfAccounts');
-      this.accountingRuleForm.get('debitTags').setValue(this.accountingRule.debitTags.map((debitTag: any) => debitTag.tag.id));
-      this.accountingRuleForm.get('allowMultipleDebitEntries').setValue(this.accountingRule.allowMultipleDebitEntries);
-    }
-
-    if (this.accountingRule.creditAccounts) {
-      this.accountingRuleForm.get('creditRuleType').setValue('fixedAccount');
-      this.accountingRuleForm.get('accountToCredit').setValue(this.accountingRule.creditAccounts[0].id);
-    } else {
-      this.accountingRuleForm.get('creditRuleType').setValue('listOfAccounts');
-      this.accountingRuleForm.get('creditTags').setValue(this.accountingRule.creditTags.map((creditTag: any) => creditTag.tag.id));
-      this.accountingRuleForm.get('allowMultipleCreditEntries').setValue(this.accountingRule.allowMultipleCreditEntries);
+  cancel(): void {
+    if (!this.pending) {
+      this.router.navigate(['/accounting/accounting-rules/view', this.accountingRule.id]);
     }
   }
-
-  /**
-   * Submits the accounting rule form and updates accounting rule,
-   * if successful redirects to view updated rule.
-   */
-  submit() {
-    const accountingRule = this.accountingRuleForm.value;
-    if (accountingRule.debitRuleType === 'fixedAccount') {
-      delete accountingRule.debitTags;
-      delete accountingRule.allowMultipleDebitEntries;
-    } else {
-      delete accountingRule.accountToDebit;
-    }
-    if (accountingRule.creditRuleType === 'fixedAccount') {
-      delete accountingRule.creditTags;
-      delete accountingRule.allowMultipleCreditEntries;
-    } else {
-      delete accountingRule.accountToCredit;
-    }
-    delete accountingRule.debitRuleType;
-    delete accountingRule.creditRuleType;
-    this.accountingService.updateAccountingRule(this.accountingRule.id, accountingRule).subscribe((response: any) => {
-      this.router.navigate(['../../', response.resourceId], { relativeTo: this.route });
-    });
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
+    this.changes.unsubscribe();
   }
-
 }

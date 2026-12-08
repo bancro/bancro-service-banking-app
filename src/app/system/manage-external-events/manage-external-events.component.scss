@@ -1,5 +1,116 @@
-.container {
-  .action-button {
-    margin-left: auto;
+@import "../../../assets/styles/bancro-admin-workspace";
+
+.event-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.event-filters {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 0 22px 22px;
+}
+
+.event-filters .bc-field {
+  flex: 1;
+  min-width: 180px;
+}
+
+.event-name {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.event-name small {
+  display: block;
+  color: var(--bancro-brand);
+  margin-top: 6px;
+}
+
+.event-check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.event-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--bancro-brand);
+}
+
+.event-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.event-footer label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.event-footer select {
+  width: 80px;
+}
+
+.event-dialog {
+  padding: 6px;
+  max-height: 75vh;
+  overflow: auto;
+}
+
+.event-dialog h2 {
+  font-size: 22px;
+  font-weight: 650;
+  margin: 0 0 18px;
+}
+
+.event-dialog p {
+  line-height: 1.6;
+}
+
+.event-dialog th,
+.event-dialog td {
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--bancro-line);
+}
+
+.event-dialog th {
+  background: #faf8ff;
+  color: var(--bancro-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.event-dialog .event-footer {
+  padding: 18px 0 0;
+}
+
+.event-notice {
+  padding: 18px;
+  border-radius: 12px;
+  background: #f2ecfd;
+}
+
+@media (max-width: 700px) {
+  .event-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .event-filters .bc-field {
+    min-width: 0;
   }
 }

@@ -6,18 +6,23 @@
         <h2>
           {{ centerData.name }}
           <span [className]="centerData.status.code | statusLookup">
-            <mifosx-bancro-icon matTooltip="{{ centerData.status.value }}" matTooltipPosition="right" icon="circle" size="lg"></mifosx-bancro-icon>
+            <mifosx-bancro-icon
+              matTooltip="{{ centerData.status.value }}"
+              matTooltipPosition="right"
+              icon="circle"
+              size="lg"
+            ></mifosx-bancro-icon>
           </span>
         </h2>
       </mat-card-title>
       <mat-card-subtitle>
         <p>
-          {{"labels.inputs.Account No"  |translate}}:
-          <mifosx-account-number accountNo="{{centerData.accountNo}}"></mifosx-account-number>
+          {{ 'labels.inputs.Account No' | translate }}:
+          <mifosx-account-number accountNo="{{ centerData.accountNo }}"></mifosx-account-number>
         </p>
         <p *ngIf="centerData.externalId">
-          {{"labels.inputs.External Id"  |translate}}:
-          <mifosx-external-identifier externalId="{{centerData.externalId}}"></mifosx-external-identifier>
+          {{ 'labels.inputs.External Id' | translate }}:
+          <mifosx-external-identifier externalId="{{ centerData.externalId }}"></mifosx-external-identifier>
         </p>
       </mat-card-subtitle>
     </div>
@@ -25,21 +30,22 @@
 </mat-card-header>
 
 <mat-card-content>
-
   <mat-tab-group>
-    <mat-tab><ng-template mat-tab-label><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>Details</ng-template>
+    <mat-tab
+      ><ng-template mat-tab-label
+        ><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>Details</ng-template
+      >
       <div fxLayout="row wrap" class="content">
-
         <div fxFlex="50%" class="mat-body-strong">
-          {{"labels.inputs.Activation Date"  |translate}}
+          {{ 'labels.inputs.Activation Date' | translate }}
         </div>
 
         <div fxFlex="50%">
-          {{ centerData.activationDate  | dateFormat }}
+          {{ centerData.activationDate | dateFormat }}
         </div>
 
         <div fxFlex="50%" class="mat-body-strong">
-          {{"labels.inputs.Associated Officer"  |translate}}
+          {{ 'labels.inputs.Associated Officer' | translate }}
         </div>
 
         <div fxFlex="50%">
@@ -47,7 +53,7 @@
         </div>
 
         <div fxFlex="50%" class="mat-body-strong" *ngIf="centerSummaryData">
-          {{"labels.inputs.Number of Active Clients"  |translate}}
+          {{ 'labels.inputs.Number of Active Clients' | translate }}
         </div>
 
         <div fxFlex="50%" *ngIf="centerSummaryData">
@@ -55,7 +61,7 @@
         </div>
 
         <div fxFlex="50%" class="mat-body-strong" *ngIf="centerSummaryData">
-          {{"labels.inputs.Number of Active Client Loans"  |translate}}
+          {{ 'labels.inputs.Number of Active Client Loans' | translate }}
         </div>
 
         <div fxFlex="50%" *ngIf="centerSummaryData">
@@ -63,7 +69,7 @@
         </div>
 
         <div fxFlex="50%" class="mat-body-strong" *ngIf="centerSummaryData">
-          {{"labels.inputs.Number of Active Client Borrowers"  |translate}}
+          {{ 'labels.inputs.Number of Active Client Borrowers' | translate }}
         </div>
 
         <div fxFlex="50%" *ngIf="centerSummaryData">
@@ -71,7 +77,7 @@
         </div>
 
         <div fxFlex="50%" class="mat-body-strong" *ngIf="centerSummaryData">
-          {{"labels.inputs.Number of Active Overdue Group Loans"  |translate}}
+          {{ 'labels.inputs.Number of Active Overdue Group Loans' | translate }}
         </div>
 
         <div fxFlex="50%" *ngIf="centerSummaryData">
@@ -79,48 +85,71 @@
         </div>
 
         <div fxFlex="50%" class="mat-body-strong" *ngIf="centerSummaryData">
-          {{"labels.inputs.Number of Active Overdue Client Loans"  |translate}}
+          {{ 'labels.inputs.Number of Active Overdue Client Loans' | translate }}
         </div>
 
         <div fxFlex="50%" *ngIf="centerSummaryData">
           {{ centerSummaryData.overdueClientLoans }}
         </div>
 
-        <div fxFlex="50%" class="mat-body-strong" *ngIf="centerData.collectionMeetingCalendar && centerData.collectionMeetingCalendar.nextTenRecurringDates[0]">
-          {{"labels.inputs.Next Meeting Date"  |translate}}
+        <div
+          fxFlex="50%"
+          class="mat-body-strong"
+          *ngIf="
+            centerData.collectionMeetingCalendar && centerData.collectionMeetingCalendar.nextTenRecurringDates?.[0]
+          "
+        >
+          {{ 'labels.inputs.Next Meeting Date' | translate }}
         </div>
 
-        <div fxFlex="50%" *ngIf="centerData.collectionMeetingCalendar && centerData.collectionMeetingCalendar.nextTenRecurringDates[0]">
-          {{ centerSummaryData.collectionMeetingCalendar.nextTenRecurringDates[0]  | dateFormat }}
+        <div
+          fxFlex="50%"
+          *ngIf="
+            centerData.collectionMeetingCalendar && centerData.collectionMeetingCalendar.nextTenRecurringDates?.[0]
+          "
+        >
+          {{ centerData.collectionMeetingCalendar.nextTenRecurringDates?.[0] | dateFormat }}
         </div>
 
-        <div fxFlex="50%" class="mat-body-strong" *ngIf="centerData.collectionMeetingCalendar && centerData.collectionMeetingCalendar.humanReadable">
-          {{"labels.inputs.Meeting Frequency"  |translate}}
+        <div
+          fxFlex="50%"
+          class="mat-body-strong"
+          *ngIf="centerData.collectionMeetingCalendar && centerData.collectionMeetingCalendar.humanReadable"
+        >
+          {{ 'labels.inputs.Meeting Frequency' | translate }}
         </div>
 
-        <div fxFlex="50%" *ngIf="centerData.collectionMeetingCalendar && centerData.collectionMeetingCalendar.humanReadable">
-          {{ centerSummaryData.collectionMeetingCalendar.humanReadable }}
+        <div
+          fxFlex="50%"
+          *ngIf="centerData.collectionMeetingCalendar && centerData.collectionMeetingCalendar.humanReadable"
+        >
+          {{ centerData.collectionMeetingCalendar.humanReadable }}
         </div>
 
         <div fxFlex="50%" class="mat-body-strong">
-          {{"labels.inputs.Number of Groups"  |translate}}
+          {{ 'labels.inputs.Number of Groups' | translate }}
         </div>
 
         <div fxFlex="50%">
           {{ groupData ? groupData.length : '' }}
         </div>
-
       </div>
     </mat-tab>
 
-    <mat-tab *ngIf="centerAccountsData && centerAccountsData.loanAccounts"><ng-template mat-tab-label><mifosx-bancro-icon icon="money-bill-alt" aria-hidden="true"></mifosx-bancro-icon>Loan Accounts</ng-template>
+    <mat-tab *ngIf="centerAccountsData && centerAccountsData.loanAccounts"
+      ><ng-template mat-tab-label
+        ><mifosx-bancro-icon icon="money-bill-alt" aria-hidden="true"></mifosx-bancro-icon>Loan Accounts</ng-template
+      >
       <mifosx-loan-account-table [loanAccountData]="centerAccountsData.loanAccounts"></mifosx-loan-account-table>
     </mat-tab>
 
-    <mat-tab *ngIf="centerAccountsData && centerAccountsData.savingsAccounts"><ng-template mat-tab-label><mifosx-bancro-icon icon="piggy-bank" aria-hidden="true"></mifosx-bancro-icon>Savings Accounts</ng-template>
-      <mifosx-savings-account-table [savingsAccountData]="centerAccountsData.savingsAccounts"></mifosx-savings-account-table>
+    <mat-tab *ngIf="centerAccountsData && centerAccountsData.savingsAccounts"
+      ><ng-template mat-tab-label
+        ><mifosx-bancro-icon icon="piggy-bank" aria-hidden="true"></mifosx-bancro-icon>Savings Accounts</ng-template
+      >
+      <mifosx-savings-account-table
+        [savingsAccountData]="centerAccountsData.savingsAccounts"
+      ></mifosx-savings-account-table>
     </mat-tab>
-
   </mat-tab-group>
-
 </mat-card-content>

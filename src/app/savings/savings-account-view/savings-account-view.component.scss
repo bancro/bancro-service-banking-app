@@ -1,69 +1,289 @@
+@import "../../../assets/styles/bancro-workspace";
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
 .savings-account-card {
-  margin: 0 auto;
-  max-width: 80rem;
-  width: 90%;
-  padding: 0;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  color: var(--bancro-ink);
+}
 
-  i,
-  img:hover {
-    cursor: pointer;
+.account-header,
+.detail-card,
+.account-content {
+  background: #fff;
+  border: 1px solid var(--bancro-line);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.account-header {
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.account-heading {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.account-heading > div {
+  min-width: 0;
+}
+
+.account-symbol {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  background: #f2ebff;
+  color: var(--bancro-brand);
+  font-size: 26px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--bancro-muted);
+  letter-spacing: 0.14em;
+  font-size: 10px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.3;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.customer-name {
+  margin: 8px 0 0;
+  color: var(--bancro-muted);
+}
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 0;
+  background: var(--bancro-brand);
+  color: #fff;
+  border-radius: 10px;
+  padding: 12px 18px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.account-actions {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.account-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  padding-top: 20px;
+  margin: 22px 0 0;
+  border-top: 1px solid var(--bancro-line);
+}
+
+dt {
+  color: var(--bancro-muted);
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.balance {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  display: inline-flex;
+  background: #edf8f2;
+  color: #247052;
+  border-radius: 7px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.status.blocked {
+  background: #fff3df;
+  color: #8f5c09;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.detail-stack {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.detail-card {
+  min-width: 0;
+}
+
+.detail-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.detail-table caption {
+  padding: 20px 22px 14px;
+  text-align: left;
+}
+
+.detail-table h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.detail-table h2::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: var(--bancro-brand);
+  border-radius: 50%;
+  margin-right: 9px;
+  vertical-align: middle;
+}
+
+.detail-table td {
+  padding: 12px 22px;
+  border-top: 1px solid var(--bancro-line);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.detail-table td:first-child {
+  color: var(--bancro-muted);
+}
+
+.detail-table td:last-child {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-table tr:nth-child(even) {
+  background: #fcfbff;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--bancro-brand);
+  outline-offset: 2px;
+}
+
+.account-tabs {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  border: 1px solid var(--bancro-line);
+  border-radius: 12px;
+  background: #fff;
+  padding: 6px;
+  margin: 20px 0;
+}
+
+.account-tabs a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 14px;
+  flex: 1 0 auto;
+  text-decoration: none;
+  border-radius: 8px;
+  color: var(--bancro-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.account-tabs a.active {
+  color: var(--bancro-brand);
+  background: #f2ebff;
+}
+
+.account-tabs a:hover {
+  background: #faf8ff;
+}
+
+.account-content {
+  padding: 22px;
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .summary-grid {
+    grid-template-columns: 1fr;
   }
 
-  .header {
-    padding: 1%;
-
-    .header-title-group {
-      .account-card-title {
-        color: #454745;
-        width: 90%;
-
-        p {
-          color: #454745;
-        }
-      }
-    }
-
-    .profile-image-container {
-      margin: 1%;
-
-      .profile-image {
-        object-fit: cover;
-        border-radius: 20px;
-      }
-    }
-
-    .account-actions {
-      align-self: flex-end;
-      margin: 0 1%;
-
-      i {
-        margin-bottom: 2px;
-        margin-right: 4px;
-      }
-    }
-  }
-
-  .navigation-tabs {
-    background-color: #f9fafb;
-    overflow: auto;
-  }
-
-  .content {
-    .savings-account-tables {
-      border-radius: 8px;
-
-      .table-headers {
-        margin: 0;
-        padding: 10px 16px;
-      }
-
-      .td {
-        text-align: left;
-      }
-    }
+  .account-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-.bancro-layout-414b8b61 {
-  color: #0e0f0c;
+@media (max-width: 600px) {
+  .account-header,
+  .account-content {
+    padding: 16px;
+  }
+
+  .account-heading {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .account-heading > div {
+    min-width: 0;
+  }
+
+  h1 {
+    font-size: 20px;
+  }
+
+  .account-actions {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin-left: 0;
+  }
+
+  .detail-table td {
+    padding: 12px;
+  }
+
+  .account-facts {
+    gap: 16px;
+  }
+}
+
+.status.inactive {
+  background: #f1eff6;
+  color: #686173;
 }

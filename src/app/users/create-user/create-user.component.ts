@@ -1,8 +1,9 @@
 /** Angular Imports */
-import { Component, OnInit, TemplateRef, ElementRef , ViewChild,
-         AfterViewInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, TemplateRef, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, UntypedFormControl, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
+import { catchError, finalize, switchMap, takeUntil } from 'rxjs/operators';
+import { Subject, of } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 
 /** Custom Services */
@@ -22,10 +23,13 @@ import { ContinueSetupDialogComponent } from '../../configuration-wizard/continu
 @Component({
   selector: 'mifosx-create-user',
   templateUrl: './create-user.component.html',
-  styleUrls: ['./create-user.component.scss']
+  styleUrls: ['./create-user.component.scss'],
 })
-export class CreateUserComponent implements OnInit, AfterViewInit {
-
+export class CreateUserComponent implements OnInit, OnDestroy, AfterViewInit {
+  pending = false;
+  error = '';
+  notice = '';
+  private destroyed = new Subject<void>();
   /** User form. */
   userForm: UntypedFormGroup;
   /** Offices data. */
@@ -49,19 +53,19 @@ export class CreateUserComponent implements OnInit, AfterViewInit {
    * @param {ConfigurationWizardService} configurationWizardService ConfigurationWizard Service.
    * @param {PopoverService} popoverService PopoverService.
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private usersService: UsersService,
-              private route: ActivatedRoute,
-              private router: Router,
-              private popoverService: PopoverService,
-              private configurationWizardService: ConfigurationWizardService,
-              public dialog: MatDialog) {
-    this.route.data.subscribe((data: {
-        usersTemplate: any
-      }) => {
-        this.officesData = data.usersTemplate.allowedOffices;
-        this.rolesData = data.usersTemplate.availableRoles;
-      });
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private usersService: UsersService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private popoverService: PopoverService,
+    private configurationWizardService: ConfigurationWizardService,
+    public dialog: MatDialog,
+  ) {
+    this.route.data.subscribe((data: { usersTemplate: any }) => {
+      this.officesData = data.usersTemplate.allowedOffices;
+      this.rolesData = data.usersTemplate.availableRoles;
+    });
   }
 
   /**
@@ -77,47 +81,68 @@ export class CreateUserComponent implements OnInit, AfterViewInit {
    * Creates the user form.
    */
   createUserForm() {
-    this.userForm = this.formBuilder.group({
-      'username': ['', Validators.required],
-      'email': ['', [Validators.required, Validators.email]],
-      'firstname': ['', [Validators.required, Validators.pattern('(^[A-z]).*')]],
-      'lastname': ['', [Validators.required, Validators.pattern('(^[A-z]).*')]],
-      'sendPasswordToEmail': [false],
-      'passwordNeverExpires': [false],
-      'officeId': ['', Validators.required],
-      'staffId': [''],
-      'roles': ['', Validators.required]
-    }, { validator: confirmPasswordValidator });
+    this.userForm = this.formBuilder.group(
+      {
+        username: ['', Validators.required],
+        email: ['', [Validators.required, Validators.email]],
+        firstname: ['', [Validators.required, Validators.pattern(/\S/)]],
+        lastname: ['', [Validators.required, Validators.pattern(/\S/)]],
+        sendPasswordToEmail: [true],
+        passwordNeverExpires: [false],
+        officeId: ['', Validators.required],
+        staffId: [''],
+        roles: [[], Validators.required],
+      },
+      { validator: confirmPasswordValidator },
+    );
   }
 
   /**
    * Sets the staff data each time the user selects a new office
    */
   setStaffData() {
-    this.userForm.get('officeId').valueChanges.subscribe((officeId: string) => {
-      this.staffData = [];
-      this.usersService.getStaff(officeId).subscribe((staff: any) => {
-        this.staffData = staff;
+    this.userForm
+      .get('officeId')
+      .valueChanges.pipe(
+        switchMap((officeId: string) => {
+          this.staffData = [];
+          this.userForm.get('staffId').setValue('');
+          return officeId
+            ? this.usersService.getStaff(officeId).pipe(
+                catchError(() => {
+                  this.error = 'Staff could not be loaded. Reselect the office to try again.';
+                  return of([]);
+                }),
+              )
+            : of([]);
+        }),
+        takeUntil(this.destroyed),
+      )
+      .subscribe({
+        next: (staff: any) => (this.staffData = staff),
+        error: () => (this.error = 'Staff could not be loaded. Reselect the office to try again.'),
       });
-    });
   }
 
   /**
    * Sets the conditional controls of the user form
    */
   setConditionalControls() {
-    this.userForm.get('sendPasswordToEmail').valueChanges.subscribe((sendPasswordToEmail: boolean) => {
-      if (sendPasswordToEmail) {
-        this.userForm.removeControl('password');
-        this.userForm.removeControl('repeatPassword');
-        this.userForm.get('email').setValidators([Validators.required, Validators.email]);
-      } else {
-        this.userForm.addControl('password', new UntypedFormControl('', Validators.required));
-        this.userForm.addControl('repeatPassword', new UntypedFormControl('', Validators.required));
-        this.userForm.get('email').setValidators([Validators.email]);
-      }
-      this.userForm.get('email').updateValueAndValidity();
-    });
+    this.userForm
+      .get('sendPasswordToEmail')
+      .valueChanges.pipe(takeUntil(this.destroyed))
+      .subscribe((sendPasswordToEmail: boolean) => {
+        if (sendPasswordToEmail) {
+          this.userForm.removeControl('password');
+          this.userForm.removeControl('repeatPassword');
+          this.userForm.get('email').setValidators([Validators.required, Validators.email]);
+        } else {
+          this.userForm.addControl('password', new UntypedFormControl('', Validators.required));
+          this.userForm.addControl('repeatPassword', new UntypedFormControl('', Validators.required));
+          this.userForm.get('email').setValidators([Validators.email]);
+        }
+        this.userForm.get('email').updateValueAndValidity();
+      });
   }
 
   /**
@@ -125,18 +150,53 @@ export class CreateUserComponent implements OnInit, AfterViewInit {
    * if successful redirects to view created user.
    */
   submit() {
-    const user = this.userForm.value;
+    if (this.pending || this.notice) {
+      return;
+    }
+    this.userForm.markAllAsTouched();
+    if (this.userForm.invalid) {
+      return;
+    }
+    this.pending = true;
+    this.error = '';
+    const user = { ...this.userForm.value };
     if (this.userForm.value.staffId == null || this.userForm.value.staffId === '') {
       delete user.staffId;
     }
-    this.usersService.createUser(user).subscribe((response: any) => {
-      if (this.configurationWizardService.showUsersForm === true) {
-        this.configurationWizardService.showUsersForm = false;
-        this.openDialog();
-      } else {
-        this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
-      }
-    });
+    this.usersService
+      .createUser(user)
+      .pipe(
+        takeUntil(this.destroyed),
+        finalize(() => (this.pending = false)),
+      )
+      .subscribe({
+        next: (response: any) => {
+          this.userForm.get('password')?.reset();
+          this.userForm.get('repeatPassword')?.reset();
+          if (!response.resourceId) {
+            this.notice =
+              'Request accepted for review. The welcome email is sent only after the user is approved and created.';
+            return;
+          }
+          if (this.configurationWizardService.showUsersForm === true) {
+            this.configurationWizardService.showUsersForm = false;
+            this.openDialog();
+          } else {
+            this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
+          }
+        },
+        error: () => (this.error = 'The user could not be created. Check the details and try again.'),
+      });
+  }
+
+  toggleRole(id: number, checked: boolean) {
+    const roles: number[] = this.userForm.value.roles;
+    this.userForm.get('roles').setValue(checked ? [...new Set([...roles, id])] : roles.filter((value) => value !== id));
+  }
+
+  ngOnDestroy() {
+    this.destroyed.next();
+    this.destroyed.complete();
   }
 
   /**
@@ -146,7 +206,12 @@ export class CreateUserComponent implements OnInit, AfterViewInit {
    * @param position String.
    * @param backdrop Boolean.
    */
-  showPopover(template: TemplateRef<any>, target: HTMLElement | ElementRef<any>, position: string, backdrop: boolean): void {
+  showPopover(
+    template: TemplateRef<any>,
+    target: HTMLElement | ElementRef<any>,
+    position: string,
+    backdrop: boolean,
+  ): void {
     setTimeout(() => this.popoverService.open(template, target, position, backdrop, {}), 200);
   }
 
@@ -155,9 +220,9 @@ export class CreateUserComponent implements OnInit, AfterViewInit {
    */
   ngAfterViewInit() {
     if (this.configurationWizardService.showUsersForm === true) {
-    setTimeout(() => {
+      setTimeout(() => {
         this.showPopover(this.templateUserFormRef, this.userFormRef.nativeElement, 'top', true);
-    });
+      });
     }
   }
 
@@ -185,23 +250,23 @@ export class CreateUserComponent implements OnInit, AfterViewInit {
   openDialog() {
     const continueSetupDialogRef = this.dialog.open(ContinueSetupDialogComponent, {
       data: {
-        stepName: 'user'
+        stepName: 'user',
       },
     });
     continueSetupDialogRef.afterClosed().subscribe((response: { step: number }) => {
       if (response.step === 1) {
-          this.configurationWizardService.showUsersForm = false;
-          this.router.navigate(['../'], { relativeTo: this.route });
-        } else if (response.step === 2) {
-          this.configurationWizardService.showUsersForm = true;
-          this.router.routeReuseStrategy.shouldReuseRoute = () => false;
-          this.router.onSameUrlNavigation = 'reload';
-          this.router.navigate(['/organization/users/create']);
-        } else if (response.step === 3) {
-          this.configurationWizardService.showUsersForm = false;
-          this.configurationWizardService.showMakerCheckerTable = true;
-          this.router.navigate(['/system']);
-        }
+        this.configurationWizardService.showUsersForm = false;
+        this.router.navigate(['../'], { relativeTo: this.route });
+      } else if (response.step === 2) {
+        this.configurationWizardService.showUsersForm = true;
+        this.router.routeReuseStrategy.shouldReuseRoute = () => false;
+        this.router.onSameUrlNavigation = 'reload';
+        this.router.navigate(['/organization/users/create']);
+      } else if (response.step === 3) {
+        this.configurationWizardService.showUsersForm = false;
+        this.configurationWizardService.showMakerCheckerTable = true;
+        this.router.navigate(['/system']);
+      }
     });
   }
 }

@@ -1,0 +1,126 @@
+@import "../../../assets/styles/bancro-admin-workspace";
+
+.bc-panel + .bc-panel {
+  margin-top: 22px;
+}
+
+.dt-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dt-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  border: 0;
+  margin: 0;
+  padding: 0 22px 24px;
+  min-width: 0;
+}
+
+.dt-fields small {
+  color: var(--bancro-muted);
+}
+
+.dt-check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.dt-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--bancro-brand);
+}
+
+.dt-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.dt-footer label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dt-footer select {
+  width: 80px;
+}
+
+.dt-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  padding: 0 22px 24px;
+  margin: 0;
+}
+
+.dt-details dt {
+  color: var(--bancro-muted);
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.dt-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.dt-dialog {
+  padding: 6px;
+  max-height: 75vh;
+  overflow: auto;
+}
+
+.dt-dialog h2 {
+  font-size: 22px;
+  font-weight: 650;
+  margin: 0 0 18px;
+}
+
+.dt-dialog p {
+  line-height: 1.6;
+}
+
+.dt-dialog .dt-footer {
+  padding: 18px 0 0;
+}
+
+.dt-dialog .dt-fields {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 6px 0 24px;
+}
+
+.dt-notice {
+  padding: 18px;
+  border-radius: 12px;
+  background: #f2ecfd;
+}
+
+@media (max-width: 650px) {
+  .dt-fields,
+  .dt-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.dt-full {
+  grid-column: 1 / -1;
+}
+
+.dt-guide {
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  background: #f2ecfd;
+}

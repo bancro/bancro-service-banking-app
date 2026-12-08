@@ -1,127 +1,173 @@
-<h1 mat-dialog-title>{{ data.title }}</h1>
-
-<form [formGroup]="form" (ngSubmit)="submit()">
-  <div mat-dialog-content>
-
-    <ng-container *ngIf="isTransactionDateCommand">
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Transaction Date</mat-label>
-        <input matInput [matDatepicker]="txDatePicker" formControlName="transactionDate" required />
-        <mat-datepicker-toggle matSuffix [for]="txDatePicker"></mat-datepicker-toggle>
-        <mat-datepicker #txDatePicker></mat-datepicker>
-        <mat-error *ngIf="form.get('transactionDate').hasError('required')">Transaction date is required.</mat-error>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" class="full-width" *ngIf="requiresFundingAccount">
-        <mat-label>Funding Account to Debit</mat-label>
-        <mat-select formControlName="fundingSavingsAccountId" required>
-          <mat-option *ngFor="let account of customerFundingAccounts" [value]="account.id">
-            {{ account.accountNo }} - {{ account.productName }} ({{ account.accountBalance | number:'1.2-2' }} {{ account.currencyCode }})
-          </mat-option>
-        </mat-select>
-        <mat-hint>Select the customer savings/current account that will fund this top-up.</mat-hint>
-        <mat-error *ngIf="form.get('fundingSavingsAccountId').hasError('required')">Funding account is required.</mat-error>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" class="full-width" *ngIf="requiresPayoutAccount">
-        <mat-label>Payout Account to Credit</mat-label>
-        <mat-select formControlName="payoutSavingsAccountId" required>
-          <mat-option *ngFor="let account of customerFundingAccounts" [value]="account.id">
-            {{ account.accountNo }} - {{ account.productName }} ({{ account.accountBalance | number:'1.2-2' }} {{ account.currencyCode }})
-          </mat-option>
-        </mat-select>
-        <mat-hint>Select the customer savings/current account to receive this payout.</mat-hint>
-        <mat-error *ngIf="form.get('payoutSavingsAccountId').hasError('required')">Payout account is required.</mat-error>
-      </mat-form-field>
-
-      <div class="alert alert-warning" *ngIf="(requiresFundingAccount || requiresPayoutAccount) && !customerFundingAccounts.length">
-        No active non-fixed-deposit savings/current account was returned for this customer. Create or activate a customer account before posting this command.
+<header>
+  <span class="eyebrow">Fixed deposit · Account {{ data.accountId }}</span>
+  <h2 mat-dialog-title>{{ data.title }}</h2>
+  <p>Review the details below. Your entries stay here if a correction is needed.</p>
+</header>
+<form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="submitting">
+  <div mat-dialog-content class="command-content">
+    <div *ngIf="error" class="command-error" role="alert">{{ error }}</div>
+    <p class="balance-note" *ngIf="isDeleteCommand">
+      Delete this submitted fixed-deposit application? Its linked funding account will remain available. Approved,
+      active and closed deposits cannot be deleted here.
+    </p>
+    <fieldset [disabled]="submitting || locked">
+      <div class="field" *ngIf="isTransactionDateCommand || isInterestRateCommand">
+        <label for="fd-command-date">{{ isInterestRateCommand ? "Effective date" : "Transaction date" }} *</label>
+        <input
+          id="fd-command-date"
+          type="date"
+          [formControlName]="isInterestRateCommand ? 'effectiveDate' : 'transactionDate'"
+          [min]="minimumDate"
+          [max]="maximumDate"
+          required
+        />
+        <small *ngIf="maximumDate"
+          >Latest permitted date: {{ maximumDate }}. The date must fall within the active deposit term.</small
+        >
+        <small class="field-error" *ngIf="!maximumDate"
+          >The business date is unavailable. Reload the account before continuing.</small
+        >
+        <small class="field-error" *ngIf="invalid(isInterestRateCommand ? 'effectiveDate' : 'transactionDate')"
+          >Choose a valid date within the permitted range.</small
+        >
       </div>
-
-      <mat-form-field appearance="outline" class="full-width" *ngIf="isTransactionAmountCommand">
-        <mat-label>Amount</mat-label>
-        <input matInput type="number" formControlName="amount" required />
-        <mat-error *ngIf="form.get('amount').hasError('required')">Amount is required.</mat-error>
-        <mat-error *ngIf="form.get('amount').hasError('min')">Amount must be greater than 0.</mat-error>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" class="full-width" *ngIf="isTransactionWithoutAmountCommand">
-        <mat-label>Upfront interest amount (optional)</mat-label>
-        <input matInput type="number" min="0.01" formControlName="amount"/>
-        <mat-hint>Leave blank to pay the full remaining entitlement.</mat-hint>
-      </mat-form-field>
-      <p *ngIf="data.command === 'liquidateInterest' || isPrincipalInterestCommand">Available accrued interest today: {{ data.bancroDetails?.availableAccruedInterest | number:'1.2-6' }}</p>
+      <div class="field" *ngIf="requiresFundingAccount || requiresPayoutAccount">
+        <label for="fd-linked-account"
+          >{{ requiresFundingAccount ? "Funding account to debit" : "Payout account to credit" }} *</label
+        >
+        <select
+          id="fd-linked-account"
+          [formControlName]="requiresFundingAccount ? 'fundingSavingsAccountId' : 'payoutSavingsAccountId'"
+          required
+        >
+          <option [ngValue]="null">Choose a customer account</option>
+          <option *ngFor="let account of customerFundingAccounts" [ngValue]="account.id">
+            {{ account.accountNo }} · {{ account.productName }} · Balance
+            {{ account.accountBalance | number: "1.2-2" }} {{ account.currencyCode }}
+          </option>
+        </select>
+        <small *ngIf="requiresFundingAccount && selectedFundingAccount?.availableBalance != null"
+          >Available to fund:
+          <strong
+            >{{ selectedFundingAccount.availableBalance | number: "1.2-2" }}
+            {{ selectedFundingAccount.currencyCode }}</strong
+          >, after holds and required reserves.</small
+        >
+        <small *ngIf="!customerFundingAccounts.length" class="field-error"
+          >No active eligible savings/current account is available for this customer.</small
+        >
+        <small
+          *ngIf="invalid(requiresFundingAccount ? 'fundingSavingsAccountId' : 'payoutSavingsAccountId')"
+          class="field-error"
+          >Choose an eligible account.</small
+        >
+      </div>
+      <div class="field" *ngIf="isTransactionAmountCommand || isTransactionWithoutAmountCommand">
+        <label for="fd-command-amount">{{
+          isTransactionWithoutAmountCommand ? "Upfront interest amount (optional)" : "Amount *"
+        }}</label>
+        <input id="fd-command-amount" type="number" min="0.01" step="any" formControlName="amount" />
+        <small *ngIf="isTransactionWithoutAmountCommand">Leave blank to pay the full remaining entitlement.</small>
+        <small *ngIf="invalid('amount')" class="field-error">Enter an amount greater than zero.</small>
+      </div>
       <ng-container *ngIf="isPrincipalInterestCommand">
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Principal Amount</mat-label>
-          <input matInput type="number" formControlName="principalAmount" required />
-          <mat-error *ngIf="form.get('principalAmount').hasError('required')">Principal amount is required.</mat-error>
-          <mat-error *ngIf="form.get('principalAmount').hasError('min')">Principal amount must be greater than 0.</mat-error>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Interest Payout Amount</mat-label>
-          <input matInput type="number" formControlName="interestAmount" required />
-          <mat-hint>This is the interest amount the customer should be credited.</mat-hint>
-          <mat-error *ngIf="form.get('interestAmount').hasError('required')">Interest payout amount is required.</mat-error>
-          <mat-error *ngIf="form.get('interestAmount').hasError('min')">Interest payout amount must be greater than 0.</mat-error>
-        </mat-form-field>
+        <div class="field">
+          <label for="fd-principal">Principal amount *</label
+          ><input
+            id="fd-principal"
+            type="number"
+            min="0.01"
+            step="any"
+            formControlName="principalAmount"
+            required
+          /><small *ngIf="invalid('principalAmount')" class="field-error"
+            >Enter a principal amount greater than zero.</small
+          >
+        </div>
+        <div class="field">
+          <label for="fd-interest">Interest payout amount *</label
+          ><input
+            id="fd-interest"
+            type="number"
+            min="0.01"
+            step="any"
+            formControlName="interestAmount"
+            required
+          /><small *ngIf="invalid('interestAmount')" class="field-error"
+            >Enter an interest amount greater than zero.</small
+          >
+        </div>
       </ng-container>
-
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Payment Type Id</mat-label>
-        <input matInput type="number" formControlName="paymentTypeId" />
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Note</mat-label>
-        <textarea matInput formControlName="note" rows="2"></textarea>
-      </mat-form-field>
-    </ng-container>
-
-    <ng-container *ngIf="isInterestRateCommand">
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Effective Date</mat-label>
-        <input matInput [matDatepicker]="effDatePicker" formControlName="effectiveDate" required />
-        <mat-datepicker-toggle matSuffix [for]="effDatePicker"></mat-datepicker-toggle>
-        <mat-datepicker #effDatePicker></mat-datepicker>
-        <mat-error *ngIf="form.get('effectiveDate').hasError('required')">Effective date is required.</mat-error>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>New Annual Interest Rate (%)</mat-label>
-        <input matInput type="number" formControlName="newAnnualInterestRate" required />
-        <mat-error *ngIf="form.get('newAnnualInterestRate').hasError('required')">Interest rate is required.</mat-error>
-        <mat-error *ngIf="form.get('newAnnualInterestRate').hasError('min')">Rate must be 0 or above.</mat-error>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Reason</mat-label>
-        <textarea matInput formControlName="reason" rows="2" required></textarea>
-        <mat-error *ngIf="form.get('reason').hasError('required')">Reason is required.</mat-error>
-      </mat-form-field>
-    </ng-container>
-
-    <ng-container *ngIf="isAccountingCommand">
-      <p>Execute <strong>{{ data.title }}</strong> for this fixed deposit account.</p>
-
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Bancro Event Id</mat-label>
-        <input matInput type="number" formControlName="eventId" [required]="requiresEventId" />
-        <mat-hint *ngIf="!requiresEventId">Optional. Leave empty to let the backend process eligible events.</mat-hint>
-        <mat-error *ngIf="form.get('eventId').hasError('required')">Event Id is required for reversal.</mat-error>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Reason / Note</mat-label>
-        <textarea matInput formControlName="reason" rows="2"></textarea>
-      </mat-form-field>
-    </ng-container>
-
+      <p class="balance-note" *ngIf="data.command === 'liquidateInterest' || isPrincipalInterestCommand">
+        Accrued interest at the business date:
+        <strong>{{ data.bancroDetails?.availableAccruedInterest | number: "1.2-6" }}</strong
+        >. Earlier transaction dates may have a lower available amount.
+      </p>
+      <div class="field" *ngIf="isTransactionDateCommand">
+        <label for="fd-note">Note</label><textarea id="fd-note" formControlName="note" rows="3"></textarea>
+      </div>
+      <ng-container *ngIf="isInterestRateCommand">
+        <div class="field">
+          <label for="fd-rate">New annual interest rate (%) *</label
+          ><input
+            id="fd-rate"
+            type="number"
+            min="0.000001"
+            step="any"
+            formControlName="newAnnualInterestRate"
+            required
+          /><small *ngIf="invalid('newAnnualInterestRate')" class="field-error">Enter a rate greater than zero.</small>
+        </div>
+        <div class="field">
+          <label for="fd-reason">Reason *</label
+          ><textarea id="fd-reason" formControlName="reason" rows="3" required></textarea
+          ><small *ngIf="invalid('reason')" class="field-error">Enter a reason for the rate change.</small>
+        </div>
+      </ng-container>
+      <ng-container *ngIf="isAccountingCommand">
+        <div class="field">
+          <label for="fd-event">Event ID {{ requiresEventId ? "*" : "(optional)" }}</label
+          ><input
+            id="fd-event"
+            type="number"
+            min="1"
+            step="1"
+            formControlName="eventId"
+            [readonly]="!!data.eventId"
+            [required]="requiresEventId"
+          /><small *ngIf="!requiresEventId">Leave blank to process eligible pending events for this account.</small
+          ><small *ngIf="invalid('eventId')" class="field-error">Enter a positive whole event ID.</small>
+        </div>
+        <div class="field">
+          <label for="fd-accounting-reason">Reason / note {{ requiresEventId ? "*" : "" }}</label
+          ><textarea
+            id="fd-accounting-reason"
+            formControlName="reason"
+            rows="3"
+            [required]="requiresEventId"
+          ></textarea>
+          <small class="field-error" *ngIf="invalid('reason')"
+            >Enter a reason for cancelling or reversing this event.</small
+          >
+        </div>
+        <p class="balance-note" *ngIf="requiresEventId && !data.postedReversal">
+          Only an event without savings movements can be cancelled here. Posted or partially posted savings movements
+          require coordinated reversal; the server rechecks before making any change.
+        </p>
+        <p class="balance-note" *ngIf="requiresEventId && data.postedReversal">
+          This reverses the complete deposit movement, its linked account movements and the original journals together.
+          Both accounts must be active with no later dependent transactions and enough available funds. The server
+          checks eligibility before saving; the original event remains in the audit history.
+        </p>
+      </ng-container>
+    </fieldset>
   </div>
-
-  <mat-dialog-actions align="end">
-    <button mat-button type="button" mat-dialog-close><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-    <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
-  </mat-dialog-actions>
+  <footer>
+    <button type="button" class="secondary" (click)="cancel()" [disabled]="submitting">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>{{ locked ? "Close and review" : "Cancel" }}
+    </button>
+    <button *ngIf="!locked" type="submit" class="primary" [disabled]="submitting || form.invalid">
+      <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ submitting ? "Processing…" : "Confirm action" }}
+    </button>
+  </footer>
 </form>

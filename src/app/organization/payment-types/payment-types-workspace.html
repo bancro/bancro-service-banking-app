@@ -1,0 +1,238 @@
+<div class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION / ORGANIZATION</p>
+      <h1>{{title}}<span>.</span></h1>
+      <p class="bc-subtitle">Manage the payment methods available when recording transactions.</p>
+    </div>
+    <div class="payment-actions">
+      <button
+        *ngIf="mode!=='list'"
+        type="button"
+        class="bc-button bc-button-secondary"
+        [disabled]="pending||confirming"
+        (click)="back()"
+      >
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>All payment types
+      </button>
+      <button
+        *ngIf="mode==='list'||uncertain||notice"
+        type="button"
+        class="bc-button bc-button-secondary"
+        [disabled]="loading||pending||confirming"
+        (click)="refresh()"
+      >
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>{{mode==='create'?'Check saved types':'Refresh'}}
+      </button>
+      <a *ngIf="mode==='list'&&has('CREATE_PAYMENTTYPE')" routerLink="create" class="bc-button bc-button-primary"
+        ><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Create payment type</a
+      >
+    </div>
+  </header>
+  <p role="alert" class="bc-alert" *ngIf="error">{{error}}</p>
+  <p class="payment-notice" role="status" *ngIf="notice">{{notice}}</p>
+  <p role="status" *ngIf="loading">Loading saved payment types…</p>
+  <section class="bc-panel" *ngIf="mode==='list'&&loaded">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Payment methods</h2>
+        <p>{{filtered.length}} matching types · ordered by display position</p>
+      </div>
+      <label class="bc-field"
+        >Search payment types<input
+          type="search"
+          class="bc-input"
+          [(ngModel)]="query"
+          (ngModelChange)="filter()"
+          placeholder="Name, description or code"
+      /></label>
+    </div>
+    <div class="table-scroll">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th>Payment type</th>
+            <th>Code</th>
+            <th>Source</th>
+            <th>Cash payment</th>
+            <th>Position</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of visibleRows">
+            <td>
+              <strong>{{row.name}}</strong
+              ><small class="payment-description">{{row.description||'No description'}}</small>
+            </td>
+            <td>{{row.codeName||'—'}}</td>
+            <td><span class="bc-status">{{row.isSystemDefined?'System':'Custom'}}</span></td>
+            <td>{{row.isCashPayment?'Yes':'No'}}</td>
+            <td>{{row.position??'—'}}</td>
+            <td>
+              <div class="payment-actions">
+                <a
+                  *ngIf="has('UPDATE_PAYMENTTYPE')"
+                  [routerLink]="[row.id,'edit']"
+                  class="bc-button bc-button-secondary"
+                  [attr.aria-label]="'Edit '+row.name"
+                  ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit</a
+                ><button
+                  *ngIf="canDelete(row)"
+                  type="button"
+                  class="bc-button bc-button-secondary"
+                  [disabled]="locked"
+                  [attr.aria-label]="'Delete '+row.name"
+                  (click)="confirmDelete(row,deleteDialog)"
+                >
+                  <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="!filtered.length">
+            <td colspan="6">No payment types match your search.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <footer class="payment-footer">
+      <span>{{filtered.length}} types · Page {{page+1}} of {{totalPages}}</span>
+      <div class="payment-actions">
+        <label
+          >Rows per page<select class="bc-input" [(ngModel)]="pageSize" (ngModelChange)="filter()">
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="25">25</option>
+            <option [ngValue]="50">50</option>
+          </select></label
+        ><button
+          type="button"
+          class="bc-button bc-button-secondary"
+          [disabled]="page===0"
+          (click)="page=page-1"
+          aria-label="Previous page"
+        >
+          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
+        ><button
+          type="button"
+          class="bc-button bc-button-secondary"
+          [disabled]="page+1>=totalPages"
+          (click)="page=page+1"
+          aria-label="Next page"
+        >
+          <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+        </button>
+      </div>
+    </footer>
+  </section>
+  <section class="bc-panel" *ngIf="mode!=='list'&&loaded">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Payment type details</h2>
+        <p>Required fields are marked with an asterisk.</p>
+      </div>
+      <span *ngIf="record?.isSystemDefined" class="bc-status">System-defined type</span>
+    </div>
+    <form (ngSubmit)="review(reviewDialog)">
+      <fieldset class="payment-fields" [disabled]="locked||!canSave">
+        <label class="bc-field"
+          >Name *<input
+            class="bc-input"
+            aria-label="Payment type name"
+            name="typeName"
+            required
+            maxlength="100"
+            [(ngModel)]="name"
+          /><small *ngIf="!name.trim()">Enter a payment type name.</small></label
+        >
+        <label class="bc-field"
+          >Display position *<input
+            type="number"
+            class="bc-input"
+            aria-label="Display position"
+            name="position"
+            min="0"
+            step="1"
+            required
+            [(ngModel)]="position"
+          /><small>Use a whole number of zero or greater.</small></label
+        >
+        <label class="bc-field payment-full"
+          >Description<textarea
+            class="bc-input"
+            name="description"
+            aria-label="Description"
+            maxlength="500"
+            rows="3"
+            [(ngModel)]="description"
+          ></textarea
+          ><small>Optional · up to 500 characters.</small></label
+        >
+        <label class="payment-check"
+          ><input type="checkbox" name="isCashPayment" [(ngModel)]="isCashPayment" />Cash payment</label
+        >
+        <div *ngIf="record?.codeName">
+          <span>System code</span>
+          <p>{{record.codeName}}</p>
+        </div>
+      </fieldset>
+      <div class="payment-footer">
+        <p *ngIf="!canSave">You do not have permission to save this payment type.</p>
+        <div class="payment-actions">
+          <button type="button" class="bc-button bc-button-secondary" [disabled]="pending||confirming" (click)="back()">
+            <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+          ><button type="submit" class="bc-button bc-button-primary" [disabled]="locked||!valid||!dirty||!canSave">
+            <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{pending?'Saving…':'Review payment type'}}
+          </button>
+        </div>
+      </div>
+    </form>
+  </section>
+</div>
+<ng-template #reviewDialog
+  ><div class="payment-dialog">
+    <h2>Review payment type</h2>
+    <p>Check the method and its display position before saving.</p>
+    <dl class="payment-fields">
+      <div>
+        <dt>Name</dt>
+        <dd>{{name.trim()}}</dd>
+      </div>
+      <div>
+        <dt>Display position</dt>
+        <dd>{{position}}</dd>
+      </div>
+      <div>
+        <dt>Cash payment</dt>
+        <dd>{{isCashPayment?'Yes':'No'}}</dd>
+      </div>
+      <div>
+        <dt>Description</dt>
+        <dd>{{description.trim()||'Not provided'}}</dd>
+      </div>
+    </dl>
+    <div class="payment-footer">
+      <button type="button" class="bc-button bc-button-secondary" (click)="closeReview(false)">
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Keep editing</button
+      ><button type="button" class="bc-button bc-button-primary" (click)="closeReview(true)">
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Save payment type
+      </button>
+    </div>
+  </div></ng-template
+>
+<ng-template #deleteDialog
+  ><div class="payment-dialog">
+    <h2>Delete payment type</h2>
+    <p>
+      Delete <strong>{{deleting?.name}}</strong>? A payment type linked to transactions or accounting mappings cannot be
+      removed.
+    </p>
+    <div class="payment-footer">
+      <button type="button" class="bc-button bc-button-secondary" (click)="closeReview(false)">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+      ><button type="button" class="bc-button bc-button-primary" (click)="closeReview(true)">
+        <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Delete payment type
+      </button>
+    </div>
+  </div></ng-template
+>

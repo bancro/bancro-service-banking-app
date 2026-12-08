@@ -1,7 +1,174 @@
-<div class="container">
-
-  <p>
-    {{ 'labels.inputs.TODO'  |translate}}: {{ 'labels.inputs.task-management component'  |translate}}.
-  </p>
-
-</div>
+<section class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <span class="eyebrow">Self service / Access review</span>
+      <h1>Customer-access tasks<span>.</span></h1>
+      <p>Review pending customer sign-ins and access changes within your office and approval permissions.</p>
+    </div>
+    <a class="bc-button bc-button-secondary" routerLink="../users"
+      ><mifosx-bancro-icon icon="users"></mifosx-bancro-icon>User directory</a
+    >
+  </header>
+  <p *ngIf="error" class="bc-feedback error" role="alert">{{ error }}</p>
+  <p *ngIf="notice" class="bc-feedback" role="status">{{ notice }}</p>
+  <section class="bc-panel">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Awaiting review</h2>
+        <p>Only requests available to your checker permissions appear here. Your own requests need another reviewer.</p>
+      </div>
+      <form class="task-filters" (ngSubmit)="load(true)">
+        <label class="bc-admin-filter"
+          ><mifosx-bancro-icon icon="search"></mifosx-bancro-icon>
+          <input
+            name="search"
+            [(ngModel)]="search"
+            aria-label="Search customer-access tasks"
+            placeholder="Username, maker or office"
+        /></label>
+        <button type="submit" class="bc-button bc-button-secondary" [disabled]="loading || pending">
+          <mifosx-bancro-icon icon="search"></mifosx-bancro-icon>Search
+        </button>
+        <button type="button" class="bc-button bc-button-quiet" (click)="load()" [disabled]="loading || pending">
+          <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
+        </button>
+      </form>
+    </div>
+    <div class="table-scroll">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th>Request / customer sign-in</th>
+            <th>Submitted by</th>
+            <th>Office</th>
+            <th>Submitted</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of rows">
+            <td>
+              <strong>{{ row.username || 'User ' + (row.userId || 'request ' + row.id) }}</strong
+              ><small class="record-secondary">{{ actionLabel(row.action) }} · #{{ row.id }}</small
+              ><small class="record-secondary" *ngIf="row.name">{{ row.name }}</small>
+            </td>
+            <td>{{ row.maker || '—' }}</td>
+            <td>{{ row.office || '—' }}</td>
+            <td>{{ row.submitted ? (row.submitted | date: 'dd MMM yyyy, HH:mm') : '—' }}</td>
+            <td>
+              <span class="task-badge">{{ row.canDecide ? 'Pending review' : 'Another reviewer needed' }}</span>
+            </td>
+            <td>
+              <button type="button" class="bc-button bc-button-secondary" (click)="review(row)">
+                <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>Review
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="!rows.length">
+            <td colspan="6" class="bc-state">
+              {{
+                loading
+                  ? 'Loading customer-access requests…'
+                  : error
+                  ? 'Tasks are unavailable.'
+                  : 'No pending customer-access requests match your access and search.'
+              }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <footer class="task-footer">
+      <span>{{ firstRow }}–{{ lastRow }} of {{ total }} requests</span>
+      <div>
+        <label
+          >Rows per page
+          <select
+            aria-label="Rows per page"
+            [(ngModel)]="pageSize"
+            (ngModelChange)="load(true)"
+            [disabled]="loading || pending"
+          >
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="25">25</option>
+            <option [ngValue]="50">50</option>
+          </select></label
+        >
+        <button
+          type="button"
+          class="bc-button bc-button-quiet"
+          aria-label="Previous page"
+          (click)="move(-1)"
+          [disabled]="loading || pending || page === 0"
+        >
+          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>
+        </button>
+        <button
+          type="button"
+          class="bc-button bc-button-quiet"
+          aria-label="Next page"
+          (click)="move(1)"
+          [disabled]="loading || pending || lastRow >= total"
+        >
+          <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+        </button>
+      </div>
+    </footer>
+  </section>
+</section>
+<ng-template #reviewDialog
+  ><section class="bc-panel task-review" *ngIf="selected">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Review customer access</h2>
+        <p>{{ actionLabel(selected.action) }} · Request #{{ selected.id }}</p>
+      </div>
+    </div>
+    <div class="review-content">
+      <p>
+        Submitted by <strong>{{ selected.maker || '—' }}</strong> · {{ selected.office || 'Office unavailable' }}
+      </p>
+      <p *ngIf="selected.action === 'DELETE'" class="bc-feedback error">
+        Approval removes this customer sign-in. Review the linked user before continuing.
+      </p>
+      <a
+        *ngIf="selected.userId"
+        class="bc-button bc-button-secondary"
+        [routerLink]="['/self-service/users/view', selected.userId]"
+        (click)="close()"
+        ><mifosx-bancro-icon icon="user"></mifosx-bancro-icon>View current user</a
+      >
+      <dl class="task-changes">
+        <div *ngFor="let key of changeKeys">
+          <dt>{{ labels[key] }}</dt>
+          <dd>{{ value(key) }}</dd>
+        </div>
+      </dl>
+      <p *ngIf="!changeKeys.length">No non-secret field changes are available in this request.</p>
+      <p *ngIf="!selected.canDecide" class="bc-feedback">A different authorized user must review your request.</p>
+      <p *ngIf="decisionError" role="alert" class="bc-feedback error">{{ decisionError }}</p>
+    </div>
+    <footer class="bc-form-actions">
+      <button type="button" class="bc-button bc-button-secondary" (click)="close()" [disabled]="pending">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel
+      </button>
+      <button
+        type="button"
+        class="bc-button bc-button-secondary"
+        (click)="decide('reject')"
+        [disabled]="pending || !selected.canDecide || !!decisionError"
+      >
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Reject
+      </button>
+      <button
+        type="button"
+        class="bc-button bc-button-primary"
+        (click)="decide('approve')"
+        [disabled]="pending || !selected.canDecide || !!decisionError"
+      >
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Submitting…' : 'Approve' }}
+      </button>
+    </footer>
+  </section></ng-template
+>

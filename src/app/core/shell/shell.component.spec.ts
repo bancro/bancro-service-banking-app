@@ -52,12 +52,19 @@ describe('Shell route headings and lifecycle', () => {
       '/products/loan-products',
       '/products/charges',
       '/system/codes',
+      '/organization/tellers',
+      '/organization/tellers/11',
+      '/organization/tellers/11/cashiers',
+      '/organization/tellers/11/cashiers/10/transactions',
       '/organization/employees',
+      '/organization/employees/create',
+      '/organization/employees/42',
+      '/organization/employees/42/edit',
     ]) {
       route.url = url;
       expect(component.hasCustomHeading).toBe(true, url);
     }
-    for (const url of ['/products/charges/create', '/organization/employees/create', '/system/codes/3']) {
+    for (const url of ['/products/charges/create']) {
       route.url = url;
       expect(component.hasCustomHeading).toBe(false, url);
     }
@@ -66,6 +73,29 @@ describe('Shell route headings and lifecycle', () => {
   it('uses one heading throughout the tax and delinquency configuration flows', () => {
     for (const url of [
       '/system/configurations',
+      '/system/audit-trails',
+      '/system/configure-mc-tasks',
+      '/system/external-events',
+      '/system/entity-to-entity-mapping',
+      '/system/hooks',
+      '/system/hooks/create',
+      '/system/data-tables/create',
+      '/system/data-tables/QA/edit',
+      '/system/hooks/1/edit',
+      '/appusers/5',
+      '/system/codes/3',
+      '/system/codes/create',
+      '/system/codes/3/edit',
+      '/system/account-number-preferences/create',
+      '/system/account-number-preferences/1',
+      '/system/account-number-preferences/1/edit',
+      '/profile',
+      '/accounting/chart-of-accounts/gl-accounts/create',
+      '/accounting/chart-of-accounts/gl-accounts/view/1',
+      '/accounting/chart-of-accounts/gl-accounts/view/1/edit',
+      '/appusers/5/edit',
+      '/appusers/create',
+      '/system/audit-trails/2072',
       '/system/configurations/10/edit',
       '/system/manage-jobs/7/viewhistory',
       '/products/tax-configurations',

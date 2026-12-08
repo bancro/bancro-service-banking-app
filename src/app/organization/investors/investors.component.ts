@@ -1,190 +1,264 @@
-import { animate, state, style, transition, trigger } from '@angular/animations';
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { UntypedFormControl } from '@angular/forms';
+import { Component, OnDestroy, OnInit, TemplateRef } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { MatPaginator, PageEvent } from '@angular/material/paginator';
-import { MatSort } from '@angular/material/sort';
-import { MatTableDataSource } from '@angular/material/table';
-import { Router } from '@angular/router';
-import { Dates } from 'app/core/utils/dates';
-import { ExternalAssetOwner } from 'app/loans/services/external-asset-owner';
+import { Subject } from 'rxjs';
+import { finalize, takeUntil, timeout } from 'rxjs/operators';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { ExternalAssetOwnerService } from 'app/loans/services/external-asset-owner.service';
-import { SettingsService } from 'app/settings/settings.service';
-import { CancelDialogComponent } from 'app/shared/cancel-dialog/cancel-dialog.component';
 
 @Component({
   selector: 'mifosx-investors',
   templateUrl: './investors.component.html',
   styleUrls: ['./investors.component.scss'],
-  animations: [
-    trigger('detailExpand', [
-      state('collapsed', style({height: '0px', minHeight: '0'})),
-      state('expanded', style({height: '*'})),
-      transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)')),
-    ]),
-  ],
 })
-export class InvestorsComponent implements OnInit {
-
-  /** Minimum transaction date allowed. */
-  minDate = new Date(2000, 0, 1);
-  /** Maximum transaction date allowed. */
-  maxDate = new Date();
-
-  searchResults: any[] = [];
-  searchText = new UntypedFormControl('');
-  effectiveFromDate = new UntypedFormControl('');
-  effectiveToDate = new UntypedFormControl('');
-  settlementFromDate = new UntypedFormControl('');
-  settlementToDate = new UntypedFormControl('');
-
-  dataSource: MatTableDataSource<any> = new MatTableDataSource();
-  existsDataToFilter = false;
-  expandedRowId: number | null;
-
-  totalRows: number;
-  isLoading = false;
-
-  pageSize = 50;
-  currentPage = 0;
-  filterText = '';
-
-  sortAttribute = '';
-  sortDirection = '';
-
-  @ViewChild(MatPaginator) paginator: MatPaginator;
-  @ViewChild(MatSort) sort: MatSort;
-
-  /** Entry type filter form control. */
-  entryTypeFilter = new UntypedFormControl('');
-  /** Entry type filter data. */
-  entryTypeFilterData = [
-    {
-      option: 'All',
-      value: ''
-    },
-    {
-      option: 'Sell',
-      value: true
-    },
-    {
-      option: 'Buyed Back',
-      value: false
-    }
+export class InvestorsComponent implements OnInit, OnDestroy {
+  text = '';
+  effectiveFrom = '';
+  effectiveTo = '';
+  settlementFrom = '';
+  settlementTo = '';
+  rows: any[] = [];
+  total = 0;
+  page = 0;
+  pageSize = 10;
+  loading = false;
+  searched = false;
+  reviewing = false;
+  saving = false;
+  uncertain = false;
+  error = '';
+  notice = '';
+  selected: any;
+  amountFields = [
+    { key: 'totalPrincipalOutstanding', label: 'Principal outstanding' },
+    { key: 'totalInterestOutstanding', label: 'Interest outstanding' },
+    { key: 'totalFeeChargesOutstanding', label: 'Fees outstanding' },
+    { key: 'totalPenaltyChargesOutstanding', label: 'Penalties outstanding' },
+    { key: 'totalOutstanding', label: 'Total outstanding' },
+    { key: 'totalOverpaid', label: 'Overpaid' },
   ];
-
-  /** Columns to be displayed in investors table. */
-  displayedColumns: string[] = ['status', 'effectiveFrom', 'ownerExternalId', 'loanAccount', 'transferExternalId', 'settlementDate', 'purchasePriceRatio', 'totalAmount', 'actions'];
-  constructor(private settingsService: SettingsService,
-    private router: Router,
+  private scope = '';
+  private destroyed = new Subject<void>();
+  constructor(
+    private service: ExternalAssetOwnerService,
+    private auth: AuthenticationService,
     private dialog: MatDialog,
-    private externalAssetOwner: ExternalAssetOwner,
-    private externalAssetOwnerService: ExternalAssetOwnerService,
-    private dateUtils: Dates) { }
-
+  ) {}
+  get canRead(): boolean {
+    return !!this.auth.getCredentials();
+  }
+  get canCancel(): boolean {
+    const p = this.auth.getCredentials()?.permissions || [];
+    return p.includes('ALL_FUNCTIONS') || p.includes('CANCEL_ASSET_OWNER_TRANSACTION');
+  }
   ngOnInit(): void {
-    this.maxDate = this.settingsService.maxAllowedDate;
-    this.searchEAO();
+    this.search();
   }
-
-  itemStatus(status: string): string {
-    return this.externalAssetOwner.itemStatus(status);
-  }
-
-  isPending(item: any): boolean {
-    return this.externalAssetOwner.isPending(item);
-  }
-
-  isPendingOrCanceled(item: any): boolean {
-    return this.externalAssetOwner.isPendingOrCanceled(item);
-  }
-
-  isBuyBackPending(item: any): boolean {
-    return this.externalAssetOwner.isBuyBackPending(item);
-  }
-
-  canBeCancelled(item: any): boolean {
-    return this.externalAssetOwner.validateStatus(item, 'PENDING');
-  }
-
-  canBeSold(item: any): boolean {
-    return this.externalAssetOwner.canBeSold(item);
-  }
-
-  canBeBuyed(item: any): boolean {
-    return this.externalAssetOwner.validateStatus(item, 'ACTIVE');
-  }
-
-  searchEAO(): void {
-    this.isLoading = true;
-    const payload: any = {
-      'request': {},
-      'page': this.currentPage,
-      'size': this.pageSize
-    };
-    const dateFormat = 'yyyy-MM-dd';
-    const request: any = {};
-    if (this.searchText.value) {
-      request['text'] = this.searchText.value;
+  private dateValid(value: string): boolean {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      return false;
     }
-    if (this.effectiveFromDate.value) {
-      request['effectiveFromDate'] = this.dateUtils.formatDate(this.effectiveFromDate.value, dateFormat);
+    const d = new Date(value + 'T00:00:00Z');
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
+  }
+  get valid(): boolean {
+    return (
+      this.canRead &&
+      this.text.trim().length <= 200 &&
+      [this.effectiveFrom, this.effectiveTo, this.settlementFrom, this.settlementTo].every(
+        (x) => !x || this.dateValid(x),
+      ) &&
+      (!this.effectiveFrom || !this.effectiveTo || this.effectiveFrom <= this.effectiveTo) &&
+      (!this.settlementFrom || !this.settlementTo || this.settlementFrom <= this.settlementTo)
+    );
+  }
+  filters(): any {
+    const p: any = {};
+    if (this.text.trim()) {
+      p.text = this.text.trim();
     }
-    if (this.effectiveToDate.value) {
-      request['effectiveToDate'] = this.dateUtils.formatDate(this.effectiveToDate.value, dateFormat);
+    if (this.effectiveFrom) {
+      p.effectiveFromDate = this.effectiveFrom;
     }
-    if (this.settlementFromDate.value) {
-      request['settlementFromDate'] = this.dateUtils.formatDate(this.settlementFromDate.value, dateFormat);
+    if (this.effectiveTo) {
+      p.effectiveToDate = this.effectiveTo;
     }
-    if (this.settlementToDate.value) {
-      request['settlementToDate'] = this.dateUtils.formatDate(this.settlementToDate.value, dateFormat);
+    // The API's submitted* names actually filter settlementDate in the repository.
+    if (this.settlementFrom) {
+      p.submittedFromDate = this.settlementFrom;
     }
-    payload['request'] = request;
-    this.externalAssetOwnerService.searchExternalAssetOwnerTransfer(payload).subscribe((response: any) => {
-      this.totalRows = response.totalElements;
-      this.existsDataToFilter = (response.totalElements > 0);
-      this.dataSource.data = response.content;
-      this.searchResults = response.content;
-      this.isLoading = false;
-    });
-
+    if (this.settlementTo) {
+      p.submittedToDate = this.settlementTo;
+    }
+    return p;
   }
-
-  transform(data: any): any {
-    return data;
+  get stale(): boolean {
+    return this.searched && this.scope !== JSON.stringify(this.filters());
   }
-
-  pageChanged(event: PageEvent) {
-    this.pageSize = event.pageSize;
-    this.currentPage = event.pageIndex;
-    this.searchEAO();
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.total / this.pageSize));
   }
-
-  cancelPendingSale(transfer: any): void {
-    const deleteDataTableDialogRef = this.dialog.open(CancelDialogComponent, {
-      data: { cancelContext: `the Asset Transfer with the Owner External Id ${transfer.owner.externalId} ` }
-    });
-    deleteDataTableDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.cancel) {
-        const payload: any = {
-          transferExternalId: transfer.transferExternalId
-        };
-        this.externalAssetOwnerService.executeExternalAssetOwnerTransferCommand(transfer.transferId, payload, 'cancel')
-          .subscribe((result: any) => {
-            this.reload();
-        });
-      }
-    });
+  get firstRow(): number {
+    return this.rows.length ? this.page * this.pageSize + 1 : 0;
   }
-
-  reload() {
-    const url: string = this.router.url;
-    this.router.navigateByUrl(`/`, {skipLocationChange: true})
-      .then(() => this.router.navigate([url]));
+  get lastRow(): number {
+    return this.rows.length ? this.page * this.pageSize + this.rows.length : 0;
   }
-
-  private resetPaginator() {
-    this.currentPage = 0;
-    this.paginator.firstPage();
+  search(): void {
+    this.loadPage(0);
+  }
+  loadPage(page: number): void {
+    if (
+      !this.valid ||
+      this.loading ||
+      this.saving ||
+      this.reviewing ||
+      ![10, 25, 50].includes(this.pageSize) ||
+      !Number.isSafeInteger(page) ||
+      page < 0 ||
+      (page > 0 && (!this.searched || this.stale || page >= this.totalPages))
+    ) {
+      return;
+    }
+    const request = this.filters();
+    const size = this.pageSize;
+    this.loading = true;
+    this.error = '';
+    this.rows = [];
+    this.searched = false;
+    this.service
+      .searchExternalAssetOwnerTransfer({ request, page, size })
+      .pipe(
+        timeout(30000),
+        takeUntil(this.destroyed),
+        finalize(() => (this.loading = false)),
+      )
+      .subscribe({
+        next: (result) => {
+          if (!this.canRead) {
+            this.total = 0;
+            return;
+          }
+          if (
+            !result ||
+            !Array.isArray(result.content) ||
+            !Number.isSafeInteger(result.totalElements) ||
+            result.totalElements < 0 ||
+            result.content.length > size ||
+            result.content.length > result.totalElements ||
+            result.content.some(
+              (x: any) =>
+                !x || !Number.isSafeInteger(x.transferId) || x.transferId <= 0 || typeof x.status !== 'string',
+            )
+          ) {
+            this.error = 'Transfer results could not be read. Run the search again.';
+            this.total = 0;
+            return;
+          }
+          this.rows = result.content;
+          this.total = result.totalElements;
+          this.page = page;
+          this.scope = JSON.stringify(request);
+          this.searched = true;
+        },
+        error: () => {
+          this.total = 0;
+          this.error = 'Investor transfers could not be loaded. Try again.';
+        },
+      });
+  }
+  pageSizeChanged(): void {
+    if (!this.stale) {
+      this.loadPage(0);
+    }
+  }
+  reset(): void {
+    if (this.loading || this.saving || this.reviewing) {
+      return;
+    }
+    this.text = '';
+    this.effectiveFrom = '';
+    this.effectiveTo = '';
+    this.settlementFrom = '';
+    this.settlementTo = '';
+    this.search();
+  }
+  showDetails(row: any, template: TemplateRef<any>): void {
+    if (!this.canRead || !this.rows.includes(row) || this.loading || this.reviewing || this.saving) {
+      return;
+    }
+    this.selected = JSON.parse(JSON.stringify(row));
+    this.dialog.open(template, { width: '720px', maxWidth: '94vw', ariaLabel: 'Investor transfer details' });
+  }
+  canCancelRow(row: any): boolean {
+    return (
+      this.canRead &&
+      this.canCancel &&
+      !this.loading &&
+      !this.saving &&
+      !this.uncertain &&
+      !this.stale &&
+      this.rows.includes(row) &&
+      row.status === 'PENDING'
+    );
+  }
+  cancelPendingSale(row: any, template: TemplateRef<any>): void {
+    if (!this.canCancelRow(row) || this.reviewing) {
+      return;
+    }
+    const fingerprint = JSON.stringify(row);
+    this.selected = JSON.parse(fingerprint);
+    this.reviewing = true;
+    this.dialog
+      .open(template, { width: '600px', maxWidth: '94vw', ariaLabel: 'Cancel pending asset transfer' })
+      .afterClosed()
+      .pipe(
+        takeUntil(this.destroyed),
+        finalize(() => (this.reviewing = false)),
+      )
+      .subscribe((confirmed) => {
+        if (confirmed !== true) {
+          return;
+        }
+        if (!this.canCancelRow(row) || fingerprint !== JSON.stringify(row)) {
+          this.error = 'The transfer or your access changed. Refresh and review it again.';
+          return;
+        }
+        this.saving = true;
+        this.error = '';
+        this.notice = '';
+        this.service
+          .executeExternalAssetOwnerTransferCommand(
+            String(row.transferId),
+            { transferExternalId: row.transferExternalId },
+            'cancel',
+          )
+          .pipe(
+            timeout(30000),
+            takeUntil(this.destroyed),
+            finalize(() => (this.saving = false)),
+          )
+          .subscribe({
+            next: (result) => {
+              this.uncertain = true;
+              if (result && (result.commandId || result.resourceId)) {
+                this.notice =
+                  'Cancellation request received. Check approval status and refresh the transfer before taking further action.';
+              } else {
+                this.error =
+                  'The cancellation outcome could not be confirmed. Check the transfer and approval history before retrying.';
+              }
+            },
+            error: (err) => {
+              this.uncertain = ![400, 401, 403, 404, 409, 422].includes(err?.status);
+              this.error = this.uncertain
+                ? 'The cancellation outcome is uncertain. Check the transfer and approval history before retrying.'
+                : 'The cancellation was rejected. Refresh the transfer and review its status and your access.';
+            },
+          });
+      });
+  }
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
   }
 }

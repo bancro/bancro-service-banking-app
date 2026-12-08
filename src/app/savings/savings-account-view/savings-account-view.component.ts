@@ -20,10 +20,9 @@ import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/conf
 @Component({
   selector: 'mifosx-savings-account-view',
   templateUrl: './savings-account-view.component.html',
-  styleUrls: ['./savings-account-view.component.scss']
+  styleUrls: ['./savings-account-view.component.scss'],
 })
 export class SavingsAccountViewComponent implements OnInit {
-
   /** Savings Account Data */
   savingsAccountData: any;
   /** Savings Data Tables */
@@ -42,11 +41,13 @@ export class SavingsAccountViewComponent implements OnInit {
    * @param {Router} router Router
    * @param {SavingsService} savingsService Savings Service
    */
-  constructor(private route: ActivatedRoute,
-              private router: Router,
-              private savingsService: SavingsService,
-              public dialog: MatDialog) {
-    this.route.data.subscribe((data: { savingsAccountData: any, savingsDatatables: any }) => {
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private savingsService: SavingsService,
+    public dialog: MatDialog,
+  ) {
+    this.route.data.subscribe((data: { savingsAccountData: any; savingsDatatables: any }) => {
       this.savingsAccountData = data.savingsAccountData;
       this.currencyCode = this.savingsAccountData.currency.code;
       this.savingsDatatables = data.savingsDatatables;
@@ -60,6 +61,22 @@ export class SavingsAccountViewComponent implements OnInit {
     }
   }
 
+  actionIcon(name: string): string {
+    const icons: { [name: string]: string } = {
+      'Transfer Funds': 'exchange-alt',
+      'Assign Staff': 'user-plus',
+      'Unassign Staff': 'user',
+      'Apply Annual Fees': 'coins',
+      'Enable Withhold Tax': 'check',
+      'Disable Withhold Tax': 'ban',
+      Close: 'lock',
+      'Undo Approval': 'undo',
+      'Undo Activation': 'undo',
+      Delete: 'trash',
+    };
+    return icons[name] || 'file-alt';
+  }
+
   ngOnInit() {
     this.setConditionalButtons();
   }
@@ -69,24 +86,24 @@ export class SavingsAccountViewComponent implements OnInit {
    */
   setConditionalButtons() {
     const status = this.savingsAccountData.status.value;
-    this.isActive = (status === 'Active');
+    this.isActive = status === 'Active';
     const subStatus = this.savingsAccountData.subStatus;
     this.buttonConfig = new SavingsButtonsConfiguration(status, subStatus);
     if (this.savingsAccountData.clientId) {
       this.buttonConfig.addOption({
         name: 'Transfer Funds',
-        taskPermissionName: 'CREATE_ACCOUNTTRANSFER'
+        taskPermissionName: 'CREATE_ACCOUNTTRANSFER',
       });
     }
     if (!this.savingsAccountData.fieldOfficerId) {
       this.buttonConfig.addOption({
         name: 'Assign Staff',
-        taskPermissionName: 'UPDATESAVINGSOFFICER_SAVINGSACCOUNT'
+        taskPermissionName: 'UPDATESAVINGSOFFICER_SAVINGSACCOUNT',
       });
     } else {
       this.buttonConfig.addOption({
         name: 'Unassign Staff',
-        taskPermissionName: 'REMOVESAVINGSOFFICER_SAVINGSACCOUNT'
+        taskPermissionName: 'REMOVESAVINGSOFFICER_SAVINGSACCOUNT',
       });
     }
     if (this.savingsAccountData.charges) {
@@ -95,7 +112,7 @@ export class SavingsAccountViewComponent implements OnInit {
         if (charge.name === 'Annual fee - INR') {
           this.buttonConfig.addOption({
             name: 'Apply Annual Fees',
-            taskPermissionName: 'APPLYANNUALFEE_SAVINGSACCOUNT'
+            taskPermissionName: 'APPLYANNUALFEE_SAVINGSACCOUNT',
           });
         }
       });
@@ -104,12 +121,12 @@ export class SavingsAccountViewComponent implements OnInit {
       if (this.savingsAccountData.withHoldTax) {
         this.buttonConfig.addOption({
           name: 'Disable Withhold Tax',
-          taskPermissionName: 'UPDATEWITHHOLDTAX_SAVINGSACCOUNT'
+          taskPermissionName: 'UPDATEWITHHOLDTAX_SAVINGSACCOUNT',
         });
       } else {
         this.buttonConfig.addOption({
           name: 'Enable Withhold Tax',
-          taskPermissionName: 'UPDATEWITHHOLDTAX_SAVINGSACCOUNT'
+          taskPermissionName: 'UPDATEWITHHOLDTAX_SAVINGSACCOUNT',
         });
       }
     }
@@ -121,9 +138,11 @@ export class SavingsAccountViewComponent implements OnInit {
    */
   private reload() {
     const url: string = this.router.url;
-    const refreshUrl: string = this.router.url.slice(0, this.router.url.indexOf('savings-accounts') + 'savings-accounts'.length);
-    this.router.navigateByUrl(refreshUrl, {skipLocationChange: true})
-      .then(() => this.router.navigate([url]));
+    const refreshUrl: string = this.router.url.slice(
+      0,
+      this.router.url.indexOf('savings-accounts') + 'savings-accounts'.length,
+    );
+    this.router.navigateByUrl(refreshUrl, { skipLocationChange: true }).then(() => this.router.navigate([url]));
   }
 
   /**
@@ -171,7 +190,10 @@ export class SavingsAccountViewComponent implements OnInit {
         break;
       case 'Transfer Funds':
         const queryParams: any = { savingsId: this.savingsAccountData.id, accountType: 'fromsavings' };
-        this.router.navigate(['transfer-funds/make-account-transfer'], { relativeTo: this.route, queryParams: queryParams });
+        this.router.navigate(['transfer-funds/make-account-transfer'], {
+          relativeTo: this.route,
+          queryParams: queryParams,
+        });
         break;
       case 'Unblock Account':
         this.unblockSavingsAccount();
@@ -184,7 +206,7 @@ export class SavingsAccountViewComponent implements OnInit {
    */
   private deleteSavingsAccount() {
     const deleteSavingsAccountDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `savings account with id: ${this.savingsAccountData.id}` }
+      data: { deleteContext: `savings account with id: ${this.savingsAccountData.id}` },
     });
     deleteSavingsAccountDialogRef.afterClosed().subscribe((response: any) => {
       if (response.delete) {
@@ -202,9 +224,11 @@ export class SavingsAccountViewComponent implements OnInit {
     const calculateInterestAccountDialogRef = this.dialog.open(CalculateInterestDialogComponent);
     calculateInterestAccountDialogRef.afterClosed().subscribe((response: any) => {
       if (response.confirm) {
-        this.savingsService.executeSavingsAccountCommand(this.savingsAccountData.id, 'calculateInterest', {}).subscribe(() => {
-          this.reload();
-        });
+        this.savingsService
+          .executeSavingsAccountCommand(this.savingsAccountData.id, 'calculateInterest', {})
+          .subscribe(() => {
+            this.reload();
+          });
       }
     });
   }
@@ -216,9 +240,11 @@ export class SavingsAccountViewComponent implements OnInit {
     const postInterestAccountDialogRef = this.dialog.open(PostInterestDialogComponent);
     postInterestAccountDialogRef.afterClosed().subscribe((response: any) => {
       if (response.confirm) {
-        this.savingsService.executeSavingsAccountCommand(this.savingsAccountData.id, 'postInterest', {}).subscribe(() => {
-          this.reload();
-        });
+        this.savingsService
+          .executeSavingsAccountCommand(this.savingsAccountData.id, 'postInterest', {})
+          .subscribe(() => {
+            this.reload();
+          });
       }
     });
   }
@@ -228,11 +254,12 @@ export class SavingsAccountViewComponent implements OnInit {
    */
   private enableWithHoldTax() {
     const deleteSavingsAccountDialogRef = this.dialog.open(ToggleWithholdTaxDialogComponent, {
-      data: { isEnable: true }
+      data: { isEnable: true },
     });
     deleteSavingsAccountDialogRef.afterClosed().subscribe((response: any) => {
       if (response.confirm) {
-        this.savingsService.executeSavingsAccountUpdateCommand(this.savingsAccountData.id, 'updateWithHoldTax', { withHoldTax: true})
+        this.savingsService
+          .executeSavingsAccountUpdateCommand(this.savingsAccountData.id, 'updateWithHoldTax', { withHoldTax: true })
           .subscribe(() => {
             this.reload();
           });
@@ -245,11 +272,12 @@ export class SavingsAccountViewComponent implements OnInit {
    */
   private disableWithHoldTax() {
     const disableWithHoldTaxDialogRef = this.dialog.open(ToggleWithholdTaxDialogComponent, {
-      data: { isEnable: false }
+      data: { isEnable: false },
     });
     disableWithHoldTaxDialogRef.afterClosed().subscribe((response: any) => {
       if (response.confirm) {
-        this.savingsService.executeSavingsAccountUpdateCommand(this.savingsAccountData.id, 'updateWithHoldTax', { withHoldTax: false})
+        this.savingsService
+          .executeSavingsAccountUpdateCommand(this.savingsAccountData.id, 'updateWithHoldTax', { withHoldTax: false })
           .subscribe(() => {
             this.reload();
           });
@@ -262,14 +290,13 @@ export class SavingsAccountViewComponent implements OnInit {
    */
   private unblockSavingsAccount() {
     const unblockSavingsAccountDialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      data: { heading: 'Unblock Savings Account', dialogContext: 'Are you sure you want Unblock this Savings Account' }
+      data: { heading: 'Unblock Savings Account', dialogContext: 'Are you sure you want Unblock this Savings Account' },
     });
     unblockSavingsAccountDialogRef.afterClosed().subscribe((response: { confirm: any }) => {
       if (response.confirm) {
-        this.savingsService.executeSavingsAccountCommand(this.savingsAccountData.id, 'unblock', { })
-          .subscribe(() => {
-            this.reload();
-          });
+        this.savingsService.executeSavingsAccountCommand(this.savingsAccountData.id, 'unblock', {}).subscribe(() => {
+          this.reload();
+        });
       }
     });
   }

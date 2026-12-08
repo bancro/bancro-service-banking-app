@@ -22,6 +22,7 @@ export class BancroIconComponent {
     filter: 'filter',
     'credit-card': 'wallet',
     globe: 'globe',
+    phone: 'phone',
     trash: 'trash',
     copy: 'copy',
     lock: 'lock',
@@ -111,6 +112,7 @@ export class BancroIconComponent {
     'arrow-left': 'prev',
     plus: 'plus',
     sync: 'refresh',
+    refresh: 'refresh',
     undo: 'refresh',
     check: 'check',
 
@@ -128,6 +130,7 @@ export class BancroIconComponent {
     'calendar-alt': 'calendar',
     'ellipsis-h': 'dots',
     link: 'link',
+    folder: 'folder',
     'folder-open': 'folder',
     file: 'file',
     'file-alt': 'file',

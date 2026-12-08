@@ -1,0 +1,187 @@
+@import "assets/styles/bancro-admin-workspace";
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.email-rules {
+  min-width: 0;
+  padding: 20px;
+}
+
+.rule-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.rule-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  border: 0;
+  margin: 0;
+  padding: 24px;
+  min-width: 0;
+}
+
+.bc-field {
+  min-width: 0;
+}
+
+.bc-field input,
+.bc-field select {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.rule-fields small,
+.rule-recipient p,
+.rule-preview p {
+  color: var(--bancro-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.rule-recipient {
+  display: flex;
+  gap: 12px;
+  margin: 0 24px;
+  padding: 18px;
+  border-radius: 12px;
+  background: var(--bancro-brand-soft);
+}
+
+.rule-recipient mifosx-bancro-icon {
+  color: var(--bancro-brand);
+}
+
+.rule-recipient p {
+  margin: 5px 0 0;
+}
+
+.rule-preview {
+  padding: 24px;
+}
+
+.rule-preview article {
+  border: 1px solid var(--bancro-line);
+  border-radius: 12px;
+  padding: 20px;
+  overflow-wrap: anywhere;
+  overflow: auto;
+}
+
+.rule-footer {
+  padding: 20px 24px;
+  justify-content: flex-end;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.rule-scroll {
+  overflow-x: auto;
+}
+
+.rule-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.rule-scroll th,
+.rule-scroll td {
+  padding: 16px 20px;
+  text-align: left;
+  border-bottom: 1px solid var(--bancro-line);
+  font-size: 13px;
+}
+
+.rule-scroll th {
+  background: #faf9ff;
+  font-weight: 500;
+  color: var(--bancro-muted);
+}
+
+.rule-scroll td:first-child {
+  min-width: 180px;
+}
+
+.rule-scroll tr:nth-child(even) td {
+  background: #fcfbff;
+}
+
+.rule-scroll td small {
+  display: block;
+  color: var(--bancro-muted);
+  margin-top: 6px;
+}
+
+.rule-status {
+  display: inline-flex;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #f3f0fa;
+}
+
+.rule-status.enabled {
+  color: #156049;
+  background: #e6f6ee;
+}
+
+.rule-empty {
+  padding: 30px;
+  color: var(--bancro-muted);
+}
+
+.rule-notice {
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: #f2ebff;
+}
+
+.rule-error {
+  color: #b42342;
+  padding: 12px;
+}
+
+.rule-dialog {
+  padding: 24px;
+}
+
+.rule-dialog p {
+  line-height: 1.6;
+}
+
+.rule-dialog .rule-footer {
+  padding: 20px 0 0;
+  margin-top: 24px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .email-rules {
+    padding: 12px 0;
+  }
+
+  .rule-fields {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+
+  .rule-actions {
+    gap: 8px;
+  }
+
+  .rule-recipient {
+    margin: 0 18px;
+  }
+}

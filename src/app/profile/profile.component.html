@@ -1,92 +1,80 @@
-<div class="container m-b-20" fxLayout="row" fxLayout.lt-md="column" fxLayoutAlign="end" fxLayoutGap="2%">
-  <button mat-raised-button color="primary" [routerLink]="['/system', 'roles-and-permissions']">
-    <mifosx-bancro-icon icon="check" class="m-r-10"></mifosx-bancro-icon>
-    {{"labels.buttons.Permissions"  |translate}}
-  </button>
-  <button mat-raised-button color="primary" (click)="changeUserPassword()">
-    <mifosx-bancro-icon icon="cog" class="m-r-10"></mifosx-bancro-icon>
-    {{"labels.buttons.Change Password"  |translate}}
-  </button>
-</div>
-
-
-<div class="container" fxLayout="column" fxLayoutGap="2%">
-
-  <mat-card class="shadow-none">
-
-    <div fxLayout="row wrap" class="content">
-
-      <div fxFlex="50%" class="header">
-        {{"labels.inputs.Tenant Id"  |translate}}
-      </div>
-
-      <div fxFlex="50%">
-        {{ tenantIdentifier }}
-      </div>
-
-      <div fxFlex="50%" class="header">
-        {{"labels.inputs.User Id"  |translate}}
-      </div>
-
-      <div fxFlex="50%">
-        {{ profileData.userId }}
-      </div>
-
-      <div fxFlex="50%" class="header">
-        {{"labels.inputs.User Name"  |translate}}
-      </div>
-
-      <div fxFlex="50%">
-        {{ profileData.username }}
-      </div>
-
-      <div fxFlex="50%" class="header">
-        {{"labels.inputs.Office"  |translate}}
-      </div>
-
-      <div fxFlex="50%">
-        {{ profileData.officeName }}
-      </div>
-
-      <div fxFlex="50%" class="header">
-        {{"labels.inputs.Status"  |translate}}
-      </div>
-
-      <div fxFlex="50%">
-        {{ profileData.authenticated ? 'Authenticated' : 'Not Authenticated' }}
-      </div>
-
-      <div fxFlex="50%" class="header">
-        {{"labels.inputs.Language"  |translate}}
-      </div>
-
-      <div fxFlex="50%">
-        {{ language }}
-      </div>
-
+<section class="bc-page profile-workspace">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">YOUR WORKSPACE / PROFILE</p>
+      <h1>My profile<span>.</span></h1>
+      <p>Your sign-in details, office and assigned access roles.</p>
     </div>
-
-  </mat-card>
-
-  <mat-card class="shadow-none">
-
-    <table class="mat-elevation-z1" mat-table [dataSource]="dataSource">
-
-      <ng-container matColumnDef="role">
-        <th mat-header-cell *matHeaderCellDef> {{"labels.inputs.Role"  |translate}} </th>
-        <td mat-cell *matCellDef="let role"> {{ role.name }} </td>
-      </ng-container>
-
-      <ng-container matColumnDef="description">
-        <th mat-header-cell *matHeaderCellDef> {{"labels.inputs.Description"  |translate}} </th>
-        <td mat-cell *matCellDef="let role">{{ role.description }}</td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-
-    </table>
-
-  </mat-card>
-
-</div>
+    <div class="bc-actions">
+      <a class="bc-button bc-button-secondary" routerLink="/settings"
+        ><mifosx-bancro-icon icon="cog"></mifosx-bancro-icon>Settings</a
+      ><button
+        class="bc-button bc-button-primary"
+        (click)="changeUserPassword()"
+        [disabled]="pending || !profileData.userId"
+      >
+        <mifosx-bancro-icon icon="key"></mifosx-bancro-icon>{{ pending ? 'Updating…' : 'Change password' }}
+      </button>
+    </div>
+  </header>
+  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+  <p class="profile-notice" role="status" *ngIf="notice">{{ notice }}</p>
+  <section class="bc-panel">
+    <header class="bc-panel-heading">
+      <div class="profile-identity">
+        <span class="profile-avatar" aria-hidden="true"><mifosx-bancro-icon icon="user"></mifosx-bancro-icon></span>
+        <div>
+          <h2>{{ profileData.username || 'Profile unavailable' }}</h2>
+          <p>{{ profileData.officeName || 'Office not available' }}</p>
+        </div>
+      </div>
+      <span class="profile-status">{{ profileData.authenticated ? 'Signed in' : 'Session unavailable' }}</span>
+    </header>
+    <dl class="profile-details">
+      <div>
+        <dt><mifosx-bancro-icon icon="id-badge"></mifosx-bancro-icon>User ID</dt>
+        <dd>{{ profileData.userId || '—' }}</dd>
+      </div>
+      <div>
+        <dt><mifosx-bancro-icon icon="building"></mifosx-bancro-icon>Organisation</dt>
+        <dd>{{ tenantIdentifier }}</dd>
+      </div>
+      <div>
+        <dt><mifosx-bancro-icon icon="globe"></mifosx-bancro-icon>Language</dt>
+        <dd>{{ language }}</dd>
+      </div>
+    </dl>
+  </section>
+  <section class="bc-panel">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Assigned roles</h2>
+        <p>These roles determine the areas and actions available to you.</p>
+      </div>
+      <a *ngIf="canViewRoles" class="bc-button bc-button-secondary" routerLink="/system/roles-and-permissions"
+        ><mifosx-bancro-icon icon="shield-alt"></mifosx-bancro-icon>Roles and permissions</a
+      >
+    </header>
+    <div class="bc-table-scroll">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th scope="col">Role</th>
+            <th scope="col">Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let role of roles">
+            <td>
+              <strong>{{ role.name }}</strong>
+            </td>
+            <td>{{ role.description || '—' }}</td>
+          </tr>
+          <tr *ngIf="!roles.length">
+            <td colspan="2">No assigned roles are available in this session.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>

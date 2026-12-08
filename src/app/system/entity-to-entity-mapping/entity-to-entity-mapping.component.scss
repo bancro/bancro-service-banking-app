@@ -1,5 +1,99 @@
-table {
-  .select-row {
-    cursor: pointer;
+@import "../../../assets/styles/bancro-admin-workspace";
+
+.bc-panel + .bc-panel {
+  margin-top: 22px;
+}
+
+.mapping-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mapping-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 16px;
+  padding: 0 22px 22px;
+}
+
+.mapping-help {
+  padding: 0 22px 20px;
+  color: var(--bancro-muted);
+  line-height: 1.6;
+}
+
+.mapping-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.mapping-footer label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mapping-footer select {
+  width: 80px;
+}
+
+.mapping-dialog {
+  padding: 6px;
+  max-height: 75vh;
+  overflow: auto;
+}
+
+.mapping-dialog h2 {
+  font-size: 22px;
+  font-weight: 650;
+  margin: 0 0 18px;
+}
+
+.mapping-dialog p {
+  line-height: 1.6;
+}
+
+.mapping-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  border: 0;
+  margin: 0;
+  padding: 12px 0 22px;
+  min-width: 0;
+}
+
+.mapping-dialog .mapping-help {
+  padding: 0 0 18px;
+}
+
+.mapping-dialog .mapping-footer {
+  padding: 18px 0 0;
+}
+
+.mapping-notice {
+  padding: 18px;
+  border-radius: 12px;
+  background: #f2ecfd;
+}
+
+@media (max-width: 1000px) {
+  .mapping-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .mapping-filters,
+  .mapping-fields {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

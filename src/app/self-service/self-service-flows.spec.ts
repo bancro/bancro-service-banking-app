@@ -33,6 +33,7 @@ const route = (editing = false): any => ({
   snapshot: { data: { usersTemplate: template, user: editing ? user : null, editorMode: editing ? 'edit' : 'create' } },
 });
 const validCreate = (component: CreateUserComponent) => {
+  component.form.get('sendPasswordToEmail').setValue(false);
   component.form.patchValue({
     username: 'newcustomer',
     firstname: 'Test',
@@ -108,6 +109,26 @@ describe('Self-service user editor', () => {
     component = new CreateUserComponent(new FormBuilder(), route(), router, api, search);
   });
   afterEach(() => component.ngOnDestroy());
+  it('sends generated welcome credentials for a reviewed customer account', () => {
+    validCreate(component);
+    component.form.get('sendPasswordToEmail').setValue(true);
+    component.review();
+    component.submit();
+    const payload = api.createUser.calls.mostRecent().args[0];
+    expect(payload.sendPasswordToEmail).toBe(true);
+    expect(payload.password).toBeUndefined();
+    expect(payload.repeatPassword).toBeUndefined();
+    expect(payload.clients).toEqual([7]);
+  });
+  it('requires a valid recipient when customer welcome email is selected', () => {
+    validCreate(component);
+    component.form.get('sendPasswordToEmail').setValue(true);
+    component.form.get('email').setValue('');
+    component.review();
+    component.submit();
+    expect(component.reviewing).toBe(false);
+    expect(api.createUser).not.toHaveBeenCalled();
+  });
   it('requires a matching password, selected customer and permitted customer role before review', () => {
     validCreate(component);
     component.form.patchValue({ repeatPassword: 'different' });
@@ -257,7 +278,6 @@ describe('Self-service user editor', () => {
   });
 });
 
-
 describe('Self-service editor form rendering', () => {
   let permissions: string[];
   beforeEach(async () => {
@@ -276,7 +296,7 @@ describe('Self-service editor form rendering', () => {
   it('renders required fields, roles and the review step using the actual template', () => {
     const fixture = TestBed.createComponent(CreateUserComponent);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelectorAll('input[type=password]').length).toBe(2);
+    expect(fixture.nativeElement.querySelectorAll('input[type=password]').length).toBe(0);
     expect(fixture.nativeElement.textContent).toContain('Customer');
     expect(fixture.nativeElement.textContent).not.toContain('Administrator');
     validCreate(fixture.componentInstance);

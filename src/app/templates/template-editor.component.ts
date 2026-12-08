@@ -68,7 +68,25 @@ export class TemplateEditorComponent implements OnInit, OnDestroy {
   get isSms(): boolean {
     return this.form?.get('type').value === 2;
   }
+  get isEmail(): boolean {
+    return this.form?.get('type').value === 1;
+  }
   get parameterLabels(): string[] {
+    if (this.isEmail && this.form?.get('entity').value === 2) {
+      return ['{{contactName}}', '{{organisationName}}', '{{username}}', '{{temporaryPassword}}'].filter((label) =>
+        label.toLowerCase().includes(this.parameterSearch.toLowerCase()),
+      );
+    }
+    if (this.isEmail) {
+      return [
+        '{{display_name}}',
+        '{{firstname}}',
+        '{{middlename}}',
+        '{{lastname}}',
+        '{{loanId}}',
+        '{{loanTransactionId}}',
+      ].filter((label) => label.toLowerCase().includes(this.parameterSearch.toLowerCase()));
+    }
     const labels =
       this.form?.get('entity').value === 0
         ? clientParameterLabels
@@ -220,11 +238,13 @@ export class TemplateEditorComponent implements OnInit, OnDestroy {
       type: value.type,
       name: value.name.trim(),
       text: value.text,
-      mappers: value.mappers.map((mapper: any, index: number) => ({
-        mappersorder: index,
-        mapperskey: mapper.mapperskey.trim(),
-        mappersvalue: mapper.mappersvalue.trim(),
-      })),
+      mappers: this.isEmail
+        ? []
+        : value.mappers.map((mapper: any, index: number) => ({
+            mappersorder: index,
+            mapperskey: mapper.mapperskey.trim(),
+            mappersvalue: mapper.mappersvalue.trim(),
+          })),
     };
     this.pending = true;
     const request =

@@ -1,120 +1,57 @@
-<div class="container" fxLayout="row"  fxLayoutAlign="space-between" fxLayoutGap.lt-md="4%" fxLayout.lt-md="column">
-
-  <div fxFlex="46%">
-
-    <mat-card class="shadow-none">
-
-      <mat-card-content>
-
-        <div fxLayout="row wrap" class="content">
-
-          <div fxFlex="50%" class="mat-body-strong">
-            ID
-          </div>
-
-          <div fxFlex="50%">
-            {{ auditTrailData.id }}
-          </div>
-
-          <div fxFlex="50%" class="mat-body-strong">
-            Status
-          </div>
-
-          <div fxFlex="50%">
-            {{ auditTrailData.processingResult }}
-          </div>
-
-          <div fxFlex="50%" class="mat-body-strong">
-            User
-          </div>
-
-          <div fxFlex="50%">
-            {{ auditTrailData.maker }}
-          </div>
-
-          <div fxFlex="50%" class="mat-body-strong">
-            Action
-          </div>
-
-          <div fxFlex="50%">
-            {{ auditTrailData.actionName }}
-          </div>
-
-          <div fxFlex="50%" class="mat-body-strong">
-            Entity
-          </div>
-
-          <div fxFlex="50%">
-            {{ auditTrailData.entityName }}
-          </div>
-
-          <div fxFlex="50%" class="mat-body-strong">
-            Resource ID
-          </div>
-
-          <div fxFlex="50%">
-            {{ auditTrailData.resourceId }}
-          </div>
-
-          <div fxFlex="50%" class="mat-body-strong">
-            Date
-          </div>
-
-          <div fxFlex="50%">
-            {{ auditTrailData.madeOnDate  | dateFormat }}
-          </div>
-
-          <div fxFlex="50%" class="mat-body-strong" *ngIf="auditTrailData.officeName">
-            Office
-          </div>
-
-          <div fxFlex="50%" *ngIf="auditTrailData.officeName">
-            {{ auditTrailData.officeName }}
-          </div>
-
-          <div fxFlex="50%" class="mat-body-strong" *ngIf="auditTrailData.savingsAccountNo">
-            Savings Account No
-          </div>
-
-          <div fxFlex="50%" *ngIf="auditTrailData.savingsAccountNo">
-            {{ auditTrailData.savingsAccountNo }}
-          </div>
-
-          <div fxFlex="50%" class="mat-body-strong" *ngIf="auditTrailData.groupLevelName">
-            Group Level
-          </div>
-
-          <div fxFlex="50%" *ngIf="auditTrailData.groupLevelName">
-            {{ auditTrailData.groupLevelName }}
-          </div>
-
+<section class="audit-workspace">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">OPERATIONS / OVERSIGHT</p>
+      <h1>Audit record<span>.</span></h1>
+      <p>Review who made this change and the recorded approval outcome.</p>
+    </div>
+    <a class="bc-button bc-button-secondary" routerLink=".."
+      ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Audit history</a
+    >
+  </header>
+  <div class="audit-detail">
+    <section class="bc-panel">
+      <header class="bc-panel-heading"><h2>Record summary</h2></header>
+      <dl>
+        <ng-container *ngFor="let field of fields"
+          ><dt>{{ field.label }}</dt>
+          <dd>{{ audit[field.key] ?? '—' }}</dd></ng-container
+        >
+        <dt>Made on</dt>
+        <dd>{{ audit.madeOnDate ? (audit.madeOnDate | dateFormat) : '—' }}</dd>
+        <dt>Checked on</dt>
+        <dd>{{ audit.checkedOnDate ? (audit.checkedOnDate | dateFormat) : '—' }}</dd>
+      </dl>
+    </section>
+    <section class="bc-panel">
+      <header class="bc-panel-heading">
+        <div>
+          <h2>Recorded changes</h2>
+          <p>Credential fields are hidden in this view.</p>
         </div>
-
-      </mat-card-content>
-
-    </mat-card>
-
+      </header>
+      <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+      <div class="audit-table-scroll" role="region" aria-label="Recorded changes" tabindex="0">
+        <table class="bc-table">
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Recorded value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let entry of entries">
+              <td>{{ entry.name }}</td>
+              <td>
+                <pre class="audit-value">{{ entry.value }}</pre>
+              </td>
+            </tr>
+            <tr *ngIf="!entries.length">
+              <td colspan="2">{{ error ? 'Command details unavailable.' : 'No field changes were recorded.' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </div>
-
-  <div fxFlex="46%">
-
-    <table mat-table [dataSource]="dataSource" matSort>
-
-      <ng-container matColumnDef="command">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Command </th>
-        <td mat-cell *matCellDef="let auditTrailCommand"> {{ auditTrailCommand.command }} </td>
-      </ng-container>
-
-      <ng-container matColumnDef="commandValue">
-        <th mat-header-cell *matHeaderCellDef> Command Value </th>
-        <td mat-cell *matCellDef="let auditTrailCommand" class="column-value-wrapper"> {{ auditTrailCommand.commandValue }} </td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-
-    </table>
-
-  </div>
-
-</div>
+</section>

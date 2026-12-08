@@ -1,0 +1,100 @@
+<section class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION / SERVICE CONNECTIONS</p>
+      <h1>{{edit?'Edit ':''}}{{title}}<span>.</span></h1>
+      <p>{{description}}</p>
+    </div>
+    <div class="provider-actions">
+      <button type="button" class="bc-button bc-button-secondary" [disabled]="pending||confirming" (click)="cancel()">
+        <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>{{edit?'Service details':'External services'}}</button
+      ><button
+        type="button"
+        class="bc-button bc-button-secondary"
+        [disabled]="loading||pending||confirming||(edit&&changes.length>0&&!uncertain&&!notice)"
+        (click)="load()"
+      >
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Reload</button
+      ><a *ngIf="!edit&&canUpdate&&loaded&&!locked" routerLink="edit" class="bc-button bc-button-primary"
+        ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit settings</a
+      >
+    </div>
+  </header>
+  <p *ngIf="loading" role="status">Loading service settings…</p>
+  <p *ngIf="error" role="alert" class="bc-alert">{{error}}</p>
+  <p *ngIf="notice" role="status" class="provider-notice">{{notice}}</p>
+  <section class="bc-panel" *ngIf="loaded">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Connection settings</h2>
+        <p>
+          {{edit?'Leave stored keys blank to keep them. Only changed fields are submitted.':'Stored keys are hidden.'}}
+        </p>
+      </div>
+    </header>
+    <div class="table-scroll" *ngIf="!edit">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th>Setting</th>
+            <th>Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let field of fields">
+            <td><strong>{{field.label}}</strong></td>
+            <td>{{showValue(field)}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <form *ngIf="edit" (ngSubmit)="review(reviewDialog)" novalidate>
+      <fieldset class="provider-fields" [disabled]="locked||!canUpdate">
+        <label *ngFor="let field of fields" class="bc-field"
+          ><span>{{field.label}}{{field.type==='secret'&&field.stored?'':' *'}}</span
+          ><input
+            class="bc-input"
+            [name]="field.name"
+            [(ngModel)]="field.value"
+            [type]="field.type==='secret'?'password':'text'"
+            [attr.inputmode]="field.type==='port'?'numeric':null"
+            [autocomplete]="field.type==='secret'?'new-password':'off'"
+            [attr.aria-describedby]="field.name+'-hint'"
+            [attr.aria-label]="field.label+(field.type==='secret'&&field.stored?'':' *')"
+            [attr.aria-invalid]="fieldError(field)?true:null"
+          /><small [id]="field.name+'-hint'"
+            >{{field.type==='secret'&&field.stored&&!field.value?'Stored key will be kept.':fieldError(field)}}</small
+          ></label
+        >
+      </fieldset>
+      <div class="provider-footer">
+        <button type="button" class="bc-button bc-button-secondary" [disabled]="pending||confirming" (click)="cancel()">
+          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+        ><button
+          type="submit"
+          class="bc-button bc-button-primary"
+          [disabled]="locked||!canUpdate||!valid||!changes.length"
+        >
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{pending?'Saving…':'Review settings'}}
+        </button>
+      </div>
+    </form>
+  </section>
+</section>
+<ng-template #reviewDialog
+  ><div class="provider-dialog">
+    <h2>Review service settings</h2>
+    <p>{{title}} · {{changes.length}} changed fields</p>
+    <ul>
+      <li *ngFor="let field of changes">{{field.label}}{{field.type==='secret'?' — replace stored key':''}}</li>
+    </ul>
+    <p>These settings will be used by the configured service. No test message or file is sent by this form.</p>
+    <div class="provider-footer">
+      <button type="button" class="bc-button bc-button-secondary" (click)="closeReview(false)">
+        <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Keep editing</button
+      ><button type="button" class="bc-button bc-button-primary" (click)="closeReview(true)">
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Save settings
+      </button>
+    </div>
+  </div></ng-template
+>

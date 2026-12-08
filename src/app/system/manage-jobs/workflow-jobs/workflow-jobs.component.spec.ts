@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { of, Subject, throwError } from 'rxjs';
@@ -34,7 +34,7 @@ describe('Workflow job editor safeguards', () => {
         ),
       putWorkflowJobSteps: jasmine.createSpy().and.returnValue(save),
     };
-    dialog = { open: jasmine.createSpy().and.returnValue({ afterClosed: () => confirm }) };
+    dialog = { open: jasmine.createSpy().and.returnValue({ afterClosed: () => confirm, close: jasmine.createSpy() }) };
     await TestBed.configureTestingModule({
       imports: [CommonModule, ReactiveFormsModule],
       declarations: [WorkflowJobsComponent],
@@ -186,4 +186,52 @@ describe('Workflow job editor safeguards', () => {
     confirm.next({ confirm: true });
     expect(service.putWorkflowJobSteps).not.toHaveBeenCalled();
   });
+  it('rechecks update permission after confirmation', () => {
+    component.move(0, 1);
+    component.saveChanges();
+    permissions = ['READ_SCHEDULER'];
+    confirm.next({ confirm: true });
+    expect(service.putWorkflowJobSteps).not.toHaveBeenCalled();
+    expect(component.pending).toBe(false);
+  });
+  it('rejects a changed workflow selection after confirmation', () => {
+    component.move(0, 1);
+    component.saveChanges();
+    component.jobName.setValue('SAVINGS_COB');
+    confirm.next({ confirm: true });
+    expect(service.putWorkflowJobSteps).not.toHaveBeenCalled();
+    expect(component.pending).toBe(false);
+  });
+  it('rejects a draft changed outside the locked controls', () => {
+    component.move(0, 1);
+    component.saveChanges();
+    component.jobStepsData[0].stepName = 'THIRD';
+    confirm.next({ confirm: true });
+    expect(service.putWorkflowJobSteps).not.toHaveBeenCalled();
+  });
+  it('unlocks a stalled save while retaining edits and blocking blind retry', fakeAsync(() => {
+    component.move(0, 1);
+    component.saveChanges();
+    confirm.next({ confirm: true });
+    tick(30001);
+    expect(component.pending).toBe(false);
+    expect(component.error).toContain('retained');
+    component.saveChanges();
+    expect(service.putWorkflowJobSteps).toHaveBeenCalledTimes(1);
+  }));
+  it('releases loading when workflow names never arrive', fakeAsync(() => {
+    service.getWorkflowJobNames.and.returnValue(new Subject());
+    component.refresh();
+    tick(30001);
+    expect(component.loading).toBe(false);
+    expect(component.loaded).toBe(false);
+    expect(component.error).toContain('Refresh');
+  }));
+  it('releases loading when one step request stalls', fakeAsync(() => {
+    service.getWorkflowJobSteps.and.returnValue(new Subject());
+    component.selectJob();
+    tick(30001);
+    expect(component.loading).toBe(false);
+    expect(component.loaded).toBe(false);
+  }));
 });

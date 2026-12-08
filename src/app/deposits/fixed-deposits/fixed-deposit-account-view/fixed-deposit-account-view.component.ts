@@ -7,7 +7,6 @@ import { of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
 /** Custom Dialogs */
-import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
 import { CalculateInterestDialogComponent } from './custom-dialogs/calculate-interest-dialog/calculate-interest-dialog.component';
 import { PostInterestDialogComponent } from './custom-dialogs/post-interest-dialog/post-interest-dialog.component';
 import { ToggleWithholdTaxDialogComponent } from './custom-dialogs/toggle-withhold-tax-dialog/toggle-withhold-tax-dialog.component';
@@ -38,6 +37,8 @@ export class FixedDepositAccountViewComponent implements OnInit {
   isBancroDetailsLoading = false;
   /** Stores non-blocking Bancro details load errors */
   bancroDetailsError: string | null = null;
+  eventPage = 0;
+  readonly eventPageSize = 10;
   /** Savings Data Tables */
   savingsDatatables: any;
   /** Button Configurations */
@@ -76,6 +77,70 @@ export class FixedDepositAccountViewComponent implements OnInit {
       this.fixedDepositsAccountData = data.fixedDepositsAccountData;
       this.savingsDatatables = data.savingsDatatables;
     });
+  }
+
+  get events(): any[] {
+    return this.bancroDetails?.events || [];
+  }
+  get actionGroups(): { message: string; options: { name: string; disabled?: boolean; message?: string }[] }[] {
+    const groups = new Map<string, { name: string; disabled?: boolean; message?: string }[]>();
+    for (const option of this.buttonConfig?.options || []) {
+      const message = option.disabled ? option.message || 'Unavailable for this account.' : '';
+      if (!groups.has(message)) {
+        groups.set(message, []);
+      }
+      groups.get(message).push(option);
+    }
+    return Array.from(groups, ([message, options]) => ({ message, options })).sort(
+      (a, b) => Number(!!a.message) - Number(!!b.message),
+    );
+  }
+  get visibleEvents(): any[] {
+    return this.events.slice(this.eventPage * this.eventPageSize, (this.eventPage + 1) * this.eventPageSize);
+  }
+  canRetryEvent(event: any): boolean {
+    return event.eventStatus !== 'REVERSED' && ['FAILED', 'PENDING'].includes(event.accountingStatus);
+  }
+  canCancelEvent(event: any): boolean {
+    return (
+      this.canRetryEvent(event) &&
+      event.eventType !== 'changeInterestRate' &&
+      [true, 1].includes(event.requiresAccountingPosting) &&
+      [false, 0].includes(event.hasNativeMovements) &&
+      event.nativeSyncStatus !== 'POSTED'
+    );
+  }
+  eventLabel(value: string): string {
+    return (value || 'Unknown').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ');
+  }
+  canReviewReversal(event: any): boolean {
+    return (
+      this.fixedDepositsAccountData.status?.value === 'Active' &&
+      this.events.find((item) => item.eventStatus !== 'REVERSED') === event &&
+      event.eventType !== 'changeInterestRate' &&
+      event.accountingStatus === 'POSTED' &&
+      event.nativeSyncStatus === 'POSTED' &&
+      [true, 1].includes(event.hasNativeMovements)
+    );
+  }
+  reviewReversal(event: any): void {
+    if (this.events.includes(event) && this.canReviewReversal(event)) {
+      this.handleBancroCommand('reverseBancroEvent', event);
+    }
+  }
+  eventOutcome(event: any): string {
+    if (event.eventStatus === 'REVERSED' || ['REVERSED', 'POSTED', 'NOT_REQUIRED'].includes(event.accountingStatus)) {
+      return event.accountingLastResult || event.note || 'Completed';
+    }
+    return (
+      event.accountingErrorMessage || event.nativeSyncErrorMessage || event.accountingLastResult || event.note || '—'
+    );
+  }
+  recoverEvent(event: any, cancel: boolean = false): void {
+    if (!this.events.includes(event) || !(cancel ? this.canCancelEvent(event) : this.canRetryEvent(event))) {
+      return;
+    }
+    this.handleBancroCommand(cancel ? 'reverseBancroEvent' : 'retryAccounting', event);
   }
 
   ngOnInit() {
@@ -129,92 +194,148 @@ export class FixedDepositAccountViewComponent implements OnInit {
    * Customer-facing current FD balance. Bancro-enabled accounts use the adjusted principal balance
    * so top-ups and principal liquidations do not leave the header/performance values stale.
    */
+  actionIcon(action: string): string {
+    const icons: Record<string, string> = {
+      'Premature Close': 'unlock',
+      Close: 'lock',
+      'Calculate Interest': 'table',
+      'Modify Application': 'edit',
+      Approve: 'check',
+      'Undo Approval': 'undo',
+      Activate: 'check-circle',
+      Reject: 'times',
+      'Withdraw By Client': 'arrow-left',
+      Delete: 'trash',
+      'Add Charge': 'plus',
+      'Post Interest': 'coins',
+      'Download Deal Certificate': 'download',
+      'Pay Upfront Interest': 'coins',
+      'Liquidate Interest': 'coins',
+      'Liquidate Principal': 'arrow-right',
+      'Liquidate Principal + Interest': 'exchange-alt',
+      'Top Up Principal': 'plus',
+      'Change Interest Rate': 'chart-line',
+      'Post Accounting': 'book',
+      'Retry Accounting': 'history',
+      'Reverse Bancro Event': 'undo',
+    };
+    return icons[action] || 'file-alt';
+  }
+
+  get displayCurrentPrincipal(): any {
+    if (this.fixedDepositsAccountData?.status?.closed || this.fixedDepositsAccountData?.status?.prematureClosed) {
+      return 0;
+    }
+    return (
+      this.bancroDetails?.currentPrincipalBalance ??
+      this.bancroDetails?.principalBalance ??
+      this.fixedDepositsAccountData?.depositAmount ??
+      0
+    );
+  }
+
   get displayCurrentBalance(): any {
     if (!this.fixedDepositsAccountData?.status?.active) {
-      return this.fixedDepositsAccountData?.summary?.accountBalance ?? this.fixedDepositsAccountData?.accountBalance ?? 0;
+      return (
+        this.fixedDepositsAccountData?.summary?.accountBalance ?? this.fixedDepositsAccountData?.accountBalance ?? 0
+      );
     }
-    return this.bancroDetails?.principalBalance
-      ?? this.bancroDetails?.currentPrincipalBalance
-      ?? this.fixedDepositsAccountData?.summary?.accountBalance
-      ?? this.fixedDepositsAccountData?.accountBalance
-      ?? this.fixedDepositsAccountData?.depositAmount
-      ?? 0;
+    return (
+      this.bancroDetails?.principalBalance ??
+      this.bancroDetails?.currentPrincipalBalance ??
+      this.fixedDepositsAccountData?.summary?.accountBalance ??
+      this.fixedDepositsAccountData?.accountBalance ??
+      this.fixedDepositsAccountData?.depositAmount ??
+      0
+    );
   }
 
   /** Original booked deposit amount. */
   get displayOriginalDepositAmount(): any {
-    return this.bancroDetails?.depositAmount
-      ?? this.bancroDetails?.originalDepositAmount
-      ?? this.fixedDepositsAccountData?.depositAmount
-      ?? 0;
+    return (
+      this.bancroDetails?.depositAmount ??
+      this.bancroDetails?.originalDepositAmount ??
+      this.fixedDepositsAccountData?.depositAmount ??
+      0
+    );
   }
 
   /** Adjusted current principal/total deposit value after Bancro top-ups and liquidations. */
   get displayTotalDeposits(): any {
-    return this.bancroDetails?.totalDeposits
-      ?? this.fixedDepositsAccountData?.summary?.totalDeposits
-      ?? (Number(this.displayOriginalDepositAmount) + Number(this.bancroDetails?.principalTopupAmount ?? 0));
+    return (
+      this.bancroDetails?.totalDeposits ??
+      this.fixedDepositsAccountData?.summary?.totalDeposits ??
+      Number(this.displayOriginalDepositAmount) + Number(this.bancroDetails?.principalTopupAmount ?? 0)
+    );
   }
 
   /** Maturity amount shown to customers. Bancro-enabled accounts use the net maturity amount. */
   get displayMaturityAmount(): any {
-    return this.bancroDetails?.netMaturityAmount
-      ?? this.bancroDetails?.maturityAmount
-      ?? this.fixedDepositsAccountData?.maturityAmount
-      ?? 0;
+    return (
+      this.bancroDetails?.netMaturityAmount ??
+      this.bancroDetails?.maturityAmount ??
+      this.fixedDepositsAccountData?.maturityAmount ??
+      0
+    );
   }
 
   get displayNetMaturityAmount(): any {
-    return this.bancroDetails?.netMaturityAmount
-      ?? this.fixedDepositsAccountData?.netMaturityAmount
-      ?? this.fixedDepositsAccountData?.maturityAmount
-      ?? 0;
+    return (
+      this.bancroDetails?.netMaturityAmount ??
+      this.fixedDepositsAccountData?.netMaturityAmount ??
+      this.fixedDepositsAccountData?.maturityAmount ??
+      0
+    );
   }
 
   get displayPrincipalAndInterestAmountAtMaturity(): any {
-    return this.bancroDetails?.principalAndInterestAmountAtMaturity
-      ?? this.fixedDepositsAccountData?.principalAndInterestAmountAtMaturity
-      ?? this.fixedDepositsAccountData?.maturityAmount
-      ?? 0;
+    return (
+      this.bancroDetails?.principalAndInterestAmountAtMaturity ??
+      this.fixedDepositsAccountData?.principalAndInterestAmountAtMaturity ??
+      this.fixedDepositsAccountData?.maturityAmount ??
+      0
+    );
   }
 
   get displayInterestAmountAtMaturity(): any {
-    return this.bancroDetails?.interestAmountAtMaturity
-      ?? this.fixedDepositsAccountData?.interestAmountAtMaturity
-      ?? 0;
+    return this.bancroDetails?.interestAmountAtMaturity ?? this.fixedDepositsAccountData?.interestAmountAtMaturity ?? 0;
   }
 
   get displayWithholdTaxAmountAtMaturity(): any {
-    return this.bancroDetails?.withholdTaxAmountAtMaturity
-      ?? this.fixedDepositsAccountData?.withholdTaxAmountAtMaturity
-      ?? 0;
+    return (
+      this.bancroDetails?.withholdTaxAmountAtMaturity ?? this.fixedDepositsAccountData?.withholdTaxAmountAtMaturity ?? 0
+    );
   }
 
   get displayTotalInterestEarned(): any {
-    return this.bancroDetails?.totalInterestEarned
-      ?? this.bancroDetails?.interestAmountAtMaturity
-      ?? this.bancroDetails?.availableInterestAmount
-      ?? this.fixedDepositsAccountData?.summary?.totalInterestEarned
-      ?? 0;
+    return (
+      this.bancroDetails?.totalInterestEarned ??
+      this.bancroDetails?.interestAmountAtMaturity ??
+      this.bancroDetails?.availableInterestAmount ??
+      this.fixedDepositsAccountData?.summary?.totalInterestEarned ??
+      0
+    );
   }
 
   get hasBancroPrincipalAdjustments(): boolean {
-    return !!this.bancroDetails
-      && (Number(this.bancroDetails?.principalTopupAmount || 0) !== 0
-        || Number(this.bancroDetails?.principalLiquidatedAmount || 0) !== 0);
+    return (
+      !!this.bancroDetails &&
+      (Number(this.bancroDetails?.principalTopupAmount || 0) !== 0 ||
+        Number(this.bancroDetails?.principalLiquidatedAmount || 0) !== 0)
+    );
   }
-
-
 
   /**
    * Original Fineract product/account interest rate from the generic fixed deposit endpoint.
    * This remains the base/product chart rate and is kept for backward compatibility.
    */
   get displayOriginalInterestRate(): any {
-    return this.fixedDepositsAccountData?.nominalAnnualInterestRate
-      ?? this.fixedDepositsAccountData?.interestRate
-      ?? this.fixedDepositsAccountData?.annualInterestRate
-      ?? null;
+    return (
+      this.fixedDepositsAccountData?.nominalAnnualInterestRate ??
+      this.fixedDepositsAccountData?.interestRate ??
+      this.fixedDepositsAccountData?.annualInterestRate ??
+      null
+    );
   }
 
   /**
@@ -239,8 +360,14 @@ export class FixedDepositAccountViewComponent implements OnInit {
     const bancroRate = this.resolveBancroInterestRate();
     const originalRate = this.displayOriginalInterestRate;
 
-    if (bancroRate === null || bancroRate === undefined || bancroRate === ''
-        || originalRate === null || originalRate === undefined || originalRate === '') {
+    if (
+      bancroRate === null ||
+      bancroRate === undefined ||
+      bancroRate === '' ||
+      originalRate === null ||
+      originalRate === undefined ||
+      originalRate === ''
+    ) {
       return false;
     }
 
@@ -251,7 +378,9 @@ export class FixedDepositAccountViewComponent implements OnInit {
    * Returns Bancro rate history/schedule rows in a defensive way because backend response names may evolve.
    */
   get bancroRateChanges(): any[] {
-    if (!this.bancroDetails) { return []; }
+    if (!this.bancroDetails) {
+      return [];
+    }
 
     const candidates = [
       'rateSchedule',
@@ -260,7 +389,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
       'interestRateSchedules',
       'rateChanges',
       'rateChangeHistory',
-      'rateHistory'
+      'rateHistory',
     ];
 
     for (const key of candidates) {
@@ -277,7 +406,9 @@ export class FixedDepositAccountViewComponent implements OnInit {
    * Resolves the Bancro current/effective interest rate from direct fields or from the latest rate schedule row.
    */
   private resolveBancroInterestRate(): any {
-    if (!this.bancroDetails) { return null; }
+    if (!this.bancroDetails) {
+      return null;
+    }
 
     const directFields = [
       'currentAnnualInterestRate',
@@ -288,7 +419,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
       'annualInterestRate',
       'currentInterestRate',
       'effectiveInterestRate',
-      'interestRate'
+      'interestRate',
     ];
 
     for (const field of directFields) {
@@ -299,7 +430,9 @@ export class FixedDepositAccountViewComponent implements OnInit {
     }
 
     const rateRows = this.bancroRateChanges;
-    if (!rateRows.length) { return null; }
+    if (!rateRows.length) {
+      return null;
+    }
 
     const sortedRows = [...rateRows].sort((a: any, b: any) => {
       const aDate = this.resolveRateEffectiveDate(a);
@@ -308,7 +441,9 @@ export class FixedDepositAccountViewComponent implements OnInit {
     });
 
     const today = new Date();
-    const effectiveRows = sortedRows.filter((row: any) => this.resolveRateEffectiveDate(row).getTime() <= today.getTime());
+    const effectiveRows = sortedRows.filter(
+      (row: any) => this.resolveRateEffectiveDate(row).getTime() <= today.getTime(),
+    );
     const selected = effectiveRows.length ? effectiveRows[effectiveRows.length - 1] : sortedRows[sortedRows.length - 1];
 
     return this.resolveRateValue(selected);
@@ -318,7 +453,9 @@ export class FixedDepositAccountViewComponent implements OnInit {
    * Resolves a rate value from a Bancro rate schedule/history row.
    */
   resolveRateValue(row: any): any {
-    if (!row) { return null; }
+    if (!row) {
+      return null;
+    }
 
     const fields = [
       'newAnnualInterestRate',
@@ -326,7 +463,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
       'currentAnnualInterestRate',
       'effectiveAnnualInterestRate',
       'rate',
-      'interestRate'
+      'interestRate',
     ];
 
     for (const field of fields) {
@@ -343,19 +480,20 @@ export class FixedDepositAccountViewComponent implements OnInit {
    * Resolves an effective date from a Bancro rate schedule/history row.
    */
   resolveRateEffectiveDateText(row: any): any {
-    if (!row) { return null; }
+    if (!row) {
+      return null;
+    }
 
-    return row.effectiveDate
-      ?? row.effectiveFromDate
-      ?? row.effective_from_date
-      ?? row.startDate
-      ?? row.createdDate
-      ?? null;
+    return (
+      row.effectiveDate ?? row.effectiveFromDate ?? row.effective_from_date ?? row.startDate ?? row.createdDate ?? null
+    );
   }
 
   private resolveRateEffectiveDate(row: any): Date {
     const rawDate = this.resolveRateEffectiveDateText(row);
-    if (!rawDate) { return new Date(0); }
+    if (!rawDate) {
+      return new Date(0);
+    }
 
     if (Array.isArray(rawDate) && rawDate.length >= 3) {
       return new Date(rawDate[0], rawDate[1] - 1, rawDate[2]);
@@ -370,6 +508,9 @@ export class FixedDepositAccountViewComponent implements OnInit {
    * @param {string} name action name.
    */
   doAction(name: string) {
+    if (this.buttonConfig?.options.some((option) => option.name === name && option.disabled)) {
+      return;
+    }
     switch (name) {
       case 'Approve':
       case 'Reject':
@@ -437,23 +578,30 @@ export class FixedDepositAccountViewComponent implements OnInit {
    * Failure here is intentionally non-blocking so the generic Fineract fixed deposit page still works.
    */
   fetchBancroDetails() {
-    if (!this.fixedDepositsAccountData?.id) { return; }
+    if (!this.fixedDepositsAccountData?.id) {
+      return;
+    }
 
     this.isBancroDetailsLoading = true;
     this.bancroDetailsError = null;
 
-    this.fixedDepositsService.getBancroDetails(this.fixedDepositsAccountData.id)
+    this.fixedDepositsService
+      .getBancroDetails(this.fixedDepositsAccountData.id)
       .pipe(
         catchError((error: any) => {
-          this.bancroDetailsError = error?.error?.defaultUserMessage || error?.error?.developerMessage || 'Bancro details are not available.';
+          this.bancroDetailsError =
+            error?.error?.defaultUserMessage || error?.error?.developerMessage || 'Bancro details are not available.';
           return of(null);
-        })
+        }),
       )
       .subscribe((response: any) => {
         this.isBancroDetailsLoading = false;
-        if (!response) { return; }
+        if (!response) {
+          return;
+        }
 
         this.bancroDetails = response;
+        this.eventPage = Math.min(this.eventPage, Math.max(0, Math.ceil(this.events.length / this.eventPageSize) - 1));
         this.fixedDepositsAccountData.bancroDetails = response;
         this.setConditionalButtons();
         this.buttonConfig.applyBancroCapabilities(response);
@@ -464,14 +612,18 @@ export class FixedDepositAccountViewComponent implements OnInit {
    * Deletes Fixed Deposits Account.
    */
   private deleteFixedDepositsAccount() {
-    const deleteFixedDepositsAccountDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `fixed deposit account with id: ${this.fixedDepositsAccountData.id}` },
+    const deleteFixedDepositsAccountDialogRef = this.dialog.open(BancroCommandDialogComponent, {
+      width: '560px',
+      maxWidth: '94vw',
+      data: {
+        command: 'deleteApplication',
+        title: 'Delete submitted application',
+        accountId: this.fixedDepositsAccountData.id,
+      },
     });
     deleteFixedDepositsAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
-        this.fixedDepositsService.deleteFixedDepositsAccount(this.fixedDepositsAccountData.id).subscribe(() => {
-          this.router.navigate(['../../'], { relativeTo: this.route });
-        });
+      if (response?.completed) {
+        this.router.navigate(['/clients', this.fixedDepositsAccountData.clientId, 'general']);
       }
     });
   }
@@ -519,64 +671,54 @@ export class FixedDepositAccountViewComponent implements OnInit {
    * Opens the reusable Bancro command modal and posts the command to the Bancro endpoint.
    * @param command Bancro command.
    */
-  private handleBancroCommand(command: string) {
+  private handleBancroCommand(command: string, event?: any) {
     const availability = this.bancroDetails?.commandAvailability?.[command];
     if (availability && availability.available === false) {
-      this.snackBar.open(availability.reason || 'This Bancro action is not currently available for this fixed deposit.', 'Close', { duration: 7000 });
+      this.snackBar.open(
+        availability.reason || 'This Bancro action is not currently available for this fixed deposit.',
+        'Close',
+        { duration: 7000 },
+      );
       return;
     }
 
     if (command === 'payUpfrontInterest' && this.bancroDetails?.upfrontInterestAlreadyTriggered) {
-      this.snackBar.open(this.bancroDetails?.payUpfrontInterestBlockReason || 'Upfront interest has already been triggered for this fixed deposit.', 'Close', { duration: 7000 });
+      this.snackBar.open(
+        this.bancroDetails?.payUpfrontInterestBlockReason ||
+          'Upfront interest has already been triggered for this fixed deposit.',
+        'Close',
+        { duration: 7000 },
+      );
       return;
     }
 
-    const title = this.commandTitles[command] ?? command;
+    const title =
+      event && command === 'reverseBancroEvent'
+        ? this.canCancelEvent(event)
+          ? 'Cancel unposted event'
+          : 'Reverse posted movement'
+        : this.commandTitles[command] ?? command;
     const dialogRef = this.dialog.open(BancroCommandDialogComponent, {
-      width: '540px',
+      width: '620px',
+      maxWidth: '94vw',
       data: {
         command,
         title,
         accountId: this.fixedDepositsAccountData.id,
-        bancroDetails: this.bancroDetails
-      }
+        bancroDetails: this.bancroDetails,
+        activatedOnDate: this.fixedDepositsAccountData.timeline?.activatedOnDate,
+        eventId: event?.id,
+        postedReversal: !!event && this.canReviewReversal(event),
+      },
     });
 
     dialogRef.afterClosed().subscribe((result: any) => {
-      if (result?.confirm) {
-        const payload = { ...result.payload };
-        delete payload.command;
-        delete payload.accountId;
-
-        this.fixedDepositsService.executeBancroCommand(this.fixedDepositsAccountData.id, command, payload).subscribe({
-          next: (response: any) => {
-            if (response?.succeeded === false || response?.status === 'ALREADY_TRIGGERED' || response?.alreadyTriggered === true) {
-              this.snackBar.open(response?.message || 'This Bancro command was not processed.', 'Close', { duration: 8000 });
-              this.fetchBancroDetails();
-              return;
-            }
-
-            const accountingStatus = response?.accountingStatus || response?.accounting?.accountingStatus;
-            const accountingError = response?.accounting?.error || response?.accountingErrorMessage;
-            if (accountingStatus === 'FAILED') {
-              this.snackBar.open(
-                accountingError || 'Bancro command was recorded, but accounting posting failed and can be retried.',
-                'Close',
-                { duration: 8000 }
-              );
-            } else {
-              this.snackBar.open('Bancro fixed deposit command completed.', 'Close', { duration: 4000 });
-            }
-            this.reload();
-          },
-          error: (error: any) => {
-            const message = error?.error?.defaultUserMessage
-              || error?.error?.developerMessage
-              || error?.error?.errors?.[0]?.defaultUserMessage
-              || 'Bancro fixed deposit command failed.';
-            this.snackBar.open(message, 'Close', { duration: 8000 });
-          }
-        });
+      this.fetchBancroDetails();
+      if (result?.completed) {
+        this.snackBar.open(result.message, 'Close', { duration: 5000 });
+      }
+      if (result?.refresh) {
+        this.reload();
       }
     });
   }

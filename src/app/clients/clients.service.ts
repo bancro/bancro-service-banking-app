@@ -266,12 +266,24 @@ export class ClientsService {
     return this.http.get(`/clients/${clientId}/identifiers`);
   }
 
+  getClientIdentifiersWithEvidence(clientId: string): Observable<any[]> {
+    return this.getClientIdentifiers(clientId).pipe(switchMap((rows: any[]) => rows.length ?
+      forkJoin(rows.map(row => this.getClientIdentificationDocuments(row.id).pipe(
+        map(documents => ({ ...row, documents })),
+        catchError(() => of({ ...row, documents: [], evidenceUnavailable: true }))
+      ))) : of([])));
+  }
+
   getClientIdentifierTemplate(clientId: string) {
     return this.http.get(`/clients/${clientId}/identifiers/template`);
   }
 
   addClientIdentifier(clientId: string, identifierData: any) {
     return this.http.post(`/clients/${clientId}/identifiers`, identifierData);
+  }
+
+  updateClientIdentifier(clientId: string, identifierId: string, identifierData: any) {
+    return this.http.put(`/clients/${clientId}/identifiers/${identifierId}`, identifierData);
   }
 
   deleteClientIdentifier(clientId: string, identifierId: string) {

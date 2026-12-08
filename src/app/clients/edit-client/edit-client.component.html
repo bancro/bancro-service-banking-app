@@ -1,201 +1,203 @@
-<div class="container">
-
-  <mat-card class="shadow-none">
-
-    <form [formGroup]="editClientForm">
-
-      <mat-card-content>
-
-        <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>Office</mat-label>
-            <mat-select required formControlName="officeId">
-              <mat-option *ngFor="let office of officeOptions" [value]="office.id">
-                {{ office.name }}
-              </mat-option>
-            </mat-select>
-            <mat-error *ngIf="editClientForm.controls.officeId.hasError('required')">
-              Office is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>Legal Form</mat-label>
-            <mat-select formControlName="legalFormId">
-              <mat-option *ngFor="let legalForm of legalFormOptions" [value]="legalForm.id">
-                {{ legalForm.value }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>Account No</mat-label>
-            <input matInput formControlName="accountNo">
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>Staff</mat-label>
-            <mat-select formControlName="staffId">
-              <mat-option *ngFor="let staff of staffOptions" [value]="staff.id">
-                {{ staff.displayName }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  *ngIf="editClientForm.contains('fullname')" fxFlex="48%">
-            <mat-label>{{ legalFormId === 1 ? 'Name' : 'Entity Name' }}</mat-label>
-            <input matInput required formControlName="fullname">
-            <mat-error *ngIf="editClientForm.controls.fullname.hasError('required')">
-              Client name is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  *ngIf="editClientForm.contains('firstname')" fxFlex="48%">
-            <mat-label>First Name</mat-label>
-            <input matInput required formControlName="firstname">
-            <mat-error *ngIf="editClientForm.controls.firstname.hasError('required')">
-              Client first name is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  *ngIf="editClientForm.contains('middlename')" fxFlex="48%">
-            <mat-label>Middle Name</mat-label>
-            <input matInput formControlName="middlename">
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  *ngIf="editClientForm.contains('lastname')" fxFlex="48%">
-            <mat-label>Last Name</mat-label>
-            <input matInput required formControlName="lastname">
-            <mat-error *ngIf="editClientForm.controls.lastname.hasError('required')">
-              Client last name is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  *ngIf="legalFormId === 1" fxFlex="48%">
-            <mat-label>Gender</mat-label>
-            <mat-select formControlName="genderId">
-              <mat-option *ngFor="let gender of genderOptions" [value]="gender.id">
-                {{ gender.name }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  fxFlex="48%" (click)="dateOfBirthDatePicker.open()">
-            <mat-label>{{ legalFormId === 1 ? 'Date of Birth' : 'Incorporation Date' }}</mat-label>
-            <input matInput [max]="maxDate" [matDatepicker]="dateOfBirthDatePicker" formControlName="dateOfBirth">
-            <mat-datepicker-toggle matSuffix [for]="dateOfBirthDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #dateOfBirthDatePicker></mat-datepicker>
-          </mat-form-field>
-
-          <div fxFlex="100%" fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column" formGroupName="clientNonPersonDetails"
-            *ngIf="editClientForm.contains('clientNonPersonDetails')">
-
-             <mat-form-field appearance="outline"  fxFlex="48%">
-              <mat-label>Constitution</mat-label>
-              <mat-select formControlName="constitutionId" required>
-                <mat-option *ngFor="let constitution of constitutionOptions" [value]="constitution.id">
-                  {{ constitution.name }}
-                </mat-option>
-              </mat-select>
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  fxFlex="48%">
-              <mat-label>Main Business Line</mat-label>
-              <mat-select formControlName="mainBusinessLineId">
-                <mat-option *ngFor="let business of businessLineOptions" [value]="business.id">
-                  {{ business.name }}
-                </mat-option>
-              </mat-select>
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  fxFlex="48%" (click)="incorpValidityTillDateDatePicker.open()">
-              <mat-label>Incorporation Validity Till Date</mat-label>
-              <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="incorpValidityTillDateDatePicker" formControlName="incorpValidityTillDate">
-              <mat-datepicker-toggle matSuffix [for]="incorpValidityTillDateDatePicker"></mat-datepicker-toggle>
-              <mat-datepicker #incorpValidityTillDateDatePicker></mat-datepicker>
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  fxFlex="48%">
-              <mat-label>Incorporation No</mat-label>
-              <input matInput formControlName="incorpNumber">
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  fxFlex="98%">
-              <mat-label>Remarks</mat-label>
-              <textarea matInput formControlName="remarks" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
-            </mat-form-field>
-          </div>
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>External Id</mat-label>
-            <input matInput formControlName="externalId">
-          </mat-form-field>
-
-          <mat-checkbox *ngIf="legalFormId === 1" fxFlex="48%" labelPosition="before" formControlName="isStaff" class="margin-v">
-            Is staff?
-          </mat-checkbox>
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>Mobile No</mat-label>
-            <input matInput type="number" formControlName="mobileNo">
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>Email Address</mat-label>
-            <input matInput formControlName="emailAddress">
-            <mat-error *ngIf="editClientForm.controls.emailAddress.errors?.email">
-              Email not valid
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>Client Type</mat-label>
-            <mat-select formControlName="clientTypeId">
-              <mat-option *ngFor="let clientType of clientTypeOptions" [value]="clientType.id">
-                {{ clientType.name }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>Client Classification</mat-label>
-            <mat-select formControlName="clientClassificationId">
-              <mat-option *ngFor="let clientClassification of clientClassificationTypeOptions" [value]="clientClassification.id">
-                {{ clientClassification.name }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  fxFlex="48%" (click)="submittedOnDatePicker.open()">
-            <mat-label>Submitted On</mat-label>
-            <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="submittedOnDatePicker" formControlName="submittedOnDate" required>
-            <mat-datepicker-toggle matSuffix [for]="submittedOnDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #submittedOnDatePicker></mat-datepicker>
-            <mat-error *ngIf="editClientForm.controls.submittedOnDate.hasError('required')">
-              Submitted Date is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  fxFlex="48%" (click)="activatedOnDatePicker.open()">
-            <mat-label>Activated On</mat-label>
-            <input matInput [min]="editClientForm.value.submittedOnDate" [max]="maxDate" [matDatepicker]="activatedOnDatePicker"
-              formControlName="activationDate">
-            <mat-datepicker-toggle matSuffix [for]="activatedOnDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #activatedOnDatePicker></mat-datepicker>
-          </mat-form-field>
-
+<section class="customer-edit">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">CUSTOMER PROFILE</p>
+      <h1>Edit customer</h1>
+      <p>Update identity, company and contact details. Required fields are marked with an asterisk.</p>
+    </div>
+    <span class="account-badge">{{ clientDataAndTemplate.accountNo }}</span>
+  </header>
+  <form [formGroup]="editClientForm" (ngSubmit)="submit()" novalidate>
+    <fieldset [disabled]="saving">
+      <section class="edit-card">
+        <h2>Customer identity</h2>
+        <div class="form-grid">
+          <label
+            >Office<select formControlName="officeId">
+              <option [ngValue]="''">Not assigned</option>
+              <option *ngFor="let option of officeOptions" [ngValue]="option.id">{{ option.name }}</option></select
+            ><span class="field-error" *ngIf="invalid('officeId')">Choose an option.</span></label
+          >
+          <label
+            >Legal form<select formControlName="legalFormId">
+              <option [ngValue]="''">Not assigned</option>
+              <option *ngFor="let option of legalFormOptions" [ngValue]="option.id">{{ option.value }}</option></select
+            ><span class="field-error" *ngIf="invalid('legalFormId')">Choose an option.</span></label
+          >
+          <label
+            >Account number<input type="text" formControlName="accountNo" /><span
+              class="field-error"
+              *ngIf="invalid('accountNo')"
+              >Enter a valid account number.</span
+            ></label
+          >
+          <label
+            >Assigned staff<select formControlName="staffId">
+              <option [ngValue]="''">Not assigned</option>
+              <option *ngFor="let option of staffOptions" [ngValue]="option.id">
+                {{ option.displayName }}
+              </option></select
+            ><span class="field-error" *ngIf="invalid('staffId')">Choose an option.</span></label
+          >
+          <label *ngIf="editClientForm.contains('fullname')"
+            >Entity name *<input type="text" formControlName="fullname" required maxlength="100" /><span
+              class="field-error"
+              *ngIf="invalid('fullname')"
+              >Enter a valid entity name.</span
+            ></label
+          >
+          <label *ngIf="editClientForm.contains('firstname')"
+            >First name *<input type="text" formControlName="firstname" required maxlength="50" /><span
+              class="field-error"
+              *ngIf="invalid('firstname')"
+              >Enter a valid first name.</span
+            ></label
+          >
+          <label *ngIf="editClientForm.contains('middlename')"
+            >Middle name<input type="text" formControlName="middlename" maxlength="50" /><span
+              class="field-error"
+              *ngIf="invalid('middlename')"
+              >Enter a valid middle name.</span
+            ></label
+          >
+          <label *ngIf="editClientForm.contains('lastname')"
+            >Last name *<input type="text" formControlName="lastname" required maxlength="50" /><span
+              class="field-error"
+              *ngIf="invalid('lastname')"
+              >Enter a valid last name.</span
+            ></label
+          >
+          <label
+            >{{ legalFormId === 1 ? 'Date of birth' : 'Incorporation date'
+            }}<input type="date" formControlName="dateOfBirth" [max]="maxDateIso" /></label
+          ><ng-container *ngIf="legalFormId === 1"
+            ><label
+              >Gender<select formControlName="genderId">
+                <option [ngValue]="''">Not assigned</option>
+                <option *ngFor="let option of genderOptions" [ngValue]="option.id">{{ option.name }}</option></select
+              ><span class="field-error" *ngIf="invalid('genderId')">Choose an option.</span></label
+            >
+            <label class="checkbox"
+              ><input type="checkbox" formControlName="isStaff" /> Customer is a staff member</label
+            ></ng-container
+          >
         </div>
-
-      </mat-card-content>
-
-      <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-        <button mat-raised-button color="primary" [disabled]="!editClientForm.valid" (click)="submit()"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
-      </mat-card-actions>
-
-    </form>
-
-  </mat-card>
-
-</div>
+      </section>
+      <section
+        class="edit-card"
+        formGroupName="clientNonPersonDetails"
+        *ngIf="editClientForm.contains('clientNonPersonDetails')"
+      >
+        <h2>Company details</h2>
+        <div class="form-grid">
+          <label
+            >Constitution *<select formControlName="constitutionId" required>
+              <option [ngValue]="''">Choose a constitution</option>
+              <option *ngFor="let option of constitutionOptions" [ngValue]="option.id">
+                {{ option.name }}
+              </option></select
+            ><span class="field-error" *ngIf="invalid('clientNonPersonDetails.constitutionId')"
+              >Choose a constitution.</span
+            ></label
+          >
+          <label
+            >Main business line<select formControlName="mainBusinessLineId">
+              <option [ngValue]="''">Not assigned</option>
+              <option *ngFor="let option of businessLineOptions" [ngValue]="option.id">
+                {{ option.name }}
+              </option></select
+            ><span class="field-error" *ngIf="invalid('mainBusinessLineId')">Choose an option.</span></label
+          >
+          <label
+            >Incorporation number<input type="text" formControlName="incorpNumber" maxlength="50" /><span
+              class="field-error"
+              *ngIf="invalid('incorpNumber')"
+              >Enter a valid incorporation number.</span
+            ></label
+          >
+          <label
+            >Incorporation expiry date<input
+              type="date"
+              formControlName="incorpValidityTillDate"
+              [min]="editClientForm.value.dateOfBirth || '2000-01-01'"
+            /><small>Leave blank when the registration has no expiry date.</small></label
+          ><label class="full-width"
+            >Remarks<textarea formControlName="remarks" rows="3" maxlength="150"></textarea>
+          </label>
+        </div>
+      </section>
+      <section class="edit-card">
+        <h2>Contact &amp; classification</h2>
+        <div class="form-grid">
+          <label
+            >Mobile number<input type="tel" formControlName="mobileNo" inputmode="tel" autocomplete="tel" /><span
+              class="field-error"
+              *ngIf="invalid('mobileNo')"
+              >Enter a valid mobile number.</span
+            ></label
+          >
+          <label
+            >Email address<input type="email" formControlName="emailAddress" autocomplete="email" /><span
+              class="field-error"
+              *ngIf="invalid('emailAddress')"
+              >Enter a valid email address.</span
+            ></label
+          >
+          <label
+            >External ID<input type="text" formControlName="externalId" /><span
+              class="field-error"
+              *ngIf="invalid('externalId')"
+              >Enter a valid external id.</span
+            ></label
+          >
+          <label
+            >Customer type<select formControlName="clientTypeId">
+              <option [ngValue]="''">Not assigned</option>
+              <option *ngFor="let option of clientTypeOptions" [ngValue]="option.id">{{ option.name }}</option></select
+            ><span class="field-error" *ngIf="invalid('clientTypeId')">Choose an option.</span></label
+          >
+          <label
+            >Customer classification<select formControlName="clientClassificationId">
+              <option [ngValue]="''">Not assigned</option>
+              <option *ngFor="let option of clientClassificationTypeOptions" [ngValue]="option.id">
+                {{ option.name }}
+              </option></select
+            ><span class="field-error" *ngIf="invalid('clientClassificationId')">Choose an option.</span></label
+          >
+        </div>
+      </section>
+      <section class="edit-card">
+        <h2>Record dates</h2>
+        <div class="form-grid">
+          <label
+            >Submitted on *<input
+              type="date"
+              formControlName="submittedOnDate"
+              required
+              min="2000-01-01"
+              [max]="maxDateIso"
+            /><span class="field-error" *ngIf="invalid('submittedOnDate')">Enter the submission date.</span></label
+          ><label *ngIf="clientDataAndTemplate.active"
+            >Activated on<input
+              type="date"
+              formControlName="activationDate"
+              [min]="editClientForm.value.submittedOnDate"
+              [max]="maxDateIso"
+          /></label>
+        </div>
+      </section>
+    </fieldset>
+    <p class="form-error" role="alert" *ngIf="editClientForm.errors?.dateRange">
+      Check the dates: birth/incorporation and record dates cannot be in the future, activation cannot precede
+      submission, and expiry cannot precede incorporation.
+    </p>
+    <p class="form-error" role="alert" *ngIf="saveError">{{ saveError }}</p>
+    <footer class="form-actions">
+      <button type="button" class="bc-button" [disabled]="saving" [routerLink]="['../general']">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+      ><button type="submit" class="bc-button bc-button-primary" [disabled]="saving || editClientForm.invalid">
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ saving ? 'Saving…' : 'Save changes' }}
+      </button>
+    </footer>
+  </form>
+</section>

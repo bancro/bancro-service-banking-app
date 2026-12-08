@@ -18,10 +18,17 @@
     <fieldset class="configuration-fields" [disabled]="saving || !canUpdate">
       <label class="bc-field" for="configuration-number"
         ><span>Number value</span
-        ><input id="configuration-number" type="number" min="0" step="1" formControlName="value" /><small
+        ><input
+          id="configuration-number"
+          type="number"
+          min="0"
+          max="2147483647"
+          step="1"
+          formControlName="value"
+        /><small
           class="field-error"
           *ngIf="configurationForm.get('value').touched && configurationForm.get('value').invalid"
-          >Enter a non-negative whole number within the supported range.</small
+          >Enter a non-negative whole number between 0 and 2,147,483,647.</small
         ></label
       >
       <label class="bc-field" for="configuration-date"
@@ -32,7 +39,14 @@
         ></label
       >
       <label class="bc-field full-width" for="configuration-text"
-        ><span>Text value</span><textarea id="configuration-text" rows="3" formControlName="stringValue"></textarea>
+        ><span>Text value</span
+        ><textarea id="configuration-text" rows="3" maxlength="100" formControlName="stringValue"></textarea
+        ><small>Up to 100 characters.</small
+        ><small
+          class="field-error"
+          *ngIf="configurationForm.get('stringValue').touched && configurationForm.get('stringValue').invalid"
+          >Text must be 100 characters or fewer.</small
+        >
       </label>
     </fieldset>
     <footer class="configuration-footer">

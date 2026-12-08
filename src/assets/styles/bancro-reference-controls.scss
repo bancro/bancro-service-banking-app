@@ -85,6 +85,17 @@
   padding: 7px;
 }
 
+.cdk-overlay-container .fd-account-action-menu.mat-menu-panel {
+  width: 350px;
+  min-width: 0;
+  max-width: calc(100vw - 32px);
+}
+
+.cdk-overlay-container .fd-account-action-menu .mat-menu-item > span {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
 .cdk-overlay-container .mat-menu-item {
   display: flex;
   align-items: center;

@@ -1,93 +1,108 @@
-/** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort } from '@angular/material/sort';
-import { MatTableDataSource } from '@angular/material/table';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { UntypedFormControl } from '@angular/forms';
-
-/** Custom Services */
+import { Subject, Subscription } from 'rxjs';
+import { takeUntil, finalize, timeout } from 'rxjs/operators';
 import { OrganizationService } from 'app/organization/organization.service';
-
-/**
- * Cashier Transactions Component.
- */
 @Component({
   selector: 'mifosx-transactions',
   templateUrl: './transactions.component.html',
-  styleUrls: ['./transactions.component.scss']
+  styleUrls: ['./transactions.component.scss'],
 })
-export class TransactionsComponent implements OnInit {
-
-  /** Currency selector. */
-  currencySelector = new UntypedFormControl();
-  /** Cashier Id */
-  cashierId: any;
-  /** Teller Id */
-  tellerId: any;
-  /** Cashier data. */
+export class TransactionsComponent implements OnInit, OnDestroy {
+  currencySelector = new UntypedFormControl('');
+  cashierId: string;
+  tellerId: string;
   cashierData: any;
-  /** Currencys data. */
-  currencyData: any;
-  /** Columns to be displayed in transactions table. */
-  displayedColumns: string[] = ['date', 'transactions', 'allocation', 'cashIn', 'cashOut', 'settlement'];
-  /** Data source for transactions table. */
-  dataSource: MatTableDataSource<any>;
-
-  /** Paginator for transactions table. */
-  @ViewChild(MatPaginator) paginator: MatPaginator;
-  /** Sorter for transactions table. */
-  @ViewChild(MatSort) sort: MatSort;
-
-  /**
-   * Retrieves the currencies data from `resolve`.
-   * @param {OrganizationService} organizationService Organization Service.
-   * @param {ActivatedRoute} route Activated Route.
-   */
-  constructor(private organizationService: OrganizationService,
-              private route: ActivatedRoute) {
-    this.route.data.subscribe(( data: { currencies: any }) => {
-      this.currencyData = data.currencies.selectedCurrencyOptions;
+  currencyData: any[] = [];
+  rows: any[] = [];
+  total = 0;
+  page = 0;
+  pageSize = 10;
+  loading = false;
+  error = '';
+  private request: Subscription;
+  private destroyed = new Subject<void>();
+  constructor(
+    private organizationService: OrganizationService,
+    private route: ActivatedRoute,
+  ) {}
+  ngOnInit(): void {
+    this.tellerId = this.route.parent?.parent?.parent?.snapshot.params['id'];
+    this.cashierId = this.route.parent?.snapshot.params['id'];
+    this.currencySelector.valueChanges.pipe(takeUntil(this.destroyed)).subscribe(() => {
+      this.page = 0;
+      this.load();
     });
-    this.tellerId = this.route.parent.parent.parent.snapshot.params['id'];
-    this.cashierId = this.route.parent.snapshot.params['id'];
+    this.route.data.pipe(takeUntil(this.destroyed)).subscribe((data) => {
+      this.currencyData = data.currencies?.selectedCurrencyOptions || [];
+      this.currencySelector.setValue(this.currencyData[0]?.code || '');
+    });
   }
-
-  /**
-   * Filters data in transactions table based on passed value.
-   * @param {string} filterValue Value to filter data.
-   */
-  applyFilter(filterValue: string) {
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-  }
-
-  /**
-   * Retrieves transactions data on changing currency.
-   */
-  ngOnInit() {
-    this.onChangeCurrency();
-  }
-
-  /**
-   * Retrieves the transactions data on changing currency and sets the transactions table.
-   */
-  onChangeCurrency() {
-    this.currencySelector.valueChanges.subscribe((currencyCode: any) => {
-      this.organizationService.getCashierSummaryAndTransactions(this.tellerId, this.cashierId, currencyCode)
-        .subscribe((response: any) => {
+  load(): void {
+    this.request?.unsubscribe();
+    this.rows = [];
+    this.cashierData = null;
+    this.total = 0;
+    this.error = '';
+    const code = this.currencySelector.value;
+    if (!this.tellerId || !this.cashierId || !this.currencyData.some((x) => x.code === code)) {
+      this.loading = false;
+      this.error = 'Select an available currency to load cashier transactions.';
+      return;
+    }
+    this.loading = true;
+    this.request = this.organizationService
+      .getCashierSummaryAndTransactions(this.tellerId, this.cashierId, code, this.page * this.pageSize, this.pageSize)
+      .pipe(
+        timeout(30000),
+        finalize(() => (this.loading = false)),
+      )
+      .subscribe({
+        next: (response) => {
+          const history = response?.cashierTransactions;
+          if (
+            String(response?.cashierId) !== this.cashierId ||
+            String(response?.tellerId) !== this.tellerId ||
+            !Array.isArray(history?.pageItems) ||
+            !Number.isSafeInteger(history?.totalFilteredRecords) ||
+            history.totalFilteredRecords < 0
+          ) {
+            this.error = 'The cashier transaction response could not be verified. Refresh to try again.';
+            return;
+          }
           this.cashierData = response;
-          this.setTransactions();
-        });
-    });
+          this.rows = history.pageItems;
+          this.total = history.totalFilteredRecords;
+        },
+        error: () => (this.error = 'Cashier transactions could not be loaded. Refresh to try again.'),
+      });
   }
-
-  /**
-   * Initializes the data source, paginator and sorter for transactions table.
-   */
-  setTransactions() {
-    this.dataSource = new MatTableDataSource(this.cashierData.cashierTransactions.pageItems);
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
+  move(delta: number): void {
+    if (this.loading || this.page + delta < 0 || (this.page + delta) * this.pageSize >= this.total) {
+      return;
+    }
+    this.page += delta;
+    this.load();
   }
-
+  resize(value: any): void {
+    const size = Number(value);
+    if (![10, 25, 50, 100].includes(size)) {
+      return;
+    }
+    this.pageSize = size;
+    this.page = 0;
+    this.load();
+  }
+  get first(): number {
+    return this.rows.length ? this.page * this.pageSize + 1 : 0;
+  }
+  get last(): number {
+    return this.page * this.pageSize + this.rows.length;
+  }
+  ngOnDestroy(): void {
+    this.request?.unsubscribe();
+    this.destroyed.next();
+    this.destroyed.complete();
+  }
 }

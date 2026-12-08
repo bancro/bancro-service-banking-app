@@ -1,89 +1,80 @@
-<div class="container m-b-20" fxLayout="row" fxLayout.lt-md="column" fxLayoutAlign="end" fxLayoutGap="2%">
-  <button mat-raised-button color="primary" [routerLink]="['edit']">
-    <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
-    {{ 'labels.buttons.Edit'  |translate}}
-  </button>
-  <button mat-raised-button color="warn" (click)="delete()">
-    <mifosx-bancro-icon icon="trash" class="m-r-10"></mifosx-bancro-icon>
-    {{ 'labels.buttons.Delete'  |translate}}
-  </button>
-  <button mat-raised-button color="primary" (click)="changeUserPassword()">
-    <mifosx-bancro-icon icon="cog" class="m-r-10"></mifosx-bancro-icon>
-    {{ 'labels.buttons.Change Password'  |translate}}
-  </button>
-</div>
-
-<div class="container">
-
-  <mat-card class="shadow-none">
-
-    <mat-card-content>
-
-      <div fxLayout="row wrap" class="content">
-
-        <div fxFlex="50%" class="mat-body-strong">
-          {{ 'labels.inputs.Login Name'  |translate}}
-        </div>
-
-        <div fxFlex="50%">
-          {{ userData.username }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong">
-          {{ 'labels.inputs.First Name'  |translate}}
-        </div>
-
-        <div fxFlex="50%">
-          {{ userData.firstname }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong">
-          {{ 'labels.inputs.Last Name'  |translate}}
-        </div>
-
-        <div fxFlex="50%">
-          {{ userData.lastname }}
-        </div>
-
-
-        <div fxFlex="50%" class="mat-body-strong" *ngIf="userData.email">
-          {{ 'labels.inputs.Email'  |translate}}
-        </div>
-
-        <div fxFlex="50%" *ngIf="userData.email">
-          {{ userData.email }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong">
-          {{ 'labels.inputs.Office'  |translate}}
-        </div>
-
-        <div fxFlex="50%">
-          {{ userData.officeName }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong" *ngIf="userData.mfaConfigured !== undefined">Authenticator</div>
-        <div fxFlex="50%" *ngIf="userData.mfaConfigured !== undefined">
-          {{userData.mfaConfigured ? (userData.mfaEnabled ? 'Configured · Active' : 'Configured · Not required') : 'Not configured'}}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong">
-          {{ 'labels.inputs.Roles'  |translate}}
-        </div>
-
-        <div fxFlex="50%">
-          <span *ngFor="let role of userData.selectedRoles">
-            {{ role.name }}
-          </span>
-        </div>
-
+<section class="user-profile">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">OPERATIONS / USER ACCESS</p>
+      <h1>User profile<span>.</span></h1>
+      <p>Review the sign-in, office assignment and access roles.</p>
+    </div>
+    <a class="bc-button bc-button-secondary" routerLink="/appusers"
+      ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>User directory</a
+    >
+  </header>
+  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+  <p class="bc-alert" role="status" *ngIf="notice">{{ notice }}</p>
+  <section class="bc-panel">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>{{ userData.firstname }} {{ userData.lastname }}</h2>
+        <p>{{ userData.username }}</p>
       </div>
-
-      <div fxLayout="row" fxLayoutAlign="center" fxLayoutGap="2%" fxLayout.lt-md="column">
-        <button type="button" mat-raised-button color="primary" [routerLink]="['../']"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> {{ 'Back' | translate }}</button>
+      <div class="bc-actions">
+        <a *ngIf="can('UPDATE') && !pending" class="bc-button bc-button-primary" [routerLink]="['edit']"
+          ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit user</a
+        ><button
+          *ngIf="can('UPDATE')"
+          class="bc-button bc-button-secondary"
+          type="button"
+          (click)="changeUserPassword()"
+          [disabled]="pending"
+        >
+          <mifosx-bancro-icon icon="key"></mifosx-bancro-icon>Change password</button
+        ><button
+          *ngIf="can('DELETE')"
+          class="bc-button bc-button-secondary"
+          type="button"
+          (click)="delete()"
+          [disabled]="pending"
+        >
+          <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Delete
+        </button>
       </div>
-    </mat-card-content>
-
-  </mat-card>
-
-</div>
+    </header>
+    <dl>
+      <dt>Username</dt>
+      <dd>{{ userData.username }}</dd>
+      <dt>Email</dt>
+      <dd>{{ userData.email || '—' }}</dd>
+      <dt>Office</dt>
+      <dd>{{ userData.officeName || '—' }}</dd>
+      <dt>Assigned staff</dt>
+      <dd>{{ userData.staff?.displayName || 'Unassigned' }}</dd>
+      <dt>Account type</dt>
+      <dd>{{ userData.isSelfServiceUser ? 'Customer access' : 'Staff access' }}</dd>
+      <dt>Password expiry</dt>
+      <dd>{{ userData.passwordNeverExpires ? 'Does not expire' : 'Organisation policy' }}</dd>
+      <dt *ngIf="userData.mfaConfigured !== undefined">Authenticator</dt>
+      <dd *ngIf="userData.mfaConfigured !== undefined">
+        {{
+          userData.mfaConfigured
+            ? userData.mfaEnabled
+              ? 'Configured · Active'
+              : 'Configured · Not required'
+            : 'Not configured'
+        }}
+      </dd>
+    </dl>
+  </section>
+  <section class="bc-panel">
+    <header class="bc-panel-heading"><h2>Assigned roles</h2></header>
+    <div class="roles">
+      <article *ngFor="let role of userData.selectedRoles">
+        <mifosx-bancro-icon icon="shield-alt"></mifosx-bancro-icon>
+        <div>
+          <strong>{{ role.name }}</strong>
+          <p>{{ role.description }}</p>
+        </div>
+      </article>
+      <p *ngIf="!userData.selectedRoles?.length">No assigned roles.</p>
+    </div>
+  </section>
+</section>
