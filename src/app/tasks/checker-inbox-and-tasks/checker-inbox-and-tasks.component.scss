@@ -1,0 +1,36 @@
+@import "../../../assets/styles/bancro-admin-workspace";
+
+.task-navigation {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.task-navigation a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 16px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 10px;
+  color: var(--bancro-muted);
+  background: white;
+  text-decoration: none;
+}
+
+.task-navigation .active {
+  color: var(--bancro-brand);
+  background: #f2ecfd;
+  border-color: #dccbfc;
+}
+
+.task-navigation a:focus-visible {
+  outline: 2px solid var(--bancro-brand);
+  outline-offset: 2px;
+}
+
+.tasks-workspace {
+  min-width: 0;
+  width: 100%;
+}

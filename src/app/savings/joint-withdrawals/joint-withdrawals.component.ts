@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
-import { forkJoin, Observable, Subject } from 'rxjs';
+import { forkJoin, Observable, Subject, of } from 'rxjs';
 import { finalize, takeUntil, timeout } from 'rxjs/operators';
 
 @Component({
@@ -19,8 +19,6 @@ export class JointWithdrawalsComponent implements OnInit, OnDestroy {
   busy = false;
   error = '';
   message = '';
-  user1: number;
-  user2: number;
   amount: number;
   narration = '';
   reviewed = false;
@@ -41,14 +39,6 @@ export class JointWithdrawalsComponent implements OnInit, OnDestroy {
   }
   label(value: string): string {
     return (value || '').replace(/_/g, ' ').toLowerCase();
-  }
-  get candidates(): any[] {
-    return (this.account?.candidates || []).filter((c: any) => c.userId);
-  }
-  get mandateValid(): boolean {
-    const first = this.candidates.find((c) => c.userId === this.user1);
-    const second = this.candidates.find((c) => c.userId === this.user2);
-    return !!first && !!second && first.userId !== second.userId && first.clientId !== second.clientId;
   }
   get approvalUrl(): string {
     return this.selected
@@ -89,39 +79,23 @@ export class JointWithdrawalsComponent implements OnInit, OnDestroy {
       forkJoin([
         this.http.skipErrorHandler().get(base),
         this.http.skipErrorHandler().get(base + '/withdrawals?offset=' + this.offset + '&limit=25'),
+        this.selected
+          ? this.http.skipErrorHandler().get('/bancro/joint-accounts/withdrawals/' + this.selected.id)
+          : of(null),
       ]),
       (result) => {
         this.account = result[0];
         this.items = result[1].items;
         this.total = result[1].total;
         if (this.selected) {
-          this.selected = this.items.find((r) => r.id === this.selected.id) || this.selected;
+          this.selected = result[2];
         }
         this.reviewed = false;
       },
     );
   }
-  configure() {
-    if (!this.mandateValid) {
-      return;
-    }
-    const first = this.candidates.find((c) => c.userId === this.user1),
-      second = this.candidates.find((c) => c.userId === this.user2);
-    this.run(
-      this.http.skipErrorHandler().put('/bancro/joint-accounts/' + this.accountId + '/mandate', {
-        holder1Id: first.clientId,
-        user1Id: first.userId,
-        holder2Id: second.clientId,
-        user2Id: second.userId,
-      }),
-      (result) => {
-        this.account.mandate = result;
-        this.message = 'The both-signatories mandate is active.';
-      },
-    );
-  }
   create() {
-    if (!this.amount || this.amount <= 0 || !this.account?.mandate) {
+    if (!this.amount || this.amount <= 0 || !this.account?.mandate || this.account.withdrawalsBlocked) {
       return;
     }
     this.run(
@@ -138,7 +112,7 @@ export class JointWithdrawalsComponent implements OnInit, OnDestroy {
         this.amount = undefined;
         this.narration = '';
         this.message =
-          'Request created. Share the approval link with each signatory. Each must upload evidence and approve.';
+          'Request created. Share the approval link with each signatory. Approving holders must upload their own evidence and consent.';
       },
     );
   }
@@ -150,7 +124,7 @@ export class JointWithdrawalsComponent implements OnInit, OnDestroy {
     });
   }
   execute() {
-    if (!this.reviewed || this.selected?.status !== 'APPROVED') {
+    if (!this.reviewed || this.selected?.status !== 'APPROVED' || this.account?.withdrawalsBlocked) {
       return;
     }
     this.run(

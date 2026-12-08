@@ -1,3 +1,8 @@
+import { ActivatedRoute, Router } from '@angular/router';
+import { ProductsModule } from 'app/products/products.module';
+import { productRegressionRoute, initializeProductInputs } from 'app/products/product-regression-fixture';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { SettingsService } from 'app/settings/settings.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FixedDepositGeneralTabComponent } from './fixed-deposit-general-tab.component';
@@ -8,9 +13,23 @@ describe('FixedDepositGeneralTabComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ FixedDepositGeneralTabComponent ]
-    })
-    .compileComponents();
+      imports: [ProductsModule],
+      providers: [
+        { provide: ActivatedRoute, useFactory: productRegressionRoute, deps: [Router] },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
+        {
+          provide: SettingsService,
+          useValue: {
+            language: { code: 'en' },
+            dateFormat: 'dd MMMM yyyy',
+            decimals: 2,
+            businessDate: new Date(2026, 11, 8),
+          },
+        },
+      ],
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -21,5 +40,6 @@ describe('FixedDepositGeneralTabComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+    expect(fixture.nativeElement.textContent.trim().length).toBeGreaterThan(0);
   });
 });

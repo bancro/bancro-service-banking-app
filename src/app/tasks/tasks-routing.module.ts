@@ -84,7 +84,7 @@ const routes: Routes = [
         {
           path: ':id/view',
           component: ViewCheckerInboxComponent,
-          data: { title: extract('View Checker Inbox Component'), routeParamBreadcrumb: 'clientId' },
+          data: { title: extract('Review request'), routeParamBreadcrumb: 'id' },
           resolve: {
             checkerInboxDetail: GetCheckerInboxDetailResolver
           }

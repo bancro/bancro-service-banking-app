@@ -1,36 +1,61 @@
-<div class="container">
+<section class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">OPERATIONS / WORKFLOW</p>
+      <h1>Approvals &amp; tasks<span>.</span></h1>
+      <p>Review pending requests and continue the work within your access.</p>
+    </div>
+  </header>
 
-  <mat-card class="tasks-card">
+  <section class="tasks-workspace">
+    <nav class="task-navigation" aria-label="Approval categories">
+      <a
+        [routerLink]="['./checker-inbox']"
+        routerLinkActive
+        #checkerInbox="routerLinkActive"
+        [class.active]="checkerInbox.isActive"
+        *ngIf="canReview"
+        ><mifosx-bancro-icon icon="check-circle" aria-hidden="true"></mifosx-bancro-icon>
+        Checker Inbox
+      </a>
+      <a
+        [routerLink]="['./client-approval']"
+        routerLinkActive
+        #clientApproval="routerLinkActive"
+        [class.active]="clientApproval.isActive"
+        *mifosxHasPermission="'READ_CLIENT'"
+        ><mifosx-bancro-icon icon="check-circle" aria-hidden="true"></mifosx-bancro-icon>
+        Client Approval
+      </a>
+      <a
+        [routerLink]="['./loan-approval']"
+        routerLinkActive
+        #loanApproval="routerLinkActive"
+        [class.active]="loanApproval.isActive"
+        *mifosxHasPermission="'READ_LOAN'"
+        ><mifosx-bancro-icon icon="check-circle" aria-hidden="true"></mifosx-bancro-icon>
+        Loan Approval
+      </a>
+      <a
+        [routerLink]="['./loan-disbursal']"
+        routerLinkActive
+        #loanDisbursal="routerLinkActive"
+        [class.active]="loanDisbursal.isActive"
+        *mifosxHasPermission="'READ_LOAN'"
+        ><mifosx-bancro-icon icon="money-bill-alt" aria-hidden="true"></mifosx-bancro-icon>
+        Loan Disbursal
+      </a>
+      <a
+        [routerLink]="['./reschedule-loan']"
+        routerLinkActive
+        #rescheduleLoan="routerLinkActive"
+        [class.active]="rescheduleLoan.isActive"
+        *mifosxHasPermission="'RESCHEDULE_LOAN'"
+        ><mifosx-bancro-icon icon="calendar" aria-hidden="true"></mifosx-bancro-icon>
+        Reschedule Loan
+      </a>
+    </nav>
 
-    <mat-card-content>
-
-      <nav mat-tab-nav-bar class="navigation-tabs">
-        <a mat-tab-link [routerLink]="['./checker-inbox']" routerLinkActive #checkerInbox="routerLinkActive"
-        [active]="checkerInbox.isActive" *mifosxHasPermission="'ALL_FUNCTIONS_READ'"><mifosx-bancro-icon icon="check-circle" aria-hidden="true"></mifosx-bancro-icon>
-          Checker Inbox
-        </a>
-        <a mat-tab-link [routerLink]="['./client-approval']" routerLinkActive #clientApproval="routerLinkActive"
-          [active]="clientApproval.isActive" *mifosxHasPermission="'READ_CLIENT'"><mifosx-bancro-icon icon="check-circle" aria-hidden="true"></mifosx-bancro-icon>
-          Client Approval
-        </a>
-        <a mat-tab-link [routerLink]="['./loan-approval']" routerLinkActive #loanApproval="routerLinkActive"
-          [active]="loanApproval.isActive" *mifosxHasPermission="'READ_LOAN'"><mifosx-bancro-icon icon="check-circle" aria-hidden="true"></mifosx-bancro-icon>
-          Loan Approval
-        </a>
-        <a mat-tab-link [routerLink]="['./loan-disbursal']" routerLinkActive #loanDisbursal="routerLinkActive"
-          [active]="loanDisbursal.isActive" *mifosxHasPermission="'READ_LOAN'"><mifosx-bancro-icon icon="money-bill-alt" aria-hidden="true"></mifosx-bancro-icon>
-          Loan Disbursal
-        </a>
-        <a mat-tab-link [routerLink]="['./reschedule-loan']" routerLinkActive #rescheduleLoan="routerLinkActive"
-          [active]="rescheduleLoan.isActive" *mifosxHasPermission="'RESCHEDULE_LOAN'"><mifosx-bancro-icon icon="calendar" aria-hidden="true"></mifosx-bancro-icon>
-          Reschedule Loan
-        </a>
-      </nav>
-
-      <router-outlet></router-outlet>
-
-    </mat-card-content>
-
-  </mat-card>
-
-</div>
+    <router-outlet></router-outlet>
+  </section>
+</section>

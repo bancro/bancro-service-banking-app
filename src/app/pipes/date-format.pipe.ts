@@ -3,18 +3,16 @@ import { SettingsService } from 'app/settings/settings.service';
 import * as moment from 'moment';
 
 @Pipe({
-  name: 'dateFormat'
+  name: 'dateFormat',
 })
 export class DateFormatPipe implements PipeTransform {
-
-  constructor(private settingsService: SettingsService) {
-  }
+  constructor(private settingsService: SettingsService) {}
 
   transform(value: any, dateFormat?: string): any {
-    const defaultDateFormat = this.settingsService.dateFormat.replace('dd', 'DD');
-    if (typeof value === 'undefined') {
+    if (value == null || value === '') {
       return '';
     }
+    const defaultDateFormat = (this.settingsService.dateFormat || 'dd MMMM YYYY').replace('dd', 'DD');
     let dateVal;
     if (value instanceof Array) {
       dateVal = moment(value.join('-'), 'YYYY-MM-DD');
@@ -26,5 +24,4 @@ export class DateFormatPipe implements PipeTransform {
     }
     return dateVal.format(dateFormat);
   }
-
 }

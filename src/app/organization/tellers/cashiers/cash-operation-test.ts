@@ -166,6 +166,19 @@ export function cashOperationTests(component: any, operation: 'allocateCash' | '
       expect(service[operation]).not.toHaveBeenCalled();
       expect(fixture.nativeElement.querySelector('button[type=submit]')).toBeNull();
     });
+    it('uses cash-operation permissions rather than cashier assignment access', () => {
+      draft();
+      permissions = ['ALLOCATECASHIER_TELLER'];
+      expect(c.canSave).toBe(false);
+      c.reviewSave();
+      c.confirm();
+      expect(service[operation]).not.toHaveBeenCalled();
+      permissions = [operation === 'allocateCash' ? 'ALLOCATECASHTOCASHIER_TELLER' : 'SETTLECASHFROMCASHIER_TELLER'];
+      expect(c.canSave).toBe(true);
+      c.reviewSave();
+      c.confirm();
+      expect(service[operation]).toHaveBeenCalledTimes(1);
+    });
     it('blocks submission without a complete cashier context', () => {
       draft();
       c.cashierData = {};

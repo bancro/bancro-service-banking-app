@@ -41,7 +41,7 @@ describe('Operational workspace shell routing', () => {
       router.navigateByUrl('/' + path);
       tick();
       expect(logout).toHaveBeenCalled();
-      expect(router.url).toBe('/login');
+      expect(router.url).toBe('/login?returnUrl=%2F' + path);
     }));
   }
 });

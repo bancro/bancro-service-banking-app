@@ -12,7 +12,8 @@
       type="button"
       (click)="signOut()"
       [disabled]="busy"
-    ><mifosx-bancro-icon icon="sign-out-alt"></mifosx-bancro-icon> 
+    >
+      <mifosx-bancro-icon icon="sign-out-alt"></mifosx-bancro-icon>
       Sign out
     </button>
   </header>
@@ -46,7 +47,8 @@
         />
       </div>
       <div class="bc-actions">
-        <button mat-flat-button class="bc-primary" type="submit" [disabled]="busy || login.invalid"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> 
+        <button mat-flat-button class="bc-primary" type="submit" [disabled]="busy || login.invalid">
+          <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>
           {{ busy ? 'Checking your login...' : 'Continue securely' }}
         </button>
       </div>
@@ -57,7 +59,11 @@
     </form>
   </section>
   <mifosx-two-factor-authentication *ngIf="stage === 'mfa'" (cancel)="signOut()"></mifosx-two-factor-authentication>
-  <div class="bc-actions" *ngIf="stage === 'review' && !request"><button mat-stroked-button type="button" (click)="refresh()" [disabled]="busy"><mifosx-bancro-icon icon="sync"></mifosx-bancro-icon> Try loading request again</button></div>
+  <div class="bc-actions" *ngIf="stage === 'review' && !request">
+    <button mat-stroked-button type="button" (click)="refresh()" [disabled]="busy">
+      <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon> Try loading request again
+    </button>
+  </div>
   <div class="bc-loading" *ngIf="busy" role="status">
     <mat-spinner [diameter]="22"></mat-spinner>Checking your request...
   </div>
@@ -105,7 +111,8 @@
           type="button"
           (click)="download(signatory)"
           [disabled]="busy"
-        ><mifosx-bancro-icon icon="download"></mifosx-bancro-icon> 
+        >
+          <mifosx-bancro-icon icon="download"></mifosx-bancro-icon>
           Download evidence
         </button>
       </article>
@@ -132,12 +139,17 @@
       </div>
     </section>
     <p class="bc-notice" *ngIf="pending && !ready">
-      Both signatories' evidence documents must be uploaded before either person can approve.
+      {{
+        request.consent_version &gt;= 2
+          ? 'Upload your own signed evidence before approving.'
+          : 'Both signatories must upload evidence before either person can approve this legacy request.'
+      }}
     </p>
     <ng-container *ngIf="pending"
       ><label class="bc-checkbox" *ngIf="own?.decision !== 'APPROVED'"
         ><input type="checkbox" [(ngModel)]="confirmed" [disabled]="busy || !ready" />I have reviewed the amount, fee,
-        business date and both evidence documents, and I authorise this withdrawal.</label
+        business date and {{ request.consent_version &gt;= 2 ? 'my signed evidence' : 'both evidence documents' }}, and I
+        authorise this withdrawal.</label
       >
       <div class="bc-actions">
         <button
@@ -147,9 +159,10 @@
           type="button"
           (click)="decide(true)"
           [disabled]="busy || !ready || !confirmed"
-        ><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> 
-          Approve this withdrawal</button
-        ><button mat-stroked-button class="bc-secondary" type="button" (click)="refresh()" [disabled]="busy"><mifosx-bancro-icon icon="sync"></mifosx-bancro-icon> 
+        >
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Approve this withdrawal</button
+        ><button mat-stroked-button class="bc-secondary" type="button" (click)="refresh()" [disabled]="busy">
+          <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>
           Refresh co-signatory status
         </button>
       </div>
@@ -170,7 +183,8 @@
           type="button"
           (click)="decide(false)"
           [disabled]="busy || !reason.trim()"
-        ><mifosx-bancro-icon icon="ban"></mifosx-bancro-icon> 
+        >
+          <mifosx-bancro-icon icon="ban"></mifosx-bancro-icon>
           Reject withdrawal
         </button>
       </div>

@@ -6,6 +6,7 @@
 
   <div class="mat-elevation-z1 shadow-none rounded-lg p-4 m-b-25">
 
+    <p *ngIf="actionError" role="alert">{{ actionError }}</p>
     <table mat-table #instructionsTable [dataSource]="dataSource">
 
       <ng-container matColumnDef="client">
@@ -42,20 +43,20 @@
         <th mat-header-cell *matHeaderCellDef> Actions </th>
         <td mat-cell *matCellDef="let instruction">
           <span *ngIf="instruction.status.value!=='Deleted'">
-            <button class="account-action-button" mat-raised-button color="primary" matTooltip="Edit Standing Instruction"
+            <button class="account-action-button" mat-raised-button color="primary" matTooltip="Edit Standing Instruction" aria-label="Edit standing instruction" [routerLink]="['../', 'transactions', 'account-transfers', instruction.id, 'edit']"
               *mifosxHasPermission="'UPDATE_STANDINGINSTRUCTION'">
-              <i class="fa fa-edit"></i>
+              <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>
             </button>
           </span>
           <span *ngIf="instruction.status.value!=='Deleted'">
-            <button class="account-action-button" mat-raised-button color="warn" matTooltip="Delete Standing Instruction"
+            <button class="account-action-button" mat-raised-button color="warn" matTooltip="Delete Standing Instruction" aria-label="Delete standing instruction" [disabled]="deletingIds.has(instruction.id)"
               *mifosxHasPermission="'DELETE_STANDINGINSTRUCTION'" (click)="deleteStandingInstruction(instruction.id)">
-              <i class="fa fa-times"></i>
+              <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
             </button>
           </span>
-          <button class="account-action-button" mat-raised-button color="primary" matTooltip="View Standing Instruction"
+          <button class="account-action-button" mat-raised-button color="primary" matTooltip="View Standing Instruction" aria-label="View standing instruction" [routerLink]="['../', 'transactions', 'account-transfers', instruction.id, 'view']"
             *mifosxHasPermission="'READ_STANDINGINSTRUCTION'">
-            <i class="fa fa-eye"></i>
+            <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>
           </button>
         </td>
       </ng-container>

@@ -107,7 +107,7 @@ export class ShellComponent implements OnInit, OnDestroy {
       ) ||
       /^\/system\/codes(?:[/?#]|$)/.test(this.router.url) ||
       /^\/system\/account-number-preferences(?:[/?#]|$)/.test(this.router.url) ||
-      /^\/system\/(configurations|manage-jobs|audit-trails|configure-mc-tasks|external-events|entity-to-entity-mapping|hooks|data-tables|roles-and-permissions)(?:[/?#]|$)/.test(
+      /^\/system\/(configurations|manage-jobs|audit-trails|configure-mc-tasks|external-events|entity-to-entity-mapping|hooks|data-tables|roles-and-permissions|reports)(?:[/?#]|$)/.test(
         this.router.url,
       ) ||
       /^\/system\/external-services(?:\/(?:email|sms|amazon-s3|notification)(?:\/edit)?)?(?:[?#].*)?$/.test(

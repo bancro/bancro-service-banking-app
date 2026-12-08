@@ -4,6 +4,7 @@
   </div>
 
   <div class="border overflow-hidden rounded-lg border-[#DFE5EC]">
+    <p *ngIf="actionError" role="alert">{{ actionError }}</p>
     <table class="border-none" mat-table #instructionsTable [dataSource]="dataSource">
       <ng-container matColumnDef="client">
         <th mat-header-cell *matHeaderCellDef>Client</th>
@@ -51,10 +52,10 @@
               class="account-action-button"
               mat-raised-button
               color="primary"
-              matTooltip="Edit Standing Instruction"
+              matTooltip="Edit Standing Instruction" aria-label="Edit standing instruction" [routerLink]="['../', 'transfer-funds', instruction.id, 'edit']"
               *mifosxHasPermission="'UPDATE_STANDINGINSTRUCTION'"
             >
-              <i class="fa fa-edit"></i>
+              <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>
             </button>
           </span>
           <span *ngIf="instruction.status.value !== 'Deleted'">
@@ -62,21 +63,21 @@
               class="account-action-button"
               mat-raised-button
               color="warn"
-              matTooltip="Delete Standing Instruction"
+              matTooltip="Delete Standing Instruction" aria-label="Delete standing instruction" [disabled]="deletingIds.has(instruction.id)"
               *mifosxHasPermission="'DELETE_STANDINGINSTRUCTION'"
               (click)="deleteStandingInstruction(instruction.id)"
             >
-              <i class="fa fa-times"></i>
+              <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
             </button>
           </span>
           <button
             class="account-action-button"
             mat-raised-button
             color="primary"
-            matTooltip="View Standing Instruction"
+            matTooltip="View Standing Instruction" aria-label="View standing instruction" [routerLink]="['../', 'transfer-funds', instruction.id, 'view']"
             *mifosxHasPermission="'READ_STANDINGINSTRUCTION'"
           >
-            <i class="fa fa-eye"></i>
+            <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>
           </button>
         </td>
       </ng-container>

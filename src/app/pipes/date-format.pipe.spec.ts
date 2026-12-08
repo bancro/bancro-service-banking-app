@@ -15,5 +15,14 @@ describe('DateFormatPipe', () => {
 
   it('leaves an absent date blank', () => {
     expect(pipe.transform(undefined)).toBe('');
+    expect(pipe.transform(null)).toBe('');
+    expect(pipe.transform('')).toBe('');
+  });
+
+  it('formats dates before a display preference has been initialized', () => {
+    const unconfigured = new DateFormatPipe({ dateFormat: null } as SettingsService);
+    expect(unconfigured.transform([2026, 12, 3])).toBe('03 December 2026');
+    expect(unconfigured.transform([2026, 12, 3], 'YYYY-MM-DD')).toBe('2026-12-03');
+    expect(unconfigured.transform(undefined)).toBe('');
   });
 });

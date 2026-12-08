@@ -1,4 +1,72 @@
-# Current open issues — 6 December 2026
+# Current open issues — 8 December 2026
+
+## Report administration and regression checkpoint — 8 December 2026
+
+- [x] OPEN-01 / OPEN-10: report-definition create, edit, details and parameter popup use shared native fields, consistent card headings, icons, responsive widths and the application shell. Duplicate breadcrumb titles and primary-link contrast corrected.
+- [x] Report editors validate required fields even after adding a parameter, retain drafts on failed or uncertain saves, block repeated submissions, distinguish queued commands from saved resources, preserve resolver/form data, and safely dismiss parameter dialogs. Stale deletion targets cannot remove an unrelated last row. Parameter pagination updates immediately.
+- [x] Actual local browser acceptance: created synthetic report 211, saved and reopened an edit with category/query/parameter changes, checked parameter and delete cancellation, deleted the owned report and verified its database row is absent. Existing report definitions were not edited. Desktop and 390 px layouts checked; mobile document width equals viewport width.
+- [x] OPEN-06: four account standing-instruction tabs now have working View/Edit routes, consistent icons, safe dialog cancellation, guarded repeated deletion and visible errors. Sixteen real-template tests pass. No actual standing instruction was created or deleted.
+- [x] Eight loan-action forms reject invalid submissions and format request copies without mutating form dates or parent inputs. Assignment, refund and disbursement-to-savings defaults use the business date. Twenty-four real-template mocked-service tests pass; these are not live financial settlement acceptance.
+- [x] OPEN-11: all 66 focused report/standing-instruction/loan-action/shell tests pass. App/spec TypeScript, all HTML, changed report styles and production frontend build pass.
+- [x] Full frontend suite rerun: 2,638 passed / 115 failed / 2,753 total. Fifteen prior failing tests are resolved; no tests were skipped or excluded from the full run. Failure details are saved in logs/frontend-regression-failures.json. Backend remains at the previously validated 1,241 passing tests; no backend source changed in this UI batch.
+- [ ] The full frontend quality gate remains open: 115 failures. Missing route/input fixtures dominate, but each requires review and validation before closure.
+- [ ] ER-03 final joint-account browser submission remains pending; Excel remains 25/26 fully closed. User returned browser control for other visual checks. No final joint-account submission was performed.
+- [ ] Standing-instruction populated browser walkthrough remains unverified: local API returns zero instructions. Other administration, financial workflow and app-wide acceptance items retain their existing OPEN IDs; this checkpoint does not claim whole-application completion.
+
+Evidence: logs/admin-continuation-final-results.json (compiler/template/focused checks), logs/admin-continuation-build-regression-results.json (production build, full suite, final styles), logs/report-admin-cleanup.json, logs/frontend-regression-failures.json. The initial stylesheet check failed formatting; it was corrected and the final stylesheet check passes. The full-suite failure is intentionally retained.
+
+Images: logs/483-report-parameter-popup.jpg, logs/487-report-editor-final.jpg, logs/488-report-editor-mobile-final.jpg. Earlier images 484–486 are superseded by the final desktop/mobile captures. The desktop preview is an unsaved synthetic example, separate from deleted report 211.
+
+Changes remain isolated under ui-local-validation-20261204. No actual source-repository application, commit, merge or push; no executable application JAR/WAR. Latest included allowance: 26% remaining, paid-credit balance unchanged. Source-preservation evidence: logs/latest-source-preservation.json.
+
+## Administrator permission and populated-schema acceptance — 8 December 2026
+
+- [x] Fixed missing independent checker permission definitions for role permission changes and payment-type create/update/delete. Migration 0196 adds four missing definitions without granting them to any existing role or changing maker-checker switches. Two migration regressions cover idempotence and preservation of existing definitions/grants.
+- [x] All 1,241 backend tests pass; no executable application JAR/WAR built. Local runtime applied the migration successfully.
+- [x] Thirty-six live local checks pass: four synthetic users enroll in normal authenticator MFA; read-only grants/updates are denied; pending grants remain unusable; own approval is denied; independent approval enables access; rejected revocation preserves it and approved revocation removes access from the existing session. Fund/payment-type pending, approval, rejection and duplicate decisions pass.
+- [x] All temporary scoped-approval users, roles, funds and payment types removed. Original maker-checker settings, every existing role permission and financial journal fingerprint match the baseline.
+- [x] Twenty-six populated-schema checks pass: pending/approved rename preserves rows; optional-column approval and required-column rejection preserve values; rejected delete preserves rows; populated-table deletion is refused. Cleanup removed owned rows before their table, then removed temporary users/roles and restored baseline state. The initial cleanup harness incorrectly attempted table deletion before its rows; the resumed cleanup passed and the harness was corrected.
+- [ ] Final joint-onboarding UI submission remains pending; API/lifecycle checks do not replace it. Excel remains 25/26.
+- [ ] Other administration workflow checks and the latest full frontend baseline (2,578 pass / 130 fail) remain open. Report-definition editor regressions are currently being addressed; no claim of a green full suite.
+- [ ] Production sign-in is resolved per the user. A separate incomplete TLS chain remains a deployment follow-up, not a confirmed login cause. No production configuration changed.
+
+Evidence: logs/admin-scoped-local-results.json (36), logs/admin-scoped-fixture.json (cleaned), logs/populated-schema-local-results.json (26), logs/populated-schema-fixture.json (cleaned), logs/backend-kyc-final-results.json.
+All work remains in the isolated workspace; no actual source-repository application, commit, merge or push. Latest included allowance 30%, paid credit balance unchanged. No new browser screenshots in this phase: browser takeover for final joint-account submission remains pending.
+
+
+## Savings navigation follow-up — validated 8 December 2026
+
+- [x] Followed Customer profile > Actions > Account applications > New Savings Account through Details, Terms, Charges and Preview using the synthetic product/customer. No browser submission was performed.
+- [x] Fixed Terms Previous being permanently disabled. Browser verification returns to Details with the entered date retained.
+- [x] Fixed Preview Cancel leading to a blank savings container. New applications now return to the originating customer/group profile; existing edit callers keep their account-relative route. Actual customer cancellation returned to /clients/1135/general and rendered the expected synthetic customer heading.
+- [x] Six real-template navigation/terms checks pass. Updated frontend production build, application/spec TypeScript and all HTML checks pass.
+- [ ] Full frontend suite: 2,578 passed / 130 failed / 2,708 total. Inventory: logs/frontend-regression-savings-failures.json. Earlier 131-failure results below are historical checkpoints.
+- [ ] ER-03 retains its final submission-to-joint-setup UI acceptance item; form navigation/preview/cancellation and the separate actual API onboarding/lifecycle are verified. Excel remains 25/26 fully closed. Do not infer a browser submission from API coverage.
+- [ ] Other administration/workflow items retain their existing OPEN IDs and scope.
+
+Screenshots: logs/479-savings-navigation-preview-fixed.jpg and logs/480-savings-cancel-returns-profile.jpg. No account was submitted by this browser walkthrough. No executable application JAR/WAR; no actual source-repository application, commit, merge or push. Latest included allowance: 31% remaining; paid credits unchanged.
+
+## Latest joint lifecycle and administration checkpoint
+
+- [x] Joint onboarding API, inactive-holder freeze, reactivation hold, independently approved replacement and cleanup: 31 live checks plus 12 cleanup checks pass.
+- [x] Draft-preserving provisioning links, sign-in return navigation, access checkbox layout, desktop/mobile review and Cancel verified with screenshots.
+- [x] Wrong-parent lookup mutation fixed: five backend tests and ten local API/cleanup checks pass. Scheduler detail regression fixed; 29 scheduler tests pass.
+- [x] Final backend: 1,239 pass. Joint/navigation UI: 35 pass. Production frontend build and type/template/style gates pass. Local-only changes; no application JAR/WAR.
+- [ ] ER-03: final create-from-customer UI walkthrough remains; the Excel count is 25/26. API onboarding and recorded lifecycle/mobile acceptance are now complete.
+- [ ] Full frontend: 2,573 pass / 131 fail (2,704 total). Remaining administration workflows retain their existing OPEN IDs.
+
+Evidence: [joint lifecycle and administration checkpoint](BANCRO_JOINT_LIFECYCLE_CHECKPOINT_20261208.md).
+
+## Prior joint/account administration continuation
+
+- [x] Standard manual journal independent approval, permission denial, reversal, duplicate prevention and cleanup: 26 actual local checks pass. See [administrator journal evidence](BANCRO_ADMIN_JOURNAL_CHECKPOINT_20261208.md).
+- [x] Joint mandate configuration, independent review, 2-of-3 consent, lifecycle freeze and document-reviewed revision pass local backend/UI/API checks. All temporary access is cleaned up. See [joint mandate evidence](BANCRO_JOINT_MANDATE_CHECKPOINT_20261208.md).
+- [ ] ER-03 stays partially open for full account-creation/provisioning and mobile/survivor acceptance; the Excel count remains 25/26 fully closed. Legal ownership transfer is not implemented by changing primary contact.
+- [ ] Remaining administration workflows and the 132-failure full frontend baseline remain open. Current backend suite: 1,234 pass; current focused joint suite: 32 pass; UI: 16 pass; final production frontend build passes. Changes are local only.
+
+Historical status at the earlier three-hour cutoff (superseded by the continuation above): nine non-deployment workstreams remain partly open. Latest backend suite: 1,220 passed. Latest frontend: 2,539 passed, 132 failed; this gate is not passed. Last production build passed. The later Excel workbook remains 25/26 closed; ER-03 joint onboarding and mandate lifecycle is unfinished. Standard teller allocation/return and independent administration approvals are now validated. SMS/surveys and deployment/provider work remain deferred. Earlier checked historical entries below describe only their recorded local scope.
+
+The completed checkpoint was merged through backend PR #9 and frontend PR #8. Subsequent fixes remain isolated and unpushed. All accepted actual-source hashes still match. See the final checkpoints at the end for evidence; do not treat older failure counts as current.
 
 - [x] Templates UI checkpoint: native library/editor/preview, signed-in tenant mapping, create/edit/Cancel and 31 focused tests validated. See [Templates evidence](BANCRO_TEMPLATES_CHECKPOINT_20261206.md). Later email rendering and delivery-control evidence is listed below; SMS delivery remains open.
 
@@ -6,7 +74,7 @@ This is the consolidated follow-up list for the requested backend/frontend push.
 
 ## Validated checkpoint
 
-- [x] All 13 spreadsheet issues and 48 supplied reports locally accepted; latest report regression covers backend paging and full CSV/PDF exports. Parameter audit covers 88 SQL reports / 302 bindings.
+- [x] Original 13-ticket workbook and 48 supplied reports locally accepted; the later Bancro Fixes and Update workbook is separately 25/26 closed for tested scope; latest report regression covers backend paging and full CSV/PDF exports. Parameter audit covers 88 SQL reports / 302 bindings.
 - [x] Standard create/read/edit/save/Cancel for all five product families; shared numbered icon tabs, previews, details, selected mobile layouts and advanced loan allocation. Product tests: 33 passed.
 - [x] Tax/delinquency synthetic create/edit flows, Operations styled popups, shared form focus, service Safe-off/Simulator switching and revision-bound independent live-activation approvals validated at the scope recorded in the detailed checklists.
 - [x] Backend compiled classes and 926 provider tests passed, including five PDF layout/content regressions. No executable application JAR/WAR was built.
@@ -88,23 +156,23 @@ This is the consolidated follow-up list for the requested backend/frontend push.
 
 - [ ] **Surveys — paused at user request (7 December):** draft UI/backend fixes are parked separately; actual edit still fails on response/question foreign-key deletion ordering. Original source restored and synthetic fixture removed. Resume only when requested.
 
-- [x] **OPEN-01 / OPEN-10 Data Tables:** native linked forms/popups, metadata/rename fixes, 52 UI tests, four backend tests, 16 API/cleanup checks and desktop/mobile verification. See [Data Tables evidence](BANCRO_DATA_TABLES_CHECKPOINT_20261207.md). Populated schema migration/approval remains open.
+- [x] **OPEN-01 / OPEN-10 Data Tables:** native linked forms/popups, metadata/rename fixes, 52 UI tests, four backend tests, 16 API/cleanup checks and desktop/mobile verification. See [Data Tables evidence](BANCRO_DATA_TABLES_CHECKPOINT_20261207.md). Empty-schema independent approval is now validated in the 8 December checkpoint; populated schema migration remains open.
 
-- [x] **OPEN-01 / OPEN-10 Roles UI:** native linked forms, draft isolation/review safeguards, 42 UI tests, 21 read/unchanged API checks and desktop/mobile verification. See [role evidence](BANCRO_ROLES_CHECKPOINT_20261207.md). Actual access writes remain open.
+- [x] **OPEN-01 / OPEN-10 Roles UI:** native linked forms, draft isolation/review safeguards, 42 UI tests, 21 read/unchanged API checks and desktop/mobile verification. See [role evidence](BANCRO_ROLES_CHECKPOINT_20261207.md). Independent role-description approval is validated in the 8 December checkpoint; exhaustive permission-change combinations remain open.
 
 ## Open work (one ID per workstream)
 
-- [ ] **OPEN-01 — Administration:** finish advanced Accounting, System configuration, jobs/services and linked create/edit/error/permission walkthroughs. Complete unavailable two-factor/branding/contact configuration where supported. Synthetic local welcome delivery and saved-template rule controls are validated; styled previews and scoped delivery/retry controls are also validated. External SMTP acceptance, loan-event worker execution, welcome-send failure recovery and its operational history remain open. Queued-message attempt history is now validated at the scope in the timeline checkpoint. Scheduler live list/detail/save/history/execution is blocked locally by HTTP 405 (batch-manager mode disabled); mode was not changed. Global configuration maker-checker approval, Business Date real save/approval, Workflow Jobs, COB processing and locked-loan acceptance remain open; direct global configuration saves/validation/permissions now pass; the checked date editor and polling controls are complete.
+- [ ] **OPEN-01 — Administration:** finish advanced Accounting, System configuration, jobs/services and linked create/edit/error/permission walkthroughs. Complete unavailable two-factor/branding/contact configuration where supported. Synthetic local welcome delivery and saved-template rule controls are validated; styled previews and scoped delivery/retry controls are also validated. External SMTP acceptance, loan-event worker execution, welcome-send failure recovery and its operational history remain open. Queued-message attempt history is now validated at the scope in the timeline checkpoint. Scheduler live list/detail/save/history/execution is blocked locally by HTTP 405 (batch-manager mode disabled); mode was not changed. Configuration, role edit, account-number rule and empty-schema create/edit/delete independent approvals now pass 36 live checks. Business Date real save/approval, Workflow Jobs, COB processing and locked-loan acceptance remain open; direct global configuration saves/validation/permissions now pass; the checked date editor and polling controls are complete.
 - [ ] **OPEN-02 — Self service:** finish customer-app branding/publishing integration (persisted organisation-profile settings are validated); finish exhaustive role/office combinations and remaining mobile interactions (large-queue acceptance now passes at 1,212 local requests) (standard real provisioning/update/revoke/replacement and selected branch denials now pass). Review/Keep editing/footer Cancel and profile/editor/directory 390 px width checks passed on 5 December; original roles and linked customer were retained. The earlier transition concern was not reproduced. Unit/mock save tests do not establish real access provisioning acceptance.
 - [ ] **OPEN-03 — Products:** optional product combinations, all mobile editor interactions and direct restricted-role API rejection acceptance. Existing standard five-family acceptance remains complete. Automatic approval review blocked empty POST/PUT probes because they could modify records; no bypass or live attempt was made.
-- [ ] **OPEN-04 — Teller:** vault allocation/return, close/reopen, cash variance, external failure/recall and remaining office/role acceptance. Existing withdrawal/context/close-blocking and receipt audit checks remain complete.
+- [ ] **OPEN-04 — Teller:** close/reopen, cash variance, external failure/recall and remaining office/role acceptance. Standard local cash allocation/return with independent approval now passes 30 checks; seven invalid-payload checks also pass. Existing withdrawal/context/close-blocking and receipt audit checks remain complete.
 - [ ] **OPEN-05 — Payments and reconciliation:** finish maker-checker/provider walkthroughs and exception outcomes. Independently approved requests, rejection/cancellation, account lookup and scoped paging have local implementation/test evidence; remaining external outcomes are not signed off.
 - [ ] **OPEN-06 — Customer and loan actions:** finish the remaining action submit/error/permission paths and other account/report export routes. The checked customer dialogs, Make Repayment open/Cancel, schedule CSV and loan report CSV/PDF are complete; these checks do not sign off every financial action.
 - [ ] **OPEN-07 — Reports deployment:** deployed Client Listing PDF reproduction/verification (RPT-08), final role/menu checks and deployed acceptance of all migrated reports. Local 48-report migration acceptance is complete.
 - [ ] **OPEN-08 — Activity/dashboard deployment:** deployed filtered/scoped totals (ACT-03), verify dashboard metadata and real trend/collection/disbursal data (DASH-01). Local metadata/UI work is included; do not infer deployed success.
 - [ ] **OPEN-09 — Authentication and joint accounts:** verify deployed bancro administrator identity/credentials (AUTH-03), deployed MFA/recovery (AUTH-04), and joint-account workflow/visual acceptance (JNT-09). No passwords belong in this document or Git.
 - [ ] **OPEN-10 — App-wide design acceptance:** finish every remaining linked form, menu, icon, popup, table, width and desktop/mobile walkthrough. Shared CSS and tab icon inventory are not 100% functional acceptance (UI-01).
-- [ ] **OPEN-11 — Quality gates:** resolve broad legacy frontend tests (latest full local run: 340 failures / 1,320; 980 pass), finish broader visual acceptance (stylesheet cleanup, production build and selected visual checks now pass), dependency audit (146 findings / 8 critical), and failed backend compatibility/integration rerun (CI-02/CI-03). Focused passing checks do not close these gates.
+- [ ] **OPEN-11 — Quality gates:** resolve broad legacy frontend tests (latest full local run: 115 failures / 2,753; 2,638 pass), finish broader visual acceptance (stylesheet cleanup, production build and selected visual checks now pass), dependency audit (146 findings / 8 critical), and failed backend compatibility/integration rerun (CI-02/CI-03). Focused passing checks do not close these gates.
 - [ ] **OPEN-12 — Live integrations:** concurrent end-to-end activation tests, separately named configuration maker/checker permission review, certified NIBSS/NPS/POS credentials/profiles and provider acceptance. No live provider activation was attempted. See BANCRO_SERVICE_CONTROLS_GUIDE.md in backend docs.
 - [ ] **OPEN-13 — Release acceptance (deferred):** both checkpoint pushes and deployment workflows succeeded; frontend compatibility findings and backend integration/deployed QA remain open. On 5 December the user requested focusing on non-deployment work.
 
@@ -546,3 +614,76 @@ Evidence: logs/savings-workspace-final-results.json, logs/cash-operations-ui-res
 - [ ] All implementation remains in the isolated workspace. No source copy, commit, merge or push in this phase. The old release candidate remains superseded; latest comparison must be reviewed before application.
 
 Evidence: logs/cashier-scope-backend-results.json, logs/cashier-scope-local.json, logs/teller-parent-local.json, logs/teller-parent-ui-results.json, logs/backend-kyc-final-results.json, logs/cashier-final-results.json, logs/teller-final-heading-results.json, logs/frontend-regression-failures.json and images 448–453. Included allowance last read: 44% remaining; credit balance unchanged at 785.3042935000. No reset or credit purchase used.
+
+
+## Completed checkpoint merged — 8 December 2026
+
+- [x] Reviewed completed changes and merged backend PR #9 into bancro (8239d91bd) and frontend PR #8 into development (291cb448). Preserved existing untracked files. Excluded generated Python caches and the temporary layout script.
+- [x] Local target branches match the remote merge commits. Validation remains 1,201 passing backend tests and passing frontend production build; 201 frontend regression failures remain open. No application JAR/WAR built locally.
+- [ ] Continuing the agreed outstanding fixes in the isolated workspace, with a hard cutoff of 10:06 Lagos on 8 December. This merge does not close ER-03 or remaining workflow acceptance.
+
+- [ ] SMS campaign work deferred at user request (8 December, 07:30 Lagos). Unfinished changes parked outside repositories in deferred-sms-20261208; application SMS files restored to the merged checkpoint. Provider unavailable; incomplete test/style checks are not counted as passed.
+
+
+## Product regression checkpoint — 8 December 2026
+
+- [x] Repaired 60 legacy product test fixtures using real product module templates and API-shaped local fixture data. Retained the original initialization assertions, enabled strict template errors, and added required-name validation checks for five product families. No application behavior changed or tests suppressed.
+- [x] Product suite: 205 passing tests. Application/spec TypeScript checks and all HTML checks pass.
+- [x] Full frontend suite rerun: 2,479 passing / 141 failing of 2,620. This closes 60 of the previous 201 failures; remaining failures are open, not waived.
+- [x] In-app browser verified the loan-product creation layout, numbered icon tabs and full-width fields. Screenshot: 454-product-regression-verified.jpg. No product was submitted.
+- [ ] Independent administration approval acceptance remains in progress. SMS is deferred at the user's request. ER-03 and other previously recorded workflows are not closed by this test-only phase.
+- [ ] These subsequent test changes remain isolated and have not been pushed. The completed checkpoint was already merged in backend PR #9 and frontend PR #8.
+
+Evidence: logs/product-regressions-results.json, logs/product-regression-final-results.json, logs/frontend-regression-failures.json and screenshot 454.
+
+
+## Independent administration approval checkpoint — 8 December 2026
+
+- [x] Reproduced a real MySQL schema maker-checker defect: CREATE DATATABLE executed DDL before approval, and rollback left an orphan table; approval failed with datatable.already.exists. Command processing now queues CREATE/UPDATE/DELETE DATATABLE before executing the schema handler. Validation and DDL occur at checker execution; normal transactional command validation is unchanged.
+- [x] Nine new backend regression cases cover deferred create/edit/delete, approved execution, ordinary command validation, approval-disabled mode and the existing checker-super-user policy. Full backend suite: 1,210 passed. No application JAR/WAR built.
+- [x] Thirty-six live checks passed with temporary maker/checker users completing normal authenticator enrollment. Verified configuration queue/apply/reject/repeated approval; independent role edit; account-number rule queue and unauthorized checker rejection; schema create/edit/delete queue, physical state before approval, rejection preservation and approved execution.
+- [x] Restored all original maker-checker flags, account-number rules and table registry; removed owned synthetic users/roles/configuration/table. Financial journal count unchanged. Runtime PID 10160, API 18089, frontend 14200.
+- [x] In-app browser reviewed the shared data-table directory/create form, empty-field disabled Review state and icon controls. Evidence image 455-schema-administration-review.jpg.
+- [ ] Approval-detail UI still needs the shared layout and cancel/duplicate/error handling. Broader outstanding administration, workflow and regression scope remains open; this is not a claim that all nine workstreams are complete. SMS remains deferred.
+- [ ] Post-merge changes remain isolated, including this backend fix and product test repairs. They have not been copied or pushed to the actual repositories.
+
+Evidence: logs/admin-approval-local-results.json (36 passed), logs/backend-kyc-final-results.json, logs/backend-kyc-final-tests.log and image 455. Included allowance last read 42% remaining; paid credit balance unchanged.
+
+
+## Administration approvals and inbox checkpoint — 8 December 2026
+
+- [x] Approval detail uses the shared native layout, readable changes, recursive credential masking, permission-aware icon actions and explicit confirmation. Cancel, duplicate submissions, invalid payloads, changed permissions and uncertain outcomes are covered. Decisions verify the returned audit identity/status before reporting success.
+- [x] Approval inbox uses shared native filters/table, ten-row client paging, visible empty/error/refresh states, selectable eligible rows and sequential bulk decisions. Processing stops on the first unconfirmed outcome; completed rows are removed and remaining requests require refresh before retry. Search template endpoint and end-date parameter corrected. Scoped checker roles can see the inbox tab.
+- [x] Live filtering reproduced a backend defect: modern commands populate made_on_date_utc, but maker-checker filters used made_on_date. The query now uses the existing coalesced audit timestamp and shared validated date bounds. Three backend regressions include legacy/UTC data, last-day fractional seconds, one-sided bounds and invalid dates. Eleven read-only API checks pass.
+- [x] Forty-two approval detail/inbox/service/parent tests pass. Application/spec TypeScript, all HTML, affected styles and final production frontend build pass. Full backend: 1,213 passed, zero failures/errors/skips; no application JAR/WAR built.
+- [x] In-app browser verified the populated inbox, same-day filter, review confirmation and Cancel. Corrected the filter fields after visual review. Desktop evidence 460/461; mobile 462 has document width equal to the 390 px viewport. Detail evidence 456–458. Image 459 is superseded by 460.
+- [x] Temporary preview requests were rejected and owned preview configurations/users/roles removed. Original maker-checker flags were restored; no financial transaction was made in this approval UI phase.
+- [ ] Full frontend regression: **2,518 pass / 140 fail of 2,658**. This is 61 fewer failures than the merged checkpoint's 201. Failures remain visible and are not excluded. The product tests and approval changes do not close unrelated workflow acceptance or ER-03.
+- [ ] SMS remains deferred. All changes since backend PR #9 and frontend PR #8 remain isolated and unpushed. Local runtime PID 60272. Included allowance last read: 41% remaining; paid balance unchanged at 785.3042935000.
+
+Evidence: logs/approval-ui-results.json, logs/approval-inbox-ui-results.json, logs/approval-date-local-results.json, logs/backend-kyc-final-results.json, logs/shared-ui-build-results.json, logs/product-regression-final-results.json, logs/frontend-regression-failures.json and images 456–458/460–462.
+
+
+## Teller cash approval and validation checkpoint — 8 December 2026
+
+- [x] Reproduced and fixed missing cashier ID after creation: flush the saved cashier before returning its sub-resource ID. Local API readback and two backend cases validate full/part-day assignments.
+- [x] Reproduced accepted zero cash allocation. Cash validation now throws collected errors, requires positive amounts, a date and an uppercase three-letter currency, and enforces the existing note limit. Settlement validates the payload before checking cash availability. Five backend cases and seven invalid-payload API checks pass without added cash/journal rows.
+- [x] Thirty local financial/permission/cleanup checks pass: independent approval of NGN 40 allocation and NGN 40 return; maker self-approval, read-only users, duplicate decisions, insufficient currency cash, excessive settlement and rejected pending allocation. Final synthetic teller 18/cashier 18 has zero cash balance and balanced GL accounts. Original customer accounts, tellers and business dates are unchanged. Test users/roles removed and original maker-checker flags restored; financial audit evidence is retained.
+- [x] Cash allocation UI now checks ALLOCATECASHTOCASHIER_TELLER rather than the cashier-assignment permission. All 121 teller/cashier tests pass, including assignment-only denial. Full backend: 1,220 passed, no failures/errors/skips. Production frontend build and app/spec/HTML checks pass. No executable application JAR/WAR built.
+- [x] In-app browser verified approved allocation/return history and zero balance. Image 463-teller-approved-cash-return.jpg is the phase evidence. Earlier zero-value reproduction and balanced cleanup records remain as inactive audit fixtures; no financial records were deleted.
+- [x] Shared date formatting now handles empty input and missing date preferences. Error-dialog and server-selector fixtures use actual module templates and explicit inputs; validation covers escaping, saved selection and no unintended server change.
+- [ ] Teller close/reopen, variance and remaining office/role/failure combinations remain open. ER-03 is still the remaining Excel item; 25/26 are closed for tested local scope. No claim of all-workstream completion.
+- [ ] Post-merge changes remain isolated and unpushed. SMS and surveys are deferred; accepted reports are not reopened. Last included allowance: 39%; paid credit balance remains 785.3042935000 with no reset used.
+
+Evidence: logs/teller-financial-results.json (30), logs/cash-invalid-payload-results.json (7), logs/teller-parent-ui-results.json, logs/backend-kyc-final-results.json, logs/shared-ui-build-results.json and image 463.
+
+
+## Final regression and preservation checkpoint — 8 December 2026
+
+- [x] Repaired four component fixtures using real SharedModule templates and explicit inputs: transaction payment details, dynamic form fields, signature deletion and guarantor details. Added rendering/escaping, required-field binding, exact signature-ID confirmation, missing-signature upload and Cancel/status checks. No template overrides, skipped tests or relaxed unknown-element checks.
+- [x] Application/spec TypeScript and all HTML checks pass. All eleven tests across the four repaired fixtures pass within the full suite. Changed-spec diff whitespace check passes. Last production build passed; subsequent changes are spec-only.
+- [ ] Latest full frontend: **2,539 passed / 132 failed out of 2,671**. This is 69 fewer failures than the merged checkpoint. The full-suite gate remains failed; failed tests remain in the inventory.
+- [x] Write probes passed for E:/ChatGPT/Codex and both actual E:/Source repositories. All accepted actual-source hashes match; existing uncommitted/untracked work is preserved. No new source copy, commit, merge or push.
+- [ ] The nine existing non-deployment workstreams remain partly open. ER-03 still supports only the existing two-holder/both-signatories implementation; integrated onboarding, selectable mandates, provisioning and audited lifecycle remain unfinished. SMS/surveys and deployment work remain deferred. This checkpoint does not mark unfinished work complete because of the three-hour time limit.
+
+Evidence: logs/product-regression-final-results.json, logs/frontend-regression-failures.json, logs/latest-source-preservation.json. The final implementation screenshot for the cash phase is 463-teller-approved-cash-return.jpg. Paid credit balance remains unchanged at last read; 39% included allowance remains.
