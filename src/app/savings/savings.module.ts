@@ -1,3 +1,4 @@
+import { JointMandateComponent } from './joint-withdrawals/joint-mandate.component';
 import { JointWithdrawalsComponent } from './joint-withdrawals/joint-withdrawals.component';
 /** Angular Imports */
 import { NgModule } from '@angular/core';
@@ -69,6 +70,7 @@ import { SavingsTransactionDatatableTabComponent } from './savings-account-view/
   ],
   declarations: [
     JointWithdrawalsComponent,
+    JointMandateComponent,
     SavingAccountActionsComponent,
     SavingsAccountTransactionsComponent,
     TransactionsTabComponent,

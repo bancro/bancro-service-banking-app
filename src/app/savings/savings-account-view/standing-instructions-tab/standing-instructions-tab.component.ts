@@ -1,3 +1,4 @@
+import { finalize } from 'rxjs/operators';
 /** Angular Imports */
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
@@ -21,6 +22,9 @@ import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.co
   styleUrls: ['./standing-instructions-tab.component.scss']
 })
 export class StandingInstructionsTabComponent implements OnInit {
+  deletingIds = new Set<number>();
+  actionError = '';
+
 
   /** Savings Data */
   savingsData: any;
@@ -73,18 +77,24 @@ export class StandingInstructionsTabComponent implements OnInit {
     this.savingsService.getStandingInstructions(clientId, clientName, accountId, locale, dateFormat).subscribe((response: any) => {
       this.instructionsData = response.pageItems;
       this.dataSource.data = this.instructionsData;
-      this.instructionTableRef.renderRows();
     });
   }
 
-  deleteStandingInstruction(instructionId: any) {
+  deleteStandingInstruction(instructionId: number) {
+    if (this.deletingIds.has(instructionId)) { return; }
     const deleteStandingInstructionDialogRef = this.dialog.open(DeleteDialogComponent, {
       data: { deleteContext: `standing instruction id: ${instructionId}` }
     });
     deleteStandingInstructionDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete === true && !this.deletingIds.has(instructionId)) {
+        this.deletingIds.add(instructionId);
+        this.actionError = '';
         this.accountTransfersService.deleteStandingInstrucions(instructionId)
-          .subscribe(() => { });
+          .pipe(finalize(() => this.deletingIds.delete(instructionId)))
+          .subscribe({
+            next: () => this.getStandingInstructions(),
+            error: () => this.actionError = 'The standing instruction could not be deleted. Refresh before trying again.'
+          });
       }
     });
   }

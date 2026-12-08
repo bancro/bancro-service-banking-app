@@ -1,25 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { WaiveInterestComponent } from './waive-interest.component';
+import { loanActionFormTests } from 'app/shared/testing/loan-action-form.testing';
 
-describe('WaiveInterestComponent', () => {
-  let component: WaiveInterestComponent;
-  let fixture: ComponentFixture<WaiveInterestComponent>;
-
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [ WaiveInterestComponent ]
-    })
-    .compileComponents();
-  }));
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(WaiveInterestComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-});
+describe('WaiveInterestComponent', () => loanActionFormTests(WaiveInterestComponent, 'loanInterestForm', 'transactionDate', 'submitLoanActionButton', 'waiveinterest'));

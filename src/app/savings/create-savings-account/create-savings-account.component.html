@@ -62,6 +62,7 @@
       <ng-template matStepLabel><mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon>Preview</ng-template>
 
       <mifosx-savings-account-preview-step
+        [cancelRoute]="savingsAccountTemplate.clientId ? ['/clients', savingsAccountTemplate.clientId, 'general'] : ['/groups', savingsAccountTemplate.groupId, 'general']"
         [savingsAccountProductTemplate]="savingsAccountProductTemplate"
         [savingsAccountTemplate]="savingsAccountTemplate"
         [savingsAccountTermsForm]="savingsAccountTermsForm"

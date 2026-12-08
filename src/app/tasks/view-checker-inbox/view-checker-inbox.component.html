@@ -1,102 +1,150 @@
-<div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="1%" fxLayout.lt-md="column" class="container m-b-20">
-  <button mat-raised-button color="success" (click)="approveChecker()">
-    <mifosx-bancro-icon icon="check" class="m-r-10"></mifosx-bancro-icon>Approve
-  </button>
-  <button mat-raised-button color="warn" (click)="deleteChecker()">
-    <mifosx-bancro-icon icon="trash" class="m-r-10"></mifosx-bancro-icon>Delete
-  </button>
-  <button mat-raised-button color="reject" (click)="rejectChecker()">
-    <mifosx-bancro-icon icon="times" class="m-r-10"></mifosx-bancro-icon>Reject
-  </button>
-</div>
-
-<div class="container">
-
-  <mat-card class="shadow-none">
-
-    <mat-card-content>
-
-      <div fxLayout="row wrap" fxLayout.lt-md="column">
-
-        <h2 class="mat-h2" fxFlexFill> View Checker Inbox </h2>
-
-        <mat-divider [inset]="true"></mat-divider>
-
-        <h3 class="mat-h3" fxFlexFill>Details</h3>
-
-        <mat-divider [inset]="true"></mat-divider>
-
-        <div fxFlexFill>
-          <span fxFlex="40%">ID:</span>
-          <span fxFlex="60%">{{ checkerInboxDetail.id }}</span>
-        </div>
-
-        <div fxFlexFill>
-          <span fxFlex="40%">Status:</span>
-          <span fxFlex="60%">{{ checkerInboxDetail.processingResult }}</span>
-        </div>
-
-        <div fxFlexFill>
-          <span fxFlex="40%">User:</span>
-          <span fxFlex="60%">{{ checkerInboxDetail.maker }}</span>
-        </div>
-
-        <div fxFlexFill>
-          <span fxFlex="40%">Action:</span>
-          <span fxFlex="60%">{{ checkerInboxDetail.actionName }}</span>
-        </div>
-
-        <div fxFlexFill>
-          <span fxFlex="40%">Entity:</span>
-          <span fxFlex="60%">{{ checkerInboxDetail.entityName }}</span>
-        </div>
-
-        <div fxFlexFill *ngIf="checkerInboxDetail.resourceId">
-          <span fxFlex="40%">Resource ID:</span>
-          <span fxFlex="60%">{{ checkerInboxDetail.resourceId }}</span>
-        </div>
-
-        <div fxFlexFill>
-          <span fxFlex="40%">Date:</span>
-          <span fxFlex="60%">{{ checkerInboxDetail.madeOnDate  | dateFormat}}</span>
-        </div>
-
-        <div fxFlexFill *ngIf="checkerInboxDetail.officeName">
-          <span fxFlex="40%">Office:</span>
-          <span fxFlex="60%">{{ checkerInboxDetail.officeName }}</span>
-        </div>
-
-        <div fxFlexFill *ngIf="checkerInboxDetail.savingsAccountNo">
-          <span fxFlex="40%">Savings Account Number:</span>
-          <span fxFlex="60%">{{ checkerInboxDetail.savingsAccountNo }}</span>
-        </div>
-
-        <div fxFlexFill *ngIf="checkerInboxDetail.groupLevelName">
-          <span fxFlex="40%"> {{ checkerInboxDetail.groupLevelName }}</span>
-          <span fxFlex="60%">{{ checkerInboxDetail.groupName }}</span>
-        </div>
-
-        <ng-container *ngIf="displayJSONData">
-
-          <h3 class="mat-h3" fxFlexFill>Command</h3>
-
-          <mat-divider [inset]="true"></mat-divider>
-
-          <ng-container *ngFor="let json of jsondata | keyvalue">
-
-          <div fxFlexFill>
-            <span fxFlex="40%">{{ json.key }}:</span>
-            <span fxFlex="60%">{{ json.value }}</span>
-          </div>
-
-        </ng-container>
-
-        </ng-container>
-
+<section class="bc-page" [attr.aria-busy]="pending">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">OPERATIONS / APPROVALS</p>
+      <h1>Review request<span>.</span></h1>
+      <p>Check the proposed change before approving or rejecting it.</p>
+    </div>
+    <div class="approval-actions">
+      <a class="bc-button bc-button-secondary" routerLink="../../"
+        ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Approval inbox</a
+      >
+      <button class="bc-button bc-button-secondary" (click)="refresh()" [disabled]="pending || confirming || removed">
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
+      </button>
+    </div>
+  </header>
+  <p *ngIf="error" class="bc-alert" role="alert">{{ error }}</p>
+  <p *ngIf="notice" class="approval-notice" role="status">{{ notice }}</p>
+  <p *ngIf="pending" role="status">Confirming request status…</p>
+  <section class="bc-panel">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Request details</h2>
+        <p>Request {{ checkerInboxDetail.id }}</p>
       </div>
-
-    </mat-card-content>
-
-  </mat-card>
-
-</div>
+      <span class="bc-badge">{{ removed ? 'Deleted' : checkerInboxDetail.processingResult }}</span>
+    </header>
+    <dl class="approval-details">
+      <div>
+        <dt>Submitted by</dt>
+        <dd>{{ checkerInboxDetail.maker || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Submitted on</dt>
+        <dd>{{ checkerInboxDetail.madeOnDate | dateFormat }}</dd>
+      </div>
+      <div>
+        <dt>Action</dt>
+        <dd>{{ checkerInboxDetail.actionName }}</dd>
+      </div>
+      <div>
+        <dt>Record type</dt>
+        <dd>{{ checkerInboxDetail.entityName }}</dd>
+      </div>
+      <div *ngIf="checkerInboxDetail.resourceId">
+        <dt>Record ID</dt>
+        <dd>{{ checkerInboxDetail.resourceId }}</dd>
+      </div>
+      <div *ngIf="checkerInboxDetail.officeName">
+        <dt>Office</dt>
+        <dd>{{ checkerInboxDetail.officeName }}</dd>
+      </div>
+      <div *ngIf="checkerInboxDetail.savingsAccountNo">
+        <dt>Savings account</dt>
+        <dd>{{ checkerInboxDetail.savingsAccountNo }}</dd>
+      </div>
+      <div *ngIf="checkerInboxDetail.groupName">
+        <dt>{{ checkerInboxDetail.groupLevelName || 'Group' }}</dt>
+        <dd>{{ checkerInboxDetail.groupName }}</dd>
+      </div>
+      <div *ngIf="checkerInboxDetail.checker">
+        <dt>Reviewed by</dt>
+        <dd>{{ checkerInboxDetail.checker }}</dd>
+      </div>
+    </dl>
+  </section>
+  <section class="bc-panel">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Proposed changes</h2>
+        <p>Review every value before confirming your decision.</p>
+      </div>
+    </header>
+    <p *ngIf="malformed" class="bc-alert" role="alert">
+      The saved change could not be read. Approval is unavailable; ask the maker to submit a valid request.
+    </p>
+    <div class="approval-table" *ngIf="!malformed">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th scope="col">Field</th>
+            <th scope="col">Requested value</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let field of fields">
+            <th scope="row">{{ field.label }}</th>
+            <td>
+              <pre>{{ field.value }}</pre>
+            </td>
+          </tr>
+          <tr *ngIf="!fields.length">
+            <td colspan="2">This action has no additional fields.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <footer class="approval-footer" *ngIf="awaitingApproval && !removed">
+      <p *ngIf="!hasPermission">You can view this request. A checker with permission for this action must review it.</p>
+      <div class="approval-actions" *ngIf="hasPermission">
+        <button
+          class="bc-button bc-button-secondary"
+          (click)="review('delete', confirmation)"
+          [disabled]="!canDecide('delete')"
+        >
+          <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Delete request
+        </button>
+        <button
+          class="bc-button bc-button-secondary"
+          (click)="review('reject', confirmation)"
+          [disabled]="!canDecide('reject')"
+        >
+          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Reject
+        </button>
+        <button
+          class="bc-button bc-button-primary"
+          (click)="review('approve', confirmation)"
+          [disabled]="!canDecide('approve')"
+        >
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Approve
+        </button>
+      </div>
+    </footer>
+  </section>
+</section>
+<ng-template #confirmation>
+  <section class="approval-dialog">
+    <h2>
+      {{ action === 'approve' ? 'Approve' : action === 'reject' ? 'Reject' : 'Delete' }} request
+      {{ checkerInboxDetail.id }}?
+    </h2>
+    <p *ngIf="action === 'approve'">
+      Apply the proposed {{ checkerInboxDetail.actionName | lowercase }} change to {{ checkerInboxDetail.entityName }}.
+    </p>
+    <p *ngIf="action === 'reject'">
+      The proposed change will not be applied. The rejection remains in the audit history.
+    </p>
+    <p *ngIf="action === 'delete'">
+      Remove this pending request and its command entry. This cannot be undone. Use Reject to retain its audit history.
+    </p>
+    <div class="approval-actions">
+      <button class="bc-button bc-button-secondary" [mat-dialog-close]="false">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel
+      </button>
+      <button class="bc-button bc-button-primary" [mat-dialog-close]="true">
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Confirm {{ action }}
+      </button>
+    </div>
+  </section>
+</ng-template>

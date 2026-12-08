@@ -65,7 +65,8 @@ export class LoansAccountCloseComponent implements OnInit {
    * if successful redirects to view created close.
    */
   submit() {
-    const closeLoanFormData = this.closeLoanForm.value;
+    if (this.closeLoanForm.invalid) { this.closeLoanForm.markAllAsTouched(); return; }
+    const closeLoanFormData = { ...this.closeLoanForm.value };
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const preTransactionDate = this.closeLoanForm.value.transactionDate;

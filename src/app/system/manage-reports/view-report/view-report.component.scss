@@ -1,10 +1,11 @@
-.container {
-  max-width: 37rem;
+@import "../report-editor";
 
-  .content {
-    div {
-      margin: 1rem 0;
-      word-wrap: break-word;
-    }
-  }
+dt {
+  color: #77738b;
+  font-size: 12px;
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
 }

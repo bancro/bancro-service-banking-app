@@ -20,6 +20,9 @@ export class SavingsAccountPreviewStepComponent {
   /** Savings Account */
   @Input() savingsAccount: any;
 
+  /** Return to the caller's existing profile or account without saving. */
+  @Input() cancelRoute: any[] = ['../'];
+
   /** Display columns for charges table */
   chargesDisplayedColumns: string[] = ['name', 'chargeCalculationType', 'amount', 'chargeTimeType', 'date', 'repaymentsEvery'];
 

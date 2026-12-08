@@ -3,9 +3,10 @@
     <div>
       <p class="bc-eyebrow">SHARED ACCOUNT, SHARED CONSENT</p>
       <h2 id="joint-title">Joint withdrawals</h2>
-      <p class="bc-lead">Two signatories. Two evidence documents. One carefully controlled withdrawal.</p>
+      <p class="bc-lead">Holder consent and evidence, governed by the independently approved account mandate.</p>
     </div>
-    <button mat-stroked-button class="bc-secondary" type="button" (click)="refresh()" [disabled]="busy"><mifosx-bancro-icon icon="sync"></mifosx-bancro-icon> 
+    <button mat-stroked-button class="bc-secondary" type="button" (click)="refresh()" [disabled]="busy">
+      <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>
       Refresh status
     </button>
   </header>
@@ -15,58 +16,10 @@
     <mat-spinner [diameter]="22"></mat-spinner>Updating joint withdrawal details...
   </div>
   <ng-container *ngIf="account">
-    <section class="bc-panel" *ngIf="!account.mandate">
-      <p class="bc-eyebrow">1 / SET THE MANDATE</p>
-      <h3>Choose the two signatories</h3>
-      <p class="bc-lead">
-        First link both people as joint holders to this account in Parties and KYC. Each needs a separate self-service
-        login linked to their own client record.
-      </p>
-      <p class="bc-notice">
-        Activating this mandate requires both signatories' evidence and approval for every withdrawal. It cannot be
-        replaced or weakened here.
-      </p>
-      <form *mifosxHasPermission="'CREATE_JOINTMANDATE'" (ngSubmit)="configure()" #mandateForm="ngForm">
-        <div class="bc-grid">
-          <div class="bc-field">
-            <label for="joint-first">First signatory</label
-            ><select id="joint-first" name="first" [(ngModel)]="user1" required [disabled]="busy">
-              <option [ngValue]="undefined" disabled>Select a joint holder</option>
-              <option *ngFor="let candidate of candidates" [ngValue]="candidate.userId">
-                {{ candidate.name }} ({{ candidate.username }})
-              </option>
-            </select>
-          </div>
-          <div class="bc-field">
-            <label for="joint-second">Second signatory</label
-            ><select id="joint-second" name="second" [(ngModel)]="user2" required [disabled]="busy">
-              <option [ngValue]="undefined" disabled>Select the other joint holder</option>
-              <option *ngFor="let candidate of candidates" [ngValue]="candidate.userId">
-                {{ candidate.name }} ({{ candidate.username }})
-              </option>
-            </select>
-          </div>
-        </div>
-        <p class="bc-helper" *ngIf="candidates.length < 2">
-          Eligible logins are missing. Create the signatories' self-service logins and check their client mappings, then
-          refresh.
-        </p>
-        <div class="bc-actions">
-          <button mat-flat-button class="bc-primary" type="submit" [disabled]="busy || !mandateValid"><mifosx-bancro-icon icon="unlock"></mifosx-bancro-icon> 
-            Activate both-signatories mandate
-          </button>
-        </div>
-      </form>
-    </section>
-    <section class="bc-panel" *ngIf="account.mandate">
-      <p class="bc-eyebrow">MANDATE ACTIVE</p>
-      <h3>Both signatories must approve</h3>
-      <p class="bc-lead">
-        Account {{ account.accountNo }} requires separate authenticated consent and uploaded evidence from both
-        signatories. Existing account restrictions still apply.
-      </p>
-    </section>
-    <section class="bc-panel" *ngIf="account.mandate">
+    <mifosx-joint-mandate [accountId]="accountId" (changed)="refresh()"></mifosx-joint-mandate>
+    <p class="bc-notice error" *ngIf="account.withdrawalsBlocked" role="alert">{{ account.blockReason }}</p>
+
+    <section class="bc-panel" *ngIf="account.mandate && !account.withdrawalsBlocked">
       <ng-container *mifosxHasPermission="'CREATE_JOINTWITHDRAWAL'"
         ><p class="bc-eyebrow">2 / PREPARE THE WITHDRAWAL</p>
         <h3>Create a request</h3>
@@ -108,7 +61,8 @@
               class="bc-primary"
               type="submit"
               [disabled]="busy || requestForm.invalid || !amount || amount <= 0"
-            ><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon> 
+            >
+              <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>
               Create approval request
             </button>
           </div>
@@ -138,7 +92,8 @@
                 <span class="bc-status" [attr.data-status]="item.status">{{ label(item.status) | titlecase }}</span>
               </td>
               <td>
-                <button mat-button type="button" class="bc-secondary" (click)="open(item)" [disabled]="busy"><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon> 
+                <button mat-button type="button" class="bc-secondary" (click)="open(item)" [disabled]="busy">
+                  <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>
                   View request
                 </button>
               </td>
@@ -147,9 +102,12 @@
         </table>
       </div>
       <div class="bc-actions" *ngIf="total > 25">
-        <button mat-button type="button" (click)="page(-1)" [disabled]="busy || offset === 0"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Previous</button
+        <button mat-button type="button" (click)="page(-1)" [disabled]="busy || offset === 0">
+          <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Previous</button
         ><span class="bc-helper">Showing {{ offset + 1 }}-{{ offset + items.length }} of {{ total }}</span
-        ><button mat-button type="button" (click)="page(1)" [disabled]="busy || offset + 25 >= total"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next</button>
+        ><button mat-button type="button" (click)="page(1)" [disabled]="busy || offset + 25 >= total">
+          <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+        </button>
       </div>
     </section>
     <section class="bc-panel" *ngIf="selected" aria-labelledby="joint-request-title">
@@ -159,6 +117,9 @@
       <div class="bc-summary">
         <div>
           <span>Withdrawal</span><strong>{{ selected.currency_code }} {{ selected.amount | number: '1.2-6' }}</strong>
+        </div>
+        <div>
+          <span>Required holder approvals</span><strong>{{ selected.required_approvals || 2 }}</strong>
         </div>
         <div>
           <span>Withdrawal fee</span><strong>{{ selected.currency_code }} {{ selected.fee | number: '1.2-6' }}</strong>
@@ -174,12 +135,13 @@
       <div class="bc-field" *ngIf="pending">
         <label for="joint-link">Signatory approval link</label
         ><input id="joint-link" [value]="approvalUrl" readonly /><small class="bc-helper"
-          >Share this same link with both signatories. Each signs in independently using their own login and
-          authenticator.</small
+          >Share this link with the holders. Each signs in independently using their own login and authenticator.</small
         >
       </div>
       <div class="bc-actions" *ngIf="pending">
-        <button mat-stroked-button class="bc-secondary" type="button" (click)="copyLink()"><mifosx-bancro-icon icon="copy"></mifosx-bancro-icon> Copy approval link</button>
+        <button mat-stroked-button class="bc-secondary" type="button" (click)="copyLink()">
+          <mifosx-bancro-icon icon="copy"></mifosx-bancro-icon> Copy approval link
+        </button>
       </div>
       <div class="bc-grid bc-signatories">
         <article class="bc-signatory" *ngFor="let signatory of selected.signatories">
@@ -200,18 +162,26 @@
             class="bc-secondary"
             (click)="download(signatory)"
             [disabled]="busy"
-          ><mifosx-bancro-icon icon="download"></mifosx-bancro-icon> 
+          >
+            <mifosx-bancro-icon icon="download"></mifosx-bancro-icon>
             Download evidence
           </button>
         </article>
       </div>
       <ng-container *mifosxHasPermission="'EXECUTE_JOINTWITHDRAWAL'"
         ><label class="bc-checkbox" *ngIf="selected.status === 'APPROVED'"
-          ><input type="checkbox" [(ngModel)]="reviewed" [disabled]="busy" />I have reviewed both signatories' uploaded
-          evidence and confirmed that it supports this withdrawal.</label
+          ><input type="checkbox" [(ngModel)]="reviewed" [disabled]="busy" />I have reviewed the approving holders'
+          uploaded evidence and confirmed that it supports this withdrawal.</label
         >
         <div class="bc-actions" *ngIf="selected.status === 'APPROVED'">
-          <button mat-flat-button type="button" class="bc-primary" (click)="execute()" [disabled]="busy || !reviewed"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> 
+          <button
+            mat-flat-button
+            type="button"
+            class="bc-primary"
+            (click)="execute()"
+            [disabled]="busy || !reviewed || account.withdrawalsBlocked"
+          >
+            <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>
             Execute approved withdrawal
           </button>
         </div></ng-container
@@ -235,7 +205,8 @@
             />
           </div>
           <div class="bc-actions">
-            <button mat-stroked-button class="bc-danger" type="submit" [disabled]="busy || !cancelReason.trim()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> 
+            <button mat-stroked-button class="bc-danger" type="submit" [disabled]="busy || !cancelReason.trim()">
+              <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
               Cancel request
             </button>
           </div>

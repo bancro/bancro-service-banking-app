@@ -23,9 +23,9 @@ fieldset {
   font-size: 13px;
 }
 
-.user-form-grid input,
-.user-form-grid select,
-.customer-search input {
+.customer-search input,
+.user-form-grid input:not([type="checkbox"]),
+.user-form-grid select {
   width: 100%;
   min-height: 44px;
   padding: 10px 12px;
@@ -40,6 +40,15 @@ fieldset {
 .user-form-grid small {
   color: var(--bancro-muted);
   line-height: 1.6;
+}
+
+.user-form-grid [type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  margin: 0 8px 0 0;
+  vertical-align: middle;
+  accent-color: #7545ed;
 }
 
 .role-options {

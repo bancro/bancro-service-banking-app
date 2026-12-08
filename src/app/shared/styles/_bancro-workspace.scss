@@ -1,18 +1,18 @@
-$ink: #183e2d;
+$ink: #292638;
 
 .bc-checkbox input {
   width: 18px;
   height: 18px;
   flex-shrink: 0;
   margin-top: 3px;
-  accent-color: #28563a;
+  accent-color: #7547ed;
 }
 
 .bc-workspace {
   box-sizing: border-box;
   padding: 28px;
   color: $ink;
-  background: #f6f9f6;
+  background: #f7f6fc;
   font-family: var(--bancro-font);
 }
 
@@ -26,7 +26,7 @@ $ink: #183e2d;
 }
 
 .bc-eyebrow {
-  color: #52705e;
+  color: #77738b;
   font-size: 11px;
   letter-spacing: 0.13em;
   font-weight: 700;
@@ -54,7 +54,7 @@ $ink: #183e2d;
 
 .bc-lead,
 .bc-helper {
-  color: #536b5d;
+  color: #77738b;
   font-size: 13px;
   line-height: 1.75;
   margin: 0;
@@ -70,10 +70,10 @@ $ink: #183e2d;
   box-sizing: border-box;
   background: #fff;
   padding: 24px;
-  border: 1px solid #dfe8e0;
+  border: 1px solid #e8e5f1;
   border-radius: 16px;
   margin-bottom: 20px;
-  box-shadow: 0 4px 18px #173e2d04;
+  box-shadow: 0 4px 18px #29263804;
   min-width: 0;
 }
 
@@ -107,9 +107,9 @@ $ink: #183e2d;
   min-height: 46px;
   width: 100%;
   padding: 11px 12px;
-  border: 1px solid #cbd9d0;
+  border: 1px solid #ded9ed;
   border-radius: 9px;
-  color: #244331;
+  color: #292638;
   background: #fff;
   font: inherit;
   font-size: 14px;
@@ -117,11 +117,11 @@ $ink: #183e2d;
 
 .bc-field input::placeholder,
 .bc-field textarea::placeholder {
-  color: #718176;
+  color: #8d889e;
 }
 
 .bc-field [readonly] {
-  background: #f6f8f4;
+  background: #f8f7fc;
 }
 
 .bc-field textarea {
@@ -130,7 +130,7 @@ $ink: #183e2d;
 }
 
 .bc-workspace :is(input, select, textarea, button, a):focus-visible {
-  outline: 3px solid #36744c;
+  outline: 3px solid #7547ed;
   outline-offset: 3px;
 }
 
@@ -157,8 +157,8 @@ $ink: #183e2d;
 }
 
 .bc-primary.mat-flat-button:disabled {
-  background: #e6ece7;
-  color: #647468;
+  background: #eeecf5;
+  color: #898495;
 }
 
 .bc-danger {
@@ -166,15 +166,15 @@ $ink: #183e2d;
 }
 
 .bc-secondary {
-  color: #28563a;
+  color: #7547ed;
 }
 
 .bc-notice {
   border-radius: 10px;
   padding: 14px 16px;
-  border: 1px solid #d5e4ce;
-  background: #f0f7eb;
-  color: #315c3e;
+  border: 1px solid #e3dafb;
+  background: #f4efff;
+  color: #6240a0;
   font-size: 13px;
   line-height: 1.7;
   margin: 16px 0;
@@ -190,10 +190,10 @@ $ink: #183e2d;
 .bc-status {
   display: inline-flex;
   padding: 6px 10px;
-  background: #f1f4ed;
-  border: 1px solid #e1e8da;
+  background: #f3f1f8;
+  border: 1px solid #e8e5f1;
   border-radius: 20px;
-  color: #506344;
+  color: #77738b;
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
@@ -224,8 +224,8 @@ $ink: #183e2d;
 }
 
 .bc-workspace th {
-  background: #f5f8f2;
-  color: #536b5d;
+  background: #faf9ff;
+  color: #77738b;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -233,13 +233,13 @@ $ink: #183e2d;
 .bc-workspace td,
 .bc-workspace th {
   padding: 14px 12px;
-  border-bottom: 1px solid #e7ede5;
+  border-bottom: 1px solid #eeebf5;
 }
 
 .bc-workspace td small {
   display: block;
   margin-top: 5px;
-  color: #536b5d;
+  color: #77738b;
 }
 
 .bc-empty {
@@ -248,7 +248,7 @@ $ink: #183e2d;
   border: 1px dashed #cfddcd;
   border-radius: 12px;
   text-align: center;
-  color: #536b5d;
+  color: #77738b;
   font-size: 14px;
   line-height: 1.8;
 }
@@ -267,7 +267,7 @@ $ink: #183e2d;
   gap: 22px;
   flex-wrap: wrap;
   padding: 18px;
-  background: #f4f8ef;
+  background: #f5f1ff;
   border-radius: 12px;
   margin: 16px 0;
 }
@@ -280,7 +280,7 @@ $ink: #183e2d;
 
 .bc-summary span {
   font-size: 12px;
-  color: #536b5d;
+  color: #77738b;
 }
 
 .bc-summary strong {
@@ -289,7 +289,7 @@ $ink: #183e2d;
 
 .bc-signatory {
   padding: 18px;
-  border: 1px solid #dce7d8;
+  border: 1px solid #e8e5f1;
   border-radius: 12px;
   min-width: 0;
 }
@@ -310,7 +310,7 @@ $ink: #183e2d;
 }
 
 .bc-workspace a {
-  color: #28563a;
+  color: #7547ed;
   text-underline-offset: 3px;
 }
 
@@ -318,7 +318,7 @@ $ink: #183e2d;
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #536b5d;
+  color: #77738b;
   font-size: 13px;
   margin: 14px 0;
 }

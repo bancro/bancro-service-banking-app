@@ -11,7 +11,7 @@
       ><a
         class="bc-button bc-button-primary"
         [routerLink]="['../allocate']"
-        *mifosxHasPermission="'ALLOCATECASHIER_TELLER'"
+        *mifosxHasPermission="'ALLOCATECASHTOCASHIER_TELLER'"
         ><mifosx-bancro-icon icon="arrow-down"></mifosx-bancro-icon>Allocate cash</a
       ><a
         class="bc-button bc-button-secondary"
@@ -28,24 +28,24 @@
         <h2>{{ cashierData.cashierName }}</h2>
         <p>{{ cashierData.officeName }} · {{ cashierData.tellerName }}</p>
       </div>
-      <strong>{{ currencySelector.value }} {{ cashierData.netCash | number: "1.2-8" }} net cash</strong>
+      <strong>{{ currencySelector.value }} {{ cashierData.netCash | number: '1.2-8' }} net cash</strong>
     </header>
     <dl class="cash-totals">
       <div>
         <dt>Allocated</dt>
-        <dd>{{ cashierData.sumCashAllocation | number: "1.2-8" }}</dd>
+        <dd>{{ cashierData.sumCashAllocation | number: '1.2-8' }}</dd>
       </div>
       <div>
         <dt>Cash in</dt>
-        <dd>{{ cashierData.sumInwardCash | number: "1.2-8" }}</dd>
+        <dd>{{ cashierData.sumInwardCash | number: '1.2-8' }}</dd>
       </div>
       <div>
         <dt>Cash out</dt>
-        <dd>{{ cashierData.sumOutwardCash | number: "1.2-8" }}</dd>
+        <dd>{{ cashierData.sumOutwardCash | number: '1.2-8' }}</dd>
       </div>
       <div>
         <dt>Settled</dt>
-        <dd>{{ cashierData.sumCashSettlement | number: "1.2-8" }}</dd>
+        <dd>{{ cashierData.sumCashSettlement | number: '1.2-8' }}</dd>
       </div>
     </dl>
   </section>
@@ -79,11 +79,11 @@
         <tbody>
           <tr *ngFor="let row of rows">
             <td>
-              {{ row.txnDate | dateFormat }}<small>{{ row.entityType || "Cashier" }} · {{ row.id }}</small>
+              {{ row.txnDate | dateFormat }}<small>{{ row.entityType || 'Cashier' }} · {{ row.id }}</small>
             </td>
-            <td>{{ row.txnType?.value || "—" }}</td>
-            <td>{{ row.txnNote || "—" }}</td>
-            <td class="cash-number">{{ row.txnAmount | number: "1.2-8" }}</td>
+            <td>{{ row.txnType?.value || '—' }}</td>
+            <td>{{ row.txnNote || '—' }}</td>
+            <td class="cash-number">{{ row.txnAmount | number: '1.2-8' }}</td>
           </tr>
           <tr *ngIf="!rows.length">
             <td colspan="4" class="cash-empty">No transactions for this currency.</td>

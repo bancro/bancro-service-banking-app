@@ -64,7 +64,8 @@ export class WriteOffPageComponent implements OnInit {
    * Submits write off form.
    */
   submit() {
-    const writeOffFormData = this.writeOffForm.value;
+    if (this.writeOffForm.invalid) { this.writeOffForm.markAllAsTouched(); return; }
+    const writeOffFormData = { ...this.writeOffForm.value };
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const prevTransactionDate = this.writeOffForm.value.transactionDate;

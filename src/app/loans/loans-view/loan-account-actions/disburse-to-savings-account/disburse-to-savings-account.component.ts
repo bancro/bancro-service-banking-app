@@ -47,7 +47,7 @@ export class DisburseToSavingsAccountComponent implements OnInit {
    */
   setDisbursementToSavingsForm() {
     this.disbursementForm = this.formBuilder.group({
-      'actualDisbursementDate': [new Date(), Validators.required],
+      'actualDisbursementDate': [this.settingsService.businessDate, Validators.required],
       'transactionAmount': [this.dataObject.amount, Validators.required],
       'note': ['']
     });
@@ -60,7 +60,8 @@ export class DisburseToSavingsAccountComponent implements OnInit {
    * Submit Disburse Form.
    */
   submit() {
-    const disbursementLoanFormData = this.disbursementForm.value;
+    if (this.disbursementForm.invalid) { this.disbursementForm.markAllAsTouched(); return; }
+    const disbursementLoanFormData = { ...this.disbursementForm.value };
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const prevActualDisbursementDate: Date = this.disbursementForm.value.actualDisbursementDate;

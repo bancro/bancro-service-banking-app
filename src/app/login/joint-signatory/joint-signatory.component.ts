@@ -46,11 +46,12 @@ export class JointSignatoryComponent implements OnInit, OnDestroy {
     return ['PENDING_EVIDENCE', 'PENDING_APPROVAL', 'APPROVED'].includes(this.request?.status);
   }
   get ready(): boolean {
-    return (
-      this.pending &&
-      this.request?.signatories.length === 2 &&
-      this.request.signatories.every((s: any) => !!s.evidenceName)
-    );
+    if (!this.pending || !this.own?.evidenceName) {
+      return false;
+    }
+    return Number(this.request.consent_version) >= 2
+      ? true
+      : this.request.signatories.length === 2 && this.request.signatories.every((s: any) => !!s.evidenceName);
   }
   label(value: string): string {
     return (value || '').replace(/_/g, ' ').toLowerCase();
@@ -138,7 +139,7 @@ export class JointSignatoryComponent implements OnInit, OnDestroy {
         this.request = result;
         this.confirmed = false;
         this.message = approve
-          ? 'Your approval has been recorded. Funds move only after both signatories approve and the bank releases the withdrawal.'
+          ? 'Your approval has been recorded. Funds move only when the approved mandate has enough holder consents and the bank releases the withdrawal.'
           : 'Your rejection has stopped this withdrawal.';
       },
     );

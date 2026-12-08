@@ -36,7 +36,7 @@ export abstract class CashOperationDirective implements OnInit, OnDestroy {
     const permissions = this.auth.getCredentials()?.permissions || [];
     return (
       permissions.includes('ALL_FUNCTIONS') ||
-      permissions.includes(this.mode === 'allocate' ? 'ALLOCATECASHIER_TELLER' : 'SETTLECASHFROMCASHIER_TELLER')
+      permissions.includes(this.mode === 'allocate' ? 'ALLOCATECASHTOCASHIER_TELLER' : 'SETTLECASHFROMCASHIER_TELLER')
     );
   }
   get locked(): boolean {

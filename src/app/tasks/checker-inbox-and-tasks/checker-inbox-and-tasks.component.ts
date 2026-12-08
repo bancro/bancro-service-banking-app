@@ -1,5 +1,6 @@
 /** Angular Imports */
 import { Component } from '@angular/core';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 
 /**
  * Checker Inbox and Tasks Component
@@ -7,10 +8,15 @@ import { Component } from '@angular/core';
 @Component({
   selector: 'mifosx-checker-inbox-and-tasks',
   templateUrl: './checker-inbox-and-tasks.component.html',
-  styleUrls: ['./checker-inbox-and-tasks.component.scss']
+  styleUrls: ['./checker-inbox-and-tasks.component.scss'],
 })
 export class CheckerInboxAndTasksComponent {
-
-  constructor() { }
-
+  constructor(private authentication: AuthenticationService) {}
+  get canReview(): boolean {
+    return (this.authentication.getCredentials()?.permissions || []).some(
+      (permission) =>
+        ['ALL_FUNCTIONS', 'ALL_FUNCTIONS_READ', 'CHECKER_SUPER_USER'].includes(permission) ||
+        permission.endsWith('_CHECKER'),
+    );
+  }
 }

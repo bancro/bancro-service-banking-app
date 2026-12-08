@@ -1,32 +1,99 @@
-.mat-elevation-z1 {
-  margin: 1em 0 1.5em 0;
+@import "../../../assets/styles/bancro-admin-workspace";
+
+.bc-panel + .bc-panel {
+  margin-top: 22px;
 }
 
-h2,
-h3,
-h4 {
+.approval-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.approval-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
   margin: 0;
-  font-weight: 500;
+  padding: 0 22px 24px;
 }
 
-span {
-  margin: 0.5em 0;
+.approval-details dt {
+  color: var(--bancro-muted);
+  font-size: 12px;
+  margin-bottom: 8px;
 }
 
-.margin-t {
-  margin-top: 1em;
+.approval-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 
-mat-divider {
-  margin: 0 0 0.5em 0;
+.approval-table {
+  overflow-x: auto;
 }
 
-.mat-raised-button.mat-success {
-  color: #fff;
-  background-color: #008000ab;
+.approval-table [scope="row"] {
+  width: 28%;
+  text-transform: capitalize;
+  vertical-align: top;
 }
 
-.mat-raised-button.mat-reject {
-  color: #fff;
-  background-color: #ffca00;
+.approval-table pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+
+.approval-footer {
+  padding: 20px 22px;
+  border-top: 1px solid var(--bancro-line);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.approval-notice {
+  padding: 16px;
+  border-radius: 12px;
+  background: #f2ecfd;
+  color: var(--bancro-ink);
+}
+
+.approval-dialog {
+  padding: 8px;
+}
+
+.approval-dialog h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+}
+
+.approval-dialog p {
+  line-height: 1.6;
+  margin: 0 0 24px;
+}
+
+.approval-dialog .approval-actions {
+  justify-content: flex-end;
+}
+
+@media (max-width: 760px) {
+  .approval-details {
+    grid-template-columns: 1fr;
+  }
+
+  .approval-table table {
+    min-width: 0;
+    table-layout: fixed;
+  }
+
+  .approval-table [scope="row"] {
+    width: 36%;
+  }
+
+  .approval-actions .bc-button {
+    white-space: normal;
+  }
 }

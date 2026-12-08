@@ -221,9 +221,15 @@
     </dl>
     <div class="cashier-footer">
       <div class="cashier-actions">
-        <a class="bc-button bc-button-secondary" [routerLink]="['transactions']"><mifosx-bancro-icon icon="list"></mifosx-bancro-icon>Transaction history</a>
-        <a *ngIf="has('ALLOCATECASHIER_TELLER')" class="bc-button bc-button-primary" [routerLink]="['allocate']"><mifosx-bancro-icon icon="arrow-down"></mifosx-bancro-icon>Allocate cash</a>
-        <a *ngIf="has('SETTLECASHFROMCASHIER_TELLER')" class="bc-button bc-button-secondary" [routerLink]="['settle']"><mifosx-bancro-icon icon="arrow-up"></mifosx-bancro-icon>Settle cash</a>
+        <a class="bc-button bc-button-secondary" [routerLink]="['transactions']"
+          ><mifosx-bancro-icon icon="list"></mifosx-bancro-icon>Transaction history</a
+        >
+        <a *ngIf="has('ALLOCATECASHTOCASHIER_TELLER')" class="bc-button bc-button-primary" [routerLink]="['allocate']"
+          ><mifosx-bancro-icon icon="arrow-down"></mifosx-bancro-icon>Allocate cash</a
+        >
+        <a *ngIf="has('SETTLECASHFROMCASHIER_TELLER')" class="bc-button bc-button-secondary" [routerLink]="['settle']"
+          ><mifosx-bancro-icon icon="arrow-up"></mifosx-bancro-icon>Settle cash</a
+        >
       </div>
     </div>
   </section>

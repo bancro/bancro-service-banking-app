@@ -1,73 +1,14 @@
-<div class="container m-b-20" fxLayout="row" fxLayoutAlign="end" fxLayoutGap="20px">
-
-  <button mat-raised-button color="primary" [routerLink]="['edit']" *mifosxHasPermission="'UPDATE_REPORT'">
-    <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
-    Edit
-  </button>
-
-  <span *ngIf="!reportData.coreReport">
-    <button mat-raised-button color="warn" (click)="delete()" *mifosxHasPermission="'DELETE_REPORT'">
-      <mifosx-bancro-icon icon="trash" class="m-r-10"></mifosx-bancro-icon>
-      Delete
-    </button>
-  </span>
-
-</div>
-
-<div class="container">
-
-  <mat-card class="shadow-none">
-
-    <mat-card-title>{{ reportData.reportName }}</mat-card-title>
-
-    <mat-card-content>
-
-      <div fxLayout="row wrap" class="content">
-
-        <div fxFlex="50%" class="mat-body-strong">
-          Report Type:
-        </div>
-
-        <div fxFlex="50%">
-          {{ reportData.reportType }}
-        </div>
-
-        <div *ngIf="reportData.reportSubType" fxFlex="50%" class="mat-body-strong">
-          Report Subtype:
-        </div>
-
-        <div *ngIf="reportData.reportSubType" fxFlex="50%">
-          {{ reportData.reportSubType }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong">
-          Report Category:
-        </div>
-
-        <div fxFlex="50%">
-          {{ reportData.reportCategory }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong">
-          Core Report:
-        </div>
-
-        <div fxFlex="50%">
-          {{ reportData.coreReport ? 'Yes' : 'No' }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong">
-          User Report:
-        </div>
-
-        <div fxFlex="50%">
-          {{ reportData.useReport ? 'Yes' : 'No' }}
-        </div>
-
-      </div>
-
-    </mat-card-content>
-
-  </mat-card>
-
-</div>
+<section class="bc-workspace report-workspace">
+  <header class="bc-header"><div><p class="bc-eyebrow">ADMINISTRATION / REPORT DEFINITIONS</p><h1>{{ reportData.reportName }}</h1><p class="bc-lead">Report configuration and library visibility.</p></div>
+    <div class="row-actions"><a class="report-button secondary" [routerLink]="['../']"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</a>
+      <a class="report-button primary" [routerLink]="['edit']" *mifosxHasPermission="'UPDATE_REPORT'"><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon> Edit</a>
+      <ng-container *ngIf="!reportData.coreReport"><button class="report-button secondary" type="button" (click)="delete()" *mifosxHasPermission="'DELETE_REPORT'"><mifosx-bancro-icon icon="trash"></mifosx-bancro-icon> Delete</button></ng-container></div>
+  </header>
+  <section class="bc-panel"><div class="bc-panel-heading"><h2>Report details</h2></div>
+    <dl class="bc-grid"><div class="bc-field"><dt>Report Type</dt><dd>{{ reportData.reportType }}</dd></div>
+      <div class="bc-field"><dt>Report Sub Type</dt><dd>{{ reportData.reportSubType || 'Not applicable' }}</dd></div>
+      <div class="bc-field"><dt>Report Category</dt><dd>{{ reportData.reportCategory || 'Uncategorized' }}</dd></div>
+      <div class="bc-field"><dt>Core Report</dt><dd>{{ reportData.coreReport ? 'Yes' : 'No' }}</dd></div>
+      <div class="bc-field"><dt>Shown in report library</dt><dd>{{ reportData.useReport ? 'Yes' : 'No' }}</dd></div></dl>
+  </section>
+</section>
