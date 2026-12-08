@@ -1,223 +1,239 @@
-<mat-card class="container" *ngIf="!isCollapsed">
-
-  <form [formGroup]="fundMappingForm" (ngSubmit)="submit()">
-
-    <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column" fxLayoutAlign.gt-sm="start center">
-  
-       <mat-form-field appearance="outline"  fxFlex="48%">
-        <mat-label>Loan Status</mat-label>
-        <mat-select formControlName="loanStatus" multiple>
-          <mat-option value="all">All</mat-option>
-          <mat-option value="active">Active</mat-option>
-          <mat-option value="closed">Overpaid</mat-option>
-          <mat-option value="overpaid">Closed (obligations met)</mat-option>
-          <mat-option value="writeoff">Closed (written-off)</mat-option>
-        </mat-select>
-      </mat-form-field>
-
-      <span fxFlex="48%" fxHide.lt-md></span>
-
-       <mat-form-field appearance="outline"  fxFlex="48%">
-        <mat-label>Product</mat-label>
-        <mat-select formControlName="loanProducts" multiple>
-          <mat-option *ngFor="let product of advanceSearchTemplate.loanProducts" [value]="product.id">
-            {{ product.name }}
-          </mat-option>
-        </mat-select>
-      </mat-form-field>
-  
-       <mat-form-field appearance="outline"  fxFlex="48%">
-        <mat-label>Office</mat-label>
-        <mat-select formControlName="offices" multiple>
-          <mat-option *ngFor="let office of advanceSearchTemplate.offices" [value]="office.id">
-            {{ office.name }}
-          </mat-option>
-        </mat-select>
-      </mat-form-field>
-
-       <mat-form-field appearance="outline"  fxFlex="31%">
-        <mat-label>Date Type</mat-label>
-        <mat-select required formControlName="loanDateOption">
-          <mat-option value="approvalDate">Approval Date</mat-option>
-          <mat-option value="createdDate">Creation Date</mat-option>
-          <mat-option value="disbursalDate">Disbursement Date</mat-option>
-        </mat-select>
-      </mat-form-field>
-
-       <mat-form-field appearance="outline"  fxFlex="31%" (click)="fromDatePicker.open()">
-        <mat-label>From Date</mat-label>
-        <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="fromDatePicker" 
-          required formControlName="loanFromDate">
-        <mat-datepicker-toggle matSuffix [for]="fromDatePicker"></mat-datepicker-toggle>
-        <mat-datepicker #fromDatePicker></mat-datepicker>
-        <mat-error *ngIf="fundMappingForm.controls.loanFromDate.hasError('required')">
-          From Date is <strong>required</strong>
-        </mat-error>
-      </mat-form-field>
-
-       <mat-form-field appearance="outline"  fxFlex="31%" (click)="toDatePicker.open()">
-        <mat-label>To Date</mat-label>
-        <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="toDatePicker" 
-          required formControlName="loanToDate">
-        <mat-datepicker-toggle matSuffix [for]="toDatePicker"></mat-datepicker-toggle>
-        <mat-datepicker #toDatePicker></mat-datepicker>
-        <mat-error *ngIf="fundMappingForm.controls.loanToDate.hasError('required')">
-          To Date is <strong>required</strong>
-        </mat-error>
-      </mat-form-field>
-  
-      <mat-checkbox fxFlex="73%" labelPosition="before" formControlName="includeOutStandingAmountPercentage" class="margin-b">
-        Loan Outstanding Percentage
-      </mat-checkbox>
-  
-      <div *ngIf="fundMappingForm.value.includeOutStandingAmountPercentage" fxFlexFill fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
-
-         <mat-form-field appearance="outline"  *ngIf="fundMappingForm.contains('outStandingAmountPercentageCondition')" fxFlex="31%">
-          <mat-label>Comparison Condition</mat-label>
-          <mat-select required formControlName="outStandingAmountPercentageCondition">
-            <mat-option value="between">between</mat-option>
-            <mat-option value="&lt;=">&lt;=</mat-option>
-            <mat-option value="&gt;=">&gt;=</mat-option>
-            <mat-option value="&lt;">&lt;</mat-option>
-            <mat-option value="&gt;">&gt;</mat-option>
-            <mat-option value="=">=</mat-option>
-          </mat-select>
-          <mat-error *ngIf="fundMappingForm.controls.outStandingAmountPercentageCondition.hasError('required')">
-            Comparison Condition is <strong>required</strong>
-          </mat-error>
-        </mat-form-field>
-  
-         <mat-form-field appearance="outline"  *ngIf="fundMappingForm.contains('minOutStandingAmountPercentage')" fxFlex="31%">
-          <mat-label>Minimum Value</mat-label>
-          <input type="number" matInput required formControlName="minOutStandingAmountPercentage">
-          <mat-error *ngIf="fundMappingForm.controls.minOutStandingAmountPercentage.hasError('required')">
-            Minimum Value is <strong>required</strong>
-          </mat-error>
-        </mat-form-field>
-
-         <mat-form-field appearance="outline"  *ngIf="fundMappingForm.contains('outStandingAmountPercentage')" fxFlex="31%">
-          <mat-label>Comparison Value</mat-label>
-          <input type="number" matInput required formControlName="outStandingAmountPercentage">
-          <mat-error *ngIf="fundMappingForm.controls.outStandingAmountPercentage.hasError('required')">
-            Comparison Value is <strong>required</strong>
-          </mat-error>
-        </mat-form-field>
-  
-         <mat-form-field appearance="outline"  *ngIf="fundMappingForm.contains('maxOutStandingAmountPercentage')" fxFlex="31%">
-          <mat-label>Maximum Value</mat-label>
-          <input type="number" matInput required formControlName="maxOutStandingAmountPercentage">
-          <mat-error *ngIf="fundMappingForm.controls.maxOutStandingAmountPercentage.hasError('required')">
-            Maximum Value is <strong>required</strong>
-          </mat-error>
-        </mat-form-field>
-  
-      </div>
-  
-      <mat-checkbox fxFlex="73%" labelPosition="before" formControlName="includeOutstandingAmount" class="margin-b">
-        Loan Outstanding Amount
-      </mat-checkbox>
-  
-      <div *ngIf="fundMappingForm.value.includeOutstandingAmount" fxFlexFill fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
-  
-         <mat-form-field appearance="outline"  *ngIf="fundMappingForm.contains('outstandingAmountCondition')" fxFlex="31%">
-          <mat-label>Comparison Condition</mat-label>
-          <mat-select required formControlName="outstandingAmountCondition">
-            <mat-option value="between">between</mat-option>
-            <mat-option value="&lt;=">&lt;=</mat-option>
-            <mat-option value="&gt;=">&gt;=</mat-option>
-            <mat-option value="&lt;">&lt;</mat-option>
-            <mat-option value="&gt;">&gt;</mat-option>
-            <mat-option value="=">=</mat-option>
-          </mat-select>
-          <mat-error *ngIf="fundMappingForm.controls.outstandingAmountCondition.hasError('required')">
-            Comparison Condition is <strong>required</strong>
-          </mat-error>
-        </mat-form-field>
-  
-         <mat-form-field appearance="outline"  *ngIf="fundMappingForm.contains('minOutstandingAmount')" fxFlex="31%">
-          <mat-label>Minimum Value</mat-label>
-          <input type="number" matInput required formControlName="minOutstandingAmount">
-          <mat-error *ngIf="fundMappingForm.controls.minOutstandingAmount.hasError('required')">
-            Minimum Value is <strong>required</strong>
-          </mat-error>
-        </mat-form-field>
-
-         <mat-form-field appearance="outline"  *ngIf="fundMappingForm.contains('outstandingAmount')" fxFlex="31%">
-          <mat-label>Comparison Value</mat-label>
-          <input type="number" matInput required formControlName="outstandingAmount">
-          <mat-error *ngIf="fundMappingForm.controls.outstandingAmount.hasError('required')">
-            Comparison Value is <strong>required</strong>
-          </mat-error>
-        </mat-form-field>
-  
-         <mat-form-field appearance="outline"  *ngIf="fundMappingForm.contains('maxOutstandingAmount')" fxFlex="31%">
-          <mat-label>Maximum Value</mat-label>
-          <input type="number" matInput required formControlName="maxOutstandingAmount">
-          <mat-error *ngIf="fundMappingForm.controls.maxOutstandingAmount.hasError('required')">
-            Maximum Value is <strong>required</strong>
-          </mat-error>
-        </mat-form-field>
-  
-      </div>
-
+<div class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION / LOAN ALLOCATION</p>
+      <h1>Fund mapping<span>.</span></h1>
+      <p>Explore loan balances by office and product, with optional filters.</p>
     </div>
-
-    <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-      <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-      <button mat-raised-button color="primary" [disabled]="!fundMappingForm.valid">
-        <mifosx-bancro-icon icon="search"></mifosx-bancro-icon>&nbsp; Summary
-      </button>
-    </mat-card-actions>
-  
-  </form>  
-
-</mat-card>
-
-
-<div class="container" *ngIf="isCollapsed">
-
-  <mat-card class="shadow-none">
-
-    <div class="m-b-20">
-      <button mat-raised-button color="primary" (click)="isCollapsed = false"><mifosx-bancro-icon icon="cog"></mifosx-bancro-icon> 
-        Parameters
+    <a routerLink="../" class="bc-button bc-button-secondary"
+      ><mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Organization</a
+    >
+  </header>
+  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+  <button
+    *ngIf="!loaded"
+    class="bc-button bc-button-secondary"
+    type="button"
+    [disabled]="loading"
+    (click)="reloadOptions()"
+  >
+    <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Reload options
+  </button>
+  <form *ngIf="loaded" class="bc-panel" (ngSubmit)="search()">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Loan filters</h2>
+        <p>Leave filters blank to include all available loans. This search does not change account allocations.</p>
+      </div>
+    </div>
+    <fieldset class="fund-fields" [disabled]="searching || loading">
+      <details class="fund-options">
+        <summary>
+          Loan status
+          <span>{{ selectedStatuses.length ? selectedStatuses.length + ' selected' : 'All statuses' }}</span>
+        </summary>
+        <div class="fund-option-list">
+          <label *ngFor="let option of statuses"
+            ><input
+              type="checkbox"
+              [checked]="selectedStatuses.includes(option.value)"
+              (change)="toggleStatus(option.value, $event.target.checked)"
+            />{{ option.label }}</label
+          >
+        </div>
+      </details>
+      <label class="bc-field"
+        >Date type<select class="bc-input" name="dateType" [(ngModel)]="dateType">
+          <option value="">Any date</option>
+          <option *ngFor="let option of dates" [value]="option.value">{{ option.label }}</option>
+        </select></label
+      >
+      <label class="bc-field" *ngIf="dateType"
+        >From date *<input class="bc-input" type="date" name="fromDate" [(ngModel)]="fromDate" required
+      /></label>
+      <label class="bc-field" *ngIf="dateType"
+        >To date *<input class="bc-input" type="date" name="toDate" [(ngModel)]="toDate" [min]="fromDate" required
+      /></label>
+      <details class="fund-options">
+        <summary>
+          Loan products <span>{{ productIds.length ? productIds.length + ' selected' : 'All products' }}</span>
+        </summary>
+        <div class="fund-option-list">
+          <label *ngFor="let product of products"
+            ><input
+              type="checkbox"
+              [checked]="productIds.includes(product.id)"
+              (change)="toggleSelection('productIds', product.id, $event.target.checked)"
+            />{{ product.name }}</label
+          >
+          <p *ngIf="!products.length">No loan products available.</p>
+        </div>
+      </details>
+      <details class="fund-options">
+        <summary>
+          Offices <span>{{ officeIds.length ? officeIds.length + ' selected' : 'All offices' }}</span>
+        </summary>
+        <div class="fund-option-list">
+          <label *ngFor="let office of offices"
+            ><input
+              type="checkbox"
+              [checked]="officeIds.includes(office.id)"
+              (change)="toggleSelection('officeIds', office.id, $event.target.checked)"
+            />{{ office.name }}</label
+          >
+        </div>
+      </details>
+    </fieldset>
+    <fieldset class="fund-comparisons" [disabled]="searching || loading">
+      <div
+        *ngFor="
+          let item of [
+            { key: 'amount', label: 'Outstanding amount', model: amount },
+            { key: 'percentage', label: 'Outstanding percentage', model: percentage }
+          ]
+        "
+        class="fund-comparison"
+      >
+        <label class="fund-toggle"
+          ><input type="checkbox" [name]="item.key + 'Enabled'" [(ngModel)]="item.model.enabled" />Filter by
+          {{ item.label.toLowerCase() }}</label
+        >
+        <div *ngIf="item.model.enabled" class="fund-range">
+          <label class="bc-field"
+            >Comparison<select class="bc-input" [name]="item.key + 'Operator'" [(ngModel)]="item.model.operator">
+              <option *ngFor="let option of operators" [value]="option.value">{{ option.label }}</option>
+            </select></label
+          >
+          <ng-container *ngIf="item.model.operator === 'between'; else singleValue"
+            ><label class="bc-field"
+              >Minimum *<input
+                class="bc-input"
+                type="number"
+                min="0"
+                step="any"
+                [name]="item.key + 'Min'"
+                [(ngModel)]="item.model.minimum"
+                required /></label
+            ><label class="bc-field"
+              >Maximum *<input
+                class="bc-input"
+                type="number"
+                min="0"
+                step="any"
+                [name]="item.key + 'Max'"
+                [(ngModel)]="item.model.maximum"
+                required /></label
+          ></ng-container>
+          <ng-template #singleValue
+            ><label class="bc-field"
+              >Value *<input
+                class="bc-input"
+                type="number"
+                min="0"
+                step="any"
+                [name]="item.key + 'Value'"
+                [(ngModel)]="item.model.value"
+                required /></label
+          ></ng-template>
+        </div>
+      </div>
+    </fieldset>
+    <p class="fund-hint" *ngIf="!valid">
+      Complete the selected filters. Dates and numeric ranges must be in ascending order; values cannot be negative.
+    </p>
+    <div class="fund-footer">
+      <button type="button" class="bc-button bc-button-secondary" [disabled]="searching || loading" (click)="reset()">
+        <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon>Reset filters</button
+      ><button type="submit" class="bc-button bc-button-primary" [disabled]="!valid || searching || loading">
+        <mifosx-bancro-icon icon="search"></mifosx-bancro-icon>{{ searching ? 'Searching…' : 'Show summary' }}
       </button>
     </div>
-
-    <table class="mat-elevation-z1" mat-table [dataSource]="dataSource" matSort>
-
-      <ng-container matColumnDef="officeName">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Office Name </th>
-        <td mat-cell *matCellDef="let loan"> {{ loan.officeName }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="productName">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Product Name </th>
-        <td mat-cell *matCellDef="let loan"> {{ loan.loanProductName }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="count">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Count </th>
-        <td mat-cell *matCellDef="let loan"> {{ loan.count }} </td>
-      </ng-container>
-
-      <ng-container matColumnDef="outstanding">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Outstanding </th>
-        <td mat-cell *matCellDef="let loan"> {{ loan.loanOutStanding }} </td>
-      </ng-container>
-
-      <ng-container matColumnDef="percentage">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Percentage </th>
-        <td mat-cell *matCellDef="let loan"> {{ loan.percentage }} </td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-
-    </table>
-
-    <mifosx-pagination [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mifosx-pagination>
-
-  </mat-card>
-
+  </form>
+  <p role="status" *ngIf="searching">Loading loan summary…</p>
+  <section *ngIf="searched" class="bc-panel">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Loan summary</h2>
+        <p>{{ filtered.length }} matching office/product groups. Amounts use the accounts’ recorded units.</p>
+      </div>
+      <label class="bc-field"
+        >Search results<input
+          class="bc-input"
+          type="search"
+          [(ngModel)]="query"
+          (ngModelChange)="page = 0"
+          placeholder="Office or product"
+      /></label>
+    </div>
+    <p class="fund-stale" role="status" *ngIf="resultsStale">
+      Filters have changed. Select Show summary to update these results.
+    </p>
+    <div class="table-scroll">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th
+              *ngFor="
+                let column of [
+                  { key: 'officeName', label: 'Office' },
+                  { key: 'loanProductName', label: 'Loan product' },
+                  { key: 'count', label: 'Loans' },
+                  { key: 'loanOutStanding', label: 'Outstanding' },
+                  { key: 'percentage', label: 'Outstanding %' }
+                ]
+              "
+              [attr.aria-sort]="sortKey === column.key ? (descending ? 'descending' : 'ascending') : 'none'"
+            >
+              <button type="button" (click)="sort(column.key)">
+                {{ column.label }}<mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>
+              </button>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of visibleRows">
+            <td>{{ row.officeName }}</td>
+            <td>{{ row.loanProductName }}</td>
+            <td class="fund-number">{{ row.count | number: '1.0-0' }}</td>
+            <td class="fund-number">{{ row.loanOutStanding | number: '1.2-2' }}</td>
+            <td class="fund-number">{{ row.percentage | number: '1.2-2' }}%</td>
+          </tr>
+          <tr *ngIf="!filtered.length">
+            <td colspan="5" class="fund-empty">
+              No loan groups match {{ query ? 'your result search' : 'the selected filters' }}.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="fund-footer">
+      <span>{{ filtered.length }} groups · Page {{ page + 1 }} of {{ totalPages }}</span
+      ><label
+        >Rows per page<select class="bc-input" [(ngModel)]="pageSize" (ngModelChange)="page = 0">
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="25">25</option>
+          <option [ngValue]="50">50</option>
+        </select></label
+      >
+      <div class="fund-actions">
+        <button
+          type="button"
+          class="bc-button bc-button-secondary"
+          aria-label="Previous page"
+          [disabled]="page === 0"
+          (click)="page = page - 1"
+        >
+          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
+        ><button
+          type="button"
+          class="bc-button bc-button-secondary"
+          aria-label="Next page"
+          [disabled]="page + 1 >= totalPages"
+          (click)="page = page + 1"
+        >
+          <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+        </button>
+      </div>
+    </div>
+  </section>
 </div>

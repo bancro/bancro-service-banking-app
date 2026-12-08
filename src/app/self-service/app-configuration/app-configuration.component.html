@@ -1,161 +1,249 @@
-<div class="container">
+<div class="bc-page">
 
-  <mat-accordion class="accordion_class">
+  <header class="bc-page-header">
 
-    <mat-expansion-panel class="accordion_class__tab">
+    <div>
 
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          {{ 'labels.inputs.Main Configuration'  |translate}}
-        </mat-panel-title>
-      </mat-expansion-panel-header>
+      <p class="eyebrow">Self service / Customer experience</p>
 
-      <div fxLayout="column">
+      <h1>App configuration</h1>
 
-         <mat-form-field appearance="outline" >
-          <mat-label>{{ 'labels.inputs.Name of the Organization'  |translate}}</mat-label>
-          <input matInput>
-        </mat-form-field>
+      <p>Manage your organisation profile and customer contact details.</p>
 
-         <mat-form-field appearance="outline" >
-          <mat-label>{{ 'labels.inputs.Description'  |translate}}</mat-label>
-          <textarea matInput></textarea>
-        </mat-form-field>
+    </div>
 
-         <mat-form-field appearance="outline" >
-          <mat-label>{{ 'labels.inputs.Summary'  |translate}}</mat-label>
-          <textarea matInput></textarea>
-        </mat-form-field>
+    <button
 
-         <mat-form-field appearance="outline" >
-          <mat-label>{{ 'labels.inputs.Default Language'  |translate}}</mat-label>
-          <mat-select>
-            <mat-option *ngFor="let language of languages" [value]="language">
-              {{ language }}
-            </mat-option>
-          </mat-select>
-        </mat-form-field>
+      class="bc-button bc-button-secondary"
 
-         <mat-form-field appearance="outline" >
-          <mat-label>{{ 'labels.inputs.Default Date Format'  |translate}}</mat-label>
-          <mat-select>
-            <mat-option *ngFor="let dateFormat of dateFormats" [value]="dateFormat">
-              {{ dateFormat }}
-            </mat-option>
-          </mat-select>
-        </mat-form-field>
+      type="button"
 
-      </div>
+      (click)="load()"
 
-    </mat-expansion-panel>
+      [disabled]="loading || saving || !allowed('READ_CONFIGURATION')"
 
-    <mat-expansion-panel  class="accordion_class__tab">
+    >
 
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          {{ 'labels.inputs.Images'  |translate}}
-        </mat-panel-title>
-      </mat-expansion-panel-header>
+      <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon> Reload saved settings
 
-      <div fxLayout="column">
+    </button>
 
-        <span class="header">{{ 'labels.inputs.Favicon'  |translate}}</span>
-        <mifosx-file-upload></mifosx-file-upload>
+  </header>
 
-        <span class="header">{{ 'labels.inputs.Cover Image'  |translate}}</span>
-        <mifosx-file-upload></mifosx-file-upload>
+  <p *ngIf="!allowed('READ_CONFIGURATION')" role="alert">You do not have permission to view app configuration.</p>
 
-        <span class="header">{{ 'labels.inputs.Logo'  |translate}}</span>
-        <mifosx-file-upload></mifosx-file-upload>
+  <p *ngIf="loading" role="status">Loading configuration…</p>
 
-        <span class="header">{{ 'labels.inputs.Logo with Organization Name'  |translate}}</span>
-        <mifosx-file-upload></mifosx-file-upload>
+  <p *ngIf="error" class="feedback error" role="alert">{{ error }}</p>
 
-      </div>
+  <p *ngIf="notice" class="feedback" role="status">{{ notice }}</p>
 
-    </mat-expansion-panel>
+  <form *ngIf="profile && allowed('READ_CONFIGURATION')" #configForm="ngForm" (ngSubmit)="save(configForm.valid)">
 
-    <mat-expansion-panel  class="accordion_class__tab">
+    <div class="configuration-layout">
 
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          {{ 'labels.inputs.Theme and Font'  |translate}}
-        </mat-panel-title>
-      </mat-expansion-panel-header>
+      <section class="bc-panel">
 
-      <div fxLayout="column">
+        <div class="bc-panel-heading">
 
-        <span class="header">{{ 'labels.inputs.Mobile Banking App'  |translate}}</span>
-         <mat-form-field appearance="outline" >
-          <mat-label>{{ 'labels.inputs.Default Theme'  |translate}}</mat-label>
-          <mat-select>
-            <mat-option *ngFor="let theme of mobileAppThemes" [value]="theme">
-              {{ theme }}
-            </mat-option>
-          </mat-select>
-        </mat-form-field>
+          <div>
 
-         <mat-form-field appearance="outline" >
-          <mat-label>{{ 'labels.inputs.Default Font'  |translate}}</mat-label>
-          <mat-select>
-            <mat-option *ngFor="let font of mobileAppFonts" [value]="font">
-              {{ font }}
-            </mat-option>
-          </mat-select>
-        </mat-form-field>
+            <h2>Organisation profile</h2>
 
-        <span class="header">{{ 'labels.inputs.Online Banking App'  |translate}}</span>
-         <mat-form-field appearance="outline" >
-          <mat-label>{{ 'labels.inputs.Default Theme'  |translate}}</mat-label>
-          <mat-select>
-            <mat-option *ngFor="let theme of onlineBankingAppThemes" [value]="theme">
-              {{ theme }}
-            </mat-option>
-          </mat-select>
-        </mat-form-field>
+            <p>Required fields are marked with an asterisk.</p>
 
-         <mat-form-field appearance="outline" >
-          <mat-label>{{ 'labels.inputs.Default Font'  |translate}}</mat-label>
-          <mat-select>
-            <mat-option *ngFor="let font of onlineBankingAppFonts" [value]="font">
-              {{ font }}
-            </mat-option>
-          </mat-select>
-        </mat-form-field>
+          </div>
 
-      </div>
+        </div>
 
-    </mat-expansion-panel  >
+        <fieldset [disabled]="saving || loading || !allowed('UPDATE_CONFIGURATION')">
 
-    <mat-expansion-panel  class="accordion_class__tab">
+          <label class="wide"
 
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          {{ 'labels.inputs.Contact Information'  |translate}}
-        </mat-panel-title>
-      </mat-expansion-panel-header>
+            >Organisation name *<input
 
-      <div fxLayout="column">
+              name="organisationName"
 
-         <mat-form-field appearance="outline" >
-          <mat-label>{{ 'labels.inputs.Website'  |translate}}</mat-label>
-          <input type="url" matInput>
-        </mat-form-field>
+              [(ngModel)]="profile.organisationName"
 
-         <mat-form-field appearance="outline" >
-          <mat-label>{{ 'labels.inputs.Email'  |translate}}</mat-label>
-          <input type="email" matInput>
-        </mat-form-field>
+              required
 
-         <mat-form-field appearance="outline" >
-          <mat-label>{{ 'labels.inputs.Contact No'  |translate}}</mat-label>
-          <input type="tel" matInput>
-        </mat-form-field>
+              maxlength="200"
 
-      </div>
+          /></label>
 
-    </mat-expansion-panel>
+          <label class="wide"
 
-  </mat-accordion>
+            >Short introduction<textarea
+
+              name="summary"
+
+              [(ngModel)]="profile.summary"
+
+              maxlength="300"
+
+              rows="2"
+
+            ></textarea
+
+            ><small>A brief welcome for your customers.</small></label
+
+          >
+
+          <label class="wide"
+
+            >About your organisation<textarea
+
+              name="description"
+
+              [(ngModel)]="profile.description"
+
+              maxlength="2000"
+
+              rows="4"
+
+            ></textarea>
+
+          </label>
+
+          <label
+
+            >Preferred language<select name="language" [(ngModel)]="profile.language" required>
+
+              <option value="en">English</option>
+
+              <option value="fr">French</option>
+
+              <option value="es">Spanish</option>
+
+            </select></label
+
+          >
+
+          <label
+
+            >Date format<select name="dateFormat" [(ngModel)]="profile.dateFormat" required>
+
+              <option value="dd MMMM yyyy">06 December 2026</option>
+
+              <option value="dd/MM/yyyy">06/12/2026</option>
+
+              <option value="yyyy-MM-dd">2026-12-06</option>
+
+            </select></label
+
+          >
+
+          <label
+
+            >Contact email<input name="email" type="email" email [(ngModel)]="profile.email" maxlength="200"
+
+          /></label>
+
+          <label
+
+            >Contact phone<input
+
+              name="phone"
+
+              type="tel"
+
+              [(ngModel)]="profile.phone"
+
+              pattern="[+0-9() .\-]{5,40}"
+
+              maxlength="40"
+
+          /></label>
+
+          <label class="wide"
+
+            >Website<input
+
+              name="website"
+
+              type="url"
+
+              [(ngModel)]="profile.website"
+
+              pattern="https://[^\s]+"
+
+              maxlength="200"
+
+              placeholder="https://example.com"
+
+            /><small>Use your organisation’s HTTPS website address.</small></label
+
+          >
+
+        </fieldset>
+
+      </section>
+
+      <aside class="bc-panel profile-preview">
+
+        <div class="bc-panel-heading"><h2>Profile preview</h2></div>
+
+        <div class="preview-body">
+
+          <span class="preview-icon"><mifosx-bancro-icon icon="university"></mifosx-bancro-icon></span>
+
+          <h3>{{ profile.organisationName || 'Your organisation' }}</h3>
+
+          <p>{{ profile.summary || 'Your welcome message will appear here.' }}</p>
+
+          <p class="description">{{ profile.description }}</p>
+
+          <div class="contact-line" *ngIf="profile.email">
+
+            <mifosx-bancro-icon icon="envelope"></mifosx-bancro-icon><span>{{ profile.email }}</span>
+
+          </div>
+
+          <div class="contact-line" *ngIf="profile.phone">
+
+            <mifosx-bancro-icon icon="phone"></mifosx-bancro-icon><span>{{ profile.phone }}</span>
+
+          </div>
+
+          <div class="contact-line" *ngIf="profile.website">
+
+            <mifosx-bancro-icon icon="globe"></mifosx-bancro-icon><span>{{ profile.website }}</span>
+
+          </div>
+
+        </div>
+
+        <p class="scope-note">Profile preview only. Customer-app branding and publishing are not connected yet.</p>
+
+      </aside>
+
+    </div>
+
+    <footer class="configuration-actions">
+
+      <span>{{ dirty ? 'Unsaved changes' : 'All changes saved' }}</span
+
+      ><button type="button" class="bc-button bc-button-secondary" (click)="cancel()" [disabled]="!dirty || saving || loading">
+
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Discard changes</button
+
+      ><button
+
+        type="submit"
+
+        class="bc-button bc-button-primary"
+
+        [disabled]="!configForm.valid || !dirty || saving || loading || conflict || !allowed('UPDATE_CONFIGURATION')"
+
+      >
+
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{ saving ? 'Saving…' : 'Save profile' }}
+
+      </button>
+
+    </footer>
+
+  </form>
 
 </div>

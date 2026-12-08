@@ -12,21 +12,52 @@ describe('Client profile bar and grouped menus', () => {
   let permissions: string[];
   beforeEach(waitForAsync(() => {
     permissions = ['ALL_FUNCTIONS'];
-    const data = { clientViewData: { id: 17, displayName: 'Ada Okafor', officeName: 'Lagos branch', accountNo: '000017',
-      status: { value: 'Active', code: 'clientStatusType.active' }, legalForm: { id: 1 }, groups: [] as any[], activationDate: [2026, 1, 1] },
-      clientDatatables: [] as any[], clientTemplateData: {} };
-    TestBed.configureTestingModule({ declarations: [ClientsViewComponent], imports: [SharedModule], providers: [
-      { provide: ActivatedRoute, useFactory: (router: Router) => ({ ...router.routerState.root,
-        snapshot: router.routerState.root.snapshot, data: of(data) }), deps: [Router] },
-      { provide: ClientsService, useValue: { getClientProfileImage: () => EMPTY } },
-      { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } },
-      { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy' } }
-    ], errorOnUnknownElements: true, errorOnUnknownProperties: true }).compileComponents();
+    const data = {
+      clientViewData: {
+        id: 17,
+        displayName: 'Ada Okafor',
+        officeName: 'Lagos branch',
+        accountNo: '000017',
+        status: { value: 'Active', code: 'clientStatusType.active' },
+        legalForm: { id: 1 },
+        groups: [] as any[],
+        activationDate: [2026, 1, 1],
+      },
+      clientDatatables: [] as any[],
+      clientTemplateData: {},
+    };
+    TestBed.configureTestingModule({
+      declarations: [ClientsViewComponent],
+      imports: [SharedModule],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useFactory: (router: Router) => ({
+            ...router.routerState.root,
+            snapshot: router.routerState.root.snapshot,
+            data: of(data),
+          }),
+          deps: [Router],
+        },
+        { provide: ClientsService, useValue: { getClientProfileImage: () => EMPTY } },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } },
+        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy' } },
+      ],
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
+    }).compileComponents();
   }));
-  beforeEach(() => { fixture = TestBed.createComponent(ClientsViewComponent); fixture.detectChanges(); });
+  beforeEach(() => {
+    fixture = TestBed.createComponent(ClientsViewComponent);
+    fixture.detectChanges();
+  });
   const open = (name: string) => {
-    const button: HTMLButtonElement = fixture.nativeElement.querySelector('button[aria-controls="client-menu-' + name + '"]');
-    button.click(); fixture.detectChanges(); return button;
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector(
+      'button[aria-controls="client-menu-' + name + '"]',
+    );
+    button.click();
+    fixture.detectChanges();
+    return button;
   };
   it('shows customer identity in a top bar with three native section groups', () => {
     expect(fixture.nativeElement.querySelector('.client-profile-bar h1').textContent).toContain('Ada Okafor');
@@ -40,28 +71,59 @@ describe('Client profile bar and grouped menus', () => {
     const trigger = open('evidence');
     expect(fixture.nativeElement.querySelector('#client-menu-profile')).toBeNull();
     expect(fixture.nativeElement.querySelectorAll('#client-menu-evidence a').length).toBe(3);
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); fixture.detectChanges();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.client-menu-panel')).toBeNull();
     expect(document.activeElement).toBe(trigger);
   });
   it('retains permission checks on document sections and account applications', () => {
-    permissions = ['READ_DOCUMENT']; open('evidence');
+    permissions = ['READ_DOCUMENT'];
+    open('evidence');
     const panel = fixture.nativeElement.querySelector('#client-menu-evidence');
     expect(panel.textContent).toContain('Documents');
     expect(panel.textContent).not.toContain('Identities');
     open('actions');
     const actions = fixture.nativeElement.querySelector('#client-menu-actions');
     expect(actions.textContent).not.toContain('New Loan Account');
-    expect(Array.from(actions.querySelectorAll('button')).some((button: HTMLButtonElement) => button.textContent.trim() === 'Edit')).toBe(false);
+    expect(
+      Array.from(actions.querySelectorAll('button')).some(
+        (button: HTMLButtonElement) => button.textContent.trim() === 'Edit',
+      ),
+    ).toBe(false);
   });
   it('preserves action routing and closes the menu before opening an action', () => {
     const navigate = spyOn(TestBed.inject(Router), 'navigate').and.returnValue(Promise.resolve(true));
-    open('actions'); fixture.componentInstance.doAction('Client Screen Reports'); fixture.detectChanges();
+    open('actions');
+    fixture.componentInstance.doAction('Client Screen Reports');
+    fixture.detectChanges();
     expect(navigate).toHaveBeenCalledWith(['actions/Client Screen Reports'], jasmine.any(Object));
     expect(fixture.nativeElement.querySelector('#client-menu-actions')).toBeNull();
   });
   it('closes a dropdown when the user clicks outside it', () => {
-    open('forms'); document.body.click(); fixture.detectChanges();
+    open('forms');
+    document.body.click();
+    fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('#client-menu-forms')).toBeNull();
+  });
+  it('shows persisted corporate details and handles incomplete imports safely', () => {
+    expect(fixture.nativeElement.querySelector('.corporate-card')).toBeNull();
+    fixture.componentInstance.clientViewData = {
+      ...fixture.componentInstance.clientViewData,
+      legalForm: { id: 2 },
+      clientNonPersonDetails: {
+        constitution: { name: 'Company' },
+        incorpNumber: 'RC-QA',
+        remarks: 'Synthetic company',
+      },
+    };
+    fixture.detectChanges();
+    const card = fixture.nativeElement.querySelector('.corporate-card');
+    expect(card.textContent).toContain('RC-QA');
+    expect(card.textContent).toContain('Synthetic company');
+    expect(card.textContent).toContain('Not provided');
+    fixture.componentInstance.clientViewData.clientNonPersonDetails = null;
+    fixture.detectChanges();
+    expect(card.textContent).not.toContain('RC-QA');
+    expect(card.textContent).toContain('Not recorded');
   });
 });

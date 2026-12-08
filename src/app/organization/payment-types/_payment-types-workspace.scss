@@ -1,0 +1,138 @@
+@import "../../../assets/styles/bancro-admin-workspace";
+
+.payment-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.payment-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  padding: 0 24px 24px;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.payment-fields small,
+.payment-fields dt {
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+.payment-fields dd {
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.payment-footer {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 18px 24px;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.payment-footer label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.payment-footer select {
+  width: 80px;
+}
+
+.payment-dialog {
+  padding: 6px;
+  max-height: 75vh;
+  overflow: auto;
+}
+
+.payment-dialog h2 {
+  font-size: 22px;
+  font-weight: 650;
+  margin: 0 0 18px;
+}
+
+.payment-dialog p {
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+
+.payment-dialog .payment-fields {
+  padding: 0 0 24px;
+}
+
+.payment-dialog .payment-footer {
+  padding: 18px 0 0;
+}
+
+.payment-guide,
+.payment-notice {
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  background: #f2ecfd;
+}
+
+.payment-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 650px) {
+  .payment-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.payment-check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.payment-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--bancro-brand);
+}
+
+.payment-full {
+  grid-column: 1/-1;
+}
+
+.payment-description {
+  display: block;
+  color: var(--bancro-muted);
+  font-size: 12px;
+  margin-top: 6px;
+  max-width: 320px;
+  overflow-wrap: anywhere;
+}
+
+.bc-table .payment-actions {
+  flex-wrap: nowrap;
+}
+
+.bc-table .payment-actions .bc-button {
+  padding: 8px 10px;
+  white-space: nowrap;
+}
+
+.bc-table th:last-child {
+  min-width: 190px;
+}

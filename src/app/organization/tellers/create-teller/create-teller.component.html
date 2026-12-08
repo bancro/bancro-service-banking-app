@@ -8,8 +8,9 @@
     <span class="teller-form-icon"><mifosx-bancro-icon icon="university" aria-hidden="true"></mifosx-bancro-icon></span>
   </header>
   <div class="bc-alert" role="alert" *ngIf="saveError">{{ saveError }}</div>
+  <p *ngIf="notice" role="status">{{ notice }}</p>
   <form [formGroup]="tellerForm" (ngSubmit)="submit()">
-    <fieldset class="teller-form-grid" [disabled]="saving">
+    <fieldset class="teller-form-grid" [disabled]="saving || uncertain || !!notice">
       <label class="bc-field" for="teller-name"
         >Teller name *<input
           id="teller-name"
@@ -89,16 +90,17 @@
     <footer class="teller-form-footer">
       <p>Required fields are marked with an asterisk.</p>
       <div class="bc-actions">
-        <button type="button" class="bc-button bc-button-secondary" [routerLink]="['../']" [disabled]="saving"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> 
-          Cancel</button
+        <button type="button" class="bc-button bc-button-secondary" [routerLink]="['../']" [disabled]="saving">
+          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button
         ><button
           type="submit"
           class="bc-button bc-button-primary"
-          [disabled]="saving || tellerForm.invalid"
+          [disabled]="saving || uncertain || !!notice || tellerForm.invalid"
           *mifosxHasPermission="'CREATE_TELLER'"
         >
           <span class="bc-spinner" *ngIf="saving" aria-hidden="true"></span
-          ><mifosx-bancro-icon icon="check" *ngIf="!saving" aria-hidden="true"></mifosx-bancro-icon>{{ saving ? 'Saving…' : 'Save teller' }}
+          ><mifosx-bancro-icon icon="check" *ngIf="!saving" aria-hidden="true"></mifosx-bancro-icon
+          >{{ saving ? "Saving…" : "Save teller" }}
         </button>
       </div>
     </footer>

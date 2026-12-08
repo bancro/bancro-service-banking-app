@@ -1,0 +1,320 @@
+<div class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION / CREDIT PROVISIONING</p>
+      <h1>{{title}}<span>.</span></h1>
+      <p class="bc-subtitle">
+        Define arrears bands, provision percentages and ledger accounts for selected loan products.
+      </p>
+    </div>
+    <div class="criteria-actions">
+      <button
+        *ngIf="mode!=='list'"
+        type="button"
+        class="bc-button bc-button-secondary"
+        [disabled]="pending||confirming"
+        (click)="back()"
+      >
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Criteria directory
+      </button>
+      <button
+        *ngIf="mode==='list'||mode==='view'||(mode==='edit'&&(uncertain||notice))"
+        type="button"
+        class="bc-button bc-button-secondary"
+        [disabled]="pending||confirming||loading"
+        (click)="refresh()"
+      >
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
+      </button>
+      <a *ngIf="mode==='list'&&has('CREATE_PROVISIONCRITERIA')" class="bc-button bc-button-primary" routerLink="create"
+        ><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Create criteria</a
+      >
+      <a
+        *ngIf="mode==='view'&&loaded&&has('UPDATE_PROVISIONCRITERIA')&&!locked"
+        class="bc-button bc-button-primary"
+        routerLink="edit"
+        ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit criteria</a
+      >
+      <button
+        *ngIf="mode==='view'&&has('DELETE_PROVISIONCRITERIA')"
+        class="bc-button bc-button-secondary"
+        type="button"
+        [disabled]="locked||!loaded"
+        (click)="review(reviewDialog)"
+      >
+        <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Remove
+      </button>
+    </div>
+  </header>
+  <p *ngIf="error" role="alert" class="bc-alert">{{error}}</p>
+  <p *ngIf="notice" role="status" class="criteria-notice">{{notice}}</p>
+  <p *ngIf="loading" role="status">Loading saved criteria…</p>
+  <section *ngIf="mode==='list'&&loaded" class="bc-panel">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Criteria directory</h2>
+        <p>{{filtered.length}} matching criteria</p>
+      </div>
+      <label class="bc-field"
+        >Search criteria<input
+          class="bc-input"
+          type="search"
+          [(ngModel)]="query"
+          (ngModelChange)="filter()"
+          placeholder="Name or creator"
+      /></label>
+    </div>
+    <div class="table-scroll">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th [attr.aria-sort]="descending?'descending':'ascending'">
+              <button type="button" class="criteria-sort" (click)="descending=!descending;filter()">
+                Criteria name<mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>
+              </button>
+            </th>
+            <th>Created by</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of visibleRows">
+            <td><strong>{{row.criteriaName}}</strong></td>
+            <td>{{row.createdBy||'—'}}</td>
+            <td>
+              <a
+                class="bc-button bc-button-secondary"
+                [routerLink]="[row.criteriaId]"
+                [attr.aria-label]="'View '+row.criteriaName"
+                ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>View</a
+              >
+            </td>
+          </tr>
+          <tr *ngIf="!filtered.length">
+            <td colspan="3">No criteria match your search.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <footer class="criteria-footer">
+      <span>{{filtered.length}} criteria · Page {{page+1}} of {{totalPages}}</span>
+      <div class="criteria-actions">
+        <label
+          >Rows per page<select class="bc-input" [(ngModel)]="pageSize" (ngModelChange)="filter()">
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="25">25</option>
+            <option [ngValue]="50">50</option>
+          </select></label
+        ><button
+          type="button"
+          class="bc-button bc-button-secondary"
+          [disabled]="page===0"
+          (click)="page=page-1"
+          aria-label="Previous page"
+        >
+          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
+        ><button
+          type="button"
+          class="bc-button bc-button-secondary"
+          [disabled]="page+1>=totalPages"
+          (click)="page=page+1"
+          aria-label="Next page"
+        >
+          <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+        </button>
+      </div>
+    </footer>
+  </section>
+  <form *ngIf="mode!=='list'&&loaded" (ngSubmit)="review(reviewDialog)">
+    <section class="bc-panel">
+      <div class="bc-panel-heading">
+        <div>
+          <h2>Criteria details</h2>
+          <p>{{selectedProducts.length}} selected loan products</p>
+        </div>
+      </div>
+      <fieldset *ngIf="mode!=='view'" class="criteria-fields" [disabled]="locked||!canSave">
+        <label class="bc-field"
+          >Criteria name *<input
+            class="bc-input"
+            name="criteriaName"
+            [(ngModel)]="name"
+            maxlength="200"
+            required
+          /><small>Up to 200 characters.</small></label
+        ><label class="bc-field"
+          >Find loan products<input
+            class="bc-input"
+            type="search"
+            name="productQuery"
+            [(ngModel)]="productQuery"
+            placeholder="Search product names"
+        /></label>
+      </fieldset>
+      <p *ngIf="mode!=='view'&&!canSave" class="criteria-warning">You do not have permission to save these criteria.</p>
+      <div class="criteria-products">
+        <ng-container *ngIf="mode!=='view'"
+          ><label class="criteria-product" *ngFor="let p of filteredProducts"
+            ><input
+              type="checkbox"
+              [checked]="productIds.includes(p.id)"
+              [disabled]="locked||!canSave"
+              (change)="toggleProduct(p.id,$event.target.checked)"
+            /><span>{{p.name}}</span></label
+          >
+          <p *ngIf="!filteredProducts.length">No available loan products match your search.</p></ng-container
+        >
+        <p *ngFor="let p of mode==='view'?selectedProducts:[]">{{p.name}}</p>
+      </div>
+      <p *ngIf="mode!=='view'&&!productIds.length" class="criteria-warning">
+        Select at least one loan product. Product assignments are always shown explicitly.
+      </p>
+    </section>
+    <section class="bc-panel">
+      <div class="bc-panel-heading">
+        <div>
+          <h2>Arrears categories</h2>
+          <p>Age is measured in days. Each maximum must exceed its minimum, and bands must not overlap.</p>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="bc-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Minimum days</th>
+              <th>Maximum days</th>
+              <th>Provision %</th>
+              <th>Liability account</th>
+              <th>Expense account</th>
+              <th *ngIf="mode!=='view'">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let d of definitions;let i=index">
+              <td><strong>{{d.categoryName}}</strong></td>
+              <td>{{d.minAge??'—'}}</td>
+              <td>{{d.maxAge??'—'}}</td>
+              <td>{{d.provisioningPercentage??'—'}}</td>
+              <td>{{accountLabel(d.liabilityAccount,d.liabilityName)}}</td>
+              <td>{{accountLabel(d.expenseAccount,d.expenseName)}}</td>
+              <td *ngIf="mode!=='view'">
+                <button
+                  type="button"
+                  class="bc-button bc-button-secondary"
+                  [disabled]="locked||!canSave"
+                  (click)="editDefinition(categoryDialog,i)"
+                  [attr.aria-label]="'Edit '+d.categoryName"
+                >
+                  <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>{{definitionValid(d)?'Edit':'Set up'}}
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p *ngIf="mode!=='view'&&overlaps(definitions)" class="criteria-warning" role="alert">
+        Arrears bands overlap. Adjust the limits before reviewing.
+      </p>
+      <footer *ngIf="mode!=='view'" class="criteria-footer">
+        <span>Complete each category, then review the full configuration.</span>
+        <div class="criteria-actions">
+          <button
+            type="button"
+            class="bc-button bc-button-secondary"
+            [disabled]="pending||confirming"
+            (click)="cancel()"
+          >
+            <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Discard</button
+          ><button type="submit" class="bc-button bc-button-primary" [disabled]="!valid||!dirty||locked||!canSave">
+            <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>Review criteria
+          </button>
+        </div>
+      </footer>
+    </section>
+  </form>
+</div>
+<ng-template #categoryDialog
+  ><div class="criteria-dialog">
+    <h2>{{definitionDraft?.categoryName}}</h2>
+    <p>Set this category’s arrears range and accounting treatment.</p>
+    <div class="criteria-fields">
+      <label class="bc-field"
+        >Minimum days *<input
+          class="bc-input"
+          type="number"
+          min="0"
+          step="1"
+          [(ngModel)]="definitionDraft.minAge" /></label
+      ><label class="bc-field"
+        >Maximum days *<input class="bc-input" type="number" min="1" step="1" [(ngModel)]="definitionDraft.maxAge"
+      /></label>
+      <label class="bc-field"
+        >Provision percentage *<input
+          class="bc-input"
+          type="number"
+          min="0"
+          step="any"
+          [(ngModel)]="definitionDraft.provisioningPercentage"
+      /></label>
+      <label class="bc-field"
+        >Liability account *<select class="bc-input" [(ngModel)]="definitionDraft.liabilityAccount">
+          <option [ngValue]="undefined">Choose liability account</option>
+          <option *ngFor="let a of liabilityAccounts" [ngValue]="a.id">{{a.glCode}} · {{a.name}}</option>
+        </select></label
+      >
+      <label class="bc-field"
+        >Expense account *<select class="bc-input" [(ngModel)]="definitionDraft.expenseAccount">
+          <option [ngValue]="undefined">Choose expense account</option>
+          <option *ngFor="let a of expenseAccounts" [ngValue]="a.id">{{a.glCode}} · {{a.name}}</option>
+        </select></label
+      >
+      <small *ngIf="!definitionDraftValid"
+        >Complete all fields with a non-negative percentage and a valid range that does not overlap another
+        category.</small
+      >
+    </div>
+    <footer class="criteria-footer">
+      <button type="button" class="bc-button bc-button-secondary" (click)="closeReview(false)">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+      ><button
+        type="button"
+        class="bc-button bc-button-primary"
+        [disabled]="!definitionDraftValid"
+        (click)="closeReview(true)"
+      >
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Apply category
+      </button>
+    </footer>
+  </div></ng-template
+>
+<ng-template #reviewDialog
+  ><div class="criteria-dialog">
+    <h2>{{mode==='view'?'Remove provisioning criteria':'Review provisioning criteria'}}</h2>
+    <p>{{name}}</p>
+    <p>
+      {{mode==='view'?'This removes the criteria and their product assignments.':'Confirm the product assignments and
+      category definitions before saving.'}}
+    </p>
+    <dl class="criteria-fields">
+      <div>
+        <dt>Loan products</dt>
+        <dd *ngFor="let p of selectedProducts">{{p.name}}</dd>
+      </div>
+      <div>
+        <dt>Arrears categories</dt>
+        <dd *ngFor="let d of definitions">
+          {{d.categoryName}}: {{d.minAge}}–{{d.maxAge}} days · {{d.provisioningPercentage}}%
+        </dd>
+      </div>
+    </dl>
+    <footer class="criteria-footer">
+      <button type="button" class="bc-button bc-button-secondary" (click)="closeReview(false)">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>{{mode==='view'?'Cancel':'Keep editing'}}</button
+      ><button type="button" class="bc-button bc-button-primary" (click)="closeReview(true)">
+        <mifosx-bancro-icon [icon]="mode==='view'?'trash':'check'"></mifosx-bancro-icon>{{mode==='view'?'Remove
+        criteria':'Save criteria'}}
+      </button>
+    </footer>
+  </div></ng-template
+>

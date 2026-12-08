@@ -13,7 +13,7 @@
       </div>
     </div>
     <span class="kyc-count" *ngIf="!loading"
-      >{{ model.parties.length }} linked {{ model.parties.length === 1 ? 'party' : 'parties' }}</span
+      >{{ model.parties.length }} linked {{ model.parties.length === 1 ? "party" : "parties" }}</span
     >
   </header>
   <div class="kyc-notice kyc-error" role="alert" *ngIf="error">{{ error }}</div>
@@ -109,13 +109,15 @@
               [class.kyc-client-active]="activeClientIndex === i"
               (mousedown)="$event.preventDefault()"
               (click)="selectClient(client)"
-            ><mifosx-bancro-icon icon="users"></mifosx-bancro-icon> 
+            >
+              <mifosx-bancro-icon icon="users"></mifosx-bancro-icon>
               <strong>{{ client.displayName }}</strong>
-              <span>Client ID {{ client.id }} · Number {{ client.accountNumber || '—' }}</span>
-              <span>{{ client.officeName || 'Branch unavailable' }}</span>
+              <span>Client ID {{ client.id }} · Number {{ client.accountNumber || "—" }}</span>
+              <span>{{ client.officeName || "Branch unavailable" }}</span>
             </button>
           </div>
-          <button type="button" class="kyc-client-retry" *ngIf="clientSearchError" (click)="searchClients(clientQuery)"><mifosx-bancro-icon icon="sync"></mifosx-bancro-icon> 
+          <button type="button" class="kyc-client-retry" *ngIf="clientSearchError" (click)="searchClients(clientQuery)">
+            <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>
             Retry search
           </button>
         </div>
@@ -125,16 +127,16 @@
           <ng-container *ngIf="!clientSearchLoading && !clientSearchError && clientQuery.trim() && !selectedClient">
             {{
               clientResults.length
-                ? clientResults.length + ' matching clients. Select a result.'
-                : 'No accessible clients found. Check the ID or try a name.'
+                ? clientResults.length + " matching clients. Select a result."
+                : "No accessible clients found. Check the ID or try a name."
             }}
             <span *ngIf="clientSearchHasMore">More matches available. Refine your search.</span>
           </ng-container>
         </small>
         <div *ngIf="selectedClient" class="kyc-client-selection">
           <strong>Selected: {{ selectedClient.displayName }}</strong>
-          <span>Client ID {{ selectedClient.id }} · Number {{ selectedClient.accountNumber || '—' }}</span>
-          <span>{{ selectedClient.officeName || 'Branch unavailable' }}</span>
+          <span>Client ID {{ selectedClient.id }} · Number {{ selectedClient.accountNumber || "—" }}</span>
+          <span>{{ selectedClient.officeName || "Branch unavailable" }}</span>
         </div>
       </div>
       <div class="kyc-form-footer">
@@ -148,7 +150,7 @@
         >
           <span class="kyc-button-content">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-            <span>{{ busy ? 'Saving...' : 'Link party' }}</span>
+            <span>{{ busy ? "Saving..." : "Link party" }}</span>
           </span>
         </button>
       </div>
@@ -160,6 +162,9 @@
         <h3 id="parties-title">Linked parties</h3>
         <p>Open a party to review their profile and submitted documents.</p>
       </div>
+      <button class="kyc-secondary" type="button" (click)="loadHistory(0)" [disabled]="historyLoading || busy">
+        <mifosx-bancro-icon icon="history"></mifosx-bancro-icon>Change history
+      </button>
       <button mat-button class="kyc-secondary" type="button" (click)="refresh()" [disabled]="loading || busy">
         <mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon><span>Refresh</span>
       </button>
@@ -184,7 +189,7 @@
             <th scope="col">Customer / account</th>
             <th scope="col">Account type</th>
             <th scope="col">Role</th>
-            <th scope="col">Evidence</th>
+            <th scope="col">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -210,10 +215,80 @@
               >
                 <mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon><span>View submissions</span>
               </button>
+              <ng-container *mifosxHasPermission="'UPDATE_CLIENT'">
+                <button
+                  class="kyc-secondary"
+                  type="button"
+                  (click)="reviewChange(p)"
+                  [disabled]="busy || loading"
+                  [attr.aria-label]="'Review relationship change for ' + p.name"
+                >
+                  <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Manage link
+                </button>
+              </ng-container>
             </td>
           </tr>
         </tbody>
       </table>
+    </div>
+  </section>
+  <section class="kyc-panel" *ngIf="historyOpen" aria-labelledby="relationship-history-title">
+    <div class="kyc-section-heading kyc-register-heading">
+      <h3 id="relationship-history-title">Relationship change history</h3>
+      <button class="kyc-secondary" type="button" (click)="historyOpen = false">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Close history
+      </button>
+    </div>
+    <p *ngIf="historyLoading" role="status">Loading change history…</p>
+    <p *ngIf="!historyLoading && !history.length">
+      No changes have been recorded yet. Earlier links retain their original creation details.
+    </p>
+    <div class="kyc-table-wrap" *ngIf="history.length">
+      <table>
+        <thead>
+          <tr>
+            <th>Date / officer</th>
+            <th>Party / scope</th>
+            <th>Change</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let event of history">
+            <td>
+              {{ event.createdAt }}<span class="kyc-cell-detail">Officer {{ event.actorId }}</span>
+            </td>
+            <td>
+              Client {{ event.personId }}<span class="kyc-cell-detail">{{ event.scopeKey }}</span>
+            </td>
+            <td>
+              {{ displayLabel(event.action) | titlecase
+              }}<span class="kyc-cell-detail"
+                >{{ displayLabel(event.oldRole) || "—" }} → {{ displayLabel(event.newRole) || "Removed" }}</span
+              >
+            </td>
+            <td>{{ event.reason }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="kyc-change-footer">
+      <button
+        type="button"
+        class="kyc-secondary"
+        [disabled]="historyLoading || historyOffset === 0"
+        (click)="loadHistory(historyOffset - 50)"
+      >
+        <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Previous
+      </button>
+      <button
+        type="button"
+        class="kyc-secondary"
+        [disabled]="historyLoading || !historyMore"
+        (click)="loadHistory(historyOffset + 50)"
+      >
+        Next<mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>
+      </button>
     </div>
   </section>
   <section
@@ -297,38 +372,81 @@
       </div>
     </div>
     <div class="kyc-upload" *mifosxHasPermission="'CREATE_DOCUMENT'">
-      <div class="kyc-section-heading">
-        <span class="kyc-icon" aria-hidden="true"
-          ><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6" /></svg
-        ></span>
-        <div>
-          <h4>Add KYC evidence</h4>
-          <p>Select an evidence type, then upload an image or PDF.</p>
-        </div>
-      </div>
-      <div class="kyc-upload-fields">
-        <div class="kyc-field">
-          <label for="kyc-evidence-type">Evidence type</label
-          ><select id="kyc-evidence-type" [(ngModel)]="evidenceType" [disabled]="busy">
-            <option>Facial capture</option>
-            <option>Signature specimen</option>
-            <option>Supporting KYC</option>
-          </select>
-        </div>
-        <div class="kyc-field">
-          <label for="kyc-file">Evidence file</label
-          ><input
-            id="kyc-file"
-            #file
-            type="file"
-            accept="image/*,application/pdf"
-            [disabled]="busy"
-            (change)="upload(file)"
-          /><small role="status">{{
-            busy ? 'Uploading evidence...' : 'Saved to the linked client document record.'
-          }}</small>
-        </div>
-      </div>
+      <a class="kyc-primary" [routerLink]="['/clients', selected.personId, 'documents']"
+        ><mifosx-bancro-icon icon="upload"></mifosx-bancro-icon> Add or classify evidence</a
+      >
+      <p>Choose a configured document type on the linked person's documents page.</p>
     </div>
   </section>
 </section>
+
+<ng-template #changeDialog>
+  <section class="kyc-change-dialog" aria-labelledby="change-title">
+    <header>
+      <p class="kyc-eyebrow">RELATIONSHIP REVIEW</p>
+      <h2 id="change-title">Manage party link</h2>
+      <p>{{ changing?.name }} · Client {{ changing?.personId }}</p>
+    </header>
+    <form (ngSubmit)="saveChange()" #changeForm="ngForm">
+      <p class="kyc-change-context">
+        {{ changing?.scopeKey }} · {{ displayLabel(changing?.accountType) | titlecase }} · Current role:
+        {{ displayLabel(changing?.role) | titlecase }}
+      </p>
+      <div class="kyc-notice kyc-error" *ngIf="changeError" role="alert">{{ changeError }}</div>
+      <div class="kyc-field">
+        <label for="relationship-action">Change</label>
+        <select id="relationship-action" name="action" [(ngModel)]="changeAction" [disabled]="busy || changeUncertain">
+          <option value="CHANGE_ROLE" *ngIf="changing?.personId != owner">Change role</option>
+          <option value="REMOVE">Remove link</option>
+        </select>
+      </div>
+      <div class="kyc-field" *ngIf="changeAction === 'CHANGE_ROLE'">
+        <label for="relationship-role">New role *</label>
+        <select
+          id="relationship-role"
+          name="newRole"
+          [(ngModel)]="changeRole"
+          required
+          [disabled]="busy || changeUncertain"
+        >
+          <option value="">Choose a role</option>
+          <ng-container *ngFor="let item of model.roles[changing?.accountType]"
+            ><option *ngIf="item !== changing?.role" [value]="item">
+              {{ displayLabel(item) | titlecase }}
+            </option></ng-container
+          >
+        </select>
+      </div>
+      <div class="kyc-field">
+        <label for="relationship-reason">Reason *</label>
+        <textarea
+          id="relationship-reason"
+          name="reason"
+          [(ngModel)]="changeReason"
+          required
+          minlength="5"
+          maxlength="500"
+          rows="3"
+          [disabled]="busy || changeUncertain"
+        ></textarea>
+        <small>Describe why this relationship needs correcting. At least 5 characters.</small>
+      </div>
+      <p class="kyc-change-context">
+        The previous relationship and your reason remain in the audit history. The person's profile and evidence are
+        retained. Links used by joint mandates must be reviewed through their mandate workflow.
+      </p>
+      <footer class="kyc-change-footer">
+        <button type="button" class="kyc-secondary" (click)="cancelChange()" [disabled]="busy">
+          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel
+        </button>
+        <button
+          type="submit"
+          class="kyc-primary"
+          [disabled]="busy || changeUncertain || changeForm.invalid || changeReason.trim().length < 5"
+        >
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ busy ? "Saving…" : "Confirm change" }}
+        </button>
+      </footer>
+    </form>
+  </section>
+</ng-template>

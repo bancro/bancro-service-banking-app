@@ -1,177 +1,195 @@
-/** Angular Imports */
-import { Component, ViewChild } from '@angular/core';
+import { Component, TemplateRef, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { MatTable } from '@angular/material/table';
-import { MatDialog } from '@angular/material/dialog';
-
-/** Custom Models */
-import { FormfieldBase } from 'app/shared/form-dialog/formfield/model/formfield-base';
-import { InputBase } from 'app/shared/form-dialog/formfield/model/input-base';
-import { SelectBase } from 'app/shared/form-dialog/formfield/model/select-base';
-
-/** Custom Components */
-import { UploadDocumentDialogComponent } from '../custom-dialogs/upload-document-dialog/upload-document-dialog.component';
-import { DeleteDialogComponent } from '../../../shared/delete-dialog/delete-dialog.component';
-import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
-
-/** Custom Services */
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { FormBuilder, Validators } from '@angular/forms';
+import { forkJoin } from 'rxjs';
 import { ClientsService } from '../../clients.service';
+import { DeleteDialogComponent } from '../../../shared/delete-dialog/delete-dialog.component';
 
-/**
- * Identities Tab Component
- */
 @Component({
   selector: 'mifosx-identities-tab',
   templateUrl: './identities-tab.component.html',
-  styleUrls: ['./identities-tab.component.scss']
+  styleUrls: ['./identities-tab.component.scss'],
 })
 export class IdentitiesTabComponent {
+  @ViewChild('identifierEditor') identifierEditor: TemplateRef<unknown>;
+  @ViewChild('evidenceEditor') evidenceEditor: TemplateRef<unknown>;
+  clientId = this.route.parent.snapshot.paramMap.get('clientId');
+  clientIdentities: any[] = [];
+  types: any[] = [];
+  loading = false;
+  busy = false;
+  uncertain = false;
+  error = '';
+  editorError = '';
+  search = '';
+  page = 0;
+  editing: any;
+  selectedFile: File;
+  evidenceName = '';
+  dialogRef: MatDialogRef<unknown>;
+  form = this.fb.group({
+    documentTypeId: ['', Validators.required],
+    documentKey: ['', [Validators.required, Validators.maxLength(50)]],
+    description: ['', Validators.maxLength(500)],
+    status: ['Active', Validators.required],
+  });
 
-  /** Client Identities */
-  clientIdentities: any;
-  /** Client Identifier Template */
-  clientIdentifierTemplate: any;
-  /** Client Id */
-  clientId: string;
-  /** Identities Columns */
-  identitiesColumns: string[] = ['id', 'description', 'type', 'documentKey', 'documents', 'status', 'actions'];
-
-  /** Identifiers Table */
-  @ViewChild('identifiersTable', { static: true }) identifiersTable: MatTable<Element>;
-
-  /**
-   * @param {ActivatedRoute} route Activated Route
-   * @param {MatDialog} dialog Mat Dialog
-   * @param {ClientsService} clientService Clients Service
-   */
-  constructor(private route: ActivatedRoute,
-              public dialog: MatDialog,
-              private clientService: ClientsService) {
-    this.clientId = this.route.parent.snapshot.paramMap.get('clientId');
-    this.route.data.subscribe((data: { clientIdentities: any, clientIdentifierTemplate: any }) => {
-      this.clientIdentities = data.clientIdentities;
-      this.clientIdentifierTemplate = data.clientIdentifierTemplate;
+  constructor(
+    private route: ActivatedRoute,
+    public dialog: MatDialog,
+    private clients: ClientsService,
+    private fb: FormBuilder,
+  ) {
+    this.route.data.subscribe((data: any) => {
+      this.clientIdentities = data.clientIdentities || [];
+      this.types = data.clientIdentifierTemplate?.allowedDocumentTypes || [];
     });
   }
-
-  /**
-   * Download Client Document
-   * @param {string} parentEntityId Parent Entity Id
-   * @param {string} documentId Document ID
-   */
-  download(parentEntityId: string, documentId: string) {
-    this.clientService.downloadClientIdentificationDocument(parentEntityId, documentId).subscribe(res => {
-      const url = window.URL.createObjectURL(res);
-      window.open(url);
+  refresh() {
+    this.loading = true;
+    this.error = '';
+    forkJoin([
+      this.clients.getClientIdentifiersWithEvidence(this.clientId),
+      this.clients.getClientIdentifierTemplate(this.clientId),
+    ]).subscribe({
+      next: ([rows, template]: any[]) => {
+        this.clientIdentities = rows || [];
+        this.types = template.allowedDocumentTypes || [];
+        this.page = 0;
+        this.loading = false;
+      },
+      error: () => {
+        this.loading = false;
+        this.error = 'Unable to refresh identifiers. Refresh before making another change.';
+      },
     });
   }
-
-  /**
-   * Add Client Identifier
-   */
-  addIdentifier() {
-    const formfields: FormfieldBase[] = [
-      new SelectBase({
-        controlName: 'documentTypeId',
-        label: 'Document Type',
-        value: '',
-        options: { label: 'name', value: 'id', data: this.clientIdentifierTemplate.allowedDocumentTypes },
-        required: true,
-        order: 1
-      }),
-      new SelectBase({
-        controlName: 'status',
-        label: 'Status',
-        value: '2',
-        options: { label: 'value', value: 'value', data: [{ value: 'Active' }, { value: 'Inactive' }] },
-        required: true,
-        order: 2
-      }),
-      new InputBase({
-        controlName: 'documentKey',
-        label: 'Unique Id',
-        value: '',
-        type: 'text',
-        required: true,
-        order: 3
-      }),
-      new InputBase({
-        controlName: 'description',
-        label: 'Description',
-        value: '',
-        type: 'text',
-        order: 4
-      })
-    ];
-    const data = {
-      title: 'Add Client Identifier',
-      formfields: formfields
-    };
-    const addIdentifierDialogRef = this.dialog.open(FormDialogComponent, { data });
-    addIdentifierDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
-        this.clientService.addClientIdentifier(this.clientId, response.data.value).subscribe((res: any) => {
-          this.clientIdentities.push({
-            id: res.resourceId,
-            description: response.data.value.description,
-            documentType: this.clientIdentifierTemplate.allowedDocumentTypes.filter((doc: any) => (doc.id === response.data.value.documentTypeId))[0],
-            documentKey: response.data.value.documentKey,
-            documents: [],
-            clientId: this.clientId,
-            status: (response.data.value.status === 'Active' ? 'clientIdentifierStatusType.active' : 'clientIdentifierStatusType.inactive')
+  get filtered() {
+    const query = this.search.trim().toLowerCase();
+    return this.clientIdentities.filter((row) =>
+      `${row.documentType?.name || ''} ${row.documentKey} ${row.description || ''}`.toLowerCase().includes(query),
+    );
+  }
+  get rows() {
+    return this.filtered.slice(this.page * 10, (this.page + 1) * 10);
+  }
+  active(row: any) {
+    return (row.status?.code || row.status) === 'clientIdentifierStatusType.active';
+  }
+  compatible(row: any) {
+    return this.types.some((type) => type.id === row.documentType?.id);
+  }
+  open(row: any = null) {
+    this.editing = row;
+    this.editorError = '';
+    this.uncertain = false;
+    this.form.reset({
+      documentTypeId: row && this.compatible(row) ? String(row.documentType.id) : '',
+      documentKey: row?.documentKey || '',
+      description: row?.description || '',
+      status: !row || this.active(row) ? 'Active' : 'Inactive',
+    });
+    this.dialogRef = this.dialog.open(this.identifierEditor, { width: '620px', maxWidth: '94vw' });
+  }
+  save() {
+    if (this.busy || this.uncertain) {
+      return;
+    }
+    this.form.markAllAsTouched();
+    const value = this.form.getRawValue();
+    if (
+      this.form.invalid ||
+      !value.documentKey.trim() ||
+      !this.types.some((t) => String(t.id) === value.documentTypeId)
+    ) {
+      this.editorError = 'Choose an available identifier type and enter an identifier number.';
+      return;
+    }
+    const body = { ...value, documentTypeId: Number(value.documentTypeId), documentKey: value.documentKey.trim() };
+    this.startSave();
+    const request = this.editing
+      ? this.clients.updateClientIdentifier(this.clientId, this.editing.id, body)
+      : this.clients.addClientIdentifier(this.clientId, body);
+    request.subscribe({ next: () => this.saved(), error: (error) => this.failed(error) });
+  }
+  openEvidence(row: any) {
+    this.editing = row;
+    this.selectedFile = null;
+    this.evidenceName = '';
+    this.editorError = '';
+    this.uncertain = false;
+    this.dialogRef = this.dialog.open(this.evidenceEditor, { width: '620px', maxWidth: '94vw' });
+  }
+  selectFile(event: Event) {
+    this.selectedFile = (event.target as HTMLInputElement).files?.[0] || null;
+    if (!this.evidenceName && this.selectedFile) {
+      this.evidenceName = this.selectedFile.name;
+    }
+  }
+  upload() {
+    if (this.busy || this.uncertain) {
+      return;
+    }
+    if (
+      !this.evidenceName.trim() ||
+      !this.selectedFile ||
+      this.selectedFile.size > 10 * 1024 * 1024 ||
+      !/\.(pdf|png|jpe?g)$/i.test(this.selectedFile.name)
+    ) {
+      this.editorError = 'Enter an evidence name and choose a PDF, PNG or JPEG up to 10 MB.';
+      return;
+    }
+    const body = new FormData();
+    body.append('name', this.evidenceName.trim());
+    body.append('file', this.selectedFile);
+    this.startSave();
+    this.clients
+      .uploadClientIdentifierDocument(this.editing.id, body)
+      .subscribe({ next: () => this.saved(), error: (error) => this.failed(error) });
+  }
+  private startSave() {
+    this.busy = true;
+    this.editorError = '';
+    this.dialogRef.disableClose = true;
+  }
+  private saved() {
+    this.busy = false;
+    this.dialogRef.close();
+    this.refresh();
+  }
+  private failed(error: any) {
+    this.busy = false;
+    this.dialogRef.disableClose = false;
+    this.uncertain = !error.status || error.status >= 500;
+    this.editorError = this.uncertain
+      ? 'Save outcome uncertain. Close and refresh before trying again.'
+      : error.error?.errors?.[0]?.defaultUserMessage || 'Unable to save. Check the values and try again.';
+  }
+  remove(row: any) {
+    this.dialog
+      .open(DeleteDialogComponent, { data: { deleteContext: `Identifier: ${row.documentKey}` } })
+      .afterClosed()
+      .subscribe((response) => {
+        if (response?.delete) {
+          this.clients.deleteClientIdentifier(this.clientId, row.id).subscribe({
+            next: () => this.refresh(),
+            error: () => (this.error = 'Identifier was not removed. Refresh to check its current state.'),
           });
-          this.identifiersTable.renderRows();
-        });
-      }
+        }
+      });
+  }
+  download(document: any) {
+    this.clients.downloadClientIdentificationDocument(document.parentEntityId, document.id).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const link = window.document.createElement('a');
+        link.href = url;
+        link.download = document.fileName || document.name;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      },
+      error: () => (this.error = 'Unable to download this evidence.'),
     });
   }
-
-  /**
-   * Delete Client Identifier
-   * @param {string} clientId Client Id
-   * @param {string} identifierId Identifier Id
-   * @param {number} index Index
-   */
-  deleteIdentifier(clientId: string, identifierId: string, index: number) {
-    const deleteIdentifierDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `identifier id:${identifierId}` }
-    });
-    deleteIdentifierDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
-        this.clientService.deleteClientIdentifier(clientId, identifierId).subscribe(res => {
-          this.clientIdentities.splice(index, 1);
-          this.identifiersTable.renderRows();
-        });
-      }
-    });
-  }
-
-  /**
-   * Upload Document
-   * @param {number} index Index
-   * @param {string} identifierId Identifier Id
-   */
-  uploadDocument(index: number, identifierId: string) {
-    const uploadDocumentDialogRef = this.dialog.open(UploadDocumentDialogComponent, {
-      data: { documentIdentifier: true }
-    });
-    uploadDocumentDialogRef.afterClosed().subscribe((dialogResponse: any) => {
-      if (dialogResponse) {
-        const formData: FormData = new FormData;
-        formData.append('name', dialogResponse.fileName);
-        formData.append('file', dialogResponse.file);
-        this.clientService.uploadClientIdentifierDocument(identifierId, formData).subscribe((res: any) => {
-          this.clientIdentities[index].documents.push({
-            id: res.resourceId,
-            parentEntityType: 'client_identifiers',
-            parentEntityId: identifierId,
-            name: dialogResponse.fileName,
-            fileName: dialogResponse.file.name
-          });
-          this.identifiersTable.renderRows();
-        });
-      }
-    });
-  }
-
 }

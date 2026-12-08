@@ -1,14 +1,96 @@
-.container {
-  max-width: 37rem;
+@import "../../assets/styles/bancro-admin-workspace";
 
-  .content {
-    div {
-      margin: 1rem 0;
-      word-wrap: break-word;
+.profile-workspace {
+  width: 100%;
+  min-width: 0;
+}
 
-      &.header {
-        font-weight: 500;
-      }
-    }
+.bc-panel {
+  margin-bottom: 22px;
+}
+
+.profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.profile-identity h2 {
+  overflow-wrap: anywhere;
+}
+
+.profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  color: var(--bancro-brand);
+  background: #f2ecfd;
+  font-size: 22px;
+}
+
+.profile-status {
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: #f2ecfd;
+  color: #6639b6;
+  font-size: 12px;
+}
+
+.profile-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  padding: 22px;
+  margin: 0;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.profile-details dt {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+.profile-details dt mifosx-bancro-icon {
+  color: var(--bancro-brand);
+}
+
+.profile-details dd {
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.profile-notice {
+  padding: 14px 18px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 12px;
+  background: #f4effc;
+}
+
+.bc-table td {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .profile-details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 18px;
+  }
+
+  .profile-identity {
+    align-items: flex-start;
+  }
+
+  .bc-table {
+    min-width: 0;
   }
 }

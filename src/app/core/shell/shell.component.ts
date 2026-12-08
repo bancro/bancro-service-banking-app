@@ -45,8 +45,10 @@ export class ShellComponent implements OnInit, OnDestroy {
   get hasCustomHeading(): boolean {
     const ownHeadingRoutes = [
       'settings',
+      'system/account-number-preferences',
       'self-service/users',
       'self-service/users/create',
+      'self-service/app-configuration',
       'operations',
       'products',
       'organization',
@@ -86,10 +88,34 @@ export class ShellComponent implements OnInit, OnDestroy {
       /^\/(home|dashboard|activity-trail|teller-workstation|reports|payments|reconciliation|templates|organization\/bulk-import)([/?#]|$)/.test(
         this.router.url,
       ) ||
-      /^\/system\/(configurations|manage-jobs)(?:[/?#]|$)/.test(this.router.url) ||
-      /^\/system\/external-services(?:\/email(?:\/edit)?)?(?:[?#].*)?$/.test(this.router.url) ||
+      /^\/(appusers|profile)(?:[/?#]|$)/.test(this.router.url) ||
+      /^\/accounting\/chart-of-accounts\/gl-accounts(?:[/?#]|$)/.test(this.router.url) ||
+      /^\/accounting\/accounting-rules(?:[/?#]|$)/.test(this.router.url) ||
+      /^\/accounting\/financial-activity-mappings(?:[/?#]|$)/.test(this.router.url) ||
+      /^\/accounting\/(?:periodic-accruals|migrate-opening-balances)(?:[?#]|$)/.test(this.router.url) ||
+      /^\/accounting\/provisioning-entries(?:[/?#]|$)/.test(this.router.url) ||
+      /^\/accounting\/closing-entries(?:[/?#]|$)/.test(this.router.url) ||
+      /^\/accounting\/journal-entries(?:\/(?:create|frequent-postings))?(?:[?#]|$)/.test(this.router.url) ||
+      /^\/accounting\/journal-entries\/transactions\/view(?:[/?#]|$)/.test(this.router.url) ||
+      /^\/organization\/(?:manage-funds|payment-types|password-preferences|currencies|working-days|offices|employees|holidays|entity-data-table-checks|provisioning-criteria|fund-mapping)(?:[/?#]|$)/.test(
+        this.router.url,
+      ) ||
+      /^\/organization\/tellers\/\d+\/cashiers(?:[/?#]|$)/.test(this.router.url) ||
+      /^\/organization\/tellers(?:\/\d+)?(?:[?#]|$)/.test(this.router.url) ||
+      /^\/organization\/(?:standing-instructions-history|bulkloan|adhoc-query|investors)(?:[/?#]|$)/.test(
+        this.router.url,
+      ) ||
+      /^\/system\/codes(?:[/?#]|$)/.test(this.router.url) ||
+      /^\/system\/account-number-preferences(?:[/?#]|$)/.test(this.router.url) ||
+      /^\/system\/(configurations|manage-jobs|audit-trails|configure-mc-tasks|external-events|entity-to-entity-mapping|hooks|data-tables|roles-and-permissions)(?:[/?#]|$)/.test(
+        this.router.url,
+      ) ||
+      /^\/system\/external-services(?:\/(?:email|sms|amazon-s3|notification)(?:\/edit)?)?(?:[?#].*)?$/.test(
+        this.router.url,
+      ) ||
       /^\/self-service\/users\/view\/[^/]+(?:\/edit)?(?:[?#].*)?$/.test(this.router.url) ||
       /^\/clients(?:[?#].*)?$/.test(this.router.url) ||
+      /^\/clients\/[^/]+\/edit(?:[?#].*)?$/.test(this.router.url) ||
       /^\/clients\/[^/]+\/actions\/(?:Create%20Self%20Service%20User|Create Self Service User)(?:[?#].*)?$/.test(
         this.router.url,
       ) ||

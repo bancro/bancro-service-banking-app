@@ -1,164 +1,158 @@
-<div class="container m-b-20" fxLayout="row" fxLayoutAlign="end" fxLayoutGap="20px">
-  <button mat-raised-button color="primary" (click)="downloadCSV()" [disabled]="exporting">
-    <mifosx-bancro-icon icon="file" class="m-r-10"></mifosx-bancro-icon>
-    Download CSV
-  </button>
-</div>
-
-<div role="alert" class="alert" *ngIf="exportError">{{ exportError }}</div>
-
-<div class="container" fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
-
-   <mat-form-field appearance="outline"  fxFlex="48%">
-    <mat-label>Resource ID</mat-label>
-    <input matInput [formControl]="resourceId">
-  </mat-form-field>
-
-   <mat-form-field appearance="outline"  fxFlex="48%">
-    <mat-label>Status</mat-label>
-    <mat-select [formControl]="processingResult" (selectionChange)="applyFilter($event.value, 'processingResult')">
-      <mat-option *ngFor="let processingResult of auditTrailSearchTemplateData.processingResults" [value]="processingResult.id">
-        {{ processingResult.processingResult }}
-      </mat-option>
-    </mat-select>
-  </mat-form-field>
-
-   <mat-form-field appearance="outline"  fxFlex="48%">
-    <mat-label>User</mat-label>
-    <input matInput [formControl]="user" [matAutocomplete]="userNameAutocomplete">
-  </mat-form-field>
-
-   <mat-form-field appearance="outline"  fxFlex="48%">
-    <mat-label>Action</mat-label>
-    <input matInput [formControl]="actionName" [matAutocomplete]="actionNameAutocomplete">
-  </mat-form-field>
-
-   <mat-form-field appearance="outline"  fxFlex="48%">
-    <mat-label>Entity</mat-label>
-    <input matInput [formControl]="entityName" [matAutocomplete]="entityNameAutocomplete">
-  </mat-form-field>
-
-   <mat-form-field appearance="outline"  fxFlex="48%">
-    <mat-label>Checker</mat-label>
-    <input matInput [formControl]="checker" [matAutocomplete]="checkerAutocomplete">
-  </mat-form-field>
-
-   <mat-form-field appearance="outline"  fxFlex="48%" (click)="fromDatePicker.open()">
-    <mat-label>Maker From Date</mat-label>
-    <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="fromDatePicker" [formControl]="fromDate">
-    <mat-datepicker-toggle matSuffix [for]="fromDatePicker"></mat-datepicker-toggle>
-    <mat-datepicker #fromDatePicker></mat-datepicker>
-  </mat-form-field>
-
-   <mat-form-field appearance="outline"  fxFlex="48%" (click)="toDatePicker.open()">
-    <mat-label>Maker To Date</mat-label>
-    <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="toDatePicker" [formControl]="toDate">
-    <mat-datepicker-toggle matSuffix [for]="toDatePicker"></mat-datepicker-toggle>
-    <mat-datepicker #toDatePicker></mat-datepicker>
-  </mat-form-field>
-
-   <mat-form-field appearance="outline"  fxFlex="48%" (click)="checkedFromDatePicker.open()">
-    <mat-label>Checker From Date</mat-label>
-    <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="checkedFromDatePicker"
-      [formControl]="checkedFromDate">
-    <mat-datepicker-toggle matSuffix [for]="checkedFromDatePicker"></mat-datepicker-toggle>
-    <mat-datepicker #checkedFromDatePicker></mat-datepicker>
-  </mat-form-field>
-
-   <mat-form-field appearance="outline"  fxFlex="48%" (click)="checkedToDatePicker.open()">
-    <mat-label>Checked To Date</mat-label>
-    <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="checkedToDatePicker" [formControl]="checkedToDate">
-    <mat-datepicker-toggle matSuffix [for]="checkedToDatePicker"></mat-datepicker-toggle>
-    <mat-datepicker #checkedToDatePicker></mat-datepicker>
-  </mat-form-field>
-
-</div>
-
-<!-- Autocomplete data -->
-<mat-autocomplete autoActiveFirstOption #userNameAutocomplete="matAutocomplete" [displayWith]="displayUserName">
-  <mat-option *ngFor="let user of filteredUserData | async " [value]="{ id: user.id, name: user.username }">
-    {{ user.username }}
-  </mat-option>
-</mat-autocomplete>
-
-<mat-autocomplete autoActiveFirstOption #actionNameAutocomplete="matAutocomplete" [displayWith]="displayActionName">
-  <mat-option *ngFor="let action of filteredActionData | async" [value]="action">
-    {{ action }}
-  </mat-option>
-</mat-autocomplete>
-
-<mat-autocomplete autoActiveFirstOption #entityNameAutocomplete="matAutocomplete" [displayWith]="displayEntityName">
-  <mat-option *ngFor="let entity of filteredEntityData | async" [value]="entity">
-    {{ entity }}
-  </mat-option>
-</mat-autocomplete>
-
-<mat-autocomplete autoActiveFirstOption #checkerAutocomplete="matAutocomplete" [displayWith]="displayUserName">
-  <mat-option *ngFor="let user of filteredCheckerData | async " [value]="{ id: user.id, name: user.username }">
-    {{ user.username }}
-  </mat-option>
-</mat-autocomplete>
-
-<div class="container mat-elevation-z8">
-
-  <table mat-table [dataSource]="dataSource" matSort>
-
-    <ng-container matColumnDef="id">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header> Trail ID </th>
-      <td mat-cell *matCellDef="let auditTrail"> {{ auditTrail.id }} </td>
-    </ng-container>
-
-    <ng-container matColumnDef="resourceId">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header> Resource ID </th>
-      <td mat-cell *matCellDef="let auditTrail"> {{ auditTrail.resourceId }} </td>
-    </ng-container>
-
-    <ng-container matColumnDef="processingResult">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header> Status </th>
-      <td mat-cell *matCellDef="let auditTrail"> {{ auditTrail.processingResult }} </td>
-    </ng-container>
-
-    <ng-container matColumnDef="maker">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header > Made By </th>
-      <td mat-cell *matCellDef="let auditTrail"> {{ auditTrail.maker }} </td>
-    </ng-container>
-
-    <ng-container matColumnDef="actionName">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header> Action </th>
-      <td mat-cell *matCellDef="let auditTrail"> {{ auditTrail.actionName }} </td>
-    </ng-container>
-
-    <ng-container matColumnDef="entityName">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header> Entity </th>
-      <td mat-cell *matCellDef="let auditTrail"> {{ auditTrail.entityName }} </td>
-    </ng-container>
-
-    <ng-container matColumnDef="officeName">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header> Office </th>
-      <td mat-cell *matCellDef="let auditTrail"> {{ auditTrail.officeName }} </td>
-    </ng-container>
-
-    <ng-container matColumnDef="madeOnDate">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header> Made Date </th>
-      <td mat-cell *matCellDef="let auditTrail"> {{ auditTrail.madeOnDate  | dateFormat  }} </td>
-    </ng-container>
-
-    <ng-container matColumnDef="checker">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header > Checker </th>
-      <td mat-cell *matCellDef="let auditTrail"> {{ auditTrail.checker  }} </td>
-    </ng-container>
-
-    <ng-container matColumnDef="checkedOnDate">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header> Checked Date </th>
-      <td mat-cell *matCellDef="let auditTrail"> {{ auditTrail.checkedOnDate  | dateFormat  }} </td>
-    </ng-container>
-
-    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns;" [routerLink]="[row.id]" class="select-row">
-    </tr>
-  </table>
-
-  <mifosx-pagination [length]="dataSource?.records$ | async" [pageSize]="10" [pageSizeOptions]="[10, 25, 50, 100]"
-    showFirstLastButtons></mifosx-pagination>
-
-</div>
+<section class="audit-workspace">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">OPERATIONS / OVERSIGHT</p>
+      <h1>Audit trails<span>.</span></h1>
+      <p>Trace system changes, their makers and approval outcomes within your access.</p>
+    </div>
+    <button
+      type="button"
+      class="bc-button bc-button-secondary"
+      (click)="downloadCSV()"
+      [disabled]="exporting || loading"
+    >
+      <mifosx-bancro-icon icon="download"></mifosx-bancro-icon>{{ exporting ? 'Exporting…' : 'Export CSV' }}
+    </button>
+  </header>
+  <p class="bc-alert" role="alert" *ngIf="exportError">{{ exportError }}</p>
+  <section class="bc-panel">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Find an audit record</h2>
+        <p>Apply filters to the history and full-result export.</p>
+      </div>
+    </header>
+    <form [formGroup]="form" (ngSubmit)="applyFilters()">
+      <div class="audit-filters">
+        <label class="bc-field" for="audit-resource"
+          >Resource ID<input id="audit-resource" inputmode="numeric" formControlName="resourceId" /><small
+            class="field-error"
+            *ngIf="form.get('resourceId').touched && form.get('resourceId').invalid"
+            >Enter a positive whole-number ID.</small
+          ></label
+        >
+        <label class="bc-field" for="audit-status"
+          >Status<select id="audit-status" formControlName="processingResult">
+            <option value="">All statuses</option>
+            <option *ngFor="let status of template.processingResults" [value]="status.id">
+              {{ status.processingResult }}
+            </option>
+          </select></label
+        >
+        <label class="bc-field" for="audit-makerId"
+          >Made by<select id="audit-makerId" formControlName="makerId">
+            <option value="">All users</option>
+            <option *ngFor="let user of template.appUsers" [value]="user.id">{{ user.username }}</option>
+          </select></label
+        >
+        <label class="bc-field" for="audit-checkerId"
+          >Checked by<select id="audit-checkerId" formControlName="checkerId">
+            <option value="">All users</option>
+            <option *ngFor="let user of template.appUsers" [value]="user.id">{{ user.username }}</option>
+          </select></label
+        >
+        <label class="bc-field" for="audit-actionName"
+          >Action<select id="audit-actionName" formControlName="actionName">
+            <option value="">All actions</option>
+            <option *ngFor="let option of template.actionNames" [value]="option">{{ option }}</option>
+          </select></label
+        >
+        <label class="bc-field" for="audit-entityName"
+          >Entity<select id="audit-entityName" formControlName="entityName">
+            <option value="">All entities</option>
+            <option *ngFor="let option of template.entityNames" [value]="option">{{ option }}</option>
+          </select></label
+        >
+        <label class="bc-field" for="audit-makerDateTimeFrom"
+          >Made from<input id="audit-makerDateTimeFrom" type="date" formControlName="makerDateTimeFrom"
+        /></label>
+        <label class="bc-field" for="audit-makerDateTimeTo"
+          >Made to<input id="audit-makerDateTimeTo" type="date" formControlName="makerDateTimeTo"
+        /></label>
+        <label class="bc-field" for="audit-checkerDateTimeFrom"
+          >Checked from<input id="audit-checkerDateTimeFrom" type="date" formControlName="checkerDateTimeFrom"
+        /></label>
+        <label class="bc-field" for="audit-checkerDateTimeTo"
+          >Checked to<input id="audit-checkerDateTimeTo" type="date" formControlName="checkerDateTimeTo"
+        /></label>
+      </div>
+      <p class="field-error audit-notice" role="alert" *ngIf="form.hasError('dateOrder')">
+        Each end date must be on or after its start date.
+      </p>
+      <footer class="audit-actions">
+        <button type="button" class="bc-button bc-button-secondary" (click)="resetFilters()">
+          <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon>Reset</button
+        ><button type="submit" class="bc-button bc-button-primary" [disabled]="form.invalid">
+          <mifosx-bancro-icon icon="search"></mifosx-bancro-icon>Apply filters
+        </button>
+      </footer>
+    </form>
+  </section>
+  <section class="bc-panel audit-history" [attr.aria-busy]="loading">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Audit history</h2>
+        <p>{{ loading ? 'Loading records…' : (total | number) + ' matching records' }}</p>
+      </div>
+      <button class="bc-button bc-button-secondary" type="button" (click)="load()" [disabled]="loading">
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
+      </button>
+    </header>
+    <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+    <div class="audit-table-scroll" role="region" aria-label="Audit history" tabindex="0">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th
+              *ngFor="let column of columns"
+              [attr.aria-sort]="orderBy === column.key ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'"
+            >
+              <button type="button" class="audit-sort" (click)="sort(column.key)">
+                {{ column.label
+                }}<mifosx-bancro-icon
+                  [icon]="orderBy === column.key ? (sortOrder === 'asc' ? 'arrow-up' : 'arrow-down') : 'sort'"
+                ></mifosx-bancro-icon>
+              </button>
+            </th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of rows">
+            <td *ngFor="let column of columns">
+              <span [class.bc-status]="column.key === 'processingResult'">{{ cell(row, column.key) }}</span>
+            </td>
+            <td>
+              <a
+                class="bc-button bc-button-secondary"
+                [routerLink]="[row.id]"
+                [attr.aria-label]="'View audit ' + row.id"
+                ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>View</a
+              >
+            </td>
+          </tr>
+          <tr *ngIf="!rows.length">
+            <td [attr.colspan]="columns.length + 1" class="audit-empty">
+              {{
+                loading
+                  ? 'Loading audit records…'
+                  : error
+                  ? 'Records unavailable.'
+                  : 'No audit records match these filters.'
+              }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <mifosx-pagination
+      [length]="total"
+      [pageIndex]="pageIndex"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="[10, 25, 50, 100]"
+      [disabled]="loading"
+      (page)="changePage($event)"
+      showFirstLastButtons
+    ></mifosx-pagination>
+  </section>
+</section>

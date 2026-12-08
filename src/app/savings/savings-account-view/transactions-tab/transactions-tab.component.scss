@@ -1,24 +1,106 @@
+@import "../../../../assets/styles/bancro-workspace";
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
 .tab-container {
-  h3 {
-    margin: 1% auto;
-  }
+  padding: 0;
+  min-width: 0;
+}
 
-  .action-button {
-    margin-left: auto;
-  }
+.transaction-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
 
-  table {
-    width: 100%;
+h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+}
 
-    .account-action-button {
-      min-width: 26px;
-      padding: 0 0 3px 0;
-      margin: 0 10%;
-      line-height: 25px;
-    }
+h2::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: var(--bancro-brand);
+  border-radius: 50%;
+  margin-right: 9px;
+  vertical-align: middle;
+}
 
-    .select-row:hover {
-      cursor: pointer;
-    }
-  }
+p {
+  color: var(--bancro-muted);
+  margin: 7px 0 0;
+}
+
+.transaction-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 11px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--bancro-line);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--bancro-brand);
+  color: #fff;
+  border-color: transparent;
+}
+
+.secondary {
+  background: #fff;
+  color: var(--bancro-ink);
+}
+
+.transaction-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--bancro-line);
+  border-radius: 12px;
+}
+
+table {
+  width: 100%;
+  min-width: 740px;
+}
+
+.account-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #f5efff;
+  color: var(--bancro-brand);
+  border: 0;
+  margin: 3px;
+  cursor: pointer;
+}
+
+.select-row:hover {
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--bancro-brand);
+  outline-offset: 2px;
 }

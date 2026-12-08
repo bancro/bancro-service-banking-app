@@ -1,3 +1,5 @@
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { of } from 'rxjs';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TransferClientComponent } from './transfer-client.component';
@@ -8,9 +10,29 @@ describe('TransferClientComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ TransferClientComponent ]
-    })
-    .compileComponents();
+      declarations: [TransferClientComponent],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              params: {},
+              data: { clientActionData: [{ id: 1, name: 'Head Office' }] },
+              paramMap: convertToParamMap({}),
+              queryParams: {},
+            },
+            data: of({ clientActionData: [{ id: 1, name: 'Head Office' }] }),
+            params: of({}),
+            queryParams: of({}),
+            fragment: of(null),
+            parent: {
+              snapshot: { params: { clientId: '42' }, data: {}, paramMap: convertToParamMap({ clientId: '42' }) },
+              parent: null,
+            },
+          },
+        },
+      ],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -21,5 +43,6 @@ describe('TransferClientComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+    expect(component.clientId).toBe('42');
   });
 });

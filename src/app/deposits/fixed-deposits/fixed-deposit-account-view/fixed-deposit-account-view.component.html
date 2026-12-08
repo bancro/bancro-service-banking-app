@@ -1,308 +1,479 @@
-<mat-card class="fixed-deposits-account-card">
-
-  <mat-card-header fxLayout="column" class="header">
-
-    <mat-card-title-group class="header-title-group">
-
-      <div class="profile-image-container">
-        <div>
-          <img mat-card-md-image class="profile-image" matTooltip="Fixed Deposits Account"
-            [src]="'assets/images/fd_account_placeholder.png'" alt="Fixed Deposits Account Placeholder">
-        </div>
+<article class="fixed-deposits-account-card">
+  <section class="fd-summary" aria-label="Fixed deposit summary">
+    <div class="fd-identity">
+      <span class="fd-account-icon"><mifosx-bancro-icon icon="lock"></mifosx-bancro-icon></span>
+      <div>
+        <span class="fd-eyebrow">Fixed deposit</span>
+        <h1>{{ fixedDepositsAccountData.depositProductName }}</h1>
+        <p>{{ fixedDepositsAccountData.clientName }}</p>
       </div>
-
-      <div class="mat-typography account-card-title">
-        <mat-card-title>
-          <h3>
-            <i class="fa fa-stop" [ngClass]="fixedDepositsAccountData.status.code | statusLookup"
-              [matTooltip]="fixedDepositsAccountData.status.value"></i>
-            Account Name : {{fixedDepositsAccountData.depositProductName}}
-          </h3>
-        </mat-card-title>
-        <mat-card-subtitle>
-          <p>
-            Account #: {{fixedDepositsAccountData.accountNo}} | Client Name:
-            {{fixedDepositsAccountData.clientName}}<br />
-            <span
-              *ngIf="!fixedDepositsAccountData.status.rejected && !fixedDepositsAccountData.status.submittedAndPendingApproval">
-              Current Balance:
-              {{fixedDepositsAccountData.currency.code}}&nbsp;{{displayCurrentBalance |
-              formatNumber:'zero'}}<br />
-              Deposit Amount: {{fixedDepositsAccountData.currency.code}}&nbsp;{{displayOriginalDepositAmount |
-              formatNumber:'zero'}}<br />
-            </span>
-          </p>
-        </mat-card-subtitle>
+      <span class="fd-status">{{ fixedDepositsAccountData.status.value }}</span>
+    </div>
+    <dl class="fd-summary-values">
+      <div>
+        <dt>Account number</dt>
+        <dd>{{ fixedDepositsAccountData.accountNo }}</dd>
       </div>
-
-    </mat-card-title-group>
-
-    <mat-card-actions class="account-actions">
-
-      <ng-container *ngFor="let button of buttonConfig.singleButtons">
-        <button mat-raised-button (click)="doAction(button.name)">
-          <i [class]="button.icon"></i> {{button.name}}</button>
-      </ng-container>
-
+      <div>
+        <dt>Current principal</dt>
+        <dd>{{ fixedDepositsAccountData.currency.code }} {{ displayCurrentPrincipal | formatNumber: "zero" }}</dd>
+      </div>
+      <div>
+        <dt>Original deposit</dt>
+        <dd>{{ fixedDepositsAccountData.currency.code }} {{ displayOriginalDepositAmount | formatNumber: "zero" }}</dd>
+      </div>
+      <div>
+        <dt>Current account balance</dt>
+        <dd>{{ fixedDepositsAccountData.currency.code }} {{ displayCurrentBalance | formatNumber: "zero" }}</dd>
+      </div>
+    </dl>
+    <div class="fd-actions">
+      <button
+        type="button"
+        class="fd-action"
+        *ngFor="let button of buttonConfig.singleButtons"
+        (click)="doAction(button.name)"
+      >
+        <mifosx-bancro-icon [icon]="actionIcon(button.name)"></mifosx-bancro-icon>{{ button.name }}
+      </button>
       <ng-container *ngIf="buttonConfig.options.length">
-        <button mat-raised-button [matMenuTriggerFor]="More"><mifosx-bancro-icon icon="cog"></mifosx-bancro-icon> More</button>
-        <mat-menu #More="matMenu">
-          <span *ngFor="let option of buttonConfig.options">
-            <button mat-menu-item [disabled]="option.disabled" [attr.title]="option.message || null" (click)="doAction(option.name)"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon> 
-              {{option.name}}
-              <small class="bancro-option-note" *ngIf="option.disabled && option.message">{{option.message}}</small>
+        <button type="button" class="fd-action fd-primary" [matMenuTriggerFor]="More">
+          <mifosx-bancro-icon icon="ellipsis-h"></mifosx-bancro-icon>Actions<mifosx-bancro-icon
+            icon="chevron-down"
+          ></mifosx-bancro-icon>
+        </button>
+        <mat-menu #More="matMenu" class="fd-account-action-menu">
+          <div class="fd-menu-group" *ngFor="let group of actionGroups; let i = index">
+            <p class="fd-menu-note" *ngIf="group.message" [id]="'fd-action-note-' + i">{{ group.message }}</p>
+            <button
+              *ngFor="let option of group.options"
+              mat-menu-item
+              [disabled]="option.disabled"
+              [attr.aria-describedby]="group.message ? 'fd-action-note-' + i : null"
+              (click)="doAction(option.name)"
+            >
+              <mifosx-bancro-icon [icon]="actionIcon(option.name)"></mifosx-bancro-icon>
+              <span>{{ option.name }}</span>
             </button>
-          </span>
+          </div>
         </mat-menu>
       </ng-container>
-
-    </mat-card-actions>
-
-  </mat-card-header>
-
-  <mat-card-content class="content">
-
-    <div class="bancro-status-message" *ngIf="isBancroDetailsLoading">
-      Loading Bancro fixed deposit details...
     </div>
+  </section>
+
+  <div class="fd-content">
+    <div class="bancro-status-message" *ngIf="isBancroDetailsLoading">Loading Bancro fixed deposit details...</div>
 
     <div class="bancro-warning-message" *ngIf="bancroDetailsError">
       {{ bancroDetailsError }}
     </div>
 
-    <div class="fixed-deposits-account-tables" fxLayout="row" fxLayoutGap="2%">
-
-      <div fxFlex="49%" fxLayout="column" fxLayoutGap="4%">
-
+    <div class="fixed-deposits-account-tables">
+      <div class="fd-information-column">
         <div>
-          <h4 class="table-headers">Fixed Deposit Details</h4>
+          <h4 class="fd-section-title">Fixed Deposit Details</h4>
           <table>
             <tbody>
               <tr>
                 <td>Activated On</td>
-                <td>{{fixedDepositsAccountData.timeline.activatedOnDate ?
-                  (fixedDepositsAccountData.timeline.activatedOnDate | dateFormat) : 'Not Activated'}}</td>
+                <td>
+                  {{
+                    fixedDepositsAccountData.timeline.activatedOnDate
+                      ? (fixedDepositsAccountData.timeline.activatedOnDate | dateFormat)
+                      : "Not Activated"
+                  }}
+                </td>
               </tr>
               <tr *ngIf="fixedDepositsAccountData.timeline.closedOnDate">
                 <td>Closed On</td>
-                <td>{{fixedDepositsAccountData.timeline.closedOnDate | dateFormat}}</td>
+                <td>{{ fixedDepositsAccountData.timeline.closedOnDate | dateFormat }}</td>
               </tr>
               <tr>
                 <td>Field Officer</td>
-                <td>{{fixedDepositsAccountData.fieldOfficerName ? fixedDepositsAccountData.fieldOfficerName :
-                  'Unassigned'}}</td>
+                <td>
+                  {{
+                    fixedDepositsAccountData.fieldOfficerName ? fixedDepositsAccountData.fieldOfficerName : "Unassigned"
+                  }}
+                </td>
               </tr>
               <tr>
                 <td>Maturity Date</td>
-                <td>{{fixedDepositsAccountData.maturityDate ? (fixedDepositsAccountData.maturityDate | dateFormat) :
-                  'N/A'}}</td>
+                <td>
+                  {{
+                    fixedDepositsAccountData.maturityDate ? (fixedDepositsAccountData.maturityDate | dateFormat) : "N/A"
+                  }}
+                </td>
               </tr>
               <tr>
                 <td>Deposit Period</td>
                 <td>
-                  {{fixedDepositsAccountData.depositPeriod}}&nbsp;{{fixedDepositsAccountData.depositPeriodFrequency.value}}
+                  {{ fixedDepositsAccountData.depositPeriod }}&nbsp;{{
+                    fixedDepositsAccountData.depositPeriodFrequency.value
+                  }}
                 </td>
               </tr>
               <tr *ngIf="fixedDepositsAccountData.withHoldTax">
                 <td>Tax Group</td>
-                <td>{{fixedDepositsAccountData.taxGroup.name}}</td>
+                <td>{{ fixedDepositsAccountData.taxGroup.name }}</td>
               </tr>
             </tbody>
           </table>
         </div>
 
         <div>
-          <h4 class="table-headers">Interest Details</h4>
+          <h4 class="fd-section-title">Interest Details</h4>
           <table>
             <tbody>
               <tr>
                 <td>Interest Rate</td>
                 <td>
-                  {{displayInterestRate}}%
+                  {{ displayInterestRate }}%
                   <span class="bancro-rate-badge" *ngIf="hasBancroInterestRateOverride">Bancro effective rate</span>
                 </td>
               </tr>
               <tr *ngIf="hasBancroInterestRateOverride">
                 <td>Original Product Rate</td>
-                <td>{{displayOriginalInterestRate}}%</td>
+                <td>{{ displayOriginalInterestRate }}%</td>
               </tr>
               <tr *ngIf="bancroRateChanges.length">
                 <td>Bancro Rate Changes</td>
                 <td>
                   <div class="bancro-rate-change-row" *ngFor="let rateChange of bancroRateChanges">
-                    <span>{{ resolveRateEffectiveDateText(rateChange) || 'Effective date not set' }}</span>
+                    <span>{{ resolveRateEffectiveDateText(rateChange) || "Effective date not set" }}</span>
                     <strong>{{ resolveRateValue(rateChange) }}%</strong>
                   </div>
                 </td>
               </tr>
               <tr>
                 <td>Interest Compounding Period</td>
-                <td>{{fixedDepositsAccountData.interestCompoundingPeriodType.value}}</td>
+                <td>{{ fixedDepositsAccountData.interestCompoundingPeriodType.value }}</td>
               </tr>
               <tr>
                 <td>Interest Posting Period</td>
-                <td>{{fixedDepositsAccountData.interestPostingPeriodType.value}}</td>
+                <td>{{ fixedDepositsAccountData.interestPostingPeriodType.value }}</td>
               </tr>
               <tr>
                 <td>Interest Calculated Using</td>
-                <td>{{fixedDepositsAccountData.interestCalculationType.value}}</td>
+                <td>{{ fixedDepositsAccountData.interestCalculationType.value }}</td>
               </tr>
               <tr>
                 <td>No. of Days in Year</td>
-                <td>{{fixedDepositsAccountData.interestCalculationDaysInYearType.value}}</td>
+                <td>{{ fixedDepositsAccountData.interestCalculationDaysInYearType.value }}</td>
               </tr>
               <tr *ngIf="fixedDepositsAccountData.preClosurePenalApplicable">
-                <td>Pre-cloure Penal</td>
-                <td>{{fixedDepositsAccountData.preClosurePenalInterest}} % on
-                  {{fixedDepositsAccountData.preClosurePenalInterestOnType.value}}</td>
+                <td>Premature closure penalty</td>
+                <td>
+                  {{ fixedDepositsAccountData.preClosurePenalInterest }} % on
+                  {{ fixedDepositsAccountData.preClosurePenalInterestOnType.value }}
+                </td>
               </tr>
-          </tbody>
+            </tbody>
           </table>
         </div>
-
       </div>
 
-      <div fxFlex="49%">
-
+      <div class="fd-information-column">
         <div
-          *ngIf="!fixedDepositsAccountData.status.rejected && !fixedDepositsAccountData.status.submittedAndPendingApproval; else otherDetails">
-          <h4 class="table-headers">Performance History</h4>
+          *ngIf="
+            !fixedDepositsAccountData.status.rejected && !fixedDepositsAccountData.status.submittedAndPendingApproval;
+            else otherDetails
+          "
+        >
+          <h4 class="fd-section-title">Performance History</h4>
           <table>
             <tbody>
               <tr>
-                <td>Principal Amount</td>
-                <td>{{fixedDepositsAccountData.currency.code}}&nbsp;{{displayOriginalDepositAmount |
-                  formatNumber:'zero'}}</td>
+                <td>Current principal</td>
+                <td>
+                  {{ fixedDepositsAccountData.currency.code }}&nbsp;{{ displayCurrentPrincipal | formatNumber: "zero" }}
+                </td>
               </tr>
 
               <tr>
                 <td>Maturity Amount</td>
-                <td>{{fixedDepositsAccountData.currency.code}}&nbsp;{{displayMaturityAmount |
-                  formatNumber:'zero'}}</td>
+                <td>
+                  {{ fixedDepositsAccountData.currency.code }}&nbsp;{{ displayMaturityAmount | formatNumber: "zero" }}
+                </td>
               </tr>
               <tr>
                 <td>Net Maturity Amount</td>
-                <td>{{fixedDepositsAccountData.currency.code}}&nbsp;{{displayNetMaturityAmount |
-                  formatNumber:'zero'}}</td>
+                <td>
+                  {{ fixedDepositsAccountData.currency.code }}&nbsp;{{
+                    displayNetMaturityAmount | formatNumber: "zero"
+                  }}
+                </td>
               </tr>
               <tr>
                 <td>Principal &amp; Interest Amount at Maturity</td>
                 <td>
-                  {{fixedDepositsAccountData.currency.code}}&nbsp;{{displayPrincipalAndInterestAmountAtMaturity
-                  | formatNumber:'zero'}}</td>
+                  {{ fixedDepositsAccountData.currency.code }}&nbsp;{{
+                    displayPrincipalAndInterestAmountAtMaturity | formatNumber: "zero"
+                  }}
+                </td>
               </tr>
               <tr>
                 <td>Interest Amount at Maturity</td>
-                <td>{{fixedDepositsAccountData.currency.code}}&nbsp;{{displayInterestAmountAtMaturity
-                  | formatNumber:'zero'}}</td>
+                <td>
+                  {{ fixedDepositsAccountData.currency.code }}&nbsp;{{
+                    displayInterestAmountAtMaturity | formatNumber: "zero"
+                  }}
+                </td>
               </tr>
               <tr>
                 <td>Withhold Tax Amount at Maturity</td>
                 <td>
-                  {{fixedDepositsAccountData.currency.code}}&nbsp;{{displayWithholdTaxAmountAtMaturity
-                  | formatNumber:'zero'}}</td>
+                  {{ fixedDepositsAccountData.currency.code }}&nbsp;{{
+                    displayWithholdTaxAmountAtMaturity | formatNumber: "zero"
+                  }}
+                </td>
               </tr>
               <tr *ngIf="bancroDetails?.withholdTaxRate">
                 <td>Withhold Tax Rate</td>
-                <td>{{bancroDetails.withholdTaxRate}}%</td>
+                <td>{{ bancroDetails.withholdTaxRate }}%</td>
               </tr>
 
               <tr *ngIf="bancroDetails?.accountingStatus">
                 <td>Bancro Accounting Status</td>
-                <td>{{bancroDetails.accountingStatus}}</td>
+                <td>{{ bancroDetails.accountingStatus }}</td>
               </tr>
               <tr *ngIf="bancroDetails?.latestAccountingErrorMessage">
                 <td>Bancro Accounting Error</td>
-                <td>{{bancroDetails.latestAccountingErrorMessage}}</td>
+                <td>{{ bancroDetails.latestAccountingErrorMessage }}</td>
               </tr>
 
               <tr>
                 <td>Total Deposits</td>
-                <td>{{fixedDepositsAccountData.currency.code}}&nbsp;{{displayTotalDeposits |
-                  formatNumber:'zero'}}</td>
+                <td>
+                  {{ fixedDepositsAccountData.currency.code }}&nbsp;{{ displayTotalDeposits | formatNumber: "zero" }}
+                </td>
               </tr>
               <tr *ngIf="hasBancroPrincipalAdjustments">
                 <td>Principal Top-ups</td>
-                <td>{{fixedDepositsAccountData.currency.code}}&nbsp;{{bancroDetails?.principalTopupAmount |
-                  formatNumber:'zero'}}</td>
+                <td>
+                  {{ fixedDepositsAccountData.currency.code }}&nbsp;{{
+                    bancroDetails?.principalTopupAmount | formatNumber: "zero"
+                  }}
+                </td>
               </tr>
               <tr *ngIf="hasBancroPrincipalAdjustments">
                 <td>Principal Liquidated</td>
-                <td>{{fixedDepositsAccountData.currency.code}}&nbsp;{{bancroDetails?.principalLiquidatedAmount |
-                  formatNumber:'zero'}}</td>
+                <td>
+                  {{ fixedDepositsAccountData.currency.code }}&nbsp;{{
+                    bancroDetails?.principalLiquidatedAmount | formatNumber: "zero"
+                  }}
+                </td>
               </tr>
               <tr *ngIf="fixedDepositsAccountData.summary.totalWithdrawals">
                 <td>Total Withdrawals</td>
-                <td>{{fixedDepositsAccountData.currency.code}}&nbsp;{{fixedDepositsAccountData.summary.totalWithdrawals
-                  | formatNumber:'zero'}}</td>
+                <td>
+                  {{ fixedDepositsAccountData.currency.code }}&nbsp;{{
+                    fixedDepositsAccountData.summary.totalWithdrawals | formatNumber: "zero"
+                  }}
+                </td>
               </tr>
               <tr *ngIf="displayTotalInterestEarned !== null && displayTotalInterestEarned !== undefined">
                 <td>Total Interest Earned</td>
                 <td>
-                  {{fixedDepositsAccountData.currency.code}}&nbsp;{{displayTotalInterestEarned
-                  | formatNumber:'zero'}}</td>
+                  {{ fixedDepositsAccountData.currency.code }}&nbsp;{{
+                    displayTotalInterestEarned | formatNumber: "zero"
+                  }}
+                </td>
               </tr>
-          </tbody>
+            </tbody>
           </table>
         </div>
 
         <ng-template #otherDetails>
           <div>
-            <h4 class="table-headers">Other Details</h4>
+            <h4 class="fd-section-title">Other Details</h4>
             <table>
               <tbody>
                 <tr>
-                  <td>Principal Amount</td>
-                  <td>{{fixedDepositsAccountData.currency.code}}&nbsp;{{displayOriginalDepositAmount |
-                    formatNumber:'zero'}}</td>
+                  <td>Current principal</td>
+                  <td>
+                    {{ fixedDepositsAccountData.currency.code }}&nbsp;{{
+                      displayCurrentPrincipal | formatNumber: "zero"
+                    }}
+                  </td>
                 </tr>
                 <tr>
                   <td>Maturity Amount</td>
-                  <td>{{fixedDepositsAccountData.currency.code}}&nbsp;{{displayMaturityAmount |
-                    formatNumber:'zero'}}</td>
+                  <td>
+                    {{ fixedDepositsAccountData.currency.code }}&nbsp;{{ displayMaturityAmount | formatNumber: "zero" }}
+                  </td>
                 </tr>
               </tbody>
             </table>
           </div>
         </ng-template>
-
       </div>
-
     </div>
 
+    <details class="event-history">
+      <summary class="fd-section-title">
+        Event history <span>{{ events.length }} recorded</span>
+      </summary>
+      <p>Review posting outcomes before retrying. A cancelled event stays in this history.</p>
+      <p role="status" *ngIf="isBancroDetailsLoading">Loading event history…</p>
+      <div *ngIf="bancroDetailsError" role="alert">
+        {{ bancroDetailsError }}
+        <button type="button" class="bc-button" (click)="fetchBancroDetails()">
+          <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry loading
+        </button>
+      </div>
+      <div
+        class="event-table-scroll"
+        tabindex="0"
+        role="region"
+        aria-label="Fixed deposit event history"
+        *ngIf="!isBancroDetailsLoading && !bancroDetailsError"
+      >
+        <table>
+          <thead>
+            <tr>
+              <th>Event / date</th>
+              <th>Movement</th>
+              <th class="number">Amount</th>
+              <th>Posting / savings sync</th>
+              <th>Outcome</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let event of visibleEvents">
+              <td>
+                #{{ event.id }}<small>{{ event.effectiveDate | dateFormat }}</small>
+              </td>
+              <td>
+                {{ eventLabel(event.eventType) }}<small>{{ eventLabel(event.eventStatus) }}</small>
+              </td>
+              <td class="number">
+                {{ fixedDepositsAccountData.currency.code }} {{ event.amount | formatNumber: "zero" }}
+              </td>
+              <td>
+                {{ eventLabel(event.accountingStatus) }}<small>Savings: {{ eventLabel(event.nativeSyncStatus) }}</small
+                ><small>Attempts: {{ event.accountingRetryCount || 0 }}</small>
+              </td>
+              <td class="event-outcome">
+                {{ eventOutcome(event) }}
+              </td>
+              <td>
+                <div class="event-actions">
+                  <ng-container *mifosxHasPermission="'READ_JOURNALENTRY'"
+                    ><a
+                      *ngIf="event.accountingReference"
+                      class="bc-button"
+                      [routerLink]="['/accounting/journal-entries/transactions/view', event.accountingReference]"
+                      aria-label="View event journal"
+                      ><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon>Journal</a
+                    ></ng-container
+                  >
+                  <ng-container *mifosxHasPermission="'UPDATE_FIXEDDEPOSITACCOUNT'"
+                    ><button *ngIf="canRetryEvent(event)" type="button" class="bc-button" (click)="recoverEvent(event)">
+                      <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry posting</button
+                    ><button
+                      *ngIf="canCancelEvent(event)"
+                      type="button"
+                      class="bc-button"
+                      (click)="recoverEvent(event, true)"
+                    >
+                      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel event</button
+                    ><button
+                      *ngIf="canReviewReversal(event)"
+                      type="button"
+                      class="bc-button"
+                      (click)="reviewReversal(event)"
+                    >
+                      <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon>Review reversal
+                    </button></ng-container
+                  >
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="!events.length">
+              <td colspan="6">No Bancro events recorded for this deposit.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <footer>
+        <span>{{ events.length }} events · Page {{ eventPage + 1 }}</span
+        ><button
+          type="button"
+          class="bc-button"
+          [disabled]="eventPage === 0"
+          (click)="eventPage = eventPage - 1"
+          aria-label="Previous event page"
+        >
+          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
+        ><button
+          type="button"
+          class="bc-button"
+          [disabled]="(eventPage + 1) * eventPageSize >= events.length"
+          (click)="eventPage = eventPage + 1"
+          aria-label="Next event page"
+        >
+          <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+        </button>
+      </footer>
+    </details>
     <nav mat-tab-nav-bar class="navigation-tabs">
-      <a mat-tab-link [routerLink]="['./interest-rate-chart']" routerLinkActive #IRC="routerLinkActive"
-        [active]="IRC.isActive"><mifosx-bancro-icon icon="chart-line" aria-hidden="true"></mifosx-bancro-icon>
+      <a
+        mat-tab-link
+        [routerLink]="['./interest-rate-chart']"
+        routerLinkActive
+        #IRC="routerLinkActive"
+        [active]="IRC.isActive"
+        ><mifosx-bancro-icon icon="chart-line" aria-hidden="true"></mifosx-bancro-icon>
         Interest Rate Chart
       </a>
-      <a mat-tab-link [routerLink]="['./transactions']" routerLinkActive #transactions="routerLinkActive"
-        [active]="transactions.isActive"><mifosx-bancro-icon icon="exchange-alt" aria-hidden="true"></mifosx-bancro-icon>
+      <a
+        mat-tab-link
+        [routerLink]="['./transactions']"
+        routerLinkActive
+        #transactions="routerLinkActive"
+        [active]="transactions.isActive"
+        ><mifosx-bancro-icon icon="exchange-alt" aria-hidden="true"></mifosx-bancro-icon>
         Transactions
       </a>
-      <a mat-tab-link [routerLink]="['./charges']" routerLinkActive #charges="routerLinkActive"
-        [active]="charges.isActive"><mifosx-bancro-icon icon="tag" aria-hidden="true"></mifosx-bancro-icon>
+      <a
+        mat-tab-link
+        [routerLink]="['./charges']"
+        routerLinkActive
+        #charges="routerLinkActive"
+        [active]="charges.isActive"
+        ><mifosx-bancro-icon icon="tag" aria-hidden="true"></mifosx-bancro-icon>
         Charges
       </a>
-      <a mat-tab-link [routerLink]="['./standing-instructions']" routerLinkActive
-        #standingInstructions="routerLinkActive" [active]="standingInstructions.isActive"
-        *ngIf="fixedDepositsAccountData.clientId"><mifosx-bancro-icon icon="calendar" aria-hidden="true"></mifosx-bancro-icon>
+      <a
+        mat-tab-link
+        [routerLink]="['./standing-instructions']"
+        routerLinkActive
+        #standingInstructions="routerLinkActive"
+        [active]="standingInstructions.isActive"
+        *ngIf="fixedDepositsAccountData.clientId"
+        ><mifosx-bancro-icon icon="calendar" aria-hidden="true"></mifosx-bancro-icon>
         Standing Instructions
       </a>
       <ng-container *ngFor="let savingsDatatable of savingsDatatables">
-        <a mat-tab-link *mifosxHasPermission="'READ_' + savingsDatatable.registeredTableName"
-          [routerLink]="['./datatables',savingsDatatable.registeredTableName]" routerLinkActive
-          #datatable="routerLinkActive" [active]="datatable.isActive"><mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon>
-          {{savingsDatatable.registeredTableName}}
+        <a
+          mat-tab-link
+          *mifosxHasPermission="'READ_' + savingsDatatable.registeredTableName"
+          [routerLink]="['./datatables', savingsDatatable.registeredTableName]"
+          routerLinkActive
+          #datatable="routerLinkActive"
+          [active]="datatable.isActive"
+          ><mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon>
+          {{ savingsDatatable.registeredTableName }}
         </a>
       </ng-container>
     </nav>
 
     <div class="bancro-rate-note" *ngIf="hasBancroInterestRateOverride">
-      Bancro rate override is active for this account. The Interest Rate Chart tab continues to show the original product chart.
+      Bancro rate override is active for this account. The Interest Rate Chart tab continues to show the original
+      product chart.
     </div>
 
     <router-outlet></router-outlet>
-
-  </mat-card-content>
-
-</mat-card>
+  </div>
+</article>

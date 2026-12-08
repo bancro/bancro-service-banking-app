@@ -213,16 +213,20 @@ button svg,
   padding-top: 18px;
 }
 
-.kyc-primary.mat-flat-button {
+.kyc-primary {
   border-radius: 10px;
   min-height: 46px;
   padding: 0 22px;
   background: var(--bancro-brand);
   color: #fff;
   font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
-.kyc-primary.mat-flat-button:disabled {
+.kyc-primary:disabled {
   background: #eeeef4;
   color: #757585;
 }
@@ -248,6 +252,10 @@ button svg,
   border-radius: 8px;
   min-height: 44px;
   font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
 }
 
 .kyc-register-heading {
@@ -603,5 +611,62 @@ td strong {
   .kyc-profile {
     align-items: center;
     text-align: center;
+  }
+}
+
+.kyc-change-dialog {
+  padding: 0;
+  color: var(--bancro-ink);
+  font-family: inherit;
+  max-height: calc(85vh - 48px);
+  overflow: auto;
+
+  h2 {
+    font-size: 23px;
+    margin: 8px 0;
+  }
+
+  h2::before {
+    content: "";
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 10px;
+    background: var(--bancro-brand);
+  }
+
+  .kyc-field {
+    margin: 18px 0;
+  }
+
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+    font: inherit;
+    padding: 12px;
+    border: 1px solid var(--bancro-line);
+    border-radius: 10px;
+  }
+}
+
+.kyc-change-context {
+  margin: 16px 0;
+  padding: 12px;
+  background: var(--bancro-surface-soft);
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.kyc-change-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+
+  .kyc-secondary {
+    border: 1px solid var(--bancro-line);
+    background: white;
   }
 }

@@ -1,84 +1,95 @@
-/** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
-import { Router, ActivatedRoute } from '@angular/router';
-
-/** Custom Services */
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subject, Subscription } from 'rxjs';
+import { finalize, takeUntil, timeout } from 'rxjs/operators';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { SettingsService } from 'app/settings/settings.service';
 import { AccountingService } from '../../accounting.service';
-
-/**
- * Edit closure component.
- */
+import { closureDate } from '../closure-date';
 @Component({
   selector: 'mifosx-edit-closure',
   templateUrl: './edit-closure.component.html',
-  styleUrls: ['./edit-closure.component.scss']
+  styleUrls: ['./edit-closure.component.scss'],
 })
-export class EditClosureComponent implements OnInit {
-
-  /** Accounting closure form. */
+export class EditClosureComponent implements OnDestroy {
   accountingClosureForm: UntypedFormGroup;
-  /** GL Account closure. */
-  glAccountClosure: any;
-  /** Office data. */
-  officeData: any;
-
-  /**
-   * Retrieves the gl account closure data from `resolve`.
-   * @param {FormBuilder} formBuilder Form Builder.
-   * @param {AccountingService} accountingService Accounting Service.
-   * @param {ActivatedRoute} route Activated Route.
-   * @param {Router} router Router for navigation.
-   */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private accountingService: AccountingService,
-              private route: ActivatedRoute,
-              private router: Router) {
-    this.route.data.subscribe((data: { glAccountClosure: any }) => {
-      this.glAccountClosure = data.glAccountClosure;
+  closure: any = {};
+  officeData: any[] = [];
+  pending = false;
+  error = '';
+  notice = '';
+  maxDate = '';
+  readonly date = closureDate;
+  private destroyed = new Subject<void>();
+  private request: Subscription;
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private service: AccountingService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private auth: AuthenticationService,
+    private settings: SettingsService,
+  ) {
+    route.data.pipe(takeUntil(this.destroyed)).subscribe((data) => {
+      this.request?.unsubscribe();
+      this.pending = false;
+      this.error = '';
+      this.notice = '';
+      this.closure = data.glAccountClosure || {};
+      this.officeData = data.offices || [];
+      this.maxDate = closureDate(this.settings.businessDate);
+      this.accountingClosureForm = this.formBuilder.group({
+        comments: [this.closure.comments || '', Validators.maxLength(500)],
+      });
     });
   }
-
-  /**
-   * Creates and sets accounting closure form.
-   */
-  ngOnInit() {
-    this.createAccountingClosureForm();
-    this.setAccountingClosure();
+  get canSave(): boolean {
+    const grants = this.auth.getCredentials()?.permissions || [];
+    return !!this.closure.id && (grants.includes('ALL_FUNCTIONS') || grants.includes('UPDATE_GLCLOSURE'));
   }
-
-  /**
-   * Creates accounting closure form.
-   */
-  createAccountingClosureForm() {
-    this.accountingClosureForm = this.formBuilder.group({
-      'officeId': [{ value: '', disabled: true }, Validators.required],
-      'closingDate': [{ value: '', disabled: true }, Validators.required],
-      'comments': ['']
-    });
-  }
-
-  /**
-   * Sets accounting closure form.
-   */
-  setAccountingClosure() {
-    this.officeData = [{ id: this.glAccountClosure.officeId, name: this.glAccountClosure.officeName }];
-    this.accountingClosureForm.get('officeId').setValue(this.glAccountClosure.officeId);
-    this.accountingClosureForm.get('closingDate').setValue(new Date(this.glAccountClosure.closingDate));
-    this.accountingClosureForm.get('comments').setValue(this.glAccountClosure.comments);
-  }
-
-
-  /**
-   * Submits the accounting closure form and updates accounting closure,
-   * if successful redirects to view updated closure.
-   */
-  submit() {
-    this.accountingService.updateAccountingClosure(this.glAccountClosure.id,
-      { comments: this.accountingClosureForm.value.comments })
-      .subscribe((response: any) => {
-        this.router.navigate(['../../', response.resourceId], { relativeTo: this.route });
+  submit(): void {
+    if (!this.canSave || this.pending || this.notice) {
+      return;
+    }
+    this.accountingClosureForm.markAllAsTouched();
+    if (this.accountingClosureForm.invalid) {
+      return;
+    }
+    const value = this.accountingClosureForm.value;
+    if (value.comments === (this.closure.comments || '')) {
+      return;
+    }
+    const payload = { comments: value.comments };
+    this.pending = true;
+    this.error = '';
+    this.request = this.service
+      .updateAccountingClosure(this.closure.id, payload)
+      .pipe(
+        timeout(30000),
+        takeUntil(this.destroyed),
+        finalize(() => (this.pending = false)),
+      )
+      .subscribe({
+        next: (result: any) => {
+          if (!result?.resourceId) {
+            this.notice = 'Request submitted for approval. The saved closing entry remains unchanged until approval.';
+            return;
+          }
+          this.router.navigate(['/accounting/closing-entries/view', result.resourceId]);
+        },
+        error: () =>
+          (this.error =
+            'The closing entry could not be saved. Check the date, existing closures and your access. Your entries are retained.'),
       });
   }
-
+  cancel(): void {
+    if (!this.pending) {
+      this.router.navigate(['/accounting/closing-entries/view', this.closure.id]);
+    }
+  }
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
+  }
 }

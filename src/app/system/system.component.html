@@ -9,6 +9,11 @@
   <section class="bc-panel">
     <div class="bc-panel-heading"><h2>System workspace</h2></div>
     <nav class="bc-directory" aria-label="System">
+      <a class="bc-directory-card" [routerLink]="['document-types']" *mifosxHasPermission="'READ_CONFIGURATION'">
+        <span class="bc-directory-icon"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon></span>
+        <span class="bc-directory-copy"><strong>Document types &amp; requirements</strong><span>Configure company and personal KYC evidence</span></span>
+        <mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon>
+      </a>
       <div #datatables>
         <a class="bc-directory-card" [routerLink]="['data-tables']"
           ><span class="bc-directory-icon"><mifosx-bancro-icon icon="table"></mifosx-bancro-icon></span

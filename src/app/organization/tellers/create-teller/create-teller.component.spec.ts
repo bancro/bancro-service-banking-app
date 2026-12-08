@@ -96,7 +96,7 @@ describe('Native create teller form', () => {
     expect(fixture.componentInstance.saving).toBe(true);
   });
   it('retains entered values after a save error so the user can retry', () => {
-    save.and.returnValue(throwError({ status: 500 }));
+    save.and.returnValue(throwError({ status: 400 }));
     fill();
     fixture.componentInstance.submit();
     fixture.detectChanges();
@@ -110,5 +110,34 @@ describe('Native create teller form', () => {
     fixture = TestBed.createComponent(CreateTellerComponent);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('button[type=submit]')).toBeNull();
+  });
+  it('blocks direct submission after permission removal', () => {
+    fill();
+    permissions = ['READ_TELLER'];
+    fixture.componentInstance.submit();
+    expect(save).not.toHaveBeenCalled();
+  });
+  it('locks an uncertain server result and retains the draft', () => {
+    save.and.returnValue(throwError({ status: 500 }));
+    fill();
+    fixture.componentInstance.submit();
+    fixture.componentInstance.submit();
+    expect(save.calls.count()).toBe(1);
+    expect(fixture.componentInstance.uncertain).toBe(true);
+    expect(fixture.componentInstance.tellerForm.value.name).toBe('Main teller');
+  });
+  it('distinguishes approval pending from a saved teller and blocks resubmission', () => {
+    save.and.returnValue(of({ commandId: 123 }));
+    fill();
+    fixture.componentInstance.submit();
+    fixture.componentInstance.submit();
+    expect(save.calls.count()).toBe(1);
+    expect(fixture.componentInstance.notice).toContain('approvals');
+  });
+  it('rejects an unexpected success payload', () => {
+    save.and.returnValue(of({}));
+    fill();
+    fixture.componentInstance.submit();
+    expect(fixture.componentInstance.uncertain).toBe(true);
   });
 });

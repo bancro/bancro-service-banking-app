@@ -1,5 +1,5 @@
 import { Component, OnDestroy } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { UntypedFormBuilder, UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { defer, Subject, Subscription } from 'rxjs';
 import { finalize, takeUntil, timeout } from 'rxjs/operators';
@@ -47,8 +47,8 @@ export class CreateUserComponent implements OnDestroy {
     this.user = this.editing ? data.user : null;
     this.unavailable = this.editing && this.user?.isSelfServiceUser !== true;
     const setup = data.clientActionData?.selfServiceSetup;
-    this.sourceClient = !this.editing && Number.isSafeInteger(setup?.client?.id) && setup.client.id > 0
-      ? setup.client : null;
+    this.sourceClient =
+      !this.editing && Number.isSafeInteger(setup?.client?.id) && setup.client.id > 0 ? setup.client : null;
     const template = setup?.usersTemplate || data.usersTemplate;
     this.offices = template?.allowedOffices || [];
     // Never offer staff/administrator roles as a fallback for customer access.
@@ -67,14 +67,37 @@ export class CreateUserComponent implements OnDestroy {
       this.form.addControl('password', builder.control('', [Validators.required, Validators.minLength(8)]));
       this.form.addControl('repeatPassword', builder.control('', Validators.required));
       this.form.setValidators(confirmPasswordValidator);
+      this.form.addControl('sendPasswordToEmail', builder.control(true));
+      this.form
+        .get('sendPasswordToEmail')
+        .valueChanges.pipe(takeUntil(this.destroyed))
+        .subscribe((value) => this.emailDeliveryChanged(value));
+      this.emailDeliveryChanged(true);
     }
+  }
+  emailDeliveryChanged(enabled: boolean) {
+    if (enabled) {
+      this.form.removeControl('password');
+      this.form.removeControl('repeatPassword');
+    } else {
+      this.form.addControl('password', new UntypedFormControl('', [Validators.required, Validators.minLength(8)]));
+      this.form.addControl('repeatPassword', new UntypedFormControl('', Validators.required));
+    }
+    this.form
+      .get('email')
+      .setValidators(
+        enabled
+          ? [Validators.required, Validators.email, Validators.maxLength(100)]
+          : [Validators.email, Validators.maxLength(100)],
+      );
+    this.form.get('email').updateValueAndValidity();
   }
   get valid(): boolean {
     const selectedRoles: number[] = this.form.value.roles || [];
     return (
       !this.unavailable &&
       this.form.valid &&
-      this.offices.some(office => Number(office.id) === Number(this.form.value.officeId)) &&
+      this.offices.some((office) => Number(office.id) === Number(this.form.value.officeId)) &&
       this.selectedClients.length > 0 &&
       selectedRoles.length > 0 &&
       selectedRoles.every((id) => this.roles.some((role) => role.id === id))
@@ -95,8 +118,10 @@ export class CreateUserComponent implements OnDestroy {
     this.form.markAsDirty();
   }
   get unavailableRoles(): any[] {
-    return (this.user?.selectedRoles || []).filter((role: any) =>
-      this.form.value.roles.includes(role.id) && !this.roles.some(available => available.id === role.id));
+    return (this.user?.selectedRoles || []).filter(
+      (role: any) =>
+        this.form.value.roles.includes(role.id) && !this.roles.some((available) => available.id === role.id),
+    );
   }
   searchChanged(value: string) {
     this.lookup?.unsubscribe();
@@ -176,11 +201,11 @@ export class CreateUserComponent implements OnDestroy {
       clients: this.selectedClients.map((client) => client.id),
     };
     if (!this.editing) {
-      Object.assign(payload, {
-        sendPasswordToEmail: false,
-        password: value.password,
-        repeatPassword: value.repeatPassword,
-      });
+      payload.sendPasswordToEmail = value.sendPasswordToEmail;
+      if (!value.sendPasswordToEmail) {
+        payload.password = value.password;
+        payload.repeatPassword = value.repeatPassword;
+      }
     }
     this.saving = true;
     this.saveError = '';

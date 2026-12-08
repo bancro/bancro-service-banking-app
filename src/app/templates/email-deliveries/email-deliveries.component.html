@@ -1,0 +1,235 @@
+<section class="email-deliveries">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">OPERATIONS / COMMUNICATIONS</p>
+      <h1>Email delivery<span>.</span></h1>
+      <p>Track business-action messages and review failed deliveries within your office access.</p>
+    </div>
+    <div class="bc-actions">
+      <a class="bc-button bc-button-secondary" routerLink="/templates/email-rules"
+        ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Email rules</a
+      >
+      <a class="bc-button bc-button-secondary" routerLink="/system/external-services/email"
+        ><mifosx-bancro-icon icon="cog"></mifosx-bancro-icon>Email settings</a
+      >
+    </div>
+  </header>
+  <p *ngIf="notice" class="bc-alert" role="status">{{ notice }}</p>
+  <p *ngIf="error" class="bc-alert" role="alert">{{ error }}</p>
+  <section class="bc-panel">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Delivery history</h2>
+        <p>SMTP acceptance does not confirm inbox delivery. User welcome emails are sent separately.</p>
+      </div>
+      <div class="delivery-filters">
+        <label
+          >Status<select
+            aria-label="Delivery status"
+            [(ngModel)]="status"
+            (ngModelChange)="load(true)"
+            [disabled]="pending"
+          >
+            <option value="">All statuses</option>
+            <option value="100">Queued</option>
+            <option value="200">Sent to SMTP</option>
+            <option value="300">Delivered</option>
+            <option value="400">Failed</option>
+          </select></label
+        >
+        <button class="bc-button bc-button-secondary" type="button" (click)="load()" [disabled]="loading || pending">
+          <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
+        </button>
+      </div>
+    </header>
+    <div class="table-scroll">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th>Message / rule</th>
+            <th>Recipient</th>
+            <th>Status</th>
+            <th>Recorded on</th>
+            <th>Outcome</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of rows">
+            <td>
+              <strong>{{ row.emailSubject }}</strong
+              ><small>{{ row.campaignName || 'Manual message' }} · {{ row.id }}</small>
+            </td>
+            <td>{{ row.emailAddress || 'Missing recipient' }}</td>
+            <td>
+              <span class="delivery-status" [class.failed]="row.status?.id === 400">{{ label(row) }}</span>
+            </td>
+            <td>{{ row.sentDate ? (row.sentDate | dateFormat) : '—' }}</td>
+            <td>{{ row.errorMessage || '—' }}</td>
+            <td>
+              <button
+                type="button"
+                class="bc-button bc-button-secondary"
+                *ngIf="row.status?.id === 400 && can('UPDATE')"
+                (click)="requestRetry(row)"
+                [disabled]="pending"
+              >
+                <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry
+              </button>
+              <button
+                type="button"
+                class="bc-button bc-button-secondary"
+                (click)="openTimeline(row)"
+                [disabled]="pending"
+                [attr.aria-label]="'Delivery events for message ' + row.id"
+              >
+                <mifosx-bancro-icon icon="history"></mifosx-bancro-icon>Events
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="!rows.length">
+            <td colspan="6" class="bc-state">
+              {{
+                loading
+                  ? 'Loading delivery history…'
+                  : error
+                  ? 'Delivery history is unavailable.'
+                  : 'No messages match this status.'
+              }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <footer class="delivery-footer">
+      <span>{{ total ? offset + 1 : 0 }}–{{ total ? offset + rows.length : 0 }} of {{ total }} messages</span>
+      <div class="bc-actions">
+        <label
+          >Rows per page<select
+            aria-label="Rows per page"
+            [(ngModel)]="limit"
+            (ngModelChange)="load(true)"
+            [disabled]="pending"
+          >
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="25">25</option>
+            <option [ngValue]="50">50</option>
+          </select></label
+        ><button
+          type="button"
+          class="bc-button bc-button-secondary"
+          aria-label="Previous page"
+          (click)="page(-1)"
+          [disabled]="loading || pending || offset === 0"
+        >
+          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
+        ><button
+          type="button"
+          class="bc-button bc-button-secondary"
+          aria-label="Next page"
+          (click)="page(1)"
+          [disabled]="loading || pending || offset + limit >= total"
+        >
+          <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+        </button>
+      </div>
+    </footer>
+  </section>
+  <ng-template #retryDialog
+    ><section class="bc-panel delivery-dialog">
+      <header class="bc-panel-heading"><h2 id="retry-title">Retry this message?</h2></header>
+      <div class="delivery-content">
+        <p>{{ retryRow?.emailSubject }}</p>
+        <p>This queues the same saved message and recipient for the next worker run. It does not send immediately.</p>
+      </div>
+      <footer class="delivery-footer">
+        <button type="button" class="bc-button bc-button-secondary" (click)="closeRetry()" [disabled]="pending">
+          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+        ><button type="button" class="bc-button bc-button-primary" (click)="retry()" [disabled]="pending">
+          <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>{{ pending ? 'Submitting…' : 'Queue retry' }}
+        </button>
+      </footer>
+    </section></ng-template
+  >
+  <ng-template #timelineDialog>
+    <section class="bc-panel delivery-dialog">
+      <header class="bc-panel-heading">
+        <div>
+          <h2 id="timeline-title">Delivery events</h2>
+          <p>{{ timelineRow?.emailSubject }}</p>
+        </div>
+      </header>
+      <div class="delivery-content">
+        <p>Attempts and retries are kept separately. SMTP acceptance does not confirm inbox delivery.</p>
+        <p class="bc-alert" role="alert" *ngIf="timelineError">{{ timelineError }}</p>
+        <ol class="delivery-timeline" [attr.aria-busy]="timelineLoading">
+          <li *ngFor="let event of timelineRows">
+            <mifosx-bancro-icon
+              [icon]="
+                event.event === 'FAILED'
+                  ? 'exclamation-circle'
+                  : event.event === 'SMTP_ACCEPTED'
+                  ? 'check-circle'
+                  : 'history'
+              "
+            ></mifosx-bancro-icon>
+            <div>
+              <strong>{{ eventLabel(event.event) }}</strong
+              ><time>{{ event.occurredOn | date: 'dd MMM yyyy, HH:mm:ss' : 'UTC' }} UTC</time>
+              <small *ngIf="event.actorId">Requested by user {{ event.actorId }}</small>
+              <small *ngIf="event.event === 'STARTED'"
+                >A start without an outcome needs investigation before another retry.</small
+              >
+            </div>
+          </li>
+        </ol>
+        <p *ngIf="!timelineRows.length && !timelineError">
+          {{
+            timelineLoading
+              ? 'Loading events…'
+              : 'No delivery events have been recorded. Earlier attempts are not reconstructed.'
+          }}
+        </p>
+      </div>
+      <footer class="delivery-footer">
+        <span
+          >{{ timelineTotal ? timelineOffset + 1 : 0 }}–{{
+            timelineTotal ? timelineOffset + timelineRows.length : 0
+          }}
+          of {{ timelineTotal }} events</span
+        >
+        <div class="bc-actions">
+          <button
+            type="button"
+            class="bc-button bc-button-secondary"
+            aria-label="Previous events"
+            (click)="timelinePage(-1)"
+            [disabled]="timelineLoading || timelineOffset === 0"
+          >
+            <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>
+          </button>
+          <button
+            type="button"
+            class="bc-button bc-button-secondary"
+            aria-label="Next events"
+            (click)="timelinePage(1)"
+            [disabled]="timelineLoading || timelineOffset + 10 >= timelineTotal"
+          >
+            <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+          </button>
+          <button
+            type="button"
+            class="bc-button bc-button-secondary"
+            (click)="loadTimeline()"
+            [disabled]="timelineLoading"
+          >
+            <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
+          </button>
+          <button type="button" class="bc-button bc-button-primary" (click)="closeTimeline()">
+            <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Close
+          </button>
+        </div>
+      </footer>
+    </section>
+  </ng-template>
+</section>

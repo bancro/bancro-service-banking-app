@@ -1,16 +1,105 @@
-@media (min-width: 992px) {
-  .active-wrapper {
-    position: relative;
+@import "../../../../assets/styles/bancro-admin-workspace";
 
-    .active {
-      padding: 0 0 17.5px 0;
-      position: absolute;
-      bottom: 0;
-      right: 0;
-    }
-  }
+.code-filters {
+  padding: 0 22px 20px;
 }
 
-.options-wrapper {
-  padding: 18px 0 0 0;
+.code-filters .bc-field {
+  max-width: 440px;
+}
+
+.bc-table small {
+  display: block;
+  color: var(--bancro-muted);
+  margin-top: 6px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.code-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 22px;
+  border-top: 1px solid var(--bancro-line);
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+.code-empty {
+  padding: 30px;
+  text-align: center;
+}
+
+.code-dialog {
+  padding: 20px;
+  min-width: 0;
+}
+
+.code-dialog h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.code-dialog p {
+  color: var(--bancro-muted);
+  line-height: 1.6;
+}
+
+.code-dialog fieldset {
+  border: 0;
+  padding: 0;
+  margin: 20px 0;
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.code-dialog .bc-actions {
+  justify-content: flex-end;
+}
+
+.code-dialog .bc-alert {
+  margin: 0 0 16px;
+}
+
+.code-check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.code-check input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--bancro-brand);
+}
+
+.code-error {
+  color: #a02340;
+}
+
+.code-notice {
+  padding: 14px 18px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 12px;
+  background: #f4effc;
+}
+
+@media (max-width: 700px) {
+  .bc-table {
+    min-width: 600px;
+  }
+
+  .code-dialog {
+    padding: 12px;
+  }
+
+  .code-filters,
+  .code-footer {
+    padding: 16px;
+  }
 }

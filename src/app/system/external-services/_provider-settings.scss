@@ -1,0 +1,140 @@
+@import "../../../assets/styles/bancro-admin-workspace";
+
+.bc-panel + .bc-panel {
+  margin-top: 22px;
+}
+
+.provider-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.provider-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  border: 0;
+  margin: 0;
+  padding: 0 22px 24px;
+  min-width: 0;
+}
+
+.provider-fields small {
+  color: var(--bancro-muted);
+}
+
+.provider-check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.provider-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--bancro-brand);
+}
+
+.provider-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.provider-footer label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.provider-footer select {
+  width: 80px;
+}
+
+.provider-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  padding: 0 22px 24px;
+  margin: 0;
+}
+
+.provider-details dt {
+  color: var(--bancro-muted);
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.provider-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.provider-dialog {
+  padding: 6px;
+  max-height: 75vh;
+  overflow: auto;
+}
+
+.provider-dialog h2 {
+  font-size: 22px;
+  font-weight: 650;
+  margin: 0 0 18px;
+}
+
+.provider-dialog p {
+  line-height: 1.6;
+  margin: 12px 0;
+}
+
+.provider-dialog ul {
+  padding: 0;
+  margin: 16px 0;
+  list-style: none;
+}
+
+.provider-dialog li {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #f5f1fc;
+  margin-bottom: 8px;
+}
+
+.provider-dialog .provider-footer {
+  padding: 18px 0 0;
+}
+
+.provider-dialog .provider-fields {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 6px 0 24px;
+}
+
+.provider-notice {
+  padding: 18px;
+  border-radius: 12px;
+  background: #f2ecfd;
+}
+
+@media (max-width: 650px) {
+  .provider-fields,
+  .provider-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.provider-full {
+  grid-column: 1 / -1;
+}
+
+.provider-guide {
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  background: #f2ecfd;
+}

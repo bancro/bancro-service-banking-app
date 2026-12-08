@@ -14,10 +14,9 @@ import { AuthenticationService } from 'app/core/authentication/authentication.se
 @Component({
   selector: 'mifosx-notes-tab',
   templateUrl: './notes-tab.component.html',
-  styleUrls: ['./notes-tab.component.scss']
+  styleUrls: ['./notes-tab.component.scss'],
 })
 export class NotesTabComponent implements OnInit {
-
   /** Client ID */
   entityId: string;
   /** Username */
@@ -30,9 +29,11 @@ export class NotesTabComponent implements OnInit {
    * @param {ClientsService} clientsService Clients Service
    * @param {AuthenticationService} authenticationService Authentication Service
    */
-  constructor(private route: ActivatedRoute,
-              private clientsService: ClientsService,
-              private authenticationService: AuthenticationService) {
+  constructor(
+    private route: ActivatedRoute,
+    private clientsService: ClientsService,
+    private authenticationService: AuthenticationService,
+  ) {
     const credentials = this.authenticationService.getCredentials();
     this.username = credentials.username;
     this.entityId = this.route.parent.snapshot.params['clientId'];
@@ -41,7 +42,7 @@ export class NotesTabComponent implements OnInit {
     });
   }
 
-  ngOnInit() { }
+  ngOnInit() {}
 
   /**
    * Edits a client note.
@@ -49,7 +50,7 @@ export class NotesTabComponent implements OnInit {
    * @param {any} noteContent Note Content
    * @param {number} index Index
    */
-  editNote(noteId: string, noteContent: any, index: number) {
+  editNote = (noteId: string, noteContent: any, index: number) => {
     this.clientsService.editClientNote(this.entityId, noteId, noteContent).subscribe(() => {
       this.entityNotes[index].note = noteContent.note;
     });
@@ -60,25 +61,23 @@ export class NotesTabComponent implements OnInit {
    * @param {string} noteId Note Id
    * @param {number} index Index
    */
-  deleteNote(noteId: string, index: number) {
-    this.clientsService.deleteClientNote(this.entityId, noteId)
-      .subscribe(() => {
-        this.entityNotes.splice(index, 1);
-      });
+  deleteNote = (noteId: string, index: number) => {
+    this.clientsService.deleteClientNote(this.entityId, noteId).subscribe(() => {
+      this.entityNotes.splice(index, 1);
+    });
   }
 
   /**
    * Creates a client note.
    */
-  addNote(noteContent: any) {
+  addNote = (noteContent: any) => {
     this.clientsService.createClientNote(this.entityId, noteContent).subscribe((response: any) => {
       this.entityNotes.push({
         id: response.resourceId,
         createdByUsername: this.username,
         createdOn: new Date(),
-        note: noteContent.note
+        note: noteContent.note,
       });
     });
   }
-
 }

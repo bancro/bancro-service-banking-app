@@ -1,175 +1,236 @@
-<mat-card class="container">
-
-  <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
-
-     <mat-form-field appearance="outline"  fxFlex="18%">
-      <mat-label>Search by Text</mat-label>
-      <input matInput [formControl]="searchText">
-    </mat-form-field>
-
-     <mat-form-field appearance="outline"  fxFlex="18%" (click)="effectiveFromDatePicker.open()">
-      <mat-label>Effective Date From</mat-label>
-      <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="effectiveFromDatePicker"
-        [formControl]="effectiveFromDate">
-      <mat-datepicker-toggle matSuffix [for]="effectiveFromDatePicker"></mat-datepicker-toggle>
-      <mat-datepicker #effectiveFromDatePicker></mat-datepicker>
-    </mat-form-field>
-
-     <mat-form-field appearance="outline"  fxFlex="18%" (click)="effectiveToDatePicker.open()">
-      <mat-label>Effective Date To</mat-label>
-      <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="effectiveToDatePicker"
-        [formControl]="effectiveToDate">
-      <mat-datepicker-toggle matSuffix [for]="effectiveToDatePicker"></mat-datepicker-toggle>
-      <mat-datepicker #effectiveToDatePicker></mat-datepicker>
-    </mat-form-field>
-
-     <mat-form-field appearance="outline"  fxFlex="18%" (click)="settlementFromDatePicker.open()">
-      <mat-label>Settlement Date From</mat-label>
-      <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="settlementFromDatePicker"
-        [formControl]="settlementFromDate">
-      <mat-datepicker-toggle matSuffix [for]="settlementFromDatePicker"></mat-datepicker-toggle>
-      <mat-datepicker #settlementFromDatePicker></mat-datepicker>
-    </mat-form-field>
-
-     <mat-form-field appearance="outline"  fxFlex="18%" (click)="settlementToDatePicker.open()">
-      <mat-label>Settlement Date To</mat-label>
-      <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="settlementToDatePicker"
-        [formControl]="settlementToDate">
-      <mat-datepicker-toggle matSuffix [for]="settlementToDatePicker"></mat-datepicker-toggle>
-      <mat-datepicker #settlementToDatePicker></mat-datepicker>
-    </mat-form-field>
-
-    <div fxFlex="98%" class="center m-t-15">
-      <button mat-raised-button color="primary" (click)="searchEAO()">
-        <mifosx-bancro-icon icon="search" class="m-r-10"></mifosx-bancro-icon> Search
+<div class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION / ASSET OWNERSHIP</p>
+      <h1>Investor transfers<span>.</span></h1>
+      <p>Find asset owners, review transfer balances and track settlement dates.</p>
+    </div>
+    <a routerLink="../" class="bc-button bc-button-secondary"
+      ><mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Organization</a
+    >
+  </header>
+  <p *ngIf="!canRead" class="bc-alert" role="alert">Sign in to view investor transfers.</p>
+  <p *ngIf="error" class="bc-alert" role="alert">{{ error }}</p>
+  <p *ngIf="notice" class="investor-notice" role="status">{{ notice }}</p>
+  <form *ngIf="canRead" class="bc-panel" (ngSubmit)="search()">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Transfer filters</h2>
+        <p>All filters are optional. Dates include both selected boundaries.</p>
+      </div>
+    </div>
+    <fieldset class="investor-fields" [disabled]="loading || saving || reviewing">
+      <label class="bc-field investor-search-field"
+        >Owner, transfer or loan reference<input
+          class="bc-input"
+          name="text"
+          [(ngModel)]="text"
+          maxlength="200"
+          placeholder="Search external references"
+      /></label>
+      <label class="bc-field"
+        >Settlement from<input class="bc-input" type="date" name="settlementFrom" [(ngModel)]="settlementFrom"
+      /></label>
+      <label class="bc-field"
+        >Settlement to<input class="bc-input" type="date" name="settlementTo" [(ngModel)]="settlementTo"
+      /></label>
+      <label class="bc-field"
+        >Effective start on or after<input
+          class="bc-input"
+          type="date"
+          name="effectiveFrom"
+          [(ngModel)]="effectiveFrom"
+      /></label>
+      <label class="bc-field"
+        >Effective end on or before<input class="bc-input" type="date" name="effectiveTo" [(ngModel)]="effectiveTo"
+      /></label>
+    </fieldset>
+    <p *ngIf="!valid" class="investor-hint" role="alert">Enter valid dates with each start on or before its end.</p>
+    <div class="investor-footer">
+      <span>Search covers all matching transfer records.</span>
+      <div class="investor-actions">
+        <button
+          type="button"
+          class="bc-button bc-button-secondary"
+          [disabled]="loading || saving || reviewing"
+          (click)="reset()"
+        >
+          <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon>Reset</button
+        ><button
+          type="submit"
+          class="bc-button bc-button-primary"
+          [disabled]="!valid || loading || saving || reviewing"
+        >
+          <mifosx-bancro-icon icon="search"></mifosx-bancro-icon>{{ loading ? 'Searching…' : 'Search transfers' }}
+        </button>
+      </div>
+    </div>
+  </form>
+  <p *ngIf="stale" class="investor-notice" role="status">Filters changed. Search again to update these results.</p>
+  <p *ngIf="loading" role="status">Loading investor transfers…</p>
+  <p *ngIf="saving" role="status">Sending cancellation request…</p>
+  <section *ngIf="searched && canRead" class="bc-panel">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Transfer history</h2>
+        <p>{{ total }} matching transfers across all pages</p>
+      </div>
+    </div>
+    <div class="bc-table-scroll">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th scope="col">Owner / transfer</th>
+            <th scope="col">Loan reference</th>
+            <th scope="col">Settlement</th>
+            <th scope="col">Effective period</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="investor-number">Outstanding</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of rows">
+            <td>
+              <strong>{{ row.owner?.externalId || '—' }}</strong
+              ><small>{{ row.transferExternalId || 'Transfer ' + row.transferId }}</small>
+            </td>
+            <td>{{ row.loan?.externalId || 'Loan ' + row.loan?.id }}</td>
+            <td>{{ row.settlementDate | dateFormat }}</td>
+            <td>
+              {{ row.effectiveFrom | dateFormat
+              }}<small>{{ row.effectiveTo === '9999-12-31' ? 'Open ended' : (row.effectiveTo | dateFormat) }}</small>
+            </td>
+            <td>
+              <span class="investor-status" [class.pending]="row.status === 'PENDING'">{{
+                row.status | titlecase
+              }}</span>
+            </td>
+            <td class="investor-number">
+              {{ row.details?.totalOutstanding == null ? '—' : (row.details.totalOutstanding | number: '1.2-2') }}
+            </td>
+            <td>
+              <div class="investor-actions">
+                <button
+                  type="button"
+                  class="bc-button bc-button-secondary"
+                  [attr.aria-label]="'View transfer ' + row.transferId"
+                  (click)="showDetails(row, details)"
+                >
+                  <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>View</button
+                ><button
+                  *ngIf="canCancel && row.status === 'PENDING'"
+                  type="button"
+                  class="bc-button bc-button-secondary"
+                  [disabled]="!canCancelRow(row) || reviewing"
+                  [attr.aria-label]="'Cancel pending transfer ' + row.transferId"
+                  (click)="cancelPendingSale(row, cancellation)"
+                >
+                  <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel transfer
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="!rows.length">
+            <td colspan="7" class="investor-empty">No investor transfers match these filters.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="investor-footer">
+      <span>{{ firstRow }}–{{ lastRow }} of {{ total }}</span
+      ><label
+        >Rows per page<select
+          class="bc-input"
+          [(ngModel)]="pageSize"
+          [disabled]="loading || stale || saving || reviewing"
+          (ngModelChange)="pageSizeChanged()"
+        >
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="25">25</option>
+          <option [ngValue]="50">50</option>
+        </select></label
+      >
+      <div class="investor-actions">
+        <button
+          type="button"
+          class="bc-button bc-button-secondary"
+          aria-label="Previous page"
+          [disabled]="loading || stale || saving || reviewing || page === 0"
+          (click)="loadPage(page - 1)"
+        >
+          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
+        ><button
+          type="button"
+          class="bc-button bc-button-secondary"
+          aria-label="Next page"
+          [disabled]="loading || stale || saving || reviewing || page + 1 >= totalPages"
+          (click)="loadPage(page + 1)"
+        >
+          <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+<ng-template #details let-dialogRef="dialogRef"
+  ><div class="investor-dialog">
+    <h2>Transfer details</h2>
+    <p>
+      {{ selected?.owner?.externalId || 'Asset owner' }} · {{ selected?.transferExternalId || selected?.transferId }}
+    </p>
+    <dl>
+      <dt>Status</dt>
+      <dd>{{ selected?.status | titlecase }} {{ selected?.subStatus | titlecase }}</dd>
+      <dt>Loan reference</dt>
+      <dd>{{ selected?.loan?.externalId || selected?.loan?.id || '—' }}</dd>
+      <dt>Settlement date</dt>
+      <dd>{{ selected?.settlementDate | dateFormat }}</dd>
+      <dt>Effective start</dt>
+      <dd>{{ selected?.effectiveFrom | dateFormat }}</dd>
+      <dt>Effective end</dt>
+      <dd>{{ selected?.effectiveTo === '9999-12-31' ? 'Open ended' : (selected?.effectiveTo | dateFormat) }}</dd>
+      <dt>Purchase price ratio</dt>
+      <dd>{{ selected?.purchasePriceRatio ?? '—' }}</dd>
+    </dl>
+    <h3>Balance breakdown</h3>
+    <p *ngIf="!selected?.details">No balance details were recorded for this transfer.</p>
+    <dl *ngIf="selected?.details">
+      <ng-container *ngFor="let field of amountFields"
+        ><dt>{{ field.label }}</dt>
+        <dd class="investor-number">
+          {{ selected.details[field.key] == null ? '—' : (selected.details[field.key] | number: '1.2-2') }}
+        </dd></ng-container
+      >
+    </dl>
+    <div class="investor-footer">
+      <button type="button" class="bc-button bc-button-secondary" (click)="dialogRef.close()">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Close
       </button>
     </div>
-  </div>
-
-  <div class="mat-elevation-z8 container m-t-20">
-    <mat-progress-bar mode="indeterminate" *ngIf="isLoading"></mat-progress-bar>
-
-    <mat-accordion *ngIf="existsDataToFilter">
-      <mat-expansion-panel *ngFor="let record of searchResults;index as i" class="record">
-        <mat-expansion-panel-header>
-          <mat-panel-title>
-            <table>
-              <tr>
-                <td>
-                  <div [ngClass]="itemStatus(record.status)" class="m-r-20">
-                    <mifosx-bancro-icon icon="stop"></mifosx-bancro-icon>
-                    <span class="m-l-10 status">{{record.status}}</span>
-                  </div>
-                </td>
-                <td class="field-name"> Owner ExternalId </td>
-                <td>
-                  <mifosx-external-identifier externalId="{{record.owner.externalId}}"></mifosx-external-identifier>
-                </td>
-                <td class="field-name"> Transfer ExternalId </td>
-                <td>
-                  <mifosx-external-identifier externalId="{{record.transferExternalId}}"></mifosx-external-identifier>
-                </td>
-                <td class="field-name"> Effective From </td>
-                <td> {{ record.effectiveFrom | dateFormat }} </td>
-              </tr>
-            </table>
-          </mat-panel-title>
-
-        </mat-expansion-panel-header>
-
-        <div class="external-asset-transfer">
-          <table>
-            <tbody>
-              <tr>
-                <td fxFlex="25%" class="m-l-5">
-                  <b>Status :</b>
-                </td>
-                <td fxFlex="25%" class="m-l-5 left">
-                  <div [ngClass]="itemStatus(record.status)">
-                    <mifosx-bancro-icon icon="stop"></mifosx-bancro-icon>
-                    <span class="m-l-5 status">{{record.status}}</span>
-                  </div>
-                </td>
-                <td fxFlex="25%" class="m-l-5">
-                  <b>Owner External Id :</b>
-                </td>
-                <td fxFlex="25%" class="m-l-5 left">
-                  <mifosx-external-identifier externalId="{{record.owner.externalId}}" completed="true"></mifosx-external-identifier>
-                </td>
-              </tr>
-              <tr>
-                <td fxFlex="25%" class="m-l-5">
-                  <b>Settlement Date :</b>
-                </td>
-                <td fxFlex="25%" class="m-l-5">
-                  {{record.settlementDate | dateFormat}}
-                </td>
-                <td fxFlex="25%" class="m-l-5">
-                  <b>Effective Date :</b>
-                </td>
-                <td fxFlex="25%" class="m-l-5">
-                  {{record.effectiveFrom | dateFormat}}
-                </td>
-              </tr>
-              <tr *ngIf="record.details">
-                <td fxFlex="25%" class="m-l-5">
-                  <b>Details :</b>
-                </td>
-                <td fxFlex="75%" class="left">
-                  <table>
-                    <tbody>
-                      <tr>
-                        <td fxFlex="50%" class="m-l-5"><b>Principal Outstanding :</b></td>
-                        <td fxFlex="50%" class="r-amount">{{record.details.totalPrincipalOutstanding | formatNumber}}</td>
-                      </tr>
-                      <tr>
-                        <td fxFlex="50%" class="m-l-5"><b>Interest Outstanding :</b></td>
-                        <td fxFlex="50%" class="r-amount">{{record.details.totalInterestOutstanding | formatNumber}}</td>
-                      </tr>
-                      <tr>
-                        <td fxFlex="50%" class="m-l-5"><b>Fees Outstanding :</b></td>
-                        <td fxFlex="50%" class="r-amount">{{record.details.totalFeeChargesOutstanding | formatNumber}}</td>
-                      </tr>
-                      <tr>
-                        <td fxFlex="50%" class="m-l-5"><b>Penalties Outstanding :</b></td>
-                        <td fxFlex="50%" class="r-amount">{{record.details.totalPenaltyChargesOutstanding | formatNumber}}</td>
-                      </tr>
-                      <tr>
-                        <td fxFlex="50%" class="m-l-5"><b>Outstanding :</b></td>
-                        <td fxFlex="50%" class="r-amount">{{record.details.totalOutstanding | formatNumber}}</td>
-                      </tr>
-                      <tr>
-                        <td fxFlex="50%" class="m-l-5"><b>Overpaid :</b></td>
-                        <td fxFlex="50%" class="r-amount">{{record.details.totalOverpaid | formatNumber}}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <mat-divider [inset]="true"></mat-divider>
-
-        <div class="record-actions" fxLayout="row" fxLayoutAlign="flex-end" *ngIf="canBeCancelled(record)">
-          <button mat-button color="warn" (click)="cancelPendingSale(record)" matTooltip="Cancel Pending Sale">
-            <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
-          </button>
-        </div>
-
-      </mat-expansion-panel>
-    </mat-accordion>
-
-    <mifosx-pagination [pageSize]="pageSize" [pageSizeOptions]="[50, 100, 200]" [length]="totalRows" (page)="pageChanged($event)"
-      showFirstLastButtons *ngIf="existsDataToFilter"></mifosx-pagination>
-  </div>
-
-  <div class="alert" *ngIf="!existsDataToFilter">
-    <div class="message">
-      <i class="fa fa-exclamation-circle alert-check"></i>
-      No data was found
+  </div></ng-template
+>
+<ng-template #cancellation let-dialogRef="dialogRef"
+  ><div class="investor-dialog">
+    <h2>Cancel pending transfer?</h2>
+    <p>Review the selected transfer before requesting cancellation.</p>
+    <dl>
+      <dt>Asset owner</dt>
+      <dd>{{ selected?.owner?.externalId || '—' }}</dd>
+      <dt>Transfer reference</dt>
+      <dd>{{ selected?.transferExternalId || selected?.transferId }}</dd>
+      <dt>Settlement date</dt>
+      <dd>{{ selected?.settlementDate | dateFormat }}</dd>
+      <dt>Status</dt>
+      <dd>{{ selected?.status | titlecase }}</dd>
+    </dl>
+    <p>This requests cancellation of the pending asset transfer. Approval may be required.</p>
+    <div class="investor-footer">
+      <button type="button" class="bc-button bc-button-secondary" (click)="dialogRef.close(false)">
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Keep transfer</button
+      ><button type="button" class="bc-button bc-button-primary" (click)="dialogRef.close(true)">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Request cancellation
+      </button>
     </div>
-  </div>
-
-</mat-card>
+  </div></ng-template
+>

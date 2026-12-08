@@ -1,0 +1,110 @@
+@import "../../../assets/styles/bancro-admin-workspace";
+
+.currency-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.currency-tools {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  padding: 0 24px 24px;
+}
+
+.currency-tools .bc-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.currency-tools select,
+.currency-tools input {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.bc-table-wrap {
+  overflow-x: auto;
+}
+
+.currency-footer {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 18px 24px;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.currency-footer label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.currency-footer select {
+  width: 80px;
+}
+
+.currency-dialog {
+  padding: 6px;
+  max-height: 75vh;
+  overflow: auto;
+}
+
+.currency-dialog h2 {
+  font-size: 22px;
+  font-weight: 650;
+  margin: 0 0 18px;
+}
+
+.currency-dialog h3 {
+  font-size: 16px;
+  margin: 20px 0 12px;
+}
+
+.currency-dialog p,
+.currency-dialog li {
+  line-height: 1.6;
+}
+
+.currency-dialog .currency-footer {
+  padding: 18px 0 0;
+}
+
+.currency-notice {
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  background: #f2ecfd;
+}
+
+.currency-sort {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 650px) {
+  .currency-tools .bc-field {
+    flex-basis: 100%;
+  }
+
+  .currency-tools {
+    padding: 0 16px 16px;
+  }
+
+  .currency-footer {
+    padding: 16px;
+  }
+}

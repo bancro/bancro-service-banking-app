@@ -1,5 +1,6 @@
 /** Angular Imports */
 import { NgModule } from '@angular/core';
+import { DocumentTypesComponent } from './document-types/document-types.component';
 
 /** Module Imports */
 import { SharedModule } from '../shared/shared.module';
@@ -86,6 +87,7 @@ import { CustomParametersTableComponent } from './manage-jobs/scheduler-jobs/cus
     DirectivesModule
   ],
   declarations: [
+    DocumentTypesComponent,
     SystemComponent,
     CodesComponent,
     ViewCodeComponent,

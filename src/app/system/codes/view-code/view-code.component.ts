@@ -1,206 +1,270 @@
-/** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, TemplateRef, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormArray } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
-
-/** Custom Services */
+import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { Subject, Subscription } from 'rxjs';
+import { finalize, takeUntil, timeout } from 'rxjs/operators';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SystemService } from 'app/system/system.service';
 
-/** Custom Components */
-import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
-
-/**
- * View Code Component.
- */
 @Component({
   selector: 'mifosx-view-code',
   templateUrl: './view-code.component.html',
-  styleUrls: ['./view-code.component.scss']
+  styleUrls: ['./view-code.component.scss'],
 })
-export class ViewCodeComponent implements OnInit {
-
-  /** Code Data */
-  codeData: any;
-  /** Code Values Data */
-  codeValuesData: any[];
-  /** Code Values Form */
-  codeValuesForm: UntypedFormGroup;
-  /** Code Value Row Status */
-  codeValueRowStatus: string[] = [];
-
-  /**
-   * Retrieves the codes and code values data from `resolve`.
-   * @param {ActivatedRoute} route Activated Route.
-   * @param {SystemService} systemService System Service.
-   * @param {Router} router Router for navigation.
-   * @param {FormBuilder} formBuilder Form Builder.
-   * @param {MatDialog} dialog Dialog reference.
-   */
-  constructor(private route: ActivatedRoute,
-              private systemService: SystemService,
-              private router: Router,
-              private formBuilder: UntypedFormBuilder,
-              private dialog: MatDialog) {
-    this.route.data.subscribe((data: { code: any, codeValues: any }) => {
-      this.codeData = data.code;
-      this.codeValuesData = data.codeValues;
+export class ViewCodeComponent implements OnDestroy {
+  codeData: any = {};
+  values: any[] = [];
+  form: UntypedFormGroup;
+  editingValue: any = null;
+  deleteTarget: any = null;
+  search = '';
+  page = 0;
+  readonly pageSize = 10;
+  pending = false;
+  loading = false;
+  error = '';
+  dialogError = '';
+  notice = '';
+  private destroyed = new Subject<void>();
+  private request: Subscription;
+  private activeDialog: MatDialogRef<any>;
+  @ViewChild('valueDialog') valueDialog: TemplateRef<any>;
+  @ViewChild('deleteDialog') deleteDialog: TemplateRef<any>;
+  constructor(
+    private route: ActivatedRoute,
+    private service: SystemService,
+    private router: Router,
+    formBuilder: UntypedFormBuilder,
+    private dialog: MatDialog,
+    private auth: AuthenticationService,
+  ) {
+    this.form = formBuilder.group({
+      name: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(100)]],
+      description: ['', Validators.maxLength(500)],
+      position: [
+        0,
+        [Validators.required, Validators.pattern(/^-?\d+$/), Validators.min(-2147483648), Validators.max(2147483647)],
+      ],
+      isActive: [true],
+    });
+    route.data.pipe(takeUntil(this.destroyed)).subscribe((data) => {
+      this.request?.unsubscribe();
+      this.activeDialog?.close();
+      this.activeDialog = null;
+      this.pending = false;
+      this.loading = false;
+      this.codeData = data.code || {};
+      this.values = Array.isArray(data.codeValues) ? data.codeValues.map((value) => ({ ...value })) : [];
+      this.search = '';
+      this.page = 0;
+      this.error = this.codeData.id ? '' : 'Code could not be loaded.';
+      this.notice = '';
     });
   }
-
-  /**
-   * Creates and initializes the code values form.
-   */
-  ngOnInit() {
-    this.createCodeValuesForm();
-    this.initCodeValuesForm();
+  can(permission: string): boolean {
+    const permissions = this.auth.getCredentials()?.permissions || [];
+    return permissions.includes('ALL_FUNCTIONS') || permissions.includes(permission);
   }
-
-  /**
-   * Initializes the code values form.
-   */
-  initCodeValuesForm() {
-    this.codeValuesData.forEach((codeValue: any) => {
-      this.codeValues.push(this.createCodeValuesRow(codeValue));
-      this.codeValueRowStatus.push('disabled');
+  get filtered(): any[] {
+    const query = this.search.trim().toLowerCase();
+    return this.values
+      .filter((value) => !query || (value.name + ' ' + (value.description || '')).toLowerCase().includes(query))
+      .sort((a, b) => (a.position || 0) - (b.position || 0) || String(a.name).localeCompare(String(b.name)));
+  }
+  get visible(): any[] {
+    return this.filtered.slice(this.page * this.pageSize, (this.page + 1) * this.pageSize);
+  }
+  get lastVisible(): number {
+    return Math.min((this.page + 1) * this.pageSize, this.filtered.length);
+  }
+  changePage(direction: number): void {
+    const next = this.page + direction;
+    if (next >= 0 && next * this.pageSize < this.filtered.length) {
+      this.page = next;
+    }
+  }
+  openValue(value?: any): void {
+    if (
+      !this.codeData.id ||
+      this.pending ||
+      this.loading ||
+      this.activeDialog ||
+      !this.can(value ? 'UPDATE_CODEVALUE' : 'CREATE_CODEVALUE')
+    ) {
+      return;
+    }
+    if (value && !this.values.some((item) => item.id === value.id)) {
+      return;
+    }
+    this.editingValue = value ? { ...value } : null;
+    this.dialogError = '';
+    this.form.reset({
+      name: value?.name || '',
+      description: value?.description || '',
+      position: value?.position ?? 0,
+      isActive: value ? value.active === true : true,
     });
-  }
-
-  /**
-   * Gets the code values form array.
-   * @returns {FormArray} Code values form array.
-   */
-  get codeValues(): UntypedFormArray {
-    return this.codeValuesForm.get('codeValues') as UntypedFormArray;
-  }
-
-  /**
-   * Creates the code values form.
-   */
-  createCodeValuesForm() {
-    this.codeValuesForm = this.formBuilder.group({
-      'codeValues': this.formBuilder.array([])
+    this.activeDialog = this.dialog.open(this.valueDialog, {
+      width: '600px',
+      maxWidth: '95vw',
+      maxHeight: '90vh',
+      panelClass: 'bancro-dialog-panel',
+      ariaLabelledBy: 'code-value-title',
     });
-  }
-
-  /**
-   * Adds a row to the code values form.
-   */
-  addCodeValueRow() {
-    this.codeValues.push(this.createCodeValuesRow());
-    this.codeValues.at(this.codeValues.length - 1).enable();
-    this.codeValueRowStatus.push('new');
-  }
-
-  /**
-   * Creates a code value row in code values form.
-   * @param {any} codeValue Code value.
-   */
-  createCodeValuesRow(codeValue?: any): UntypedFormGroup {
-    return this.formBuilder.group({
-      'name': [{ value: codeValue ? codeValue.name : '', disabled: true }, Validators.required],
-      'description': [{ value: codeValue ? codeValue.description : '', disabled: true }],
-      'position': [{ value: codeValue ? codeValue.position : 0, disabled: true }, Validators.required],
-      'isActive': [{ value: codeValue ? codeValue.active : false, disabled: true }]
-    });
-  }
-
-  /**
-   * Deletes the particular code value.
-   * @param {number} index Index of the row.
-   */
-  deleteCodeValue(index: number) {
-    const codeValueId = this.codeValuesData[index].id;
-    this.systemService.deleteCodeValue(this.codeData.id, codeValueId)
-      .subscribe((response: any) => {
-        this.codeValuesData.splice(index, 1);
-        this.codeValues.removeAt(index);
-        this.codeValueRowStatus.splice(index, 1);
+    this.activeDialog
+      .afterClosed()
+      .pipe(takeUntil(this.destroyed))
+      .subscribe(() => {
+        this.activeDialog = null;
+        this.form.reset();
       });
   }
-
-  /**
-   * Removes/Deletes the particular code value which has not been intialised.
-   * @param {number} index Index of the row.
-   */
-  removeNewCodeValue(index: number) {
-    this.codeValues.removeAt(index);
-    this.codeValueRowStatus.splice(index, 1);
+  closeDialog(): void {
+    if (!this.pending) {
+      this.activeDialog?.close();
+    }
   }
-
-  /**
-   * Updates the particular code value.
-   * @param {number} index Index of the row.
-   */
-  updateCodeValue(index: number) {
-    const updatedCodeValue: { name: string, description: string, position: number, isActive: boolean } = this.codeValues.at(index).value;
-    this.systemService.updateCodeValue(this.codeData.id, this.codeValuesData[index].id, updatedCodeValue)
-      .subscribe((response: any) => {
-        this.codeValues.at(index).disable();
-        this.codeValueRowStatus[index] = 'disabled';
-        this.codeValues.at(index).markAsPristine();
+  invalid(name: string): boolean {
+    const field = this.form.get(name);
+    return field.touched && field.invalid;
+  }
+  saveValue(): void {
+    if (!this.activeDialog || this.pending || !this.can(this.editingValue ? 'UPDATE_CODEVALUE' : 'CREATE_CODEVALUE')) {
+      return;
+    }
+    this.form.markAllAsTouched();
+    if (this.form.invalid || (this.editingValue && !this.form.dirty)) {
+      return;
+    }
+    const payload = { ...this.form.value, name: this.form.value.name.trim() };
+    const codeId = this.codeData.id;
+    const valueId = this.editingValue?.id;
+    const operation = valueId
+      ? this.service.updateCodeValue(codeId, valueId, payload)
+      : this.service.createCodeValue(codeId, payload);
+    this.pending = true;
+    this.dialogError = '';
+    this.activeDialog.disableClose = true;
+    this.request = operation
+      .pipe(
+        timeout(30000),
+        takeUntil(this.destroyed),
+        finalize(() => {
+          this.pending = false;
+          if (this.activeDialog) {
+            this.activeDialog.disableClose = false;
+          }
+        }),
+      )
+      .subscribe({
+        next: () => {
+          this.pending = false;
+          this.activeDialog?.close();
+          this.notice = 'Request submitted. The list shows saved values; changes awaiting approval may not appear yet.';
+          this.reloadValues();
+        },
+        error: () =>
+          (this.dialogError =
+            'The value could not be saved. Check for a duplicate name or invalid fields. Your edits are retained.'),
       });
   }
-
-  /**
-   * Deletes the code.
-   */
-  delete() {
-    const deleteCodeDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `code ${this.codeData.name}` }
+  reloadValues(): void {
+    if (!this.codeData.id || this.pending || this.loading) {
+      return;
+    }
+    this.loading = true;
+    this.error = '';
+    this.request = this.service
+      .getCodeValues(this.codeData.id)
+      .pipe(
+        timeout(15000),
+        takeUntil(this.destroyed),
+        finalize(() => (this.loading = false)),
+      )
+      .subscribe({
+        next: (data) => {
+          this.values = Array.isArray(data) ? data : [];
+          this.page = 0;
+        },
+        error: () => {
+          this.values = [];
+          this.error = 'Values could not be refreshed. Try again to confirm the saved state.';
+        },
+      });
+  }
+  askDelete(value?: any): void {
+    if (
+      this.pending ||
+      this.loading ||
+      this.activeDialog ||
+      !this.codeData.id ||
+      !this.can(value ? 'DELETE_CODEVALUE' : 'DELETE_CODE') ||
+      (!value && this.codeData.systemDefined)
+    ) {
+      return;
+    }
+    if (value && !this.values.some((item) => item.id === value.id)) {
+      return;
+    }
+    this.deleteTarget = value ? { ...value } : null;
+    this.dialogError = '';
+    this.activeDialog = this.dialog.open(this.deleteDialog, {
+      width: '540px',
+      maxWidth: '95vw',
+      panelClass: 'bancro-dialog-panel',
+      ariaLabelledBy: 'code-delete-title',
     });
-    deleteCodeDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
-        this.systemService.deleteCode(this.codeData.id)
-          .subscribe(() => {
+    this.activeDialog
+      .afterClosed()
+      .pipe(takeUntil(this.destroyed))
+      .subscribe(() => (this.activeDialog = null));
+  }
+  confirmDelete(): void {
+    if (
+      !this.activeDialog ||
+      this.pending ||
+      !this.can(this.deleteTarget ? 'DELETE_CODEVALUE' : 'DELETE_CODE') ||
+      (!this.deleteTarget && this.codeData.systemDefined)
+    ) {
+      return;
+    }
+    const target = this.deleteTarget;
+    const operation = target
+      ? this.service.deleteCodeValue(this.codeData.id, target.id)
+      : this.service.deleteCode(this.codeData.id);
+    this.pending = true;
+    this.activeDialog.disableClose = true;
+    this.request = operation
+      .pipe(
+        timeout(30000),
+        takeUntil(this.destroyed),
+        finalize(() => {
+          this.pending = false;
+          if (this.activeDialog) {
+            this.activeDialog.disableClose = false;
+          }
+        }),
+      )
+      .subscribe({
+        next: () => {
+          this.pending = false;
+          this.activeDialog?.close();
+          if (target) {
+            this.notice = 'Deletion submitted. The list shows saved values; approval may still be required.';
+            this.reloadValues();
+          } else {
             this.router.navigate(['/system/codes']);
-          });
-      }
-    });
-  }
-
-  /**
-   * Disables the particular row.
-   * @param {number} index Index of the row.
-   */
-  disableRow(index: number) {
-    this.codeValues.at(index).get('name').setValue(this.codeValuesData[index].name);
-    this.codeValues.at(index).get('description').setValue(this.codeValuesData[index].description);
-    this.codeValues.at(index).get('position').setValue(this.codeValuesData[index].position);
-    this.codeValues.at(index).get('isActive').setValue(this.codeValuesData[index].isActive);
-    this.codeValues.at(index).disable();
-    this.codeValueRowStatus[index] = 'disabled';
-    this.codeValues.at(index).markAsPristine();
-  }
-
-  /**
-   * Adds the given code value.
-   * @param {number} index Index of the row.
-   */
-  addCodeValue(index: number) {
-    const newCodeValue: { name: string, description: string, position: string, isActive: boolean } = this.codeValues.at(index).value;
-    this.systemService.createCodeValue(this.codeData.id, newCodeValue)
-      .subscribe((response: any) => {
-        this.codeValues.at(index).disable();
-        this.codeValueRowStatus[index] = 'disabled';
-        this.codeValuesData.push({
-          id: response.subResourceId,
-          name: this.codeValues.at(index).get('name').value,
-          description: this.codeValues.at(index).get('description').value,
-          position: this.codeValues.at(index).get('position').value,
-          isActive: this.codeValues.at(index).get('isActive').value
-        });
-        this.codeValues.at(index).markAsPristine();
+          }
+        },
+        error: () =>
+          (this.dialogError =
+            'Deletion was not confirmed. This value may be in use. Close and refresh before trying again.'),
       });
   }
-
-  /**
-   * Enables the given row.
-   * @param {number} index Index of the row.
-   */
-  enableRow(index: number) {
-    this.codeValues.at(index).enable();
-    this.codeValueRowStatus[index] = 'edit';
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
+    this.activeDialog?.close();
   }
-
 }

@@ -1,0 +1,221 @@
+<div class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION / DATA REQUIREMENTS</p>
+      <h1>{{mode==='list'?'Data-table checks':'Create a data check'}}<span>.</span></h1>
+      <p class="bc-subtitle">Require supporting information before a customer or account moves to a selected status.</p>
+    </div>
+    <div class="check-actions">
+      <button
+        *ngIf="mode==='create'"
+        class="bc-button bc-button-secondary"
+        type="button"
+        [disabled]="pending||confirming"
+        (click)="back()"
+      >
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Check directory
+      </button>
+      <button
+        *ngIf="mode==='list'"
+        class="bc-button bc-button-secondary"
+        type="button"
+        [disabled]="loading||pending||confirming"
+        (click)="refresh()"
+      >
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
+      </button>
+      <a
+        *ngIf="mode==='list'&&has('CREATE_ENTITY_DATATABLE_CHECK')"
+        routerLink="create"
+        class="bc-button bc-button-primary"
+        ><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Create check</a
+      >
+    </div>
+  </header>
+  <p class="bc-alert" role="alert" *ngIf="error">{{error}}</p>
+  <p class="check-notice" role="status" *ngIf="notice">{{notice}}</p>
+  <p role="status" *ngIf="loading">Loading saved checks…</p>
+  <section *ngIf="mode==='list'&&loaded" class="bc-panel">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Required data checks</h2>
+        <p>{{filtered.length}} matching checks</p>
+      </div>
+      <label class="bc-field"
+        >Search checks<input
+          class="bc-input"
+          type="search"
+          [(ngModel)]="query"
+          (ngModelChange)="filter()"
+          placeholder="Entity, product, table or status"
+      /></label>
+    </div>
+    <div class="table-scroll">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th>Entity</th>
+            <th>Product scope</th>
+            <th [attr.aria-sort]="descending?'descending':'ascending'">
+              <button class="check-sort" type="button" (click)="descending=!descending;filter()">
+                Data table<mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>
+              </button>
+            </th>
+            <th>Required at</th>
+            <th>Source</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of visibleRows">
+            <td>{{entityLabels[row.entity]}}</td>
+            <td>
+              {{row.productName||(row.entity==='m_loan'||row.entity==='m_savings_account'?'All products':'Not
+              applicable')}}
+            </td>
+            <td><strong>{{row.datatableName}}</strong></td>
+            <td>{{row.status?.value||'—'}}</td>
+            <td>{{row.systemDefined?'System':'Custom'}}</td>
+            <td>
+              <button
+                *ngIf="has('DELETE_ENTITY_DATATABLE_CHECK')&&!row.systemDefined"
+                type="button"
+                class="bc-button bc-button-secondary"
+                [disabled]="locked"
+                (click)="review(reviewDialog,row)"
+                [attr.aria-label]="'Remove check for '+row.datatableName"
+              >
+                <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Remove</button
+              ><span *ngIf="row.systemDefined">Managed by system</span>
+            </td>
+          </tr>
+          <tr *ngIf="!filtered.length">
+            <td colspan="6">No checks match your search.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <footer class="check-footer">
+      <span>{{filtered.length}} checks · Page {{page+1}} of {{totalPages}}</span>
+      <div class="check-actions">
+        <label
+          >Rows per page<select class="bc-input" [(ngModel)]="pageSize" (ngModelChange)="filter()">
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="25">25</option>
+            <option [ngValue]="50">50</option>
+          </select></label
+        ><button
+          type="button"
+          class="bc-button bc-button-secondary"
+          aria-label="Previous page"
+          [disabled]="page===0"
+          (click)="page=page-1"
+        >
+          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
+        ><button
+          type="button"
+          class="bc-button bc-button-secondary"
+          aria-label="Next page"
+          [disabled]="page+1>=totalPages"
+          (click)="page=page+1"
+        >
+          <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+        </button>
+      </div>
+    </footer>
+  </section>
+  <form *ngIf="mode==='create'&&loaded" class="bc-panel" (ngSubmit)="review(reviewDialog)">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Check requirements</h2>
+        <p>Only data tables and statuses for the selected entity are shown.</p>
+      </div>
+    </div>
+    <p *ngIf="!has('CREATE_ENTITY_DATATABLE_CHECK')" class="check-notice">
+      You do not have permission to create checks.
+    </p>
+    <fieldset class="check-fields" [disabled]="locked||!has('CREATE_ENTITY_DATATABLE_CHECK')">
+      <label class="bc-field"
+        >Entity *<select class="bc-input" name="entity" [(ngModel)]="entity" (ngModelChange)="changeEntity()" required>
+          <option value="">Choose entity</option>
+          <option *ngFor="let item of entities" [value]="item">{{entityLabels[item]}}</option>
+        </select></label
+      >
+      <label class="bc-field"
+        >Required at status *<select class="bc-input" name="status" [(ngModel)]="status" [disabled]="!entity" required>
+          <option [ngValue]="null">Choose status</option>
+          <option *ngFor="let item of statuses" [ngValue]="item.code">{{item.name}}</option>
+        </select></label
+      >
+      <label class="bc-field"
+        >Data table *<select
+          class="bc-input"
+          name="datatable"
+          [(ngModel)]="datatableName"
+          [disabled]="!entity"
+          required
+        >
+          <option value="">Choose data table</option>
+          <option *ngFor="let item of tables" [value]="item.dataTableName">{{item.dataTableName}}</option></select
+        ><small *ngIf="entity&&!tables.length"
+          >No data tables are registered for this entity. Create one in System → Data tables first.</small
+        ></label
+      >
+      <label *ngIf="hasProducts" class="bc-field"
+        >Product scope<select class="bc-input" name="product" [(ngModel)]="productId">
+          <option [ngValue]="null">All products</option>
+          <option *ngFor="let item of products" [ngValue]="item.id">{{item.name}}</option></select
+        ><small>Select one product, or apply the check to all products for this entity.</small></label
+      >
+    </fieldset>
+    <footer class="check-footer">
+      <span>A missing data-table entry will prevent the selected status transition.</span>
+      <div class="check-actions">
+        <button type="button" class="bc-button bc-button-secondary" [disabled]="pending||confirming" (click)="back()">
+          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Discard</button
+        ><button
+          type="submit"
+          class="bc-button bc-button-primary"
+          [disabled]="!valid||locked||!has('CREATE_ENTITY_DATATABLE_CHECK')"
+        >
+          <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>Review check
+        </button>
+      </div>
+    </footer>
+  </form>
+</div>
+<ng-template #reviewDialog
+  ><div class="check-dialog">
+    <h2>{{mode==='list'?'Remove data check':'Review data check'}}</h2>
+    <p>
+      {{mode==='list'?'This removes the requirement. Existing data-table records are retained.':'Confirm the information
+      required before this status change.'}}
+    </p>
+    <dl class="check-fields">
+      <div>
+        <dt>Entity</dt>
+        <dd>{{entityLabels[selected?.entity||entity]}}</dd>
+      </div>
+      <div>
+        <dt>Required at</dt>
+        <dd>{{mode==='list'?selected?.status?.value:statusLabel}}</dd>
+      </div>
+      <div>
+        <dt>Data table</dt>
+        <dd>{{selected?.datatableName||datatableName}}</dd>
+      </div>
+      <div>
+        <dt>Product scope</dt>
+        <dd>{{mode==='list'?(selected?.productName||'Not product-specific'):productLabel}}</dd>
+      </div>
+    </dl>
+    <footer class="check-footer">
+      <button type="button" class="bc-button bc-button-secondary" (click)="closeReview(false)">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>{{mode==='list'?'Cancel':'Keep editing'}}</button
+      ><button type="button" class="bc-button bc-button-primary" (click)="closeReview(true)">
+        <mifosx-bancro-icon [icon]="mode==='list'?'trash':'check'"></mifosx-bancro-icon>{{mode==='list'?'Remove
+        check':'Create check'}}
+      </button>
+    </footer>
+  </div></ng-template
+>

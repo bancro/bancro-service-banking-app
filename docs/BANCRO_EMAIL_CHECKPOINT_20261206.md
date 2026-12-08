@@ -1,5 +1,7 @@
 # Email settings checkpoint — 6 December 2026
 
+Later local implementation and validation supersede the pending email-rule and welcome-delivery statements below: see [Email actions and user welcome](BANCRO_EMAIL_ACTIONS_CHECKPOINT_20261206.md). The later checkpoint records styled previews, delivery/retry controls, current evidence and remaining acceptance; this earlier checklist is historical.
+
 Scope: OPEN-01 / OPEN-10. This checkpoint covers SMTP configuration UI and External Services navigation. It does not establish actual email delivery or connect saved Templates to events.
 
 ## Validated checklist

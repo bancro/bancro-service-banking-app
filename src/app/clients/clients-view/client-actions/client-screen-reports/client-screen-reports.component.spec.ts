@@ -1,3 +1,5 @@
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { of } from 'rxjs';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ClientScreenReportsComponent } from './client-screen-reports.component';
@@ -8,9 +10,24 @@ describe('ClientScreenReportsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ClientScreenReportsComponent ]
-    })
-    .compileComponents();
+      declarations: [ClientScreenReportsComponent],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { params: {}, data: { clientActionData: [] }, paramMap: convertToParamMap({}), queryParams: {} },
+            data: of({ clientActionData: [] }),
+            params: of({}),
+            queryParams: of({}),
+            fragment: of(null),
+            parent: {
+              snapshot: { params: { clientId: '42' }, data: {}, paramMap: convertToParamMap({ clientId: '42' }) },
+              parent: null,
+            },
+          },
+        },
+      ],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -21,5 +38,6 @@ describe('ClientScreenReportsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+    expect(component.clientId).toBe('42');
   });
 });

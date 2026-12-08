@@ -1,17 +1,19 @@
 <div class="tab-container mat-typography">
   <div class="m-b-25" [hidden]="!accountWithTransactions">
-    <div fxLayout="row" fxLayoutAlign="start">
-      <div class="m-b-10">
-        <h3>All Transactions</h3>
+    <div class="transaction-heading">
+      <div>
+        <h2>Transaction history</h2>
+        <p>Account movements, receipts and journal entries.</p>
       </div>
-      <div class="action-button m-b-20" fxLayout="row" fxLayoutGap="20px" *ngIf="checkStatus()">
-        <button mat-raised-button color="primary" [routerLink]="['/accounting', 'journal-entries']"><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon> 
-          View Journal Entries
+      <div class="transaction-actions" *ngIf="checkStatus()">
+        <button type="button" class="secondary" [routerLink]="['/accounting', 'journal-entries']">
+          <mifosx-bancro-icon icon="book"></mifosx-bancro-icon> View journal entries</button
+        ><button type="button" class="primary" [routerLink]="['export']">
+          <mifosx-bancro-icon icon="download"></mifosx-bancro-icon> Export
         </button>
-        <button mat-raised-button color="primary" [routerLink]="['export']"><mifosx-bancro-icon icon="download"></mifosx-bancro-icon> Export</button>
       </div>
     </div>
-    <div class="border overflow-hidden rounded-lg order-[#DFE5EC]">
+    <div class="transaction-scroll" tabindex="0" aria-label="Savings transactions">
       <table class="border-none rounded-lg" mat-table [dataSource]="dataSource" matSort>
         <ng-container matColumnDef="id">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>Id</th>
@@ -31,14 +33,14 @@
         <ng-container matColumnDef="debit">
           <th mat-header-cell class="r-amount" *matHeaderCellDef>Debit</th>
           <td mat-cell class="r-amount" *matCellDef="let transaction">
-            {{ isDebit(transaction.transactionType) ? (transaction.amount | formatNumber) : "N/A" }}
+            {{ isDebit(transaction.transactionType) ? (transaction.amount | formatNumber) : "—" }}
           </td>
         </ng-container>
 
         <ng-container matColumnDef="credit">
           <th mat-header-cell class="r-amount" *matHeaderCellDef>Credit</th>
           <td mat-cell class="r-amount" *matCellDef="let transaction">
-            {{ !isDebit(transaction.transactionType) ? (transaction.amount | formatNumber) : "N/A" }}
+            {{ !isDebit(transaction.transactionType) ? (transaction.amount | formatNumber) : "—" }}
           </td>
         </ng-container>
 
@@ -54,23 +56,23 @@
           <td mat-cell class="center" *matCellDef="let transaction">
             <button
               class="account-action-button"
-              mat-raised-button
-              color="primary"
+              type="button"
               (click)="routeEdit($event)"
               [routerLink]="[transaction.id, 'reciept']"
+              aria-label="View receipt"
             >
-              <i class="fa fa-file" matTooltip="View Reciept"></i>
+              <mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon>
             </button>
             <button
               class="account-action-button"
-              mat-raised-button
-              color="primary"
+              type="button"
               matTooltip="View Journal Entries"
+              aria-label="View transaction journal entries"
               matTooltipPosition="left"
               (click)="routeEdit($event)"
               [routerLink]="['/', 'journal-entry', 'view', 'S' + transaction.id]"
             >
-              <i class="fa fa-arrow-circle-right"></i>
+              <mifosx-bancro-icon icon="book"></mifosx-bancro-icon>
             </button>
           </td>
         </ng-container>
@@ -84,13 +86,13 @@
         ></tr>
       </table>
     </div>
-    <mifosx-pagination [pageSize]="50" [pageSizeOptions]="[50, 100, 200]" showFirstLastButtons></mifosx-pagination>
+    <mifosx-pagination [pageSize]="10" [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mifosx-pagination>
   </div>
 
   <div class="alert" [hidden]="accountWithTransactions">
     <div class="message">
-      <i class="fa fa-exclamation-circle alert-check"></i>
-      No transaction was found
+      <mifosx-bancro-icon icon="info"></mifosx-bancro-icon>
+      No transactions yet for this account.
     </div>
   </div>
 </div>

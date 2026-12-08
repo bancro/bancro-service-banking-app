@@ -1,0 +1,94 @@
+@import "../../assets/styles/bancro-admin-workspace";
+
+.posting-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  gap: 20px;
+}
+
+.posting-fields {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding: 0 22px 22px;
+}
+
+.posting-ledgers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.posting-lines {
+  padding: 0 22px 22px;
+  display: grid;
+  gap: 16px;
+}
+
+.posting-line {
+  padding: 16px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 12px;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.posting-line-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.posting-balance,
+.posting-notice {
+  padding: 16px 22px;
+  border-radius: 12px;
+  background: #f2ecfd;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.posting-balance span {
+  margin-left: auto;
+}
+
+.posting-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.posting-wide {
+  grid-column: 1 / -1;
+}
+
+.posting-error {
+  color: #a32343;
+}
+
+@media (max-width: 800px) {
+  .posting-ledgers,
+  .posting-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .posting-fields,
+  .posting-lines {
+    padding: 0 16px 16px;
+  }
+
+  .posting-balance span {
+    margin-left: 0;
+    width: 100%;
+  }
+}

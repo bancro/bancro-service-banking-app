@@ -1,7 +1,139 @@
-<mifosx-entity-documents-tab [entityType]="entityType" [entityId]="entityId"
-  [entityDocuments]="entityDocuments"
-  [callbackUpload]="uploadDocument"
-  [callbackDownload]="downloadDocument"
-  [callbackDelete]="deleteDocument"
+<section class="bc-panel">
+  <div class="bc-panel-heading">
+    <div>
+      <h2>Customer documents</h2>
+      <p>Upload and classify the evidence that supports this customer.</p>
+    </div>
+    <div class="bc-actions">
+      <button class="secondary" type="button" (click)="refresh()" [disabled]="loading">
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon> Refresh</button
+      ><button class="primary" type="button" (click)="open()" *mifosxHasPermission="'CREATE_DOCUMENT'">
+        <mifosx-bancro-icon icon="upload"></mifosx-bancro-icon> Upload documents
+      </button>
+    </div>
+  </div>
+  <div class="checklist">
+    <h3>Activation checklist</h3>
+    <p *ngIf="!checklistLoaded">Checklist unavailable or loading. Refresh to review requirements.</p>
+    <p *ngIf="checklistLoaded && !checklist.length">All configured KYC prerequisites are satisfied.</p>
+    <ul *ngIf="checklistLoaded && checklist.length">
+      <li *ngFor="let item of checklist">{{ item }}</li>
+    </ul>
+  </div>
+  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+  <div class="filters">
+    <label
+      >Search documents<input
+        type="search"
+        [(ngModel)]="search"
+        (ngModelChange)="page = 0"
+        placeholder="Document or file name" /></label
+    ><label
+      >Document type<select [(ngModel)]="filter" (ngModelChange)="page = 0">
+        <option value="">All document types</option>
+        <option *ngFor="let type of types" [value]="type.id">{{ type.name }}</option>
+      </select></label
+    >
+  </div>
+  <div class="table-scroll" tabindex="0" aria-label="Customer documents">
+    <table class="bc-table">
+      <thead>
+        <tr>
+          <th>Document</th>
+          <th>Document type</th>
+          <th>Description</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let document of rows">
+          <td>
+            <strong>{{ document.name }}</strong
+            ><small>{{ document.fileName }}</small>
+          </td>
+          <td>{{ document.documentTypeName || "Unclassified — select a type" }}</td>
+          <td>{{ document.description || "—" }}</td>
+          <td>
+            <div class="bc-actions">
+              <button
+                class="secondary"
+                type="button"
+                (click)="downloadDocument(document)"
+                [attr.aria-label]="'Download ' + document.name"
+              >
+                <mifosx-bancro-icon icon="download"></mifosx-bancro-icon> Download</button
+              ><button
+                class="secondary"
+                type="button"
+                (click)="open(document)"
+                *mifosxHasPermission="'UPDATE_DOCUMENT'"
+              >
+                <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon> Edit</button
+              ><button
+                class="secondary"
+                type="button"
+                (click)="deleteDocument(document)"
+                *mifosxHasPermission="'DELETE_DOCUMENT'"
+              >
+                <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon> Delete
+              </button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="!rows.length">
+          <td colspan="4" class="bc-state">{{ loading ? "Loading documents…" : "No matching documents." }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="bc-panel-heading">
+    <span>{{ filtered.length }} matching documents</span>
+    <div class="bc-actions">
+      <button class="secondary" type="button" [disabled]="page === 0" (click)="page = page - 1">
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon> Previous</button
+      ><span>Page {{ page + 1 }}</span
+      ><button
+        class="secondary"
+        type="button"
+        [disabled]="(page + 1) * 10 >= filtered.length"
+        (click)="page = page + 1"
+      >
+        Next <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+      </button>
+    </div>
+  </div>
+</section>
+<ng-template #uploadEditor
+  ><form class="type-editor" [formGroup]="form" (ngSubmit)="save()">
+    <header>
+      <h2>{{ editing ? "Edit customer document" : "Upload Customer Documents" }}</h2>
+      <p>Choose a configured document type so this evidence can be checked.</p>
+    </header>
+    <div class="editor-body">
+      <p class="bc-alert" role="alert" *ngIf="uploadError">{{ uploadError }}</p>
+      <label
+        >Document type *<select formControlName="documentTypeId">
+          <option value="">Select document type</option>
+          <option *ngFor="let type of types" [value]="type.id">{{ type.name }}</option></select
+        ><small *ngIf="!types.length"
+          >No active types configured. An administrator can add them under System → Document types &amp;
+          requirements.</small
+        ></label
+      ><label>Document name *<input formControlName="name" maxlength="250" /></label
+      ><label>Description<textarea formControlName="description" rows="2" maxlength="1000"></textarea></label
+      ><label
+        >{{ editing ? "Replace file (optional)" : "Choose file *"
+        }}<input type="file" accept=".pdf,.png,.jpg,.jpeg" (change)="selectFile($event)" /><small
+          >PDF, PNG or JPEG, up to 10 MB. {{ selectedFile?.name }}</small
+        ></label
+      >
+    </div>
+    <footer>
+      <button class="secondary" type="button" [disabled]="busy" (click)="dialogRef.close()">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button
+      ><button class="primary" type="submit" [disabled]="busy || uncertain">
+        <mifosx-bancro-icon icon="upload"></mifosx-bancro-icon> {{ busy ? "Saving…" : "Save document" }}
+      </button>
+    </footer>
+  </form></ng-template
 >
-</mifosx-entity-documents-tab>

@@ -1,168 +1,127 @@
-/** Angular Imports */
-import { Component, OnInit, TemplateRef, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort } from '@angular/material/sort';
-import { MatTableDataSource } from '@angular/material/table';
-import { UntypedFormControl } from '@angular/forms';
+import { closureDate } from './closure-date';
+import { Component, OnDestroy, AfterViewInit, ViewChild, ElementRef, TemplateRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-
-/** rxjs Imports */
-import { startWith, map } from 'rxjs/operators';
-
-/** Custom Services */
-import { PopoverService } from '../../configuration-wizard/popover/popover.service';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { ConfigurationWizardService } from '../../configuration-wizard/configuration-wizard.service';
-
-/**
- * Closing entries component.
- */
+import { PopoverService } from '../../configuration-wizard/popover/popover.service';
 @Component({
   selector: 'mifosx-closing-entries',
   templateUrl: './closing-entries.component.html',
-  styleUrls: ['./closing-entries.component.scss']
+  styleUrls: ['./closing-entries.component.scss'],
 })
-export class ClosingEntriesComponent implements OnInit, AfterViewInit {
-
-  /** Columns to be displayed in closing entries table. */
-  displayedColumns: string[] = ['officeName', 'closingDate', 'comments', 'createdByUsername'];
-  /** Data source for closing entries table. */
-  dataSource: MatTableDataSource<any>;
-  /** Office name filter form control. */
-  officeName = new UntypedFormControl();
-  /** Office data. */
-  officeData: any;
-  /** Filtered office data for autocomplete. */
-  filteredOfficeData: any;
-  /** GL Account closure data. */
-  glAccountClosureData: any;
-
-  /** Paginator for closing entries table. */
-  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
-  /** Sorter for closing entries table. */
-  @ViewChild(MatSort, { static: true }) sort: MatSort;
-
-  /* Reference of create closure button */
+export class ClosingEntriesComponent implements OnDestroy, AfterViewInit {
+  rows: any[] = [];
+  filtered: any[] = [];
+  query = '';
+  page = 0;
+  pageSize = 10;
+  officeId = '';
+  offices: any[] = [];
+  sortField = 'closingDate';
+  ascending = false;
+  private destroyed = new Subject<void>();
+  private timer: ReturnType<typeof setTimeout>;
   @ViewChild('buttonCreateClosure') buttonCreateClosure: ElementRef<any>;
-  /* Template for popover on create closure button */
   @ViewChild('templateButtonCreateClosure') templateButtonCreateClosure: TemplateRef<any>;
-  /* Reference of closures table */
   @ViewChild('closuresTable') closuresTable: ElementRef<any>;
-  /* Template for popover on closures table */
   @ViewChild('templateClosuresTable') templateClosuresTable: TemplateRef<any>;
-
-  /**
-   * Retrieves the offices and gl account closures data from `resolve`.
-   * @param {ActivatedRoute} route Activated Route.
-   * @param {Router} router Router.
-   * @param {ConfigurationWizardService} configurationWizardService ConfigurationWizard Service.
-   * @param {PopoverService} popoverService PopoverService.
-   */
-  constructor(private route: ActivatedRoute,
-              private router: Router,
-              private configurationWizardService: ConfigurationWizardService,
-              private popoverService: PopoverService) {
-    this.route.data.subscribe((data: {
-      offices: any,
-      glAccountClosures: any
-    }) => {
-      this.officeData = data.offices;
-      this.glAccountClosureData = data.glAccountClosures;
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    public configurationWizardService: ConfigurationWizardService,
+    private popoverService: PopoverService,
+  ) {
+    route.data.pipe(takeUntil(this.destroyed)).subscribe((data) => {
+      this.offices = data.offices || [];
+      this.rows = (data.glAccountClosures || []).map((item: any) => ({
+        ...item,
+        closingDate: closureDate(item.closingDate),
+      }));
+      this.applyFilter(this.query);
     });
   }
-
-  /**
-   * Sets the filter and closing entries table.
-   */
-  ngOnInit() {
-    this.applyFilter();
-    this.setFilteredOffices();
-    this.setAccountingClosures();
+  showPopover(
+    template: TemplateRef<any>,
+    target: HTMLElement | ElementRef<any>,
+    position: string,
+    backdrop: boolean,
+  ): void {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.popoverService.open(template, target, position, backdrop, {}), 200);
   }
-
-  /**
-   * Filters data in closing entries table based on office name.
-   */
-  applyFilter() {
-    this.officeName.valueChanges.subscribe((filterValue: string) => {
-      this.dataSource.filter = filterValue.trim().toLowerCase();
-    });
-  }
-
-  /**
-   * Initializes the data source, paginator and sorter for closing entries table.
-   */
-  setAccountingClosures() {
-    this.dataSource = new MatTableDataSource(this.glAccountClosureData);
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
-  }
-
-  /**
-   * Sets filtered offices for autocomplete.
-   */
-  setFilteredOffices() {
-    this.filteredOfficeData = this.officeName.valueChanges
-    .pipe(
-      startWith(''),
-      map((office: any) => typeof office === 'string' ? office : office.name),
-      map((officeName: string) => officeName ? this.filterOfficeAutocompleteData(officeName) : this.officeData)
-    );
-  }
-
-  /**
-   * Filters offices.
-   * @param {string} officeName Office name to filter office by.
-   * @returns {any} Filtered offices.
-   */
-  private filterOfficeAutocompleteData(officeName: string): any {
-    return this.officeData.filter((office: any) => office.name.toLowerCase().includes(officeName.toLowerCase()));
-  }
-
-  /**
-   * Popover function
-   * @param template TemplateRef<any>.
-   * @param target HTMLElement | ElementRef<any>.
-   * @param position String.
-   * @param backdrop Boolean.
-   */
-  showPopover(template: TemplateRef<any>, target: HTMLElement | ElementRef<any>, position: string, backdrop: boolean): void {
-    setTimeout(() => this.popoverService.open(template, target, position, backdrop, {}), 200);
-  }
-
-  /**
-   * To show popover.
-   */
-  ngAfterViewInit() {
-    if (this.configurationWizardService.showClosingEntriesPage === true) {
-      setTimeout(() => {
-        this.showPopover(this.templateButtonCreateClosure, this.buttonCreateClosure.nativeElement, 'bottom', true);
-      });
-    }
-
-    if (this.configurationWizardService.showClosingEntriesList === true) {
-      setTimeout(() => {
-        this.showPopover(this.templateClosuresTable, this.closuresTable.nativeElement, 'top', true);
-      });
+  ngAfterViewInit(): void {
+    if (this.configurationWizardService.showClosingEntriesPage) {
+      this.showPopover(this.templateButtonCreateClosure, this.buttonCreateClosure, 'bottom', true);
+    } else if (this.configurationWizardService.showClosingEntriesList) {
+      this.showPopover(this.templateClosuresTable, this.closuresTable, 'top', true);
     }
   }
-
-  /**
-   * Next Step (Create journal Entry Accounting Page) Configuration Wizard.
-   */
-  nextStep() {
+  nextStep(): void {
     this.configurationWizardService.showClosingEntriesPage = false;
     this.configurationWizardService.showClosingEntriesList = false;
     this.configurationWizardService.showCreateJournalEntries = true;
     this.router.navigate(['/accounting']);
   }
-
-  /**
-   * Previous Step (Closing Entries Accounting Page) Configuration Wizard.
-   */
-  previousStep() {
+  previousStep(): void {
     this.configurationWizardService.showClosingEntriesPage = false;
     this.configurationWizardService.showClosingEntriesList = false;
     this.configurationWizardService.showClosingEntries = true;
     this.router.navigate(['/accounting']);
+  }
+  applyFilter(query: string): void {
+    this.query = query;
+    const term = query.trim().toLowerCase();
+    this.filtered = this.rows.filter(
+      (row) =>
+        (!this.officeId || String(row.officeId) === this.officeId) &&
+        [row.officeName, row.closingDate, row.comments, row.createdByUsername].some((value) =>
+          String(value || '')
+            .toLowerCase()
+            .includes(term),
+        ),
+    );
+    this.page = 0;
+    this.sortRows();
+  }
+  sort(field: string): void {
+    this.ascending = this.sortField === field ? !this.ascending : true;
+    this.sortField = field;
+    this.sortRows();
+  }
+  private sortRows(): void {
+    this.filtered.sort(
+      (a, b) =>
+        String(a[this.sortField] || '').localeCompare(String(b[this.sortField] || ''), undefined, { numeric: true }) *
+        (this.ascending ? 1 : -1),
+    );
+  }
+  get visibleRows(): any[] {
+    return this.filtered.slice(this.page * this.pageSize, (this.page + 1) * this.pageSize);
+  }
+  get start(): number {
+    return this.filtered.length ? this.page * this.pageSize + 1 : 0;
+  }
+  get end(): number {
+    return Math.min((this.page + 1) * this.pageSize, this.filtered.length);
+  }
+  changePageSize(value: string): void {
+    this.pageSize = Number(value);
+    this.page = 0;
+  }
+  previous(): void {
+    if (this.page > 0) {
+      this.page--;
+    }
+  }
+  next(): void {
+    if (this.end < this.filtered.length) {
+      this.page++;
+    }
+  }
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
+    clearTimeout(this.timer);
   }
 }

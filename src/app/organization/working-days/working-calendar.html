@@ -1,0 +1,114 @@
+<div class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION / OPERATING CALENDAR</p>
+      <h1>Working days<span>.</span></h1>
+      <p class="bc-subtitle">Set the working week and the treatment of repayments due on non-working days.</p>
+    </div>
+    <div class="calendar-actions">
+      <button type="button" class="bc-button bc-button-secondary" [disabled]="pending||confirming" (click)="back()">
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Organization</button
+      ><button
+        type="button"
+        class="bc-button bc-button-secondary"
+        [disabled]="loading||pending||confirming||(dirty&&!uncertain&&!notice)"
+        (click)="refresh()"
+      >
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
+      </button>
+    </div>
+  </header>
+  <p role="alert" class="bc-alert" *ngIf="error">{{error}}</p>
+  <p role="status" class="calendar-notice" *ngIf="notice">{{notice}}</p>
+  <p role="status" *ngIf="loading">Loading working-day policy…</p>
+  <aside class="calendar-notice" *ngIf="guide.showDefineWorkingDays">
+    <strong>Guided setup</strong>
+    <p>Review the working week, then continue to system setup.</p>
+    <button type="button" class="bc-button bc-button-secondary" [disabled]="locked||dirty" (click)="continueSetup()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>Continue setup
+    </button>
+  </aside>
+  <section class="bc-panel" *ngIf="loaded">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Operating week</h2>
+        <p>Select at least one working day.</p>
+      </div>
+      <span>{{draft.days.length}} working days</span>
+    </div>
+    <fieldset class="calendar-fields" [disabled]="locked||!canUpdate">
+      <legend class="calendar-legend">Weekly working days</legend>
+      <div class="calendar-days">
+        <label *ngFor="let day of weekDays" class="calendar-day" [class.selected]="draft.days.includes(day.code)"
+          ><input
+            type="checkbox"
+            [checked]="draft.days.includes(day.code)"
+            (change)="toggle(day.code,$event.target.checked)"
+          />{{day.name}}</label
+        >
+      </div>
+      <p class="bc-alert" *ngIf="!draft.days.length">Choose at least one working day.</p>
+      <label class="bc-field"
+        >Payments due on non-working days<select class="bc-input" [(ngModel)]="draft.reschedule">
+          <option *ngFor="let option of options" [ngValue]="option.id">{{option.value}}</option>
+        </select></label
+      ><label class="calendar-extend"
+        ><input type="checkbox" [(ngModel)]="draft.extend" /><span
+          >Extend the term for loans following a daily repayment schedule</span
+        ></label
+      >
+    </fieldset>
+    <div class="calendar-footer">
+      <p *ngIf="!canUpdate">You have read-only access to working-day configuration.</p>
+      <div class="calendar-actions">
+        <button type="button" class="bc-button bc-button-secondary" [disabled]="locked||!dirty" (click)="discard()">
+          <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon>Discard changes</button
+        ><button
+          type="button"
+          class="bc-button bc-button-primary"
+          [disabled]="locked||!canUpdate||!dirty||!valid"
+          (click)="review(reviewDialog)"
+        >
+          <mifosx-bancro-icon icon="calendar"></mifosx-bancro-icon>Review changes
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+<ng-template #reviewDialog
+  ><div class="calendar-dialog">
+    <h2>Review working-day changes</h2>
+    <div class="calendar-review">
+      <section>
+        <h3>Current policy</h3>
+        <dl>
+          <dt>Working days</dt>
+          <dd>{{daysLabel(saved.days)}}</dd>
+          <dt>Non-working day repayments</dt>
+          <dd>{{optionLabel(saved.reschedule)}}</dd>
+          <dt>Extend daily loan term</dt>
+          <dd>{{saved.extend?'Yes':'No'}}</dd>
+        </dl>
+      </section>
+      <section>
+        <h3>Proposed policy</h3>
+        <dl>
+          <dt>Working days</dt>
+          <dd>{{daysLabel(draft.days)}}</dd>
+          <dt>Non-working day repayments</dt>
+          <dd>{{optionLabel(draft.reschedule)}}</dd>
+          <dt>Extend daily loan term</dt>
+          <dd>{{draft.extend?'Yes':'No'}}</dd>
+        </dl>
+      </section>
+    </div>
+    <p>This policy affects repayment scheduling. Review the proposed working week before saving.</p>
+    <div class="calendar-footer">
+      <button type="button" class="bc-button bc-button-secondary" (click)="closeReview(false)">
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Keep editing</button
+      ><button type="button" class="bc-button bc-button-primary" (click)="closeReview(true)">
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Save changes
+      </button>
+    </div>
+  </div></ng-template
+>

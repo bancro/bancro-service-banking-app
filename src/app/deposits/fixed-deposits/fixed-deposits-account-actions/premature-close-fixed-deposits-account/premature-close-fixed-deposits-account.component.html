@@ -1,73 +1,114 @@
-<div class="container">
-
-  <mat-card class="shadow-none">
-
-    <form [formGroup]="prematureCloseAccountForm" (ngSubmit)="submit()">
-
-      <mat-card-content>
-
-        <div fxLayout="column">
-
-           <mat-form-field appearance="outline"  (click)="closedOnDatePicker.open()">
-            <mat-label>Premature Close Date</mat-label>
-            <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="closedOnDatePicker" required formControlName="closedOnDate">
-            <mat-datepicker-toggle matSuffix [for]="closedOnDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #closedOnDatePicker></mat-datepicker>
-            <mat-error *ngIf="prematureCloseAccountForm.controls.closedOnDate.hasError('required')">
-              Premature Close Date is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  *ngIf="prematureCloseAccountForm.controls.maturityAmount">
-            <mat-label>Maturity Amount</mat-label>
-            <input type="number" matInput formControlName="maturityAmount"/>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  *ngIf="prematureCloseAccountForm.contains('onAccountClosureId')">
-            <mat-label>Action</mat-label>
-            <mat-select required formControlName="onAccountClosureId">
-              <mat-option *ngFor="let closureOption of onAccountClosureOptions" [value]="closureOption.id">
-                {{ closureOption.value }}
-              </mat-option>
-            </mat-select>
-            <mat-error *ngIf="prematureCloseAccountForm.controls.onAccountClosureId.hasError('required')">
-              Account action is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  *ngIf="prematureCloseAccountForm.contains('toSavingsAccountId')">
-            <mat-label>Transfer to Savings</mat-label>
-            <mat-select required formControlName="toSavingsAccountId">
-              <mat-option *ngFor="let account of savingsAccountsData" [value]="account.id">
-                {{ account.accountNo }}
-              </mat-option>
-            </mat-select>
-            <mat-error *ngIf="prematureCloseAccountForm.controls.toSavingsAccountId.hasError('required')">
-              Transfer to savings account is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  *ngIf="prematureCloseAccountForm.contains('transferDescription')">
-            <mat-label>Transfer Description</mat-label>
-            <input matInput formControlName="transferDescription"/>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  *ngIf="prematureCloseAccountForm.contains('note')">
-            <mat-label>Note</mat-label>
-            <textarea matInput formControlName="note" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
-          </mat-form-field>
-
+<section class="bc-page closure-workspace">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">FIXED DEPOSIT / SETTLEMENT</p>
+      <h1>Premature closure</h1>
+      <p>Preview the final settlement before closing this deposit.</p>
+    </div>
+  </header>
+  <form [formGroup]="prematureCloseAccountForm" (ngSubmit)="submit()">
+    <section class="bc-panel">
+      <header class="bc-panel-heading">
+        <div>
+          <h2>Settlement details</h2>
+          <p>Tax is recalculated on earned interest and adjusted for prior withholding.</p>
         </div>
-
-      </mat-card-content>
-
-      <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-        <button mat-raised-button color="warn" [disabled]="!prematureCloseAccountForm.valid"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Confirm</button>
-      </mat-card-actions>
-
-    </form>
-
-  </mat-card>
-
-</div>
+      </header>
+      <fieldset class="closure-fields" [disabled]="saving || previewing || uncertain || !!notice">
+        <label class="bc-field"
+          ><span>Closure date *</span
+          ><input class="bc-input" type="date" formControlName="closedOnDate" [min]="minDate" [max]="maxDate" /><small
+            *ngIf="!dateValid"
+            >Choose a date from activation through the business date.</small
+          ></label
+        >
+        <div class="preview-action">
+          <button
+            type="button"
+            class="bc-button"
+            (click)="calculatePrematureAmount()"
+            [disabled]="!dateValid || previewing"
+          >
+            <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>{{ previewing ? "Calculating…" : "Preview settlement" }}
+          </button>
+        </div>
+        <ng-container *ngIf="preview">
+          <div class="settlement-total">
+            <span>Net settlement · {{ currencyCode }}</span
+            ><strong>{{ preview.maturityAmount | number: "1.2-2" }}</strong
+            ><small>Includes the interest adjustment and final withholding tax.</small>
+          </div>
+          <dl class="settlement-breakdown closure-wide" *ngIf="preview.prematureSettlement as detail">
+            <div>
+              <dt>Current account balance</dt>
+              <dd>{{ detail.accountBalance | number: "1.2-2" }}</dd>
+            </div>
+            <div>
+              <dt>Interest previously posted</dt>
+              <dd>{{ detail.interestPosted | number: "1.2-2" }}</dd>
+            </div>
+            <div>
+              <dt>Earned interest after applicable penalty</dt>
+              <dd>{{ detail.earnedInterest | number: "1.2-2" }}</dd>
+            </div>
+            <div>
+              <dt>Interest adjustment / clawback</dt>
+              <dd>{{ detail.interestAdjustment | number: "1.2-2" }}</dd>
+            </div>
+            <div>
+              <dt>Prior withholding refunded</dt>
+              <dd>{{ detail.priorWithholding | number: "1.2-2" }}</dd>
+            </div>
+            <div>
+              <dt>Final withholding tax</dt>
+              <dd>{{ detail.finalTax | number: "1.2-2" }}</dd>
+            </div>
+          </dl>
+          <label class="bc-field"
+            ><span>Settlement method *</span
+            ><select class="bc-select" formControlName="onAccountClosureId">
+              <option [ngValue]="null">Choose a method</option>
+              <option *ngFor="let option of onAccountClosureOptions" [ngValue]="option.id">{{ option.value }}</option>
+            </select></label
+          >
+          <label class="bc-field" *ngIf="prematureCloseAccountForm.value.onAccountClosureId === 200"
+            ><span>Destination savings account *</span
+            ><select class="bc-select" formControlName="toSavingsAccountId">
+              <option [ngValue]="null">Choose an account</option>
+              <option *ngFor="let account of savingsAccountsData" [ngValue]="account.id">
+                {{ account.accountNo }} · {{ account.productName || account.savingsProductName }}
+              </option></select
+            ><small *ngIf="!savingsAccountsData.length">No eligible savings account is available.</small></label
+          >
+          <label class="bc-field" *ngIf="prematureCloseAccountForm.value.onAccountClosureId === 100"
+            ><span>Payment type *</span
+            ><select class="bc-select" formControlName="paymentTypeId">
+              <option [ngValue]="null">Choose a payment type</option>
+              <option *ngFor="let payment of paymentTypes" [ngValue]="payment.id">{{ payment.name }}</option>
+            </select></label
+          >
+          <label class="bc-field" *ngIf="prematureCloseAccountForm.value.onAccountClosureId === 200"
+            ><span>Transfer description</span><input class="bc-input" formControlName="transferDescription"
+          /></label>
+          <label class="bc-field closure-wide"
+            ><span>Note</span><textarea class="bc-input" formControlName="note" rows="2"></textarea>
+          </label>
+        </ng-container>
+      </fieldset>
+      <p class="closure-error" role="alert" *ngIf="error">{{ error }}</p>
+      <p class="closure-notice" role="status" *ngIf="notice">{{ notice }}</p>
+      <footer class="closure-footer">
+        <button type="button" class="bc-button" (click)="cancel()" [disabled]="saving">
+          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+        ><button
+          type="submit"
+          class="bc-button bc-button-primary"
+          [disabled]="!canSubmit"
+          *mifosxHasPermission="'PREMATURECLOSE_FIXEDDEPOSITACCOUNT'"
+        >
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ saving ? "Closing…" : "Confirm closure" }}
+        </button>
+      </footer>
+    </section>
+  </form>
+</section>

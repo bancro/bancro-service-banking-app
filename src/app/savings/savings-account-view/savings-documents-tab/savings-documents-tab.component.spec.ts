@@ -1,3 +1,5 @@
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { of } from 'rxjs';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SavingsDocumentsTabComponent } from './savings-documents-tab.component';
@@ -8,9 +10,28 @@ describe('SavingsDocumentsTabComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ SavingsDocumentsTabComponent ]
-    })
-    .compileComponents();
+      declarations: [SavingsDocumentsTabComponent],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { params: {}, data: { savingsDocuments: [] }, paramMap: convertToParamMap({}), queryParams: {} },
+            data: of({ savingsDocuments: [] }),
+            params: of({}),
+            queryParams: of({}),
+            fragment: of(null),
+            parent: {
+              snapshot: {
+                params: { savingAccountId: '42' },
+                data: {},
+                paramMap: convertToParamMap({ savingAccountId: '42' }),
+              },
+              parent: null,
+            },
+          },
+        },
+      ],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -21,5 +42,6 @@ describe('SavingsDocumentsTabComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+    expect(component.entityId).toBe('42');
   });
 });

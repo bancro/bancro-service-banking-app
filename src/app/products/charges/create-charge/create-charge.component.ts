@@ -7,6 +7,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { ProductsService } from '../../products.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
+import { finalize } from 'rxjs/operators';
 
 /**
  * Create charge component.
@@ -14,9 +15,13 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-create-charge',
   templateUrl: './create-charge.component.html',
-  styleUrls: ['./create-charge.component.scss']
+  styleUrls: ['./create-charge.component.scss'],
 })
 export class CreateChargeComponent implements OnInit {
+  isEdit = false;
+  saving = false;
+  saveUncertain = false;
+  error = '';
 
   /** Charge form. */
   chargeForm: UntypedFormGroup;
@@ -25,7 +30,7 @@ export class CreateChargeComponent implements OnInit {
   /** Charge time type data. */
   chargeTimeTypeData: any;
   /** Charge calculation type data. */
-  chargeCalculationTypeData: any = '';
+  chargeCalculationTypeData: any[] = [];
   /** Income and liability account data */
   incomeAndLiabilityAccountData: any;
   /** Minimum due date allowed. */
@@ -46,20 +51,22 @@ export class CreateChargeComponent implements OnInit {
    * @param {Dates} dateUtils Date Utils to format date.
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private productsService: ProductsService,
-              private route: ActivatedRoute,
-              private router: Router,
-              private dateUtils: Dates,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private productsService: ProductsService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private dateUtils: Dates,
+    private settingsService: SettingsService,
+  ) {
     this.route.data.subscribe((data: { chargesTemplate: any }) => {
       this.chargesTemplateData = data.chargesTemplate;
-      if (data.chargesTemplate.incomeOrLiabilityAccountOptions.liabilityAccountOptions) {
-        this.incomeAndLiabilityAccountData = data.chargesTemplate.incomeOrLiabilityAccountOptions.incomeAccountOptions
-          .concat(data.chargesTemplate.incomeOrLiabilityAccountOptions.liabilityAccountOptions);
-      } else {
-        this.incomeAndLiabilityAccountData = data.chargesTemplate.incomeOrLiabilityAccountOptions.incomeAccountOptions;
-      }
+      this.isEdit = !!data.chargesTemplate.id;
+      const accounts = data.chargesTemplate.incomeOrLiabilityAccountOptions || {};
+      this.incomeAndLiabilityAccountData = [
+        ...(accounts.incomeAccountOptions || []),
+        ...(accounts.liabilityAccountOptions || []),
+      ];
     });
   }
 
@@ -70,6 +77,68 @@ export class CreateChargeComponent implements OnInit {
     this.createChargeForm();
     this.setChargeForm();
     this.setConditionalControls();
+    if (this.isEdit) {
+      this.restoreCharge();
+    }
+  }
+
+  restoreCharge() {
+    const data = this.chargesTemplateData;
+    this.chargeForm.patchValue({ chargeAppliesTo: data.chargeAppliesTo.id });
+    this.chargeForm.patchValue({ chargeTimeType: data.chargeTimeType.id });
+    if (data.feeFrequency && this.chargeForm.get('addFeeFrequency')) {
+      this.chargeForm.get('addFeeFrequency').setValue(true);
+    }
+    const monthDay = data.feeOnMonthDay;
+    this.chargeForm.patchValue({
+      name: data.name,
+      currencyCode: data.currency.code,
+      amount: data.amount,
+      chargeCalculationType: data.chargeCalculationType.id,
+      chargePaymentMode: data.chargePaymentMode?.id,
+      active: data.active,
+      penalty: data.penalty,
+      incomeAccountId: data.incomeOrLiabilityAccount?.id || '',
+      taxGroupId: data.taxGroup?.id || '',
+      minCap: data.minCap ?? '',
+      maxCap: data.maxCap ?? '',
+      feeFrequency: data.feeFrequency?.id,
+      feeInterval: data.feeInterval,
+      feeOnMonthDay: Array.isArray(monthDay)
+        ? `2000-${String(monthDay[0]).padStart(2, '0')}-${String(monthDay[1]).padStart(2, '0')}`
+        : '',
+    });
+    this.chargeForm.get('chargeAppliesTo').disable({ emitEvent: false });
+    if (data.taxGroup) {
+      this.chargeForm.get('taxGroupId').disable();
+    }
+  }
+
+  fieldError(name: string): string {
+    const control = this.chargeForm.get(name);
+    if (!control || !control.touched || !control.invalid) {
+      return '';
+    }
+    if (control.hasError('required')) {
+      return 'This field is required.';
+    }
+    if (control.hasError('maxlength')) {
+      return 'Use no more than 100 characters.';
+    }
+    if (name === 'name') {
+      return 'Enter a charge name containing text.';
+    }
+    if (name === 'feeInterval') {
+      return this.chargeForm.get('chargeTimeType').value === 7
+        ? 'Enter a whole number from 1 to 12.'
+        : 'Enter a positive whole number.';
+    }
+    return 'Enter a valid positive amount using the selected currency precision.';
+  }
+
+  get capOrderInvalid(): boolean {
+    const { minCap, maxCap } = this.chargeForm.value;
+    return minCap !== '' && maxCap !== '' && minCap != null && maxCap != null && Number(minCap) > Number(maxCap);
   }
 
   /**
@@ -77,17 +146,17 @@ export class CreateChargeComponent implements OnInit {
    */
   createChargeForm() {
     this.chargeForm = this.formBuilder.group({
-      'chargeAppliesTo': ['', Validators.required],
-      'name': ['', Validators.required],
-      'currencyCode': ['', Validators.required],
-      'chargeTimeType': ['', Validators.required],
-      'chargeCalculationType': ['', Validators.required],
-      'amount': ['', [Validators.required, Validators.pattern('^\\s*(?=.*[1-9])\\d*(?:\\.\\d+)?\\s*$')]],
-      'active': [false],
-      'penalty': [false],
-      'taxGroupId': [''],
-      'minCap': [''],
-      'maxCap': ['']
+      chargeAppliesTo: ['', Validators.required],
+      name: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(100)]],
+      currencyCode: ['', Validators.required],
+      chargeTimeType: ['', Validators.required],
+      chargeCalculationType: ['', Validators.required],
+      amount: ['', [Validators.required, Validators.pattern('^\\s*(?=.*[1-9])\\d*(?:\\.\\d+)?\\s*$')]],
+      active: [false],
+      penalty: [false],
+      taxGroupId: [''],
+      minCap: ['', Validators.pattern(/^\s*(?=.*[1-9])\d*(?:\.\d+)?\s*$/)],
+      maxCap: ['', Validators.pattern(/^\s*(?=.*[1-9])\d*(?:\.\d+)?\s*$/)],
     });
   }
 
@@ -113,6 +182,9 @@ export class CreateChargeComponent implements OnInit {
           this.chargeCalculationTypeData = this.chargesTemplateData.shareChargeCalculationTypeOptions;
           this.chargeTimeTypeData = this.chargesTemplateData.shareChargeTimeTypeOptions;
           break;
+        default:
+          this.chargeCalculationTypeData = [];
+          this.chargeTimeTypeData = [];
       }
     });
   }
@@ -122,15 +194,24 @@ export class CreateChargeComponent implements OnInit {
    */
   filteredChargeCalculationType(): any {
     return this.chargeCalculationTypeData.filter((chargeCalculationType: any) => {
-      if (this.chargeForm.get('chargeTimeType').value === 12 && (chargeCalculationType.id === 3 || chargeCalculationType.id === 4)) {
+      if (this.chargeForm.get('chargeTimeType').value === 13 && chargeCalculationType.id !== 1) {
+        return false;
+      }
+      if (this.chargeForm.get('chargeTimeType').value === 12 && ![1, 5].includes(chargeCalculationType.id)) {
         return false;
       }
       if (this.chargeForm.get('chargeTimeType').value !== 12 && chargeCalculationType.id === 5) {
         return false;
       }
       if (this.chargeForm.get('chargeAppliesTo').value === 2) {
-        if (!(this.chargeForm.get('chargeTimeType').value === 5 || this.chargeForm.get('chargeTimeType').value === 16
-          || this.chargeForm.get('chargeTimeType').value === 17) && chargeCalculationType.id === 2) {
+        if (
+          !(
+            this.chargeForm.get('chargeTimeType').value === 5 ||
+            this.chargeForm.get('chargeTimeType').value === 16 ||
+            this.chargeForm.get('chargeTimeType').value === 17
+          ) &&
+          chargeCalculationType.id === 2
+        ) {
           return false;
         }
       }
@@ -161,12 +242,17 @@ export class CreateChargeComponent implements OnInit {
           this.chargeForm.removeControl('chargePaymentMode');
           this.chargeForm.removeControl('incomeAccountId');
           this.chargeForm.get('penalty').setValue(false);
+          this.chargeForm.get('penalty').disable();
           break;
       }
-      this.chargeForm.get('chargeCalculationType').reset();
-      this.chargeForm.get('chargeTimeType').reset();
+      this.chargeForm.get('chargeCalculationType').reset('');
+      this.chargeForm.get('chargeTimeType').reset('');
     });
     this.chargeForm.get('chargeTimeType').valueChanges.subscribe((chargeTimeType) => {
+      const selectedCalculation = this.chargeForm.get('chargeCalculationType');
+      if (!this.filteredChargeCalculationType().some((item: any) => item.id === selectedCalculation.value)) {
+        selectedCalculation.reset('');
+      }
       this.chargeForm.removeControl('feeFrequency');
       this.chargeForm.removeControl('feeInterval');
       this.chargeForm.removeControl('feeOnMonthDay');
@@ -179,8 +265,16 @@ export class CreateChargeComponent implements OnInit {
           this.chargeForm.addControl('feeOnMonthDay', new UntypedFormControl('', Validators.required));
           break;
         case 7: // Monthly Fee
-          this.chargeForm.addControl('feeOnMonthDay', new UntypedFormControl(''));
-          this.chargeForm.addControl('feeInterval', new UntypedFormControl('', [Validators.required, Validators.min(1), Validators.max(12), Validators.pattern('^[1-9]\\d*$')]));
+          this.chargeForm.addControl('feeOnMonthDay', new UntypedFormControl('', Validators.required));
+          this.chargeForm.addControl(
+            'feeInterval',
+            new UntypedFormControl('', [
+              Validators.required,
+              Validators.min(1),
+              Validators.max(12),
+              Validators.pattern('^[1-9]\\d*$'),
+            ]),
+          );
           this.repeatEveryLabel = 'Months';
           break;
         case 9: // Overdue Fee
@@ -189,7 +283,10 @@ export class CreateChargeComponent implements OnInit {
           this.chargeForm.get('addFeeFrequency').valueChanges.subscribe((addFeeFrequency) => {
             if (addFeeFrequency) {
               this.chargeForm.addControl('feeFrequency', new UntypedFormControl('', Validators.required));
-              this.chargeForm.addControl('feeInterval', new UntypedFormControl('', [Validators.required, Validators.pattern('^[1-9]\\d*$')]));
+              this.chargeForm.addControl(
+                'feeInterval',
+                new UntypedFormControl('', [Validators.required, Validators.pattern('^[1-9]\\d*$')]),
+              );
             } else {
               this.chargeForm.removeControl('feeFrequency');
               this.chargeForm.removeControl('feeInterval');
@@ -197,18 +294,33 @@ export class CreateChargeComponent implements OnInit {
           });
           break;
         case 11: // Weekly Fee
-          this.chargeForm.addControl('feeInterval', new UntypedFormControl('', [Validators.required, Validators.pattern('^[1-9]\\d*$')]));
+          this.chargeForm.addControl(
+            'feeInterval',
+            new UntypedFormControl('', [Validators.required, Validators.pattern('^[1-9]\\d*$')]),
+          );
           this.repeatEveryLabel = 'Weeks';
           break;
       }
     });
     this.chargeForm.get('currencyCode').valueChanges.subscribe((currencyCode) => {
-      this.currencyDecimalPlaces = this.chargesTemplateData.currencyOptions.find((currency: any) => currency.code === currencyCode).decimalPlaces;
+      this.currencyDecimalPlaces = this.chargesTemplateData.currencyOptions.find(
+        (currency: any) => currency.code === currencyCode,
+      )?.decimalPlaces;
       if (this.currencyDecimalPlaces === 0) {
         this.chargeForm.get('amount').setValidators([Validators.required, Validators.pattern('^[1-9]\\d*$')]);
+      } else if (this.currencyDecimalPlaces !== undefined) {
+        this.chargeForm
+          .get('amount')
+          .setValidators([
+            Validators.required,
+            Validators.pattern(`^\\s*(?=.*[1-9])\\d*(\\.\\d{1,${this.currencyDecimalPlaces}})?\\s*$`),
+          ]);
       } else {
-        this.chargeForm.get('amount').setValidators([Validators.required, Validators.pattern(`^\\s*(?=.*[1-9])\\d*(\\.\\d{1,${this.currencyDecimalPlaces}})?\\s*$`)]);
+        this.chargeForm
+          .get('amount')
+          .setValidators([Validators.required, Validators.pattern(/^\s*(?=.*[1-9])\d*(?:\.\d+)?\s*$/)]);
       }
+      this.chargeForm.get('amount').updateValueAndValidity();
     });
   }
 
@@ -217,17 +329,29 @@ export class CreateChargeComponent implements OnInit {
    * if successful redirects to charges.
    */
   submit() {
-    const chargeFormData = this.chargeForm.value;
+    if (this.saving || this.saveUncertain) {
+      return;
+    }
+    this.chargeForm.markAllAsTouched();
+    if (this.chargeForm.invalid || this.capOrderInvalid) {
+      return;
+    }
+    const chargeFormData = { ...this.chargeForm.getRawValue() };
+    chargeFormData.name = chargeFormData.name.trim();
     const locale = this.settingsService.language.code;
     const prevFeeOnMonthDay: Date = this.chargeForm.value.feeOnMonthDay;
     const monthDayFormat = 'dd MMM';
     if (chargeFormData.feeOnMonthDay instanceof Date) {
       chargeFormData.feeOnMonthDay = this.dateUtils.formatDate(prevFeeOnMonthDay, monthDayFormat);
     }
+    if (typeof chargeFormData.feeOnMonthDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(chargeFormData.feeOnMonthDay)) {
+      const [, month, day] = chargeFormData.feeOnMonthDay.split('-').map(Number);
+      chargeFormData.feeOnMonthDay = this.dateUtils.formatDate(new Date(2000, month - 1, day), monthDayFormat);
+    }
     const data = {
       ...chargeFormData,
       monthDayFormat,
-      locale
+      locale,
     };
     delete data.addFeeFrequency;
     if (!data.taxGroupId) {
@@ -239,9 +363,39 @@ export class CreateChargeComponent implements OnInit {
     if (!data.maxCap) {
       delete data.maxCap;
     }
-    this.productsService.createCharge(data).subscribe((response: any) => {
-      this.router.navigate(['../'], { relativeTo: this.route });
+    if (!data.incomeAccountId) {
+      delete data.incomeAccountId;
+    }
+    this.saving = true;
+    this.error = '';
+    const request = this.isEdit
+      ? this.productsService.updateCharge(String(this.chargesTemplateData.id), data)
+      : this.productsService.createCharge(data);
+    request.pipe(finalize(() => (this.saving = false))).subscribe({
+      next: (response: any) => {
+        if (
+          !response?.resourceId ||
+          (this.isEdit && Number(response.resourceId) !== Number(this.chargesTemplateData.id))
+        ) {
+          this.saveUncertain = true;
+          this.error = 'The save response could not be confirmed. Check the charge directory before trying again.';
+          return;
+        }
+        this.router.navigate(['../'], { relativeTo: this.route });
+      },
+      error: (response: any) => {
+        if (!response.status || response.status >= 500) {
+          this.saveUncertain = true;
+          this.error =
+            'The save outcome is uncertain. Check the charge directory before trying again; your entries are still shown here.';
+          return;
+        }
+        this.error =
+          response?.error?.errors
+            ?.map((item: any) => item.defaultUserMessage)
+            .filter(Boolean)
+            .join(' ') || 'The charge could not be saved. Your entries have been kept; review them and try again.';
+      },
     });
   }
-
 }

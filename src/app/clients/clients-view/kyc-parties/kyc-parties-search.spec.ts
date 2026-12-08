@@ -1,4 +1,12 @@
-import { ComponentFixture, TestBed, fakeAsync, flush, flushMicrotasks, tick, waitForAsync } from '@angular/core/testing';
+import {
+  ComponentFixture,
+  TestBed,
+  fakeAsync,
+  flush,
+  flushMicrotasks,
+  tick,
+  waitForAsync,
+} from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { of, Subject, throwError } from 'rxjs';
@@ -135,4 +143,18 @@ describe('KYC party selection', () => {
     fixture.componentInstance.link();
     http.expectNone((request) => request.method === 'POST');
   });
+  it('excludes the customer from party search results and blocks a forged self selection', fakeAsync(() => {
+    const self = { ...client, id: 555 };
+    search.and.returnValue(of({ clients: [self, client], hasMore: false }));
+    type('555');
+    tick(250);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.clientResults.map((value) => value.id)).toEqual([17]);
+    fixture.componentInstance.selectClient(self);
+    expect(fixture.componentInstance.personId).toBeUndefined();
+    fixture.componentInstance.selectedClient = self;
+    fixture.componentInstance.personId = 555;
+    fixture.componentInstance.link();
+    http.expectNone((request) => request.method === 'POST');
+  }));
 });

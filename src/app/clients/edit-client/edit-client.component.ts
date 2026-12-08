@@ -7,6 +7,7 @@ import { UntypedFormBuilder, UntypedFormGroup, Validators, UntypedFormControl } 
 import { ClientsService } from '../clients.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
+import { finalize } from 'rxjs/operators';
 
 /**
  * Edit Client Component
@@ -14,10 +15,9 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-edit-client',
   templateUrl: './edit-client.component.html',
-  styleUrls: ['./edit-client.component.scss']
+  styleUrls: ['./edit-client.component.scss'],
 })
 export class EditClientComponent implements OnInit {
-
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum date allowed. */
@@ -45,6 +45,18 @@ export class EditClientComponent implements OnInit {
   /** Gender Options */
   genderOptions: any;
   legalFormId = 1;
+  saving = false;
+  saveError = '';
+  maxDateIso = '';
+
+  private iso(value: any): string {
+    return value ? this.dateUtils.formatDate(this.dateUtils.parseDate(value), 'yyyy-MM-dd') : '';
+  }
+
+  invalid(name: string): boolean {
+    const control = this.editClientForm.get(name);
+    return !!control && control.invalid && (control.touched || control.dirty);
+  }
 
   /**
    * Fetches client template data from `resolve`
@@ -55,12 +67,14 @@ export class EditClientComponent implements OnInit {
    * @param {Dates} dateUtils Date Utils
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private route: ActivatedRoute,
-              private router: Router,
-              private clientsService: ClientsService,
-              private dateUtils: Dates,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private route: ActivatedRoute,
+    private router: Router,
+    private clientsService: ClientsService,
+    private dateUtils: Dates,
+    private settingsService: SettingsService,
+  ) {
     this.route.data.subscribe((data: { clientDataAndTemplate: any }) => {
       this.clientDataAndTemplate = data.clientDataAndTemplate;
     });
@@ -68,30 +82,46 @@ export class EditClientComponent implements OnInit {
 
   ngOnInit() {
     this.maxDate = this.settingsService.businessDate;
+    this.maxDateIso = this.iso(this.maxDate);
     this.createEditClientForm();
     this.setOptions();
     this.buildDependencies();
     this.legalFormId = 1;
     this.editClientForm.patchValue({
-      'officeId': this.clientDataAndTemplate.officeId,
-      'staffId': this.clientDataAndTemplate.staffId,
-      'legalFormId': this.clientDataAndTemplate.legalForm && this.clientDataAndTemplate.legalForm.id,
-      'accountNo': this.clientDataAndTemplate.accountNo,
-      'externalId': this.clientDataAndTemplate.externalId,
-      'genderId': this.clientDataAndTemplate.gender && this.clientDataAndTemplate.gender.id,
-      'isStaff': this.clientDataAndTemplate.isStaff,
-      'active': this.clientDataAndTemplate.active,
-      'mobileNo': this.clientDataAndTemplate.mobileNo,
-      'emailAddress': this.clientDataAndTemplate.emailAddress,
-      'dateOfBirth': this.clientDataAndTemplate.dateOfBirth && new Date(this.clientDataAndTemplate.dateOfBirth),
-      'clientTypeId': this.clientDataAndTemplate.clientType && this.clientDataAndTemplate.clientType.id,
-      'clientClassificationId': this.clientDataAndTemplate.clientClassification && this.clientDataAndTemplate.clientClassification.id,
-      'submittedOnDate': this.clientDataAndTemplate.timeline.submittedOnDate && new Date(this.clientDataAndTemplate.timeline.submittedOnDate),
-      'activationDate': this.clientDataAndTemplate.timeline.activatedOnDate && new Date(this.clientDataAndTemplate.timeline.activatedOnDate)
+      officeId: this.clientDataAndTemplate.officeId,
+      staffId: this.clientDataAndTemplate.staffId,
+      legalFormId: this.clientDataAndTemplate.legalForm && this.clientDataAndTemplate.legalForm.id,
+      accountNo: this.clientDataAndTemplate.accountNo,
+      externalId: this.clientDataAndTemplate.externalId,
+      genderId: this.clientDataAndTemplate.gender && this.clientDataAndTemplate.gender.id,
+      isStaff: this.clientDataAndTemplate.isStaff,
+      active: this.clientDataAndTemplate.active,
+      mobileNo: this.clientDataAndTemplate.mobileNo == null ? '' : String(this.clientDataAndTemplate.mobileNo),
+      emailAddress: this.clientDataAndTemplate.emailAddress,
+      dateOfBirth: this.iso(this.clientDataAndTemplate.dateOfBirth),
+      clientTypeId: this.clientDataAndTemplate.clientType && this.clientDataAndTemplate.clientType.id,
+      clientClassificationId:
+        this.clientDataAndTemplate.clientClassification && this.clientDataAndTemplate.clientClassification.id,
+      submittedOnDate: this.iso(this.clientDataAndTemplate.timeline?.submittedOnDate),
+      activationDate: this.iso(this.clientDataAndTemplate.timeline?.activatedOnDate),
     });
     if (this.clientDataAndTemplate.legalForm) {
       this.legalFormId = this.clientDataAndTemplate.legalForm.id;
     }
+    this.editClientForm.setValidators((form) => {
+      const value = form.value;
+      const expiry = value.clientNonPersonDetails?.incorpValidityTillDate;
+      const dates = [value.dateOfBirth, value.submittedOnDate, value.activationDate].filter(Boolean);
+      const malformed = [...dates, expiry].filter(Boolean).some((date) => !/^\d{4}-\d{2}-\d{2}$/.test(date));
+      const invalid =
+        malformed ||
+        dates.some((date) => date > this.maxDateIso) ||
+        (value.submittedOnDate && value.submittedOnDate < '2000-01-01') ||
+        (value.activationDate && value.submittedOnDate && value.activationDate < value.submittedOnDate) ||
+        (expiry && expiry < (value.dateOfBirth || '2000-01-01'));
+      return invalid ? { dateRange: true } : null;
+    });
+    this.editClientForm.updateValueAndValidity();
   }
 
   /**
@@ -99,21 +129,21 @@ export class EditClientComponent implements OnInit {
    */
   createEditClientForm() {
     this.editClientForm = this.formBuilder.group({
-      'officeId': [{ value: '', disabled: true }],
-      'staffId': [''],
-      'legalFormId': [{ value: '', disabled: true }],
-      'isStaff': [false],
-      'active': [false],
-      'accountNo': [{ value: '', disabled: true }],
-      'externalId': [''],
-      'genderId': [''],
-      'mobileNo': [''],
-      'emailAddress': ['', Validators.email],
-      'dateOfBirth': [''],
-      'clientTypeId': [''],
-      'clientClassificationId': [''],
-      'submittedOnDate': ['', Validators.required],
-      'activationDate': ['']
+      officeId: [{ value: '', disabled: true }],
+      staffId: [''],
+      legalFormId: [{ value: '', disabled: true }],
+      isStaff: [false],
+      active: [false],
+      accountNo: [{ value: '', disabled: true }],
+      externalId: [''],
+      genderId: [''],
+      mobileNo: [''],
+      emailAddress: ['', Validators.email],
+      dateOfBirth: [''],
+      clientTypeId: [''],
+      clientClassificationId: [''],
+      submittedOnDate: ['', Validators.required],
+      activationDate: [''],
     });
   }
 
@@ -139,21 +169,38 @@ export class EditClientComponent implements OnInit {
       if (legalFormId === 1) {
         this.editClientForm.removeControl('fullname');
         this.editClientForm.removeControl('clientNonPersonDetails');
-        this.editClientForm.addControl('firstname', new UntypedFormControl(this.clientDataAndTemplate.firstname, Validators.required));
+        this.editClientForm.addControl(
+          'firstname',
+          new UntypedFormControl(this.clientDataAndTemplate.firstname, Validators.required),
+        );
         this.editClientForm.addControl('middlename', new UntypedFormControl(this.clientDataAndTemplate.middlename));
-        this.editClientForm.addControl('lastname', new UntypedFormControl(this.clientDataAndTemplate.lastname, Validators.required));
+        this.editClientForm.addControl(
+          'lastname',
+          new UntypedFormControl(this.clientDataAndTemplate.lastname, Validators.required),
+        );
       } else {
         this.editClientForm.removeControl('firstname');
         this.editClientForm.removeControl('middlename');
         this.editClientForm.removeControl('lastname');
-        this.editClientForm.addControl('fullname', new UntypedFormControl(this.clientDataAndTemplate.fullname, Validators.required));
-        this.editClientForm.addControl('clientNonPersonDetails', this.formBuilder.group({
-          'constitutionId': [this.clientDataAndTemplate.clientNonPersonDetails.constitution && this.clientDataAndTemplate.clientNonPersonDetails.constitution.id, Validators.required],
-          'incorpValidityTillDate': [this.clientDataAndTemplate.clientNonPersonDetails.incorpValidityTillDate && new Date(this.clientDataAndTemplate.clientNonPersonDetails.incorpValidityTillDate)],
-          'incorpNumber': [this.clientDataAndTemplate.clientNonPersonDetails.incorpNumber],
-          'mainBusinessLineId': [this.clientDataAndTemplate.clientNonPersonDetails.mainBusinessLine && this.clientDataAndTemplate.clientNonPersonDetails.mainBusinessLine.id],
-          'remarks': [this.clientDataAndTemplate.clientNonPersonDetails.remarks]
-        }));
+        this.editClientForm.addControl(
+          'fullname',
+          new UntypedFormControl(this.clientDataAndTemplate.fullname, Validators.required),
+        );
+        this.editClientForm.addControl(
+          'clientNonPersonDetails',
+          this.formBuilder.group({
+            constitutionId: [
+              this.clientDataAndTemplate.clientNonPersonDetails?.constitution?.id ?? '',
+              Validators.required,
+            ],
+            incorpValidityTillDate: [
+              this.iso(this.clientDataAndTemplate.clientNonPersonDetails?.incorpValidityTillDate),
+            ],
+            incorpNumber: [this.clientDataAndTemplate.clientNonPersonDetails?.incorpNumber ?? ''],
+            mainBusinessLineId: [this.clientDataAndTemplate.clientNonPersonDetails?.mainBusinessLine?.id ?? ''],
+            remarks: [this.clientDataAndTemplate.clientNonPersonDetails?.remarks ?? ''],
+          }),
+        );
       }
     });
   }
@@ -162,31 +209,59 @@ export class EditClientComponent implements OnInit {
    * Submits the edit client form.
    */
   submit() {
+    if (this.saving) {
+      return;
+    }
+    this.editClientForm.markAllAsTouched();
+    if (this.editClientForm.invalid) {
+      return;
+    }
+    this.saveError = '';
+    this.saving = true;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const editClientFormValue: any = this.editClientForm.getRawValue();
     const clientData = {
       ...editClientFormValue,
-      dateOfBirth: editClientFormValue.dateOfBirth && this.dateUtils.formatDate(editClientFormValue.dateOfBirth, dateFormat),
-      submittedOnDate: editClientFormValue.submittedOnDate && this.dateUtils.formatDate(editClientFormValue.submittedOnDate, dateFormat),
+      dateOfBirth:
+        editClientFormValue.dateOfBirth && this.dateUtils.formatDate(editClientFormValue.dateOfBirth, dateFormat),
+      submittedOnDate:
+        editClientFormValue.submittedOnDate &&
+        this.dateUtils.formatDate(editClientFormValue.submittedOnDate, dateFormat),
       activationDate: this.dateUtils.formatDate(editClientFormValue.activationDate, dateFormat),
       dateFormat,
-      locale
+      locale,
     };
     delete clientData.officeId;
     if (editClientFormValue.clientNonPersonDetails) {
       clientData.clientNonPersonDetails = {
         ...editClientFormValue.clientNonPersonDetails,
-        incorpValidityTillDate: editClientFormValue.clientNonPersonDetails.incorpValidityTillDate && this.dateUtils.formatDate(editClientFormValue.clientNonPersonDetails.incorpValidityTillDate, dateFormat),
+        incorpValidityTillDate:
+          editClientFormValue.clientNonPersonDetails.incorpValidityTillDate &&
+          this.dateUtils.formatDate(editClientFormValue.clientNonPersonDetails.incorpValidityTillDate, dateFormat),
         dateFormat,
-        locale
+        locale,
       };
     } else {
       clientData.clientNonPersonDetails = {};
     }
-    this.clientsService.updateClient(this.clientDataAndTemplate.id, clientData).subscribe(() => {
-      this.router.navigate(['../'], { relativeTo: this.route });
-    });
+    this.clientsService
+      .updateClient(this.clientDataAndTemplate.id, clientData)
+      .pipe(finalize(() => (this.saving = false)))
+      .subscribe({
+        next: (response: any) => {
+          if (Number(response?.resourceId) !== Number(this.clientDataAndTemplate.id)) {
+            this.saveError =
+              'The server did not confirm this customer update. Reopen the customer to verify before retrying.';
+            return;
+          }
+          this.router.navigate(['../general'], { relativeTo: this.route });
+        },
+        error: (error) => {
+          this.saveError =
+            error?.error?.errors?.[0]?.defaultUserMessage ||
+            'The customer could not be saved. Your entries have been kept.';
+        },
+      });
   }
-
 }

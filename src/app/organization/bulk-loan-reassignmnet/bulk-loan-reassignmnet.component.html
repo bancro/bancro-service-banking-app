@@ -1,159 +1,185 @@
-<div class="container">
-
-  <mat-card class="shadow-none">
-
-    <form [formGroup]="bulkLoanForm" (ngSubmit)="submit()">
-
-      <mat-card-content>
-
-        <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>Office</mat-label>
-            <mat-select required (selectionChange)="getOffice($event.value)">
-              <mat-option *ngFor="let office of offices" [value]="office.id">
-                {{ office.name }} 
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-        
-        </div>
-
-        <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
-
-           <mat-form-field appearance="outline"  fxFlex="48%" (click)="assignmentDatePicker.open()">
-            <mat-label>Assignment Date</mat-label>
-            <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="assignmentDatePicker" required formControlName="assignmentDate">
-            <mat-datepicker-toggle matSuffix [for]="assignmentDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #assignmentDatePicker></mat-datepicker>
-            <mat-error *ngIf="bulkLoanForm.controls.assignmentDate.hasError('required')">
-              Assignment Date <strong>is required</strong>
-            </mat-error>
-          </mat-form-field>
-
-        </div>
-
-        <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
-
-           <mat-form-field appearance="outline"  fxFlex="48%" *ngIf="fromLoanOfficers !== undefined">
-            <mat-label>From loan officer</mat-label>
-            <mat-select required formControlName="fromLoanOfficerId" (selectionChange)="getFromOfficers($event.value)">
-              <mat-option *ngFor="let fromOfficers of fromLoanOfficers" [value]="fromOfficers.id">
-                {{ fromOfficers.displayName }} 
-              </mat-option>
-            </mat-select>
-            <mat-error *ngIf="bulkLoanForm.controls.fromLoanOfficerId.hasError('required')">
-              From Loan Officer is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
-
-        </div>
-
-        <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>To loan officer</mat-label>
-            <mat-select required formControlName="toLoanOfficerId">
-              <mat-option *ngFor="let toOfficers of toLoanOfficers" [value]="toOfficers.id">
-                {{ toOfficers.displayName }} 
-              </mat-option>
-            </mat-select>
-            <mat-error *ngIf="bulkLoanForm.controls.toLoanOfficerId.hasError('required')">
-              To Loan Officer is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
-
-        </div>
-
-        <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
-
-          <table *ngIf="officerTemplate !== undefined" fxFlex="48%">
-
-            <thead>
-
-              <th> Clients </th>
-
-            </thead>
-
-            <tbody>
-
-              <tr *ngFor="let clients of officerTemplate.accountSummaryCollection.clients">
-
-                <table>
-  
-                  <tr>
-  
-                    <td> <strong> {{ clients.displayName }} </strong></td>
-  
-                  </tr>
-
-                  <tr *ngFor="let loans of clients.loans">
-
-                    <td> 
-
-                      <mat-checkbox (change)="getLoans($event,loans.id)">{{ loans.productName}}({{ loans.accountNo }})</mat-checkbox>
-
-                    </td>
-
-                  </tr>
-  
-                </table>
-  
-              </tr>
-
-            </tbody>
-
-          </table>
-
-          <table *ngIf="officerTemplate !== undefined" fxFlex="48%">
-
-            <thead>
-
-              <th> Groups </th>
-
-            </thead>
-
-            <tbody>
-
-              <tr *ngFor="let groups of officerTemplate.accountSummaryCollection.groups">
-
-                <table>
-  
-                  <tr>
-  
-                    <td> <strong> {{ groups.displayName }} </strong></td>
-  
-                  </tr>
-
-                  <tr *ngFor="let loans of groups.loans">
-
-                    <td> 
-
-                      <mat-checkbox>{{ loans.productName}}({{ loans.accountNo }})</mat-checkbox>
-
-                    </td>
-
-                  </tr>
-  
-                </table>
-  
-              </tr>
-
-            </tbody>
-
-          </table>
-
-        </div>
-
-      </mat-card-content>
-
-      <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-        <button mat-raised-button color="primary" [disabled]="!bulkLoanForm.valid" *mifosxHasPermission="'BULKREASSIGN_LOAN'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
-      </mat-card-actions>
-
-    </form>
-
-  </mat-card>
-
+<div class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION / LOAN RESPONSIBILITY</p>
+      <h1>Reassign loan accounts<span>.</span></h1>
+      <p>Select the office, officers and accounts, then review the complete assignment.</p>
+    </div>
+    <a routerLink="../" class="bc-button bc-button-secondary"
+      ><mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Organization</a
+    >
+  </header>
+  <p *ngIf="!canRead" class="bc-alert" role="alert">You do not have permission to read loan assignments.</p>
+  <p *ngIf="canRead && !canWrite" class="bc-alert">
+    You can review accounts, but do not have permission to reassign them.
+  </p>
+  <p *ngIf="error" class="bc-alert" role="alert">{{ error }}</p>
+  <p *ngIf="notice" class="bc-alert" role="status">{{ notice }}</p>
+  <section *ngIf="canRead" class="bc-panel">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Assignment details</h2>
+        <p>All four fields are required. Changing the office or source officer clears selected accounts.</p>
+      </div>
+    </div>
+    <fieldset class="assignment-fields" [disabled]="locked">
+      <label class="bc-field"
+        >Office<select class="bc-input" name="officeId" [(ngModel)]="officeId" (ngModelChange)="officeChanged()">
+          <option [ngValue]="null">Choose an office</option>
+          <option *ngFor="let office of offices" [ngValue]="office.id">{{ office.name }}</option>
+        </select></label
+      >
+      <label class="bc-field"
+        >Assignment date<input
+          class="bc-input"
+          name="assignmentDate"
+          type="date"
+          [(ngModel)]="assignmentDate"
+          [max]="maxDate"
+        /><small>On or before the current business date: {{ maxDate || 'unavailable' }}</small></label
+      >
+      <label class="bc-field"
+        >From loan officer<select
+          class="bc-input"
+          name="fromOfficerId"
+          [(ngModel)]="fromOfficerId"
+          (ngModelChange)="officerChanged()"
+          [disabled]="!officers.length"
+        >
+          <option [ngValue]="null">Choose the current officer</option>
+          <option *ngFor="let officer of officers" [ngValue]="officer.id">{{ officer.displayName }}</option>
+        </select></label
+      >
+      <label class="bc-field"
+        >To loan officer<select
+          class="bc-input"
+          name="toOfficerId"
+          [(ngModel)]="toOfficerId"
+          [disabled]="!fromOfficerId || loading"
+        >
+          <option [ngValue]="null">Choose the receiving officer</option>
+          <option *ngFor="let officer of destinations" [ngValue]="officer.id">{{ officer.displayName }}</option>
+        </select></label
+      >
+    </fieldset>
+    <p *ngIf="loading" class="assignment-message" role="status">Loading available assignments…</p>
+    <p *ngIf="officeId && !loading && !officers.length && !error" class="assignment-message">
+      No loan officers are available in this office.
+    </p>
+  </section>
+  <section *ngIf="loadedLoans && canRead" class="bc-panel">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Choose accounts</h2>
+        <p>{{ selected.size }} selected of {{ rows.length }} available accounts</p>
+      </div>
+      <label class="assignment-search"
+        >Search accounts<input
+          class="bc-input"
+          type="search"
+          name="query"
+          [(ngModel)]="query"
+          (ngModelChange)="page = 0"
+          placeholder="Client, group, account or product"
+      /></label>
+    </div>
+    <div class="table-scroll">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th>
+              <input
+                type="checkbox"
+                aria-label="Select accounts on this page"
+                [checked]="allVisibleSelected"
+                [disabled]="locked || !canWrite || !visibleRows.length"
+                (change)="selectVisible($any($event.target).checked)"
+              />
+            </th>
+            <th>Client / group</th>
+            <th>Account number</th>
+            <th>Loan product</th>
+            <th>Type</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of visibleRows">
+            <td>
+              <input
+                type="checkbox"
+                [attr.aria-label]="'Select account ' + row.accountNo"
+                [checked]="selected.has(row.id)"
+                [disabled]="locked || !canWrite"
+                (change)="toggle(row, $any($event.target).checked)"
+              />
+            </td>
+            <td>{{ row.holder }}</td>
+            <td>{{ row.accountNo }}</td>
+            <td>{{ row.productName }}</td>
+            <td>
+              <span class="assignment-badge">{{ row.kind }}</span>
+            </td>
+          </tr>
+          <tr *ngIf="!visibleRows.length">
+            <td colspan="5" class="assignment-empty">No accounts match this officer and search.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="assignment-footer">
+      <span>{{ filtered.length }} matching accounts · Page {{ page + 1 }} of {{ totalPages }}</span>
+      <div class="assignment-actions">
+        <button
+          type="button"
+          class="bc-button bc-button-secondary"
+          aria-label="Previous page"
+          [disabled]="page === 0"
+          (click)="setPage(page - 1)"
+        >
+          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
+        ><button
+          type="button"
+          class="bc-button bc-button-secondary"
+          aria-label="Next page"
+          [disabled]="page + 1 >= totalPages"
+          (click)="setPage(page + 1)"
+        >
+          <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+        </button>
+      </div>
+    </div>
+  </section>
+  <div class="assignment-footer" *ngIf="canRead">
+    <a routerLink="../" class="bc-button bc-button-secondary" *ngIf="!pending"
+      ><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>{{ notice ? 'Back to organization' : 'Cancel' }}</a
+    ><button
+      type="button"
+      class="bc-button bc-button-primary"
+      [disabled]="!valid || locked"
+      (click)="review(reviewDialog)"
+    >
+      <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Submitting…' : 'Review reassignment' }}
+    </button>
+  </div>
 </div>
+<ng-template #reviewDialog let-dialogRef="dialogRef"
+  ><div class="assignment-dialog">
+    <h2>Review loan reassignment</h2>
+    <p>
+      Move {{ reviewData?.loans.length }} selected accounts from <strong>{{ reviewData?.fromName }}</strong> to
+      <strong>{{ reviewData?.toName }}</strong
+      >, effective {{ reviewData?.assignmentDate }}.
+    </p>
+    <p>Any configured maker-checker approval still applies.</p>
+    <ul>
+      <li *ngFor="let row of reviewData?.accounts">{{ row.accountNo }} · {{ row.holder }} · {{ row.productName }}</li>
+    </ul>
+    <div class="assignment-footer">
+      <button type="button" class="bc-button bc-button-secondary" (click)="dialogRef.close(false)">
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Keep editing</button
+      ><button type="button" class="bc-button bc-button-primary" (click)="dialogRef.close(true)">
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Submit reassignment
+      </button>
+    </div>
+  </div></ng-template
+>

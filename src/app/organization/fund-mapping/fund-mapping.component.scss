@@ -1,15 +1,126 @@
-.container {
-  max-width: 73rem;
+@import "../../../assets/styles/bancro-admin-workspace";
 
-  .margin-v {
-    margin: 1em 0;
+.bc-panel + .bc-panel {
+  margin-top: 24px;
+}
+
+.fund-fields,
+.fund-comparisons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding: 0 24px 24px;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.fund-options {
+  border: 1px solid var(--bancro-line);
+  border-radius: 12px;
+  padding: 14px;
+  min-width: 0;
+}
+
+.fund-options summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.fund-options summary span {
+  float: right;
+  color: var(--bancro-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.fund-option-list {
+  display: grid;
+  gap: 14px;
+  padding-top: 20px;
+  max-height: 240px;
+  overflow: auto;
+}
+
+.fund-option-list label,
+.fund-toggle {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.fund-option-list input,
+.fund-toggle input {
+  flex: 0 0 auto;
+  margin-top: 3px;
+}
+
+.fund-comparison {
+  border: 1px solid var(--bancro-line);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.fund-range {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.fund-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 24px;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.fund-footer label,
+.fund-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fund-footer select {
+  width: 80px;
+}
+
+.fund-hint,
+.fund-stale {
+  margin: 0 24px 20px;
+  color: var(--bancro-muted);
+}
+
+.fund-stale {
+  padding: 14px;
+  background: #f2ecfd;
+  border-radius: 10px;
+}
+
+.fund-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.fund-empty {
+  text-align: center;
+  padding: 30px;
+  color: var(--bancro-muted);
+}
+
+@media (max-width: 850px) {
+  .fund-fields,
+  .fund-comparisons {
+    grid-template-columns: minmax(0, 1fr);
   }
+}
 
-  .margin-b {
-    margin: 0 0 1em 0;
-  }
-
-  .margin-t {
-    margin-top: 1em;
+@media (max-width: 480px) {
+  .fund-range {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

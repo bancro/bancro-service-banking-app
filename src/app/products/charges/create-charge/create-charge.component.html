@@ -1,207 +1,282 @@
-<div class="container">
-
-  <mat-card class="shadow-none">
-
-    <form [formGroup]="chargeForm" (ngSubmit)="submit()">
-
-      <mat-card-content>
-
-        <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>Charge Applies To</mat-label>
-            <mat-select required formControlName="chargeAppliesTo">
-              <mat-option *ngFor="let chargeAppliesTo of chargesTemplateData.chargeAppliesToOptions" [value]="chargeAppliesTo.id">
-                {{ chargeAppliesTo.value }}
-              </mat-option>
-            </mat-select>
-            <mat-error *ngIf="chargeForm.controls.chargeAppliesTo.hasError('required')">
-              Charge Applies To is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
-
-          <mat-divider [inset]="true"></mat-divider>
-
-          <div *ngIf="chargeForm.controls.chargeAppliesTo.value" fxFlexFill fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
-
-             <mat-form-field appearance="outline"  fxFlex="48%">
-              <mat-label>Charge Name</mat-label>
-              <input matInput required formControlName="name">
-              <mat-error *ngIf="chargeForm.controls.name.hasError('required')">
-                Charge Name is <strong>required</strong>
-              </mat-error>
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  fxFlex="48%">
-              <mat-label>Currency</mat-label>
-              <mat-select required formControlName="currencyCode">
-                <mat-option *ngFor="let currency of chargesTemplateData.currencyOptions" [value]="currency.code">
-                  {{ currency.name }}
-                </mat-option>
-              </mat-select>
-              <mat-error *ngIf="chargeForm.controls.currencyCode.hasError('required')">
-                Currency is <strong>required</strong>
-              </mat-error>
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  fxFlex="48%">
-              <mat-label>Charge Time Type</mat-label>
-              <mat-select required formControlName="chargeTimeType">
-                <mat-option *ngFor="let chargeTimeType of chargeTimeTypeData" [value]="chargeTimeType.id">
-                  {{ chargeTimeType.value }}
-                </mat-option>
-              </mat-select>
-              <mat-error *ngIf="chargeForm.controls.chargeTimeType.hasError('required')">
-                Charge Time Type is <strong>required</strong>
-              </mat-error>
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  fxFlex="48%">
-              <mat-label>Charge Calculation Type</mat-label>
-              <mat-select required formControlName="chargeCalculationType">
-                <mat-option *ngFor="let chargeCalculationType of filteredChargeCalculationType()" [value]="chargeCalculationType.id">
-                  {{ chargeCalculationType.value }}
-                </mat-option>
-              </mat-select>
-              <mat-error *ngIf="chargeForm.controls.chargeCalculationType.hasError('required')">
-                Charge Calculation Type is <strong>required</strong>
-              </mat-error>
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  *ngIf="chargeForm.controls.chargeAppliesTo.value === 1" fxFlex="48%">
-              <mat-label>Charge Payment Mode</mat-label>
-              <mat-select required formControlName="chargePaymentMode">
-                <mat-option *ngFor="let chargePaymentMode of chargesTemplateData.chargePaymetModeOptions" [value]="chargePaymentMode.id">
-                  {{ chargePaymentMode.value }}
-                </mat-option>
-              </mat-select>
-              <mat-error *ngIf="chargeForm.controls.chargePaymentMode.hasError('required')">
-                Charge Payment Mode is <strong>required</strong>
-              </mat-error>
-            </mat-form-field>
-
-            <div fxFlex="48%" *ngIf="chargeForm.controls.chargeTimeType.value === 9" class="add-fee-frequency-wrapper">
-              <mat-checkbox labelPosition="before" formControlName="addFeeFrequency">
-                Add Fee Frequency
-              </mat-checkbox>
-            </div>
-
-             <mat-form-field appearance="outline"  *ngIf="chargeForm.controls.chargeTimeType.value === 9 && chargeForm.controls.addFeeFrequency.value" fxFlex="48%">
-              <mat-label>Frequency Interval</mat-label>
-              <input matInput required formControlName="feeInterval">
-              <mat-error *ngIf="chargeForm.controls.feeInterval.hasError('required')">
-                Frequency Interval is <strong>required</strong>
-              </mat-error>
-              <mat-error *ngIf="chargeForm.controls.feeInterval.hasError('pattern')">
-                Frequency Interval <strong>must be a positive integer</strong>
-              </mat-error>
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  *ngIf="chargeForm.controls.chargeTimeType.value === 9 && chargeForm.controls.addFeeFrequency.value" fxFlex="48%">
-              <mat-label>Charge Frequency</mat-label>
-              <mat-select required formControlName="feeFrequency">
-                <mat-option *ngFor="let feeFrequency of chargesTemplateData.feeFrequencyOptions" [value]="feeFrequency.id">
-                  {{ feeFrequency.value }}
-                </mat-option>
-              </mat-select>
-              <mat-error *ngIf="chargeForm.controls.feeFrequency.hasError('required')">
-                Charge Frequency is <strong>required</strong>
-              </mat-error>
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  (click)="dueDatePicker.open()" *ngIf="chargeForm.controls.chargeTimeType.value === 6 || chargeForm.controls.chargeTimeType.value === 7" fxFlex="48%">
-              <mat-label>Due Date</mat-label>
-              <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="dueDatePicker" required formControlName="feeOnMonthDay">
-              <mat-datepicker-toggle matSuffix [for]="dueDatePicker"></mat-datepicker-toggle>
-              <mat-datepicker #dueDatePicker></mat-datepicker>
-              <mat-error *ngIf="chargeForm.controls.feeOnMonthDay.hasError('required')">
-                Due Date is <strong>required</strong>
-              </mat-error>
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  fxFlex="48%" *ngIf="chargeForm.controls.chargeTimeType.value === 7 || chargeForm.controls.chargeTimeType.value === 11">
-              <mat-label>Repeat Every ({{ repeatEveryLabel }})</mat-label>
-              <input matInput required formControlName="feeInterval">
-              <mat-error *ngIf="chargeForm.controls.feeInterval.hasError('required')">
-                Repeat Every ({{ repeatEveryLabel }}) is <strong>required</strong>
-              </mat-error>
-              <mat-error *ngIf="(chargeForm.controls.feeInterval.hasError('min') || chargeForm.controls.feeInterval.hasError('max')) && !chargeForm.controls.feeInterval.hasError('pattern')">
-                Repeat Every ({{ repeatEveryLabel }}) <strong>must be between 1 and 12</strong>
-              </mat-error>
-              <mat-error *ngIf="chargeForm.controls.feeInterval.hasError('pattern')">
-                Repeat Every ({{ repeatEveryLabel }}) <strong>must be a positive integer</strong>
-              </mat-error>
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  fxFlex="48%">
-              <mat-label>Amount</mat-label>
-              <input matInput required formControlName="amount">
-              <mat-error *ngIf="chargeForm.controls.amount.hasError('required')">
-                Amount is <strong>required</strong>
-              </mat-error>
-              <mat-error *ngIf="chargeForm.controls.amount.hasError('pattern') && currencyDecimalPlaces !== undefined">
-                Amount must be <strong>a positive number with {{ currencyDecimalPlaces ? 'up to ' + currencyDecimalPlaces : 'no' }} decimal places</strong>
-              </mat-error>
-              <mat-error *ngIf="chargeForm.controls.amount.hasError('pattern') && currencyDecimalPlaces === undefined">
-                Amount must be <strong>a positive number</strong>
-              </mat-error>
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  fxFlex="48%">
-              <mat-label>Minimum Charge Cap</mat-label>
-              <input matInput formControlName="minCap">
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  fxFlex="48%">
-              <mat-label>Maximum Charge Cap</mat-label>
-              <input matInput formControlName="maxCap">
-            </mat-form-field>
-
-            <div fxFlex="48%" fxLayout="row" fxLayoutGap="2%" fxLayout.lt-md="column">
-              <div fxFlex="50%" class="active-wrapper">
-                <mat-checkbox labelPosition="before" formControlName="active">
-                  Active
-                </mat-checkbox>
-              </div>
-
-              <div fxFlex="50%" class="penalty-wrapper">
-                <mat-checkbox labelPosition="before" formControlName="penalty">
-                  Is Penalty
-                </mat-checkbox>
-              </div>
-            </div>
-
-             <mat-form-field appearance="outline"  *ngIf="chargeForm.controls.chargeAppliesTo.value === 3" fxFlex="48%">
-              <mat-label>Income from Charge </mat-label>
-              <mat-select formControlName="incomeAccountId">
-                <mat-option *ngFor="let incomeOrLiabilityAccount of incomeAndLiabilityAccountData" [value]="incomeOrLiabilityAccount.id">
-                  {{ incomeOrLiabilityAccount.name }}
-                </mat-option>
-              </mat-select>
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  fxFlex="48%">
-              <mat-label>Tax Group</mat-label>
-              <mat-select formControlName="taxGroupId">
-                <mat-option *ngFor="let taxGroup of chargesTemplateData.taxGroupOptions" [value]="taxGroup.id">
-                  {{ taxGroup.name }}
-                </mat-option>
-              </mat-select>
-            </mat-form-field>
-
-          </div>
-
+<div class="bc-page charge-form-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">PRODUCTS / CHARGES</p>
+      <h1>{{ isEdit ? 'Edit charge' : 'Create a charge' }}<span>.</span></h1>
+      <p>Set the amount, collection timing and account rules for this charge.</p>
+    </div>
+    <a class="bc-button bc-button-secondary" routerLink="../"
+      ><mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon
+      >{{ isEdit ? 'Charge details' : 'Charge directory' }}</a
+    >
+  </header>
+  <form class="bc-panel" [formGroup]="chargeForm" (ngSubmit)="submit()">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Charge configuration</h2>
+        <p>Required fields are marked with an asterisk.</p>
+      </div>
+    </div>
+    <div class="charge-form-body">
+      <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+      <fieldset [disabled]="saving">
+        <legend class="section-title">Applies to</legend>
+        <div class="charge-form-grid">
+          <label class="bc-field"
+            >Charge applies to *
+            <select
+              class="bc-input"
+              formControlName="chargeAppliesTo"
+              required
+              [attr.aria-invalid]="!!fieldError('chargeAppliesTo')"
+            >
+              <option value="">Choose an option</option>
+              <option *ngFor="let option of chargesTemplateData.chargeAppliesToOptions" [ngValue]="option.id">
+                {{ option.value }}
+              </option>
+            </select>
+            <small class="field-error" *ngIf="fieldError('chargeAppliesTo')">{{
+              fieldError('chargeAppliesTo')
+            }}</small></label
+          >
+          <p class="charge-guidance">
+            Choose the account or customer type. Collection and calculation options will match your selection.
+          </p>
         </div>
-
-      </mat-card-content>
-
-      <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-        <button mat-raised-button color="primary" [disabled]="!chargeForm.valid" *mifosxHasPermission="'CREATE_CHARGE'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
-      </mat-card-actions>
-
-    </form>
-
-  </mat-card>
-
+      </fieldset>
+      <ng-container *ngIf="chargeForm.controls.chargeAppliesTo.value">
+        <fieldset [disabled]="saving">
+          <legend class="section-title">Name &amp; amount</legend>
+          <div class="charge-form-grid">
+            <label class="bc-field"
+              >Charge name *
+              <input
+                class="bc-input"
+                type="text"
+                formControlName="name"
+                required
+                maxlength="100"
+                autocomplete="off"
+                [attr.aria-invalid]="!!fieldError('name')"
+              />
+              <small class="field-error" *ngIf="fieldError('name')">{{ fieldError('name') }}</small></label
+            ><label class="bc-field"
+              >Currency *
+              <select
+                class="bc-input"
+                formControlName="currencyCode"
+                required
+                [attr.aria-invalid]="!!fieldError('currencyCode')"
+              >
+                <option value="">Choose an option</option>
+                <option *ngFor="let option of chargesTemplateData.currencyOptions" [ngValue]="option.code">
+                  {{ option.name }}
+                </option>
+              </select>
+              <small class="field-error" *ngIf="fieldError('currencyCode')">{{
+                fieldError('currencyCode')
+              }}</small></label
+            ><label class="bc-field"
+              >Calculation *
+              <select
+                class="bc-input"
+                formControlName="chargeCalculationType"
+                required
+                [attr.aria-invalid]="!!fieldError('chargeCalculationType')"
+              >
+                <option value="">Choose an option</option>
+                <option *ngFor="let option of filteredChargeCalculationType()" [ngValue]="option.id">
+                  {{ option.value }}
+                </option>
+              </select>
+              <small class="field-error" *ngIf="fieldError('chargeCalculationType')">{{
+                fieldError('chargeCalculationType')
+              }}</small></label
+            ><label class="bc-field"
+              >Amount / rate *
+              <input
+                class="bc-input"
+                type="text"
+                formControlName="amount"
+                required
+                inputmode="decimal"
+                [attr.aria-invalid]="!!fieldError('amount')"
+              />
+              <small class="field-error" *ngIf="fieldError('amount')">{{ fieldError('amount') }}</small></label
+            ><label class="bc-field"
+              >Minimum charge cap
+              <input
+                class="bc-input"
+                type="text"
+                formControlName="minCap"
+                inputmode="decimal"
+                [attr.aria-invalid]="!!fieldError('minCap')"
+              />
+              <small class="field-error" *ngIf="fieldError('minCap')">{{ fieldError('minCap') }}</small></label
+            ><label class="bc-field"
+              >Maximum charge cap
+              <input
+                class="bc-input"
+                type="text"
+                formControlName="maxCap"
+                inputmode="decimal"
+                [attr.aria-invalid]="!!fieldError('maxCap')"
+              />
+              <small class="field-error" *ngIf="fieldError('maxCap')">{{ fieldError('maxCap') }}</small></label
+            >
+          </div>
+          <p class="field-error" role="alert" *ngIf="capOrderInvalid">
+            Maximum charge cap must be at least the minimum charge cap.
+          </p>
+        </fieldset>
+        <fieldset [disabled]="saving">
+          <legend class="section-title">Collection rules</legend>
+          <div class="charge-form-grid">
+            <label class="bc-field"
+              >Collect charge *
+              <select
+                class="bc-input"
+                formControlName="chargeTimeType"
+                required
+                [attr.aria-invalid]="!!fieldError('chargeTimeType')"
+              >
+                <option value="">Choose an option</option>
+                <option *ngFor="let option of chargeTimeTypeData" [ngValue]="option.id">{{ option.value }}</option>
+              </select>
+              <small class="field-error" *ngIf="fieldError('chargeTimeType')">{{
+                fieldError('chargeTimeType')
+              }}</small></label
+            ><label class="bc-field" *ngIf="chargeForm.get('chargePaymentMode')"
+              >Payment mode *
+              <select
+                class="bc-input"
+                formControlName="chargePaymentMode"
+                required
+                [attr.aria-invalid]="!!fieldError('chargePaymentMode')"
+              >
+                <option value="">Choose an option</option>
+                <option *ngFor="let option of chargesTemplateData.chargePaymetModeOptions" [ngValue]="option.id">
+                  {{ option.value }}
+                </option>
+              </select>
+              <small class="field-error" *ngIf="fieldError('chargePaymentMode')">{{
+                fieldError('chargePaymentMode')
+              }}</small></label
+            ><label class="bc-field" *ngIf="chargeForm.get('feeOnMonthDay')"
+              >Due month and day *
+              <input
+                class="bc-input"
+                type="date"
+                formControlName="feeOnMonthDay"
+                required
+                [attr.aria-invalid]="!!fieldError('feeOnMonthDay')"
+              />
+              <small class="field-error" *ngIf="fieldError('feeOnMonthDay')">{{
+                fieldError('feeOnMonthDay')
+              }}</small></label
+            >
+            <label class="charge-checkbox" *ngIf="chargeForm.get('addFeeFrequency')"
+              ><input type="checkbox" formControlName="addFeeFrequency" />Repeat overdue fee</label
+            >
+            <label class="bc-field" *ngIf="chargeForm.get('feeInterval')"
+              >Repeat interval *
+              <input
+                class="bc-input"
+                type="text"
+                formControlName="feeInterval"
+                required
+                inputmode="numeric"
+                [attr.aria-invalid]="!!fieldError('feeInterval')"
+              />
+              <small class="field-error" *ngIf="fieldError('feeInterval')">{{
+                fieldError('feeInterval')
+              }}</small></label
+            ><label class="bc-field" *ngIf="chargeForm.get('feeFrequency')"
+              >Frequency *
+              <select
+                class="bc-input"
+                formControlName="feeFrequency"
+                required
+                [attr.aria-invalid]="!!fieldError('feeFrequency')"
+              >
+                <option value="">Choose an option</option>
+                <option *ngFor="let option of chargesTemplateData.feeFrequencyOptions" [ngValue]="option.id">
+                  {{ option.value }}
+                </option>
+              </select>
+              <small class="field-error" *ngIf="fieldError('feeFrequency')">{{
+                fieldError('feeFrequency')
+              }}</small></label
+            >
+          </div>
+          <p class="charge-guidance" *ngIf="chargeForm.get('feeOnMonthDay')">
+            Only the month and day are used for this recurring charge.
+          </p>
+          <p class="charge-guidance" *ngIf="chargeForm.controls.chargeTimeType.value === 7">
+            Repeat interval is in months, from 1 to 12.
+          </p>
+          <p class="charge-guidance" *ngIf="chargeForm.controls.chargeTimeType.value === 11">
+            Repeat interval is in weeks.
+          </p>
+        </fieldset>
+        <fieldset [disabled]="saving">
+          <legend class="section-title">Accounting &amp; availability</legend>
+          <div class="charge-form-grid">
+            <label class="bc-field" *ngIf="chargeForm.get('incomeAccountId')"
+              >Income account
+              <select
+                class="bc-input"
+                formControlName="incomeAccountId"
+                [attr.aria-invalid]="!!fieldError('incomeAccountId')"
+              >
+                <option value="">None</option>
+                <option *ngFor="let option of incomeAndLiabilityAccountData" [ngValue]="option.id">
+                  {{ option.name }}
+                </option>
+              </select>
+              <small class="field-error" *ngIf="fieldError('incomeAccountId')">{{
+                fieldError('incomeAccountId')
+              }}</small></label
+            ><label class="bc-field"
+              >Tax group
+              <select class="bc-input" formControlName="taxGroupId" [attr.aria-invalid]="!!fieldError('taxGroupId')">
+                <option value="">None</option>
+                <option *ngFor="let option of chargesTemplateData.taxGroupOptions" [ngValue]="option.id">
+                  {{ option.name }}
+                </option>
+              </select>
+              <small class="field-error" *ngIf="fieldError('taxGroupId')">{{ fieldError('taxGroupId') }}</small></label
+            >
+            <div class="charge-switches">
+              <label class="charge-checkbox"><input type="checkbox" formControlName="active" />Active</label
+              ><label class="charge-checkbox"
+                ><input type="checkbox" formControlName="penalty" />Apply as a penalty</label
+              >
+            </div>
+          </div>
+        </fieldset></ng-container
+      >
+    </div>
+    <footer class="charge-form-footer">
+      <span>{{
+        chargeForm.controls.chargeAppliesTo.value
+          ? 'Review the configuration before saving.'
+          : 'Select where the charge applies to continue.'
+      }}</span>
+      <div>
+        <a class="bc-button bc-button-secondary" routerLink="../"
+          ><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</a
+        >
+        <button
+          class="bc-button bc-button-primary"
+          type="submit"
+          [disabled]="saving || saveUncertain || chargeForm.invalid || capOrderInvalid"
+          *mifosxHasPermission="isEdit ? 'UPDATE_CHARGE' : 'CREATE_CHARGE'"
+        >
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon
+          >{{ saving ? 'Saving…' : isEdit ? 'Save changes' : 'Create charge' }}
+        </button>
+      </div>
+    </footer>
+  </form>
 </div>

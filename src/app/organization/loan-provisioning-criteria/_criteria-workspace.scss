@@ -1,0 +1,135 @@
+@import "../../../assets/styles/bancro-admin-workspace";
+
+.bc-panel + .bc-panel {
+  margin-top: 24px;
+}
+
+.criteria-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.criteria-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  padding: 0 24px 24px;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.criteria-fields small,
+.criteria-fields dt {
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+.criteria-fields dd {
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.criteria-footer {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 18px 24px;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.criteria-footer label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.criteria-footer select {
+  width: 80px;
+}
+
+.criteria-dialog {
+  padding: 6px;
+  max-height: 75vh;
+  overflow: auto;
+}
+
+.criteria-dialog h2 {
+  font-size: 22px;
+  font-weight: 650;
+  margin: 0 0 18px;
+}
+
+.criteria-dialog p {
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+
+.criteria-dialog .criteria-fields {
+  padding: 0 0 24px;
+}
+
+.criteria-dialog .criteria-footer {
+  padding: 18px 0 0;
+}
+
+.criteria-guide,
+.criteria-notice {
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  background: #f2ecfd;
+}
+
+.criteria-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 650px) {
+  .criteria-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.criteria-products {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0 24px 24px;
+}
+
+.criteria-product {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 10px;
+}
+
+.criteria-product input {
+  margin-top: 4px;
+}
+
+.criteria-warning {
+  margin: 0 24px 20px;
+  color: #a42d43;
+}
+
+@media (max-width: 650px) {
+  .criteria-products {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

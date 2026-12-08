@@ -23,7 +23,7 @@
     <div fxFlexFill>
       <span fxFlex="40%">Primary Grouping by Amount:</span>
       <span fxFlex="60%">{{
-        fixedDepositsAccountProductTemplate?.accountChart.isPrimaryGroupingByAmount ? "Yes" : "No"
+        fixedDepositsAccountProductTemplate?.accountChart.isPrimaryGroupingByAmount ? 'Yes' : 'No'
       }}</span>
     </div>
 
@@ -31,13 +31,27 @@
       <ng-container matColumnDef="period">
         <th mat-header-cell *matHeaderCellDef>Period</th>
         <td mat-cell *matCellDef="let chartSlab">
-          {{ chartSlab.fromPeriod }}-{{ chartSlab.toPeriod }}&nbsp;{{ chartSlab.periodType.value }}
+          {{ chartSlab.fromPeriod ?? 0 }}{{ chartSlab.toPeriod == null ? '+' : '–' + chartSlab.toPeriod }}&nbsp;{{
+            chartSlab.periodType.value
+          }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="amountRange">
         <th mat-header-cell *matHeaderCellDef>Amount Range</th>
-        <td mat-cell *matCellDef="let chartSlab">{{ chartSlab.amountRangeFrom }}-{{ chartSlab.amountRangeTo }}</td>
+        <td mat-cell *matCellDef="let chartSlab">
+          <ng-container
+            *ngIf="
+              (chartSlab.amountRangeFrom == null || chartSlab.amountRangeFrom === 0) && chartSlab.amountRangeTo == null;
+              else boundedAmount
+            "
+            >All amounts</ng-container
+          >
+          <ng-template #boundedAmount
+            >{{ chartSlab.amountRangeFrom ?? 0 | formatNumber
+            }}{{ chartSlab.amountRangeTo == null ? '+' : '–' + (chartSlab.amountRangeTo | formatNumber) }}</ng-template
+          >
+        </td>
       </ng-container>
 
       <ng-container matColumnDef="interest">

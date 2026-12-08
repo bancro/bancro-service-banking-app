@@ -1,0 +1,270 @@
+<div class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION / TELLER STAFF</p>
+      <h1>{{title}}<span>.</span></h1>
+      <p>{{officeName || 'Office'}} · {{tellerName || 'Teller'}} — manage staff assignments and working hours.</p>
+    </div>
+    <div class="bc-actions">
+      <a
+        *ngIf="mode === 'directory' && canCreate && loaded"
+        class="bc-button bc-button-primary"
+        [routerLink]="['create']"
+        ><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Assign cashier</a
+      ><a *ngIf="mode !== 'directory' && loaded" class="bc-button bc-button-secondary" [routerLink]="directoryLink"
+        ><mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Cashier directory</a
+      ><a
+        *ngIf="mode === 'directory'"
+        class="bc-button bc-button-secondary"
+        [routerLink]="['/organization/tellers',tellerId]"
+        ><mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Teller details</a
+      >
+    </div>
+  </header>
+  <p *ngIf="error" class="bc-alert" role="alert">{{error}}</p>
+  <p *ngIf="notice" class="cashier-notice" role="status">{{notice}}</p>
+  <p *ngIf="!canRead" role="alert">Sign in to view cashier assignments.</p>
+  <section *ngIf="loaded && canRead && mode === 'directory'" class="bc-panel">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Cashier directory</h2>
+        <p>{{rows.length}} assignments for this teller</p>
+      </div>
+      <label class="bc-field"
+        >Search staff or notes<input class="bc-input" type="search" [(ngModel)]="text" (ngModelChange)="page=0"
+      /></label>
+    </div>
+    <div class="bc-table-scroll">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th scope="col" [attr.aria-sort]="descending ? 'descending' : 'ascending'">
+              <button class="cashier-sort" type="button" (click)="sort()">
+                <mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>Cashier
+              </button>
+            </th>
+            <th scope="col">Assignment dates</th>
+            <th scope="col">Working hours</th>
+            <th scope="col">Notes</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of visibleRows">
+            <td><strong>{{row.staffName || 'Staff ' + row.staffId}}</strong><small>Assignment {{row.id}}</small></td>
+            <td>{{row.startDate | dateFormat}}<small>to {{row.endDate | dateFormat}}</small></td>
+            <td>{{row.isFullDay ? 'Full day' : clock(row.startTime) + ' – ' + clock(row.endTime)}}</td>
+            <td>{{row.description || '—'}}</td>
+            <td>
+              <div class="cashier-actions">
+                <a class="bc-button bc-button-secondary" [routerLink]="[row.id]"
+                  ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>View</a
+                ><a
+                  *ngIf="has('ALLOCATECASHTOCASHIER_TELLER')"
+                  class="bc-button bc-button-secondary"
+                  [routerLink]="[row.id,'allocate']"
+                  ><mifosx-bancro-icon icon="arrow-up"></mifosx-bancro-icon>Allocate</a
+                ><a
+                  *ngIf="has('SETTLECASHFROMCASHIER_TELLER')"
+                  class="bc-button bc-button-secondary"
+                  [routerLink]="[row.id,'settle']"
+                  ><mifosx-bancro-icon icon="arrow-down"></mifosx-bancro-icon>Settle</a
+                ><a
+                  *ngIf="has('ALLOCATECASHTOCASHIER_TELLER')"
+                  class="bc-button bc-button-secondary"
+                  [routerLink]="[row.id,'transactions']"
+                  ><mifosx-bancro-icon icon="list"></mifosx-bancro-icon>Transactions</a
+                >
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="!filtered.length">
+            <td colspan="5" class="cashier-empty">No cashier assignments match this search.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="cashier-footer">
+      <span>{{filtered.length}} matching assignments · Page {{page+1}} of {{totalPages}}</span>
+      <div class="cashier-actions">
+        <label
+          >Rows<select class="bc-input" [(ngModel)]="pageSize" (ngModelChange)="page=0">
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="25">25</option>
+            <option [ngValue]="50">50</option>
+          </select></label
+        ><button
+          type="button"
+          class="bc-button bc-button-secondary"
+          aria-label="Previous page"
+          [disabled]="page===0"
+          (click)="changePage(page-1)"
+        >
+          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
+        ><button
+          type="button"
+          class="bc-button bc-button-secondary"
+          aria-label="Next page"
+          [disabled]="page+1>=totalPages"
+          (click)="changePage(page+1)"
+        >
+          <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+        </button>
+      </div>
+    </div>
+  </section>
+  <form
+    *ngIf="loaded && canRead && (mode === 'create' || mode === 'edit')"
+    class="bc-panel"
+    (ngSubmit)="reviewSave(saveReview)"
+  >
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Assignment details</h2>
+        <p>Choose the staff member, assignment dates and daily working hours.</p>
+      </div>
+    </div>
+    <p *ngIf="!canSave" class="cashier-hint">You do not have permission to save this assignment.</p>
+    <fieldset class="cashier-fields" [disabled]="locked || !canSave">
+      <label class="bc-field"
+        >Cashier / staff *<select
+          *ngIf="mode === 'create'"
+          class="bc-input"
+          name="staffId"
+          [(ngModel)]="draft.staffId"
+          required
+        >
+          <option [ngValue]="null">Choose staff in this office</option>
+          <option *ngFor="let option of options" [ngValue]="option.id">{{option.displayName}}</option></select
+        ><input *ngIf="mode === 'edit'" class="bc-input" [value]="chosenStaff" readonly /><small *ngIf="mode === 'edit'"
+          >The assigned staff member is retained when editing.</small
+        ></label
+      ><label class="bc-field"
+        >Notes<input class="bc-input" name="description" [(ngModel)]="draft.description" maxlength="100" /><small
+          >{{draft.description.length}} / 100 characters</small
+        ></label
+      ><label class="bc-field"
+        >Start date *<input
+          class="bc-input"
+          name="startDate"
+          type="date"
+          [(ngModel)]="draft.startDate"
+          required /></label
+      ><label class="bc-field"
+        >End date *<input
+          class="bc-input"
+          name="endDate"
+          type="date"
+          [(ngModel)]="draft.endDate"
+          [min]="draft.startDate"
+          required /></label
+      ><label class="cashier-check"
+        ><input name="isFullDay" type="checkbox" [(ngModel)]="draft.isFullDay" /> Full-day assignment</label
+      >
+      <div class="cashier-time" *ngIf="!draft.isFullDay">
+        <label class="bc-field"
+          >Start time *<input
+            class="bc-input"
+            name="startTime"
+            type="time"
+            [(ngModel)]="draft.startTime"
+            required /></label
+        ><label class="bc-field"
+          >End time *<input class="bc-input" name="endTime" type="time" [(ngModel)]="draft.endTime" required /></label
+        ><small>Use 24-hour local office time. End time must be later on the same day.</small>
+      </div>
+    </fieldset>
+    <p *ngIf="!valid && canSave" class="cashier-hint">
+      Complete required fields and use valid, ordered dates and working hours.
+    </p>
+    <div class="cashier-footer">
+      <button type="button" class="bc-button bc-button-secondary" [disabled]="locked" (click)="discard()">
+        <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon>Discard changes</button
+      ><button type="submit" class="bc-button bc-button-primary" [disabled]="!valid || !dirty || locked">
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{saving ? 'Saving…' : 'Review assignment'}}
+      </button>
+    </div>
+  </form>
+  <section *ngIf="loaded && canRead && mode === 'view'" class="bc-panel">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Assignment details</h2>
+        <p>Assignment {{id}} · Staff {{draft.staffId}}</p>
+      </div>
+      <div class="cashier-actions">
+        <a *ngIf="canEdit" class="bc-button bc-button-primary" [routerLink]="['edit']"
+          ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit assignment</a
+        ><button
+          *ngIf="canDelete"
+          type="button"
+          class="bc-button bc-button-secondary"
+          [disabled]="locked"
+          (click)="remove(removeReview)"
+        >
+          <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Remove assignment
+        </button>
+      </div>
+    </div>
+    <dl class="cashier-details">
+      <dt>Staff member</dt>
+      <dd>{{staffName}}</dd>
+      <dt>Office / teller</dt>
+      <dd>{{officeName}} · {{tellerName}}</dd>
+      <dt>Start date</dt>
+      <dd>{{draft.startDate | dateFormat}}</dd>
+      <dt>End date</dt>
+      <dd>{{draft.endDate | dateFormat}}</dd>
+      <dt>Daily hours</dt>
+      <dd>{{draft.isFullDay ? 'Full day' : draft.startTime + ' – ' + draft.endTime}}</dd>
+      <dt>Notes</dt>
+      <dd>{{draft.description || '—'}}</dd>
+    </dl>
+    <div class="cashier-footer">
+      <div class="cashier-actions">
+        <a class="bc-button bc-button-secondary" [routerLink]="['transactions']"><mifosx-bancro-icon icon="list"></mifosx-bancro-icon>Transaction history</a>
+        <a *ngIf="has('ALLOCATECASHIER_TELLER')" class="bc-button bc-button-primary" [routerLink]="['allocate']"><mifosx-bancro-icon icon="arrow-down"></mifosx-bancro-icon>Allocate cash</a>
+        <a *ngIf="has('SETTLECASHFROMCASHIER_TELLER')" class="bc-button bc-button-secondary" [routerLink]="['settle']"><mifosx-bancro-icon icon="arrow-up"></mifosx-bancro-icon>Settle cash</a>
+      </div>
+    </div>
+  </section>
+</div>
+<ng-template #saveReview let-dialogRef="dialogRef"
+  ><div class="cashier-dialog">
+    <h2>Review cashier assignment</h2>
+    <p>{{officeName}} · {{tellerName}}</p>
+    <dl class="cashier-details">
+      <dt>Staff member</dt>
+      <dd>{{review?.staffName}}</dd>
+      <dt>Assignment dates</dt>
+      <dd>{{review?.startDate | dateFormat}} to {{review?.endDate | dateFormat}}</dd>
+      <dt>Daily hours</dt>
+      <dd>{{review?.isFullDay ? 'Full day' : review?.startTime + ' – ' + review?.endTime}}</dd>
+      <dt>Notes</dt>
+      <dd>{{review?.description || '—'}}</dd>
+    </dl>
+    <p>This saves the staff assignment. No cash is allocated or settled.</p>
+    <div class="cashier-footer">
+      <button type="button" class="bc-button bc-button-secondary" (click)="dialogRef.close(false)">
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Keep editing</button
+      ><button type="button" class="bc-button bc-button-primary" (click)="dialogRef.close(true)">
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Save assignment
+      </button>
+    </div>
+  </div></ng-template
+>
+<ng-template #removeReview let-dialogRef="dialogRef"
+  ><div class="cashier-dialog">
+    <h2>Remove cashier assignment?</h2>
+    <p>
+      Remove {{staffName}} from {{tellerName}} for {{draft.startDate | dateFormat}} to {{draft.endDate | dateFormat}}?
+    </p>
+    <p>The staff record is retained. Existing cash balances may prevent removal.</p>
+    <div class="cashier-footer">
+      <button type="button" class="bc-button bc-button-secondary" (click)="dialogRef.close(false)">
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Keep assignment</button
+      ><button type="button" class="bc-button bc-button-primary" (click)="dialogRef.close(true)">
+        <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Remove assignment
+      </button>
+    </div>
+  </div></ng-template
+>

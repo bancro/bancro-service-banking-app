@@ -1,0 +1,158 @@
+@import "../../../assets/styles/bancro-admin-workspace";
+
+.bc-panel + .bc-panel {
+  margin-top: 22px;
+}
+
+.role-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.role-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  border: 0;
+  margin: 0;
+  padding: 0 22px 24px;
+  min-width: 0;
+}
+
+.role-fields small {
+  color: var(--bancro-muted);
+}
+
+.role-check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.role-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--bancro-brand);
+}
+
+.role-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.role-footer label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.role-footer select {
+  width: 80px;
+}
+
+.role-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  padding: 0 22px 24px;
+  margin: 0;
+}
+
+.role-details dt {
+  color: var(--bancro-muted);
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.role-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.role-dialog {
+  padding: 6px;
+  max-height: 75vh;
+  overflow: auto;
+}
+
+.role-dialog h2 {
+  font-size: 22px;
+  font-weight: 650;
+  margin: 0 0 18px;
+}
+
+.role-dialog p {
+  line-height: 1.6;
+}
+
+.role-dialog .role-footer {
+  padding: 18px 0 0;
+}
+
+.role-dialog .role-fields {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 6px 0 24px;
+}
+
+.role-notice {
+  padding: 18px;
+  border-radius: 12px;
+  background: #f2ecfd;
+}
+
+@media (max-width: 650px) {
+  .role-fields,
+  .role-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.role-full {
+  grid-column: 1 / -1;
+}
+
+.role-guide {
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  background: #f2ecfd;
+}
+
+.role-filter {
+  padding: 0 22px 20px;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 18px;
+}
+
+.role-permission-code {
+  display: block;
+  color: var(--bancro-muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.role-review-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.role-review-table th,
+.role-review-table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--bancro-line);
+  text-align: left;
+}
+
+@media (max-width: 650px) {
+  .role-filter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

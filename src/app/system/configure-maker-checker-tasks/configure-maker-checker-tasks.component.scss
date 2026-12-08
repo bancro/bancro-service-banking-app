@@ -1,40 +1,155 @@
-.displayPermissions {
-  padding-top: 15px;
+@import "../../../assets/styles/bancro-admin-workspace";
+
+:host {
+  display: block;
+  min-width: 0;
 }
 
-span {
-  font-size: 1rem;
+.maker-checker-workspace {
+  width: 100%;
+  min-width: 0;
 }
 
-mat-list-item {
-  cursor: pointer;
+.task-notice {
+  padding: 14px 18px;
+  background: #f4effc;
+  border: 1px solid var(--bancro-line);
+  border-radius: 12px;
 }
 
-.mat-list-base .mat-list-item .mat-list-item-content {
-  cursor: pointer;
+.task-filters {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(220px, 2fr) auto;
+  gap: 18px;
+  padding: 20px 22px;
+  align-items: end;
 }
 
-.active {
-  background-color: #f9fafb;
+.task-count {
+  padding-bottom: 12px;
+  color: var(--bancro-muted);
+  font-size: 12px;
 }
 
-.groupingName {
-  padding: 0 10px;
+.bc-table small {
+  display: block;
+  margin-top: 5px;
+  color: var(--bancro-muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
 }
 
-.listPermission {
-  padding-left: 20px;
+.task-switch {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
 }
 
-.permissionSelected {
-  margin-top: 10px;
-  height: 40px;
+.task-switch input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--bancro-brand);
 }
 
-.inactive {
-  transition: all 0.2s ease-in-out;
+.task-switch input:focus-visible {
+  outline: 2px solid var(--bancro-brand);
+  outline-offset: 3px;
 }
 
-.inactive:hover {
-  transform: scale(1.1);
+.task-modified {
+  border-radius: 6px;
+  padding: 3px 6px;
+  background: #f1eafb;
+  color: #6639b6;
+}
+
+.task-footer,
+.task-save {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-top: 1px solid var(--bancro-line);
+  padding: 16px 22px;
+}
+
+.task-footer,
+.task-save p {
+  font-size: 12px;
+  color: var(--bancro-muted);
+}
+
+.task-save {
+  background: #faf8fe;
+}
+
+.task-empty {
+  text-align: center;
+  padding: 32px;
+}
+
+.task-dialog {
+  padding: 22px;
+  min-width: 0;
+}
+
+.task-dialog h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.task-dialog p {
+  color: var(--bancro-muted);
+  line-height: 1.6;
+}
+
+.task-dialog .bc-actions {
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.task-review-list {
+  max-height: 45vh;
+  overflow-y: auto;
+}
+
+.task-review-row {
+  display: grid;
+  gap: 6px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--bancro-line);
+  overflow-wrap: anywhere;
+}
+
+.task-review-row span {
+  font-size: 12px;
+}
+
+@media (max-width: 700px) {
+  .task-filters {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .task-count {
+    padding: 0;
+  }
+
+  .bc-table {
+    min-width: 540px;
+  }
+
+  .task-footer,
+  .task-save {
+    padding: 14px;
+  }
+
+  .task-dialog {
+    padding: 16px;
+  }
 }

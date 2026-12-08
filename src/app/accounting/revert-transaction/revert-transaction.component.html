@@ -1,31 +1,30 @@
-<div *ngIf="!data.reverted; else reverted">
-
-  <h1 mat-dialog-title>{{ "labels.heading.Revert Transaction" |translate}}</h1>
-  <div mat-dialog-content>
-    <p>{{"labels.text.Revert this transaction?" |translate}}</p>
-     <mat-form-field appearance="outline"  fxFlexFill>
-      <mat-label>{{"labels.inputs.Comments" |translate}}</mat-label>
-      <textarea matInput [formControl]="comments"></textarea>
-    </mat-form-field>
+<section class="entry-dialog">
+  <h2 id="journal-reversal-title">{{ data?.reverted ? 'Transaction reversed' : 'Reverse transaction' }}</h2>
+  <div class="entry-dialog-body">
+    <p *ngIf="!data?.reverted">
+      Reverse journal transaction <strong>{{ data?.transactionId }}</strong
+      >? This creates offsetting ledger entries.
+    </p>
+    <p *ngIf="data?.reverted">
+      Reversal transaction: <strong>{{ data?.transactionId }}</strong>
+    </p>
+    <label class="bc-field" *ngIf="!data?.reverted"
+      ><span>Comments</span><textarea class="bc-input" rows="4" maxlength="500" [formControl]="comments"></textarea
+      ><small>{{ comments.value?.length || 0 }}/500 characters</small></label
+    >
   </div>
-  <mat-dialog-actions align="end">
-    <button mat-button mat-dialog-close><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{"labels.buttons.No" |translate}}</button>
-    <button mat-button [mat-dialog-close]="{ revert: true, comments: comments.value }"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{"labels.buttons.Yes" |translate}}</button>
-  </mat-dialog-actions>
-
-</div>
-
-<ng-template #reverted>
-
-    <h1 mat-dialog-title>{{ "labels.heading.Transaction Reverted" |translate}}</h1>
-    <div mat-dialog-content>
-      <h4>{{ "labels.heading.Success!" |translate}}</h4>
-      <p>{{"labels.text.Journal entry reverse transaction" |translate}}</p>
-      <p>{{"labels.text.Transaction ID" |translate}}: {{ data.transactionId }}</p>
-    </div>
-    <mat-dialog-actions align="end">
-      <button mat-button mat-dialog-close><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{"labels.buttons.Close" |translate}}</button>
-      <button mat-button [mat-dialog-close]="{ redirect: true }"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> {{"labels.buttons.Redirect to New Transaction" |translate}}</button>
-    </mat-dialog-actions>
-
-</ng-template>
+  <footer class="entry-dialog-actions">
+    <button class="bc-button bc-button-secondary" mat-dialog-close>
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>{{ data?.reverted ? 'Close' : 'Cancel' }}</button
+    ><button
+      class="bc-button bc-button-primary"
+      *ngIf="!data?.reverted"
+      [disabled]="comments.invalid"
+      [mat-dialog-close]="{ revert: true, comments: comments.value }"
+    >
+      <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon>Reverse transaction</button
+    ><button class="bc-button bc-button-primary" *ngIf="data?.reverted" [mat-dialog-close]="{ redirect: true }">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>View reversal
+    </button>
+  </footer>
+</section>

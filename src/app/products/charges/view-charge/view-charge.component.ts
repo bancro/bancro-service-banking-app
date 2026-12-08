@@ -15,12 +15,33 @@ import { DeleteDialogComponent } from '../../../shared/delete-dialog/delete-dial
 @Component({
   selector: 'mifosx-view-charge',
   templateUrl: './view-charge.component.html',
-  styleUrls: ['./view-charge.component.scss']
+  styleUrls: ['./view-charge.component.scss'],
 })
 export class ViewChargeComponent implements OnInit {
-
   /** Charge data. */
   chargeData: any;
+
+  get dueMonthDay(): string {
+    const value = this.chargeData?.feeOnMonthDay;
+    if (!Array.isArray(value) || value.length !== 2) {
+      return '';
+    }
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+    return `${value[1]} ${months[value[0] - 1]}`;
+  }
 
   /**
    * Retrieves the charge data from `resolve`.
@@ -29,33 +50,32 @@ export class ViewChargeComponent implements OnInit {
    * @param {Router} router Router for navigation.
    * @param {MatDialog} dialog Dialog reference.
    */
-  constructor(private productsService: ProductsService,
-              private route: ActivatedRoute,
-              private router: Router,
-              private dialog: MatDialog) {
+  constructor(
+    private productsService: ProductsService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private dialog: MatDialog,
+  ) {
     this.route.data.subscribe((data: { charge: any }) => {
       this.chargeData = data.charge;
     });
   }
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   /**
    * Deletes the charge and redirects to charges.
    */
   deleteCharge() {
     const deleteChargeDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `charge ${this.chargeData.id}` }
+      data: { deleteContext: `charge ${this.chargeData.id}` },
     });
     deleteChargeDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.delete) {
-        this.productsService.deleteCharge(this.chargeData.id)
-          .subscribe(() => {
-            this.router.navigate(['/products/charges']);
-          });
+        this.productsService.deleteCharge(this.chargeData.id).subscribe(() => {
+          this.router.navigate(['/products/charges']);
+        });
       }
     });
   }
-
 }

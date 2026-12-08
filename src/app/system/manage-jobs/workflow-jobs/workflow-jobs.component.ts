@@ -1,8 +1,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { UntypedFormControl } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { forkJoin, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { takeUntil, timeout } from 'rxjs/operators';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
 import { SystemService } from 'app/system/system.service';
@@ -31,6 +31,7 @@ export class WorkflowJobsComponent implements OnInit, OnDestroy {
   error = '';
   notice = '';
   private destroyed = new Subject<void>();
+  private confirmation: MatDialogRef<any>;
   constructor(
     private systemService: SystemService,
     private auth: AuthenticationService,
@@ -61,7 +62,7 @@ export class WorkflowJobsComponent implements OnInit, OnDestroy {
     this.error = '';
     this.systemService
       .getWorkflowJobNames()
-      .pipe(takeUntil(this.destroyed))
+      .pipe(timeout(30000), takeUntil(this.destroyed))
       .subscribe({
         next: (data) => {
           this.jobNameOptions = [...(data.businessJobs || [])].sort((a, b) => a.localeCompare(b));
@@ -99,7 +100,7 @@ export class WorkflowJobsComponent implements OnInit, OnDestroy {
       this.systemService.getWorkflowJobSteps(name),
       this.systemService.getAvailablesJobSteps(name.split('_')[0]),
     ])
-      .pipe(takeUntil(this.destroyed))
+      .pipe(timeout(30000), takeUntil(this.destroyed))
       .subscribe({
         next: ([configured, available]) => {
           this.savedSteps = [...(configured.businessSteps || [])]
@@ -169,28 +170,37 @@ export class WorkflowJobsComponent implements OnInit, OnDestroy {
     }
     const name = this.jobName.value;
     const payload = { businessSteps: this.jobStepsData.map((step, i) => ({ stepName: step.stepName, order: i + 1 })) };
+    const snapshot = JSON.stringify(payload);
     this.pending = true;
-    this.dialog
-      .open(ConfirmationDialogComponent, {
-        width: '560px',
-        maxWidth: '95vw',
-        data: {
-          heading: 'Update workflow',
-          type: 'warning',
-          dialogContext:
-            'Submit the ' + payload.businessSteps.length + ' configured steps for ' + name + ' in the displayed order',
-        },
-      })
+    this.confirmation = this.dialog.open(ConfirmationDialogComponent, {
+      width: '560px',
+      maxWidth: '95vw',
+      data: {
+        heading: 'Update workflow',
+        type: 'warning',
+        dialogContext:
+          'Submit the ' + payload.businessSteps.length + ' configured steps for ' + name + ' in the displayed order',
+      },
+    });
+    this.confirmation
       .afterClosed()
       .pipe(takeUntil(this.destroyed))
       .subscribe((response) => {
-        if (!response?.confirm) {
+        if (
+          !response?.confirm ||
+          !this.canUpdate ||
+          this.jobName.value !== name ||
+          snapshot !==
+            JSON.stringify({
+              businessSteps: this.jobStepsData.map((step, i) => ({ stepName: step.stepName, order: i + 1 })),
+            })
+        ) {
           this.pending = false;
           return;
         }
         this.systemService
           .putWorkflowJobSteps(name, payload)
-          .pipe(takeUntil(this.destroyed))
+          .pipe(timeout(30000), takeUntil(this.destroyed))
           .subscribe({
             next: () => {
               this.pending = false;
@@ -209,5 +219,6 @@ export class WorkflowJobsComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroyed.next();
     this.destroyed.complete();
+    this.confirmation?.close(false);
   }
 }

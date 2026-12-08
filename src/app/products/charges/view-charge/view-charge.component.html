@@ -5,12 +5,13 @@
       <div>
         <p class="eyebrow">PRODUCT CONFIGURATION</p>
         <h2>{{ chargeData.name }}</h2>
-        <p>{{ chargeData.chargeAppliesTo?.value }} &middot; {{ chargeData.penalty ? "Penalty" : "Charge" }}</p>
+        <p>{{ chargeData.chargeAppliesTo?.value }} &middot; {{ chargeData.penalty ? 'Penalty' : 'Charge' }}</p>
       </div>
     </div>
     <div class="charge-actions">
       <a class="bc-button bc-button-secondary" [routerLink]="['../']"
-        ><mifosx-bancro-icon icon="arrow-left" aria-hidden="true"></mifosx-bancro-icon><span>{{ "Back" | translate }}</span></a
+        ><mifosx-bancro-icon icon="arrow-left" aria-hidden="true"></mifosx-bancro-icon
+        ><span>{{ 'Back' | translate }}</span></a
       >
       <a class="bc-button bc-button-primary" [routerLink]="['edit']" *mifosxHasPermission="'UPDATE_CHARGE'"
         ><mifosx-bancro-icon icon="edit" aria-hidden="true"></mifosx-bancro-icon><span>Edit charge</span></a
@@ -28,11 +29,14 @@
   <div class="charge-layout">
     <aside class="charge-summary">
       <p class="eyebrow">CONFIGURED AMOUNT</p>
-      <strong>{{ chargeData.amount | number: "1.0-6" }}</strong>
+      <strong>{{ chargeData.amount | number: '1.0-6' }}</strong>
       <p>{{ chargeData.chargeCalculationType?.value }} &middot; {{ chargeData.currency?.code }}</p>
       <span class="charge-status" [class.is-active]="chargeData.active"
-        ><mifosx-bancro-icon [icon]="chargeData.active ? 'check-circle' : 'minus-circle'" aria-hidden="true"></mifosx-bancro-icon
-        >{{ chargeData.active ? "Active" : "Inactive" }}</span
+        ><mifosx-bancro-icon
+          [icon]="chargeData.active ? 'check-circle' : 'minus-circle'"
+          aria-hidden="true"
+        ></mifosx-bancro-icon
+        >{{ chargeData.active ? 'Active' : 'Inactive' }}</span
       >
       <p class="summary-note">
         {{ chargeData.chargeTimeType?.value }} &middot; {{ chargeData.chargePaymentMode?.value }}
@@ -50,7 +54,7 @@
         </div>
         <div>
           <dt>Charge type</dt>
-          <dd>{{ chargeData.penalty ? "Penalty" : "Charge" }}</dd>
+          <dd>{{ chargeData.penalty ? 'Penalty' : 'Charge' }}</dd>
         </div>
         <div>
           <dt>Currency</dt>
@@ -80,9 +84,26 @@
           <dt>Fee frequency</dt>
           <dd>{{ chargeData.feeFrequency.value }}</dd>
         </div>
-        <div *ngIf="chargeData.chargeTimeType?.id == 9 && chargeData.feeInterval">
+        <div *ngIf="dueMonthDay">
+          <dt>Due month and day</dt>
+          <dd>{{ dueMonthDay }}</dd>
+        </div>
+        <div *ngIf="chargeData.feeInterval">
           <dt>Frequency interval</dt>
-          <dd>{{ chargeData.feeInterval }}</dd>
+          <dd>
+            {{ chargeData.feeInterval
+            }}{{
+              chargeData.chargeTimeType?.id === 7 ? ' month(s)' : chargeData.chargeTimeType?.id === 11 ? ' week(s)' : ''
+            }}
+          </dd>
+        </div>
+        <div *ngIf="chargeData.minCap != null">
+          <dt>Minimum charge cap</dt>
+          <dd>{{ chargeData.minCap | formatNumber: 'zero' }}</dd>
+        </div>
+        <div *ngIf="chargeData.maxCap != null">
+          <dt>Maximum charge cap</dt>
+          <dd>{{ chargeData.maxCap | formatNumber: 'zero' }}</dd>
         </div>
         <div *ngIf="chargeData.incomeOrLiabilityAccount">
           <dt>Income from charges</dt>
@@ -94,7 +115,7 @@
         </div>
         <div>
           <dt>Status</dt>
-          <dd>{{ chargeData.active ? "Active" : "Inactive" }}</dd>
+          <dd>{{ chargeData.active ? 'Active' : 'Inactive' }}</dd>
         </div>
       </dl>
     </section>

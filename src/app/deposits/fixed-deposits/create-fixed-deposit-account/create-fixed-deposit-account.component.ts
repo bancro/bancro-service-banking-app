@@ -97,7 +97,7 @@ export class CreateFixedDepositAccountComponent {
 
   get fixedDepositAccountFormValid() {
     return (
-      this.fixedDepositAccountDetailsForm.valid &&
+      this.fixedDepositsAccountDetailsStep.canContinue &&
       this.fixedDepositAccountTermsForm.valid &&
       this.fixedDepositAccountSettingsForm.valid
     );

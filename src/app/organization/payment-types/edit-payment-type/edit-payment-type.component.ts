@@ -1,70 +1,23 @@
-/** Angular Imports */
-import { Component, OnInit } from '@angular/core';
-import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
-import { Router, ActivatedRoute } from '@angular/router';
-
-/** Custom Services */
+import { Component } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { OrganizationService } from 'app/organization/organization.service';
-
-/**
- * Edit Payment Type component.
- */
+import { PaymentTypesWorkspaceDirective } from '../payment-types-workspace.directive';
 @Component({
   selector: 'mifosx-edit-payment-type',
-  templateUrl: './edit-payment-type.component.html',
-  styleUrls: ['./edit-payment-type.component.scss']
+  templateUrl: '../payment-types-workspace.html',
+  styleUrls: ['../_payment-types-workspace.scss'],
 })
-export class EditPaymentTypeComponent implements OnInit {
-
-  /** Payment Type form. */
-  paymentTypeForm: UntypedFormGroup;
-  /** Payment Type Data. */
-  paymentTypeData: any;
-
-  /**
-   * Retrieves the payment type data from `resolve`.
-   * @param {FormBuilder} formBuilder Form Builder.
-   * @param {OrganizationService} organizationService Organization Service.
-   * @param {ActivatedRoute} route Activated Route.
-   * @param {Router} router Router for navigation.
-   */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private organizationService: OrganizationService,
-              private router: Router,
-              private route: ActivatedRoute) {
-    this.route.data.subscribe(( data: { paymentType: any }) => {
-      this.paymentTypeData = data.paymentType;
-    });
+export class EditPaymentTypeComponent extends PaymentTypesWorkspaceDirective {
+  mode: 'list' | 'create' | 'edit' = 'edit';
+  constructor(
+    route: ActivatedRoute,
+    service: OrganizationService,
+    router: Router,
+    dialog: MatDialog,
+    auth: AuthenticationService,
+  ) {
+    super(route, service, router, dialog, auth);
   }
-
-  /**
-   * Creates and sets the payment type form.
-   */
-  ngOnInit() {
-    this.createPaymentTypeForm();
-  }
-
-  /**
-   * Creates the payment type form.
-   */
-  createPaymentTypeForm() {
-    this.paymentTypeForm = this.formBuilder.group({
-      'name': [this.paymentTypeData.name, Validators.required],
-      'description': [this.paymentTypeData.description],
-      'isCashPayment': [this.paymentTypeData.isCashPayment],
-      'position': [this.paymentTypeData.position, Validators.required],
-    });
-  }
-
-  /**
-   * Submits the payment type form and updates payment type.
-   * if successful redirects to payment types.
-   */
-  submit() {
-    const paymentType = this.paymentTypeForm.value;
-    this.organizationService.updatePaymentType(this.paymentTypeData.id, paymentType).subscribe(response => {
-      this.router.navigate(['../../'], { relativeTo: this.route });
-    });
-  }
-
 }

@@ -1,0 +1,244 @@
+<div class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION / SCHEDULED DATA</p>
+      <h1>{{title}}<span>.</span></h1>
+      <p>Manage stored queries, destination tables and scheduled execution settings.</p>
+    </div>
+    <div class="adhoc-actions">
+      <a *ngIf="mode==='list' && permission('CREATE')" routerLink="create" class="bc-button bc-button-primary"
+        ><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Create query</a
+      ><a [routerLink]="mode==='list'?'/organization':'/organization/adhoc-query'" class="bc-button bc-button-secondary"
+        ><mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>{{mode==='list'?'Organization':'Query
+        directory'}}</a
+      >
+    </div>
+  </header>
+  <p *ngIf="error" role="alert" class="bc-alert">{{error}}</p>
+  <p *ngIf="notice" role="status" class="bc-alert">{{notice}}</p>
+  <button *ngIf="!loaded" type="button" class="bc-button bc-button-secondary" [disabled]="locked" (click)="reload()">
+    <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Reload
+  </button>
+  <section *ngIf="loaded && mode==='list'" class="bc-panel">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Query directory</h2>
+        <p>{{entries.length}} stored configurations</p>
+      </div>
+      <label class="adhoc-search"
+        >Search queries<input
+          class="bc-input"
+          type="search"
+          name="search"
+          [(ngModel)]="search"
+          (ngModelChange)="page=0"
+          placeholder="Name, table or email"
+      /></label>
+    </div>
+    <div class="table-scroll">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th>
+              <button type="button" class="adhoc-sort" (click)="ascending=!ascending;page=0">
+                <mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>Name
+              </button>
+            </th>
+            <th>Destination table</th>
+            <th>Schedule</th>
+            <th>Status</th>
+            <th>Created by</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of visibleRows">
+            <td><strong>{{row.name}}</strong><small>{{row.email || 'No email stored'}}</small></td>
+            <td>{{row.tableName}}</td>
+            <td>
+              {{frequencyLabel(row.reportRunFrequency)}}<small *ngIf="row.reportRunFrequency===5"
+                >Every {{row.reportRunEvery}} days</small
+              >
+            </td>
+            <td><span class="adhoc-badge" [class.active]="row.isActive">{{row.isActive?'Active':'Inactive'}}</span></td>
+            <td>{{row.createdBy || '—'}}</td>
+            <td>
+              <a [routerLink]="[row.id]" class="bc-button bc-button-secondary" [attr.aria-label]="'View '+row.name"
+                ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>View</a
+              >
+            </td>
+          </tr>
+          <tr *ngIf="!visibleRows.length">
+            <td colspan="6" class="adhoc-empty">No queries match this search.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="adhoc-footer">
+      <span>{{filtered.length}} matching queries · Page {{page+1}} of {{totalPages}}</span>
+      <div class="adhoc-actions">
+        <button
+          type="button"
+          class="bc-button bc-button-secondary"
+          aria-label="Previous page"
+          [disabled]="page===0"
+          (click)="setPage(page-1)"
+        >
+          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
+        ><button
+          type="button"
+          class="bc-button bc-button-secondary"
+          aria-label="Next page"
+          [disabled]="page+1>=totalPages"
+          (click)="setPage(page+1)"
+        >
+          <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+        </button>
+      </div>
+    </div>
+  </section>
+  <ng-container *ngIf="loaded && mode!=='list'"
+    ><p *ngIf="mode!=='view' && !canWrite" class="bc-alert">You do not have permission to save this configuration.</p>
+    <section class="bc-panel">
+      <div class="bc-panel-heading">
+        <div>
+          <h2>Query configuration</h2>
+          <p>Required fields are marked with an asterisk.</p>
+        </div>
+        <div *ngIf="mode==='view'" class="adhoc-actions">
+          <a *ngIf="permission('UPDATE')" routerLink="edit" class="bc-button bc-button-primary"
+            ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit</a
+          ><button
+            *ngIf="permission('DELETE')"
+            type="button"
+            class="bc-button bc-button-secondary"
+            [disabled]="locked"
+            (click)="remove(removeDialog)"
+          >
+            <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Remove
+          </button>
+        </div>
+      </div>
+      <fieldset class="adhoc-fields" [disabled]="mode==='view'||locked||!canWrite">
+        <label class="bc-field">Name *<input class="bc-input" name="name" [(ngModel)]="name" maxlength="100" /></label
+        ><label class="bc-field"
+          >Destination table *<input class="bc-input" name="tableName" [(ngModel)]="tableName" maxlength="100" /><small
+            >The scheduled job inserts the query results into this table.</small
+          ></label
+        >
+        <label class="bc-field adhoc-wide"
+          >Destination columns *<textarea
+            class="bc-input"
+            name="tableFields"
+            [(ngModel)]="tableFields"
+            [maxlength]="mode==='create'?1000:2000"
+            rows="2"
+          ></textarea
+          ><small>Comma-separated column names, in the same order as the query results.</small></label
+        >
+        <label class="bc-field adhoc-wide"
+          >Query *<textarea
+            class="bc-input adhoc-code"
+            name="query"
+            [(ngModel)]="query"
+            maxlength="2000"
+            rows="6"
+            spellcheck="false"
+          ></textarea>
+        </label>
+        <label class="bc-field"
+          >Email (optional)<input
+            class="bc-input"
+            name="email"
+            type="email"
+            [(ngModel)]="email"
+            maxlength="500"
+          /><small>Stores a contact address. Saving this field does not send an email.</small></label
+        >
+        <label class="bc-field"
+          >Run frequency<select class="bc-input" name="frequency" [(ngModel)]="frequency">
+            <option [ngValue]="null">Every scheduled job run</option>
+            <option *ngFor="let option of frequencies" [ngValue]="option.id">{{frequencyLabel(option.id)}}</option>
+          </select></label
+        >
+        <label *ngIf="frequency===5" class="bc-field"
+          >Run every (days) *<input class="bc-input" name="every" type="number" min="1" step="1" [(ngModel)]="every"
+        /></label>
+        <label class="adhoc-check"
+          ><input name="active" type="checkbox" [(ngModel)]="active" />Active for scheduled execution</label
+        >
+      </fieldset>
+      <div class="adhoc-note">
+        {{active?'Active configurations can write to the destination table when the scheduled job runs.':'Inactive
+        configurations are saved without scheduled execution.'}}
+      </div>
+      <div *ngIf="mode!=='view'" class="adhoc-footer">
+        <div class="adhoc-actions">
+          <a
+            [routerLink]="mode==='create'?'/organization/adhoc-query':['/organization/adhoc-query',record?.id]"
+            class="bc-button bc-button-secondary"
+            *ngIf="!pending"
+            ><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</a
+          ><button
+            *ngIf="mode==='edit'"
+            type="button"
+            class="bc-button bc-button-secondary"
+            [disabled]="locked||!dirty"
+            (click)="discard()"
+          >
+            <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon>Discard changes
+          </button>
+        </div>
+        <button
+          type="button"
+          class="bc-button bc-button-primary"
+          [disabled]="!valid||locked||(mode==='edit'&&!dirty)"
+          (click)="review(reviewDialog)"
+        >
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{pending?'Saving…':'Review and save'}}
+        </button>
+      </div>
+    </section></ng-container
+  >
+</div>
+<ng-template #reviewDialog let-dialogRef="dialogRef"
+  ><div class="adhoc-dialog">
+    <h2>Review ad-hoc query</h2>
+    <dl>
+      <dt>Name</dt>
+      <dd>{{reviewData?.name}}</dd>
+      <dt>Destination</dt>
+      <dd>{{reviewData?.tableName}} ({{reviewData?.tableFields}})</dd>
+      <dt>Schedule</dt>
+      <dd>
+        {{frequencyLabel(reviewData?.reportRunFrequency)}}<span *ngIf="reviewData?.reportRunFrequency===5">
+          · Every {{reviewData?.reportRunEvery}} days</span
+        >
+      </dd>
+      <dt>Status</dt>
+      <dd>{{reviewData?.isActive?'Active':'Inactive'}}</dd>
+    </dl>
+    <pre>{{reviewData?.query}}</pre>
+    <p *ngIf="reviewData?.isActive">This enables scheduled writes to the destination table.</p>
+    <div class="adhoc-footer">
+      <button type="button" class="bc-button bc-button-secondary" (click)="dialogRef.close(false)">
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Keep editing</button
+      ><button type="button" class="bc-button bc-button-primary" (click)="dialogRef.close(true)">
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Save configuration
+      </button>
+    </div>
+  </div></ng-template
+>
+<ng-template #removeDialog let-dialogRef="dialogRef"
+  ><div class="adhoc-dialog">
+    <h2>Remove ad-hoc query?</h2>
+    <p>Remove {{name}} from the query directory. Existing destination-table records are retained.</p>
+    <div class="adhoc-footer">
+      <button type="button" class="bc-button bc-button-secondary" (click)="dialogRef.close(false)">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Keep query</button
+      ><button type="button" class="bc-button bc-button-primary" (click)="dialogRef.close(true)">
+        <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Remove query
+      </button>
+    </div>
+  </div></ng-template
+>

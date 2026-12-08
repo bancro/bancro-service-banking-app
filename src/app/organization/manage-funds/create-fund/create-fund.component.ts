@@ -1,53 +1,25 @@
-import { Component, OnInit } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { OrganizationService } from 'app/organization/organization.service';
-
+import { ConfigurationWizardService } from 'app/configuration-wizard/configuration-wizard.service';
+import { FundsWorkspaceDirective } from '../funds-workspace.directive';
 @Component({
   selector: 'mifosx-create-fund',
-  templateUrl: './create-fund.component.html',
-  styleUrls: ['./create-fund.component.scss']
+  templateUrl: '../funds-workspace.html',
+  styleUrls: ['../_funds-workspace.scss'],
 })
-export class CreateFundComponent implements OnInit {
-
-  /** Charge form. */
-  fundForm: UntypedFormGroup;
-
-  /**
-   * Retrieves the charge data from `resolve`.
-   * @param {ProductsService} productsService Products Service.
-   * @param {FormBuilder} formBuilder Form Builder.
-   * @param {ActivatedRoute} route Activated Route.
-   * @param {Router} router Router for navigation.
-   */
-  constructor(private organizationService: OrganizationService,
-              private formBuilder: UntypedFormBuilder,
-              private router: Router,
-              private route: ActivatedRoute) {
+export class CreateFundComponent extends FundsWorkspaceDirective {
+  mode: 'list' | 'create' | 'edit' | 'view' = 'create';
+  constructor(
+    route: ActivatedRoute,
+    service: OrganizationService,
+    router: Router,
+    dialog: MatDialog,
+    auth: AuthenticationService,
+    wizard: ConfigurationWizardService,
+  ) {
+    super(route, service, router, dialog, auth, wizard);
   }
-
-  ngOnInit() {
-    this.createFundForm();
-  }
-
-  /**
-   * Edit Fund form.
-   */
-  createFundForm() {
-    this.fundForm = this.formBuilder.group({
-      'name': ['', Validators.required],
-      'externalId': ['']
-    });
-  }
-
-
-  submit() {
-    const payload = this.fundForm.getRawValue();
-    this.organizationService.createFund(payload)
-      .subscribe((response: any) => {
-        this.router.navigate(['../'], { relativeTo: this.route });
-      });
-  }
-
-
 }

@@ -78,11 +78,22 @@ describe('Global configuration native editor', () => {
     });
   });
   it('rejects negative, fractional and unsafe numbers', () => {
-    for (const value of [-1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+    for (const value of [-1, 1.5, 2147483648, Number.MAX_SAFE_INTEGER + 1]) {
       change('value', value);
       component.submit();
     }
     expect(service.updateConfiguration).not.toHaveBeenCalled();
+  });
+  it('rejects text beyond the persisted limit without sending a request', () => {
+    change('stringValue', 'x'.repeat(101));
+    component.submit();
+    expect(service.updateConfiguration).not.toHaveBeenCalled();
+    expect(component.configurationForm.get('stringValue').invalid).toBe(true);
+  });
+  it('clears an optional number using null', () => {
+    change('value', '');
+    component.submit();
+    expect(service.updateConfiguration).toHaveBeenCalledWith(9, { value: null });
   });
   it('blocks unsupported date clearing and unchanged submissions', () => {
     component.submit();

@@ -1,0 +1,140 @@
+<div class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION / OFFICE DETAILS</p>
+      <h1>{{title}}<span>.</span></h1>
+      <p class="bc-subtitle">Maintain the office identity, opening date and place in your organization.</p>
+    </div>
+    <div class="office-actions">
+      <button type="button" class="bc-button bc-button-secondary" [disabled]="pending||confirming" (click)="back()">
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Office directory</button
+      ><button
+        type="button"
+        *ngIf="mode!=='create'"
+        class="bc-button bc-button-secondary"
+        [disabled]="pending||confirming||loading||(dirty&&!uncertain&&!notice)"
+        (click)="refresh()"
+      >
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh</button
+      ><button type="button" *ngIf="mode==='view'&&canSave" class="bc-button bc-button-primary" (click)="edit()">
+        <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit office
+      </button>
+    </div>
+  </header>
+  <p role="alert" class="bc-alert" *ngIf="error">{{error}}</p>
+  <p role="status" class="office-notice" *ngIf="notice">{{notice}}</p>
+  <p role="status" *ngIf="loading">Loading office…</p>
+  <aside class="office-notice" *ngIf="guide.showOfficeForm">
+    <strong>Office setup</strong>
+    <p>Complete the office details, or continue to currency setup.</p>
+    <button type="button" class="bc-button bc-button-secondary" [disabled]="locked||dirty" (click)="continueSetup()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>Continue setup
+    </button>
+  </aside>
+  <section class="bc-panel" *ngIf="loaded">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>{{mode==='view'?'Office profile':'Office information'}}</h2>
+        <p>{{mode==='view'?'Saved office details':'Required fields are marked with an asterisk.'}}</p>
+      </div>
+    </div>
+    <dl class="office-fields" *ngIf="mode==='view'">
+      <div>
+        <dt>Office name</dt>
+        <dd>{{office.name}}</dd>
+      </div>
+      <div>
+        <dt>Parent office</dt>
+        <dd>{{office.parentName||'Head office'}}</dd>
+      </div>
+      <div>
+        <dt>Opened on</dt>
+        <dd>{{saved.openingDate}}</dd>
+      </div>
+      <div>
+        <dt>External ID</dt>
+        <dd>{{saved.externalId||'Not assigned'}}</dd>
+      </div>
+      <div>
+        <dt>Hierarchy name</dt>
+        <dd>{{office.nameDecorated||office.name}}</dd>
+      </div>
+    </dl>
+    <form *ngIf="mode!=='view'" (ngSubmit)="review(reviewDialog)" novalidate>
+      <fieldset class="office-fields" [disabled]="locked||!canSave">
+        <label class="bc-field"
+          >Office name *<input
+            class="bc-input"
+            name="officeName"
+            required
+            maxlength="50"
+            [(ngModel)]="draft.name"
+            (blur)="touched=true"
+          /><small class="bc-alert" *ngIf="touched&&!normalized.name">Enter an office name.</small></label
+        ><label class="bc-field" *ngIf="parentRequired"
+          >Parent office *<select class="bc-input" name="parent" required [(ngModel)]="draft.parentId">
+            <option [ngValue]="null">Choose a parent office</option>
+            <option *ngFor="let parent of parents" [ngValue]="parent.id">{{parent.name}}</option>
+          </select></label
+        ><label class="bc-field"
+          >Opened on *<input
+            class="bc-input"
+            type="date"
+            name="openingDate"
+            required
+            [max]="maxDate"
+            [(ngModel)]="draft.openingDate"
+            (blur)="touched=true"
+          /><small class="bc-alert" *ngIf="touched&&!validDate"
+            >Enter a valid date on or before the business date.</small
+          ></label
+        ><label class="bc-field"
+          >External ID<input class="bc-input" name="externalId" maxlength="100" [(ngModel)]="draft.externalId"
+        /></label>
+      </fieldset>
+      <div class="office-footer">
+        <p *ngIf="!canSave">You have read-only access to these office details.</p>
+        <div class="office-actions">
+          <button type="button" class="bc-button bc-button-secondary" [disabled]="locked||!dirty" (click)="discard()">
+            <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon>Discard changes</button
+          ><button type="submit" class="bc-button bc-button-primary" [disabled]="locked||!canSave||!valid||!dirty">
+            <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Review office
+          </button>
+        </div>
+      </div>
+    </form>
+  </section>
+</div>
+<ng-template #reviewDialog
+  ><div class="office-dialog">
+    <h2>Review office details</h2>
+    <dl class="office-fields">
+      <div>
+        <dt>Office name</dt>
+        <dd>{{normalized.name}}</dd>
+      </div>
+      <div>
+        <dt>Parent office</dt>
+        <dd>{{parentLabel(draft.parentId)}}</dd>
+      </div>
+      <div>
+        <dt>Opened on</dt>
+        <dd>{{draft.openingDate}}</dd>
+      </div>
+      <div>
+        <dt>External ID</dt>
+        <dd>{{normalized.externalId||'Not assigned'}}</dd>
+      </div>
+    </dl>
+    <p *ngIf="mode==='edit'&&draft.parentId!==saved.parentId">
+      This change moves the office within the organization hierarchy.
+    </p>
+    <div class="office-footer">
+      <button type="button" class="bc-button bc-button-secondary" (click)="closeReview(false)">
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Keep editing</button
+      ><button type="button" class="bc-button bc-button-primary" (click)="closeReview(true)">
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{mode==='create'?'Create office':'Save changes'}}
+      </button>
+    </div>
+  </div></ng-template
+>

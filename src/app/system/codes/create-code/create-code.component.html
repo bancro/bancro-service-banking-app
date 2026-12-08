@@ -1,43 +1,71 @@
-<div class="container">
-
-  <mat-card class="shadow-none">
-
+<section class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION / LOOKUP VALUES</p>
+      <h1>Create code<span>.</span></h1>
+      <p>Give this group of form choices a clear, unique name.</p>
+    </div>
+  </header>
+  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+  <p class="code-notice" role="status" *ngIf="notice">{{ notice }}</p>
+  <section class="bc-panel">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Code details</h2>
+        <p>Names can contain up to 100 characters.</p>
+      </div>
+    </header>
     <form [formGroup]="codeForm" (ngSubmit)="submit()">
-
-      <mat-card-content>
-
-          <div #codeFormRef fxLayout="column">
-
-             <mat-form-field appearance="outline" >
-              <mat-label>Code Name</mat-label>
-              <input matInput required formControlName="name">
-              <mat-error *ngIf="codeForm.controls.name.hasError('required')">
-                Code Name is <strong>required</strong>
-              </mat-error>
-            </mat-form-field>
-
-          </div>
-
-      </mat-card-content>
-
-      <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-        <button mat-raised-button color="primary" [disabled]="!codeForm.valid" *mifosxHasPermission="'CREATE_CODE'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
-      </mat-card-actions>
-
+      <div class="code-form-fields" #codeFormRef>
+        <label class="bc-field"
+          ><span>Code name *</span
+          ><input
+            class="bc-input"
+            formControlName="name"
+            maxlength="100"
+            [attr.disabled]="pending || notice || !canSave ? '' : null"
+          /><small class="code-error" *ngIf="codeForm.get('name').touched && codeForm.get('name').invalid"
+            >Enter a name of up to 100 characters.</small
+          ></label
+        >
+        <p *ngIf="!canSave" role="status">This code cannot be changed with your current access.</p>
+      </div>
+      <footer class="code-form-actions">
+        <button type="button" class="bc-button bc-button-secondary" (click)="cancel()" [disabled]="pending">
+          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+        ><button
+          type="submit"
+          class="bc-button bc-button-primary"
+          [disabled]="pending || notice || !canSave || codeForm.invalid"
+        >
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Saving…' : 'Save code' }}
+        </button>
+      </footer>
     </form>
-
-  </mat-card>
-
-</div>
-
+  </section>
+</section>
 <ng-template #templateCodeFormRef let-data let-popover="popover">
   <h2>Create Code</h2>
-  <p class="mw400">To create code, click on create code and enter the code name.<br> For more details click: <a href="https://mifosforge.jira.com/wiki/spaces/docs/pages/67895350/Manage+Codes" target="_blank">Manage Codes</a></p>
+  <p class="mw400">
+    To create code, click on create code and enter the code name.<br />
+    For more details click:
+    <a href="https://mifosforge.jira.com/wiki/spaces/docs/pages/67895350/Manage+Codes" target="_blank">Manage Codes</a>
+  </p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close</button>
-    <button mat-raised-button color="primary" (click)="popover.close()"><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon> Create Code</button>
-    <button mat-raised-button color="primary" (click)="popover.close();previousStep()"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close();nextStep()"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next</button>
+    <button
+      class="bc-button bc-button-secondary"
+      (click)="popover.close(); configurationWizardService.closeConfigWizard()"
+    >
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
+    </button>
+    <button class="bc-button bc-button-primary" (click)="popover.close()">
+      <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon> Create Code
+    </button>
+    <button class="bc-button bc-button-primary" (click)="popover.close(); previousStep()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button class="bc-button bc-button-primary" (click)="popover.close(); nextStep()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>

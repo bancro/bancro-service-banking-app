@@ -11,21 +11,20 @@ import { Observable } from 'rxjs';
  * Accounting service.
  */
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AccountingService {
-
   /**
    * @param {HttpClient} http Http Client to send requests.
    */
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
   /**
    * @returns {Observable<any>} Offices data ordered by id.
    */
   getOffices(): Observable<any> {
     const httpParams = new HttpParams().set('orderBy', 'id');
-    return  this.http.get('/offices', { params: httpParams });
+    return this.http.get('/offices', { params: httpParams });
   }
 
   /**
@@ -66,10 +65,7 @@ export class AccountingService {
    * @returns {Observable<any>} GL Accounts.
    */
   getGlAccounts(): Observable<any> {
-    const httpParams = new HttpParams()
-      .set('manualEntriesAllowed', 'true')
-      .set('usage', '1')
-      .set('disabled', 'false');
+    const httpParams = new HttpParams().set('manualEntriesAllowed', 'true').set('usage', '1').set('disabled', 'false');
     return this.http.get(`/glaccounts`, { params: httpParams });
   }
 
@@ -78,9 +74,7 @@ export class AccountingService {
    * @returns {Observable<any>} Journal Entries.
    */
   getJournalEntry(transactionId: string): Observable<any> {
-    const httpParams = new HttpParams()
-      .set('transactionId', transactionId)
-      .set('transactionDetails', 'true');
+    const httpParams = new HttpParams().set('transactionId', transactionId).set('transactionDetails', 'true');
     return this.http.get(`/journalentries`, { params: httpParams });
   }
 
@@ -174,8 +168,11 @@ export class AccountingService {
    * @param {string} officeId Office ID to retrive opening balances accounts for.
    * @returns {Observable<any>}
    */
-  retrieveOpeningBalances(officeId: string): Observable<any> {
-    const httpParams = new HttpParams().set('officeId', officeId);
+  retrieveOpeningBalances(officeId: string, currencyCode?: string): Observable<any> {
+    let httpParams = new HttpParams().set('officeId', officeId);
+    if (currencyCode) {
+      httpParams = httpParams.set('currencyCode', currencyCode);
+    }
     return this.http.get('/journalentries/openingbalance', { params: httpParams });
   }
 
@@ -328,8 +325,8 @@ export class AccountingService {
   /**
    * @returns {Observable<any>} Provisioning entries.
    */
-  getProvisioningEntries(): Observable<any> {
-    return this.http.get('/provisioningentries');
+  getProvisioningEntries(page: number = 0, size: number = 10): Observable<any> {
+    return this.http.get('/provisioningentries', { params: this.provisionPageParams(page, size) });
   }
 
   /**
@@ -366,8 +363,18 @@ export class AccountingService {
    * @param {string} provisioningEntryId Provisioning entry ID of provisioning entry.
    * @returns {Observable<any>} Provisioning entry entries.
    */
-  getProvisioningEntryEntries(provisioningEntryId: string): Observable<any> {
-    const httpParams = new HttpParams().set('entryId', provisioningEntryId);
+  getProvisioningEntryEntries(
+    provisioningEntryId: string,
+    page: number = 0,
+    size: number = 10,
+    filters: any = {},
+  ): Observable<any> {
+    let httpParams = this.provisionPageParams(page, size).set('entryId', provisioningEntryId);
+    for (const key of ['officeId', 'productId', 'categoryId']) {
+      if (filters[key]) {
+        httpParams = httpParams.set(key, String(filters[key]));
+      }
+    }
     return this.http.get('/provisioningentries/entries', { params: httpParams });
   }
 
@@ -375,8 +382,8 @@ export class AccountingService {
    * @param {string} provisioningEntryId Provisioning entry ID of provisioning entry.
    * @returns {Observable<any>} Provisioning journal entries.
    */
-  getProvisioningJournalEntries(provisioningEntryId: string): Observable<any> {
-    const httpParams = new HttpParams().set('entryId', provisioningEntryId);
+  getProvisioningJournalEntries(provisioningEntryId: string, page: number = 0, size: number = 10): Observable<any> {
+    const httpParams = this.provisionPageParams(page, size).set('entryId', provisioningEntryId);
     return this.http.get('/journalentries/provisioning', { params: httpParams });
   }
 
@@ -398,4 +405,9 @@ export class AccountingService {
     return this.http.post(`/provisioningentries/${provisioningEntryId}`, {}, { params: httpParams });
   }
 
+  private provisionPageParams(page: number, size: number): HttpParams {
+    const limit = [10, 25, 50, 100].includes(size) ? size : 10;
+    const offset = Number.isSafeInteger(page) && page >= 0 && Number.isSafeInteger(page * limit) ? page * limit : 0;
+    return new HttpParams().set('limit', String(limit)).set('offset', String(offset));
+  }
 }

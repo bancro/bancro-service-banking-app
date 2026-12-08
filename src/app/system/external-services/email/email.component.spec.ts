@@ -48,7 +48,7 @@ describe('Email settings overview', () => {
   });
   it('explains delivery is not confirmed by saved configuration', () => {
     expect(fixture.nativeElement.textContent).toContain('Saved settings do not confirm delivery');
-    expect(fixture.nativeElement.textContent).toContain('not connected yet');
+    expect(fixture.nativeElement.textContent).toContain('connect it to a completed action');
   });
   it('hides edit for read-only roles', () => {
     permissions = ['READ_externalServiceConfiguration'];

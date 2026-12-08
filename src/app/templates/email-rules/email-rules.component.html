@@ -1,0 +1,213 @@
+<section class="email-rules">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">OPERATIONS / COMMUNICATIONS</p>
+      <h1>Email rules<span>.</span></h1>
+      <p>Connect a completed action to a customer email template.</p>
+    </div>
+    <div class="rule-actions">
+      <a class="bc-button bc-button-secondary" routerLink="/templates/email-deliveries"
+        ><mifosx-bancro-icon icon="envelope"></mifosx-bancro-icon>Delivery history</a
+      >
+      <a class="bc-button bc-button-secondary" routerLink="/templates"
+        ><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon>Templates</a
+      ><a class="bc-button bc-button-secondary" routerLink="/system/external-services/email"
+        ><mifosx-bancro-icon icon="cog"></mifosx-bancro-icon>Email settings</a
+      ><button
+        class="bc-button bc-button-primary"
+        type="button"
+        *ngIf="can('CREATE') && !editorOpen"
+        (click)="edit()"
+        [disabled]="loading || pending"
+      >
+        <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>New rule
+      </button>
+    </div>
+  </header>
+  <p class="rule-notice" role="status" *ngIf="notice">{{ notice }}</p>
+  <p class="rule-error" role="alert" *ngIf="error">{{ error }}</p>
+  <section class="bc-panel" *ngIf="editorOpen">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>{{ editingId ? 'Edit email rule' : 'Create an email rule' }}</h2>
+        <p>
+          Saved rules use a copy of the selected template. Editing the template later does not change an enabled rule.
+        </p>
+      </div>
+    </header>
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <fieldset class="rule-fields" [disabled]="pending">
+        <legend class="sr-only">Email rule details</legend>
+        <label class="bc-field"
+          ><span>Rule name *</span><input formControlName="campaignName" maxlength="100" required
+        /></label>
+        <label class="bc-field"
+          ><span>After this action *</span
+          ><select formControlName="businessRuleId" required>
+            <option [ngValue]="null">Choose an action</option>
+            <option *ngFor="let action of actions" [ngValue]="action.reportId">
+              {{ action.reportName.replace(' - Email', '') }}
+            </option>
+          </select></label
+        >
+        <label class="bc-field"
+          ><span>Email template *</span
+          ><select formControlName="templateId" required>
+            <option [ngValue]="null">Choose an email template</option>
+            <option *ngFor="let template of templates" [ngValue]="template.id">{{ template.name }}</option></select
+          ><small *ngIf="!templates.length"
+            >Create a template with type Email in the template library first.</small
+          ></label
+        >
+        <label class="bc-field"
+          ><span>Email subject *</span><input formControlName="emailSubject" maxlength="50" required /><small
+            >Up to 50 characters.</small
+          ></label
+        >
+      </fieldset>
+      <div class="rule-recipient">
+        <mifosx-bancro-icon icon="user"></mifosx-bancro-icon>
+        <div>
+          <strong>Recipient: related customer</strong>
+          <p>The rule uses the email address registered on the customer attached to the loan.</p>
+        </div>
+      </div>
+      <section class="rule-preview" *ngIf="selectedTemplate">
+        <h3>Template preview</h3>
+        <p>Customer fields are filled when the action completes.</p>
+        <mifosx-email-preview [html]="selectedTemplate.text"></mifosx-email-preview>
+      </section>
+      <footer class="rule-actions rule-footer">
+        <button type="button" class="bc-button bc-button-secondary" (click)="cancel()" [disabled]="pending">
+          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+        ><button type="submit" class="bc-button bc-button-primary" [disabled]="pending || form.invalid">
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Saving…' : 'Save draft' }}
+        </button>
+      </footer>
+    </form>
+  </section>
+  <section class="bc-panel" *ngIf="!editorOpen" [attr.aria-busy]="loading">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Action rules</h2>
+        <p>{{ filtered.length }} matching rules</p>
+      </div>
+      <div class="rule-actions">
+        <label class="bc-field"
+          ><span class="sr-only">Search email rules</span
+          ><input
+            type="search"
+            [(ngModel)]="search"
+            (ngModelChange)="pageIndex = 0"
+            placeholder="Search name, action or template" /></label
+        ><button class="bc-button bc-button-secondary" type="button" (click)="load()" [disabled]="loading || pending">
+          <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
+        </button>
+      </div>
+    </header>
+    <p class="rule-empty" *ngIf="loading" role="status">Loading email rules…</p>
+    <div class="rule-scroll" *ngIf="!loading">
+      <table>
+        <thead>
+          <tr>
+            <th>Rule</th>
+            <th>Action</th>
+            <th>Template</th>
+            <th>Recipient</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of rows">
+            <td>
+              <strong>{{ row.campaignName }}</strong
+              ><small>{{ row.emailSubject }}</small>
+            </td>
+            <td>{{ actionLabel(row) }}</td>
+            <td>{{ params(row).templateName || 'Campaign message' }}</td>
+            <td>Related customer</td>
+            <td>
+              <span class="rule-status" [class.enabled]="row.campaignStatus?.id === 300">{{ stateLabel(row) }}</span>
+            </td>
+            <td>
+              <div class="rule-actions">
+                <button
+                  type="button"
+                  class="bc-button bc-button-secondary"
+                  *ngIf="row.campaignStatus?.id !== 300 && can('UPDATE')"
+                  (click)="edit(row)"
+                >
+                  <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit</button
+                ><button
+                  type="button"
+                  class="bc-button bc-button-secondary"
+                  *ngIf="
+                    can(
+                      row.campaignStatus?.id === 300
+                        ? 'CLOSE'
+                        : row.campaignStatus?.id === 600
+                        ? 'REACTIVATE'
+                        : 'ACTIVATE'
+                    )
+                  "
+                  (click)="requestState(row)"
+                >
+                  <mifosx-bancro-icon [icon]="row.campaignStatus?.id === 300 ? 'times' : 'check'"></mifosx-bancro-icon
+                  >{{ row.campaignStatus?.id === 300 ? 'Disable' : 'Enable' }}
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="!rows.length">
+            <td colspan="6" class="rule-empty">
+              {{
+                error
+                  ? 'Rules are unavailable. Use Refresh to try again.'
+                  : 'No matching email rules. Create a draft to link your first action.'
+              }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <mifosx-pagination
+      [length]="filtered.length"
+      [pageIndex]="pageIndex"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="[10, 25, 50]"
+      (page)="pageIndex = $event.pageIndex; pageSize = $event.pageSize"
+    ></mifosx-pagination>
+  </section>
+</section>
+<ng-template #stateDialog
+  ><section class="rule-dialog">
+    <h2>{{ stateCommand === 'close' ? 'Disable' : 'Enable' }} email rule</h2>
+    <p>
+      <strong>{{ stateRule?.campaignName }}</strong>
+    </p>
+    <p>
+      {{
+        stateCommand === 'close'
+          ? 'Future actions will stop creating new messages for this rule. Already queued messages are unchanged.'
+          : 'Future matching actions will queue emails for the related customer. Confirm the template and sender settings before enabling.'
+      }}
+    </p>
+    <label class="bc-field"
+      ><span>Business date *</span><input type="date" [(ngModel)]="stateDate" [disabled]="pending" required
+    /></label>
+    <p class="rule-error" role="alert" *ngIf="stateError">{{ stateError }}</p>
+    <footer class="rule-actions rule-footer">
+      <button type="button" class="bc-button bc-button-secondary" (click)="closeDialog()" [disabled]="pending">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+      ><button
+        type="button"
+        class="bc-button bc-button-primary"
+        (click)="confirmState()"
+        [disabled]="pending || !stateDate"
+      >
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Updating…' : 'Confirm' }}
+      </button>
+    </footer>
+  </section></ng-template
+>

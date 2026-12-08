@@ -10,17 +10,18 @@ import { AuthenticationService } from '../../../core/authentication/authenticati
 @Component({
   selector: 'mifosx-notes-tab',
   templateUrl: './notes-tab.component.html',
-  styleUrls: ['./notes-tab.component.scss']
+  styleUrls: ['./notes-tab.component.scss'],
 })
 export class NotesTabComponent implements OnInit {
-
   entityId: string;
   username: string;
   entityNotes: any;
 
-  constructor(private route: ActivatedRoute,
+  constructor(
+    private route: ActivatedRoute,
     private loansService: LoansService,
-    private authenticationService: AuthenticationService) {
+    private authenticationService: AuthenticationService,
+  ) {
     const savedCredentials = this.authenticationService.getCredentials();
     this.username = savedCredentials.username;
     this.entityId = this.route.parent.snapshot.params['loanId'];
@@ -29,30 +30,28 @@ export class NotesTabComponent implements OnInit {
     });
   }
 
-  ngOnInit() { }
+  ngOnInit() {}
 
-  addNote(noteContent: any) {
+  addNote = (noteContent: any) => {
     this.loansService.createLoanNote(this.entityId, noteContent).subscribe((response: any) => {
       this.entityNotes.push({
         id: response.resourceId,
         createdByUsername: this.username,
         createdOn: new Date(),
-        note: noteContent.note
+        note: noteContent.note,
       });
     });
   }
 
-  editNote(noteId: string, noteContent: any, index: number) {
+  editNote = (noteId: string, noteContent: any, index: number) => {
     this.loansService.editLoanNote(this.entityId, noteId, noteContent).subscribe(() => {
       this.entityNotes[index].note = noteContent.note;
     });
   }
 
-  deleteNote(noteId: string, index: number) {
-    this.loansService.deleteLoanNote(this.entityId, noteId)
-      .subscribe(() => {
-        this.entityNotes.splice(index, 1);
+  deleteNote = (noteId: string, index: number) => {
+    this.loansService.deleteLoanNote(this.entityId, noteId).subscribe(() => {
+      this.entityNotes.splice(index, 1);
     });
   }
-
 }

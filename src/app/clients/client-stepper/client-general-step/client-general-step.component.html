@@ -108,7 +108,7 @@
 
        <mat-form-field appearance="outline"  fxFlex="48%" (click)="incorpValidityTillDateDatePicker.open()">
         <mat-label>Incorporation Validity Till Date</mat-label>
-        <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="incorpValidityTillDateDatePicker" formControlName="incorpValidityTillDate">
+        <input matInput [min]="minDate" [matDatepicker]="incorpValidityTillDateDatePicker" formControlName="incorpValidityTillDate">
         <mat-datepicker-toggle matSuffix [for]="incorpValidityTillDateDatePicker"></mat-datepicker-toggle>
         <mat-datepicker #incorpValidityTillDateDatePicker></mat-datepicker>
       </mat-form-field>
@@ -140,7 +140,7 @@
 
      <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Mobile No</mat-label>
-      <input matInput type="number" formControlName="mobileNo">
+      <input matInput type="tel" inputmode="tel" autocomplete="tel" formControlName="mobileNo">
     </mat-form-field>
 
      <mat-form-field appearance="outline"  fxFlex="48%">

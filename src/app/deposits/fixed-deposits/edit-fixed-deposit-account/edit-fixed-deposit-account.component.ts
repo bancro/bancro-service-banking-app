@@ -99,7 +99,7 @@ export class EditFixedDepositAccountComponent {
    */
   get fixedDepositAccountFormValidAndNotPristine() {
     return (
-      this.fixedDepositAccountDetailsForm.valid &&
+      this.fixedDepositsAccountDetailsStep.canContinue &&
       this.fixedDepositAccountTermsForm.valid &&
       this.fixedDepositAccountSettingsForm.valid &&
       (

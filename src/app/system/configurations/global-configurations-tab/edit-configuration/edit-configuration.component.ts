@@ -41,12 +41,14 @@ export class EditConfigurationComponent implements OnInit, OnDestroy {
           (control: AbstractControl) =>
             control.value == null ||
             control.value === '' ||
-            (Number.isSafeInteger(Number(control.value)) && Number(control.value) >= 0)
+            (Number.isSafeInteger(Number(control.value)) &&
+              Number(control.value) >= 0 &&
+              Number(control.value) <= 2147483647)
               ? null
               : { wholeNumber: true },
         ],
       ],
-      stringValue: [this.configuration.stringValue || ''],
+      stringValue: [this.configuration.stringValue || '', [Validators.maxLength(100)]],
       dateValue: [this.toDateInput(this.configuration.dateValue), [Validators.pattern(/^\d{4}-\d{2}-\d{2}$/)]],
     });
   }
@@ -78,7 +80,11 @@ export class EditConfigurationComponent implements OnInit, OnDestroy {
         return;
       }
       payload[name] =
-        name === 'value' && control.value !== null && control.value !== '' ? Number(control.value) : control.value;
+        name === 'value'
+          ? control.value === null || control.value === ''
+            ? null
+            : Number(control.value)
+          : control.value;
     }
     if (payload.dateValue) {
       payload.locale = 'en';

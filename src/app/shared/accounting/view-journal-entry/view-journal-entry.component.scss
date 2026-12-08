@@ -1,16 +1,54 @@
-table {
-  th {
-    text-align: left;
-    font-weight: 500;
-    padding: 0 0.4rem 0 0;
+@import "../../../../assets/styles/bancro-admin-workspace";
 
-    &.header {
-      text-align: center;
-      padding: 0.4rem 0.4rem 0 0;
-    }
+.entry-dialog {
+  padding: 24px;
+}
+
+.entry-dialog h2 {
+  margin: 0 0 20px;
+  font-size: 22px;
+}
+
+.entry-dialog-body {
+  max-height: 60vh;
+  overflow: auto;
+}
+
+.entry-dialog table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.entry-dialog th,
+.entry-dialog td {
+  text-align: left;
+  vertical-align: top;
+  padding: 12px;
+  border-bottom: 1px solid var(--bancro-line);
+  overflow-wrap: anywhere;
+}
+
+.entry-dialog th {
+  width: 38%;
+  color: var(--bancro-muted);
+  font-weight: 500;
+}
+
+.entry-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+@media (max-width: 500px) {
+  .entry-dialog {
+    padding: 18px;
   }
 
-  td {
-    padding: 0 0.4rem 0 0;
+  .entry-dialog th,
+  .entry-dialog td {
+    padding: 10px 6px;
   }
 }

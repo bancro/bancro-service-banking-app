@@ -1,131 +1,125 @@
-/** Angular Imports */
-import { Component, OnInit, TemplateRef, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort } from '@angular/material/sort';
-import { MatTableDataSource } from '@angular/material/table';
+import { Component, OnDestroy, AfterViewInit, ViewChild, ElementRef, TemplateRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-
-/** Custom Services */
-import { PopoverService } from '../../configuration-wizard/popover/popover.service';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { ConfigurationWizardService } from '../../configuration-wizard/configuration-wizard.service';
-
-/**
- * Financial activity mappings component.
- */
+import { PopoverService } from '../../configuration-wizard/popover/popover.service';
 @Component({
   selector: 'mifosx-financial-activity-mappings',
   templateUrl: './financial-activity-mappings.component.html',
-  styleUrls: ['./financial-activity-mappings.component.scss']
+  styleUrls: ['./financial-activity-mappings.component.scss'],
 })
-export class FinancialActivityMappingsComponent implements OnInit, AfterViewInit {
-
-  /** Financial activity account data. */
-  financialActivityAccountData: any;
-  /** Columns to be displayed in financial activity mappings table. */
-  displayedColumns: string[] = ['financialActivity', 'glAccountName', 'glAccountCode'];
-  /** Data source for financial activity mappings table. */
-  dataSource: MatTableDataSource<any>;
-
-  /** Paginator for financial activity mappings table. */
-  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
-  /** Sorter for financial activity mappings table. */
-  @ViewChild(MatSort, { static: true }) sort: MatSort;
-
-  /* Reference of define mapping button */
+export class FinancialActivityMappingsComponent implements OnDestroy, AfterViewInit {
+  rows: any[] = [];
+  filtered: any[] = [];
+  query = '';
+  page = 0;
+  pageSize = 10;
+  sortField = 'name';
+  ascending = true;
+  private destroyed = new Subject<void>();
+  private timer: ReturnType<typeof setTimeout>;
   @ViewChild('buttonDefineMapping') buttonDefineMapping: ElementRef<any>;
-  /* Template for popover on define mapping button */
   @ViewChild('templateButtonDefineMapping') templateButtonDefineMapping: TemplateRef<any>;
-  /* Reference of Activities table */
   @ViewChild('activitiesTable') activitiesTable: ElementRef<any>;
-  /* Template for popover on Activities table */
   @ViewChild('templateActivitiesTable') templateActivitiesTable: TemplateRef<any>;
-
-  /**
-   * Retrieves the financial activity accounts data from `resolve`.
-   * @param {ActivatedRoute} route Activated Route.
-   * @param {Router} router Router.
-   * @param {ConfigurationWizardService} configurationWizardService ConfigurationWizard Service.
-   * @param {PopoverService} popoverService PopoverService.
-   */
-  constructor(private route: ActivatedRoute,
-              private router: Router,
-              private configurationWizardService: ConfigurationWizardService,
-              private popoverService: PopoverService) {
-    this.route.data.subscribe(( data: { financialActivityAccounts: any }) => {
-      this.financialActivityAccountData = data.financialActivityAccounts;
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    public configurationWizardService: ConfigurationWizardService,
+    private popoverService: PopoverService,
+  ) {
+    route.data.pipe(takeUntil(this.destroyed)).subscribe((data) => {
+      this.rows = (data.financialActivityAccounts || []).map((item: any) => ({
+        ...item,
+        name: (item.financialActivityData?.name || '')
+          .replace(/([a-z])([A-Z])/g, '$1 $2')
+          .replace(/^./, (letter: string) => letter.toUpperCase()),
+        accountName: item.glAccountData?.name || '—',
+        accountCode: item.glAccountData?.glCode || '—',
+      }));
+      this.applyFilter(this.query);
     });
   }
-
-  /**
-   * Sets the financial activity mappings table.
-   */
-  ngOnInit() {
-    this.setFinancialActivityAccounts();
+  showPopover(
+    template: TemplateRef<any>,
+    target: HTMLElement | ElementRef<any>,
+    position: string,
+    backdrop: boolean,
+  ): void {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.popoverService.open(template, target, position, backdrop, {}), 200);
   }
-
-  /**
-   * Initializes the data source, paginator and sorter for financial activity mappings table.
-   */
-  setFinancialActivityAccounts() {
-    this.dataSource = new MatTableDataSource(this.financialActivityAccountData);
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sortingDataAccessor = (financialActivityAccount: any, property: any) => {
-      switch (property) {
-        case 'financialActivity': return financialActivityAccount.financialActivityData.name;
-        case 'glAccountName': return financialActivityAccount.glAccountData.name;
-        case 'glAccountCode': return financialActivityAccount.glAccountData.glCode;
-        default: return financialActivityAccount[property];
-      }
-    };
-    this.dataSource.sort = this.sort;
-  }
-
-  /**
-   * Popover function
-   * @param template TemplateRef<any>.
-   * @param target HTMLElement | ElementRef<any>.
-   * @param position String.
-   * @param backdrop Boolean.
-   */
-  showPopover(template: TemplateRef<any>, target: HTMLElement | ElementRef<any>, position: string, backdrop: boolean): void {
-    setTimeout(() => this.popoverService.open(template, target, position, backdrop, {}), 200);
-  }
-
-  /**
-   * To show popover.
-   */
-  ngAfterViewInit() {
-    if (this.configurationWizardService.showAccountsLinkedPage === true) {
-      setTimeout(() => {
-        this.showPopover(this.templateButtonDefineMapping, this.buttonDefineMapping.nativeElement, 'bottom', true);
-      });
-    }
-
-    if (this.configurationWizardService.showAccountsLinkedList === true) {
-      setTimeout(() => {
-        this.showPopover(this.templateActivitiesTable, this.activitiesTable.nativeElement, 'top', true);
-      });
+  ngAfterViewInit(): void {
+    if (this.configurationWizardService.showAccountsLinkedPage) {
+      this.showPopover(this.templateButtonDefineMapping, this.buttonDefineMapping, 'bottom', true);
+    } else if (this.configurationWizardService.showAccountsLinkedList) {
+      this.showPopover(this.templateActivitiesTable, this.activitiesTable, 'top', true);
     }
   }
-
-  /**
-   * Next Step (Migrate Opening Balances Accounting Page) Configuration Wizard.
-   */
-  nextStep() {
+  nextStep(): void {
     this.configurationWizardService.showAccountsLinkedPage = false;
     this.configurationWizardService.showAccountsLinkedList = false;
     this.configurationWizardService.showMigrateOpeningBalances = true;
     this.router.navigate(['/accounting']);
   }
-
-  /**
-   * Previous Step (Accounts Linked Accounting Page) Configuration Wizard.
-   */
-  previousStep() {
+  previousStep(): void {
     this.configurationWizardService.showAccountsLinkedPage = false;
     this.configurationWizardService.showAccountsLinkedList = false;
     this.configurationWizardService.showAccountsLinked = true;
     this.router.navigate(['/accounting']);
   }
-
+  applyFilter(query: string): void {
+    this.query = query;
+    const term = query.trim().toLowerCase();
+    this.filtered = this.rows.filter((row) =>
+      [row.name, row.accountName, row.accountCode].some((value) =>
+        String(value || '')
+          .toLowerCase()
+          .includes(term),
+      ),
+    );
+    this.page = 0;
+    this.sortRows();
+  }
+  sort(field: string): void {
+    this.ascending = this.sortField === field ? !this.ascending : true;
+    this.sortField = field;
+    this.sortRows();
+  }
+  private sortRows(): void {
+    this.filtered.sort(
+      (a, b) =>
+        String(a[this.sortField] || '').localeCompare(String(b[this.sortField] || ''), undefined, { numeric: true }) *
+        (this.ascending ? 1 : -1),
+    );
+  }
+  get visibleRows(): any[] {
+    return this.filtered.slice(this.page * this.pageSize, (this.page + 1) * this.pageSize);
+  }
+  get start(): number {
+    return this.filtered.length ? this.page * this.pageSize + 1 : 0;
+  }
+  get end(): number {
+    return Math.min((this.page + 1) * this.pageSize, this.filtered.length);
+  }
+  changePageSize(value: string): void {
+    this.pageSize = Number(value);
+    this.page = 0;
+  }
+  previous(): void {
+    if (this.page > 0) {
+      this.page--;
+    }
+  }
+  next(): void {
+    if (this.end < this.filtered.length) {
+      this.page++;
+    }
+  }
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
+    clearTimeout(this.timer);
+  }
 }

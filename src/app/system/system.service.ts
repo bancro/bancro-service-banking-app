@@ -362,7 +362,7 @@ export class SystemService {
    * @return {Observable<any>}
    */
   getDataTable(dataTableName: string): Observable<any> {
-    return this.http.get(`/datatables/${dataTableName}`);
+    return this.http.get(`/datatables/${encodeURIComponent(dataTableName)}`);
   }
 
   /**
@@ -370,7 +370,7 @@ export class SystemService {
    * @return {Observable<any>}
    */
   deleteDataTable(dataTableName: string): Observable<any> {
-    return this.http.delete(`/datatables/${dataTableName}`);
+    return this.http.delete(`/datatables/${encodeURIComponent(dataTableName)}`);
   }
 
   /**
@@ -379,7 +379,7 @@ export class SystemService {
    * @return {Observable<any>}
    */
   updateDataTable(dataTable: any, dataTableName: string): Observable<any> {
-    return this.http.put(`/datatables/${dataTableName}`, dataTable);
+    return this.http.put(`/datatables/${encodeURIComponent(dataTableName)}`, dataTable);
   }
 
   /**

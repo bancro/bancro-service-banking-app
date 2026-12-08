@@ -1,0 +1,126 @@
+@import "../../../assets/styles/bancro-admin-workspace";
+
+.calendar-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.calendar-fields {
+  border: 0;
+  margin: 0;
+  padding: 0 24px 24px;
+  min-width: 0;
+}
+
+.calendar-legend {
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.calendar-day {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 12px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.calendar-day.selected {
+  background: #f6f1ff;
+  border-color: #c8b0f7;
+}
+
+.calendar-extend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  line-height: 1.6;
+}
+
+.calendar-fields input {
+  color: var(--bancro-brand);
+  width: 18px;
+  height: 18px;
+  accent-color: var(--bancro-brand);
+  flex-shrink: 0;
+}
+
+.calendar-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 18px 24px;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.calendar-notice {
+  padding: 18px;
+  border-radius: 12px;
+  background: #f2ecfd;
+}
+
+.calendar-dialog {
+  padding: 6px;
+  max-height: 75vh;
+  overflow: auto;
+}
+
+.calendar-dialog h2 {
+  font-size: 22px;
+  font-weight: 650;
+  margin-bottom: 22px;
+}
+
+.calendar-dialog h3 {
+  font-size: 16px;
+  margin-bottom: 18px;
+}
+
+.calendar-dialog dt {
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+.calendar-dialog dd {
+  margin: 8px 0 20px;
+  line-height: 1.6;
+}
+
+.calendar-dialog p {
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.calendar-dialog .calendar-footer {
+  padding: 18px 0 0;
+}
+
+.calendar-review {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 650px) {
+  .calendar-review {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .calendar-fields {
+    padding: 0 16px 16px;
+  }
+}

@@ -1,42 +1,59 @@
-<div class="container">
-
-  <mat-card class="shadow-none">
-
+<section class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ACCOUNTING / ACTIVITY MAPPINGS</p>
+      <h1>Edit activity mapping<span>.</span></h1>
+      <p>Connect a financial activity to an eligible general-ledger account.</p>
+    </div>
+  </header>
+  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+  <p class="mapping-notice" role="status" *ngIf="notice">{{ notice }}</p>
+  <section class="bc-panel">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Account mapping</h2>
+        <p>Changing the activity clears the previous account selection.</p>
+      </div>
+    </header>
     <form [formGroup]="financialActivityMappingForm" (ngSubmit)="submit()">
-
-      <mat-card-content>
-
-        <div fxLayout="column">
-
-           <mat-form-field appearance="outline" >
-            <mat-label>{{"labels.inputs.Financial Activity" |translate}}</mat-label>
-            <mat-select required formControlName="financialActivityId">
-              <mat-option *ngFor="let financialActivity of financialActivityData" [value]="financialActivity.id">
-                {{ financialActivity.name }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline" >
-            <mat-label>{{"labels.inputs.Account"|translate}}</mat-label>
-            <mat-select required formControlName="glAccountId">
-              <mat-option *ngFor="let glAccount of glAccountData" [value]="glAccount.id">
-                {{ glAccount.name + ' (' + glAccount.glCode + ')' }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-
-        </div>
-
-      </mat-card-content>
-
-      <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{ "labels.buttons.Cancel" | translate}}</button>
-        <button mat-raised-button color="primary" [disabled]="financialActivityMappingForm.pristine" *mifosxHasPermission="'UPDATE_FINANCIALACTIVITYACCOUNT'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{"labels.buttons.Submit" | translate}}</button>
-      </mat-card-actions>
-
+      <fieldset class="mapping-fields" [disabled]="pending || !!notice || !canSave">
+        <label class="bc-field"
+          ><span>Financial activity *</span
+          ><select class="bc-select" formControlName="financialActivityId">
+            <option [ngValue]="null">Choose an activity</option>
+            <option *ngFor="let activity of financialActivityData" [ngValue]="activity.id">
+              {{ label(activity.name) }}
+            </option>
+          </select></label
+        ><label class="bc-field"
+          ><span>GL account *</span
+          ><select class="bc-select" formControlName="glAccountId">
+            <option [ngValue]="null">Choose a compatible account</option>
+            <option *ngFor="let account of glAccountData" [ngValue]="account.id">
+              {{ account.glCode }} · {{ account.name }}
+            </option></select
+          ><small *ngIf="financialActivityMappingForm.value.financialActivityId && !glAccountData.length"
+            >No compatible accounts are available for this activity.</small
+          ></label
+        >
+      </fieldset>
+      <footer class="mapping-footer">
+        <button type="button" class="bc-button bc-button-secondary" [disabled]="pending" (click)="cancel()">
+          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+        ><button
+          type="submit"
+          class="bc-button bc-button-primary"
+          [disabled]="
+            pending ||
+            !!notice ||
+            !canSave ||
+            financialActivityMappingForm.invalid ||
+            !financialActivityMappingForm.dirty
+          "
+        >
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Saving…' : 'Save mapping' }}
+        </button>
+      </footer>
     </form>
-
-  </mat-card>
-
-</div>
+  </section>
+</section>

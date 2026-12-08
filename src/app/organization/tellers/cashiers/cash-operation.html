@@ -1,0 +1,114 @@
+<section class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">Teller / Cash management</p>
+      <h1>{{ title }}</h1>
+      <p>Review the cashier, enter the cash movement and confirm the details.</p>
+    </div>
+    <a class="bc-button bc-button-secondary" [routerLink]="['../']"
+      ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back to cashier</a
+    >
+  </header>
+  <p *ngIf="error" class="cash-message error" role="alert">{{ error }}</p>
+  <p *ngIf="notice" class="cash-message" role="status">{{ notice }}</p>
+  <section class="bc-panel">
+    <header class="bc-panel-heading"><h2>Cashier details</h2></header>
+    <dl class="cash-context">
+      <div>
+        <dt>Office</dt>
+        <dd>{{ cashierData?.officeName || 'Unavailable' }}</dd>
+      </div>
+      <div>
+        <dt>Teller</dt>
+        <dd>{{ cashierData?.tellerName || 'Unavailable' }}</dd>
+      </div>
+      <div>
+        <dt>Cashier</dt>
+        <dd>{{ cashierData?.cashierName || 'Unavailable' }}</dd>
+      </div>
+      <div>
+        <dt>Assignment period</dt>
+        <dd>{{ displayDate(cashierData?.startDate) }} – {{ displayDate(cashierData?.endDate) }}</dd>
+      </div>
+    </dl>
+  </section>
+  <form class="bc-panel" *ngIf="form" [formGroup]="form" (ngSubmit)="reviewSave()">
+    <header class="bc-panel-heading"><h2>Cash movement</h2></header>
+    <p class="cash-hint" *ngIf="!canSave">You do not have permission to submit this cash operation.</p>
+    <fieldset class="cash-fields" [disabled]="locked || !canSave">
+      <label class="bc-field"
+        >Transaction date *<input
+          class="bc-input"
+          type="date"
+          formControlName="txnDate"
+          min="2000-01-01"
+          [max]="maxDate"
+          required
+        /><small>Up to the current business date: {{ maxDate || 'Unavailable' }}</small></label
+      >
+      <label class="bc-field"
+        >Currency *<select class="bc-input" formControlName="currencyCode" required>
+          <option value="">Select currency</option>
+          <option *ngFor="let currency of cashierData?.currencyOptions" [value]="currency.code">
+            {{ currency.code }} — {{ currency.name }}
+          </option>
+        </select></label
+      >
+      <label class="bc-field"
+        >Amount *<input class="bc-input" type="number" step="any" min="0" formControlName="txnAmount" required /><small
+          *ngIf="form.controls.txnAmount.touched && form.controls.txnAmount.invalid"
+          class="cash-invalid"
+          >Enter an amount greater than zero.</small
+        ></label
+      >
+      <label class="bc-field"
+        >Note *<textarea class="bc-input" rows="3" formControlName="txnNote" required></textarea
+        ><small>Describe the cash allocation or settlement.</small></label
+      >
+    </fieldset>
+    <footer class="cash-footer">
+      <a class="bc-button bc-button-secondary" [routerLink]="['../']"
+        ><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</a
+      >
+      <button
+        class="bc-button bc-button-primary"
+        type="submit"
+        *ngIf="canSave"
+        [disabled]="locked || !valid || !!review"
+      >
+        <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon> Review {{ mode === 'allocate' ? 'allocation' : 'settlement'
+        }}
+      </button>
+    </footer>
+  </form>
+  <section *ngIf="review" class="bc-panel" aria-label="Review cash operation">
+    <header class="bc-panel-heading"><h2>Confirm {{ mode === 'allocate' ? 'allocation' : 'settlement' }}</h2></header>
+    <dl class="cash-context">
+      <div>
+        <dt>Cashier</dt>
+        <dd>{{ cashierData.cashierName }}</dd>
+      </div>
+      <div>
+        <dt>Date</dt>
+        <dd>{{ displayDate(review.txnDate) }}</dd>
+      </div>
+      <div>
+        <dt>Amount</dt>
+        <dd>{{ review.currencyCode }} {{ review.txnAmount | number:'1.2-8' }}</dd>
+      </div>
+      <div>
+        <dt>Note</dt>
+        <dd>{{ review.txnNote }}</dd>
+      </div>
+    </dl>
+    <p class="cash-hint">Confirming submits this cash movement. Existing approval requirements still apply.</p>
+    <footer class="cash-footer">
+      <button class="bc-button bc-button-secondary" type="button" [disabled]="locked" (click)="review = null">
+        <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon> Edit details</button
+      ><button class="bc-button bc-button-primary" type="button" (click)="confirm()" [disabled]="locked || !canSave">
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{ saving ? 'Submitting…' : 'Confirm ' + (mode ===
+        'allocate' ? 'allocation' : 'settlement') }}
+      </button>
+    </footer>
+  </section>
+</section>

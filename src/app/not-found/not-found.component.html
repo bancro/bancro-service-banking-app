@@ -1,9 +1,13 @@
-  <div class="not-found-container">
-    <div id="title">404</div>
-    <div id="subtitle" class="f30">{{'not_found_subtitle' | translate}}</div>
-    <div class="back-button m-t-20">
-      <button type="button" (click)="goBack()" mat-raised-button>
-        <mifosx-bancro-icon icon="arrow-left" class="m-r-10"></mifosx-bancro-icon>
-        {{'labels.buttons.Back' | translate}}</button>
-    </div>
+<section class="not-found-container" aria-labelledby="missing-page-title">
+  <span class="page-code">404</span>
+  <h1 id="missing-page-title">Page not found</h1>
+  <p>This page may have moved, or the address may be incorrect. Use the menu to continue your work.</p>
+  <div class="page-actions">
+    <button type="button" class="bc-button" (click)="goBack()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Go back
+    </button>
+    <a class="bc-button bc-button-primary" routerLink="/dashboard">
+      <mifosx-bancro-icon icon="tachometer-alt"></mifosx-bancro-icon>Open Overview
+    </a>
   </div>
+</section>

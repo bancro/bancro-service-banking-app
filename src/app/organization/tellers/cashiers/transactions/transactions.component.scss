@@ -1,79 +1,77 @@
-.content {
-  div {
-    line-height: 3rem;
+@import "../../../../../assets/styles/bancro-admin-workspace";
 
-    &.header {
-      font-weight: 500;
-    }
-  }
+.bc-panel + .bc-panel {
+  margin-top: 20px;
 }
 
-.container {
-  .action-button {
-    margin-left: auto;
-  }
-
-  .search-button {
-    min-width: 30px;
-    margin: 4px;
-  }
-
-  .search-box {
-    display: flex;
-    grid-column-gap: 10px;
-    align-items: center;
-  }
-
-  .search-container {
-    display: flex;
-    align-items: center;
-    position: relative;
-
-    span {
-      position: absolute;
-      left: 10px;
-    }
-  }
-
-  .search {
-    background: #f5f7f9;
-    border: 1px solid #dfe5ec;
-    border-radius: 5px;
-    padding: 4px 16px 4px 30px;
-    max-width: 400px;
-    min-width: 180px;
-    min-height: 32px;
-    width: 100%;
-  }
+.cash-totals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding: 0 24px 24px;
+  margin: 0;
 }
 
-table {
-  border: none;
-
-  tr.select-row:hover {
-    cursor: pointer;
-  }
-
-  tr:nth-child(odd).td {
-    color: #0e0f0c;
-  }
-}
-
-th.mat-header-cell {
-  background-color: #f9fafb;
-  border-bottom-width: 1px;
-  border-color: #eaecf0;
-  color: #0e0f0c;
+.cash-totals dt,
+.bc-table small {
+  color: var(--bancro-muted);
   font-size: 12px;
-  font-weight: 500;
 }
 
-.mat-header-cell {
-  color: #0e0f0c;
-  font-size: 12px;
-  font-weight: 500;
+.cash-totals dd {
+  margin: 8px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
-tr.mat-header-row {
-  height: 50px;
+.cash-number {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.bc-table {
+  min-width: 680px;
+}
+
+.bc-table small {
+  display: block;
+  margin-top: 6px;
+}
+
+.bc-table td:nth-child(3) {
+  max-width: 400px;
+  overflow-wrap: anywhere;
+}
+
+.cash-empty {
+  text-align: center;
+  padding: 24px;
+}
+
+.cash-pagination {
+  padding: 18px 22px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.cash-pagination label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cash-pagination select {
+  width: 80px;
+}
+
+@media (max-width: 650px) {
+  .cash-totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

@@ -1,0 +1,12 @@
+# Provisioning criteria and Fund mapping checkpoint — 7 December 2026
+
+- [x] Four provisioning-criteria routes use the agreed native controls, tables, icons, product selection and category/review/removal popups. Saved arrears categories are ordered by age. Responsive layout checked at 390 px.
+- [x] Corrected create/update/delete permission identifiers, persistent category identifiers, explicit product assignments on updates and return navigation. Empty/invalid ranges, overlaps, negative/nonfinite values, duplicate submissions, approval and uncertain outcomes covered. Fifty-two focused criteria/shell tests pass.
+- [x] Nineteen real criteria API/readback/cleanup checks pass. Browser save persisted the reviewed name, preserved the single selected product and original bands; Cancel preserved category/removal state. Owned criteria removed and original empty directory restored. No provision job or financial posting executed. Images 357–359 (taken before the final 24 px card-spacing adjustment).
+- [x] Fund mapping uses native optional filters, multi-status/product/office selection, correctly mapped Overpaid/Closed labels, range validation, stale-result notice and paginated/sortable aggregate table. It is a read-only loan summary, not an allocation-writing workflow. Existing hidden menu flag is unchanged.
+- [x] Thirty-nine focused Fund mapping/shell tests and sixteen read-only API checks pass. Group counts checked independently against local SQL; status, product/office, date and amount/percentage filters verified. Browser search, stale warning, reset and empty results pass. Mobile document width is 390 px at a 390 px viewport. Images 360–361.
+- [x] Production frontend build, app/spec/HTML checks and scoped styles pass after final changes. No application JAR/WAR built. No actual source-repository edits, commit, merge or push.
+- [ ] Full frontend result before Fund mapping: 1,923 pass / 233 fail (2,156 total), improved from 1,797 pass / 250 fail. Must rerun after the next completed batch; remaining failures are not marked closed.
+- [ ] Remaining administration forms, independent maker/checker workflow and broader permission/regression checks remain open. Surveys and accepted reports remain outside the current scope.
+
+Evidence: logs/criteria-native-results.json, criteria-api-checks.json, fund-search-native-results.json, fund-search-api-checks.json, frontend-regression-failures.json. Backend last full result remains 1,046 passing; no backend code changed in these two form batches.

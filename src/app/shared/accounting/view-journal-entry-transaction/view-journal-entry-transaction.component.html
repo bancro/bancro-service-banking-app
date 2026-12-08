@@ -1,101 +1,155 @@
-<div fxLayout="row" fxLayoutAlign="end" class="container m-b-20" *ngIf="dataSource?.data[0].manualEntry">
-  <button mat-raised-button color="primary" (click)="revertTransaction()" *mifosxHasPermission="'REVERSE_JOURNALENTRY'" [disabled]="dataSource?.data[0].reversed">
-    <span *ngIf="!dataSource.data[0].reversed">
-      <mifosx-bancro-icon icon="undo" class="m-r-10"></mifosx-bancro-icon>Revert Transaction
-    </span>
-    <span *ngIf="dataSource.data[0].reversed">Transaction Reverted</span>
-  </button>
-</div>
-
-<div class="container m-b-20" *ngIf="isViewTransaction()">
-
-    <mat-card class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden" *ngIf="dataSource">
-
-      <mat-card-content>
-
-        <div fxLayout="row wrap" class="content">
-
-          <div fxFlex="25%" fxFlex.lt-md="50%" class="header">
-            Office
-          </div>
-
-          <div fxFlex="25%" fxFlex.lt-md="50%">
-            {{ dataSource.data[0].officeName }}
-          </div>
-
-          <div fxFlex="25%" fxFlex.lt-md="50%" class="header">
-            Transaction Date
-          </div>
-
-          <div fxFlex="25%" fxFlex.lt-md="50%">
-            {{ dataSource.data[0].transactionDate | dateFormat }}
-          </div>
-
-          <div fxFlex="25%" fxFlex.lt-md="50%" class="header">
-            Created By
-          </div>
-
-          <div fxFlex="25%" fxFlex.lt-md="50%">
-            {{ dataSource.data[0].createdByUserName }}
-          </div>
-
-          <div fxFlex="25%" fxFlex.lt-md="50%" class="header">
-            Submitted on
-          </div>
-
-          <div fxFlex="25%" fxFlex.lt-md="50%">
-            {{ dataSource.data[0].submittedOnDate | datetimeFormat }}
-          </div>
-
-        </div>
-
-      </mat-card-content>
-
-    </mat-card>
-
-</div>
-
-<div class="mat-elevation-z8 container" fxLayoutAlign="center" fxLayout="row wrap">
-
-  <table mat-table [dataSource]="dataSource" matSort>
-
-    <ng-container matColumnDef="id">
-      <th mat-header-cell class="center" *matHeaderCellDef mat-sort-header> Entry ID </th>
-      <td mat-cell *matCellDef="let transaction"> {{ transaction.id }} </td>
-    </ng-container>
-
-    <ng-container matColumnDef="glAccountType">
-      <th mat-header-cell class="center" *matHeaderCellDef mat-sort-header> Type </th>
-      <td mat-cell *matCellDef="let transaction"> {{ transaction.glAccountType.value }} </td>
-    </ng-container>
-
-    <ng-container matColumnDef="glAccountCode">
-      <th mat-header-cell class="center" *matHeaderCellDef mat-sort-header> Account Code </th>
-      <td mat-cell *matCellDef="let transaction"> {{ transaction.glAccountCode }} </td>
-    </ng-container>
-
-    <ng-container matColumnDef="glAccountName">
-      <th mat-header-cell class="center" *matHeaderCellDef mat-sort-header> Account Name </th>
-      <td mat-cell *matCellDef="let transaction"> {{ transaction.glAccountName }} </td>
-    </ng-container>
-
-    <ng-container matColumnDef="debit">
-      <th mat-header-cell class="center" *matHeaderCellDef mat-sort-header> Debit </th>
-      <td mat-cell *matCellDef="let transaction"><span *ngIf="transaction.entryType.value === 'DEBIT'"> {{ (transaction.currency.code || transaction.currency.code) }} {{ transaction.amount | formatNumber }} </span></td>
-    </ng-container>
-
-    <ng-container matColumnDef="credit">
-      <th mat-header-cell class="center" *matHeaderCellDef mat-sort-header> Credit </th>
-      <td mat-cell *matCellDef="let transaction"><span *ngIf="transaction.entryType.value === 'CREDIT'"> {{ (transaction.currency.code || transaction.currency.code) }} {{ transaction.amount | formatNumber }} </span></td>
-    </ng-container>
-
-    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns;" (click)="viewJournalEntry(row)" class="select-row"></tr>
-
-  </table>
-
-  <div fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px" class="m-t-15 m-b-15">
-    <button type="button" color="primary" mat-raised-button (click)="goBack()"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</button>
+<section class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ACCOUNTING / TRANSACTION DETAILS</p>
+      <h1>{{ isViewTransfer() ? 'Transfer entries' : 'Journal transaction' }}<span>.</span></h1>
+      <p>{{ transactionId || 'Review the ledger entries below.' }}</p>
+    </div>
+    <div class="bc-actions">
+      <button class="bc-button bc-button-secondary" [disabled]="pending" (click)="goBack()">
+        <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Back</button
+      ><button
+        class="bc-button bc-button-secondary"
+        *ngIf="isViewTransaction()"
+        [disabled]="pending || refreshing"
+        (click)="refresh()"
+      >
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>{{ refreshing ? 'Refreshing…' : 'Refresh' }}</button
+      ><button
+        class="bc-button bc-button-primary"
+        *ngIf="canReverse"
+        [disabled]="pending || refreshing || needsRefresh || !!notice"
+        (click)="revertTransaction()"
+      >
+        <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon>{{ pending ? 'Reversing…' : 'Reverse transaction' }}
+      </button>
+    </div>
+  </header>
+  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+  <div class="journal-notice" role="status" *ngIf="notice">
+    <p>{{ notice }}</p>
+    <button class="bc-button bc-button-secondary" *ngIf="reversalId" (click)="openReversal()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>View reversal
+    </button>
   </div>
-
-</div>
+  <section class="bc-panel" *ngIf="rows.length && isViewTransaction()">
+    <header class="bc-panel-heading">
+      <div><h2>Transaction details</h2></div>
+      <span class="journal-status">{{
+        first.reversed ? 'Reversed' : first.manualEntry ? 'Manual entry' : 'System entry'
+      }}</span>
+    </header>
+    <dl class="journal-details">
+      <div>
+        <dt>Office</dt>
+        <dd>{{ first.officeName || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Transaction date</dt>
+        <dd>{{ first.transactionDate | dateFormat }}</dd>
+      </div>
+      <div>
+        <dt>Created by</dt>
+        <dd>{{ first.createdByUserName || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Submitted on</dt>
+        <dd>{{ first.submittedOnDate | datetimeFormat }}</dd>
+      </div>
+    </dl>
+  </section>
+  <section class="bc-panel">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Ledger entries</h2>
+        <p>{{ rows.length }} entries in this transaction</p>
+      </div>
+    </header>
+    <div class="journal-table-scroll">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th
+              *ngFor="
+                let column of [
+                  ['id', 'Entry'],
+                  ['glAccountCode', 'GL account'],
+                  ['debit', 'Debit'],
+                  ['credit', 'Credit']
+                ]
+              "
+            >
+              <button class="journal-sort" (click)="sort(column[0])">
+                {{ column[1] }}<mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>
+              </button>
+            </th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of visibleRows">
+            <td>
+              <strong>#{{ row.id }}</strong>
+            </td>
+            <td>
+              <strong>{{ row.glAccountCode }} · {{ row.glAccountName }}</strong
+              ><small>{{ row.glAccountType?.value }}</small>
+            </td>
+            <td class="journal-amount">
+              {{ row.entryType?.value === 'DEBIT' ? row.currency?.code : '' }}
+              {{ row.entryType?.value === 'DEBIT' ? (row.amount | formatNumber) : '—' }}
+            </td>
+            <td class="journal-amount">
+              {{ row.entryType?.value === 'CREDIT' ? row.currency?.code : '' }}
+              {{ row.entryType?.value === 'CREDIT' ? (row.amount | formatNumber) : '—' }}
+            </td>
+            <td>
+              <button
+                class="bc-button bc-button-secondary"
+                [attr.aria-label]="'View entry ' + row.id"
+                (click)="viewJournalEntry(row)"
+              >
+                <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="!rows.length">
+            <td colspan="5" class="journal-empty">No journal entries are available for this transaction.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <footer class="journal-footer">
+      <span>{{ start }}–{{ end }} of {{ rows.length }} entries</span>
+      <div class="bc-actions">
+        <label
+          >Rows per page
+          <select
+            class="bc-select"
+            aria-label="Rows per page"
+            [value]="pageSize"
+            (change)="changePageSize($event.target.value)"
+          >
+            <option>10</option>
+            <option>25</option>
+            <option>50</option>
+          </select></label
+        ><button
+          class="bc-button bc-button-secondary"
+          aria-label="Previous page"
+          [disabled]="page === 0"
+          (click)="previous()"
+        >
+          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
+        ><button
+          class="bc-button bc-button-secondary"
+          aria-label="Next page"
+          [disabled]="end >= rows.length"
+          (click)="next()"
+        >
+          <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+        </button>
+      </div>
+    </footer>
+  </section>
+</section>
