@@ -10,6 +10,7 @@
   <section class="bc-panel">
     <div class="bc-panel-heading"><h2>Organization workspace</h2></div>
     <nav class="bc-directory" aria-label="Organization">
+      <div><a class="bc-directory-card" [routerLink]="['loan-originators']" *mifosxHasPermission="'READ_LOAN_ORIGINATOR'"><span class="bc-directory-icon"><mifosx-bancro-icon icon="users"></mifosx-bancro-icon></span><span class="bc-directory-copy"><strong>Loan originators</strong><span>Manage lending partners and application links</span></span><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon></a></div>
       <div #office>
         <a class="bc-directory-card" [routerLink]="['offices']" *mifosxHasPermission="'READ_OFFICE'"
           ><span class="bc-directory-icon"><mifosx-bancro-icon icon="building"></mifosx-bancro-icon></span

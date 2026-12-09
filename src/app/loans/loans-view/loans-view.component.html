@@ -79,6 +79,7 @@
     </div>
   </header>
   <mat-menu #accountMenu="matMenu" class="bancro-loan-action-menu">
+    <a mat-menu-item *mifosxHasPermission="'READ_LOAN_ORIGINATOR'" routerLink="/organization/loan-originators" [queryParams]="{ loanId: loanDetailsData.id }"><mifosx-bancro-icon icon="users"></mifosx-bancro-icon><span>Loan originators</span></a>
     <ng-container *ngFor="let item of buttonConfig.singleButtons">
       <button mat-menu-item *mifosxHasPermission="item.taskPermissionName" (click)="loanAction(item.name)">
         <mifosx-bancro-icon [icon]="item.icon" aria-hidden="true"></mifosx-bancro-icon>

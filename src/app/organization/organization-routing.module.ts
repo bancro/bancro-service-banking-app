@@ -1,3 +1,4 @@
+import { LoanOriginatorsComponent } from './loan-originators/loan-originators.component';
 /** Angular Imports */
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
@@ -114,6 +115,7 @@ const routes: Routes = [
       path: 'organization',
       data: { title: extract('Organization'), breadcrumb: 'Organization' },
       children: [
+        { path: 'loan-originators', component: LoanOriginatorsComponent, data: { title: 'Loan originators', breadcrumb: 'Loan originators' } },
         {
           path: '',
           component: OrganizationComponent
