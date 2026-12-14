@@ -9,6 +9,15 @@
       ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</a
     >
   </header>
+  <section class="bc-panel" aria-label="Tax ledger mappings">
+    <div class="bc-panel-heading"><div><h2>Change ledger mappings</h2>
+      <p>Existing mappings are retained for historical tax transactions and reversals. Create a replacement component to choose different account types or GL accounts, then update the tax group's effective periods.</p>
+    </div>
+      <a class="bc-button bc-button-secondary" [routerLink]="['../../create']" [queryParams]="{ copyFrom: taxComponentData.id }" *mifosxHasPermission="'CREATE_TAXCOMPONENT'">
+        <mifosx-bancro-icon icon="copy"></mifosx-bancro-icon> Create replacement mapping
+      </a>
+    </div>
+  </section>
   <div class="bc-config-container">
     <mat-card class="shadow-none bc-config-card">
       <form [formGroup]="taxComponentForm" (ngSubmit)="submit()">

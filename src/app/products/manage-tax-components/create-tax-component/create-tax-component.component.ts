@@ -1,6 +1,7 @@
-import { finalize } from 'rxjs/operators';
+import { finalize, takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 
@@ -17,8 +18,11 @@ import { Dates } from 'app/core/utils/dates';
   templateUrl: './create-tax-component.component.html',
   styleUrls: ['./create-tax-component.component.scss'],
 })
-export class CreateTaxComponentComponent implements OnInit {
+export class CreateTaxComponentComponent implements OnInit, OnDestroy {
   saving = false;
+  loadingSource = false;
+  replacementSource = '';
+  private readonly destroyed = new Subject<void>();
   saveError = '';
 
   /** Minimum start date allowed. */
@@ -68,6 +72,51 @@ export class CreateTaxComponentComponent implements OnInit {
     this.maxDate = this.settingsService.maxAllowedDate;
     this.createTaxComponentForm();
     this.setConditionalControls();
+    const copyFrom = this.route.snapshot?.queryParamMap?.get('copyFrom');
+    if (copyFrom) {
+      this.loadReplacement(copyFrom);
+    }
+  }
+
+  loadReplacement(sourceId: string): void {
+    if (!/^[1-9][0-9]*$/.test(sourceId)) {
+      this.saveError = 'Tax components / source: choose an existing component before creating replacement mappings.';
+      return;
+    }
+    this.loadingSource = true;
+    this.productsService
+      .getTaxComponent(sourceId)
+      .pipe(
+        takeUntil(this.destroyed),
+        finalize(() => (this.loadingSource = false)),
+      )
+      .subscribe({
+        next: (source: any) => {
+          this.replacementSource = source.name;
+          this.taxComponentForm.patchValue({
+            name: source.name + ' — revised mapping',
+            percentage: source.percentage,
+            debitAccountType: source.debitAccountType?.id || '',
+            creditAccountType: source.creditAccountType?.id || '',
+            startDate: '',
+          });
+          if (source.debitAccountType?.id) {
+            this.taxComponentForm.controls.debitAcountId.setValue(source.debitAccount?.id || '');
+          }
+          if (source.creditAccountType?.id) {
+            this.taxComponentForm.controls.creditAcountId.setValue(source.creditAccount?.id || '');
+          }
+        },
+        error: () => {
+          this.saveError =
+            'Tax components / source: unable to load the existing mapping. Return to the component and retry.';
+        },
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
   }
 
   /**
@@ -137,7 +186,7 @@ export class CreateTaxComponentComponent implements OnInit {
    * if successful redirects to Tax Components.
    */
   submit() {
-    if (this.saving) {
+    if (this.saving || this.loadingSource) {
       return;
     }
     this.taxComponentForm.markAllAsTouched();

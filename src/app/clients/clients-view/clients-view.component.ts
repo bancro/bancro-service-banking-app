@@ -1,6 +1,8 @@
 import { appliesToClientLegalForm } from 'app/core/utils/datatables';
 /** Angular Imports */
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit, OnDestroy } from '@angular/core';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser';
 import { MatDialog } from '@angular/material/dialog';
@@ -20,20 +22,26 @@ import { ClientsService } from '../clients.service';
 @Component({
   selector: 'mifosx-clients-view',
   templateUrl: './clients-view.component.html',
-  styleUrls: ['./clients-view.component.scss']
+  styleUrls: ['./clients-view.component.scss'],
 })
-export class ClientsViewComponent implements OnInit {
+export class ClientsViewComponent implements OnInit, OnDestroy {
   clientViewData: any;
   clientDatatables: any;
   clientImage: any;
+  private readonly destroyed = new Subject<void>();
+  private readonly clientChanged = new Subject<void>();
   clientTemplateData: any;
   openClientMenu = '';
   private clientMenuTrigger: HTMLElement;
 
   get clientSectionGroup(): string {
     const section = this.router.url.split('/')[3]?.split('?')[0];
-    if (['kyc-parties', 'identities', 'documents'].includes(section)) { return 'evidence'; }
-    if (['notes', 'datatables'].includes(section)) { return 'forms'; }
+    if (['kyc-parties', 'identities', 'documents'].includes(section)) {
+      return 'evidence';
+    }
+    if (['notes', 'datatables'].includes(section)) {
+      return 'forms';
+    }
     return 'profile';
   }
 
@@ -44,16 +52,24 @@ export class ClientsViewComponent implements OnInit {
 
   closeClientMenu(restoreFocus: boolean = false): void {
     this.openClientMenu = '';
-    if (restoreFocus) { this.clientMenuTrigger?.focus(); }
+    if (restoreFocus) {
+      this.clientMenuTrigger?.focus();
+    }
   }
 
   @HostListener('document:click', ['$event'])
   onOutsideClientMenu(event: MouseEvent): void {
-    if (!(event.target as HTMLElement).closest('.client-menu-root')) { this.closeClientMenu(); }
+    if (!(event.target as HTMLElement).closest('.client-menu-root')) {
+      this.closeClientMenu();
+    }
   }
 
   @HostListener('document:keydown.escape')
-  onClientMenuEscape(): void { if (this.openClientMenu) { this.closeClientMenu(true); } }
+  onClientMenuEscape(): void {
+    if (this.openClientMenu) {
+      this.closeClientMenu(true);
+    }
+  }
 
   onClientMenuFocusOut(event: FocusEvent): void {
     if (event.relatedTarget && !(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node)) {
@@ -61,30 +77,50 @@ export class ClientsViewComponent implements OnInit {
     }
   }
 
-
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private clientsService: ClientsService,
     private _sanitizer: DomSanitizer,
-    public dialog: MatDialog
-  ) {
-    this.route.data.subscribe((data: { clientViewData: any; clientTemplateData: any; clientDatatables: any }) => {
-      this.clientViewData = data.clientViewData;
-      this.clientDatatables = (data.clientDatatables || []).filter((table: any) =>
-        appliesToClientLegalForm(table, data.clientViewData.legalForm?.id || data.clientViewData.legalFormId || 1)
-      );
-      this.clientTemplateData = data.clientTemplateData;
-    });
-  }
+    public dialog: MatDialog,
+  ) {}
 
   ngOnInit() {
-    this.clientsService.getClientProfileImage(this.clientViewData.id).subscribe(
-      (base64Image: any) => {
-        this.clientImage = this._sanitizer.bypassSecurityTrustResourceUrl(base64Image);
-      },
-      (error: any) => {}
-    );
+    this.route.data
+      .pipe(takeUntil(this.destroyed))
+      .subscribe((data: { clientViewData: any; clientTemplateData: any; clientDatatables: any }) => {
+        const changed = this.clientViewData?.id !== data.clientViewData.id;
+        if (changed) {
+          this.clientChanged.next();
+          this.clientImage = null;
+          this.openClientMenu = '';
+        }
+        this.clientViewData = data.clientViewData;
+        this.clientDatatables = (data.clientDatatables || []).filter((table: any) =>
+          appliesToClientLegalForm(table, data.clientViewData.legalForm?.id || data.clientViewData.legalFormId || 1),
+        );
+        this.clientTemplateData = data.clientTemplateData;
+        if (changed) {
+          this.clientsService
+            .getClientProfileImage(this.clientViewData.id)
+            .pipe(takeUntil(this.clientChanged))
+            .subscribe({
+              next: (base64Image: any) => {
+                this.clientImage = this._sanitizer.bypassSecurityTrustResourceUrl(base64Image);
+              },
+              error: () => {
+                this.clientImage = null;
+              },
+            });
+        }
+      });
+  }
+
+  ngOnDestroy() {
+    this.destroyed.next();
+    this.clientChanged.next();
+    this.destroyed.complete();
+    this.clientChanged.complete();
   }
 
   isActive(): boolean {
@@ -144,21 +180,21 @@ export class ClientsViewComponent implements OnInit {
       case 'Create Standing Instructions':
         const createStandingInstructionsQueryParams: any = {
           officeId: this.clientViewData.officeId,
-          accountType: 'fromsavings'
+          accountType: 'fromsavings',
         };
         this.router.navigate(['standing-instructions/create-standing-instructions'], {
           relativeTo: this.route,
-          queryParams: createStandingInstructionsQueryParams
+          queryParams: createStandingInstructionsQueryParams,
         });
         break;
       case 'View Standing Instructions':
         const viewStandingInstructionsQueryParams: any = {
           officeId: this.clientViewData.officeId,
-          accountType: 'fromsavings'
+          accountType: 'fromsavings',
         };
         this.router.navigate(['standing-instructions/list-standing-instructions'], {
           relativeTo: this.route,
-          queryParams: viewStandingInstructionsQueryParams
+          queryParams: viewStandingInstructionsQueryParams,
         });
         break;
     }
@@ -178,15 +214,21 @@ export class ClientsViewComponent implements OnInit {
    */
   private deleteClient() {
     const deleteClientDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `client with id: ${this.clientViewData.id}` }
+      data: { deleteContext: `client with id: ${this.clientViewData.id}` },
     });
-    deleteClientDialogRef.afterClosed().subscribe((response: any) => {
-      if (response?.delete) {
-        this.clientsService.deleteClient(this.clientViewData.id).subscribe(() => {
-          this.router.navigate(['/clients'], { relativeTo: this.route });
-        });
-      }
-    });
+    deleteClientDialogRef
+      .afterClosed()
+      .pipe(takeUntil(this.clientChanged))
+      .subscribe((response: any) => {
+        if (response?.delete) {
+          this.clientsService
+            .deleteClient(this.clientViewData.id)
+            .pipe(takeUntil(this.clientChanged))
+            .subscribe(() => {
+              this.router.navigate(['/clients'], { relativeTo: this.route });
+            });
+        }
+      });
   }
 
   /**
@@ -194,37 +236,49 @@ export class ClientsViewComponent implements OnInit {
    */
   private unassignStaff() {
     const unAssignStaffDialogRef = this.dialog.open(UnassignStaffDialogComponent);
-    unAssignStaffDialogRef.afterClosed().subscribe((response: { confirm: any }) => {
-      if (response.confirm) {
-        this.clientsService
-          .executeClientCommand(this.clientViewData.id, 'unassignStaff', { staffId: this.clientViewData.staffId })
-          .subscribe(() => {
-            this.reload();
-          });
-      }
-    });
+    unAssignStaffDialogRef
+      .afterClosed()
+      .pipe(takeUntil(this.clientChanged))
+      .subscribe((response: { confirm: any }) => {
+        if (response.confirm) {
+          this.clientsService
+            .executeClientCommand(this.clientViewData.id, 'unassignStaff', { staffId: this.clientViewData.staffId })
+            .pipe(takeUntil(this.clientChanged))
+            .subscribe(() => {
+              this.reload();
+            });
+        }
+      });
   }
 
   /**
    * Shows client signature in a dialog
    */
   private viewSignature() {
-    this.clientsService.getClientDocuments(this.clientViewData.id).subscribe((documents: any) => {
-      const viewSignatureDialogRef = this.dialog.open(ViewSignatureDialogComponent, {
-        width: '560px', maxWidth: 'calc(100vw - 24px)', maxHeight: 'calc(100vh - 24px)',
-        data: {
-          documents: documents,
-          id: this.clientViewData.id
-        }
+    this.clientsService
+      .getClientDocuments(this.clientViewData.id)
+      .pipe(takeUntil(this.clientChanged))
+      .subscribe((documents: any) => {
+        const viewSignatureDialogRef = this.dialog.open(ViewSignatureDialogComponent, {
+          width: '560px',
+          maxWidth: 'calc(100vw - 24px)',
+          maxHeight: 'calc(100vh - 24px)',
+          data: {
+            documents: documents,
+            id: this.clientViewData.id,
+          },
+        });
+        viewSignatureDialogRef
+          .afterClosed()
+          .pipe(takeUntil(this.clientChanged))
+          .subscribe((response: any) => {
+            if (response?.upload) {
+              this.uploadSignature();
+            } else if (response?.delete) {
+              this.deleteSignature();
+            }
+          });
       });
-      viewSignatureDialogRef.afterClosed().subscribe((response: any) => {
-        if (response?.upload) {
-          this.uploadSignature();
-        } else if (response?.delete) {
-          this.deleteSignature();
-        }
-      });
-    });
   }
 
   /**
@@ -232,32 +286,48 @@ export class ClientsViewComponent implements OnInit {
    */
   private uploadSignature() {
     const uploadSignatureDialogRef = this.dialog.open(UploadSignatureDialogComponent, {
-      width: '560px', maxWidth: 'calc(100vw - 24px)', maxHeight: 'calc(100vh - 24px)',
-      data: { clientId: this.clientViewData.id, clientName: this.clientViewData.displayName }
+      width: '560px',
+      maxWidth: 'calc(100vw - 24px)',
+      maxHeight: 'calc(100vh - 24px)',
+      data: { clientId: this.clientViewData.id, clientName: this.clientViewData.displayName },
     });
-    uploadSignatureDialogRef.afterClosed().subscribe((result: { uploaded?: boolean }) => {
-      if (result?.uploaded) { this.reload(); }
-    });
+    uploadSignatureDialogRef
+      .afterClosed()
+      .pipe(takeUntil(this.clientChanged))
+      .subscribe((result: { uploaded?: boolean }) => {
+        if (result?.uploaded) {
+          this.reload();
+        }
+      });
   }
 
   /**
    * Deletes client signature
    */
   private deleteSignature() {
-    this.clientsService.getClientDocuments(this.clientViewData.id).subscribe((documents: any) => {
-      const deleteSignatureDialogRef = this.dialog.open(DeleteSignatureDialogComponent, {
-        data: documents
-      });
-      deleteSignatureDialogRef.afterClosed().subscribe((response: any) => {
-        if (response?.delete) {
-          this.clientsService.deleteClientDocument(this.clientViewData.id, response.id).subscribe(() => {
-            this.reload();
+    this.clientsService
+      .getClientDocuments(this.clientViewData.id)
+      .pipe(takeUntil(this.clientChanged))
+      .subscribe((documents: any) => {
+        const deleteSignatureDialogRef = this.dialog.open(DeleteSignatureDialogComponent, {
+          data: documents,
+        });
+        deleteSignatureDialogRef
+          .afterClosed()
+          .pipe(takeUntil(this.clientChanged))
+          .subscribe((response: any) => {
+            if (response?.delete) {
+              this.clientsService
+                .deleteClientDocument(this.clientViewData.id, response.id)
+                .pipe(takeUntil(this.clientChanged))
+                .subscribe(() => {
+                  this.reload();
+                });
+            } else if (response?.upload) {
+              this.uploadSignature();
+            }
           });
-        } else if (response?.upload) {
-          this.uploadSignature();
-        }
       });
-    });
   }
 
   /**
@@ -265,13 +335,19 @@ export class ClientsViewComponent implements OnInit {
    */
   private captureProfileImage() {
     const captureImageDialogRef = this.dialog.open(CaptureImageDialogComponent);
-    captureImageDialogRef.afterClosed().subscribe((imageURL: string) => {
-      if (imageURL) {
-        this.clientsService.uploadCapturedClientProfileImage(this.clientViewData.id, imageURL).subscribe(() => {
-          this.reload();
-        });
-      }
-    });
+    captureImageDialogRef
+      .afterClosed()
+      .pipe(takeUntil(this.clientChanged))
+      .subscribe((imageURL: string) => {
+        if (imageURL) {
+          this.clientsService
+            .uploadCapturedClientProfileImage(this.clientViewData.id, imageURL)
+            .pipe(takeUntil(this.clientChanged))
+            .subscribe(() => {
+              this.reload();
+            });
+        }
+      });
   }
 
   /**
@@ -279,12 +355,19 @@ export class ClientsViewComponent implements OnInit {
    */
   private uploadProfileImage() {
     const uploadImageDialogRef = this.dialog.open(UploadImageDialogComponent, {
-      width: '560px', maxWidth: 'calc(100vw - 24px)', maxHeight: 'calc(100vh - 24px)',
-      data: { clientId: this.clientViewData.id, clientName: this.clientViewData.displayName }
+      width: '560px',
+      maxWidth: 'calc(100vw - 24px)',
+      maxHeight: 'calc(100vh - 24px)',
+      data: { clientId: this.clientViewData.id, clientName: this.clientViewData.displayName },
     });
-    uploadImageDialogRef.afterClosed().subscribe((result: { uploaded?: boolean }) => {
-      if (result?.uploaded) { this.reload(); }
-    });
+    uploadImageDialogRef
+      .afterClosed()
+      .pipe(takeUntil(this.clientChanged))
+      .subscribe((result: { uploaded?: boolean }) => {
+        if (result?.uploaded) {
+          this.reload();
+        }
+      });
   }
 
   /**
@@ -292,14 +375,20 @@ export class ClientsViewComponent implements OnInit {
    */
   private deleteProfileImage() {
     const deleteClientImageDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `the profile image of ${this.clientViewData.displayName}` }
+      data: { deleteContext: `the profile image of ${this.clientViewData.displayName}` },
     });
-    deleteClientImageDialogRef.afterClosed().subscribe((response: any) => {
-      if (response?.delete) {
-        this.clientsService.deleteClientProfileImage(this.clientViewData.id).subscribe(() => {
-          this.reload();
-        });
-      }
-    });
+    deleteClientImageDialogRef
+      .afterClosed()
+      .pipe(takeUntil(this.clientChanged))
+      .subscribe((response: any) => {
+        if (response?.delete) {
+          this.clientsService
+            .deleteClientProfileImage(this.clientViewData.id)
+            .pipe(takeUntil(this.clientChanged))
+            .subscribe(() => {
+              this.reload();
+            });
+        }
+      });
   }
 }

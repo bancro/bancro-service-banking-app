@@ -193,6 +193,17 @@ for (const mode of ['list', 'detail', 'journal']) {
         expect(row.journalEntry).toBe(false);
         expect(c.canAct(row, 'recreate')).toBe(false);
       });
+      it('recognizes queued journal approval even when the response contains the provision ID', () => {
+        const row = { id: 4, journalEntry: false };
+        c.review(row, 'journal', {} as any);
+        closed.next(true);
+        closed.complete();
+        post.next({ commandId: 5608, resourceId: 4, rollbackTransaction: true });
+        post.complete();
+        expect(c.notice).toContain('Awaiting independent approval');
+        expect(c.canAct(row, 'journal')).toBe(false);
+        expect(row.journalEntry).toBe(false);
+      });
       it('requires successful refresh after an uncertain action', () => {
         const row = { id: 4, journalEntry: false };
         c.review(row, 'journal', {} as any);

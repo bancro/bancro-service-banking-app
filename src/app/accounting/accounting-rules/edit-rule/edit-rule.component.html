@@ -51,17 +51,11 @@
               <option value="listOfAccounts">Accounts matching tags</option>
             </select></label
           >
-          <label
-            class="bc-field"
-            *ngIf="accountingRuleForm.get(side + 'RuleType').value === 'fixedAccount'; else tagSelection"
-            ><span>{{ side === 'debit' ? 'Debit account *' : 'Credit account *' }}</span
-            ><select class="bc-select" [formControlName]="accountField(side)">
-              <option [ngValue]="null">Choose an account</option>
-              <option *ngFor="let account of glAccountData" [ngValue]="account.id">
-                {{ account.glCode }} · {{ account.name }}
-              </option>
-            </select></label
-          >
+          <div class="bc-field" *ngIf="accountingRuleForm.get(side + 'RuleType').value === 'fixedAccount'; else tagSelection">
+            <mifosx-gl-account-select [formControlName]="accountField(side)" [accounts]="glAccountData"
+              [label]="side === 'debit' ? 'Debit account' : 'Credit account'" [required]="true"
+              [locked]="pending || !!notice || !canSave"></mifosx-gl-account-select>
+          </div>
           <ng-template #tagSelection
             ><div>
               <p class="rule-label">{{ side === 'debit' ? 'Debit tags *' : 'Credit tags *' }}</p>

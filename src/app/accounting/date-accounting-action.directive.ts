@@ -29,8 +29,29 @@ export abstract class DateAccountingActionDirective implements OnInit, OnDestroy
     protected auth: AuthenticationService,
   ) {}
   ngOnInit(): void {
-    this.maxDate = closureDate(this.settings.businessDate);
-    this.form = this.fb.group({ date: [this.maxDate, Validators.required], createjournalentries: [false] });
+    // Obtain the effective server date before enabling an accounting request.
+    // A shell/footer refresh can arrive after this component has initialized.
+    this.form = this.fb.group({ date: ['', Validators.required], createjournalentries: [false] });
+    if (!this.canSave) {
+      return;
+    }
+    this.service
+      .getProcessingDate()
+      .pipe(timeout(10000), takeUntil(this.destroyed))
+      .subscribe({
+        next: (result) => {
+          this.maxDate = closureDate(result?.businessDate);
+          if (this.maxDate) {
+            this.form.get('date').setValue(this.maxDate);
+          } else {
+            this.error =
+              this.title + ' / Business date: the server returned an invalid date. Reload before continuing.';
+          }
+        },
+        error: () => {
+          this.error = this.title + ' / Business date: could not confirm the server date. Reload before continuing.';
+        },
+      });
   }
   get title(): string {
     return this.provisioning ? 'Create provisioning entry' : 'Periodic accruals';
@@ -56,7 +77,7 @@ export abstract class DateAccountingActionDirective implements OnInit, OnDestroy
     this.form.markAllAsTouched();
     this.error = '';
     if (this.form.invalid || !this.validDate || typeof this.form.value.createjournalentries !== 'boolean') {
-      this.error = 'Choose a valid date on or before the business date.';
+      this.error = this.title + ' / Date: choose a valid date on or before the business date.';
       return;
     }
     const payload: any = { dateFormat: 'yyyy-MM-dd', locale: this.settings.language.code };
@@ -92,8 +113,17 @@ export abstract class DateAccountingActionDirective implements OnInit, OnDestroy
           )
           .subscribe({
             next: (result: any) => {
+              if (this.provisioning && !result?.resourceId && !result?.commandId) {
+                this.uncertain = true;
+                this.error =
+                  'Create provisioning entry / Result: no provision or approval reference was returned. ' +
+                  'Review the provision list before trying again. Your selections are retained.';
+                return;
+              }
               this.notice = 'Request received. Review the operation status before submitting another request.';
-              if (this.provisioning && result?.resourceId) {
+              if (result?.rollbackTransaction === true) {
+                this.notice = 'Request received for processing or approval. Completion has not been confirmed.';
+              } else if (this.provisioning && result?.resourceId) {
                 this.router.navigate(['/accounting/provisioning-entries/view', result.resourceId]);
               } else if (result?.commandId) {
                 this.notice = 'Request received for processing or approval. Completion has not been confirmed.';
@@ -103,10 +133,30 @@ export abstract class DateAccountingActionDirective implements OnInit, OnDestroy
               this.uncertain = ![400, 401, 403, 404, 409, 422].includes(error?.status);
               this.error = this.uncertain
                 ? 'The outcome is unconfirmed. Review the operation status before trying again. Your date is retained.'
-                : 'The request was rejected. Check the date, accounting setup and your access. Your selections are retained.';
+                : this.rejectionMessage(error);
             },
           });
       });
+  }
+  private rejectionMessage(error: any): string {
+    const body = error?.error;
+    const issues = Array.isArray(body?.errors) ? body.errors : [];
+    const messages = issues
+      .map((issue: any) => {
+        const field = issue.parameterName;
+        const label = field === 'date' || field === 'tillDate' ? 'Date' : field;
+        return typeof issue.defaultUserMessage === 'string'
+          ? (label ? label + ': ' : '') + issue.defaultUserMessage
+          : '';
+      })
+      .filter(Boolean);
+    const detail = messages.join(' ') || (typeof body?.defaultUserMessage === 'string' ? body.defaultUserMessage : '');
+    return (
+      this.title +
+      ' / Request rejected. ' +
+      (detail || 'Check the date, accounting setup and your access.') +
+      ' Your selections are retained.'
+    );
   }
   closeReview(confirmed: boolean): void {
     this.dialogRef?.close(confirmed);

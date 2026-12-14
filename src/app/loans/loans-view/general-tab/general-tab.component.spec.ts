@@ -81,6 +81,40 @@ describe('Loan overview balances and lifecycle', () => {
     routeData.next({ loanDetailsData: details });
     fixture.detectChanges();
   }
+  it('shows the customer rate, period and calculation basis on the summary', () => {
+    details.interestRatePerPeriod = 1.25;
+    details.interestRateFrequencyType = { value: 'Per month' };
+    details.annualInterestRate = 15;
+    details.interestType = { value: 'Declining Balance' };
+    details.interestCalculationPeriodType = { value: 'Daily' };
+    update();
+    expect(fixture.nativeElement.querySelector('.loan-interest-rate').textContent).toContain('1.25%');
+    expect(fixture.nativeElement.querySelector('.loan-interest-rate').textContent).toContain('Per month');
+    expect(fixture.nativeElement.querySelector('.loan-interest-basis').textContent).toContain('Declining Balance');
+    expect(fixture.nativeElement.querySelector('.loan-interest-basis').textContent).toContain('Daily');
+    expect(fixture.nativeElement.querySelector('.loan-annual-rate').textContent).toContain('15% per year');
+    const topRate = fixture.nativeElement.querySelector('.performance-bar .overview-interest-rate').textContent;
+    expect(topRate).toContain('1.25%');
+    expect(topRate).toContain('Per month');
+    expect(topRate).toContain('Declining Balance');
+    expect(topRate).toContain('Daily');
+  });
+  it('shows zero-interest loans without treating zero as missing', () => {
+    details.interestRatePerPeriod = 0;
+    details.interestRateFrequencyType = { value: 'Per year' };
+    update();
+    expect(fixture.nativeElement.querySelector('.loan-interest-rate').textContent).toContain('0%');
+    expect(fixture.nativeElement.querySelector('.loan-interest-rate').textContent).not.toContain('Not available');
+    expect(fixture.nativeElement.querySelector('.overview-interest-rate').textContent).toContain('0%');
+  });
+  it('does not invent a rate or its period when either is absent', () => {
+    expect(fixture.nativeElement.querySelector('.loan-interest-rate').textContent).toContain('Not available');
+    expect(fixture.nativeElement.querySelector('.loan-annual-rate')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.overview-interest-rate').textContent).toContain('Not available');
+    details.interestRatePerPeriod = 2;
+    update();
+    expect(fixture.nativeElement.querySelector('.loan-interest-rate').textContent).toContain('period not available');
+  });
   it('renders actual currency balances, complete components, a total row and SVG icons', () => {
     const page: HTMLElement = fixture.nativeElement;
     const cards = page.querySelectorAll('.balance-card');
@@ -97,7 +131,7 @@ describe('Loan overview balances and lifecycle', () => {
     const text = fixture.nativeElement.querySelector('.performance-bar').textContent;
     expect(text).toContain('4');
     const icons = fixture.nativeElement.querySelectorAll('.performance-bar svg');
-    expect(icons.length).toBe(3);
+    expect(icons.length).toBe(4);
     icons.forEach((icon: SVGElement) => expect(icon.getBoundingClientRect().width).toBeGreaterThan(15));
     expect(text).not.toContain('4.00');
     expect(text).toContain('03 April 2027');

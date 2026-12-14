@@ -1,0 +1,68 @@
+<label [for]="inputId">{{ label }}{{ required ? ' *' : '' }}</label>
+<div class="gl-control" cdkOverlayOrigin #origin="cdkOverlayOrigin">
+  <input
+    #input
+    [id]="inputId"
+    type="text"
+    role="combobox"
+    autocomplete="off"
+    [value]="query"
+    [placeholder]="placeholder"
+    [disabled]="disabled || locked"
+    [attr.aria-expanded]="open"
+    [attr.aria-controls]="inputId + '-list'"
+    aria-autocomplete="list"
+    [attr.aria-required]="required"
+    [attr.aria-activedescendant]="open && activeIndex >= 0 ? inputId + '-option-' + activeIndex : null"
+    (input)="search($any($event.target).value, $any($event).inputType === 'insertFromPaste')"
+    (focus)="show()"
+    (click)="show()"
+    (keydown)="keydown($event)"
+  />
+  <button
+    type="button"
+    *ngIf="query"
+    [disabled]="disabled || locked"
+    [attr.aria-label]="'Clear ' + label"
+    (click)="clear(); input.focus()"
+  >
+    <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
+  </button>
+  <button
+    type="button"
+    [disabled]="disabled || locked"
+    [attr.aria-label]="'Show ' + label + ' options'"
+    (click)="input.focus(); show()"
+  >
+    <mifosx-bancro-icon icon="chevron-down"></mifosx-bancro-icon>
+  </button>
+</div>
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayOpen]="open && !disabled && !locked"
+  [cdkConnectedOverlayWidth]="origin.elementRef.nativeElement.getBoundingClientRect().width"
+  [cdkConnectedOverlayPush]="true"
+  (overlayOutsideClick)="close()"
+  (detach)="close()"
+>
+  <div class="gl-dropdown">
+    <div class="gl-options" role="listbox" [id]="inputId + '-list'" [attr.aria-label]="label">
+      <div
+        *ngFor="let account of filtered; let i = index"
+        role="option"
+        [id]="inputId + '-option-' + i"
+        [attr.aria-selected]="account.id === value"
+        [class.active]="i === activeIndex"
+        (mousedown)="$event.preventDefault()"
+        (click)="select(account)"
+      >
+        <strong>{{ account.glCode }}</strong
+        ><span>{{ account.name || 'GL account ' + account.id }}</span>
+        <mifosx-bancro-icon *ngIf="account.id === value" icon="check"></mifosx-bancro-icon>
+      </div>
+      <p *ngIf="!filtered.length" role="status">No matching GL accounts. Try a different code or name.</p>
+    </div>
+    <small>{{ filtered.length }} matching accounts · Search by code or name</small>
+  </div>
+</ng-template>

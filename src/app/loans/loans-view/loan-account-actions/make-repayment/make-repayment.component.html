@@ -1,23 +1,7 @@
 <form class="bancro-action-form" [attr.aria-busy]="isSubmitting" [formGroup]="repaymentLoanForm" (ngSubmit)="submit()">
-  <div class="repayment-fields">
-    <mat-form-field appearance="outline" (click)="transactionDatePicker.open()">
-      <mat-label>Transaction Date</mat-label>
-      <input
-        matInput
-        [min]="minDate"
-        [max]="maxDate"
-        [matDatepicker]="transactionDatePicker"
-        required
-        formControlName="transactionDate"
-      />
-      <mat-datepicker-toggle matSuffix [for]="transactionDatePicker"></mat-datepicker-toggle>
-      <mat-datepicker #transactionDatePicker></mat-datepicker>
-      <mat-error *ngIf="repaymentLoanForm.controls.transactionDate.hasError('required')">
-        Transaction Date <strong>is required</strong>
-      </mat-error>
-    </mat-form-field>
-
+  <fieldset class="repayment-fields" [disabled]="locked">
     <dl class="repayment-breakdown">
+      <div class="breakdown-caption"><dt>Scheduled instalment</dt><dd>Final payment allocation is calculated when posted.</dd></div>
       <div>
         <dt>Principal</dt>
         <dd>{{ dataObject.principalPortion | formatNumber }}</dd>
@@ -35,72 +19,105 @@
         <dd>{{ dataObject.penaltyChargesPortion | formatNumber }}</dd>
       </div>
     </dl>
-    <mat-form-field appearance="outline">
-      <mat-label>Transaction Amount</mat-label>
-      <span matSuffix class="m-l-10">{{ dataObject.currency.code }}</span>
-      <span fxFlex="auto"></span>
-      <input type="number" matInput required class="right-input" formControlName="transactionAmount" />
-      <mat-error *ngIf="repaymentLoanForm.controls.transactionAmount.hasError('required')">
-        Transaction Amount <strong>is required</strong>
-      </mat-error>
-    </mat-form-field>
-
-    <mat-form-field appearance="outline">
-      <mat-label>External Id</mat-label>
-      <input matInput formControlName="externalId" />
-    </mat-form-field>
-
-    <mat-form-field appearance="outline">
-      <mat-label>Payment Type</mat-label>
-      <mat-select formControlName="paymentTypeId">
-        <mat-option *ngFor="let paymentType of paymentTypes" [value]="paymentType.id">
-          {{ paymentType.name }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
-
-    <mat-slide-toggle
-      class="payment-details-toggle"
-      [checked]="showPaymentDetails"
-      (change)="addPaymentDetails()"
-      [disabled]="isSubmitting"
-      >Show payment details</mat-slide-toggle
+    <label class="bc-field"
+      ><span>Transaction date *</span
+      ><input
+        class="bc-input"
+        type="date"
+        mifosxNativeDate
+        [nativeMin]="minDate"
+        [nativeMax]="maxDate"
+        formControlName="transactionDate"
+        required
+    /></label>
+    <label class="bc-field"
+      ><span>Amount ({{ dataObject.currency?.code }}) *</span
+      ><input class="bc-input" type="number" min="0.000001" step="any" formControlName="transactionAmount" required />
+      <small
+        >{{ repaymentLoanForm.value.transactionAmount | formatNumber }} {{ dataObject.currency?.code }}</small
+      ></label
     >
-
-    <ng-container *ngIf="showPaymentDetails">
-      <mat-form-field appearance="outline">
-        <mat-label> Account #</mat-label>
-        <input matInput formControlName="accountNumber" />
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Cheque #</mat-label>
-        <input matInput formControlName="checkNumber" />
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Routing Code</mat-label>
-        <input matInput formControlName="routingCode" />
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Receipt #</mat-label>
-        <input matInput formControlName="receiptNumber" />
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Bank #</mat-label>
-        <input matInput formControlName="bankNumber" />
-      </mat-form-field>
+    <label class="bc-field wide" *ngIf="command === 'repayment'"
+      ><span>Funding method *</span>
+      <select class="bc-select" [value]="fundingMode" (change)="changeFunding($any($event.target).value)">
+        <option value="receipt">Cash or external-bank receipt</option>
+        <option value="account" [disabled]="!canFund">Debit customer savings account</option></select
+      ><small *ngIf="!canFund">Account transfer permission is required to debit customer savings.</small>
+    </label>
+    <section class="funding-panel wide" *ngIf="fundingMode === 'account'">
+      <h3>Funding account</h3>
+      <p>
+        Debit the selected savings account and apply the same amount to this loan in one transfer. Available funds and
+        account restrictions are checked when posted.
+      </p>
+      <p *ngIf="loadingLoan || loadingSource" role="status">Verifying account details…</p>
+      <div class="funding-selected" *ngIf="source">
+        <strong>{{ source.clientName }}</strong
+        ><span>{{ source.accountNo }} · {{ source.currency?.code }}</span>
+        <span>Account balance: {{ source.summary?.accountBalance | formatNumber }} {{ source.currency?.code }}</span>
+        <span *ngIf="source.id === loan?.linkedAccount?.id" class="linked-label">Linked savings account</span>
+        <button class="bc-button bc-button-secondary" type="button" [disabled]="locked" (click)="selectSource(null)">
+          <mifosx-bancro-icon icon="exchange-alt"></mifosx-bancro-icon>Change account
+        </button>
+      </div>
+      <ng-container *ngIf="!source && !loadingLoan">
+        <mifosx-account-lookup
+          [formControl]="sourceControl"
+          [locked]="locked"
+          label="Search customer savings"
+          (accountSelected)="selectSource($event)"
+        ></mifosx-account-lookup>
+        <button
+          *ngIf="loan?.linkedAccount?.id"
+          class="bc-button bc-button-secondary"
+          type="button"
+          [disabled]="locked || loadingSource"
+          (click)="useLinkedAccount()"
+        >
+          <mifosx-bancro-icon icon="link"></mifosx-bancro-icon>Use linked account
+        </button>
+      </ng-container>
+      <p *ngIf="fundingError" class="bancro-action-error" role="alert">{{ fundingError }}</p>
+    </section>
+    <ng-container *ngIf="fundingMode === 'receipt'">
+      <p class="wide repayment-help" *ngIf="command === 'repayment'">
+        Record money already received through cash or an external bank. Payment references below do not debit a customer
+        savings account.
+      </p>
+      <label class="bc-field"><span>External ID</span><input class="bc-input" formControlName="externalId" /></label>
+      <label class="bc-field"
+        ><span>Payment type</span
+        ><select class="bc-select" formControlName="paymentTypeId">
+          <option value="">Choose payment type</option>
+          <option *ngFor="let paymentType of paymentTypes" [ngValue]="paymentType.id">{{ paymentType.name }}</option>
+        </select></label
+      >
+      <label class="payment-details-toggle"
+        ><input type="checkbox" [checked]="showPaymentDetails" (change)="addPaymentDetails()" /> Show receipt
+        references</label
+      >
+      <ng-container *ngIf="showPaymentDetails">
+        <label class="bc-field"
+          ><span>External account reference</span><input class="bc-input" formControlName="accountNumber"
+        /></label>
+        <label class="bc-field"
+          ><span>Cheque number</span><input class="bc-input" formControlName="checkNumber"
+        /></label>
+        <label class="bc-field"
+          ><span>Routing code</span><input class="bc-input" formControlName="routingCode"
+        /></label>
+        <label class="bc-field"
+          ><span>Receipt number</span><input class="bc-input" formControlName="receiptNumber"
+        /></label>
+        <label class="bc-field"><span>Bank number</span><input class="bc-input" formControlName="bankNumber" /></label>
+      </ng-container>
     </ng-container>
-
-    <mat-form-field class="wide" appearance="outline">
-      <mat-label>Note</mat-label>
-      <textarea matInput formControlName="note" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
-    </mat-form-field>
-  </div>
-
+    <label class="bc-field wide"
+      ><span>Note</span><textarea class="bc-input" formControlName="note" rows="2" maxlength="200"></textarea>
+    </label>
+  </fieldset>
   <p *ngIf="submitError" class="bancro-action-error" role="alert">{{ submitError }}</p>
+  <p *ngIf="notice" class="funding-notice" role="status">{{ notice }}</p>
   <div class="bancro-action-footer">
     <button
       type="button"
@@ -108,15 +125,16 @@
       [disabled]="isSubmitting"
       [routerLink]="['../../general']"
     >
-      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>{{ notice || uncertain ? "Return to loan" : "Cancel" }}
     </button>
     <button
       type="submit"
       class="bc-button bc-button-primary"
-      [disabled]="isSubmitting || repaymentLoanForm.invalid"
+      [disabled]="!canSubmit"
       *mifosxHasPermission="'REPAYMENT_LOAN'"
     >
-      <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ isSubmitting ? 'Saving…' : 'Submit' }}
+      <mifosx-bancro-icon icon="check"></mifosx-bancro-icon
+      >{{ isSubmitting ? "Submitting…" : fundingMode === "account" ? "Debit account and repay" : "Record payment" }}
     </button>
   </div>
 </form>

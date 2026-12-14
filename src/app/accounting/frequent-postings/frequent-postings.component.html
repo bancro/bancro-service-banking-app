@@ -96,15 +96,13 @@
                   <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
                 </button>
               </div>
-              <label class="bc-field"
-                ><span>Debit account {{ i + 1 }} *</span
-                ><select class="bc-select" formControlName="glAccountId">
-                  <option [ngValue]="null">Choose a GL account</option>
-                  <option *ngFor="let account of debitAccountData" [ngValue]="account.id">
-                    {{ account.glCode }} · {{ account.name }}
-                  </option>
-                </select></label
-              >
+              <mifosx-gl-account-select
+                [label]="'Debit account ' + (i + 1)"
+                [required]="true"
+                [locked]="locked"
+                [accounts]="debitAccountData"
+                formControlName="glAccountId"
+              ></mifosx-gl-account-select>
               <label class="bc-field"
                 ><span>Debit amount {{ i + 1 }} *</span
                 ><input
@@ -150,15 +148,13 @@
                   <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
                 </button>
               </div>
-              <label class="bc-field"
-                ><span>Credit account {{ i + 1 }} *</span
-                ><select class="bc-select" formControlName="glAccountId">
-                  <option [ngValue]="null">Choose a GL account</option>
-                  <option *ngFor="let account of creditAccountData" [ngValue]="account.id">
-                    {{ account.glCode }} · {{ account.name }}
-                  </option>
-                </select></label
-              >
+              <mifosx-gl-account-select
+                [label]="'Credit account ' + (i + 1)"
+                [required]="true"
+                [locked]="locked"
+                [accounts]="creditAccountData"
+                formControlName="glAccountId"
+              ></mifosx-gl-account-select>
               <label class="bc-field"
                 ><span>Credit amount {{ i + 1 }} *</span
                 ><input

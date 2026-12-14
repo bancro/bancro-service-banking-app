@@ -1,5 +1,5 @@
 import { UntypedFormBuilder } from '@angular/forms';
-import { Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { fakeAsync, tick } from '@angular/core/testing';
 import { PeriodicAccrualsComponent } from './periodic-accruals/periodic-accruals.component';
 import { CreateProvisioningEntryComponent } from './provisioning-entries/create-provisioning-entry/create-provisioning-entry.component';
@@ -19,6 +19,7 @@ for (const provisioning of [false, true]) {
       response = new Subject();
       grants = ['ALL_FUNCTIONS'];
       service = {
+        getProcessingDate: jasmine.createSpy().and.returnValue(of({ businessDate: '2026-12-03' })),
         createProvisioningEntry: jasmine.createSpy().and.returnValue(response),
         executePeriodicAccruals: jasmine.createSpy().and.returnValue(response),
       };
@@ -56,6 +57,27 @@ for (const provisioning of [false, true]) {
     it('starts at business date without opting into journal creation', () => {
       expect(c.form.value).toEqual({ date: '2026-12-03', createjournalentries: false });
       expect(c.validDate).toBe(true);
+    });
+    it('waits for the effective server date rather than using the workstation date', () => {
+      const dates = new Subject<any>();
+      service.getProcessingDate.and.returnValue(dates);
+      c.ngOnInit();
+      expect(c.form.value.date).toBe('');
+      c.submit({} as any);
+      expect(dialog.open).not.toHaveBeenCalled();
+      dates.next({ businessDate: '2026-11-30' });
+      expect(c.form.value.date).toBe('2026-11-30');
+      expect(c.maxDate).toBe('2026-11-30');
+    });
+    it('cannot submit when the server date is unavailable or invalid', () => {
+      const dates = new Subject<any>();
+      service.getProcessingDate.and.returnValue(dates);
+      c.ngOnInit();
+      dates.next({ businessDate: '2026-02-30' });
+      expect(c.validDate).toBe(false);
+      expect(c.error).toContain('Business date');
+      c.submit({} as any);
+      expect(dialog.open).not.toHaveBeenCalled();
     });
     it('rejects missing, invalid, old and future dates', () => {
       for (const date of ['', '2026-02-30', '1999-12-31', '2026-12-04']) {
@@ -123,6 +145,32 @@ for (const provisioning of [false, true]) {
       expect(c.form.value.date).toBe('2026-12-03');
       expect(c.error).toContain('rejected');
     });
+    it('retains a rolled-back resource reference as awaiting approval', () => {
+      confirm();
+      response.next({ resourceId: 17, commandId: 4, rollbackTransaction: true });
+      response.complete();
+      expect(c.notice).toContain('Completion has not been confirmed');
+      expect(router.navigate).not.toHaveBeenCalled();
+      c.submit({} as any);
+      expect(submitSpy()).toHaveBeenCalledTimes(1);
+    });
+    it('shows the menu, field and backend correction without losing the selected date', () => {
+      confirm();
+      response.error({
+        status: 400,
+        error: { errors: [{ parameterName: 'date', defaultUserMessage: 'A provision already exists for this date.' }] },
+      });
+      expect(c.error).toContain(c.title);
+      expect(c.error).toContain('Date: A provision already exists for this date.');
+      expect(c.form.value.date).toBe('2026-12-03');
+      expect(c.uncertain).toBe(false);
+    });
+    it('does not show server exception details for an uncertain outcome', () => {
+      confirm();
+      response.error({ status: 500, error: { defaultUserMessage: 'SQL secret internals' } });
+      expect(c.error).not.toContain('secret');
+      expect(c.uncertain).toBe(true);
+    });
     it('blocks retry after server or network uncertainty', () => {
       confirm();
       response.error({ status: 503 });
@@ -159,6 +207,17 @@ for (const provisioning of [false, true]) {
         response.next({ resourceId: 17 });
         response.complete();
         expect(router.navigate).toHaveBeenCalledWith(['/accounting/provisioning-entries/view', 17]);
+      });
+      it('does not treat an empty success response as a completed calculation', () => {
+        confirm();
+        response.next({});
+        response.complete();
+        expect(c.uncertain).toBe(true);
+        expect(c.notice).toBe('');
+        expect(c.error).toContain('no provision or approval reference');
+        expect(router.navigate).not.toHaveBeenCalled();
+        c.submit({} as any);
+        expect(submitSpy()).toHaveBeenCalledTimes(1);
       });
       it('rejects malformed journal creation values', () => {
         c.form.get('createjournalentries').setValue('true');

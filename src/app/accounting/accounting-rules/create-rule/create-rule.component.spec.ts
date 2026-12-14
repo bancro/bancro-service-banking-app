@@ -173,4 +173,11 @@ describe('Native create accounting rule', () => {
     expect(response.observers.length).toBe(0);
     expect(component.pending).toBe(false);
   }));
+  it('allows the same eligible GL on both independently selected posting sides', () => {
+    fill();
+    component.accountingRuleForm.patchValue({ accountToCredit: 7 });
+    component.submit();
+    expect(payload().accountToDebit).toBe(7);
+    expect(payload().accountToCredit).toBe(7);
+  });
 });

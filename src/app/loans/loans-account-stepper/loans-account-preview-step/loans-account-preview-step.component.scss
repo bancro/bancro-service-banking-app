@@ -1,7 +1,84 @@
-
-
 span {
   margin: 0.5em 0;
+}
+
+.booking-summary {
+  margin-bottom: 24px;
+}
+
+.booking-summary-title::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #9749f5;
+}
+
+.booking-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.booking-totals div {
+  padding: 18px;
+  border: 1px solid #e8e4f1;
+  border-radius: 12px;
+  background: #faf8ff;
+}
+
+.booking-totals span {
+  display: block;
+  color: #777285;
+  font-size: 12px;
+}
+
+.booking-totals strong {
+  color: #29263a;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.summary-error {
+  padding: 12px;
+  margin: 12px 0;
+  color: #a1273a;
+  background: #fff1f3;
+  border-radius: 8px;
+}
+
+.preview-interest-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px 36px;
+  padding: 20px 24px;
+  margin: 0 0 24px;
+  background: #f6f1ff;
+  border: 1px solid #e6dbfc;
+  border-radius: 14px;
+}
+
+.preview-interest-summary mifosx-bancro-icon {
+  color: #7743eb;
+}
+
+.preview-interest-summary span,
+.preview-interest-summary small {
+  display: block;
+  font-size: 12px;
+  color: #777285;
+  margin: 0 0 4px;
+}
+
+.preview-interest-summary strong {
+  display: block;
+  color: #29263a;
+  font-size: 17px;
+  margin-bottom: 4px;
 }
 
 .container {

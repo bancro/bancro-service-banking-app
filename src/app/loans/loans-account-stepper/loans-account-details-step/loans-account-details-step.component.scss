@@ -1,24 +1,101 @@
-h4 {
-  font-weight: 500;
-  margin: 1em 0;
+@import "../../../../assets/styles/bancro-admin-workspace";
+
+:host {
+  display: block;
+  min-width: 0;
 }
 
-h3 {
-  font-weight: 500;
+.loan-details-form {
+  padding: 4px 0 0;
 }
 
-mat-divider {
-  margin: 1em 0 2em 0;
+.loan-details-form > .bc-panel-heading,
+.savings-linkage > .bc-panel-heading {
+  padding: 22px 24px 18px;
 }
 
-.margin-v {
-  margin: 1em 0;
+.loan-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 24px;
+  padding: 0 24px 24px;
 }
 
-.margin-b {
-  margin: 0 0 1em 0;
+.bc-field {
+  min-width: 0;
 }
 
-.margin-t {
-  margin-top: 1em;
+.bc-field small {
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+.bc-field small.field-error {
+  color: #a32343;
+}
+
+.savings-linkage {
+  border-top: 1px solid var(--bancro-line);
+  background: #fdfcff;
+}
+
+.standing-instruction {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 12px;
+  padding: 14px;
+  background: white;
+}
+
+.standing-instruction input {
+  width: 18px;
+  height: 18px;
+  accent-color: #7743eb;
+}
+
+.standing-instruction strong {
+  display: block;
+  font-size: 13px;
+}
+
+.standing-instruction small {
+  display: block;
+  color: var(--bancro-muted);
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.loan-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 20px 24px;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.loan-form-footer > span {
+  margin-right: auto;
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 700px) {
+  .loan-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding: 0 16px 20px;
+  }
+
+  .loan-details-form > .bc-panel-heading,
+  .savings-linkage > .bc-panel-heading {
+    padding: 20px 16px;
+  }
+
+  .loan-form-footer {
+    padding: 16px;
+  }
 }

@@ -1,4 +1,6 @@
-import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, TemplateRef, ViewChild } from '@angular/core';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -11,10 +13,13 @@ import { DeleteDialogComponent } from '../../../shared/delete-dialog/delete-dial
   templateUrl: './documents-tab.component.html',
   styleUrls: ['./documents-tab.component.scss'],
 })
-export class DocumentsTabComponent implements OnInit {
+export class DocumentsTabComponent implements OnInit, OnDestroy {
   @ViewChild('uploadEditor') uploadEditor: TemplateRef<unknown>;
   entityDocuments: any[] = [];
-  entityId = this.route.parent.snapshot.paramMap.get('clientId');
+  entityId: string;
+  private readonly destroyed = new Subject<void>();
+  private readonly contextChanged = new Subject<void>();
+  private readonly readCancelled = new Subject<void>();
   entityType = 'clients';
   types: { id: number; name: string }[] = [];
   checklist: string[] = [];
@@ -44,38 +49,78 @@ export class DocumentsTabComponent implements OnInit {
     public dialog: MatDialog,
   ) {}
   ngOnInit() {
-    this.refresh();
+    this.route.parent.paramMap.pipe(takeUntil(this.destroyed)).subscribe((params) => {
+      const id = params.get('clientId');
+      if (id === this.entityId) {
+        return;
+      }
+      this.contextChanged.next();
+      this.readCancelled.next();
+      this.dialogRef?.close();
+      this.entityId = id;
+      this.entityDocuments = [];
+      this.types = [];
+      this.checklist = [];
+      this.search = '';
+      this.filter = '';
+      this.page = 0;
+      this.selectedFile = null;
+      this.editing = null;
+      this.busy = false;
+      this.uncertain = false;
+      this.uploadError = '';
+      if (id) {
+        this.refresh();
+      }
+    });
+  }
+  ngOnDestroy() {
+    this.destroyed.next();
+    this.contextChanged.next();
+    this.readCancelled.next();
+    this.dialogRef?.close();
+    this.destroyed.complete();
+    this.contextChanged.complete();
+    this.readCancelled.complete();
   }
   refresh() {
+    this.readCancelled.next();
     this.loading = true;
     this.error = '';
     this.checklistLoaded = false;
-    this.clients.getClientDocuments(this.entityId).subscribe({
-      next: (documents: any) => {
-        this.entityDocuments = documents;
-        this.page = 0;
-        this.loading = false;
-      },
-      error: () => {
-        this.error = 'Unable to load documents.';
-        this.loading = false;
-      },
-    });
+    this.clients
+      .getClientDocuments(this.entityId)
+      .pipe(takeUntil(this.readCancelled))
+      .subscribe({
+        next: (documents: any) => {
+          this.entityDocuments = documents;
+          this.page = 0;
+          this.loading = false;
+        },
+        error: () => {
+          this.error = 'Unable to load documents.';
+          this.loading = false;
+        },
+      });
     this.http
       .get<any>(`/bancro/document-types/clients/${this.entityId}/options`)
+      .pipe(takeUntil(this.readCancelled))
       .subscribe({
         next: (value) => (this.types = value.types),
         error: () => (this.error = 'Unable to load document types. Refresh before uploading.'),
       });
-    this.http.get<any>(`/bancro/kyc/${this.entityId}/activation-checklist`).subscribe({
-      next: (value) => {
-        this.checklist = value.missing;
-        this.checklistLoaded = true;
-      },
-      error: () => {
-        this.checklistLoaded = false;
-      },
-    });
+    this.http
+      .get<any>(`/bancro/kyc/${this.entityId}/activation-checklist`)
+      .pipe(takeUntil(this.readCancelled))
+      .subscribe({
+        next: (value) => {
+          this.checklist = value.missing;
+          this.checklistLoaded = true;
+        },
+        error: () => {
+          this.checklistLoaded = false;
+        },
+      });
   }
   get filtered() {
     return this.entityDocuments.filter(
@@ -135,7 +180,7 @@ export class DocumentsTabComponent implements OnInit {
     const request = this.editing
       ? this.http.put(`/clients/${this.entityId}/documents/${this.editing.id}`, data)
       : this.clients.uploadClientDocument(this.entityId, data);
-    request.subscribe({
+    request.pipe(takeUntil(this.contextChanged)).subscribe({
       next: () => {
         this.busy = false;
         this.dialogRef.close();
@@ -153,26 +198,31 @@ export class DocumentsTabComponent implements OnInit {
     });
   }
   downloadDocument(document: any) {
-    this.clients.downloadClientDocument(this.entityId, document.id).subscribe({
-      next: (blob) => {
-        const url = URL.createObjectURL(blob);
-        const link = window.document.createElement('a');
-        link.href = url;
-        link.download = document.fileName || document.name;
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
-      },
-      error: () => (this.error = 'Unable to download the document.'),
-    });
+    this.clients
+      .downloadClientDocument(this.entityId, document.id)
+      .pipe(takeUntil(this.contextChanged))
+      .subscribe({
+        next: (blob) => {
+          const url = URL.createObjectURL(blob);
+          const link = window.document.createElement('a');
+          link.href = url;
+          link.download = document.fileName || document.name;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+        },
+        error: () => (this.error = 'Unable to download the document.'),
+      });
   }
   deleteDocument(document: any) {
     this.dialog
       .open(DeleteDialogComponent, { data: { deleteContext: `Document: ${document.name}` } })
       .afterClosed()
+      .pipe(takeUntil(this.contextChanged))
       .subscribe((response) => {
         if (response?.delete) {
           this.clients
             .deleteClientDocument(this.entityId, document.id)
+            .pipe(takeUntil(this.contextChanged))
             .subscribe({
               next: () => this.refresh(),
               error: () => (this.error = 'Document was not removed. Refresh and try again.'),

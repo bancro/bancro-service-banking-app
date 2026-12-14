@@ -22,6 +22,10 @@ export class AccountingService {
   /**
    * @returns {Observable<any>} Offices data ordered by id.
    */
+  getProcessingDate(): Observable<{ businessDate: string }> {
+    return this.http.get<{ businessDate: string }>('/accounting/processing-date');
+  }
+
   getOffices(): Observable<any> {
     const httpParams = new HttpParams().set('orderBy', 'id');
     return this.http.get('/offices', { params: httpParams });

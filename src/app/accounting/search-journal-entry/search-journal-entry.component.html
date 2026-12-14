@@ -25,15 +25,12 @@
             <option *ngFor="let office of offices" [ngValue]="office.id">{{ office.name }}</option>
           </select></label
         >
-        <label class="bc-field"
-          ><span>GL account</span
-          ><select class="bc-select" formControlName="glAccountId">
-            <option value="">All accounts</option>
-            <option *ngFor="let account of accounts" [ngValue]="account.id">
-              {{ account.glCode }} · {{ account.name }}
-            </option>
-          </select></label
-        >
+        <mifosx-gl-account-select
+          label="GL account"
+          placeholder="All accounts — search by code or name"
+          [accounts]="accounts"
+          formControlName="glAccountId"
+        ></mifosx-gl-account-select>
         <label class="bc-field"
           ><span>Entry origin</span
           ><select class="bc-select" formControlName="entryOrigin">

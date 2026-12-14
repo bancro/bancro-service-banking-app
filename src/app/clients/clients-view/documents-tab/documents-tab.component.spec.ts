@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { SharedModule } from '../../../shared/shared.module';
 import { DirectivesModule } from '../../../directives/directives.module';
@@ -10,6 +11,7 @@ import { DocumentsTabComponent } from './documents-tab.component';
 describe('Typed customer evidence', () => {
   let fixture: ComponentFixture<DocumentsTabComponent>;
   let http: HttpTestingController;
+  let params: BehaviorSubject<any>;
   const document = {
     id: 7,
     name: 'Company evidence',
@@ -19,13 +21,14 @@ describe('Typed customer evidence', () => {
     description: '',
   };
   beforeEach(waitForAsync(() => {
+    params = new BehaviorSubject(convertToParamMap({ clientId: '42' }));
     TestBed.configureTestingModule({
       imports: [SharedModule, DirectivesModule],
       declarations: [DocumentsTabComponent],
       providers: [
         {
           provide: ActivatedRoute,
-          useValue: { parent: { snapshot: { paramMap: convertToParamMap({ clientId: '42' }) } } },
+          useValue: { parent: { paramMap: params, snapshot: { paramMap: convertToParamMap({ clientId: '42' }) } } },
         },
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
       ],
@@ -52,6 +55,40 @@ describe('Typed customer evidence', () => {
   afterEach(() => {
     TestBed.inject(MatDialog).closeAll();
     http?.verify();
+  });
+  it('clears documents and editor when navigating to another customer without a reload', async () => {
+    const c = await render();
+    c.open(document);
+    fixture.detectChanges();
+    const closed = new Promise((resolve) => c.dialogRef.afterClosed().subscribe(resolve));
+    c.search = 'Company';
+    params.next(convertToParamMap({ clientId: '43' }));
+    expect(c.entityId).toBe('43');
+    expect(c.entityDocuments).toEqual([]);
+    expect(c.search).toBe('');
+    http.expectOne('/clients/43/documents').flush([{ ...document, id: 8, name: 'Director evidence' }]);
+    http.expectOne('/bancro/document-types/clients/43/options').flush({ types: [] });
+    http.expectOne('/bancro/kyc/43/activation-checklist').flush({ missing: [] });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Director evidence');
+    await closed;
+    expect(documentQuery()).toBeNull();
+  });
+  it('cancels old customer reads before they can replace the new customer evidence', async () => {
+    const c = await render();
+    c.refresh();
+    const oldDocuments = http.expectOne('/clients/42/documents');
+    const oldTypes = http.expectOne('/bancro/document-types/clients/42/options');
+    const oldChecklist = http.expectOne('/bancro/kyc/42/activation-checklist');
+    params.next(convertToParamMap({ clientId: '43' }));
+    expect(oldDocuments.cancelled).toBe(true);
+    expect(oldTypes.cancelled).toBe(true);
+    expect(oldChecklist.cancelled).toBe(true);
+    http.expectOne('/clients/43/documents').flush([]);
+    http.expectOne('/bancro/document-types/clients/43/options').flush({ types: [] });
+    http.expectOne('/bancro/kyc/43/activation-checklist').flush({ missing: [] });
+    expect(c.entityDocuments).toEqual([]);
   });
   it('shows document types and actual missing activation requirements', async () => {
     await render();

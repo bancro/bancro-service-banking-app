@@ -11,16 +11,32 @@
       <mifosx-bancro-icon [icon]="metric.icon" aria-hidden="true"></mifosx-bancro-icon>
       <h3>{{ metric.label }}</h3>
       <strong *ngIf="loanDetails.summary[metric.key] != null; else unavailable">
-        {{ loanDetails.summary[metric.key] | currency: currencyCode : "symbol-narrow" : "1.2-2" }}
+        {{ loanDetails.summary[metric.key] | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
       </strong>
     </article>
   </section>
   <section class="performance-bar" aria-label="Repayment terms">
+    <div class="overview-interest-rate">
+      <mifosx-bancro-icon icon="chart-line" aria-hidden="true"></mifosx-bancro-icon>
+      <div>
+        <span>Interest rate</span>
+        <strong *ngIf="loanDetails.interestRatePerPeriod != null; else unavailable">
+          {{ loanDetails.interestRatePerPeriod | number: '1.0-4' }}%
+          {{ loanDetails.interestRateFrequencyType?.value || '— period not available' }}
+        </strong>
+        <small
+          >{{ loanDetails.interestType?.value || 'Basis not available'
+          }}<ng-container *ngIf="loanDetails.interestCalculationPeriodType?.value">
+            · {{ loanDetails.interestCalculationPeriodType.value }}</ng-container
+          ></small
+        >
+      </div>
+    </div>
     <div>
       <mifosx-bancro-icon icon="list" aria-hidden="true"></mifosx-bancro-icon>
       <div>
         <span>Number of repayments</span>
-        <strong>{{ loanDetails.numberOfRepayments != null ? loanDetails.numberOfRepayments : "Not available" }}</strong>
+        <strong>{{ loanDetails.numberOfRepayments != null ? loanDetails.numberOfRepayments : 'Not available' }}</strong>
       </div>
     </div>
     <div>
@@ -30,7 +46,7 @@
         <strong>{{
           loanDetails.timeline?.expectedMaturityDate
             ? (loanDetails.timeline.expectedMaturityDate | dateFormat)
-            : "Not available"
+            : 'Not available'
         }}</strong>
       </div>
     </div>
@@ -41,7 +57,7 @@
         <strong>{{
           loanDetails.timeline?.actualDisbursementDate
             ? (loanDetails.timeline.actualDisbursementDate | dateFormat)
-            : "Not disbursed"
+            : 'Not disbursed'
         }}</strong>
       </div>
     </div>
@@ -49,7 +65,9 @@
   <section *ngIf="loanDetails.summary" class="overview-panel" aria-labelledby="loan-summary-heading">
     <div class="panel-heading">
       <div>
-        <h3 id="loan-summary-heading"><mifosx-bancro-icon icon="chart-bar" aria-hidden="true"></mifosx-bancro-icon>Loan summary</h3>
+        <h3 id="loan-summary-heading">
+          <mifosx-bancro-icon icon="chart-bar" aria-hidden="true"></mifosx-bancro-icon>Loan summary
+        </h3>
         <p>Principal, interest and charges across the life of this loan.</p>
       </div>
       <span class="table-hint">All amounts in {{ currencyCode }}</span>
@@ -73,7 +91,7 @@
             <th scope="row">{{ row.label }}</th>
             <td *ngFor="let value of row.values">
               <ng-container *ngIf="value != null; else unavailable">{{
-                value | currency: currencyCode : "symbol-narrow" : "1.2-2"
+                value | currency: currencyCode : 'symbol-narrow' : '1.2-2'
               }}</ng-container>
             </td>
           </tr>
@@ -82,23 +100,47 @@
     </div>
   </section>
   <section *ngIf="!loanDetails.summary" class="summary-notice" role="status">
-    <mifosx-bancro-icon icon="info" aria-hidden="true"></mifosx-bancro-icon> Repayment balances are not available for this loan yet.
+    <mifosx-bancro-icon icon="info" aria-hidden="true"></mifosx-bancro-icon> Repayment balances are not available for
+    this loan yet.
   </section>
   <section class="overview-panel" aria-labelledby="loan-details-heading">
     <div class="panel-heading">
       <div>
-        <h3 id="loan-details-heading"><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>Loan details</h3>
+        <h3 id="loan-details-heading">
+          <mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>Loan details
+        </h3>
         <p>Purpose, ownership and approved funding.</p>
       </div>
     </div>
     <dl class="details-grid">
+      <div class="loan-interest-rate">
+        <dt>Interest rate</dt>
+        <dd>
+          <ng-container *ngIf="loanDetails.interestRatePerPeriod != null; else unavailable">
+            {{ loanDetails.interestRatePerPeriod | number: '1.0-4' }}%
+            {{ loanDetails.interestRateFrequencyType?.value || '— period not available' }}
+          </ng-container>
+        </dd>
+      </div>
+      <div class="loan-interest-basis">
+        <dt>Interest basis</dt>
+        <dd>{{ loanDetails.interestType?.value || 'Not available' }}</dd>
+        <dd *ngIf="loanDetails.interestCalculationPeriodType?.value">
+          {{ loanDetails.interestCalculationPeriodType.value }}
+        </dd>
+      </div>
+      <div *ngIf="loanDetails.annualInterestRate != null" class="loan-annual-rate">
+        <dt>Annual nominal rate</dt>
+        <dd>{{ loanDetails.annualInterestRate | number: '1.0-4' }}% per year</dd>
+      </div>
+
       <div>
         <dt>Loan purpose</dt>
-        <dd>{{ loanDetails.loanPurposeName || "Not provided" }}</dd>
+        <dd>{{ loanDetails.loanPurposeName || 'Not provided' }}</dd>
       </div>
       <div>
         <dt>Loan officer</dt>
-        <dd>{{ loanDetails.loanOfficerName || "Unassigned" }}</dd>
+        <dd>{{ loanDetails.loanOfficerName || 'Unassigned' }}</dd>
       </div>
       <div>
         <dt>Currency</dt>
@@ -120,7 +162,7 @@
         <dt>Proposed amount</dt>
         <dd>
           <ng-container *ngIf="loanDetails.proposedPrincipal != null; else unavailable">{{
-            loanDetails.proposedPrincipal | currency: currencyCode : "symbol-narrow" : "1.2-2"
+            loanDetails.proposedPrincipal | currency: currencyCode : 'symbol-narrow' : '1.2-2'
           }}</ng-container>
         </dd>
       </div>
@@ -128,7 +170,7 @@
         <dt>Approved amount</dt>
         <dd>
           <ng-container *ngIf="loanDetails.approvedPrincipal != null; else unavailable">{{
-            loanDetails.approvedPrincipal | currency: currencyCode : "symbol-narrow" : "1.2-2"
+            loanDetails.approvedPrincipal | currency: currencyCode : 'symbol-narrow' : '1.2-2'
           }}</ng-container>
         </dd>
       </div>
@@ -136,7 +178,7 @@
         <dt>Disbursed amount</dt>
         <dd>
           <ng-container *ngIf="loanDetails.summary?.principalDisbursed != null; else principalAmount">{{
-            loanDetails.summary.principalDisbursed | currency: currencyCode : "symbol-narrow" : "1.2-2"
+            loanDetails.summary.principalDisbursed | currency: currencyCode : 'symbol-narrow' : '1.2-2'
           }}</ng-container>
         </dd>
       </div>
@@ -148,7 +190,7 @@
   </section>
   <ng-template #principalAmount
     ><ng-container *ngIf="loanDetails.principal != null; else unavailable">{{
-      loanDetails.principal | currency: currencyCode : "symbol-narrow" : "1.2-2"
+      loanDetails.principal | currency: currencyCode : 'symbol-narrow' : '1.2-2'
     }}</ng-container></ng-template
   >
   <ng-template #unavailable><span class="unavailable">Not available</span></ng-template>

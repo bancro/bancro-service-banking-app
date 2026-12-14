@@ -43,7 +43,7 @@ export class EditTaxGroupComponent implements OnInit {
   taxComponentOptions: any;
 
   /** Tax Component Displayed Columns */
-  displayedColumns: string[] = ['name', 'startDate', 'actions'];
+  displayedColumns: string[] = ['name', 'startDate', 'endDate', 'actions'];
 
   /**
    * Retrieves the tax Group template data from `resolve`.
@@ -151,6 +151,7 @@ export class EditTaxGroupComponent implements OnInit {
         new DatepickerBase({
           controlName: 'endDate',
           label: 'End Date',
+          value: taxComponent.endDate || null,
           minDate: this.minDate,
           maxDate: this.maxDate,
           order: 3,

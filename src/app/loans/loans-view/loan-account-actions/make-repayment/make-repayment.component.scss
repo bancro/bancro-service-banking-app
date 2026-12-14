@@ -1,7 +1,11 @@
 .repayment-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 16px;
+  gap: 18px 16px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
 }
 
 .repayment-breakdown {
@@ -50,4 +54,71 @@
   .repayment-breakdown {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+
+.bc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bc-field small,
+.repayment-help,
+.funding-panel p {
+  color: var(--bancro-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.funding-panel {
+  padding: 18px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 12px;
+  background: #faf8fe;
+}
+
+.funding-panel h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.funding-panel h3::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #7846ed;
+}
+
+.funding-selected {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.linked-label {
+  color: #6541ba;
+  font-size: 12px;
+}
+
+.funding-notice {
+  padding: 14px;
+  background: #f2edfc;
+  border-radius: 10px;
+}
+
+.breakdown-caption {
+  grid-column: 1/-1;
+}
+
+.breakdown-caption dd {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--bancro-muted);
 }

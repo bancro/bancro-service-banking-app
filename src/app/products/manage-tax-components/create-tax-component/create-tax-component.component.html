@@ -13,9 +13,16 @@
     <mat-card class="shadow-none bc-config-card">
       <form [formGroup]="taxComponentForm" (ngSubmit)="submit()">
         <mat-card-content>
+          <p *ngIf="loadingSource" role="status">Loading the existing tax mapping…</p>
+          <section *ngIf="replacementSource" class="bc-panel" aria-label="Replacement tax mapping">
+            <div class="bc-panel-heading"><div><h2>New mapping for {{ replacementSource }}</h2>
+              <p>The original component and its posted transactions remain unchanged. Choose the new accounts and effective date below.</p>
+              <p>After saving, update the relevant tax group: end the old component before the new start date and add this component without overlapping dates.</p>
+            </div></div>
+          </section>
           <div *ngIf="saveError" class="bc-form-error" role="alert">{{ saveError }}</div>
 
-          <div class="bc-config-fields">
+          <div class="bc-config-fields" *ngIf="!loadingSource">
             <mat-form-field appearance="outline">
               <mat-label>Name</mat-label>
               <input matInput required formControlName="name" />
@@ -49,17 +56,23 @@
               </mat-select>
             </mat-form-field>
 
-            <mat-form-field appearance="outline" *ngIf="taxComponentForm.controls.debitAccountType.value">
-              <mat-label>Debit Account</mat-label>
-              <mat-select required formControlName="debitAcountId">
-                <mat-option *ngFor="let debitAccount of debitAccountData" [value]="debitAccount.id">
-                  {{ debitAccount.name }}
-                </mat-option>
-              </mat-select>
-              <mat-error *ngIf="taxComponentForm.controls.debitAcountId.hasError('required')">
-                Debit account is <strong>required</strong>
-              </mat-error>
-            </mat-form-field>
+            <div *ngIf="taxComponentForm.controls.debitAccountType.value">
+              <mifosx-gl-account-select
+                label="Debit account"
+                [required]="true"
+                [locked]="saving"
+                [accounts]="debitAccountData"
+                formControlName="debitAcountId"
+              ></mifosx-gl-account-select>
+              <small
+                class="bc-form-error"
+                *ngIf="
+                  taxComponentForm.controls.debitAcountId.touched &&
+                  taxComponentForm.controls.debitAcountId.hasError('required')
+                "
+                >Select a debit GL account from the available options.</small
+              >
+            </div>
 
             <mat-form-field appearance="outline">
               <mat-label>Credit Account Type</mat-label>
@@ -70,17 +83,23 @@
               </mat-select>
             </mat-form-field>
 
-            <mat-form-field appearance="outline" *ngIf="taxComponentForm.controls.creditAccountType.value">
-              <mat-label>Credit Account</mat-label>
-              <mat-select required formControlName="creditAcountId">
-                <mat-option *ngFor="let creditAccount of creditAccountData" [value]="creditAccount.id">
-                  {{ creditAccount.name }}
-                </mat-option>
-              </mat-select>
-              <mat-error *ngIf="taxComponentForm.controls.creditAcountId.hasError('required')">
-                Credit account is <strong>required</strong>
-              </mat-error>
-            </mat-form-field>
+            <div *ngIf="taxComponentForm.controls.creditAccountType.value">
+              <mifosx-gl-account-select
+                label="Credit account"
+                [required]="true"
+                [locked]="saving"
+                [accounts]="creditAccountData"
+                formControlName="creditAcountId"
+              ></mifosx-gl-account-select>
+              <small
+                class="bc-form-error"
+                *ngIf="
+                  taxComponentForm.controls.creditAcountId.touched &&
+                  taxComponentForm.controls.creditAcountId.hasError('required')
+                "
+                >Select a credit GL account from the available options.</small
+              >
+            </div>
 
             <mat-form-field appearance="outline" (click)="startDatePicker.open()">
               <mat-label>Start date</mat-label>
@@ -107,7 +126,7 @@
           </button>
           <button
             class="bc-button bc-button-primary"
-            [disabled]="!taxComponentForm.valid || saving"
+            [disabled]="!taxComponentForm.valid || saving || loadingSource"
             *mifosxHasPermission="'CREATE_TAXCOMPONENT'"
           >
             <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{ saving ? 'Saving...' : 'Save changes' }}

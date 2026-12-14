@@ -264,9 +264,12 @@ export abstract class ProvisionWorkspaceDirective implements OnInit, OnDestroy {
           )
           .subscribe({
             next: (result: any) => {
-              this.notice = result?.resourceId
-                ? 'Request accepted. Refresh to review the latest provision state.'
-                : 'Request received for processing or approval. Completion is not confirmed.';
+              this.notice =
+                result?.rollbackTransaction === true
+                  ? 'Awaiting independent approval. Journal posting has not been completed.'
+                  : result?.resourceId
+                  ? 'Request accepted. Refresh to review the latest provision state.'
+                  : 'Request received for processing or approval. Completion is not confirmed.';
             },
             error: (error: any) => {
               this.uncertain = ![400, 401, 403, 404, 409, 422].includes(error?.status);

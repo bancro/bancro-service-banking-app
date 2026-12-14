@@ -10,6 +10,28 @@
     >
   </header>
   <section class="bc-panel">
+    <div class="bc-panel-heading">
+      <div><h2>Withholding tax setup</h2><p>Choose the treatment that matches the transaction.</p></div>
+    </div>
+    <nav class="bc-directory" aria-label="Withholding tax setup">
+      <a class="bc-directory-card" [routerLink]="['tax-components/create']" *mifosxHasPermission="'CREATE_TAXCOMPONENT'">
+        <span class="bc-directory-icon"><mifosx-bancro-icon icon="coins"></mifosx-bancro-icon></span>
+        <span class="bc-directory-copy"><strong>WHT payable · interest paid to customers</strong>
+          <span>Create a tax component with a liability credit account. Add it to a tax group, then enable withholding and select that group on the savings or investment product.</span>
+        </span>
+        <mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon>
+      </a>
+      <a class="bc-directory-card" [routerLink]="['/accounting/accounting-rules/create']" *mifosxHasPermission="'CREATE_ACCOUNTINGRULE'">
+        <span class="bc-directory-icon"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon></span>
+        <span class="bc-directory-copy"><strong>WHT receivable · tax deducted by a payer</strong>
+          <span>Create an accounting rule with a WHT receivable asset debit and the relevant income receivable credit. Post only against evidence of tax already withheld.</span>
+        </span>
+        <mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon>
+      </a>
+    </nav>
+    <div class="bc-panel-heading"><p>Use your configured tax rate and effective dates. Creating a component or rule does not itself post tax or debit a customer account.</p></div>
+  </section>
+  <section class="bc-panel">
     <div class="bc-panel-heading"><h2>Tax configuration</h2></div>
     <nav class="bc-directory" aria-label="Tax configuration">
       <a class="bc-directory-card" [routerLink]="['tax-components']" *mifosxHasPermission="'READ_TAXCOMPONENT'">

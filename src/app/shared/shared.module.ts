@@ -1,3 +1,5 @@
+import { OverlayModule } from '@angular/cdk/overlay';
+import { GlAccountSelectComponent } from './gl-account-select/gl-account-select.component';
 import { AccountLookupComponent } from './account-lookup/account-lookup.component';
 import { NativeDateDirective } from './native-date/native-date.directive';
 import { BancroReportTableComponent } from '../reports/run-report/bancro-table/bancro-table.component';
@@ -72,6 +74,7 @@ import { DataImportSvgComponent } from 'assets/images/svgs/data-imports/data-imp
  */
 @NgModule({
   imports: [
+    OverlayModule,
     CommonModule,
     RouterModule,
     IconsModule,
@@ -87,6 +90,7 @@ import { DataImportSvgComponent } from 'assets/images/svgs/data-imports/data-imp
   declarations: [
     NativeDateDirective,
     AccountLookupComponent,
+    GlAccountSelectComponent,
     PaginationComponent,
     BancroReportTableComponent,
     RecordDataFormsComponent,
@@ -138,6 +142,7 @@ import { DataImportSvgComponent } from 'assets/images/svgs/data-imports/data-imp
   exports: [
     NativeDateDirective,
     AccountLookupComponent,
+    GlAccountSelectComponent,
     PaginationComponent,
     DirectivesModule,
     BancroReportTableComponent,

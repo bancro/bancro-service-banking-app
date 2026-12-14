@@ -1,106 +1,128 @@
-<form [formGroup]="loansAccountDetailsForm">
-
-  <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
-
-     <mat-form-field appearance="outline"  fxFlex="48%">
-      <mat-label>Product Name</mat-label>
-      <mat-select formControlName="productId" matTooltip="The name of the loan product that the loan account is based upon" required>
-        <mat-option *ngFor="let product of productData" [value]="product.id">
-          {{ product.name }}
-        </mat-option>
-      </mat-select>
-      <mat-error>
-        Product Name is <strong>required</strong>
-      </mat-error>
-    </mat-form-field>
-
-     <mat-form-field appearance="outline"  fxFlex="48%" *ngIf="loanProductSelected">
-      <mat-label>Loan officer</mat-label>
-      <mat-select formControlName="loanOfficerId" matTooltip="The financial institution representative who has responsibility for, and interacts with, the client/group associated with a loan account">
-        <mat-option *ngFor="let loanOfficer of loanOfficerOptions" [value]="loanOfficer.id">
-          {{ loanOfficer.displayName }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
+<form [formGroup]="loansAccountDetailsForm" class="loan-details-form">
+  <header class="bc-panel-heading">
+    <div>
+      <h2>Application details</h2>
+      <p>Choose the loan product and the people responsible for this application.</p>
+    </div>
+  </header>
+  <div class="loan-fields">
+    <label class="bc-field"
+      ><span>Product name *</span
+      ><select class="bc-select" formControlName="productId" aria-required="true">
+        <option value="" disabled>Choose a loan product</option>
+        <option *ngFor="let product of productData" [ngValue]="product.id">{{ product.name }}</option></select
+      ><small
+        *ngIf="loansAccountDetailsForm.controls.productId.touched && loansAccountDetailsForm.controls.productId.invalid"
+        class="field-error"
+        >Select a loan product.</small
+      ></label
+    >
+    <label class="bc-field" *ngIf="loanProductSelected"
+      ><span>Loan officer</span
+      ><select class="bc-select" formControlName="loanOfficerId">
+        <option value="">Unassigned</option>
+        <option *ngFor="let officer of loanOfficerOptions" [ngValue]="officer.id">{{ officer.displayName }}</option>
+      </select></label
+    >
+    <ng-container *ngIf="loanProductSelected">
+      <label class="bc-field"
+        ><span>Loan purpose</span
+        ><select class="bc-select" formControlName="loanPurposeId">
+          <option value="">Choose a purpose (optional)</option>
+          <option *ngFor="let purpose of loanPurposeOptions" [ngValue]="purpose.id">{{ purpose.name }}</option>
+        </select></label
+      >
+      <label class="bc-field"
+        ><span>Fund</span
+        ><select class="bc-select" formControlName="fundId">
+          <option value="">Choose a fund (optional)</option>
+          <option *ngFor="let fund of fundOptions" [ngValue]="fund.id">{{ fund.name }}</option>
+        </select></label
+      >
+      <label class="bc-field"
+        ><span>Submitted on *</span
+        ><input
+          class="bc-input"
+          type="date"
+          mifosxNativeDate
+          [nativeMin]="minDate"
+          [nativeMax]="maxDate"
+          required
+          formControlName="submittedOnDate"
+        /><small
+          *ngIf="
+            loansAccountDetailsForm.controls.submittedOnDate.touched &&
+            loansAccountDetailsForm.controls.submittedOnDate.invalid
+          "
+          class="field-error"
+          >Enter a valid application date within the allowed range.</small
+        ></label
+      >
+      <label class="bc-field"
+        ><span>Expected disbursement *</span
+        ><input
+          class="bc-input"
+          type="date"
+          mifosxNativeDate
+          [nativeMin]="loansAccountDetailsForm.value.submittedOnDate"
+          [nativeMax]="maxDate"
+          required
+          formControlName="expectedDisbursementDate"
+        /><small
+          *ngIf="
+            loansAccountDetailsForm.controls.expectedDisbursementDate.touched &&
+            loansAccountDetailsForm.controls.expectedDisbursementDate.invalid
+          "
+          class="field-error"
+          >Choose a date on or after the application date, within the allowed range.</small
+        ></label
+      >
+      <label class="bc-field"
+        ><span>External reference</span><input class="bc-input" formControlName="externalId" /><small
+          >Optional reference from your own records.</small
+        ></label
+      >
+    </ng-container>
   </div>
-
-  <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column" *ngIf="loanProductSelected">
-
-     <mat-form-field appearance="outline"  fxFlex="48%">
-      <mat-label>Loan purpose</mat-label>
-      <mat-select formControlName="loanPurposeId" matTooltip="Provides an indication of how the funds provided through the loan will be directed and can be used to group loans with the same purpose for reporting">
-        <mat-option *ngFor="let loanPurpose of loanPurposeOptions" [value]="loanPurpose.id">
-          {{ loanPurpose.name }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
-
-     <mat-form-field appearance="outline"  fxFlex="48%">
-      <mat-label>Fund</mat-label>
-      <mat-select formControlName="fundId">
-        <mat-option *ngFor="let fund of fundOptions" [value]="fund.id">
-          {{ fund.name }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
-
-     <mat-form-field appearance="outline"  fxFlex="48%" (click)="submitPicker.open()">
-      <mat-label>Submitted on</mat-label>
-      <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="submitPicker" matTooltip="The date the loan account application was received" required
-        formControlName="submittedOnDate">
-      <mat-datepicker-toggle matSuffix [for]="submitPicker"></mat-datepicker-toggle>
-      <mat-datepicker #submitPicker></mat-datepicker>
-      <mat-error *ngIf="loansAccountDetailsForm.controls.submittedOnDate?.hasError('required')">
-        Submitted on is <strong>required</strong>
-      </mat-error>
-    </mat-form-field>
-
-     <mat-form-field appearance="outline"  fxFlex="48%" (click)="disbursementPicker.open()">
-      <mat-label>Disbursement on</mat-label>
-      <input matInput [min]="loansAccountDetailsForm.value.submittedOnDate" [max]="maxDate" [matDatepicker]="disbursementPicker" matTooltip="The date that the loan account is expected to be disbursed" required
-        formControlName="expectedDisbursementDate">
-      <mat-datepicker-toggle matSuffix [for]="disbursementPicker"></mat-datepicker-toggle>
-      <mat-datepicker #disbursementPicker></mat-datepicker>
-      <mat-error *ngIf="loansAccountDetailsForm.controls.submittedOnDate?.hasError('required')">
-        Disbursement on is <strong>required</strong>
-      </mat-error>
-    </mat-form-field>
-
-     <mat-form-field appearance="outline"  fxFlex="48%">
-      <mat-label>External id</mat-label>
-      <input matInput formControlName="externalId" matTooltip="Provides an external id for the loan account">
-    </mat-form-field>
-
-    <mat-divider fxFlex="98%"></mat-divider>
-
-    <h3 class="mat-h3" fxFlexFill>Savings Linkage</h3>
-
-     <mat-form-field appearance="outline"  fxFlex="48%">
-      <mat-label>Link savings</mat-label>
-      <mat-select formControlName="linkAccountId">
-        <mat-option *ngFor="let savingaccount of accountLinkingOptions" [value]="savingaccount.id">
-          ({{ savingaccount.accountNo }}) {{ savingaccount.productName }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
-
-    <mat-checkbox fxFlex="48%" formControlName="createStandingInstructionAtDisbursement">
-      <p>Create standing instructions at disbursement</p>
-    </mat-checkbox>
-  </div>
-
-  <div fxLayout="row" class="margin-t" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="2%">
-    <button mat-raised-button matStepperPrevious disabled>
-      <mifosx-bancro-icon icon="arrow-left" class="m-r-10"></mifosx-bancro-icon>
-      Previous
+  <section *ngIf="loanProductSelected" class="savings-linkage">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Linked savings account</h2>
+        <p>Select an eligible customer account for this loan's savings linkage.</p>
+      </div>
+    </header>
+    <div class="loan-fields">
+      <label class="bc-field"
+        ><span>Savings account</span
+        ><select class="bc-select" formControlName="linkAccountId">
+          <option value="">No linked account</option>
+          <option *ngFor="let account of accountLinkingOptions" [ngValue]="account.id">
+            {{ account.accountNo }} � {{ account.productName }}
+          </option></select
+        ><small *ngIf="!accountLinkingOptions?.length"
+          >No eligible savings accounts are available for this customer and product.</small
+        ></label
+      >
+      <label class="standing-instruction"
+        ><input type="checkbox" formControlName="createStandingInstructionAtDisbursement" /><span
+          ><strong>Create a standing instruction</strong
+          ><small>Set up the instruction when the loan is disbursed.</small></span
+        ></label
+      >
+    </div>
+  </section>
+  <footer class="loan-form-footer">
+    <span>Next: loan terms and repayment settings</span>
+    <button type="button" class="bc-button bc-button-secondary" *ngIf="loanId" [routerLink]="['../', 'general']">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel
     </button>
-    <button mat-raised-button matStepperNext>
-      Next
-      <mifosx-bancro-icon icon="arrow-right" class="m-l-10"></mifosx-bancro-icon>
+    <button
+      type="button"
+      class="bc-button bc-button-primary"
+      matStepperNext
+      [disabled]="loansAccountDetailsForm.invalid"
+    >
+      Continue to terms<mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>
     </button>
-    <button mat-raised-button *ngIf="loanId" [routerLink]="['../', 'general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> 
-      Cancel
-    </button>
-  </div>
-
+  </footer>
 </form>
