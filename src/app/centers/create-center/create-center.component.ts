@@ -7,6 +7,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { GroupsService } from 'app/groups/groups.service';
 import { CentersService } from '../centers.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { AlertService } from 'app/core/alert/alert.service';
 import { Dates } from 'app/core/utils/dates';
 
 /**
@@ -15,10 +16,12 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-create-center',
   templateUrl: './create-center.component.html',
-  styleUrls: ['./create-center.component.scss']
+  styleUrls: ['./create-center.component.scss'],
 })
 export class CreateCenterComponent implements OnInit {
-
+  submitting = false;
+  submitNotice = '';
+  submitError = '';
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum date allowed. */
@@ -46,13 +49,16 @@ export class CreateCenterComponent implements OnInit {
    * @param {GroupsService} groupService GroupsService.
    * @param {Dates} dateUtils Date Utils to format date.
    */
-  constructor(private formBuilder: UntypedFormBuilder,
+  constructor(
+    private formBuilder: UntypedFormBuilder,
     private route: ActivatedRoute,
     private router: Router,
     private centerService: CentersService,
     private settingsService: SettingsService,
     private groupService: GroupsService,
-    private dateUtils: Dates) {
+    private dateUtils: Dates,
+    private alerts: AlertService,
+  ) {
     this.route.data.subscribe((data: { offices: any }) => {
       this.officeData = data.offices;
     });
@@ -71,12 +77,12 @@ export class CreateCenterComponent implements OnInit {
    */
   createCenterForm() {
     this.centerForm = this.formBuilder.group({
-      'name': ['', [Validators.required, Validators.pattern('(^[A-z]).*')]],
-      'officeId': ['', Validators.required],
-      'submittedOnDate': ['', Validators.required],
-      'staffId': [''],
-      'externalId': [''],
-      'active': [''],
+      name: ['', [Validators.required, Validators.pattern('(^[A-z]).*')]],
+      officeId: ['', Validators.required],
+      submittedOnDate: ['', Validators.required],
+      staffId: [''],
+      externalId: [''],
+      active: [false],
     });
     this.buildDependencies();
   }
@@ -134,7 +140,14 @@ export class CreateCenterComponent implements OnInit {
    * if successful redirects to centers.
    */
   submit() {
-    const centerFormData = this.centerForm.value;
+    if (this.submitting || this.centerForm.invalid) {
+      this.centerForm.markAllAsTouched();
+      return;
+    }
+    this.submitting = true;
+    this.submitError = '';
+    this.submitNotice = '';
+    const centerFormData = { ...this.centerForm.value };
     const prevSubmittedOnDate: Date = this.centerForm.value.submittedOnDate;
     const prevActivationDate: Date = this.centerForm.value.activationDate;
     const locale = this.settingsService.language.code;
@@ -148,13 +161,32 @@ export class CreateCenterComponent implements OnInit {
     const data = {
       ...centerFormData,
       dateFormat,
-      locale
+      locale,
     };
     data.groupMembers = [];
     this.groupMembers.forEach((group: any) => data.groupMembers.push(group.id));
-    this.centerService.createCenter(data).subscribe((response: any) => {
-      this.router.navigate(['../centers']);
+    this.centerService.createCenter(data).subscribe({
+      next: (response: any) => {
+        if (response.rollbackTransaction || (!response.resourceId && response.commandId)) {
+          this.submitNotice = 'Center submitted for independent approval. It has not been created yet.';
+          return;
+        }
+        if (!response.resourceId) {
+          this.submitNotice = 'The result is not confirmed. Check the centers list before retrying.';
+          return;
+        }
+        this.alerts.alert({
+          type: 'Create Success',
+          message: 'Center created successfully. Pending records are included in the list.',
+        });
+        this.router.navigate(['/centers'], { queryParams: { name: data.name }, state: { createdRecordName: data.name } });
+      },
+      error: (error: any) => {
+        this.submitting = error.status === 0 || error.status >= 500;
+        this.submitError = this.submitting
+          ? 'Customers / Create center: submission outcome is uncertain. Check the list before retrying; your entries are retained.'
+          : 'Customers / Create center: check Name, Office and Submitted on date. Your entries are retained.';
+      },
     });
   }
-
 }

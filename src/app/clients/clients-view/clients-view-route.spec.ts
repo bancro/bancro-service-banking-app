@@ -1,8 +1,40 @@
 import { BehaviorSubject, Subject, of } from 'rxjs';
 import { ClientsViewComponent } from './clients-view.component';
+import { NavigationEnd } from '@angular/router';
 
 describe('Customer profile route reuse', () => {
   const data = (id: number) => ({ clientViewData: { id }, clientDatatables: [] as any[], clientTemplateData: {} });
+  it('remembers onboarding sections only for the linked customer and stops after destruction', () => {
+    const route = new BehaviorSubject(data(1));
+    const events = new Subject<any>();
+    const router = { events, url: '/clients/1/general' };
+    const drafts = {
+      continuation: { draftId: 'private', clientId: 1 },
+      rememberSection: jasmine.createSpy().and.returnValue(of({ saved: true })),
+    };
+    const c = new ClientsViewComponent(
+      { data: route } as any,
+      router as any,
+      { getClientProfileImage: () => of('') } as any,
+      { bypassSecurityTrustResourceUrl: (v: string) => v } as any,
+      {} as any,
+      drafts as any,
+    );
+    c.ngOnInit();
+    expect(drafts.rememberSection).toHaveBeenCalledWith('private', 'general');
+    router.url = '/clients/1/documents';
+    events.next(new NavigationEnd(1, router.url, router.url));
+    expect(drafts.rememberSection).toHaveBeenCalledWith('private', 'documents');
+    events.next(new NavigationEnd(2, router.url, router.url));
+    expect(drafts.rememberSection).toHaveBeenCalledTimes(2);
+    router.url = '/clients/2/kyc-parties';
+    route.next(data(2));
+    events.next(new NavigationEnd(3, router.url, router.url));
+    expect(c.continuingOnboarding).toBe(false);
+    expect(drafts.rememberSection).toHaveBeenCalledTimes(2);
+    c.ngOnDestroy();
+    expect(events.observers.length).toBe(0);
+  });
   it('clears the previous image and cancels old responses when customer changes', () => {
     const route = new BehaviorSubject(data(1));
     const first = new Subject<string>();

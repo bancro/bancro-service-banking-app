@@ -1,4 +1,18 @@
 <div class="client-card">
+  <aside class="onboarding-continuation" *ngIf="continuingOnboarding">
+    <div>
+      <strong><mifosx-bancro-icon icon="history"></mifosx-bancro-icon>Continue customer onboarding</strong>
+      <p>
+        {{
+          onboardingNotice ||
+            'Complete the KYC details and supporting documents below. Saved profile changes remain available when you return.'
+        }}
+      </p>
+    </div>
+    <a class="bc-button bc-button-secondary" routerLink="/clients/create"
+      ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Saved drafts</a
+    >
+  </aside>
   <header class="client-profile-bar">
     <img
       class="profile-image"

@@ -1,9 +1,11 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpContext } from '@angular/common/http';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
+import { optionalGroupSummary } from '../shared/utils/optional-group-summary';
+import { BANCRO_INLINE_ERRORS } from '../core/http/inline-error-context';
 
 /**
  * Clients service.
@@ -78,7 +80,7 @@ export class CentersService {
   getCenterSummary(centerId: string): Observable<any> {
     const httpParams = new HttpParams().set('R_groupId', centerId)
       .set('genericResultSet', 'false');
-    return this.http.get(`/runreports/GroupSummaryCounts`, { params: httpParams });
+    return this.http.get(`/runreports/GroupSummaryCounts`, { params: httpParams, context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) }).pipe(optionalGroupSummary());
   }
 
   /**

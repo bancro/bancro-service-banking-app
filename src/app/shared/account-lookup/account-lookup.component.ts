@@ -15,6 +15,7 @@ let nextLookupId = 0;
 export class AccountLookupComponent implements ControlValueAccessor, OnDestroy {
   @Input() label = 'Customer account';
   @Input() optional = false;
+  @Input() referenceOnly = false;
   @Input() teller = false;
   @Input() valueKey: 'id' | 'accountNo' = 'id';
   @Input() locked = false;
@@ -55,20 +56,21 @@ export class AccountLookupComponent implements ControlValueAccessor, OnDestroy {
     this.total = 0;
     this.offset = offset;
     const query = value.trim();
-    this.searched = query.length >= 2 || /^\d+$/.test(query);
+    this.searched = this.referenceOnly || query.length >= 2 || /^\d+$/.test(query);
     this.loading = this.searched;
     if (!this.searched) {
       return;
     }
     this.request = timer(delay)
-      .pipe(switchMap(() => this.service.search(query, offset, this.teller)))
+      .pipe(switchMap(() => this.referenceOnly ? this.service.search(query, offset, false, true) : this.service.search(query, offset, this.teller)))
       .subscribe({
         next: (page) => {
           this.loading = false;
           this.results = page.pageItems || [];
           this.total = page.totalFilteredRecords;
           // Only a complete account number is unambiguous. Names and client IDs always require a choice.
-          const exact = this.results.find((account) => account.accountNo === query && account.active);
+          const matches = this.results.filter((account) => account.accountNo === query && (this.referenceOnly || account.active));
+          const exact = matches.length === 1 && (!this.referenceOnly || this.total === 1) ? matches[0] : null;
           if (offset === 0 && exact) {
             this.select(exact);
           }
@@ -84,7 +86,7 @@ export class AccountLookupComponent implements ControlValueAccessor, OnDestroy {
   }
 
   select(account: LookupAccount): void {
-    if (!account.active || this.disabled || this.locked) {
+    if ((!this.referenceOnly && !account.active) || this.disabled || this.locked) {
       return;
     }
     this.request?.unsubscribe();

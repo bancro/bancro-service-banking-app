@@ -2,8 +2,8 @@ import { appliesToClientLegalForm } from 'app/core/utils/datatables';
 /** Angular Imports */
 import { Component, HostListener, OnInit, OnDestroy } from '@angular/core';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
-import { ActivatedRoute, Router } from '@angular/router';
+import { filter, takeUntil } from 'rxjs/operators';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -18,6 +18,7 @@ import { CaptureImageDialogComponent } from './custom-dialogs/capture-image-dial
 
 /** Custom Services */
 import { ClientsService } from '../clients.service';
+import { OnboardingDraftsService } from '../create-client/onboarding-drafts.service';
 
 @Component({
   selector: 'mifosx-clients-view',
@@ -33,6 +34,11 @@ export class ClientsViewComponent implements OnInit, OnDestroy {
   clientTemplateData: any;
   openClientMenu = '';
   private clientMenuTrigger: HTMLElement;
+  onboardingNotice = '';
+  private lastOnboardingSection = '';
+  get continuingOnboarding(): boolean {
+    return !!this.drafts?.continuation && this.drafts.continuation.clientId === this.clientViewData?.id;
+  }
 
   get clientSectionGroup(): string {
     const section = this.router.url.split('/')[3]?.split('?')[0];
@@ -83,9 +89,16 @@ export class ClientsViewComponent implements OnInit, OnDestroy {
     private clientsService: ClientsService,
     private _sanitizer: DomSanitizer,
     public dialog: MatDialog,
+    private drafts?: OnboardingDraftsService,
   ) {}
 
   ngOnInit() {
+    this.router.events
+      ?.pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntil(this.destroyed),
+      )
+      .subscribe(() => this.rememberOnboardingSection());
     this.route.data
       .pipe(takeUntil(this.destroyed))
       .subscribe((data: { clientViewData: any; clientTemplateData: any; clientDatatables: any }) => {
@@ -94,12 +107,15 @@ export class ClientsViewComponent implements OnInit, OnDestroy {
           this.clientChanged.next();
           this.clientImage = null;
           this.openClientMenu = '';
+          this.lastOnboardingSection = '';
+          this.onboardingNotice = '';
         }
         this.clientViewData = data.clientViewData;
         this.clientDatatables = (data.clientDatatables || []).filter((table: any) =>
           appliesToClientLegalForm(table, data.clientViewData.legalForm?.id || data.clientViewData.legalFormId || 1),
         );
         this.clientTemplateData = data.clientTemplateData;
+        this.rememberOnboardingSection();
         if (changed) {
           this.clientsService
             .getClientProfileImage(this.clientViewData.id)
@@ -121,6 +137,39 @@ export class ClientsViewComponent implements OnInit, OnDestroy {
     this.clientChanged.next();
     this.destroyed.complete();
     this.clientChanged.complete();
+  }
+
+  private rememberOnboardingSection(): void {
+    if (!this.continuingOnboarding) {
+      return;
+    }
+    const section = this.router.url.split('/')[3]?.split('?')[0] || 'general';
+    if (
+      !['general', 'kyc-parties', 'documents', 'identities'].includes(section) ||
+      section === this.lastOnboardingSection
+    ) {
+      return;
+    }
+    this.lastOnboardingSection = section;
+    const currentClient = this.clientViewData.id;
+    this.drafts
+      .rememberSection(this.drafts.continuation.draftId, section)
+      .pipe(takeUntil(this.destroyed), takeUntil(this.clientChanged))
+      .subscribe({
+        next: () => {
+          if (this.clientViewData.id === currentClient) {
+            this.onboardingNotice =
+              'Your last onboarding section is saved. Resume from Saved onboarding drafts after signing in again.';
+          }
+        },
+        error: () => {
+          if (this.clientViewData.id === currentClient) {
+            this.lastOnboardingSection = '';
+            this.onboardingNotice =
+              'Your customer details remain saved. The last-section bookmark could not be saved; resume from the customer profile.';
+          }
+        },
+      });
   }
 
   isActive(): boolean {

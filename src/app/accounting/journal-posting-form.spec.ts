@@ -178,6 +178,14 @@ for (const frequent of [false, true]) {
       c.submit();
       expect(service.createJournalEntry).toHaveBeenCalledTimes(1);
     });
+    it('does not claim posting when approval rolls back a returned transaction ID', () => {
+      fill(); c.submit(); response.next({ transactionId: 'pending-tx', rollbackTransaction: true }); response.complete();
+      expect(c.notice).toContain('approval'); expect(router.navigate).not.toHaveBeenCalled();
+    });
+    it('identifies the rejected tagged accounting leg and retains entries', () => {
+      fill(); c.submit(); response.error({ status: 403, error: { errors: [{ userMessageGlobalisationCode: 'error.msg.glJournalEntry.invalid.rule.account', defaultUserMessage: 'Debit accounts: choose an account matching this rule.' }] } });
+      expect(c.error).toContain('Accounting /'); expect(c.error).toContain('Debit accounts'); expect(c.form.value.debits[0].amount).toBe('0.30');
+    });
     it('retains rejected input for correction', () => {
       fill();
       c.submit();

@@ -2,7 +2,7 @@
 import { CollectionViewer, DataSource } from '@angular/cdk/collections';
 
 /** rxjs Imports */
-import { Observable, BehaviorSubject } from 'rxjs';
+import { Observable, BehaviorSubject, Subscription } from 'rxjs';
 
 /** Custom Services */
 import { CentersService } from './centers.service';
@@ -11,6 +11,9 @@ import { CentersService } from './centers.service';
  * Centers custom data source to implement server side filtering, pagination and sorting.
  */
 export class CentersDataSource implements DataSource<any> {
+  private request: Subscription;
+  loading = false;
+  error = '';
 
   /** centers behavior subject to represent loaded centers page. */
   private centersSubject = new BehaviorSubject<any[]>([]);
@@ -22,7 +25,7 @@ export class CentersDataSource implements DataSource<any> {
   /**
    * @param {CentersService} centersService Centers Service
    */
-  constructor(private centersService: CentersService) { }
+  constructor(private centersService: CentersService) {}
 
   /**
    * Gets centers on the basis of provided parameters and emits the value.
@@ -33,14 +36,23 @@ export class CentersDataSource implements DataSource<any> {
    * @param {number} limit Number of entries within the page.
    * @param {boolean} centerActive Specify whether to only filter active centers.
    */
-  getCenters(filterBy: any, orderBy: string = '', sortOrder: string = '', pageIndex: number = 0, limit: number = 10, centerActive: boolean = true) {
+  getCenters(filterBy: any, orderBy: string = '', sortOrder: string = '', pageIndex: number = 0, limit: number = 10) {
+    this.request?.unsubscribe();
+    this.loading = true;
+    this.error = '';
+    this.recordsSubject.next(0);
     this.centersSubject.next([]);
-    this.centersService.getCenters(filterBy, orderBy, sortOrder, pageIndex * limit, limit)
-      .subscribe((centers: any) => {
-        centers.pageItems = (centerActive) ? (centers.pageItems.filter((center: any) => center.active)) : centers.pageItems;
+    this.request = this.centersService.getCenters(filterBy, orderBy, sortOrder, pageIndex * limit, limit).subscribe({
+      next: (centers: any) => {
         this.recordsSubject.next(centers.totalFilteredRecords);
         this.centersSubject.next(centers.pageItems);
-      });
+        this.loading = false;
+      },
+      error: () => {
+        this.loading = false;
+        this.error = 'Customers / Centers: records could not be loaded. Retry or check your access.';
+      },
+    });
   }
 
   /**
@@ -54,8 +66,8 @@ export class CentersDataSource implements DataSource<any> {
    * @param {CollectionViewer} collectionViewer
    */
   disconnect(collectionViewer: CollectionViewer): void {
+    this.request?.unsubscribe();
     this.centersSubject.complete();
     this.recordsSubject.complete();
   }
-
 }

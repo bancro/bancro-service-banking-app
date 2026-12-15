@@ -18,8 +18,11 @@
       (keydown.enter)="$event.preventDefault(); search(query, 0, 0)"
     />
   </div>
+  <button *ngIf="referenceOnly && !selected" type="button" class="bc-button bc-button-quiet" [disabled]="disabled || locked" (click)="search(query, 0, 0)">
+    <mifosx-bancro-icon icon="list" aria-hidden="true"></mifosx-bancro-icon> Browse accounts
+  </button>
   <p [id]="inputId + '-help'" class="lookup-help" *ngIf="!selected">
-    Enter a full account number to fill the name automatically, or search and select a customer’s account.
+    {{ referenceOnly ? 'Browse accounts within your access, or search by account number, customer name or client ID. Selecting a reference does not debit this account.' : 'Enter a full account number to fill the name automatically, or search and select a customer’s account.' }}
   </p>
   <section *ngIf="selected" class="selected-account" aria-live="polite" [attr.aria-label]="label + ' selected'">
     <div class="selection-heading">
@@ -37,14 +40,14 @@
     </div>
     <span class="muted">Account name</span
     ><strong class="account-name">{{ selected.clientName || 'Group account' }}</strong>
-    <span>{{ selected.accountNo }} · {{ selected.productName }}</span>
+    <span>{{ selected.accountNo }} · {{ selected.accountType }} · {{ selected.currencyCode }} · {{ selected.productName }}</span>
     <div class="selected-meta">
       <span
         >{{ selected.officeName
         }}<ng-container *ngIf="selected.clientId"> · Client ID {{ selected.clientId }}</ng-container></span
       >
       <span
-        >Account balance <b>{{ selected.accountBalance | number: '1.2-2' }} {{ selected.currencyCode }}</b></span
+        *ngIf="!referenceOnly">Account balance <b>{{ selected.accountBalance | number: '1.2-2' }} {{ selected.currencyCode }}</b></span
       >
     </div>
   </section>
@@ -73,20 +76,20 @@
         <button
           type="button"
           class="account-result"
-          [disabled]="!account.active || disabled || locked"
+          [disabled]="(!referenceOnly && !account.active) || disabled || locked"
           (click)="select(account)"
         >
           <mifosx-bancro-icon icon="money-check" aria-hidden="true"></mifosx-bancro-icon>
           <span class="result-details"
             ><strong>{{ account.clientName || 'Group account' }}</strong>
-            <span>{{ account.accountNo }} · {{ account.productName }}</span>
+            <span>{{ account.accountNo }} · {{ account.accountType }} · {{ account.currencyCode }} · {{ account.productName }}</span>
             <small
               >{{ account.officeName
               }}<ng-container *ngIf="account.clientId"> · Client ID {{ account.clientId }}</ng-container></small
             >
           </span>
           <span class="result-status"
-            >{{ account.statusLabel }}<small *ngIf="!account.active">Unavailable for transactions</small></span
+            >{{ account.statusLabel }}<small *ngIf="!account.active && !referenceOnly">Unavailable for transactions</small></span
           >
           <mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon>
         </button>

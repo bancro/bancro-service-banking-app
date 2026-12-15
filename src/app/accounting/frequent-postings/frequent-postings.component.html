@@ -193,9 +193,9 @@
               <option *ngFor="let payment of paymentTypeData" [ngValue]="payment.id">{{ payment.name }}</option>
             </select></label
           >
-          <label class="bc-field"
-            ><span>Account number</span><input class="bc-input" formControlName="accountNumber" maxlength="50"
-          /></label>
+          <mifosx-account-lookup class="bc-field" label="Account reference" formControlName="accountNumber"
+            valueKey="accountNo" [optional]="true" [referenceOnly]="true" [locked]="locked">
+          </mifosx-account-lookup>
           <label class="bc-field"
             ><span>Cheque number</span><input class="bc-input" formControlName="checkNumber" maxlength="50"
           /></label>

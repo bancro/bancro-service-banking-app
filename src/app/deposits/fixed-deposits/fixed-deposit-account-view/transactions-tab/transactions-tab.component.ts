@@ -15,6 +15,7 @@ export class TransactionsTabComponent implements OnInit {
 
   /** Fixed Deposits Account Status */
   status: any;
+  amountFormat = '1.2-2';
   /** Transactions Data */
   transactionsData: any;
   /** Columns to be displayed in transactions table. */
@@ -32,6 +33,8 @@ export class TransactionsTabComponent implements OnInit {
     this.route.parent.data.subscribe((data: { fixedDepositsAccountData: any }) => {
       this.transactionsData = data.fixedDepositsAccountData.transactions;
       this.status = data.fixedDepositsAccountData.status.value;
+      const decimals = data.fixedDepositsAccountData.currency?.decimalPlaces ?? 2;
+      this.amountFormat = `1.${decimals}-${decimals}`;
     });
   }
 

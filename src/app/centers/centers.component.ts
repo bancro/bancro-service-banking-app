@@ -1,14 +1,13 @@
 /** Angular Imports */
-import { Component, OnInit, ViewChild, AfterViewInit } from '@angular/core';
-import { MatCheckbox } from '@angular/material/checkbox';
+import { Component, OnInit, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { UntypedFormControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 
 /** rxjs Imports */
-import { merge } from 'rxjs';
-import { tap, startWith, map, distinctUntilChanged, debounceTime} from 'rxjs/operators';
+import { merge, Subject } from 'rxjs';
+import { tap, takeUntil, distinctUntilChanged, debounceTime } from 'rxjs/operators';
 
 /** Custom Services */
 import { CentersService } from './centers.service';
@@ -24,27 +23,28 @@ import { CentersDataSource } from './centers.datasource';
   templateUrl: './centers.component.html',
   styleUrls: ['./centers.component.scss'],
 })
-export class CentersComponent implements OnInit, AfterViewInit {
-  @ViewChild('showClosedCenters', { static: true }) showClosedCenters: MatCheckbox;
+export class CentersComponent implements OnInit, AfterViewInit, OnDestroy {
+  private destroyed = new Subject<void>();
+  createdRecordName = window.history.state?.createdRecordName || '';
 
   /** Name form control. */
   name = new UntypedFormControl();
   /** ExternalId form control. */
   externalId = new UntypedFormControl();
   /** Columns to be displayed in centers table. */
-  displayedColumns =  ['name', 'accountNo', 'externalId', 'status', 'officeName'];
+  displayedColumns = ['name', 'accountNo', 'externalId', 'status', 'officeName'];
   /** Data source for centers table. */
   dataSource: CentersDataSource;
   /** Centers filter. */
   filterCentersBy = [
     {
       type: 'name',
-      value: ''
+      value: '',
     },
     {
       type: 'externalId',
-      value: ''
-    }
+      value: '',
+    },
   ];
 
   /** Paginator for centers table. */
@@ -52,9 +52,15 @@ export class CentersComponent implements OnInit, AfterViewInit {
   /** Sorter for centers table. */
   @ViewChild(MatSort, { static: true }) sort: MatSort;
 
-  constructor(private centersService: CentersService) { }
+  constructor(
+    private centersService: CentersService,
+    private route: ActivatedRoute,
+  ) {}
 
   ngOnInit() {
+    const initialName = this.route.snapshot.queryParamMap.get('name') || '';
+    this.name.setValue(initialName, { emitEvent: false });
+    this.filterCentersBy[0].value = initialName;
     this.getCenters();
   }
 
@@ -64,32 +70,34 @@ export class CentersComponent implements OnInit, AfterViewInit {
    * sort change and page change.
    */
   ngAfterViewInit() {
-
     this.name.valueChanges
       .pipe(
-        debounceTime(500),
+        debounceTime(350),
+        takeUntil(this.destroyed),
         distinctUntilChanged(),
         tap((filterValue) => {
           this.applyFilter(filterValue, 'name');
-        })
+        }),
       )
       .subscribe();
 
     this.externalId.valueChanges
-    .pipe(
-      debounceTime(500),
-      distinctUntilChanged(),
-      tap((filterValue) => {
-        this.applyFilter(filterValue, 'externalId');
-      })
-    )
-    .subscribe();
+      .pipe(
+        debounceTime(350),
+        takeUntil(this.destroyed),
+        distinctUntilChanged(),
+        tap((filterValue) => {
+          this.applyFilter(filterValue, 'externalId');
+        }),
+      )
+      .subscribe();
 
-    this.sort.sortChange.subscribe(() => this.paginator.pageIndex = 0);
+    this.sort.sortChange.pipe(takeUntil(this.destroyed)).subscribe(() => (this.paginator.pageIndex = 0));
 
     merge(this.sort.sortChange, this.paginator.page)
       .pipe(
-        tap(() => this.loadCentersPage())
+        takeUntil(this.destroyed),
+        tap(() => this.loadCentersPage()),
       )
       .subscribe();
   }
@@ -106,9 +114,15 @@ export class CentersComponent implements OnInit, AfterViewInit {
    */
   loadCentersPage() {
     if (!this.sort.direction) {
-      delete this.sort.active;
+      this.sort.active = '';
     }
-    this.dataSource.getCenters(this.filterCentersBy, this.sort.active, this.sort.direction, this.paginator.pageIndex, this.paginator.pageSize, !this.showClosedCenters.checked);
+    this.dataSource.getCenters(
+      this.filterCentersBy,
+      this.sort.active,
+      this.sort.direction,
+      this.paginator.pageIndex,
+      this.paginator.pageSize || 10,
+    );
   }
 
   /**
@@ -117,8 +131,12 @@ export class CentersComponent implements OnInit, AfterViewInit {
    * @param {string} property Property to filter data by.
    */
   applyFilter(filterValue: string, property: string) {
+    filterValue = (filterValue || '').trim();
+    const findIndex = this.filterCentersBy.findIndex((filter) => filter.type === property);
+    if (findIndex < 0 || this.filterCentersBy[findIndex].value === filterValue) {
+      return;
+    }
     this.paginator.pageIndex = 0;
-    const findIndex = this.filterCentersBy.findIndex(filter => filter.type === property);
     this.filterCentersBy[findIndex].value = filterValue;
     this.loadCentersPage();
   }
@@ -128,7 +146,17 @@ export class CentersComponent implements OnInit, AfterViewInit {
    */
   getCenters() {
     this.dataSource = new CentersDataSource(this.centersService);
-    this.dataSource.getCenters(this.filterCentersBy, this.sort.active, this.sort.direction, this.paginator.pageIndex, this.paginator.pageSize);
+    this.dataSource.getCenters(
+      this.filterCentersBy,
+      this.sort.active,
+      this.sort.direction,
+      this.paginator.pageIndex,
+      this.paginator.pageSize || 10,
+    );
   }
 
+  ngOnDestroy() {
+    this.destroyed.next();
+    this.destroyed.complete();
+  }
 }

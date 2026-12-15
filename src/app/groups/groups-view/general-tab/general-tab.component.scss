@@ -1,14 +1,21 @@
 .tab-container {
-  padding: 1%;
-  margin: 1%;
+  padding: 24px;
+  margin: 0;
 
   h3 {
-    margin: 1% auto;
+    margin: 0 0 18px;
+    font-size: 17px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
 
   .group-details-container {
-    border: 1px solid;
-    padding: 1%;
+    border: 1px solid #eeeaf5;
+    border-radius: 12px;
+    padding: 16px;
+    flex-wrap: wrap;
   }
 
   .action-button {
@@ -36,5 +43,37 @@
 
   tr:hover {
     cursor: pointer;
+  }
+}
+
+.tab-container h3::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #9651f5;
+  flex-shrink: 0;
+}
+
+.summary-notice {
+  background: #faf8ff;
+  border: 1px solid #eeeaf5;
+  border-radius: 12px;
+  padding: 14px 16px;
+  color: #77758b;
+  margin-bottom: 24px;
+  line-height: 1.6;
+}
+
+.account-empty {
+  padding: 20px 24px;
+  color: #77758b;
+  font-size: 13px;
+}
+
+@media (max-width: 680px) {
+  .tab-container {
+    padding: 16px;
+    overflow-x: auto;
   }
 }

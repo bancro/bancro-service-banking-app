@@ -1,13 +1,13 @@
+import { ActivatedRoute } from '@angular/router';
 /** Angular Imports */
-import { Component, OnInit, ViewChild, AfterViewInit } from '@angular/core';
-import { MatCheckbox } from '@angular/material/checkbox';
+import { Component, OnInit, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { UntypedFormControl } from '@angular/forms';
 
 /** rxjs Imports */
-import { merge } from 'rxjs';
-import { tap, startWith, map, distinctUntilChanged, debounceTime} from 'rxjs/operators';
+import { merge, Subject } from 'rxjs';
+import { tap, takeUntil, distinctUntilChanged, debounceTime } from 'rxjs/operators';
 
 /** Custom Services */
 import { GroupsService } from './groups.service';
@@ -21,23 +21,24 @@ import { GroupsDataSource } from './groups.datasource';
 @Component({
   selector: 'mifosx-app-groups',
   templateUrl: './groups.component.html',
-  styleUrls: ['./groups.component.scss']
+  styleUrls: ['./groups.component.scss'],
 })
-export class GroupsComponent implements OnInit, AfterViewInit {
-  @ViewChild('showClosedGroups', { static: true }) showClosedGroups: MatCheckbox;
+export class GroupsComponent implements OnInit, AfterViewInit, OnDestroy {
+  private destroyed = new Subject<void>();
+  createdRecordName = window.history.state?.createdRecordName || '';
 
   /** Name form control. */
   name = new UntypedFormControl();
   /** Columns to be displayed in groups table. */
-  displayedColumns =  ['name', 'accountNo', 'externalId', 'status', 'officeName'];
+  displayedColumns = ['name', 'accountNo', 'externalId', 'status', 'officeName'];
   /** Data source for groups table. */
   dataSource: GroupsDataSource;
   /** Groups filter. */
   filterGroupsBy = [
     {
       type: 'name',
-      value: ''
-    }
+      value: '',
+    },
   ];
 
   /** Paginator for groups table. */
@@ -48,9 +49,15 @@ export class GroupsComponent implements OnInit, AfterViewInit {
   /**
    * @param {GroupsService} groupsService Groups Service
    */
-  constructor(private groupsService: GroupsService) { }
+  constructor(
+    private groupsService: GroupsService,
+    private route: ActivatedRoute,
+  ) {}
 
   ngOnInit() {
+    const initialName = this.route.snapshot.queryParamMap.get('name') || '';
+    this.name.setValue(initialName, { emitEvent: false });
+    this.filterGroupsBy[0].value = initialName;
     this.getGroups();
   }
 
@@ -60,22 +67,23 @@ export class GroupsComponent implements OnInit, AfterViewInit {
    * sort change and page change.
    */
   ngAfterViewInit() {
-
     this.name.valueChanges
       .pipe(
-        debounceTime(500),
+        debounceTime(350),
+        takeUntil(this.destroyed),
         distinctUntilChanged(),
         tap((filterValue) => {
           this.applyFilter(filterValue, 'name');
-        })
+        }),
       )
       .subscribe();
 
-    this.sort.sortChange.subscribe(() => this.paginator.pageIndex = 0);
+    this.sort.sortChange.pipe(takeUntil(this.destroyed)).subscribe(() => (this.paginator.pageIndex = 0));
 
     merge(this.sort.sortChange, this.paginator.page)
       .pipe(
-        tap(() => this.loadGroupsPage())
+        takeUntil(this.destroyed),
+        tap(() => this.loadGroupsPage()),
       )
       .subscribe();
   }
@@ -89,9 +97,15 @@ export class GroupsComponent implements OnInit, AfterViewInit {
    */
   loadGroupsPage() {
     if (!this.sort.direction) {
-      delete this.sort.active;
+      this.sort.active = '';
     }
-    this.dataSource.getGroups(this.filterGroupsBy, this.sort.active, this.sort.direction, this.paginator.pageIndex, this.paginator.pageSize, !this.showClosedGroups.checked);
+    this.dataSource.getGroups(
+      this.filterGroupsBy,
+      this.sort.active,
+      this.sort.direction,
+      this.paginator.pageIndex,
+      this.paginator.pageSize || 10,
+    );
   }
 
   /**
@@ -100,8 +114,12 @@ export class GroupsComponent implements OnInit, AfterViewInit {
    * @param {string} property Property to filter data by.
    */
   applyFilter(filterValue: string, property: string) {
+    filterValue = (filterValue || '').trim();
+    const findIndex = this.filterGroupsBy.findIndex((filter) => filter.type === property);
+    if (findIndex < 0 || this.filterGroupsBy[findIndex].value === filterValue) {
+      return;
+    }
     this.paginator.pageIndex = 0;
-    const findIndex = this.filterGroupsBy.findIndex(filter => filter.type === property);
     this.filterGroupsBy[findIndex].value = filterValue;
     this.loadGroupsPage();
   }
@@ -111,7 +129,17 @@ export class GroupsComponent implements OnInit, AfterViewInit {
    */
   getGroups() {
     this.dataSource = new GroupsDataSource(this.groupsService);
-    this.dataSource.getGroups(this.filterGroupsBy, this.sort.active, this.sort.direction, this.paginator.pageIndex, this.paginator.pageSize);
+    this.dataSource.getGroups(
+      this.filterGroupsBy,
+      this.sort.active,
+      this.sort.direction,
+      this.paginator.pageIndex,
+      this.paginator.pageSize || 10,
+    );
   }
 
+  ngOnDestroy() {
+    this.destroyed.next();
+    this.destroyed.complete();
+  }
 }

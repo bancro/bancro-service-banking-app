@@ -259,18 +259,24 @@ export abstract class JournalPostingFormDirective implements OnInit, OnDestroy {
       )
       .subscribe({
         next: (result: any) => {
-          this.notice = result?.transactionId
+          const posted = result?.transactionId && !result?.rollbackTransaction;
+          this.notice = posted
             ? 'Journal transaction created.'
             : 'Request submitted for approval. No posted transaction has been confirmed.';
-          if (result?.transactionId) {
+          if (posted) {
             this.router.navigate(['/accounting/journal-entries/transactions/view', result.transactionId]);
           }
         },
         error: (error: any) => {
           this.uncertain = ![400, 401, 403, 404, 409, 422].includes(error?.status);
-          this.error = this.uncertain
+          const screen = this.frequent ? 'Accounting / Frequent postings' : 'Accounting / Journal entry';
+          const ruleMessage = error?.error?.errors?.find((item: any) =>
+            ['error.msg.glJournalEntry.invalid.rule.entries', 'error.msg.glJournalEntry.invalid.rule.account'].includes(item.userMessageGlobalisationCode),
+          )?.defaultUserMessage;
+          this.error = screen + ': ' + (this.uncertain
             ? 'The posting outcome is unconfirmed. Review journal entries before creating another request; your entries are retained.'
-            : 'The request was rejected. Check your entries, account access and the accounting period. Your entries are retained.';
+            : ruleMessage ? ruleMessage + ' Your entries are retained.'
+              : 'The request was rejected. Check the posting accounts, amounts and transaction date. Your entries are retained.');
         },
       });
   }

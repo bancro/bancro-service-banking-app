@@ -19,6 +19,12 @@ describe('Account lookup API contract', () => {
       expect(request.request.context.get(BANCRO_INLINE_ERRORS)).toBe(true);
       request.flush({ pageItems: [], totalFilteredRecords: 0 });
     }
+    service.search('', 5, false, true).subscribe();
+    const refs = http.expectOne(req => req.url === '/bancro/accounts/references');
+    expect(refs.request.params.get('query')).toBe('');
+    expect(refs.request.params.get('offset')).toBe('5');
+    expect(refs.request.params.get('limit')).toBe('5');
+    refs.flush({ pageItems: [], totalFilteredRecords: 0 });
     http.verify();
   });
 });

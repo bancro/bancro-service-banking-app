@@ -122,6 +122,7 @@ export class BancroIconComponent {
     pen: 'edit',
     'pencil-alt': 'edit',
     download: 'download',
+    save: 'save',
     upload: 'upload',
     'file-export': 'download',
     clock: 'clock',
