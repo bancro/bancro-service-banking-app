@@ -19,6 +19,7 @@ import { CaptureImageDialogComponent } from './custom-dialogs/capture-image-dial
 /** Custom Services */
 import { ClientsService } from '../clients.service';
 import { OnboardingDraftsService } from '../create-client/onboarding-drafts.service';
+import { AlertService } from 'app/core/alert/alert.service';
 
 @Component({
   selector: 'mifosx-clients-view',
@@ -90,6 +91,7 @@ export class ClientsViewComponent implements OnInit, OnDestroy {
     private _sanitizer: DomSanitizer,
     public dialog: MatDialog,
     private drafts?: OnboardingDraftsService,
+    private alerts?: AlertService,
   ) {}
 
   ngOnInit() {
@@ -345,6 +347,7 @@ export class ClientsViewComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.clientChanged))
       .subscribe((result: { uploaded?: boolean }) => {
         if (result?.uploaded) {
+          this.alerts?.alert({ type: 'Success', message: 'Customers / Signature: Signature uploaded successfully. Use View signature to reopen it.' });
           this.reload();
         }
       });

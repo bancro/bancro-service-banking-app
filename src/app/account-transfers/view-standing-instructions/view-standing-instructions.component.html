@@ -3,7 +3,7 @@
     <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
    {{"labels.buttons.Edit" | translate}}
   </button>
-  <button mat-raised-button color="primary" [routerLink]="['../', 'list-account-transactions']" *mifosxHasPermission="'READ_ACCOUNTTRANSFER'"><mifosx-bancro-icon icon="exchange-alt"></mifosx-bancro-icon> 
+  <button mat-raised-button color="primary" [routerLink]="['../', 'list-account-transactions']" *mifosxHasPermission="'READ_ACCOUNTTRANSFER'"><mifosx-bancro-icon icon="exchange-alt"></mifosx-bancro-icon>
     {{ "labels.buttons.View Transactions History" | translate}}
   </button>
 </div>
@@ -85,7 +85,7 @@
 
         <div fxFlexFill>
           <span fxFlex="40%">{{"labels.inputs.Amount" | translate}}:</span>
-          <span fxFlex="60%">{{ standingInstructionsData.amount }}</span>
+          <span fxFlex="60%">{{ standingInstructionsData.amount | formatNumber }}</span>
         </div>
 
         <div fxFlexFill>

@@ -4,6 +4,7 @@
     <h1>Edit savings product</h1>
     <p>Update the sections, then review your changes before saving.</p>
   </header>
+  <mifosx-application-drafts [scope]="draftScope" [capture]="captureDraft" [restore]="restoreDraft" [locked]="saving" label="product configuration"></mifosx-application-drafts>
   <p *ngIf="saveError" class="product-save-error" role="alert">{{ saveError }}</p>
   <mat-progress-bar *ngIf="saving" mode="indeterminate" aria-label="Saving product"></mat-progress-bar>
 

@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 import { Component, TemplateRef, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -162,9 +163,7 @@ export class IdentitiesTabComponent {
     this.busy = false;
     this.dialogRef.disableClose = false;
     this.uncertain = !error.status || error.status >= 500;
-    this.editorError = this.uncertain
-      ? 'Save outcome uncertain. Close and refresh before trying again.'
-      : error.error?.errors?.[0]?.defaultUserMessage || 'Unable to save. Check the values and try again.';
+    this.editorError = formErrorMessage(error, 'Customers / Identifiers / Save identifier') + ' Your entries are retained.';
   }
   remove(row: any) {
     this.dialog

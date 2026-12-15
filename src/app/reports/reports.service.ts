@@ -84,7 +84,10 @@ export class ReportsService {
     let httpParams = new HttpParams().set('parameterType', 'true');
     Object.entries(dependencies).forEach(([key, value]) => httpParams = httpParams.set(key, String(value)));
     return this.http.get(`/runreports/${encodeURIComponent(inputString)}`, {params: httpParams})
-      .pipe(map((response: any) => response.data.map((entry: any) => new SelectOption(entry.row)) ));
+        .pipe(map((response: any) => {
+          const codeIndex = (response.columnHeaders || []).findIndex((column: any) => column.columnName === 'glCode');
+          return response.data.map((entry: any) => new SelectOption(entry.row, codeIndex < 0 ? undefined : entry.row[codeIndex]));
+        }));
   }
 
 

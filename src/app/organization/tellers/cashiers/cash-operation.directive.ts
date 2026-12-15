@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 import { Directive, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
@@ -138,10 +139,7 @@ export abstract class CashOperationDirective implements OnInit, OnDestroy {
         },
         error: (failure) => {
           this.uncertain = !failure.status || failure.status >= 500;
-          this.error = this.uncertain
-            ? 'The result is uncertain. Check cashier history and approval tasks before retrying.'
-            : failure.error?.errors?.[0]?.defaultUserMessage ||
-              'The request was rejected. Review the details and try again.';
+          this.error = formErrorMessage(failure, 'Teller / Cash operation');
           this.review = null;
         },
       });

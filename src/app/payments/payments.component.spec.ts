@@ -153,7 +153,7 @@ describe('Payments workspace and request dialog', () => {
     openDialog();
     validRequest();
     component.create();
-    creation.error({ error: { defaultUserMessage: 'Rejected test request' } });
+    creation.error({ status: 400, error: { defaultUserMessage: 'Rejected test request' } });
     fixture.detectChanges();
     expect(component.form.value.destinationAccount).toBe('1234567890');
     expect(component.requestDialog.disableClose).toBe(false);
@@ -202,7 +202,7 @@ describe('Payments workspace and request dialog', () => {
     component.simulate(record, 'SUCCESS');
     expect(service.simulate).toHaveBeenCalledTimes(1);
     expect(component.actionBusy.has('test-1')).toBe(true);
-    action.error({ error: { message: 'Provider rejected request' } });
+    action.error({ status: 400, error: { message: 'Provider rejected request' } });
     expect(component.error).toContain('Provider rejected request');
     expect(component.actionBusy.has('test-1')).toBe(false);
     service.simulate.and.returnValue(of({ status: 'SUCCESS' }));
@@ -246,7 +246,7 @@ describe('Payments workspace and request dialog', () => {
     component.saveCancellation();
     expect(service.requestCancellation).toHaveBeenCalledTimes(1);
     expect(component.cancellationDialog.disableClose).toBe(true);
-    creation.error({ error: { message: 'Rejected cancellation' } });
+    creation.error({ status: 400, error: { message: 'Rejected cancellation' } });
     fixture.detectChanges();
     expect(component.cancellationReason).toBe('Local test reason');
     expect(component.cancellationDialog.disableClose).toBe(false);
@@ -345,9 +345,9 @@ describe('Payments workspace and request dialog', () => {
     component.executeAction(action);
     expect(service.executeAction).toHaveBeenCalledTimes(1);
     expect(service.executeAction).toHaveBeenCalledWith('action-1');
-    creation.error({ error: { message: 'Provider unavailable' } });
+    creation.error({ status: 400, error: { message: 'Provider unavailable' } });
     expect(component.actionBusy.has('action-1')).toBe(false);
-    expect(component.error).toBe('Provider unavailable');
+    expect(component.error).toContain('Provider unavailable');
   });
   it('distinguishes a submitted cancellation from provider-confirmed cancellation', () => {
     component.executeAction({
@@ -426,11 +426,11 @@ describe('Payments workspace and request dialog', () => {
     expect(service.decide).toHaveBeenCalledWith('pending-1', 'REJECT', 'Wrong beneficiary');
     component.closeApproval();
     expect(component.approvalDialog).toBeTruthy();
-    creation.error({ error: { message: 'Try again' } });
+    creation.error({ status: 400, error: { message: 'Try again' } });
     fixture.detectChanges();
     expect(component.approvalNote).toBe('Wrong beneficiary');
     expect(component.approvalSaving).toBe(false);
-    expect(component.approvalError).toBe('Try again');
+    expect(component.approvalError).toContain('Try again');
   }));
 
   it('records independent approval and refreshes the server list after the decision', fakeAsync(() => {

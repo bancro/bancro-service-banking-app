@@ -60,7 +60,7 @@ export class BancroReportTableComponent implements OnChanges, OnDestroy {
           this.totalRows = res.totalFilteredRecords;
           this.notExistsReportData = this.totalRows === 0;
           this.columnTypes = res.columnHeaders.map((header: any) => header.columnDisplayType);
-          this.displayedColumns = res.columnHeaders.map((header: any) => displayReportColumn(header.columnName));
+          this.displayedColumns = res.columnHeaders.map((header: any) => displayReportColumn(header.columnName, this.dataObject.report.name));
         }
         this.hideOutput = false;
       },

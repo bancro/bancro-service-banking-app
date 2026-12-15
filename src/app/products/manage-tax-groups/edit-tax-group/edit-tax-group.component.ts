@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 import { finalize } from 'rxjs/operators';
 /** Angular Imports */
 import { Component, OnInit } from '@angular/core';
@@ -242,13 +243,7 @@ export class EditTaxGroupComponent implements OnInit {
           this.router.navigate(['../'], { relativeTo: this.route });
         },
         error: (error: any) => {
-          this.saveError =
-            error?.error?.errors
-              ?.map((issue: any) => issue.defaultUserMessage)
-              .filter(Boolean)
-              .join(' ') ||
-            error?.error?.message ||
-            'We could not save these details. Your entries are still here; check them and try again.';
+          this.saveError = formErrorMessage(error, 'Products / Edit tax group') + ' Your entries are retained.';
         },
       });
   }

@@ -9,6 +9,7 @@ import { AuthenticationService } from 'app/core/authentication/authentication.se
 import { FixedDepositsService } from '../fixed-deposits.service';
 import { FixedDepositAccountViewComponent } from './fixed-deposit-account-view.component';
 import { FixedDepositsButtonsConfiguration } from './fixed-deposits-buttons.config';
+import { OverlayContainer } from '@angular/cdk/overlay';
 
 describe('Fixed-deposit account overview', () => {
   let fixture: ComponentFixture<FixedDepositAccountViewComponent>;
@@ -65,6 +66,38 @@ describe('Fixed-deposit account overview', () => {
     fixture = TestBed.createComponent(FixedDepositAccountViewComponent);
     fixture.detectChanges();
   }
+  it('keeps menu buttons focused across updates and opens the selected settlement dialog', async () => {
+    service.getBancroDetails.and.returnValue(of({
+      capabilities: { allowPrincipalLiquidation: true },
+      commandAvailability: { liquidatePrincipal: { available: true } },
+    }));
+    render();
+    fixture.nativeElement.querySelector('.fd-primary').click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const overlay = TestBed.inject(OverlayContainer).getContainerElement();
+    const findAction = () => Array.from(overlay.querySelectorAll<HTMLButtonElement>('button'))
+      .find((button) => button.textContent.trim() === 'Liquidate Principal');
+    const action = findAction();
+    expect(action).toBeTruthy();
+    action.focus();
+    fixture.detectChanges();
+    fixture.detectChanges();
+    expect(findAction()).toBe(action);
+    expect(document.activeElement).toBe(action);
+    action.click();
+    expect(dialog.open.calls.mostRecent().args[1].data.command).toBe('liquidatePrincipal');
+  });
+  it('allows server-approved combined settlement after upfront interest without stale warning text', () => {
+    const config = new FixedDepositsButtonsConfiguration('Active');
+    config.applyBancroCapabilities({
+      upfrontInterestAlreadyTriggered: true,
+      commandAvailability: { liquidatePrincipalAndInterest: { available: true, reason: null } },
+    });
+    const action = config.options.find((option) => option.name === 'Liquidate Principal + Interest');
+    expect(action.disabled).toBe(false);
+    expect(action.message).toBeUndefined();
+  });
   it('groups duplicate disabled reasons once and keeps available actions first', () => {
     render();
     const c = fixture.componentInstance;

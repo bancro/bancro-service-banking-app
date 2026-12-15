@@ -10,6 +10,13 @@
   <section class="tasks-workspace">
     <nav class="task-navigation" aria-label="Approval categories">
       <a
+        routerLink="/checker-inbox-and-tasks/journal-approvals"
+        routerLinkActive="active"
+        *mifosxHasPermission="'CREATE_JOURNALENTRY_CHECKER'"
+      >
+        <mifosx-bancro-icon icon="check-circle" aria-hidden="true"></mifosx-bancro-icon>Journal approvals
+      </a>
+      <a
         [routerLink]="['./checker-inbox']"
         routerLinkActive
         #checkerInbox="routerLinkActive"

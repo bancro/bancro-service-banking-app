@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
@@ -38,7 +39,7 @@ export class FormImportComponent implements OnInit, OnDestroy {
   }
   private path(action: string): string { return `/bancro/form-imports/${encodeURIComponent(this.table)}/${action}`; }
   private fail(error: any): void {
-    this.error = error?.error?.message || error?.error?.defaultUserMessage || 'The request could not be completed. Your file has been kept; please retry.';
+    this.error = formErrorMessage(error, 'Operations / Form import') + ' Your selected file is retained.';
   }
   select(): void {
     this.schema = null; this.file = null; this.reset(); this.history = []; this.mode = 'CREATE';

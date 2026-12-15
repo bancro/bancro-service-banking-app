@@ -1,3 +1,4 @@
+import { chartValueLabel } from '../chart-value-format';
 /** Angular Imports */
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { UntypedFormControl } from '@angular/forms';
@@ -120,6 +121,7 @@ export class AmountDisbursedPieComponent implements OnInit, OnDestroy {
           }]
         },
         options: {
+          tooltips: { callbacks: { label: (item: any, chartData: any) => chartValueLabel(item, chartData, 2) } },
           layout: {
             padding: {
               top: 10,

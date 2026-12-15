@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Input, OnChanges } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, FormArray } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
@@ -98,7 +98,8 @@ export class LoansAccountTermsStepComponent implements OnInit, OnChanges {
   /**
    * Executes on change of input values
    */
-  ngOnChanges() {
+  ngOnChanges(changes?: SimpleChanges) {
+    if (changes && !changes.loansAccountProductTemplate && !changes.loansAccountTemplate) { return; }
     if (this.loansAccountProductTemplate) {
       this.loansAccountTermsData = this.loansAccountProductTemplate;
       this.currencyDisplaySymbol = this.loansAccountTermsData.currency.code;
@@ -144,6 +145,11 @@ export class LoansAccountTermsStepComponent implements OnInit, OnChanges {
       this.collateralDataSource = this.loansAccountTermsData.collateral || [];
 
       const allowAttributeOverrides = this.loansAccountTermsData.product.allowAttributeOverrides;
+      // A newly selected/restored product may permit fields the previous product locked.
+      ['repaymentEvery', 'repaymentFrequencyType', 'interestType', 'amortizationType',
+        'interestCalculationPeriodType', 'allowPartialPeriodInterestCalcualtion', 'inArrearsTolerance',
+        'transactionProcessingStrategyCode', 'graceOnPrincipalPayment', 'graceOnInterestPayment',
+        'graceOnArrearsAgeing'].forEach(key => this.loansAccountTermsForm.controls[key].enable({ emitEvent: false }));
       if (!allowAttributeOverrides.repaymentEvery) {
         this.loansAccountTermsForm.controls.repaymentEvery.disable();
         this.loansAccountTermsForm.controls.repaymentFrequencyType.disable();

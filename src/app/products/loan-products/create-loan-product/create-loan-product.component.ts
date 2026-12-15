@@ -1,3 +1,9 @@
+import { ChangeDetectorRef } from '@angular/core';
+import { MatStepper } from '@angular/material/stepper';
+import { ApplicationDraftsComponent } from 'app/shared/application-drafts/application-drafts.component';
+import { ApplicationDraftScope } from 'app/shared/application-drafts/application-drafts.service';
+import { firstDraftValue } from 'app/shared/application-drafts/application-draft-forms';
+import { captureProductDraft, restoreProductDraft } from 'app/shared/application-drafts/product-draft-forms';
 import { submitProduct } from 'app/products/product-save';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { map } from 'rxjs/operators';
@@ -28,6 +34,24 @@ import {
   styleUrls: ['./create-loan-product.component.scss'],
 })
 export class CreateLoanProductComponent implements OnInit {
+  @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
+  @ViewChild(MatStepper) draftStepper: MatStepper;
+  private readonly draftChangeDetector = inject(ChangeDetectorRef);
+  get draftScope(): ApplicationDraftScope {
+    return { workflow: 'loan', context: 'product-new', entityId: 1 };
+  }
+  private productDraftSteps() { return [this.loanProductDetailsStep, this.loanProductCurrencyStep, this.loanProductTermsStep, this.loanProductSettingsStep, this.loanProductChargesStep, this.loanProductAccountingStep]; }
+  captureDraft = () => captureProductDraft(this.productDraftSteps(), this, this.draftStepper.selectedIndex);
+  restoreDraft = async (saved: any) => {
+    // Recheck current API access and product existence before touching the form.
+    await firstDraftValue(this.productsService.getLoanProductsTemplate());
+    restoreProductDraft(this.productDraftSteps(), this, saved.state);
+    this.draftChangeDetector.detectChanges();
+    this.draftStepper.linear = false;
+    this.draftStepper.selectedIndex = Math.min(saved.step, this.draftStepper.steps.length - 1);
+    this.draftStepper.linear = true;
+  };
+
   readonly orientation$ = inject(BreakpointObserver)
     .observe('(max-width: 767px)')
     .pipe(map((state) => (state.matches ? ('vertical' as const) : ('horizontal' as const))));

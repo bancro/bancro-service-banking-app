@@ -32,7 +32,7 @@
     /></label>
     <label class="bc-field"
       ><span>Amount ({{ dataObject.currency?.code }}) *</span
-      ><input class="bc-input" type="number" min="0.000001" step="any" formControlName="transactionAmount" required />
+      ><input mifosxAmount class="bc-input" type="number" min="0.000001" step="any" formControlName="transactionAmount" required />
       <small
         >{{ repaymentLoanForm.value.transactionAmount | formatNumber }} {{ dataObject.currency?.code }}</small
       ></label

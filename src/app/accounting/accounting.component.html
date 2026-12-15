@@ -11,13 +11,25 @@
     <nav class="bc-directory" aria-label="Accounting">
       <a
         class="bc-directory-card"
+        *mifosxHasPermission="'CREATE_JOURNALENTRY_CHECKER'"
+        [routerLink]="['/checker-inbox-and-tasks/journal-approvals']"
+      >
+        <span class="bc-directory-icon"><mifosx-bancro-icon icon="check-circle"></mifosx-bancro-icon></span>
+        <span class="bc-directory-copy"
+          ><strong>Pending journal approvals</strong>
+          <span>Review selected journals and approve them for posting.</span></span
+        >
+        <mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon>
+      </a>
+      <a
+        class="bc-directory-card"
         *mifosxHasPermission="'CREATE_JOURNALENTRY'"
         [routerLink]="['journal-entries/frequent-postings']"
         ><span class="bc-directory-icon"><mifosx-bancro-icon icon="sync"></mifosx-bancro-icon></span
         ><span class="bc-directory-copy"
-          ><strong>{{ 'labels.heading.Frequent Postings' | translate }}</strong
+          ><strong>{{ "labels.heading.Frequent Postings" | translate }}</strong
           ><span>
-            {{ 'labels.text.These are predefined postings' | translate }}
+            {{ "labels.text.These are predefined postings" | translate }}
           </span></span
         ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
       ></a>
@@ -29,16 +41,16 @@
         [routerLink]="['journal-entries/create']"
         ><span class="bc-directory-icon"><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon></span
         ><span class="bc-directory-copy"
-          ><strong>{{ 'labels.heading.Create Journal Entries' | translate }}</strong
-          ><span>{{ 'labels.text.Manual journal entry transactions recorded in a journal' | translate }}</span></span
+          ><strong>{{ "labels.heading.Create Journal Entries" | translate }}</strong
+          ><span>{{ "labels.text.Manual journal entry transactions recorded in a journal" | translate }}</span></span
         ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
       ></a>
 
       <a class="bc-directory-card" *mifosxHasPermission="'READ_JOURNALENTRY'" [routerLink]="['journal-entries']"
         ><span class="bc-directory-icon"><mifosx-bancro-icon icon="search"></mifosx-bancro-icon></span
         ><span class="bc-directory-copy"
-          ><strong>{{ 'labels.heading.Search Journal Entries' | translate }}</strong
-          ><span>{{ 'labels.text.Advanced search option for journal entries' | translate }}</span></span
+          ><strong>{{ "labels.heading.Search Journal Entries" | translate }}</strong
+          ><span>{{ "labels.text.Advanced search option for journal entries" | translate }}</span></span
         ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
       ></a>
 
@@ -49,8 +61,8 @@
         [routerLink]="['financial-activity-mappings']"
         ><span class="bc-directory-icon"><mifosx-bancro-icon icon="link"></mifosx-bancro-icon></span
         ><span class="bc-directory-copy"
-          ><strong>{{ 'labels.heading.Accounts Linked to Financial Activities' | translate }}</strong
-          ><span>{{ 'labels.text.List of Financial Activities and GL Account Mappings' | translate }}</span></span
+          ><strong>{{ "labels.heading.Accounts Linked to Financial Activities" | translate }}</strong
+          ><span>{{ "labels.text.List of Financial Activities and GL Account Mappings" | translate }}</span></span
         ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
       ></a>
 
@@ -61,9 +73,9 @@
         [routerLink]="['migrate-opening-balances']"
         ><span class="bc-directory-icon"><mifosx-bancro-icon icon="hand-holding-usd"></mifosx-bancro-icon></span
         ><span class="bc-directory-copy"
-          ><strong>{{ 'labels.heading.Migrate Opening Balances (Office-wise)' | translate }}</strong
+          ><strong>{{ "labels.heading.Migrate Opening Balances (Office-wise)" | translate }}</strong
           ><span>{{
-            'labels.text.Set or update office-level opening balances for GL accounts' | translate
+            "labels.text.Set or update office-level opening balances for GL accounts" | translate
           }}</span></span
         ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
       ></a>
@@ -75,8 +87,8 @@
         [routerLink]="['chart-of-accounts']"
         ><span class="bc-directory-icon"><mifosx-bancro-icon icon="sitemap"></mifosx-bancro-icon></span
         ><span class="bc-directory-copy"
-          ><strong>{{ 'labels.heading.Chart of Accounts' | translate }}</strong
-          ><span>{{ 'labels.text.List of accounts used by the organization' | translate }}</span></span
+          ><strong>{{ "labels.heading.Chart of Accounts" | translate }}</strong
+          ><span>{{ "labels.text.List of accounts used by the organization" | translate }}</span></span
         ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
       ></a>
 
@@ -87,16 +99,16 @@
         [routerLink]="['closing-entries']"
         ><span class="bc-directory-icon"><mifosx-bancro-icon icon="archive"></mifosx-bancro-icon></span
         ><span class="bc-directory-copy"
-          ><strong>{{ 'labels.heading.Closing Entries' | translate }}</strong
-          ><span>{{ 'labels.text.Journal entries made at the end of accounting period' | translate }}</span></span
+          ><strong>{{ "labels.heading.Closing Entries" | translate }}</strong
+          ><span>{{ "labels.text.Journal entries made at the end of accounting period" | translate }}</span></span
         ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
       ></a>
 
       <a class="bc-directory-card" *mifosxHasPermission="'READ_ACCOUNTINGRULE'" [routerLink]="['accounting-rules']"
         ><span class="bc-directory-icon"><mifosx-bancro-icon icon="list"></mifosx-bancro-icon></span
         ><span class="bc-directory-copy"
-          ><strong>{{ 'labels.heading.Accounting Rules' | translate }}</strong
-          ><span>{{ 'labels.text.List of all accounting rules' | translate }}</span></span
+          ><strong>{{ "labels.heading.Accounting Rules" | translate }}</strong
+          ><span>{{ "labels.text.List of all accounting rules" | translate }}</span></span
         ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
       ></a>
 
@@ -106,8 +118,8 @@
         [routerLink]="['periodic-accruals']"
         ><span class="bc-directory-icon"><mifosx-bancro-icon icon="calendar"></mifosx-bancro-icon></span
         ><span class="bc-directory-copy"
-          ><strong>{{ 'labels.heading.Accruals' | translate }}</strong
-          ><span>{{ 'labels.text.Accrues income, expenses and liabilities' | translate }}</span></span
+          ><strong>{{ "labels.heading.Accruals" | translate }}</strong
+          ><span>{{ "labels.text.Accrues income, expenses and liabilities" | translate }}</span></span
         ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
       ></a>
 
@@ -117,8 +129,8 @@
         [routerLink]="['provisioning-entries']"
         ><span class="bc-directory-icon"><mifosx-bancro-icon icon="cogs"></mifosx-bancro-icon></span
         ><span class="bc-directory-copy"
-          ><strong>{{ 'labels.heading.Provisioning Entries' | translate }}</strong
-          ><span>{{ 'labels.text.Create provisioning entries' | translate }}</span></span
+          ><strong>{{ "labels.heading.Provisioning Entries" | translate }}</strong
+          ><span>{{ "labels.text.Create provisioning entries" | translate }}</span></span
         ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
       ></a>
     </nav>
@@ -126,96 +138,96 @@
 </div>
 
 <ng-template #templateChartofAccounts let-popover="popover">
-  <h2>{{ 'labels.heading.Chart of Accounts' | translate }}</h2>
-  <p class="mw300">{{ 'labels.text.The Chart of Accounts - General Ledger Setup' | translate }}</p>
+  <h2>{{ "labels.heading.Chart of Accounts" | translate }}</h2>
+  <p class="mw300">{{ "labels.text.The Chart of Accounts - General Ledger Setup" | translate }}</p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
       <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
-      {{ 'labels.buttons.Close' | translate }}
+      {{ "labels.buttons.Close" | translate }}
     </button>
     <button mat-raised-button color="primary" (click)="popover.close(); previousStepChartofAccounts()">
       <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>
-      {{ 'labels.buttons.Back' | translate }}
+      {{ "labels.buttons.Back" | translate }}
     </button>
     <button mat-raised-button color="primary" (click)="popover.close(); nextStepChartofAccounts()">
       <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>
-      {{ 'labels.buttons.Next' | translate }}
+      {{ "labels.buttons.Next" | translate }}
     </button>
   </div>
 </ng-template>
 
 <ng-template #templateAccountsLinked let-popover="popover">
-  <h2>{{ 'labels.heading.Accounts Linked to Financial Activities' | translate }}</h2>
-  <p class="mw400">{{ 'labels.text.Accounts linked to Financial Activities' | translate }}</p>
+  <h2>{{ "labels.heading.Accounts Linked to Financial Activities" | translate }}</h2>
+  <p class="mw400">{{ "labels.text.Accounts linked to Financial Activities" | translate }}</p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
       <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
-      {{ 'labels.buttons.Close' | translate }}
+      {{ "labels.buttons.Close" | translate }}
     </button>
     <button mat-raised-button color="primary" (click)="popover.close(); previousStepAccountsLinked()">
       <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>
-      {{ 'labels.buttons.Back' | translate }}
+      {{ "labels.buttons.Back" | translate }}
     </button>
     <button mat-raised-button color="primary" (click)="popover.close(); nextStepAccountsLinked()">
       <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>
-      {{ 'labels.buttons.Next' | translate }}
+      {{ "labels.buttons.Next" | translate }}
     </button>
   </div>
 </ng-template>
 
 <ng-template #templateMigrateOpeningBalances let-popover="popover">
-  <h2>{{ 'labels.heading.Migrate Opening Balances (Office-wise)' | translate }}</h2>
-  <p class="mw400">{{ 'labels.text.GLAccount Balances Application' | translate }}</p>
+  <h2>{{ "labels.heading.Migrate Opening Balances (Office-wise)" | translate }}</h2>
+  <p class="mw400">{{ "labels.text.GLAccount Balances Application" | translate }}</p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
       <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
-      {{ 'labels.buttons.Close' | translate }}
+      {{ "labels.buttons.Close" | translate }}
     </button>
     <button mat-raised-button color="primary" (click)="popover.close(); previousStepMigrateOpeningBalances()">
       <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>
-      {{ 'labels.buttons.Back' | translate }}
+      {{ "labels.buttons.Back" | translate }}
     </button>
     <button mat-raised-button color="primary" (click)="popover.close(); nextStepMigrateOpeningBalances()">
       <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>
-      {{ 'labels.buttons.Next' | translate }}
+      {{ "labels.buttons.Next" | translate }}
     </button>
   </div>
 </ng-template>
 
 <ng-template #templateClosingEntries let-popover="popover">
-  <h2>{{ 'labels.heading.Closing Entries' | translate }}</h2>
-  <p class="mw300">{{ 'labels.text.Accounting to journal entries' | translate }}</p>
+  <h2>{{ "labels.heading.Closing Entries" | translate }}</h2>
+  <p class="mw300">{{ "labels.text.Accounting to journal entries" | translate }}</p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
       <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
-      {{ 'labels.buttons.Close' | translate }}
+      {{ "labels.buttons.Close" | translate }}
     </button>
     <button mat-raised-button color="primary" (click)="popover.close(); previousStepClosingEntries()">
       <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>
-      {{ 'labels.buttons.Back' | translate }}
+      {{ "labels.buttons.Back" | translate }}
     </button>
     <button mat-raised-button color="primary" (click)="popover.close(); nextStepClosingEntries()">
       <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>
-      {{ 'labels.buttons.Next' | translate }}
+      {{ "labels.buttons.Next" | translate }}
     </button>
   </div>
 </ng-template>
 
 <ng-template #templateCreateJournalEntries let-popover="popover">
-  <h2>{{ 'labels.heading.Create Journal Entries' | translate }}</h2>
-  <p class="mw300">{{ 'labels.text.Journal Entries Transactions' | translate }}</p>
+  <h2>{{ "labels.heading.Create Journal Entries" | translate }}</h2>
+  <p class="mw300">{{ "labels.text.Journal Entries Transactions" | translate }}</p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
       <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
-      {{ 'labels.buttons.Close' | translate }}
+      {{ "labels.buttons.Close" | translate }}
     </button>
     <button mat-raised-button color="primary" (click)="popover.close(); previousStepCreateJournalEntries()">
       <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>
-      {{ 'labels.buttons.Back' | translate }}
+      {{ "labels.buttons.Back" | translate }}
     </button>
     <button mat-raised-button color="primary" (click)="popover.close(); nextStepCreateJournalEntries()">
       <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>
-      {{ 'labels.buttons.Next' | translate }}
+      {{ "labels.buttons.Next" | translate }}
     </button>
   </div>
 </ng-template>

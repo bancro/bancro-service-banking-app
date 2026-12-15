@@ -58,11 +58,26 @@ const labels: { [key: string]: string } = {
   enumvalue: 'Type',
   concatmcdisplaynameidmcid: 'Customer',
 };
-export function displayReportColumn(source: string): string {
+export function displayReportColumn(source: string, reportName = ''): string {
   if (!source || !source.trim()) {
     return 'Column';
   }
   const key = source.toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (reportName === 'Client Loan Account Schedule' && key === 'outstanding') {
+    return 'Principal outstanding';
+  }
+  // These legacy aliases have different meanings in other reports.
+  if (reportName === 'GeneralLedgerReport') {
+    const ledgerLabels: { [key: string]: string } = {
+      transtype: 'Journal entry ID', reportid: 'GL code', acid1: 'GL account ID',
+      cumulativesum: 'Balance movement', dayclosingbalance: 'Running balance',
+      reportheader: 'GL account', actype: 'GL account classification'
+    };
+    if (ledgerLabels[key]) { return ledgerLabels[key]; }
+  }
+  if (reportName === 'Active Loan Summary per Branch' && key === 'clients') {
+    return 'Active borrowers';
+  }
   if (labels[key]) {
     return labels[key];
   }

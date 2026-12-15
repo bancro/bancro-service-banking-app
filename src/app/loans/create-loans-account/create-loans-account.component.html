@@ -9,9 +9,15 @@
       ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back to customer</a
     >
   </header>
+  <mifosx-application-drafts [locked]="isSubmitting || isSubmitted"
+    [scope]="draftScope"
+    [capture]="captureDraft"
+    [restore]="restoreDraft"
+    label="loan application"
+  ></mifosx-application-drafts>
   <div class="application-context">
     <mifosx-bancro-icon icon="user"></mifosx-bancro-icon
-    ><strong>{{ loansAccountTemplate.clientName || loansAccountTemplate.group?.name || 'Loan application' }}</strong
+    ><strong>{{ loansAccountTemplate.clientName || loansAccountTemplate.group?.name || "Loan application" }}</strong
     ><span>Required fields are marked with an asterisk.</span>
   </div>
   <div class="application-card">
@@ -117,7 +123,7 @@
           [loansAccountTemplate]="loansAccountTemplate"
           [loansAccountProductTemplate]="loansAccountProductTemplate"
           [loansAccount]="loansAccount"
-          (submit)="submit()"
+          [submissionDisabled]="isSubmitting || isSubmitted || draftPanel?.busy || !!draftPanel?.candidate" (submit)="submit()"
         >
         </mifosx-loans-account-preview-step>
       </mat-step>

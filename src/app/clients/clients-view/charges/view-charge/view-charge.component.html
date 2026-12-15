@@ -53,21 +53,21 @@
 
             <tr>
               <td> Due </td>
-              <td> {{ chargeData.amount }} </td>
+              <td> {{ chargeData.amount | formatNumber }} </td>
             </tr>
 
             <tr>
               <td> Paid </td>
-              <td> {{ chargeData.amountPaid }} </td>
+              <td> {{ chargeData.amountPaid | formatNumber }} </td>
             </tr>
 
             <tr>
               <td> Waived </td>
-              <td> {{ chargeData.amountWaived }} </td>
+              <td> {{ chargeData.amountWaived | formatNumber }} </td>
             </tr>
             <tr>
               <td> Outstanding </td>
-              <td> {{ chargeData.amountOutstanding }} </td>
+              <td> {{ chargeData.amountOutstanding | formatNumber }} </td>
             </tr>
 
           </tbody>

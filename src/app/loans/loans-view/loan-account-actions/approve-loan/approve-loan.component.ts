@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -147,18 +148,7 @@ export class ApproveLoanComponent implements OnInit, OnDestroy {
         },
         error: (failure: any) => {
           this.uncertain = !failure?.status || failure.status >= 500;
-          const detail = this.uncertain
-            ? ''
-            : failure?.error?.errors
-                ?.map((issue: any) => [issue.parameterName, issue.defaultUserMessage].filter(Boolean).join(': '))
-                .join(' ');
-          this.error =
-            'Loans > Approve loan: ' +
-            (detail ||
-              (this.uncertain
-                ? 'The result could not be confirmed. Review the loan status before trying again.'
-                : 'The request was rejected. Check the dates, amount and your approval permission.')) +
-            ' Your entries are retained.';
+          this.error = formErrorMessage(failure, 'Loans / Approve loan') + ' Your entries are retained.';
         },
       });
   }

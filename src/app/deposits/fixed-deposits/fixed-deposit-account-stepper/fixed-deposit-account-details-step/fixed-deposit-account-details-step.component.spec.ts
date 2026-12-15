@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { SharedModule } from 'app/shared/shared.module';
 import { Subject, of } from 'rxjs';
 import { SettingsService } from 'app/settings/settings.service';
 import { ClientsService } from 'app/clients/clients.service';
@@ -24,6 +25,7 @@ describe('Fixed deposit funding selection', () => {
     product = new Subject();
     services = { getFixedDepositsAccountTemplate: jasmine.createSpy().and.returnValue(product) };
     await TestBed.configureTestingModule({
+      imports: [SharedModule],
       declarations: [FixedDepositAccountDetailsStepComponent],
       providers: [
         { provide: FixedDepositsService, useValue: services },
@@ -54,11 +56,12 @@ describe('Fixed deposit funding selection', () => {
     });
     fixture.detectChanges();
   }
-  it('keeps saved funding while product responds before accounts', () => {
+  it('keeps saved funding while product responds before accounts', async () => {
     loadProduct();
     expect(component.fixedDepositAccountDetailsForm.get('fundingSavingsAccountId').value).toBe(63);
     expect(component.canContinue).toBe(false);
     loadAccounts();
+    await fixture.whenStable();
     expect(component.canContinue).toBe(true);
     expect(component.fixedDepositAccountDetails.linkAccountId).toBe(63);
   });
@@ -92,7 +95,7 @@ describe('Fixed deposit funding selection', () => {
     expect(component.selectedProductCurrencyCode).toBe('USD');
     expect(component.fundingSavingsAccountData.map((x) => x.id)).toEqual([64]);
   });
-  it('retains saved funding and blocks continuation after product failure, then allows retry', () => {
+  it('retains saved funding and blocks continuation after product failure, then allows retry', async () => {
     loadAccounts();
     product.error(new Error('offline'));
     fixture.detectChanges();
@@ -101,6 +104,7 @@ describe('Fixed deposit funding selection', () => {
     services.getFixedDepositsAccountTemplate.and.returnValue(of(data));
     component.retryProduct();
     fixture.detectChanges();
+    await fixture.whenStable();
     expect(component.canContinue).toBe(true);
     expect(component.productError).toBe('');
   });
@@ -122,5 +126,25 @@ describe('Fixed deposit funding selection', () => {
     fixture.destroy();
     expect(accounts.observers.length).toBe(0);
     expect(product.observers.length).toBe(0);
+  });
+  it('rejects draft funding that is inactive or in another currency before replacing entries', async () => {
+    loadAccounts(); loadProduct();
+    const pending = component.draftFundingAccounts(data, { fundingSavingsAccountId: 63 });
+    accounts.next({ savingsAccounts: [funding(63, 'USD')] });
+    let rejected = false;
+    try { await pending; } catch (_) { rejected = true; }
+    expect(rejected).toBe(true);
+    expect(component.fixedDepositAccountDetailsForm.get('submittedOnDate').value).toBe('2026-12-02');
+  });
+  it('restores product readiness with eligible funding without another product request', async () => {
+    const pending = component.draftFundingAccounts(data, { fundingSavingsAccountId: 63 });
+    accounts.next({ savingsAccounts: [funding(63), funding(64, 'USD')] });
+    const current = await pending;
+    component.restoreDraftProduct(data, current);
+    component.fixedDepositAccountDetailsForm.patchValue({ productId: 23, fundingSavingsAccountId: 63 }, { emitEvent: false });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(component.canContinue).toBe(true);
+    expect(component.fundingSavingsAccountData.map(account => account.id)).toEqual([63]);
   });
 });

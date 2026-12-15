@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 import { Component, OnInit, OnDestroy, TemplateRef, ViewContainerRef } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { PageEvent } from '@angular/material/paginator';
@@ -356,12 +357,6 @@ export class ReconciliationComponent implements OnInit, OnDestroy {
   }
 
   private errorText(e: any, fallback: string): string {
-    return (
-      e?.error?.defaultUserMessage ||
-      e?.error?.message ||
-      e?.error?.developerMessage ||
-      e?.error?.errors?.[0]?.defaultUserMessage ||
-      fallback
-    );
+    return formErrorMessage(e, 'Reconciliation / ' + fallback);
   }
 }

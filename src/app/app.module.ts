@@ -67,9 +67,7 @@ export function HttpLoaderFactory(http: HttpClient) {
         useFactory: (http: HttpClient, locationStrategy: LocationStrategy) => {
           return new TranslateHttpLoader(
             http,
-            `${window.location.protocol}//${
-              window.location.host
-            }${locationStrategy.getBaseHref()}/assets/translations/`,
+            `${window.location.protocol}//${window.location.host}${locationStrategy.getBaseHref().replace(/\/$/, '')}/assets/translations/`,
             '.json',
           );
         },

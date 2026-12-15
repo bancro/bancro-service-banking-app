@@ -76,6 +76,15 @@ export class GlAccountSelectComponent implements ControlValueAccessor {
     this.open = true;
     this.activeIndex = -1;
   }
+  paste(event: ClipboardEvent): void {
+    if (!event.clipboardData || this.disabled || this.locked) {
+      return;
+    }
+    event.preventDefault();
+    const input = event.target as HTMLInputElement;
+    this.search(input.value.slice(0, input.selectionStart) + event.clipboardData.getData('text') +
+      input.value.slice(input.selectionEnd), true);
+  }
   search(text: string, pasted: boolean = false): void {
     if (this.disabled || this.locked) {
       return;

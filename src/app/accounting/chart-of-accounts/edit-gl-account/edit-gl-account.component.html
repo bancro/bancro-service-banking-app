@@ -45,15 +45,15 @@
             >Enter a unique code of up to 45 characters.</small
           ></label
         >
-        <label class="bc-field"
-          ><span>Parent account</span
-          ><select class="bc-select" formControlName="parentId">
-            <option [ngValue]="null">No parent</option>
-            <option *ngFor="let option of parentData" [ngValue]="option.id">
+        <div class="bc-field">
+          <span>Parent account</span
+          ><mifosx-account-select formControlName="parentId" label="Parent account" [showLabel]="false">
+            <mifosx-account-option [value]="null">No parent</mifosx-account-option>
+            <mifosx-account-option *ngFor="let option of parentData" [value]="option.id" [code]="option.glCode">
               {{ option.glCode }} · {{ option.name }}
-            </option>
-          </select></label
-        >
+            </mifosx-account-option>
+          </mifosx-account-select>
+        </div>
         <label class="bc-field"
           ><span>Tag</span
           ><select class="bc-select" formControlName="tagId">

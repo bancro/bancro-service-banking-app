@@ -1,26 +1,67 @@
-h2,
-h3,
-h4 {
+@import "../../../assets/styles/bancro-workspace";
+
+.source-panel {
+  margin-bottom: 20px;
+}
+
+.source-details {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  padding: 20px 24px;
+}
+
+.source-details small,
+.source-details strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.source-details small {
+  color: #777285;
+  margin-bottom: 6px;
+}
+
+.transfer-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  border: 0;
   margin: 0;
-  font-weight: 500;
+  padding: 24px;
+  min-width: 0;
 }
 
-span {
-  margin: 0.5em 0;
+.transfer-wide {
+  grid-column: 1 / -1;
 }
 
-.margin-t {
-  margin-top: 1em;
+.transfer-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 20px 24px;
+  border-top: 1px solid #eae6f2;
 }
 
-mat-divider {
-  margin: 0 0 0.5em 0;
+.transfer-error {
+  color: #b42318;
 }
 
-.container {
-  max-width: 37rem;
+.transfer-notice {
+  padding: 16px;
+  background: #f2edff;
+  border-radius: 12px;
 }
 
-.bancro-layout-c55b8973 {
-  margin: 12px 0;
+@media (max-width: 700px) {
+  .source-details,
+  .transfer-fields {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+
+  .transfer-footer {
+    flex-wrap: wrap;
+  }
 }

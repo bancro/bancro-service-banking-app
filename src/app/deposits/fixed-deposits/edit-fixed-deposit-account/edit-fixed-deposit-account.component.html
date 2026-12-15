@@ -1,4 +1,6 @@
 <div class="container">
+  <mifosx-application-drafts label="fixed-deposit account changes" [scope]="draftScope" [capture]="captureDraft" [restore]="restoreDraft" [locked]="isSubmitting || isSubmitted"></mifosx-application-drafts>
+
 
   <mat-horizontal-stepper class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden" labelPosition="bottom" #fixedDepositAccountStepper>
 

@@ -161,7 +161,7 @@ export class FixedDepositsButtonsConfiguration {
       this.addOption({
         name: label,
         disabled: !available,
-        message: commandAvailability?.reason || fallbackDisabledReason,
+        message: available ? undefined : commandAvailability?.reason || fallbackDisabledReason,
       });
     };
 
@@ -202,6 +202,7 @@ export class FixedDepositsButtonsConfiguration {
       caps.allowPrincipalTopup === true || caps.allowPrincipalTopUp === true,
     );
     addBancroOption('Change Interest Rate', 'changeInterestRate', caps.allowInterestRateChange === true);
+    addBancroOption('Change Maturity', 'changeTerm', caps.allowTermChange === true);
 
     const hasPendingOrFailed = events.some((e) => e.accountingStatus === 'PENDING' || e.accountingStatus === 'FAILED');
     if (hasPendingOrFailed) {
@@ -218,7 +219,7 @@ export class FixedDepositsButtonsConfiguration {
         e.accountingStatus === 'POSTED' &&
         (e.isReversible === true || e.reversible === true) &&
         e.eventStatus !== 'REVERSED' &&
-        e.eventType !== 'changeInterestRate' &&
+        e.eventType !== 'changeInterestRate' && e.eventType !== 'changeTerm' &&
         [true, 1].includes(e.requiresAccountingPosting) &&
         [false, 0].includes(e.hasNativeMovements) &&
         e.nativeSyncStatus !== 'POSTED',

@@ -69,7 +69,7 @@
 
     <div class="detail-rows">
       <span>Installment in multiples of:</span>
-      <span>{{ loanProduct.installmentAmountInMultiplesOf }}</span>
+      <span>{{ loanProduct.installmentAmountInMultiplesOf | formatNumber }}</span>
     </div>
   </section>
   <section class="product-section">
@@ -542,7 +542,7 @@
       <span>{{ loanProduct.maxTrancheCount }}</span>
       <div *ngIf="loanProduct.outstandingLoanBalance" class="detail-rows">
         <span>Maximum allowed outstanding balance:</span>
-        <span>{{ loanProduct.outstandingLoanBalance }}</span>
+        <span>{{ loanProduct.outstandingLoanBalance | formatNumber }}</span>
       </div>
       <div class="detail-rows">
         <span>Disallow Expected Disbursements:</span>
@@ -638,7 +638,7 @@
                   {{ charge.chargeCalculationType.value }}
                 </td>
                 <td>
-                  {{ charge.amount }}
+                  {{ charge.amount | formatNumber }}
                 </td>
                 <td>
                   {{ charge.chargeTimeType.value }}
@@ -670,7 +670,7 @@
                   {{ overdueCharge.chargeCalculationType.value }}
                 </td>
                 <td>
-                  {{ overdueCharge.amount }}
+                  {{ overdueCharge.amount | formatNumber }}
                 </td>
                 <td>
                   {{ overdueCharge.chargeTimeType.value }}

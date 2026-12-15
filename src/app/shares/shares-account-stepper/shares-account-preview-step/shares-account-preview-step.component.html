@@ -45,7 +45,7 @@
 
   <div fxFlexFill>
     <span fxFlex="40%">{{ 'labels.inputs.Today's Price'  |translate}}</span>
-    <span fxFlex="60%">{{ sharesAccountTermsForm.get('unitPrice').value }}</span>
+    <span fxFlex="60%">{{ sharesAccountTermsForm.get('unitPrice').value | formatNumber }}</span>
   </div>
 
   <div fxFlexFill>
@@ -128,10 +128,10 @@
     <mifosx-bancro-icon icon="arrow-left" class="m-r-10"></mifosx-bancro-icon>
     {{'labels.buttons.Previous'  |translate}}
   </button>
-  <button mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> 
+  <button mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
     {{'labels.buttons.Cancel'  |translate}}
   </button>
-  <button mat-raised-button color="primary" (click)="submit.emit()"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> 
+  <button mat-raised-button color="primary" [disabled]="submissionDisabled" (click)="submit.emit()"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon>
     {{'labels.buttons.Submit'  |translate}}
   </button>
 </div>

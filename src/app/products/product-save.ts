@@ -1,9 +1,11 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 import { defer, Observable } from 'rxjs';
 import { finalize, timeout } from 'rxjs/operators';
 
 interface ProductSaveState {
   saving: boolean;
   saveError: string;
+  draftPanel?: { busy: boolean; candidate: any; submitted: boolean; finishSubmission: (navigate: () => void) => Promise<void> };
 }
 
 /** Keep the draft available when validation, serialization or the request fails. */
@@ -13,7 +15,7 @@ export function submitProduct(
   request: () => Observable<any>,
   saved: (response: any) => void,
 ): void {
-  if (state.saving) {
+  if (state.saving || state.draftPanel?.busy || state.draftPanel?.candidate || state.draftPanel?.submitted) {
     return;
   }
   if (!valid) {
@@ -28,15 +30,13 @@ export function submitProduct(
       finalize(() => (state.saving = false)),
     )
     .subscribe({
-      next: saved,
+      next: response => {
+        if (state.draftPanel) void state.draftPanel.finishSubmission(() => saved(response));
+        else saved(response);
+      },
       error: (error: any) => {
-        const messages = (Array.isArray(error?.error?.errors) ? error.error.errors : [])
-          .map((detail: any) => detail.defaultUserMessage)
-          .filter((message: any) => typeof message === 'string' && message.trim());
-        state.saveError =
-          [...new Set(messages)].join(' ') ||
-          error?.error?.defaultUserMessage ||
-          'The product could not be confirmed as saved. Your entries are preserved. Check the product list before retrying after a timeout.';
+        state.saveError = formErrorMessage(error, 'Products / Save product') +
+          ' Your entries are preserved. Check the product list before retrying after a timeout.';
       },
     });
 }

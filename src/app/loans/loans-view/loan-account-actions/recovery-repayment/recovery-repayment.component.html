@@ -1,6 +1,8 @@
-<div class="container mat-elevation-z8">
+<div class="container  bc-transaction-action">
 
   <mat-card class="shadow-none">
+    <header class="bc-action-heading"><span class="bc-action-icon"><mifosx-bancro-icon icon="coins"></mifosx-bancro-icon></span><div><p class="eyebrow">LOANS / ACCOUNT ACTIONS</p><h2>Recovery repayment</h2><p>Review the details before confirming. Required fields are marked with an asterisk.</p></div></header>
+
 
     <form [formGroup]="recoveryRepaymentLoanForm" (ngSubmit)="submit()">
 
@@ -21,7 +23,7 @@
 
            <mat-form-field appearance="outline" >
             <mat-label>Transaction Amount</mat-label>
-            <input matInput required formControlName="transactionAmount">
+            <input mifosxAmount matInput required formControlName="transactionAmount">
             <mat-error *ngIf="recoveryRepaymentLoanForm.controls.transactionAmount.hasError('required')">
               Transaction Amount <strong>is required</strong>
             </mat-error>
@@ -81,8 +83,8 @@
         </div>
 
         <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-          <button type="button" mat-raised-button [routerLink]="['../../general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-          <button mat-raised-button color="primary" [disabled]="!recoveryRepaymentLoanForm.valid"
+          <button type="button" mat-flat-button [routerLink]="['../../general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+          <button mat-flat-button color="primary" [disabled]="!recoveryRepaymentLoanForm.valid"
             *mifosxHasPermission="'REPAYMENT_LOAN'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
         </mat-card-actions>
 

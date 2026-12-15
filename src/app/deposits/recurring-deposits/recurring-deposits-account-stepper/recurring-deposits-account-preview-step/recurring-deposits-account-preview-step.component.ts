@@ -18,6 +18,8 @@ import { animate, state, style, transition, trigger } from '@angular/animations'
   ]
 })
 export class RecurringDepositsAccountPreviewStepComponent implements OnChanges {
+  @Input() submissionDisabled = false;
+
 
   /** Input Data */
   @Input() recurringDepositsAccountTemplate: any;

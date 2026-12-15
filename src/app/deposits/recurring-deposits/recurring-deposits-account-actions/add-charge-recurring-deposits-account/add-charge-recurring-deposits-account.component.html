@@ -1,6 +1,8 @@
-<div class="container">
+<div class="container bc-transaction-action">
 
   <mat-card class="shadow-none">
+    <header class="bc-action-heading"><span class="bc-action-icon"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon></span><div><p class="eyebrow">RECURRING DEPOSITS / ACCOUNT ACTIONS</p><h2>Add charge</h2><p>Review the details before confirming. Required fields are marked with an asterisk.</p></div></header>
+
 
     <form [formGroup]="recurringDepositsChargeForm" (ngSubmit)="submit()">
 
@@ -23,7 +25,7 @@
 
              <mat-form-field appearance="outline" >
               <mat-label>Amount</mat-label>
-              <input type="number" required matInput formControlName="amount" />
+              <input mifosxAmount type="number" required matInput formControlName="amount" />
               <mat-error *ngIf="recurringDepositsChargeForm.controls.amount.hasError('required')">
                 Amount is <strong>required</strong>
               </mat-error>
@@ -80,8 +82,8 @@
         </div>
 
         <mat-card-actions fxLayoutGap="5px" fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center">
-          <button type="button" mat-raised-button [routerLink]="['../../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-          <button mat-raised-button color="primary" [disabled]="!recurringDepositsChargeForm.valid"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
+          <button type="button" mat-flat-button [routerLink]="['../../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+          <button mat-flat-button color="primary" [disabled]="!recurringDepositsChargeForm.valid"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
         </mat-card-actions>
 
       </mat-card-content>

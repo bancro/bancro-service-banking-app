@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 import { Directive, OnDestroy } from '@angular/core';
 import { MatDialogRef } from '@angular/material/dialog';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
@@ -130,9 +131,7 @@ export abstract class ClientImageUploadDirective implements OnDestroy {
       error: (error) => {
         this.saving = false;
         this.dialogRef.disableClose = false;
-        this.error = error.status === 403
-          ? 'You do not have permission to save this ' + this.kind + '.'
-          : 'Upload failed. Your selected image is still here; please try again.';
+        this.error = formErrorMessage(error, 'Customers / Upload ' + this.kind) + ' Your selected image is retained.';
       },
     });
   }

@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 import { Component, OnDestroy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -227,15 +228,7 @@ export class CreateUserComponent implements OnDestroy {
           }
         },
         error: (error) => {
-          this.saveError =
-            error.name === 'TimeoutError'
-              ? 'The request timed out. Check the user directory before retrying.'
-              : error.error?.errors
-                  ?.map((item: any) => item.defaultUserMessage)
-                  .filter(Boolean)
-                  .join(' ') ||
-                error.error?.defaultUserMessage ||
-                'Unable to save this user. Review the details and try again.';
+          this.saveError = formErrorMessage(error, 'Self service / Create user') + ' Your entries are retained.';
         },
       });
   }

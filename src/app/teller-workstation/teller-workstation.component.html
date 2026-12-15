@@ -226,7 +226,7 @@
             <span>{{ isInternalTransfer() || isExternalTransfer() ? '3' : '2' }}</span> Transaction details
           </div>
           <label class="bc-field"
-            ><span>Amount</span><input class="bc-input" type="number" step="any" formControlName="amount"
+            ><span>Amount</span><input mifosxAmount class="bc-input" type="number" step="any" formControlName="amount"
           /></label>
           <label *ngIf="isCashOperation()" class="bc-field">
             <span>Cash payment type</span>
@@ -448,7 +448,7 @@
         </div>
         <label class="bc-field">
           <span>Physical cash counted</span>
-          <input class="bc-input" type="number" step="any" formControlName="declaredCash" />
+          <input mifosxAmount class="bc-input" type="number" step="any" formControlName="declaredCash" />
         </label>
         <label class="bc-field">
           <span>Balance note</span>
@@ -569,7 +569,7 @@
               </select></label
             >
             <label class="bc-field"
-              ><span>Amount</span><input class="bc-input" type="number" step="any" formControlName="amount"
+              ><span>Amount</span><input mifosxAmount class="bc-input" type="number" step="any" formControlName="amount"
             /></label>
             <label class="bc-field"><span>Note</span><input class="bc-input" formControlName="note" /></label>
             <button type="button" (click)="requestCashControl()" class="bc-button bc-button-secondary">

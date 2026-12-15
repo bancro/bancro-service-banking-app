@@ -13,6 +13,8 @@ import { SettingsService } from '../../../settings/settings.service';
   styleUrls: ['./loans-account-preview-step.component.scss'],
 })
 export class LoansAccountPreviewStepComponent implements OnInit, OnChanges, OnDestroy {
+  @Input() submissionDisabled = false;
+
   /** Loans Account Template */
   @Input() loansAccountTemplate: any = [];
   /** Loans Account Product Template */

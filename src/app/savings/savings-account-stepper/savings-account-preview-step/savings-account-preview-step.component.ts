@@ -10,6 +10,8 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
   styleUrls: ['./savings-account-preview-step.component.scss']
 })
 export class SavingsAccountPreviewStepComponent {
+  @Input() submissionDisabled = false;
+
 
   /** Savings Account Product Template */
   @Input() savingsAccountProductTemplate: any;

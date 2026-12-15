@@ -10,6 +10,8 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
   styleUrls: ['./shares-account-preview-step.component.scss']
 })
 export class SharesAccountPreviewStepComponent {
+  @Input() submissionDisabled = false;
+
 
   /** Shares Account Product Template */
   @Input() sharesAccountProductTemplate: any;

@@ -1,6 +1,14 @@
-<div class="container">
+<div class="bc-page">
+  <header class="bc-page-header">
+    <div><p class="eyebrow">CUSTOMERS / ACCOUNTS</p><h1>New share application.</h1>
+      <p>Set the terms, review the details, or save your progress and return later.</p></div>
+    <a class="bc-button bc-button-secondary" [routerLink]="['/clients', draftScope.entityId]">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back to customer
+    </a>
+  </header>
+  <mifosx-application-drafts [locked]="isSubmitting || isSubmitted" [scope]="draftScope" label="share application" [capture]="captureDraft" [restore]="restoreDraft"></mifosx-application-drafts>
 
-  <mat-horizontal-stepper class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden" labelPosition="bottom" #shareProductStepper>
+  <mat-horizontal-stepper class="bc-card bc-application-stepper" labelPosition="bottom" #shareProductStepper>
 
     <ng-template matStepperIcon="number">
       <mifosx-bancro-icon icon="pencil-alt" size="sm"></mifosx-bancro-icon>
@@ -24,10 +32,10 @@
 
     <mat-step [stepControl]="sharesAccountDetailsForm">
 
-      <ng-template matStepLabel><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>{{ 'labels.inputs.DETAILS'  |translate}}</ng-template>
+      <ng-template matStepLabel><span class="bc-step-number">01</span> <mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>{{ 'labels.inputs.DETAILS'  |translate}}</ng-template>
 
       <mifosx-shares-account-details-step
-        [sharesAccountTemplate]="sharesAccountTemplate" 
+        [sharesAccountTemplate]="sharesAccountTemplate"
         (sharesAccountProductTemplate)="setTemplate($event)"
       >
       </mifosx-shares-account-details-step>
@@ -36,7 +44,7 @@
 
     <mat-step [stepControl]="sharesAccountTermsForm">
 
-      <ng-template matStepLabel><mifosx-bancro-icon icon="list" aria-hidden="true"></mifosx-bancro-icon>{{ 'labels.inputs.TERMS'  |translate}}</ng-template>
+      <ng-template matStepLabel><span class="bc-step-number">02</span> <mifosx-bancro-icon icon="list" aria-hidden="true"></mifosx-bancro-icon>{{ 'labels.inputs.TERMS'  |translate}}</ng-template>
 
       <mifosx-shares-account-terms-step [sharesAccountProductTemplate]="sharesAccountProductTemplate"></mifosx-shares-account-terms-step>
 
@@ -44,11 +52,11 @@
 
     <mat-step>
 
-      <ng-template matStepLabel><mifosx-bancro-icon icon="coins" aria-hidden="true"></mifosx-bancro-icon>{{ 'labels.inputs.CHARGES'  |translate}}</ng-template>
+      <ng-template matStepLabel><span class="bc-step-number">03</span> <mifosx-bancro-icon icon="coins" aria-hidden="true"></mifosx-bancro-icon>{{ 'labels.inputs.CHARGES'  |translate}}</ng-template>
 
       <mifosx-shares-account-charges-step
         [sharesAccountProductTemplate]="sharesAccountProductTemplate"
-        [sharesAccountTemplate]="sharesAccountTemplate" 
+        [sharesAccountTemplate]="sharesAccountTemplate"
         [currencyCode]="sharesAccountTermsForm.get('currencyCode')"
       >
       </mifosx-shares-account-charges-step>
@@ -57,14 +65,14 @@
 
     <mat-step *ngIf="sharesAccountFormValid" completed>
 
-      <ng-template matStepLabel><mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon>{{ 'labels.inputs.PREVIEW'  |translate}}</ng-template>
+      <ng-template matStepLabel><span class="bc-step-number">04</span> <mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon>{{ 'labels.inputs.PREVIEW'  |translate}}</ng-template>
 
       <mifosx-shares-account-preview-step
         [sharesAccountProductTemplate]="sharesAccountProductTemplate"
         [sharesAccountTemplate]="sharesAccountTemplate"
         [sharesAccountTermsForm]="sharesAccountTermsForm"
         [sharesAccount]="sharesAccount"
-        (submit)="submit()"
+        [submissionDisabled]="isSubmitting || isSubmitted || draftPanel?.busy || !!draftPanel?.candidate" (submit)="submit()"
       >
       </mifosx-shares-account-preview-step>
 

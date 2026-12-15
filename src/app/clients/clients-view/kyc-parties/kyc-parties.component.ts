@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 import { Component, OnInit, OnDestroy, TemplateRef, ViewChild } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
@@ -264,13 +265,7 @@ export class KycPartiesComponent implements OnInit, OnDestroy {
       }
     } catch (error) {
       this.changeUncertain = !error.status || error.status >= 500;
-      const detail =
-        error.error?.message || error.error?.errors?.[0]?.defaultUserMessage || error.error?.defaultUserMessage;
-      this.changeError = this.changeUncertain
-        ? 'The outcome could not be confirmed. Close this popup and refresh the register and history before another change.'
-        : typeof detail === 'string'
-        ? detail
-        : 'The change was rejected. Refresh the register and check the relationship and mandate requirements.';
+      this.changeError = formErrorMessage(error, 'Customers / KYC / Change relationship');
     } finally {
       this.busy = false;
       this.changeRef.disableClose = false;

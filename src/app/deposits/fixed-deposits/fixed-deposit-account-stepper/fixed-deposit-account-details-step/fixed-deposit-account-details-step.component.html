@@ -7,16 +7,20 @@
         <option *ngFor="let product of productData" [ngValue]="product.id">{{ product.name }}</option>
       </select>
     </label>
-    <label>
+    <div>
       <span>Funding savings account <span aria-hidden="true">*</span></span>
-      <select formControlName="fundingSavingsAccountId" required>
-        <option value="">Choose a funding account</option>
-        <option *ngFor="let account of fundingSavingsAccountData" [ngValue]="account.id">
+      <mifosx-account-select formControlName="fundingSavingsAccountId" required label="" [showLabel]="false">
+        <mifosx-account-option value="">Choose a funding account</mifosx-account-option>
+        <mifosx-account-option
+          *ngFor="let account of fundingSavingsAccountData"
+          [value]="account.id"
+          [code]="account.accountNo"
+        >
           {{ account.accountNo }} · {{ account.productName }} · {{ account.currency?.code || account.currencyCode }}
-        </option>
-      </select>
+        </mifosx-account-option>
+      </mifosx-account-select>
       <small *ngIf="selectedProductCurrencyCode">Active {{ selectedProductCurrencyCode }} savings accounts only.</small>
-    </label>
+    </div>
     <label>
       <span>Submitted on <span aria-hidden="true">*</span></span>
       <input type="date" formControlName="submittedOnDate" min="2000-01-01" [max]="maxDateValue" required />

@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 /** Angular Imports */
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -50,7 +51,9 @@ export class EditClientComponent implements OnInit {
   maxDateIso = '';
 
   private iso(value: any): string {
-    return value ? this.dateUtils.formatDate(this.dateUtils.parseDate(value), 'yyyy-MM-dd') : '';
+    if (!value) { return ''; }
+    const date = value instanceof Date ? value : this.dateUtils.parseDate(value);
+    return Number.isFinite(date?.getTime()) ? this.dateUtils.formatDate(date, 'yyyy-MM-dd') : '';
   }
 
   invalid(name: string): boolean {
@@ -258,9 +261,7 @@ export class EditClientComponent implements OnInit {
           this.router.navigate(['../general'], { relativeTo: this.route });
         },
         error: (error) => {
-          this.saveError =
-            error?.error?.errors?.[0]?.defaultUserMessage ||
-            'The customer could not be saved. Your entries have been kept.';
+          this.saveError = formErrorMessage(error, 'Customers / Edit customer') + ' Your entries are retained.';
         },
       });
   }

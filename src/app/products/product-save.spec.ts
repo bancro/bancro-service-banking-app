@@ -71,6 +71,7 @@ describe('Product save lifecycle', () => {
       true,
       () =>
         throwError({
+          status: 400,
           error: {
             defaultUserMessage: 'Validation failed',
             errors: [
@@ -379,8 +380,9 @@ describe('Product wizard submissions', () => {
         expect(args[0]).toBe(42);
       }
       expect(args[args.length - 1].name).toBe('UI Review');
-      result.error({ error: { errors: [{ defaultUserMessage: 'Duplicate short name' }] } });
-      expect(component.saveError).toBe('Duplicate short name');
+      result.error({ status: 400, error: { errors: [{ defaultUserMessage: 'Duplicate short name' }] } });
+      expect(component.saveError).toContain('Products / Save product');
+      expect(component.saveError).toContain('Duplicate short name');
       expect(component.router.navigate).not.toHaveBeenCalled();
       expect(draft.charges[0].name).toBe('Fee');
       expect(draft.advancedAccountingRules).toBe(true);

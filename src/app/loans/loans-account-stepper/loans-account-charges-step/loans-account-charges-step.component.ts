@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Input, OnChanges } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -75,7 +75,8 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
   /**
    * Executes on change of input values
    */
-  ngOnChanges() {
+  ngOnChanges(changes?: SimpleChanges) {
+    if (changes && !changes.loansAccountProductTemplate && !changes.loansAccountTemplate) { return; }
     if (this.loansAccountProductTemplate) {
       this.chargeData = this.loansAccountProductTemplate.chargeOptions;
       if (this.loansAccountProductTemplate.overdueCharges) {

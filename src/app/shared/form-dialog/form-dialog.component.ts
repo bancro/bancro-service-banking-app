@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { UntypedFormGroup } from '@angular/forms';
@@ -36,6 +37,7 @@ export class FormDialogComponent implements OnInit, OnDestroy {
   formfields: FormfieldBase[];
   pristine: boolean;
   saving = false;
+  uncertain = false;
   error = '';
   private destroyed$ = new Subject<void>();
 
@@ -62,7 +64,7 @@ export class FormDialogComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void { this.destroyed$.next(); this.destroyed$.complete(); }
 
   submit(): void {
-    if (this.saving) { return; }
+    if (this.saving || this.uncertain) { return; }
     this.form.markAllAsTouched();
     if (!this.form.valid) { return; }
     if (!this.data.onSubmit) { this.dialogRef.close({data: this.form}); return; }
@@ -71,12 +73,12 @@ export class FormDialogComponent implements OnInit, OnDestroy {
       finalize(() => this.saving = false)).subscribe({
         next: (result: any) => this.dialogRef.close({data: this.form, result}),
         error: (error: any) => {
+          this.uncertain = ![400, 401, 403, 404, 409, 422].includes(error?.status);
           const issues = error.error?.errors || [];
-          this.error = issues.map((issue: any) => issue.defaultUserMessage).filter(Boolean).join(' ')
-            || error.error?.message || error.error?.defaultUserMessage || 'We could not save these details. Your entries are still here. Check them and try again.';
+          this.error = formErrorMessage(error, this.data.title || 'Bancro / Edit details') + ' Your entries are retained.';
           issues.forEach((issue: any) => {
             const field = this.form.get(issue.parameterName);
-            if (field) { field.setErrors({...field.errors, server: issue.defaultUserMessage}); }
+            if (field) { field.setErrors({...field.errors, server: formErrorMessage({ ...error, error: { errors: [issue] } }, this.data.title || 'Bancro / Edit details')}); }
           });
         }
       });

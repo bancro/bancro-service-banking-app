@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
@@ -52,11 +53,7 @@ export class JointWithdrawalsComponent implements OnInit, OnDestroy {
     return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
   }
   private fail(error: any) {
-    this.error =
-      error.error?.message ||
-      error.error?.defaultUserMessage ||
-      error.error?.errors?.[0]?.defaultUserMessage ||
-      'We could not complete that action. Refresh the request and try again.';
+    this.error = formErrorMessage(error, 'Savings / Joint withdrawal');
   }
   private run(work: Observable<any>, done: (value: any) => void) {
     if (this.busy) {

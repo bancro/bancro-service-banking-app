@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 /** Angular Imports */
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -51,6 +52,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
     liquidatePrincipalAndInterest: 'Liquidate Principal + Interest',
     topupPrincipal: 'Top Up Principal',
     changeInterestRate: 'Change Interest Rate',
+    changeTerm: 'Change Maturity',
     postAccounting: 'Post Accounting',
     retryAccounting: 'Retry Accounting',
     reverseBancroEvent: 'Reverse Bancro Event',
@@ -98,13 +100,19 @@ export class FixedDepositAccountViewComponent implements OnInit {
   get visibleEvents(): any[] {
     return this.events.slice(this.eventPage * this.eventPageSize, (this.eventPage + 1) * this.eventPageSize);
   }
+  trackActionGroup(_index: number, group: { message: string }): string {
+    return group.message;
+  }
+  trackAction(_index: number, option: { name: string }): string {
+    return option.name;
+  }
   canRetryEvent(event: any): boolean {
     return event.eventStatus !== 'REVERSED' && ['FAILED', 'PENDING'].includes(event.accountingStatus);
   }
   canCancelEvent(event: any): boolean {
     return (
       this.canRetryEvent(event) &&
-      event.eventType !== 'changeInterestRate' &&
+      event.eventType !== 'changeInterestRate' && event.eventType !== 'changeTerm' &&
       [true, 1].includes(event.requiresAccountingPosting) &&
       [false, 0].includes(event.hasNativeMovements) &&
       event.nativeSyncStatus !== 'POSTED'
@@ -117,7 +125,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
     return (
       this.fixedDepositsAccountData.status?.value === 'Active' &&
       this.events.find((item) => item.eventStatus !== 'REVERSED') === event &&
-      event.eventType !== 'changeInterestRate' &&
+      event.eventType !== 'changeInterestRate' && event.eventType !== 'changeTerm' &&
       event.accountingStatus === 'POSTED' &&
       event.nativeSyncStatus === 'POSTED' &&
       [true, 1].includes(event.hasNativeMovements)
@@ -215,6 +223,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
       'Liquidate Principal + Interest': 'exchange-alt',
       'Top Up Principal': 'plus',
       'Change Interest Rate': 'chart-line',
+      'Change Maturity': 'calendar',
       'Post Accounting': 'book',
       'Retry Accounting': 'history',
       'Reverse Bancro Event': 'undo',
@@ -558,6 +567,9 @@ export class FixedDepositAccountViewComponent implements OnInit {
       case 'Top Up Principal':
         this.handleBancroCommand('topupPrincipal');
         break;
+      case 'Change Maturity':
+        this.handleBancroCommand('changeTerm');
+        break;
       case 'Change Interest Rate':
         this.handleBancroCommand('changeInterestRate');
         break;
@@ -589,8 +601,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
       .getBancroDetails(this.fixedDepositsAccountData.id)
       .pipe(
         catchError((error: any) => {
-          this.bancroDetailsError =
-            error?.error?.defaultUserMessage || error?.error?.developerMessage || 'Bancro details are not available.';
+          this.bancroDetailsError = formErrorMessage(error, 'Fixed deposits / Account details', 'GET');
           return of(null);
         }),
       )

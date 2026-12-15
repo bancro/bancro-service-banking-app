@@ -71,11 +71,11 @@ export class ListStandingInstructionsComponent implements OnInit {
     private dialog: MatDialog) {
     this.route.data.subscribe((data: { standingIntructionsTemplate: any }) => {
       this.standingIntructionsTemplateData = data.standingIntructionsTemplate;
+      this.setParams();
       if (data.standingIntructionsTemplate.fromClient) {
         this.clientName = this.standingIntructionsTemplateData.fromClient.displayName;
         this.getStandingInstructions();
       }
-      this.setParams();
       this.transferTypeDatas = this.standingIntructionsTemplateData.transferTypeOptions;
     });
   }
@@ -109,8 +109,8 @@ export class ListStandingInstructionsComponent implements OnInit {
     const dateFormat = this.settingsService.dateFormat;
     const locale = this.settingsService.language.code;
     const searchData = {
-      clientId : this.standingIntructionsTemplateData.fromClient.id || this.fromClientId.value,
-      clientName: this.standingIntructionsTemplateData.fromClient.displayName || this.clientNameControl.value,
+      clientId : this.standingIntructionsTemplateData.fromClient?.id || this.fromClientId.value,
+      clientName: this.standingIntructionsTemplateData.fromClient?.displayName || this.clientNameControl.value,
       locale,
       dateFormat,
       limit: 14,
@@ -140,4 +140,3 @@ export class ListStandingInstructionsComponent implements OnInit {
   }
 
 }
-

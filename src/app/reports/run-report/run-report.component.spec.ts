@@ -151,4 +151,26 @@ describe('Native report parameters', () => {
     component.fetchSelectOptions(param, param.name);
     expect(component.reportForm.get(param.name).value).toEqual({ id: '-1', name: 'All' });
   });
+
+  it('searches GL report options and submits the selected option ID rather than its display label', async () => {
+    const component = fixture.componentInstance;
+    const param = component.paramData[0];
+    param.label = 'GL account';
+    param.selectOptions = [{ id: 42, name: '00420 · Synthetic ledger' }, { id: 43, name: '00421 · Other ledger' }];
+    component.reportForm.get(param.name).setValue('');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('mifosx-account-select input');
+    input.focus();
+    input.dispatchEvent(new Event('focus'));
+    input.value = '00420';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    fixture.detectChanges();
+    expect(component.reportForm.get(param.name).value).toBe(param.selectOptions[0]);
+    expect(component.formatUserResponse({ Office: param.selectOptions[0] })).toEqual({ R_office: 42 });
+    expect(component.isAccountFilter({ label: 'Account type', name: 'type' } as any)).toBe(false);
+  });
 });

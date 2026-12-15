@@ -1,5 +1,15 @@
 import { displayReportColumn } from './report-column-labels';
 describe('Report presentation labels', () => {
+  it('describes ledger IDs and running balances without relabelling unrelated report fields', () => {
+    expect(displayReportColumn('transtype', 'GeneralLedgerReport')).toBe('Journal entry ID');
+    expect(displayReportColumn('reportid', 'GeneralLedgerReport')).toBe('GL code');
+    expect(displayReportColumn('dayclosingbalance', 'GeneralLedgerReport')).toBe('Running balance');
+    expect(displayReportColumn('transtype', 'Another report')).toBe('Transaction type');
+    expect(displayReportColumn('clients', 'Active Loan Summary per Branch')).toBe('Active borrowers');
+    expect(displayReportColumn('clients', 'Another report')).toBe('Customers');
+    expect(displayReportColumn('Outstanding', 'Client Loan Account Schedule')).toBe('Principal outstanding');
+    expect(displayReportColumn('Outstanding', 'Another report')).toBe('Outstanding');
+  });
   it('expands legacy finance aliases and spelling mistakes', () => {
     expect(displayReportColumn('principalout')).toBe('Principal outstanding');
     expect(displayReportColumn('intrestpaid')).toBe('Interest paid');

@@ -6,7 +6,7 @@
 <section *ngIf="data"><p>Portfolio GL (NGN) {{data.glPrincipal | number:'1.2-2'}} · {{data.facilities.length}} facilities · {{data.approved ? 'Credit schedules checked' : 'Draft'}}</p>
 <fieldset [disabled]="data.approved || busy" (input)="dirty=true" (change)="dirty=true"><legend>Reporting institution</legend>
 <label *ngFor="let field of bankFields">{{field[1]}} <input [(ngModel)]="review[field[0]]"></label>
-<label>Gross loans in the signed trial balance (NGN) <input type="number" [(ngModel)]="review.grossTrialBalance"></label>
+<label>Gross loans in the signed trial balance (NGN) <input mifosxAmount type="number" [(ngModel)]="review.grossTrialBalance"></label>
 <h3>Facility classification</h3>
 <article *ngFor="let f of data.facilities | slice:page*25:(page+1)*25">
 <h4>{{f.facility}} · {{f.borrower}}</h4>

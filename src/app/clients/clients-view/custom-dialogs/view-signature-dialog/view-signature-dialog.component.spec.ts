@@ -70,4 +70,22 @@ describe('Customer signature preview', () => {
     expect(release).toHaveBeenCalledWith(current);
     expect(response.observers.length).toBe(0);
   });
+  it('identifies missing stored files instead of offering a futile retry', () => {
+    create(); response.error({ status: 404 }); fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('saved record exists');
+    expect(fixture.nativeElement.textContent).toContain('restore the file');
+    expect(fixture.nativeElement.querySelector('.signature-error button')).toBeNull();
+  });
+  it('identifies missing document permission without bypassing it', () => {
+    create(); response.error({ status: 403 }); fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('role cannot read');
+    expect(fetchImage).toHaveBeenCalledTimes(1);
+  });
+  it('rejects empty files and handles failed image decoding explicitly', () => {
+    create(); response.next(new Blob()); fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('saved file is empty');
+    expect(fixture.nativeElement.querySelector('img')).toBeNull();
+    fixture.componentInstance.imageFailed(); fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('could not be displayed as an image');
+  });
 });

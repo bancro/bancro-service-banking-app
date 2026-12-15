@@ -1,5 +1,11 @@
+import { ApplicationDraftsComponent } from 'app/shared/application-drafts/application-drafts.component';
+import { finalize } from 'rxjs/operators';
+import { MatStepper } from '@angular/material/stepper';
+import { ApplicationDraftScope } from 'app/shared/application-drafts/application-drafts.service';
+import { DraftRestoreError, firstDraftValue, requireCurrentProduct, restoreApplicationForm } from 'app/shared/application-drafts/application-draft-forms';
+import { FixedDepositAccountInterestRateChartStepComponent } from '../fixed-deposit-account-stepper/fixed-deposit-account-interest-rate-chart-step/fixed-deposit-account-interest-rate-chart-step.component';
 /** Angular Imports */
-import { Component, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 /** Custom Services */
@@ -23,6 +29,57 @@ import { Dates } from 'app/core/utils/dates';
   styleUrls: ['./edit-fixed-deposit-account.component.scss']
 })
 export class EditFixedDepositAccountComponent {
+  @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
+  @ViewChild(FixedDepositAccountInterestRateChartStepComponent, { static: true }) fixedDepositAccountInterestRateChartStep: FixedDepositAccountInterestRateChartStepComponent;
+  get fixedDepositAccountCustomRateForm() { return this.fixedDepositAccountInterestRateChartStep.customInterestRate; }
+  isSubmitting = false;
+  isSubmitted = false;
+  @ViewChild('fixedDepositAccountStepper') draftStepper: MatStepper;
+  get draftScope(): ApplicationDraftScope {
+    return { workflow: 'fixed-deposit', context: 'account', entityId: Number(this.fixedDepositsAccountAndTemplate.id) };
+  }
+  captureDraft = (): { step: number; state: any } => ({
+    step: this.draftStepper.selectedIndex,
+    state: {
+      details: this.fixedDepositAccountDetailsForm.getRawValue(),
+      terms: {
+        values: this.fixedDepositAccountTermsForm.getRawValue(),
+        currency: this.fixedDepositAccountCurrencyForm.getRawValue(),
+        settings: this.fixedDepositAccountSettingsForm.getRawValue(),
+        customRate: this.fixedDepositAccountCustomRateForm.getRawValue()
+      },
+      charges: this.fixedDepositAccountChargesStep.chargesDataSource,
+      collateral: [], disbursements: [], datatables: {}
+    }
+  });
+  restoreDraft = async (saved: any) => {
+    const fresh: any = await firstDraftValue(this.fixedDepositsService.getFixedDepositsAccountAndTemplate(this.draftScope.entityId));
+    if (Number(fresh.status?.id) !== 100) throw new DraftRestoreError('Fixed deposit: this application is no longer pending. Refresh before editing.');
+    const state = saved.state;
+    requireCurrentProduct(fresh.productOptions, state.details.productId);
+    const product: any = state.details.productId ? await firstDraftValue(
+      this.fixedDepositsService.getFixedDepositsAccountTemplate(String(fresh.clientId), state.details.productId)
+    ) : null;
+    const accounts = await this.fixedDepositsAccountDetailsStep.draftFundingAccounts(product, state.details);
+    this.fixedDepositsAccountAndTemplate = fresh;
+    this.fixedDepositAccountDetailsForm.reset({}, { emitEvent: false });
+    this.fixedDepositAccountTermsForm.reset({}, { emitEvent: false });
+    this.fixedDepositAccountCurrencyForm.reset({}, { emitEvent: false });
+    this.fixedDepositAccountSettingsForm.reset({}, { emitEvent: false });
+    this.fixedDepositAccountCustomRateForm.reset({}, { emitEvent: false });
+    this.fixedDepositsAccountProductTemplate = product;
+    this.fixedDepositsAccountDetailsStep.restoreDraftProduct(product, accounts);
+    this.changeDetector.detectChanges();
+    restoreApplicationForm(this.fixedDepositAccountDetailsForm, state.details, true);
+    restoreApplicationForm(this.fixedDepositAccountTermsForm, state.terms.values);
+    restoreApplicationForm(this.fixedDepositAccountCurrencyForm, state.terms.currency);
+    restoreApplicationForm(this.fixedDepositAccountSettingsForm, state.terms.settings);
+    restoreApplicationForm(this.fixedDepositAccountCustomRateForm, state.terms.customRate);
+    this.fixedDepositAccountChargesStep.chargesDataSource = state.charges;
+    this.fixedDepositAccountChargesStep.pristine = false;
+    this.changeDetector.detectChanges();
+    this.draftStepper.selectedIndex = product ? Math.min(saved.step, this.draftStepper.steps.length - 1) : 0;
+  };
 
   /** Fixed Deposits Account Details Step */
   @ViewChild(FixedDepositAccountDetailsStepComponent, { static: true }) fixedDepositsAccountDetailsStep: FixedDepositAccountDetailsStepComponent;
@@ -52,7 +109,7 @@ export class EditFixedDepositAccountComponent {
               private router: Router,
               private dateUtils: Dates,
               private fixedDepositsService: FixedDepositsService,
-              private settingsService: SettingsService) {
+              private settingsService: SettingsService, private changeDetector: ChangeDetectorRef) {
     this.route.data.subscribe((data: { fixedDepositsAccountAndTemplate: any }) => {
       this.fixedDepositsAccountAndTemplate = data.fixedDepositsAccountAndTemplate;
     });
@@ -127,6 +184,7 @@ export class EditFixedDepositAccountComponent {
    * Submits the fixed deposit form and creates a new fixed deposit account
    */
   submit() {
+    if (this.isSubmitting || this.isSubmitted || this.draftPanel?.busy || this.draftPanel?.candidate || !this.fixedDepositAccountFormValidAndNotPristine) return;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const monthDayFormat = 'dd MMMM';
@@ -146,8 +204,12 @@ export class EditFixedDepositAccountComponent {
       monthDayFormat,
       locale
     };
-    this.fixedDepositsService.updateFixedDepositAccount(this.fixedDepositsAccountAndTemplate.id, fixedDepositAccount).subscribe((response: any) => {
-      this.router.navigate(['../'], { relativeTo: this.route });
+    this.isSubmitting = true;
+    this.fixedDepositsService.updateFixedDepositAccount(this.fixedDepositsAccountAndTemplate.id, fixedDepositAccount).pipe(finalize(() => this.isSubmitting = false)).subscribe((response: any) => {
+      this.isSubmitted = true;
+      const navigate = () => this.router.navigate(['../'], { relativeTo: this.route });
+      if (this.draftPanel) void this.draftPanel.finishSubmission(navigate);
+      else navigate();
     });
   }
 

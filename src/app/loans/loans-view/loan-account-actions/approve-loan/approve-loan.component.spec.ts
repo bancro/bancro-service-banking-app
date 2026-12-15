@@ -146,7 +146,7 @@ describe('Loan approval form', () => {
       },
     });
     expect(component.approveLoanForm.value).toEqual(original);
-    expect(component.error).toContain('approvedLoanAmount');
+    expect(component.error).toContain('Approved loan amount');
     expect(component.error).toContain('Amount exceeds');
     expect(component.uncertain).toBe(false);
     expect(component.saving).toBe(false);
@@ -157,7 +157,7 @@ describe('Loan approval form', () => {
     component.submit();
     expect(component.uncertain).toBe(true);
     expect(api.loanActionButtons).toHaveBeenCalledTimes(1);
-    expect(component.error).toContain('Review the loan status');
+    expect(component.error).toContain('transaction history before trying again');
   });
   it('does not navigate or allow a retry after an empty success response', () => {
     component.submit();

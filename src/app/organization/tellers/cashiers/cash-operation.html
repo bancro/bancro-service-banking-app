@@ -55,7 +55,7 @@
         </select></label
       >
       <label class="bc-field"
-        >Amount *<input class="bc-input" type="number" step="any" min="0" formControlName="txnAmount" required /><small
+        >Amount *<input mifosxAmount class="bc-input" type="number" step="any" min="0" formControlName="txnAmount" required /><small
           *ngIf="form.controls.txnAmount.touched && form.controls.txnAmount.invalid"
           class="cash-invalid"
           >Enter an amount greater than zero.</small

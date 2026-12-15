@@ -18,6 +18,8 @@ import { animate, state, style, transition, trigger } from '@angular/animations'
   ]
 })
 export class FixedDepositAccountPreviewStepComponent implements OnChanges {
+  @Input() submissionDisabled = false;
+
 
   /** Fixed Deposits Account Template */
   @Input() fixedDepositsAccountTemplate: any;

@@ -222,9 +222,9 @@
           and key material remain in the deployment secret store/HSM.
         </p>
         <p>
-          For NIBSS/NIP, NPS and POS, choose <strong>Safe-off</strong> and save to stop new provider requests,
-          including health checks. <strong>Simulator</strong> uses local test responses.
-          Live modes require independent approval of the saved profile and configured deployment controls.
+          For NIBSS/NIP, NPS and POS, choose <strong>Safe-off</strong> and save to stop new provider requests, including
+          health checks. <strong>Simulator</strong> uses local test responses. Live modes require independent approval
+          of the saved profile and configured deployment controls.
         </p>
         <mat-form-field
           ><mat-label>Integration</mat-label
@@ -639,25 +639,25 @@
             /></mat-form-field>
             <mat-form-field
               ><mat-label>Max cash deposit</mat-label
-              ><input matInput type="number" formControlName="maxSingleCashDeposit"
+              ><input mifosxAmount matInput type="number" formControlName="maxSingleCashDeposit"
             /></mat-form-field>
             <mat-form-field
               ><mat-label>Max cash withdrawal</mat-label
-              ><input matInput type="number" formControlName="maxSingleCashWithdrawal"
+              ><input mifosxAmount matInput type="number" formControlName="maxSingleCashWithdrawal"
             /></mat-form-field>
             <mat-form-field
-              ><mat-label>Max transfer</mat-label><input matInput type="number" formControlName="maxSingleTransfer"
+              ><mat-label>Max transfer</mat-label><input mifosxAmount matInput type="number" formControlName="maxSingleTransfer"
             /></mat-form-field>
             <mat-form-field
-              ><mat-label>Daily cash-out</mat-label><input matInput type="number" formControlName="dailyCashOutLimit"
+              ><mat-label>Daily cash-out</mat-label><input mifosxAmount matInput type="number" formControlName="dailyCashOutLimit"
             /></mat-form-field>
             <mat-form-field
               ><mat-label>Max vault allocation</mat-label
-              ><input matInput type="number" formControlName="maxVaultAllocation"
+              ><input mifosxAmount matInput type="number" formControlName="maxVaultAllocation"
             /></mat-form-field>
             <mat-form-field
               ><mat-label>Variance tolerance</mat-label
-              ><input matInput type="number" formControlName="varianceTolerance"
+              ><input mifosxAmount matInput type="number" formControlName="varianceTolerance"
             /></mat-form-field>
             <button mat-raised-button color="primary">
               <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon> Save Control Profile
@@ -720,51 +720,46 @@
         </p>
         <form [formGroup]="accountingChangeForm" (ngSubmit)="requestAccountingChange()" class="form-grid">
           <mat-form-field><mat-label>Rail</mat-label><input matInput formControlName="rail" /></mat-form-field>
-          <mat-form-field
-            ><mat-label>Fee clearing GL</mat-label
-            ><mat-select formControlName="feeClearingGlAccountId"
-              ><mat-option value="">None</mat-option
-              ><mat-option *ngFor="let g of glAccountOptions" [value]="g.id"
-                >{{ g.gl_code }} · {{ g.name }}</mat-option
-              ></mat-select
-            ></mat-form-field
-          >
-          <mat-form-field
-            ><mat-label>Fee income GL</mat-label
-            ><mat-select formControlName="feeIncomeGlAccountId"
-              ><mat-option value="">None</mat-option
-              ><mat-option *ngFor="let g of glAccountOptions" [value]="g.id"
-                >{{ g.gl_code }} · {{ g.name }}</mat-option
-              ></mat-select
-            ></mat-form-field
-          >
-          <mat-form-field
-            ><mat-label>Tax income GL</mat-label
-            ><mat-select formControlName="taxIncomeGlAccountId"
-              ><mat-option value="">None</mat-option
-              ><mat-option *ngFor="let g of glAccountOptions" [value]="g.id"
-                >{{ g.gl_code }} · {{ g.name }}</mat-option
-              ></mat-select
-            ></mat-form-field
-          >
-          <mat-form-field
-            ><mat-label>Settlement GL</mat-label
-            ><mat-select formControlName="settlementGlAccountId"
-              ><mat-option value="">None</mat-option
-              ><mat-option *ngFor="let g of glAccountOptions" [value]="g.id"
-                >{{ g.gl_code }} · {{ g.name }}</mat-option
-              ></mat-select
-            ></mat-form-field
-          >
-          <mat-form-field
-            ><mat-label>Exception suspense GL</mat-label
-            ><mat-select formControlName="exceptionSuspenseGlAccountId"
-              ><mat-option value="">None</mat-option
-              ><mat-option *ngFor="let g of glAccountOptions" [value]="g.id"
-                >{{ g.gl_code }} · {{ g.name }}</mat-option
-              ></mat-select
-            ></mat-form-field
-          >
+          <div class="bc-account-field">
+            <mifosx-account-select formControlName="feeClearingGlAccountId" label="Fee clearing GL"
+              ><mifosx-account-option value="">None</mifosx-account-option
+              ><mifosx-account-option *ngFor="let g of glAccountOptions" [value]="g.id" [code]="g.gl_code"
+                >{{ g.gl_code }} · {{ g.name }}</mifosx-account-option
+              ></mifosx-account-select
+            >
+          </div>
+          <div class="bc-account-field">
+            <mifosx-account-select formControlName="feeIncomeGlAccountId" label="Fee income GL"
+              ><mifosx-account-option value="">None</mifosx-account-option
+              ><mifosx-account-option *ngFor="let g of glAccountOptions" [value]="g.id" [code]="g.gl_code"
+                >{{ g.gl_code }} · {{ g.name }}</mifosx-account-option
+              ></mifosx-account-select
+            >
+          </div>
+          <div class="bc-account-field">
+            <mifosx-account-select formControlName="taxIncomeGlAccountId" label="Tax income GL"
+              ><mifosx-account-option value="">None</mifosx-account-option
+              ><mifosx-account-option *ngFor="let g of glAccountOptions" [value]="g.id" [code]="g.gl_code"
+                >{{ g.gl_code }} · {{ g.name }}</mifosx-account-option
+              ></mifosx-account-select
+            >
+          </div>
+          <div class="bc-account-field">
+            <mifosx-account-select formControlName="settlementGlAccountId" label="Settlement GL"
+              ><mifosx-account-option value="">None</mifosx-account-option
+              ><mifosx-account-option *ngFor="let g of glAccountOptions" [value]="g.id" [code]="g.gl_code"
+                >{{ g.gl_code }} · {{ g.name }}</mifosx-account-option
+              ></mifosx-account-select
+            >
+          </div>
+          <div class="bc-account-field">
+            <mifosx-account-select formControlName="exceptionSuspenseGlAccountId" label="Exception suspense GL"
+              ><mifosx-account-option value="">None</mifosx-account-option
+              ><mifosx-account-option *ngFor="let g of glAccountOptions" [value]="g.id" [code]="g.gl_code"
+                >{{ g.gl_code }} · {{ g.name }}</mifosx-account-option
+              ></mifosx-account-select
+            >
+          </div>
           <mat-checkbox formControlName="customerFeeDebitEnabled"
             >Debit customer fees with Fineract savings charges</mat-checkbox
           >
@@ -815,10 +810,10 @@
             ></mat-form-field
           >
           <mat-form-field
-            ><mat-label>Fee amount</mat-label><input matInput type="number" formControlName="feeAmount"
+            ><mat-label>Fee amount</mat-label><input mifosxAmount matInput type="number" formControlName="feeAmount"
           /></mat-form-field>
           <mat-form-field
-            ><mat-label>Tax amount</mat-label><input matInput type="number" formControlName="taxAmount"
+            ><mat-label>Tax amount</mat-label><input mifosxAmount matInput type="number" formControlName="taxAmount"
           /></mat-form-field>
           <button mat-raised-button color="primary">
             <mifosx-bancro-icon icon="book"></mifosx-bancro-icon>Post Fineract Journal
@@ -834,7 +829,7 @@
         <div class="list-row" *ngFor="let j of feeJournals | slice: 0 : 8">
           <div>
             <b>{{ j.transaction_reference }}</b
-            ><br />{{ j.rail }} · fee {{ j.fee_amount }} · tax {{ j.tax_amount }} · {{ j.status }}
+            ><br />{{ j.rail }} · fee {{ j.fee_amount | formatNumber }} · tax {{ j.tax_amount | formatNumber }} · {{ j.status }}
           </div>
           <button *ngIf="j.status === 'POSTED'" mat-button color="warn" (click)="reverseFeeJournal(j)">
             <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon> Reverse
@@ -855,7 +850,7 @@
             ></mat-form-field
           >
           <mat-form-field
-            ><mat-label>Declared cash</mat-label><input matInput type="number" formControlName="declaredCash"
+            ><mat-label>Declared cash</mat-label><input mifosxAmount matInput type="number" formControlName="declaredCash"
           /></mat-form-field>
           <mat-form-field class="wide"
             ><mat-label>Reason</mat-label><input matInput formControlName="reason"
@@ -903,7 +898,7 @@
             [optional]="true"
           ></mifosx-account-lookup>
           <mat-form-field
-            ><mat-label>Amount</mat-label><input matInput type="number" formControlName="amount"
+            ><mat-label>Amount</mat-label><input mifosxAmount matInput type="number" formControlName="amount"
           /></mat-form-field>
           <button mat-raised-button color="primary">
             <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Evaluate
@@ -924,13 +919,13 @@
             ><mat-label>Name</mat-label><input matInput formControlName="name"
           /></mat-form-field>
           <mat-form-field
-            ><mat-label>Max Transaction</mat-label><input matInput type="number" formControlName="maximumAmount"
+            ><mat-label>Max Transaction</mat-label><input mifosxAmount matInput type="number" formControlName="maximumAmount"
           /></mat-form-field>
           <mat-form-field
-            ><mat-label>Daily Limit</mat-label><input matInput type="number" formControlName="dailyLimit"
+            ><mat-label>Daily Limit</mat-label><input mifosxAmount matInput type="number" formControlName="dailyLimit"
           /></mat-form-field>
           <mat-form-field
-            ><mat-label>Approval Above</mat-label><input matInput type="number" formControlName="approvalThreshold"
+            ><mat-label>Approval Above</mat-label><input mifosxAmount matInput type="number" formControlName="approvalThreshold"
           /></mat-form-field>
           <mat-form-field
             ><mat-label>Fee Type</mat-label
@@ -1013,7 +1008,7 @@
           /></mat-form-field>
           <mat-form-field *ngIf="fraudForm.get('ruleType').value === 'DAILY_AMOUNT'"
             ><mat-label>Daily amount threshold</mat-label
-            ><input matInput type="number" formControlName="dailyAmountThreshold"
+            ><input mifosxAmount matInput type="number" formControlName="dailyAmountThreshold"
           /></mat-form-field>
           <mat-form-field *ngIf="fraudForm.get('ruleType').value === 'VELOCITY'"
             ><mat-label>Window minutes</mat-label><input matInput type="number" formControlName="windowMinutes"
@@ -1146,10 +1141,13 @@
             ><input matInput formControlName="merchantCode" [readonly]="!!merchantEditId"
           /></mat-form-field>
           <mat-form-field><mat-label>Merchant name</mat-label><input matInput formControlName="name" /></mat-form-field>
-          <mat-form-field
-            ><mat-label>Settlement account ID</mat-label
-            ><input matInput type="number" formControlName="settlementAccountId"
-          /></mat-form-field>
+          <div class="bc-account-field">
+            <mifosx-account-lookup label="Settlement account" formControlName="settlementAccountId" [optional]="true">
+            </mifosx-account-lookup>
+            <p *ngIf="merchantEditId && merchantForm.value.settlementAccountId" class="lookup-help">
+              Settlement account ID: {{ merchantForm.value.settlementAccountId }}. Search to replace this selection.
+            </p>
+          </div>
           <mat-form-field
             ><mat-label>MDR %</mat-label><input matInput type="number" formControlName="mdrPercent"
           /></mat-form-field>
@@ -1274,7 +1272,7 @@
             ><mat-label>Terminal ID</mat-label><input matInput formControlName="terminalId"
           /></mat-form-field>
           <mat-form-field
-            ><mat-label>Amount</mat-label><input matInput type="number" formControlName="amount"
+            ><mat-label>Amount</mat-label><input mifosxAmount matInput type="number" formControlName="amount"
           /></mat-form-field>
           <mat-form-field
             ><mat-label>Type</mat-label
@@ -1588,13 +1586,13 @@
             ><mat-label>Currency</mat-label><input matInput formControlName="currencyCode"
           /></mat-form-field>
           <mat-form-field
-            ><mat-label>Daily POS limit</mat-label><input matInput type="number" formControlName="defaultDailyPosLimit"
+            ><mat-label>Daily POS limit</mat-label><input mifosxAmount matInput type="number" formControlName="defaultDailyPosLimit"
           /></mat-form-field>
           <mat-form-field
-            ><mat-label>Daily Web limit</mat-label><input matInput type="number" formControlName="defaultDailyWebLimit"
+            ><mat-label>Daily Web limit</mat-label><input mifosxAmount matInput type="number" formControlName="defaultDailyWebLimit"
           /></mat-form-field>
           <mat-form-field
-            ><mat-label>Daily ATM limit</mat-label><input matInput type="number" formControlName="defaultDailyAtmLimit"
+            ><mat-label>Daily ATM limit</mat-label><input mifosxAmount matInput type="number" formControlName="defaultDailyAtmLimit"
           /></mat-form-field>
           <mat-form-field
             ><mat-label>Status</mat-label

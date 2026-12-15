@@ -43,10 +43,10 @@
           ></mifosx-bancro-icon>
         </button>
         <mat-menu #More="matMenu" class="fd-account-action-menu">
-          <div class="fd-menu-group" *ngFor="let group of actionGroups; let i = index">
+          <div class="fd-menu-group" *ngFor="let group of actionGroups; let i = index; trackBy: trackActionGroup">
             <p class="fd-menu-note" *ngIf="group.message" [id]="'fd-action-note-' + i">{{ group.message }}</p>
             <button
-              *ngFor="let option of group.options"
+              *ngFor="let option of group.options; trackBy: trackAction"
               mat-menu-item
               [disabled]="option.disabled"
               [attr.aria-describedby]="group.message ? 'fd-action-note-' + i : null"
@@ -345,7 +345,7 @@
                 #{{ event.id }}<small>{{ event.effectiveDate | dateFormat }}</small>
               </td>
               <td>
-                {{ eventLabel(event.eventType) }}<small>{{ eventLabel(event.eventStatus) }}</small>
+                {{ eventLabel(event.eventType) }}<small *ngIf="event.newMaturityDate">Maturity: {{ event.oldMaturityDate | dateFormat }} → {{ event.newMaturityDate | dateFormat }} · Rate {{ event.newInterestRate | number: '1.2-6' }}%</small><small>{{ eventLabel(event.eventStatus) }}</small>
               </td>
               <td class="number">
                 {{ fixedDepositsAccountData.currency.code }} {{ event.amount | formatNumber: "zero" }}

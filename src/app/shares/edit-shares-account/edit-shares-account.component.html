@@ -1,4 +1,6 @@
 <div class="container">
+  <mifosx-application-drafts label="shares account changes" [scope]="draftScope" [capture]="captureDraft" [restore]="restoreDraft" [locked]="isSubmitting || isSubmitted"></mifosx-application-drafts>
+
 
   <mat-horizontal-stepper class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden" labelPosition="bottom" #shareProductStepper>
 
@@ -27,7 +29,7 @@
       <ng-template matStepLabel><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>{{ 'labels.inputs.DETAILS'  |translate}}</ng-template>
 
       <mifosx-shares-account-details-step
-        [sharesAccountTemplate]="sharesAccountAndTemplate" 
+        [sharesAccountTemplate]="sharesAccountAndTemplate"
         (sharesAccountProductTemplate)="setTemplate($event)"
       >
       </mifosx-shares-account-details-step>
@@ -38,7 +40,7 @@
 
       <ng-template matStepLabel><mifosx-bancro-icon icon="list" aria-hidden="true"></mifosx-bancro-icon>{{ 'labels.inputs.TERMS'  |translate}}</ng-template>
 
-      <mifosx-shares-account-terms-step 
+      <mifosx-shares-account-terms-step
         [sharesAccountProductTemplate]="sharesAccountProductTemplate"
         [sharesAccountTemplate]="sharesAccountAndTemplate">
       </mifosx-shares-account-terms-step>
@@ -51,7 +53,7 @@
 
       <mifosx-shares-account-charges-step
         [sharesAccountProductTemplate]="sharesAccountProductTemplate"
-        [sharesAccountTemplate]="sharesAccountAndTemplate" 
+        [sharesAccountTemplate]="sharesAccountAndTemplate"
         [currencyCode]="sharesAccountTermsForm.get('currencyCode')"
       >
       </mifosx-shares-account-charges-step>

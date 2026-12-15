@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -213,7 +214,7 @@ export class PrematureCloseFixedDepositsAccountComponent implements OnInit, OnDe
     }
   }
   private message(failure: any, fallback: string): string {
-    return failure.error?.errors?.[0]?.defaultUserMessage || failure.error?.defaultUserMessage || fallback;
+    return formErrorMessage(failure, 'Fixed deposits / Premature closure / ' + fallback);
   }
   ngOnDestroy(): void {
     this.destroyed.next();

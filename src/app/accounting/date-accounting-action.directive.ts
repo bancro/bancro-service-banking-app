@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 import { Directive, OnDestroy, OnInit, TemplateRef } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -139,24 +140,7 @@ export abstract class DateAccountingActionDirective implements OnInit, OnDestroy
       });
   }
   private rejectionMessage(error: any): string {
-    const body = error?.error;
-    const issues = Array.isArray(body?.errors) ? body.errors : [];
-    const messages = issues
-      .map((issue: any) => {
-        const field = issue.parameterName;
-        const label = field === 'date' || field === 'tillDate' ? 'Date' : field;
-        return typeof issue.defaultUserMessage === 'string'
-          ? (label ? label + ': ' : '') + issue.defaultUserMessage
-          : '';
-      })
-      .filter(Boolean);
-    const detail = messages.join(' ') || (typeof body?.defaultUserMessage === 'string' ? body.defaultUserMessage : '');
-    return (
-      this.title +
-      ' / Request rejected. ' +
-      (detail || 'Check the date, accounting setup and your access.') +
-      ' Your selections are retained.'
-    );
+    return formErrorMessage(error, 'Accounting / ' + this.title) + ' Your selections are retained.';
   }
   closeReview(confirmed: boolean): void {
     this.dialogRef?.close(confirmed);

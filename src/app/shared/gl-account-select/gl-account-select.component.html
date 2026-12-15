@@ -15,6 +15,7 @@
     [attr.aria-required]="required"
     [attr.aria-activedescendant]="open && activeIndex >= 0 ? inputId + '-option-' + activeIndex : null"
     (input)="search($any($event.target).value, $any($event).inputType === 'insertFromPaste')"
+    (paste)="paste($event)"
     (focus)="show()"
     (click)="show()"
     (keydown)="keydown($event)"

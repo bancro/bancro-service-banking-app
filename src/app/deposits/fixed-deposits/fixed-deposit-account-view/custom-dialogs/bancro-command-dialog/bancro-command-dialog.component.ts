@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 /** Angular Imports */
 import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
@@ -32,6 +33,7 @@ export class BancroCommandDialogComponent implements OnInit, OnDestroy {
   submitting = false;
   locked = false;
   error = '';
+  settlementPreview: any = null;
   maximumDate = '';
   minimumDate = '';
   private changed = false;
@@ -76,6 +78,8 @@ export class BancroCommandDialogComponent implements OnInit, OnDestroy {
     return this.interestRateCommands.includes(this.data.command);
   }
 
+  get isTermCommand(): boolean { return this.data.command === 'changeTerm'; }
+
   get isAccountingCommand(): boolean {
     return this.accountingCommands.includes(this.data.command);
   }
@@ -85,9 +89,13 @@ export class BancroCommandDialogComponent implements OnInit, OnDestroy {
   }
 
   get requiresPayoutAccount(): boolean {
-    return ['payUpfrontInterest', 'liquidateInterest', 'liquidatePrincipal', 'liquidatePrincipalAndInterest'].includes(
+    return ['payUpfrontInterest', 'liquidateInterest', 'liquidatePrincipal', 'liquidatePrincipalAndInterest', 'changeInterestRate', 'changeTerm'].includes(
       this.data.command,
     );
+  }
+
+  get needsSettlementPreview(): boolean {
+    return ['liquidatePrincipal', 'liquidatePrincipalAndInterest', 'changeInterestRate', 'changeTerm'].includes(this.data.command);
   }
 
   get requiresEventId(): boolean {
@@ -160,7 +168,7 @@ export class BancroCommandDialogComponent implements OnInit, OnDestroy {
       }
       if (this.isPrincipalInterestCommand) {
         this.form.get('principalAmount').setValidators([Validators.required, Validators.min(0.01)]);
-        this.form.get('interestAmount').setValidators([Validators.required, Validators.min(0.01)]);
+        this.form.get('interestAmount').setValidators([Validators.required, Validators.min(0)]);
       }
       if (this.requiresFundingAccount) {
         this.form.get('fundingSavingsAccountId').setValidators([Validators.required]);
@@ -173,11 +181,26 @@ export class BancroCommandDialogComponent implements OnInit, OnDestroy {
       this.form.get('interestAmount').updateValueAndValidity();
       this.form.get('fundingSavingsAccountId').updateValueAndValidity();
       this.form.get('payoutSavingsAccountId').updateValueAndValidity();
+    } else if (this.isTermCommand) {
+      const maturityValidator = (control: AbstractControl) => {
+        const value = control.value;
+        const parsed = new Date(value + 'T00:00:00Z');
+        return this.maximumDate && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(parsed.getTime()) &&
+          parsed.toISOString().slice(0,10) === value && value > this.maximumDate && value !== maturity
+          ? null : { maturityDate: true };
+      };
+      this.form = this.fb.group({
+        effectiveDate: [this.maximumDate, [Validators.required, dateValidator]],
+        newMaturityDate: ['', [Validators.required, maturityValidator]],
+        reason: ['', [Validators.required, Validators.pattern(/\S/)]],
+        payoutSavingsAccountId: [null, Validators.required],
+      });
     } else if (this.isInterestRateCommand) {
       this.form = this.fb.group({
         effectiveDate: [this.maximumDate, [Validators.required, dateValidator]],
         newAnnualInterestRate: [null, [Validators.required, Validators.min(0.000001)]],
         reason: ['', Validators.required],
+        payoutSavingsAccountId: [null, Validators.required],
       });
     } else if (this.isAccountingCommand) {
       this.form = this.fb.group({
@@ -196,6 +219,7 @@ export class BancroCommandDialogComponent implements OnInit, OnDestroy {
       this.locked = true;
       this.error = 'This action is not supported.';
     }
+    this.form.valueChanges.pipe(takeUntil(this.destroyed)).subscribe(() => (this.settlementPreview = null));
   }
 
   submit(): void {
@@ -235,12 +259,16 @@ export class BancroCommandDialogComponent implements OnInit, OnDestroy {
         payload.principalAmount = raw.principalAmount;
         payload.interestAmount = raw.interestAmount;
       }
+    } else if (this.isTermCommand) {
+      payload = { ...payload, effectiveDate: raw.effectiveDate, newMaturityDate: raw.newMaturityDate,
+        reason: raw.reason, payoutSavingsAccountId: raw.payoutSavingsAccountId };
     } else if (this.isInterestRateCommand) {
       payload = {
         ...payload,
         effectiveDate: raw.effectiveDate,
         newAnnualInterestRate: raw.newAnnualInterestRate,
         reason: raw.reason,
+        payoutSavingsAccountId: raw.payoutSavingsAccountId,
       };
     } else if (this.isAccountingCommand) {
       if (raw.eventId) {
@@ -259,7 +287,7 @@ export class BancroCommandDialogComponent implements OnInit, OnDestroy {
       this.error = 'Select an available customer account.';
       return;
     }
-    if (this.isInterestRateCommand && !raw.reason.trim()) {
+    if ((this.isInterestRateCommand || this.isTermCommand) && !raw.reason.trim()) {
       this.error = 'Enter a reason for the rate change.';
       return;
     }
@@ -281,6 +309,15 @@ export class BancroCommandDialogComponent implements OnInit, OnDestroy {
       }
     }
     this.error = '';
+    if (this.needsSettlementPreview) {
+      if (!this.settlementPreview) {
+        payload.preview = true;
+      } else {
+        payload.acceptedInterestAdjustment = this.settlementPreview.interestAdjustment;
+        payload.acceptedTaxAdjustment = this.settlementPreview.taxAdjustment;
+        if (this.isTermCommand) payload.acceptedTermReviewToken = this.settlementPreview.reviewToken;
+      }
+    }
     this.submitting = true;
     this.dialogRef.disableClose = true;
     const request = this.isDeleteCommand
@@ -290,6 +327,15 @@ export class BancroCommandDialogComponent implements OnInit, OnDestroy {
       next: (response) => {
         this.submitting = false;
         this.dialogRef.disableClose = false;
+        if (payload.preview && response?.status === 'PREVIEW' && response?.succeeded === true &&
+            String(response.resourceId) === String(this.data.accountId) &&
+            (!this.isTermCommand || (typeof response.reviewToken === 'string' && /^[a-f0-9]{64}$/.test(response.reviewToken) &&
+              response.newMaturityDate === raw.newMaturityDate && ['annualInterestRate', 'penaltyRate', 'chartRate'].every(key => Number.isFinite(Number(response[key]))))) &&
+            ['interestAdjustment', 'taxAdjustment', 'netSettlement', 'interestEntitlement', 'remainingPrincipal']
+              .every((key) => response[key] != null && Number.isFinite(Number(response[key])))) {
+          this.settlementPreview = response;
+          return;
+        }
         if (this.isDeleteCommand && String(response?.resourceId) === String(this.data.accountId)) {
           this.dialogRef.close({ completed: true, message: 'Submitted application deleted.' });
           return;
@@ -335,10 +381,7 @@ export class BancroCommandDialogComponent implements OnInit, OnDestroy {
       error: (error) => {
         this.submitting = false;
         this.dialogRef.disableClose = false;
-        this.error =
-          error?.error?.errors?.[0]?.defaultUserMessage ||
-          error?.error?.defaultUserMessage ||
-          'The server could not confirm this action.';
+        this.error = formErrorMessage(error, 'Fixed deposits / ' + this.data.title);
         if (![400, 401, 403, 404, 422].includes(error?.status)) {
           this.lock('The outcome is uncertain. Close this dialog and check the account history before retrying.');
         }

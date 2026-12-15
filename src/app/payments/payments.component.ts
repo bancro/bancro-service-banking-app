@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 import { Component, OnInit, OnDestroy, TemplateRef, ViewContainerRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -578,13 +579,6 @@ export class PaymentsComponent implements OnInit, OnDestroy {
   }
 
   private errorText(e: any, fallback: string): string {
-    return (
-      e?.error?.defaultUserMessage ||
-      e?.error?.message ||
-      e?.error?.developerMessage ||
-      e?.error?.errors?.[0]?.defaultUserMessage ||
-      e?.message ||
-      fallback
-    );
+    return formErrorMessage(e, 'Payments / ' + fallback);
   }
 }

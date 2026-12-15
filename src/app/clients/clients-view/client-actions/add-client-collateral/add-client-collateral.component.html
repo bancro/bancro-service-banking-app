@@ -18,7 +18,7 @@
                             Collateral is <strong>required</strong>
                         </mat-error>
                     </mat-form-field>
-                    
+
                     <div *ngIf="collateralDetails" fxLayout="column">
 
                          <mat-form-field appearance="outline" >
@@ -38,7 +38,7 @@
 
                          <mat-form-field appearance="outline" >
                             <mat-label>Base Price</mat-label>
-                            <input matInput required formControlName="basePrice">
+                            <input mifosxAmount matInput required formControlName="basePrice">
                         </mat-form-field>
 
                          <mat-form-field appearance="outline" >
@@ -72,11 +72,11 @@
 
             <mat-card-actions fxLayoutGap="5px" fxLayout="row" fsLayout.xs="column" fxLayoutAlign="center">
                 <button type="button" mat-raised-button [routerLink]="['../../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-                <button mat-raised-button color="primary" [disabled]="!clientCollateralForm.valid"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button> 
+                <button mat-raised-button color="primary" [disabled]="!clientCollateralForm.valid"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
             </mat-card-actions>
 
         </form>
-    
+
     </mat-card>
 
 </div>

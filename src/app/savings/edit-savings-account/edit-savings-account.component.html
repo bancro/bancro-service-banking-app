@@ -1,4 +1,5 @@
 <div class="container">
+  <mifosx-application-drafts label="savings account changes" [scope]="draftScope" [capture]="captureDraft" [restore]="restoreDraft" [locked]="isSubmitting || isSubmitted"></mifosx-application-drafts>
 
   <mat-horizontal-stepper class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden" labelPosition="bottom" #savingProductStepper>
 
@@ -27,7 +28,7 @@
       <ng-template matStepLabel><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>Details</ng-template>
 
       <mifosx-savings-account-details-step
-        [savingsAccountTemplate]="savingsAccountAndTemplate" 
+        [savingsAccountTemplate]="savingsAccountAndTemplate"
         (savingsAccountProductTemplate)="setTemplate($event)"
       >
       </mifosx-savings-account-details-step>
@@ -38,7 +39,7 @@
 
       <ng-template matStepLabel><mifosx-bancro-icon icon="list" aria-hidden="true"></mifosx-bancro-icon>Terms</ng-template>
 
-      <mifosx-savings-account-terms-step 
+      <mifosx-savings-account-terms-step
         [savingsAccountProductTemplate]="savingsAccountProductTemplate"
         [savingsAccountTemplate]="savingsAccountAndTemplate"
       ></mifosx-savings-account-terms-step>

@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { PageEvent } from '@angular/material/paginator';
@@ -114,6 +115,6 @@ export class ActivityTrailComponent implements OnInit, OnDestroy {
   }
 
   private errorText(e: any, fallback: string): string {
-    return e?.error?.defaultUserMessage || e?.error?.developerMessage || e?.error?.errors?.[0]?.defaultUserMessage || e?.message || fallback;
+    return formErrorMessage(e, 'Operations / Activity trail / ' + fallback);
   }
 }

@@ -101,7 +101,7 @@ describe('Native create teller form', () => {
     fixture.componentInstance.submit();
     fixture.detectChanges();
     expect(fixture.componentInstance.saving).toBe(false);
-    expect(fixture.nativeElement.querySelector('[role=alert]').textContent).toContain('Unable to save');
+    expect(fixture.nativeElement.querySelector('[role=alert]').textContent).toContain('Teller / Create teller');
     expect(fixture.componentInstance.tellerForm.value.name).toBe('Main teller');
   });
   it('does not show the save action without the required permission', () => {

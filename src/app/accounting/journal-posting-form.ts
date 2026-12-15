@@ -7,6 +7,8 @@ import { AuthenticationService } from 'app/core/authentication/authentication.se
 import { SettingsService } from 'app/settings/settings.service';
 import { AccountingService } from './accounting.service';
 import { closureDate } from './closing-entries/closure-date';
+import { HttpRequest } from '@angular/common/http';
+import { requestErrorMessage } from 'app/core/http/request-error-message';
 
 /** Both posting routes share validation and response handling. No financial values use float addition. */
 @Directive()
@@ -273,10 +275,10 @@ export abstract class JournalPostingFormDirective implements OnInit, OnDestroy {
           const ruleMessage = error?.error?.errors?.find((item: any) =>
             ['error.msg.glJournalEntry.invalid.rule.entries', 'error.msg.glJournalEntry.invalid.rule.account'].includes(item.userMessageGlobalisationCode),
           )?.defaultUserMessage;
-          this.error = screen + ': ' + (this.uncertain
-            ? 'The posting outcome is unconfirmed. Review journal entries before creating another request; your entries are retained.'
-            : ruleMessage ? ruleMessage + ' Your entries are retained.'
-              : 'The request was rejected. Check the posting accounts, amounts and transaction date. Your entries are retained.');
+          this.error = this.uncertain
+            ? screen + ': The posting outcome is unconfirmed. Review journal entries before creating another request; your entries are retained.'
+            : ruleMessage ? screen + ': ' + ruleMessage + ' Your entries are retained.'
+              : requestErrorMessage(new HttpRequest('POST', '/journalentries', payload), error) + ' Your entries are retained.';
         },
       });
   }

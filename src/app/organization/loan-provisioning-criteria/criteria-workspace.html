@@ -257,18 +257,30 @@
           step="any"
           [(ngModel)]="definitionDraft.provisioningPercentage"
       /></label>
-      <label class="bc-field"
-        >Liability account *<select class="bc-input" [(ngModel)]="definitionDraft.liabilityAccount">
-          <option [ngValue]="undefined">Choose liability account</option>
-          <option *ngFor="let a of liabilityAccounts" [ngValue]="a.id">{{a.glCode}} · {{a.name}}</option>
-        </select></label
-      >
-      <label class="bc-field"
-        >Expense account *<select class="bc-input" [(ngModel)]="definitionDraft.expenseAccount">
-          <option [ngValue]="undefined">Choose expense account</option>
-          <option *ngFor="let a of expenseAccounts" [ngValue]="a.id">{{a.glCode}} · {{a.name}}</option>
-        </select></label
-      >
+      <div class="bc-field">
+        Liability account *<mifosx-account-select
+          [(ngModel)]="definitionDraft.liabilityAccount"
+          label="Account"
+          [showLabel]="false"
+        >
+          <mifosx-account-option [value]="undefined">Choose liability account</mifosx-account-option>
+          <mifosx-account-option *ngFor="let a of liabilityAccounts" [value]="a.id" [code]="a.glCode"
+            >{{a.glCode}} · {{a.name}}</mifosx-account-option
+          >
+        </mifosx-account-select>
+      </div>
+      <div class="bc-field">
+        Expense account *<mifosx-account-select
+          [(ngModel)]="definitionDraft.expenseAccount"
+          label="Account"
+          [showLabel]="false"
+        >
+          <mifosx-account-option [value]="undefined">Choose expense account</mifosx-account-option>
+          <mifosx-account-option *ngFor="let a of expenseAccounts" [value]="a.id" [code]="a.glCode"
+            >{{a.glCode}} · {{a.name}}</mifosx-account-option
+          >
+        </mifosx-account-select>
+      </div>
       <small *ngIf="!definitionDraftValid"
         >Complete all fields with a non-negative percentage and a valid range that does not overlap another
         category.</small

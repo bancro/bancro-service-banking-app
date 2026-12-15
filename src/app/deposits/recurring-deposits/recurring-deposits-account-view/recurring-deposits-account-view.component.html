@@ -26,9 +26,9 @@
             <span
               *ngIf="!recurringDepositsAccountData.status.rejected && !recurringDepositsAccountData.status.submittedAndPendingApproval">
               Current Balance:
-              {{recurringDepositsAccountData.currency.code}}&nbsp;{{recurringDepositsAccountData.summary.accountBalance}}<br />
+              {{recurringDepositsAccountData.currency.code}}&nbsp;{{ recurringDepositsAccountData.summary.accountBalance | formatNumber }}<br />
               Available Balance:
-              {{recurringDepositsAccountData.currency.code}}&nbsp;{{recurringDepositsAccountData.summary.availableBalance}}<br />
+              {{recurringDepositsAccountData.currency.code}}&nbsp;{{ recurringDepositsAccountData.summary.availableBalance | formatNumber }}<br />
             </span>
           </p>
         </mat-card-subtitle>
@@ -98,7 +98,7 @@
             </tr>
             <tr *ngIf="recurringDepositsAccountData.minBalanceForInterestCalculation">
               <td> Balance Required For Interest Calculation</td>
-              <td><span>{{recurringDepositsAccountData.minBalanceForInterestCalculation}}</span></td>
+              <td><span>{{ recurringDepositsAccountData.minBalanceForInterestCalculation | formatNumber }}</span></td>
             </tr>
             <tr *ngIf="recurringDepositsAccountData.witdHoldTax">
               <td> Witdhold Tax Group </td>
@@ -192,13 +192,13 @@
             </tr>
             <tr >
               <td> Actual Available Balance</td>
-              <td>{{ recurringDepositsAccountData.currency.code }}&nbsp;{{ recurringDepositsAccountData.summary.accountBalance }}
+              <td>{{ recurringDepositsAccountData.currency.code }}&nbsp;{{ recurringDepositsAccountData.summary.accountBalance | formatNumber }}
               </td>
             </tr>
             <tr>
               <td> Recurring Deposits Amount</td>
               <td>
-                {{ recurringDepositsAccountData.currency.code }}&nbsp;{{ recurringDepositsAccountData.mandatoryRecommendedDepositAmount }}
+                {{ recurringDepositsAccountData.currency.code }}&nbsp;{{ recurringDepositsAccountData.mandatoryRecommendedDepositAmount | formatNumber }}
               </td>
             </tr>
             <tr *ngIf="recurringDepositsAccountData.summary.totalInterestEarned">
@@ -214,7 +214,7 @@
             <tr *ngIf="recurringDepositsAccountData.minBalanceForInterestCalculation">
               <td> Balance Required For Interest Calculation </td>
               <td>
-                <span>{{ recurringDepositsAccountData.minBalanceForInterestCalculation }}</span>
+                <span>{{ recurringDepositsAccountData.minBalanceForInterestCalculation | formatNumber }}</span>
               </td>
             </tr>
           </tbody>
@@ -228,7 +228,7 @@
             <tr>
               <td>Principal Amount</td>
               <td><span
-                  *ngIf="recurringDepositsAccountData.depositAmount">{{ recurringDepositsAccountData.currency.code }}&nbsp;{{ recurringDepositsAccountData.depositAmount }}</span>
+                  *ngIf="recurringDepositsAccountData.depositAmount">{{ recurringDepositsAccountData.currency.code }}&nbsp;{{ recurringDepositsAccountData.depositAmount | formatNumber }}</span>
                 <span
                   *ngIf="!recurringDepositsAccountData.depositAmount">{{ recurringDepositsAccountData.currency.code }}&nbsp;0</span>
               </td>
@@ -242,7 +242,7 @@
             <tr *ngIf="recurringDepositsAccountData.maturityDate">
               <td>Maturity Amount</td>
               <td>
-                <span>{{ recurringDepositsAccountData.currency.code }}&nbsp;{{ recurringDepositsAccountData.maturityAmount }}</span>
+                <span>{{ recurringDepositsAccountData.currency.code }}&nbsp;{{ recurringDepositsAccountData.maturityAmount | formatNumber }}</span>
               </td>
             </tr>
             <tr>

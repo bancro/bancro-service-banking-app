@@ -70,24 +70,40 @@
                 >Choose a date within the allowed range.</span
               ></label
             >
-            <label class="bc-field" *ngSwitchCase="'select'" [for]="'report-' + param.name"
-              >{{ param.label }} *<select
-                class="bc-select"
-                [id]="'report-' + param.name"
-                required
+            <ng-container *ngSwitchCase="'select'">
+              <mifosx-account-select
+                *ngIf="isAccountFilter(param)"
+                [label]="param.label"
+                [required]="!param.optional"
                 [formControlName]="param.name"
-                [attr.aria-invalid]="reportForm.controls[param.name].touched && reportForm.controls[param.name].invalid"
-                [attr.aria-describedby]="'error-' + param.name"
               >
-                <option [ngValue]="''" disabled>Choose an option</option>
-                <option *ngFor="let option of param.selectOptions" [ngValue]="option">{{ option.name }}</option></select
-              ><span
-                class="field-error"
-                [id]="'error-' + param.name"
-                *ngIf="reportForm.controls[param.name].touched && reportForm.controls[param.name].invalid"
-                >{{ param.label }} is required.</span
-              ></label
-            >
+                  <mifosx-account-option *ngFor="let option of param.selectOptions" [value]="option" [code]="option.code">{{
+                  option.name
+                }}</mifosx-account-option>
+              </mifosx-account-select>
+              <label class="bc-field" *ngIf="!isAccountFilter(param)" [for]="'report-' + param.name"
+                >{{ param.label }} *<select
+                  class="bc-select"
+                  [id]="'report-' + param.name"
+                  required
+                  [formControlName]="param.name"
+                  [attr.aria-invalid]="
+                    reportForm.controls[param.name].touched && reportForm.controls[param.name].invalid
+                  "
+                  [attr.aria-describedby]="'error-' + param.name"
+                >
+                  <option [ngValue]="''" disabled>Choose an option</option>
+                  <option *ngFor="let option of param.selectOptions" [ngValue]="option">
+                    {{ option.name }}
+                  </option></select
+                ><span
+                  class="field-error"
+                  [id]="'error-' + param.name"
+                  *ngIf="reportForm.controls[param.name].touched && reportForm.controls[param.name].invalid"
+                  >{{ param.label }} is required.</span
+                ></label
+              >
+            </ng-container>
           </ng-container>
         </ng-container>
         <p class="field-help" *ngIf="!visibleParameters.length">

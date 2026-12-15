@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 /** Angular Imports */
 import { Component, Input, ViewChild, OnChanges, OnDestroy } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
@@ -96,7 +97,7 @@ export class TableAndSmsComponent implements OnChanges, OnDestroy {
         error: (error: any) => {
           this.errorMessage = error?.name === 'TimeoutError'
             ? 'The report timed out. Please narrow the filters and try again.'
-            : (error?.error?.defaultUserMessage || 'Unable to load the report. Check the filters and try again.');
+            : formErrorMessage(error, 'Reports / Preview', 'GET');
         }
       });
   }

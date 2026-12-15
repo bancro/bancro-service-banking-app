@@ -30,7 +30,7 @@
 
            <mat-form-field appearance="outline" >
             <mat-label>Dividend Amount</mat-label>
-            <input matInput required formControlName="dividendAmount">
+            <input mifosxAmount matInput required formControlName="dividendAmount">
             <mat-error *ngIf="createDividendForm.controls.dividendAmount.hasError('required')">
               Amount is <strong>required</strong>
             </mat-error>

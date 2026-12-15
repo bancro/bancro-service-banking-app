@@ -36,7 +36,7 @@
 
      <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Recurring Deposit Amount</mat-label>
-      <input type="number" matInput formControlName="mandatoryRecommendedDepositAmount" required>
+      <input mifosxAmount type="number" matInput formControlName="mandatoryRecommendedDepositAmount" required>
       <mat-error>
         Recurring Deposit Amount is <strong>required</strong>
       </mat-error>
@@ -178,7 +178,7 @@
 
      <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Minimum Balance For Interest Calculation</mat-label>
-      <input type="number" matInput formControlName="minBalanceForInterestCalculation">
+      <input mifosxAmount type="number" matInput formControlName="minBalanceForInterestCalculation">
     </mat-form-field>
 
     <ng-container *ngIf="taxGroup">

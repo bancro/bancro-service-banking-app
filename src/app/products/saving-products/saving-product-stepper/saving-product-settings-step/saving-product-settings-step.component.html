@@ -4,7 +4,7 @@
 
      <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Minimum Opening Balance</mat-label>
-      <input type="number" matInput matTooltip="Sets the minimum deposit amount required to open a saving account of this saving product type" formControlName="minRequiredOpeningBalance">
+      <input mifosxAmount type="number" matInput matTooltip="Sets the minimum deposit amount required to open a saving account of this saving product type" formControlName="minRequiredOpeningBalance">
     </mat-form-field>
 
     <span fxFlex="48%" fxHide.lt-md></span>
@@ -28,7 +28,7 @@
 
      <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Balance Required for Interest Calculation</mat-label>
-      <input type="number" matInput matTooltip="Sets the balance required for interest calculation" formControlName="minBalanceForInterestCalculation">
+      <input mifosxAmount type="number" matInput matTooltip="Sets the balance required for interest calculation" formControlName="minBalanceForInterestCalculation">
     </mat-form-field>
 
     <mat-checkbox fxFlex="48%" labelPosition="before" matTooltip="Indicates whether to enforce a minimum balance" formControlName="enforceMinRequiredBalance" class="margin-v">
@@ -37,7 +37,7 @@
 
      <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Minimum Balance</mat-label>
-      <input type="number" matInput matTooltip="Sets the minimum balance allowed for a saving account" formControlName="minRequiredBalance">
+      <input mifosxAmount type="number" matInput matTooltip="Sets the minimum balance allowed for a saving account" formControlName="minRequiredBalance">
     </mat-form-field>
 
     <mat-checkbox fxFlex="48%" labelPosition="before" matTooltip="An boolean flag to attach  taxes to interest posting" formControlName="withHoldTax" class="margin-v">
@@ -68,7 +68,7 @@
 
        <mat-form-field appearance="outline"  fxFlex="31%">
         <mat-label>Minimum Overdraft Required for Interest Calculation</mat-label>
-        <input type="number" matInput matTooltip="Sets the overdraft required for interest calculation" formControlName="minOverdraftForInterestCalculation">
+        <input mifosxAmount type="number" matInput matTooltip="Sets the overdraft required for interest calculation" formControlName="minOverdraftForInterestCalculation">
       </mat-form-field>
 
        <mat-form-field appearance="outline"  fxFlex="31%">
@@ -78,7 +78,7 @@
 
        <mat-form-field appearance="outline"  fxFlex="31%">
         <mat-label>Maximum Overdraft Amount Limit</mat-label>
-        <input type="number" matInput matTooltip="Sets the maximum allowed overdraft amount for a saving account that is allowed to have an overdraft" formControlName="overdraftLimit">
+        <input mifosxAmount type="number" matInput matTooltip="Sets the maximum allowed overdraft amount for a saving account that is allowed to have an overdraft" formControlName="overdraftLimit">
       </mat-form-field>
 
     </div>

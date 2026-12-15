@@ -1,3 +1,4 @@
+import { chartValueLabel } from '../chart-value-format';
 /** Angular Imports */
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { UntypedFormControl } from '@angular/forms';
@@ -242,6 +243,7 @@ export class ClientTrendsBarComponent implements OnInit, OnDestroy {
           ]
         },
         options: {
+          tooltips: { callbacks: { label: (item: any, chartData: any) => chartValueLabel(item, chartData, 0) } },
           layout: {
             padding: {
               top: 5,

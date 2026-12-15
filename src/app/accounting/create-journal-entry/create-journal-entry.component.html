@@ -15,6 +15,14 @@
   <p *ngIf="error" class="bc-alert" role="alert">{{ error }}</p>
   <p *ngIf="notice" class="posting-notice" role="status">{{ notice }}</p>
   <p *ngIf="!canSave" class="bc-alert" role="status">You do not have permission to create journal entries.</p>
+  <details class="posting-help">
+    <summary><mifosx-bancro-icon icon="info-circle"></mifosx-bancro-icon> Choosing bank accounts and journal lines</summary>
+    <p>Search by GL code or account name. {{ glAccountData.length }} configured accounts are eligible for manual posting.</p>
+    <p>A bank ledger must be enabled in the chart of accounts, be a detail account and allow manual entries. Ask an administrator to review a missing ledger under Accounting &gt; Chart of accounts.</p>
+    <p>For frequent postings, the selected rule further limits eligible accounts and the number of debit or credit lines. The same eligible ledger can be selected independently on either side when the rule allows it.</p>
+    <p>Use Add debit or Add credit to enter multiple lines in one balanced journal. Manual journals do not require an accrual run. Accrual processing creates its own system journals.</p>
+    <p>The payment account reference identifies supporting payment details. It does not debit a customer's savings account; use the repayment or fund-transfer workflow when money must move from a customer account.</p>
+  </details>
   <form [formGroup]="form" (ngSubmit)="submit()" #createJournalFormRef>
     <fieldset [disabled]="locked" class="posting-fieldset">
       <section class="bc-panel">
@@ -105,7 +113,7 @@
               ></mifosx-gl-account-select>
               <label class="bc-field"
                 ><span>Debit amount {{ i + 1 }} *</span
-                ><input
+                ><input mifosxAmount
                   class="bc-input"
                   type="text"
                   inputmode="decimal"
@@ -157,7 +165,7 @@
               ></mifosx-gl-account-select>
               <label class="bc-field"
                 ><span>Credit amount {{ i + 1 }} *</span
-                ><input
+                ><input mifosxAmount
                   class="bc-input"
                   type="text"
                   inputmode="decimal"

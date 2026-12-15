@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 import { Subject, Subscription } from 'rxjs';
 import { finalize, takeUntil } from 'rxjs/operators';
 import { Component, OnInit, Input, OnDestroy, Output, EventEmitter } from '@angular/core';
@@ -242,16 +243,7 @@ export class MakeRepaymentComponent implements OnInit, OnDestroy {
         },
         error: (error: any) => {
           this.uncertain = !error?.status || error.status >= 500 || [408, 409, 429].includes(error.status);
-          const detail = error?.error?.errors?.[0];
-          this.submitError =
-            'Loans / Make repayment' +
-            (detail?.parameterName ? ' / ' + detail.parameterName : '') +
-            ': ' +
-            (this.uncertain
-              ? 'The outcome could not be confirmed. Check savings and loan transactions before trying again.'
-              : detail?.defaultUserMessage ||
-                'The request was rejected. Check the funding account, date, amount and permission.') +
-            ' Your entries are retained.';
+          this.submitError = formErrorMessage(error, 'Loans / Make repayment') + ' Your entries are retained.';
         },
       });
   }

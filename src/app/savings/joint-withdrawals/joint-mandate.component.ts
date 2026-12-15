@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -368,11 +369,7 @@ export class JointMandateComponent implements OnInit, OnDestroy {
       this.changed.emit();
     } catch (error) {
       this.uncertain = !error.status || error.status >= 500;
-      this.error = this.uncertain
-        ? 'Outcome is not confirmed. Close this review and refresh status before any retry.'
-        : error.error?.message ||
-          error.error?.defaultUserMessage ||
-          'The request was rejected. Review the current holder status, documents and permissions.';
+      this.error = formErrorMessage(error, 'Savings / Joint mandate');
     } finally {
       this.busy = false;
       if (this.ref) {

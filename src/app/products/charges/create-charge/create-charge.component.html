@@ -94,7 +94,7 @@
               }}</small></label
             ><label class="bc-field"
               >Amount / rate *
-              <input
+              <input mifosxAmount
                 class="bc-input"
                 type="text"
                 formControlName="amount"
@@ -105,7 +105,7 @@
               <small class="field-error" *ngIf="fieldError('amount')">{{ fieldError('amount') }}</small></label
             ><label class="bc-field"
               >Minimum charge cap
-              <input
+              <input mifosxAmount
                 class="bc-input"
                 type="text"
                 formControlName="minCap"
@@ -115,7 +115,7 @@
               <small class="field-error" *ngIf="fieldError('minCap')">{{ fieldError('minCap') }}</small></label
             ><label class="bc-field"
               >Maximum charge cap
-              <input
+              <input mifosxAmount
                 class="bc-input"
                 type="text"
                 formControlName="maxCap"
@@ -222,22 +222,28 @@
         <fieldset [disabled]="saving">
           <legend class="section-title">Accounting &amp; availability</legend>
           <div class="charge-form-grid">
-            <label class="bc-field" *ngIf="chargeForm.get('incomeAccountId')"
-              >Income account
-              <select
-                class="bc-input"
+            <div class="bc-field" *ngIf="chargeForm.get('incomeAccountId')">
+              Income account
+              <mifosx-account-select
                 formControlName="incomeAccountId"
                 [attr.aria-invalid]="!!fieldError('incomeAccountId')"
+                label="Account"
+                [showLabel]="false"
               >
-                <option value="">None</option>
-                <option *ngFor="let option of incomeAndLiabilityAccountData" [ngValue]="option.id">
-                  {{ option.name }}
-                </option>
-              </select>
+                <mifosx-account-option value="">None</mifosx-account-option>
+                <mifosx-account-option
+                  *ngFor="let option of incomeAndLiabilityAccountData"
+                  [value]="option.id"
+                  [code]="option.glCode"
+                >
+                  {{ option.glCode }} · {{ option.name }}
+                </mifosx-account-option>
+              </mifosx-account-select>
               <small class="field-error" *ngIf="fieldError('incomeAccountId')">{{
                 fieldError('incomeAccountId')
-              }}</small></label
-            ><label class="bc-field"
+              }}</small>
+            </div>
+            <label class="bc-field"
               >Tax group
               <select class="bc-input" formControlName="taxGroupId" [attr.aria-invalid]="!!fieldError('taxGroupId')">
                 <option value="">None</option>

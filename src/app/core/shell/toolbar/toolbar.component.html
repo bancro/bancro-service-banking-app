@@ -70,9 +70,6 @@
           <a [routerLink]="['/settings']" (click)="closeAccountMenu()"
             ><mifosx-bancro-icon icon="cog" aria-hidden="true"></mifosx-bancro-icon><span>Settings</span></a
           >
-          <button type="button" (click)="help(); closeAccountMenu()">
-            <mifosx-bancro-icon icon="question-circle" aria-hidden="true"></mifosx-bancro-icon><span>Help</span>
-          </button>
         </nav>
         <div class="account-language"><mifosx-language-selector></mifosx-language-selector></div>
         <button type="button" id="logout" class="logout-menu-item" (click)="logout()">

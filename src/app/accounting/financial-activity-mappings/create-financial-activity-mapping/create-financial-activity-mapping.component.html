@@ -25,17 +25,18 @@
               {{ label(activity.name) }}
             </option>
           </select></label
-        ><label class="bc-field"
-          ><span>GL account *</span
-          ><select class="bc-select" formControlName="glAccountId">
-            <option [ngValue]="null">Choose a compatible account</option>
-            <option *ngFor="let account of glAccountData" [ngValue]="account.id">
+        >
+        <div class="bc-field">
+          <span>GL account *</span
+          ><mifosx-account-select formControlName="glAccountId" label="GL account" [showLabel]="false">
+            <mifosx-account-option [value]="null">Choose a compatible account</mifosx-account-option>
+            <mifosx-account-option *ngFor="let account of glAccountData" [value]="account.id" [code]="account.glCode">
               {{ account.glCode }} · {{ account.name }}
-            </option></select
+            </mifosx-account-option></mifosx-account-select
           ><small *ngIf="financialActivityMappingForm.value.financialActivityId && !glAccountData.length"
             >No compatible accounts are available for this activity.</small
-          ></label
-        >
+          >
+        </div>
       </fieldset>
       <footer class="mapping-footer">
         <button type="button" class="bc-button bc-button-secondary" [disabled]="pending" (click)="cancel()">

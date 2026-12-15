@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Observable, Subject } from 'rxjs';
@@ -81,9 +82,7 @@ export class JointSignatoryComponent implements OnInit, OnDestroy {
               ? 'Check your signatory username and password, then try again.'
               : error.status === 404
               ? 'This request is unavailable for this login, or the server update has not completed.'
-              : error.error?.message ||
-                error.error?.defaultUserMessage ||
-                'We could not complete this action. Please try again.';
+              : formErrorMessage(error, 'Joint signatory / Request');
         },
       });
   }

@@ -126,7 +126,7 @@
 
     <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>Arrears tolerance</mat-label>
-      <input
+      <input mifosxAmount
         type="number"
         matInput
         matTooltip="With 'Arrears tolerance' you can specify a tolerance amount and if the loan is behind (in arrears),
@@ -204,7 +204,7 @@
 
     <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>Principal Threshold (%) for Last Instalment</mat-label>
-      <input type="number" matInput formControlName="principalThresholdForLastInstallment" />
+      <input mifosxAmount type="number" matInput formControlName="principalThresholdForLastInstallment" />
     </mat-form-field>
 
     <mat-checkbox
@@ -565,7 +565,7 @@
 
       <mat-form-field appearance="outline" fxFlex="48%">
         <mat-label>Maximum allowed outstanding balance</mat-label>
-        <input
+        <input mifosxAmount
           type="number"
           matInput
           matTooltip="The maximum outstanding loan account balance allowed at a point in time."

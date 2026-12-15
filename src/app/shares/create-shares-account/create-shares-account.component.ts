@@ -1,5 +1,10 @@
+import { ApplicationDraftsComponent } from 'app/shared/application-drafts/application-drafts.component';
+import { finalize } from 'rxjs/operators';
+import { MatStepper } from '@angular/material/stepper';
+import { ApplicationDraftScope } from 'app/shared/application-drafts/application-drafts.service';
+import { DraftRestoreError, firstDraftValue, requireCurrentProduct, restoreApplicationForm } from 'app/shared/application-drafts/application-draft-forms';
 /** Angular Imports */
-import { Component, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 
 /** Custom Components */
@@ -21,6 +26,55 @@ import { Dates } from 'app/core/utils/dates';
   styleUrls: ['./create-shares-account.component.scss']
 })
 export class CreateSharesAccountComponent {
+  @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
+  isSubmitted = false;
+  private finishDraftSubmission(response: any, navigate: () => void) {
+    this.isSubmitted = true;
+    const afterCleanup = () => response.resourceId || response.savingsId || response?.data?.resourceId || response?.data?.data?.resourceId
+      ? navigate() : this.router.navigate(['/clients', this.draftScope.entityId]);
+    if (this.draftPanel) void this.draftPanel.finishSubmission(afterCleanup);
+    else afterCleanup();
+  }
+  isSubmitting = false;
+
+  @ViewChild('shareProductStepper') draftStepper: MatStepper;
+  get draftScope(): ApplicationDraftScope {
+    return { workflow: 'shares', context: 'client', entityId: Number(this.sharesAccountTemplate.clientId) };
+  }
+  captureDraft = (): { step: number; state: any } => ({
+    step: this.draftStepper.selectedIndex,
+    state: {
+      details: this.sharesAccountDetailsForm.getRawValue(),
+      terms: {
+        values: this.sharesAccountTermsForm.getRawValue()
+      },
+      charges: this.sharesAccountChargesStep.chargesDataSource,
+      collateral: [], disbursements: [], datatables: {}
+    }
+  });
+  restoreDraft = async (saved: any) => {
+    const state = saved.state;
+    requireCurrentProduct(this.sharesAccountDetailsStep.productData, state.details.productId);
+    const product: any = state.details.productId ? await firstDraftValue(
+      this.sharesService.getSharesAccountTemplate(String(this.draftScope.entityId), state.details.productId)
+    ) : null;
+    const savingsId = state.terms.values?.savingsAccountId;
+    if (savingsId && !product?.clientSavingsAccounts?.some((account: any) => Number(account.id) === Number(savingsId))) {
+      throw new DraftRestoreError('Savings account: the saved account is no longer eligible for this share product.');
+    }
+
+    this.sharesAccountDetailsForm.reset({}, { emitEvent: false });
+    this.sharesAccountTermsForm.reset({}, { emitEvent: false });
+    this.sharesAccountProductTemplate = product;
+
+    this.changeDetector.detectChanges();
+    restoreApplicationForm(this.sharesAccountDetailsForm, state.details, true);
+    restoreApplicationForm(this.sharesAccountTermsForm, state.terms.values);
+    this.sharesAccountChargesStep.chargesDataSource = state.charges;
+    this.changeDetector.detectChanges();
+    this.draftStepper.selectedIndex = product ? Math.min(saved.step, this.draftStepper.steps.length - 1) : 0;
+  };
+
 
   /** Shares Account Template */
   sharesAccountTemplate: any;
@@ -46,7 +100,8 @@ export class CreateSharesAccountComponent {
               private router: Router,
               private dateUtils: Dates,
               private sharesService: SharesService,
-              private settingsService: SettingsService) {
+              private settingsService: SettingsService,
+              private changeDetector: ChangeDetectorRef) {
     this.route.data.subscribe((data: { sharesAccountTemplate: any }) => {
       this.sharesAccountTemplate = data.sharesAccountTemplate;
     });
@@ -99,6 +154,7 @@ export class CreateSharesAccountComponent {
    * Creates a new share account.
    */
   submit() {
+    if (this.isSubmitting || this.isSubmitted || this.draftPanel?.busy || this.draftPanel?.candidate) return;
     // TODO: Update once language and date settings are setup
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -112,8 +168,9 @@ export class CreateSharesAccountComponent {
       dateFormat,
       locale
     };
-    this.sharesService.createSharesAccount(sharesAccount).subscribe((response: any) => {
-      this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
+    this.isSubmitting = true;
+    this.sharesService.createSharesAccount(sharesAccount).pipe(finalize(() => { this.isSubmitting = false; })).subscribe((response: any) => {
+      this.finishDraftSubmission(response, () => this.router.navigate(['../', response.resourceId], { relativeTo: this.route }));
     });
   }
 

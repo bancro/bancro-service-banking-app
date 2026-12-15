@@ -1,4 +1,7 @@
 <div class="container">
+  <mifosx-application-drafts [scope]="draftScope" [capture]="captureDraft" [restore]="restoreDraft" [locked]="submitting || submitted" label="GLIM application"></mifosx-application-drafts>
+  <p *ngIf="submitError" class="product-save-error" role="alert">{{ submitError }}</p>
+  <mat-progress-bar *ngIf="submitting" mode="indeterminate" aria-label="Submitting group application"></mat-progress-bar>
 
   <mat-horizontal-stepper class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden" labelPosition="bottom" #loansAccountStepper>
     <ng-template matStepperIcon="number">

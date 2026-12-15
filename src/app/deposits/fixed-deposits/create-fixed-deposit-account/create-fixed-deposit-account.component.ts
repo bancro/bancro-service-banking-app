@@ -1,5 +1,11 @@
+import { ApplicationDraftsComponent } from 'app/shared/application-drafts/application-drafts.component';
+import { finalize } from 'rxjs/operators';
+import { MatStepper } from '@angular/material/stepper';
+import { ApplicationDraftScope } from 'app/shared/application-drafts/application-drafts.service';
+import { firstDraftValue, requireCurrentProduct, restoreApplicationForm } from 'app/shared/application-drafts/application-draft-forms';
+import { formErrorMessage } from 'app/core/http/request-error-message';
 /** Angular Imports */
-import { Component, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 /** Custom Services */
@@ -25,6 +31,59 @@ import { FixedDepositAccountInterestRateChartStepComponent } from '../fixed-depo
   styleUrls: ['./create-fixed-deposit-account.component.scss'],
 })
 export class CreateFixedDepositAccountComponent {
+  @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
+  isSubmitted = false;
+  private finishDraftSubmission(response: any, navigate: () => void) {
+    this.isSubmitted = true;
+    const afterCleanup = () => response.resourceId || response.savingsId || response?.data?.resourceId || response?.data?.data?.resourceId
+      ? navigate() : this.router.navigate(['/clients', this.draftScope.entityId]);
+    if (this.draftPanel) void this.draftPanel.finishSubmission(afterCleanup);
+    else afterCleanup();
+  }
+
+  @ViewChild('fixedDepositAccountStepper') draftStepper: MatStepper;
+  get draftScope(): ApplicationDraftScope {
+    return { workflow: 'fixed-deposit', context: 'client', entityId: Number(this.fixedDepositsAccountTemplate.clientId) };
+  }
+  captureDraft = (): { step: number; state: any } => ({
+    step: this.draftStepper.selectedIndex,
+    state: {
+      details: this.fixedDepositAccountDetailsForm.getRawValue(),
+      terms: {
+        values: this.fixedDepositAccountTermsForm.getRawValue(),
+        currency: this.fixedDepositAccountCurrencyForm.getRawValue(),
+        settings: this.fixedDepositAccountSettingsForm.getRawValue(),
+        customRate: this.fixedDepositAccountCustomRateForm.getRawValue()
+      },
+      charges: this.fixedDepositAccountChargesStep.chargesDataSource,
+      collateral: [], disbursements: [], datatables: {}
+    }
+  });
+  restoreDraft = async (saved: any) => {
+    const state = saved.state;
+    requireCurrentProduct(this.fixedDepositsAccountDetailsStep.productData, state.details.productId);
+    const product: any = state.details.productId ? await firstDraftValue(
+      this.fixedDepositsService.getFixedDepositsAccountTemplate(String(this.draftScope.entityId), state.details.productId)
+    ) : null;
+    const accounts = await this.fixedDepositsAccountDetailsStep.draftFundingAccounts(product, state.details);
+    this.fixedDepositAccountDetailsForm.reset({}, { emitEvent: false });
+    this.fixedDepositAccountTermsForm.reset({}, { emitEvent: false });
+    this.fixedDepositAccountCurrencyForm.reset({}, { emitEvent: false });
+    this.fixedDepositAccountSettingsForm.reset({}, { emitEvent: false });
+    this.fixedDepositAccountCustomRateForm.reset({}, { emitEvent: false });
+    this.fixedDepositsAccountProductTemplate = product;
+    this.fixedDepositsAccountDetailsStep.restoreDraftProduct(product, accounts);
+    this.changeDetector.detectChanges();
+    restoreApplicationForm(this.fixedDepositAccountDetailsForm, state.details, true);
+    restoreApplicationForm(this.fixedDepositAccountTermsForm, state.terms.values);
+    restoreApplicationForm(this.fixedDepositAccountCurrencyForm, state.terms.currency);
+    restoreApplicationForm(this.fixedDepositAccountSettingsForm, state.terms.settings);
+    restoreApplicationForm(this.fixedDepositAccountCustomRateForm, state.terms.customRate);
+    this.fixedDepositAccountChargesStep.chargesDataSource = state.charges;
+    this.changeDetector.detectChanges();
+    this.draftStepper.selectedIndex = product ? Math.min(saved.step, this.draftStepper.steps.length - 1) : 0;
+  };
+
   @ViewChild(FixedDepositAccountDetailsStepComponent, { static: true })
   fixedDepositsAccountDetailsStep: FixedDepositAccountDetailsStepComponent;
 
@@ -54,6 +113,7 @@ export class CreateFixedDepositAccountComponent {
     private fixedDepositsService: FixedDepositsService,
     private settingsService: SettingsService,
     private snackBar: MatSnackBar,
+    private changeDetector: ChangeDetectorRef,
   ) {
     this.route.data.subscribe((data: { fixedDepositsAccountTemplate: any }) => {
       this.fixedDepositsAccountTemplate = data.fixedDepositsAccountTemplate;
@@ -113,6 +173,7 @@ export class CreateFixedDepositAccountComponent {
   }
 
   submit() {
+    if (this.isSubmitting || this.isSubmitted || this.draftPanel?.busy || this.draftPanel?.candidate) return;
     const customInterestRate = this.fixedDepositAccountInterestRateChartStep.customInterestRate.value.rate;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -161,7 +222,7 @@ export class CreateFixedDepositAccountComponent {
     this.fixedDepositsService.createFixedDepositAccount(payload).subscribe({
       next: (response: any) => {
         this.isSubmitting = false;
-        this.navigateToCreatedAccount(response);
+        this.finishDraftSubmission(response, () => this.navigateToCreatedAccount(response));
       },
       error: (fallbackError: any) => {
         this.isSubmitting = false;
@@ -182,13 +243,7 @@ export class CreateFixedDepositAccountComponent {
   }
 
   private resolveCreateErrorMessage(error: any): string {
-    return (
-      error?.error?.message ||
-      error?.error?.developerMessage ||
-      error?.error?.defaultUserMessage ||
-      error?.message ||
-      'Fixed deposit account creation failed.'
-    );
+    return formErrorMessage(error, 'Fixed deposits / Create investment');
   }
 
   private toNullableNumber(value: any): number | null {

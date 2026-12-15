@@ -7,6 +7,7 @@ import { SettingsService } from 'app/settings/settings.service';
 import { FixedDepositsService } from '../../fixed-deposits.service';
 import { ClientsService } from 'app/clients/clients.service';
 import { EMPTY, Subject } from 'rxjs';
+import { DraftRestoreError, firstDraftValue } from 'app/shared/application-drafts/application-draft-forms';
 import { catchError, switchMap, takeUntil, tap } from 'rxjs/operators';
 
 /**
@@ -148,6 +149,32 @@ export class FixedDepositAccountDetailsStepComponent implements OnInit, OnDestro
 
   retryFundingAccounts() {
     this.loadFundingAccounts(this.fixedDepositsAccountTemplate.clientId);
+  }
+
+  /** Validate a saved funding choice before replacing any current form values. */
+  async draftFundingAccounts(product: any, saved: any): Promise<any[]> {
+    const response: any = await firstDraftValue(this.clientsService.getClientAccountData(this.fixedDepositsAccountTemplate.clientId));
+    const accounts = (response.savingsAccounts || []).filter((account: any) =>
+      account.status?.active && account.depositType?.id === 100);
+    if (saved.fundingSavingsAccountId && (!product || !accounts.some((account: any) =>
+      Number(account.id) === Number(saved.fundingSavingsAccountId) &&
+      this.resolveCurrencyCode(account) === this.resolveCurrencyCode(product)))) {
+      throw new DraftRestoreError('Funding account: the saved account is no longer active or does not match the product currency.');
+    }
+    return accounts;
+  }
+
+  restoreDraftProduct(product: any, accounts: any[]) {
+    this.allFundingSavingsAccountData = accounts;
+    this.accountsLoaded = true;
+    this.productLoaded = !!product;
+    this.loadingAccounts = this.loadingProduct = false;
+    this.productError = this.fundingError = this.fundingSelectionNotice = '';
+    this.selectedProductCurrencyCode = this.resolveCurrencyCode(product);
+    this.fieldOfficerData = product?.fieldOfficerOptions || [];
+    this.fundingSavingsAccountData = [];
+    this.fixedDepositAccountDetailsForm.get('fundingSavingsAccountId').disable({ emitEvent: false });
+    this.filterFundingAccountsForSelectedProduct();
   }
 
   retryProduct() {

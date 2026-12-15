@@ -5,6 +5,12 @@
       <h1>Journal entries<span>.</span></h1>
       <p>Find ledger postings by office, account, transaction and date.</p>
     </div>
+    <a
+      class="bc-button bc-button-secondary"
+      routerLink="/checker-inbox-and-tasks/journal-approvals"
+      *mifosxHasPermission="'CREATE_JOURNALENTRY_CHECKER'"
+      ><mifosx-bancro-icon icon="check-circle"></mifosx-bancro-icon>Pending journal approvals</a
+    >
     <a class="bc-button bc-button-primary" routerLink="create" *mifosxHasPermission="'CREATE_JOURNALENTRY'"
       ><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Create journal entry</a
     >
@@ -70,7 +76,7 @@
         <button type="button" class="bc-button bc-button-secondary" (click)="reset()">
           <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Reset</button
         ><button class="bc-button bc-button-primary" type="submit" [disabled]="loading">
-          <mifosx-bancro-icon icon="search"></mifosx-bancro-icon>{{ loading ? 'Searching…' : 'Search' }}
+          <mifosx-bancro-icon icon="search"></mifosx-bancro-icon>{{ loading ? "Searching…" : "Search" }}
         </button>
       </footer>
     </form>
@@ -124,18 +130,18 @@
               <strong>#{{ row.id }}</strong
               ><small>{{ row.transactionId }}</small>
             </td>
-            <td>{{ date(row.transactionDate) || '—' }}</td>
+            <td>{{ date(row.transactionDate) || "—" }}</td>
             <td>{{ row.officeName }}</td>
             <td>
               <strong>{{ row.glAccountCode }} · {{ row.glAccountName }}</strong
-              ><small>{{ row.glAccountType?.value }} · {{ row.manualEntry ? 'Manual' : 'System' }}</small>
+              ><small>{{ row.glAccountType?.value }} · {{ row.manualEntry ? "Manual" : "System" }}</small>
             </td>
             <td>
-              {{ row.submittedOnDate | datetimeFormat }}<small>{{ row.createdByUserName || '—' }}</small>
+              {{ row.submittedOnDate | datetimeFormat }}<small>{{ row.createdByUserName || "—" }}</small>
             </td>
             <td>{{ row.currency?.code }}</td>
-            <td class="journal-amount">{{ row.entryType?.value === 'DEBIT' ? (row.amount | formatNumber) : '—' }}</td>
-            <td class="journal-amount">{{ row.entryType?.value === 'CREDIT' ? (row.amount | formatNumber) : '—' }}</td>
+            <td class="journal-amount">{{ row.entryType?.value === "DEBIT" ? (row.amount | formatNumber) : "—" }}</td>
+            <td class="journal-amount">{{ row.entryType?.value === "CREDIT" ? (row.amount | formatNumber) : "—" }}</td>
             <td>
               <a
                 *ngIf="row.transactionId"
@@ -150,10 +156,10 @@
             <td colspan="9" class="journal-empty">
               {{
                 loading
-                  ? 'Loading journal entries…'
+                  ? "Loading journal entries…"
                   : error
-                  ? 'Results unavailable.'
-                  : 'No journal entries match these filters.'
+                  ? "Results unavailable."
+                  : "No journal entries match these filters."
               }}
             </td>
           </tr>

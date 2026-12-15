@@ -63,14 +63,14 @@ describe('FormDialogComponent', () => {
     expect(dialog.close).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the note and offers retry after a server failure', () => {
+  it('keeps the note and blocks blind retry after an uncertain server outcome', () => {
     component.form.patchValue({ note: 'Keep this investigation note' });
     component.submit();
     response.error({ error: { message: 'Service unavailable. Try again.' } });
     fixture.detectChanges();
     expect(dialog.close).not.toHaveBeenCalled();
     expect(component.form.value.note).toBe('Keep this investigation note');
-    expect(fixture.nativeElement.querySelector('[role=alert]').textContent).toContain('Service unavailable');
-    expect(fixture.nativeElement.querySelector('button[type=submit]').disabled).toBe(false);
+    expect(fixture.nativeElement.querySelector('[role=alert]').textContent).toContain('outcome is unconfirmed');
+    expect(fixture.nativeElement.querySelector('button[type=submit]').disabled).toBe(true);
   });
 });

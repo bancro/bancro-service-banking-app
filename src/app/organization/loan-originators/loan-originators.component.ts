@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 import { Component, OnDestroy, OnInit, TemplateRef } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
@@ -237,12 +238,7 @@ export class LoanOriginatorsComponent implements OnInit, OnDestroy {
           }
         },
         error: (error) => {
-          const message =
-            error?.name === 'TimeoutError'
-              ? 'The response timed out. Refresh and check the current record before retrying.'
-              : error?.error?.errors?.[0]?.defaultUserMessage ||
-                error?.error?.defaultUserMessage ||
-                'The change could not be saved. Check permissions and the current record, then try again.';
+          const message = formErrorMessage(error, 'Operations / Loan originators');
           if (close) {
             this.dialogError = message;
           } else {

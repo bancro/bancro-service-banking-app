@@ -4,7 +4,11 @@
   <section class="bc-panel">
     <header class="bc-panel-heading">
       <div>
-        <h2>Approval inbox</h2>
+        <h2>{{ journalApprovals ? "Pending journal approvals" : "Approval inbox" }}</h2>
+        <p *ngIf="journalApprovals">
+          Select pending journals, review their debit and credit lines, then approve and post the selection. Accrual
+          processing is not required. Already-posted journals are excluded.
+        </p>
         <p>{{ filteredRows.length }} matching requests · {{ selected.size }} selected</p>
       </div>
       <button class="bc-button bc-button-secondary" (click)="search()" [disabled]="locked">
@@ -24,13 +28,23 @@
         >To date<input class="bc-input" type="date" name="to" [(ngModel)]="filters.makerDateTimeTo" [disabled]="locked"
       /></label>
       <label class="bc-field"
-        >Action<select class="bc-select" name="action" [(ngModel)]="filters.actionName" [disabled]="locked">
+        >Action<select
+          class="bc-select"
+          name="action"
+          [(ngModel)]="filters.actionName"
+          [disabled]="locked || journalApprovals"
+        >
           <option value="">All actions</option>
           <option *ngFor="let option of makerCheckerTemplate.actionNames" [value]="option">{{ option }}</option>
         </select></label
       >
       <label class="bc-field"
-        >Record type<select class="bc-select" name="entity" [(ngModel)]="filters.entityName" [disabled]="locked">
+        >Record type<select
+          class="bc-select"
+          name="entity"
+          [(ngModel)]="filters.entityName"
+          [disabled]="locked || journalApprovals"
+        >
           <option value="">All record types</option>
           <option *ngFor="let option of makerCheckerTemplate.entityNames" [value]="option">{{ option }}</option>
         </select></label
@@ -83,12 +97,13 @@
           (click)="review('approve', confirmation)"
           [disabled]="locked || uncertain || !selected.size"
         >
-          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Approve selected
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon
+          >{{ journalApprovals ? "Approve and post selected" : "Approve selected" }}
         </button>
       </div>
     </div>
     <p class="inbox-status" *ngIf="loading || pending" role="status">
-      {{ pending ? 'Processing selected requests…' : 'Loading requests…' }}
+      {{ pending ? "Processing selected requests…" : "Loading requests…" }}
     </p>
     <div class="inbox-table">
       <table class="bc-table">
@@ -134,7 +149,7 @@
             </td>
             <td>
               <a
-                [routerLink]="[row.id, 'view']"
+                [routerLink]="['/checker-inbox-and-tasks/checker-inbox', row.id, 'view']"
                 [attr.aria-label]="'Review request ' + row.id"
                 class="bc-button bc-button-secondary"
                 ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>Review</a
@@ -160,11 +175,15 @@
 <ng-template #confirmation
   ><section class="inbox-dialog">
     <h2>
-      {{ action === 'approve' ? 'Approve' : action === 'reject' ? 'Reject' : 'Delete' }}
+      {{ action === "approve" ? "Approve" : action === "reject" ? "Reject" : "Delete" }}
       {{ reviewRows.length }} selected request(s)?
     </h2>
     <p *ngIf="action === 'approve'">
       Each confirmed change will be applied. Review the selected requests before continuing.
+    </p>
+    <p *ngIf="action === 'approve' && journalApprovals">
+      Approval posts each balanced journal using its original details and records your decision in the audit history.
+      Processing stops on the first unconfirmed result; completed journals are not retried.
     </p>
     <p *ngIf="action === 'reject'">
       The selected changes will not be applied. Their rejection will remain in the audit history.

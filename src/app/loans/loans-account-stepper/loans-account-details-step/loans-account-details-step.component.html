@@ -92,17 +92,21 @@
       </div>
     </header>
     <div class="loan-fields">
-      <label class="bc-field"
-        ><span>Savings account</span
-        ><select class="bc-select" formControlName="linkAccountId">
-          <option value="">No linked account</option>
-          <option *ngFor="let account of accountLinkingOptions" [ngValue]="account.id">
-            {{ account.accountNo }} � {{ account.productName }}
-          </option></select
+      <div class="bc-field">
+        <span>Savings account</span
+        ><mifosx-account-select formControlName="linkAccountId" label="Savings account" [showLabel]="false">
+          <mifosx-account-option value="">No linked account</mifosx-account-option>
+          <mifosx-account-option
+            *ngFor="let account of accountLinkingOptions"
+            [value]="account.id"
+            [code]="account.accountNo"
+          >
+            {{ account.accountNo }} · {{ account.productName }}
+          </mifosx-account-option></mifosx-account-select
         ><small *ngIf="!accountLinkingOptions?.length"
           >No eligible savings accounts are available for this customer and product.</small
-        ></label
-      >
+        >
+      </div>
       <label class="standing-instruction"
         ><input type="checkbox" formControlName="createStandingInstructionAtDisbursement" /><span
           ><strong>Create a standing instruction</strong

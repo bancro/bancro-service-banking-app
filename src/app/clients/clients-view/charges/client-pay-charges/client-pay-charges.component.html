@@ -8,7 +8,7 @@
 
          <mat-form-field appearance="outline" >
           <mat-label> Amount </mat-label>
-          <input matInput required autofocus formControlName="amount">
+          <input mifosxAmount matInput required autofocus formControlName="amount">
           <mat-error *ngIf="transactionForm.controls.amount.hasError('required')">
             Amount <strong>is required</strong>
           </mat-error>

@@ -72,6 +72,11 @@ export class RunReportComponent implements OnInit, OnDestroy {
     return this.report.name === 'Active Loan Clients' && ['cycleX', 'cycleY'].includes(param.variable);
   }
 
+  isAccountFilter(param: ReportParameter): boolean {
+    const description = `${param.name} ${param.variable} ${param.label}`;
+    return /account|ledger|\bgl\b/i.test(description) && !/type|status|usage/i.test(description);
+  }
+
   /**
    * Fetches report specifications from route params and retrieves report parameters data from `resolve`.
    * @param {ActivatedRoute} route ActivatedRoute.

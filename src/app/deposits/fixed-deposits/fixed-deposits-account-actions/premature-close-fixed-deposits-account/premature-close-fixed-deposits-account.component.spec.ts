@@ -1,3 +1,5 @@
+import { OverlayModule } from '@angular/cdk/overlay';
+import { AccountSelectComponent, AccountOptionComponent } from 'app/shared/account-select/account-select.component';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
@@ -36,8 +38,8 @@ describe('Native fixed deposit settlement', () => {
     };
     router = { navigate: jasmine.createSpy().and.returnValue(Promise.resolve(true)) };
     await TestBed.configureTestingModule({
-      declarations: [PrematureCloseFixedDepositsAccountComponent],
-      imports: [DirectivesModule],
+      declarations: [PrematureCloseFixedDepositsAccountComponent, AccountSelectComponent, AccountOptionComponent],
+      imports: [DirectivesModule, OverlayModule],
       providers: [
         { provide: ActivatedRoute, useValue: { parent: { snapshot: { params: { fixedDepositAccountId: '71' } } } } },
         { provide: Router, useValue: router },
@@ -55,9 +57,11 @@ describe('Native fixed deposit settlement', () => {
     c.calculatePrematureAmount();
     fixture.detectChanges();
   }
-  function transfer() {
+  async function transfer() {
     preview();
     c.prematureCloseAccountForm.patchValue({ onAccountClosureId: 200, toSavingsAccountId: 70 });
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
   }
   it('renders native fields and icon buttons', () => {
@@ -79,8 +83,8 @@ describe('Native fixed deposit settlement', () => {
     expect(fixture.nativeElement.querySelector('.settlement-total').textContent).toContain('995.80');
     expect(c.currencyCode).toBe('NGN');
   });
-  it('invalidates preview when date changes', () => {
-    transfer();
+  it('invalidates preview when date changes', async () => {
+    await transfer();
     expect(c.canSubmit).toBe(true);
     c.prematureCloseAccountForm.get('closedOnDate').setValue('2026-12-02');
     expect(c.preview).toBeNull();
@@ -112,8 +116,8 @@ describe('Native fixed deposit settlement', () => {
     expect(c.preview).toBeNull();
     pending.complete();
   });
-  it('requires a listed destination or payment and clears stale mode fields', () => {
-    transfer();
+  it('requires a listed destination or payment and clears stale mode fields', async () => {
+    await transfer();
     expect(c.canSubmit).toBe(true);
     c.prematureCloseAccountForm.get('toSavingsAccountId').setValue(999);
     expect(c.canSubmit).toBe(false);
@@ -123,8 +127,8 @@ describe('Native fixed deposit settlement', () => {
     c.prematureCloseAccountForm.get('paymentTypeId').setValue(4);
     expect(c.canSubmit).toBe(true);
   });
-  it('prevents duplicate closure and preserves form values', () => {
-    transfer();
+  it('prevents duplicate closure and preserves form values', async () => {
+    await transfer();
     const pending = new Subject();
     service.executeFixedDepositsAccountCommand.and.returnValue(pending);
     const before = JSON.stringify(c.prematureCloseAccountForm.value);
@@ -138,8 +142,8 @@ describe('Native fixed deposit settlement', () => {
     pending.complete();
     expect(router.navigate).toHaveBeenCalled();
   });
-  it('retains server validation and inputs', () => {
-    transfer();
+  it('retains server validation and inputs', async () => {
+    await transfer();
     service.executeFixedDepositsAccountCommand.and.returnValue(
       throwError({ status: 400, error: { errors: [{ defaultUserMessage: 'Choose an active destination' }] } }),
     );
@@ -148,22 +152,22 @@ describe('Native fixed deposit settlement', () => {
     expect(c.prematureCloseAccountForm.value.toSavingsAccountId).toBe(70);
     expect(c.uncertain).toBe(false);
   });
-  it('locks uncertain closure instead of allowing duplicate submission', () => {
-    transfer();
+  it('locks uncertain closure instead of allowing duplicate submission', async () => {
+    await transfer();
     service.executeFixedDepositsAccountCommand.and.returnValue(throwError({ status: 0 }));
     c.submit();
     expect(c.uncertain).toBe(true);
     expect(c.canSubmit).toBe(false);
   });
-  it('does not navigate on a foreign resource', () => {
-    transfer();
+  it('does not navigate on a foreign resource', async () => {
+    await transfer();
     service.executeFixedDepositsAccountCommand.and.returnValue(of({ resourceId: 72 }));
     c.submit();
     expect(c.uncertain).toBe(true);
     expect(router.navigate).not.toHaveBeenCalled();
   });
-  it('keeps pending approval visible', () => {
-    transfer();
+  it('keeps pending approval visible', async () => {
+    await transfer();
     service.executeFixedDepositsAccountCommand.and.returnValue(of({ commandId: 9 }));
     c.submit();
     expect(c.notice).toContain('approval');

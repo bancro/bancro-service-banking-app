@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 /** Angular Imports */
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
@@ -175,10 +176,7 @@ export class EditTellerComponent implements OnInit, OnDestroy {
         error: (error) => {
           this.saving = false;
           this.uncertain = !error?.status || error.status >= 500;
-          this.saveError = this.uncertain
-            ? 'Save outcome is unconfirmed. Check the teller directory and approvals before retrying.'
-            : error?.error?.errors?.[0]?.defaultUserMessage ||
-              'Unable to save the teller. Review the details and try again.';
+          this.saveError = formErrorMessage(error, 'Teller / Edit teller') + ' Your entries are retained.';
         },
       });
   }

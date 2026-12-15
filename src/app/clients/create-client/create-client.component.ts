@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 import { appliesToClientLegalForm } from 'app/core/utils/datatables';
 /** Angular Imports */
 import { ChangeDetectorRef, Component, OnInit, OnDestroy, QueryList, ViewChild, ViewChildren } from '@angular/core';
@@ -394,18 +395,7 @@ export class CreateClientComponent implements OnInit, OnDestroy {
         next: (response: any) => this.handleSubmission(response),
         error: (failure: any) => {
           this.submissionLocked = !failure?.status || failure.status >= 500 || [408, 409].includes(failure.status);
-          const details = Array.isArray(failure?.error?.errors)
-            ? failure.error.errors
-                .map((issue: any) => [issue.parameterName, issue.defaultUserMessage].filter(Boolean).join(': '))
-                .join(' ')
-            : '';
-          this.submissionError =
-            'Customers / Create customer: ' +
-            (this.submissionLocked
-              ? 'The outcome could not be confirmed. Check the customer directory and approval queue before submitting again.'
-              : details ||
-                'The request was rejected. Check the entered details and your customer-creation permission.') +
-            ' Your entries are retained.';
+          this.submissionError = formErrorMessage(failure, 'Customers / Create customer') + ' Your entries are retained.';
         },
       });
   }

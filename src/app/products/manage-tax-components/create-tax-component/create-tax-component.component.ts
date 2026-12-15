@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 import { finalize, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 /** Angular Imports */
@@ -215,13 +216,7 @@ export class CreateTaxComponentComponent implements OnInit, OnDestroy {
           this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
         },
         error: (error: any) => {
-          this.saveError =
-            error?.error?.errors
-              ?.map((issue: any) => issue.defaultUserMessage)
-              .filter(Boolean)
-              .join(' ') ||
-            error?.error?.message ||
-            'We could not save these details. Your entries are still here; check them and try again.';
+          this.saveError = formErrorMessage(error, 'Products / Create tax component') + ' Your entries are retained.';
         },
       });
   }

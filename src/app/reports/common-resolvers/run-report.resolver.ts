@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 /** Angular Imports */
 import { Injectable } from '@angular/core';
 import { Resolve, ActivatedRouteSnapshot } from '@angular/router';
@@ -27,7 +28,7 @@ export class RunReportResolver implements Resolve<Object> {
    */
   resolve(route: ActivatedRouteSnapshot): Observable<any> {
     return this.reportsService.getReportParams(route.params['name']).pipe(catchError((error: any) => {
-      this.snackBar.open(error?.error?.defaultUserMessage || 'Unable to load report filters. Please try again.', 'Close', {duration: 8000});
+      this.snackBar.open(formErrorMessage(error, 'Reports / Load filters', 'GET'), 'Close', {duration: 8000});
       return EMPTY;
     }));
   }

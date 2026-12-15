@@ -240,7 +240,7 @@ describe('Customer onboarding drafts', () => {
       status: 400,
       error: { errors: [{ parameterName: 'submittedOnDate', defaultUserMessage: 'Choose a valid date.' }] },
     });
-    expect(c.submissionError).toContain('submittedOnDate: Choose a valid date.');
+    expect(c.submissionError).toContain('Submitted on: Choose a valid date.');
     expect(c.submissionLocked).toBe(false);
     expect(c.clientGeneralForm.value.fullname).toBe('Synthetic company');
   });

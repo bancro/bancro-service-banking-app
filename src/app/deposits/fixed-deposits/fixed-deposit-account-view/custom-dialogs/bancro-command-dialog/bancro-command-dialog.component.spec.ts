@@ -1,3 +1,5 @@
+import { OverlayModule } from '@angular/cdk/overlay';
+import { AccountSelectComponent, AccountOptionComponent } from 'app/shared/account-select/account-select.component';
 import { CommonModule } from '@angular/common';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -38,8 +40,8 @@ describe('Fixed-deposit command popup', () => {
       },
     };
     await TestBed.configureTestingModule({
-      declarations: [BancroCommandDialogComponent],
-      imports: [CommonModule, ReactiveFormsModule, MatDialogModule, NoopAnimationsModule, IconsModule],
+      declarations: [BancroCommandDialogComponent, AccountSelectComponent, AccountOptionComponent],
+      imports: [OverlayModule, CommonModule, ReactiveFormsModule, MatDialogModule, NoopAnimationsModule, IconsModule],
       providers: [
         { provide: FixedDepositsService, useValue: service },
         { provide: SettingsService, useValue: settings },
@@ -89,7 +91,7 @@ describe('Fixed-deposit command popup', () => {
     mount();
     expect(fixture.nativeElement.querySelector('mat-form-field')).toBeNull();
     expect(fixture.nativeElement.querySelector('input[type=date]').value).toBe('2026-12-03');
-    expect(fixture.nativeElement.querySelectorAll('button mifosx-bancro-icon svg').length).toBe(2);
+    expect(fixture.nativeElement.querySelectorAll('footer button mifosx-bancro-icon svg').length).toBe(2);
     expect(fixture.nativeElement.textContent).toContain('SYNTHETIC-63');
   });
   it('rejects future and pre-activation dates without sending', () => {
@@ -146,7 +148,7 @@ describe('Fixed-deposit command popup', () => {
     response.error({ status: 400, error: { errors: [{ defaultUserMessage: 'Insufficient available balance.' }] } });
     expect(ref.close).not.toHaveBeenCalled();
     expect(c.form.value.amount).toBe(100);
-    expect(c.error).toContain('Insufficient');
+    expect(c.error).toContain('insufficient available balance');
     expect(c.locked).toBe(false);
   });
   it('prevents double posting and closing while pending', () => {
@@ -260,9 +262,27 @@ describe('Fixed-deposit command popup', () => {
     c.form.patchValue({ newAnnualInterestRate: 12, reason: '  ' });
     c.submit();
     expect(service.executeBancroCommand).not.toHaveBeenCalled();
-    c.form.patchValue({ reason: 'Agreed rate' });
+    c.form.patchValue({ reason: 'Agreed rate', payoutSavingsAccountId: 63 });
     c.submit();
     expect(service.executeBancroCommand.calls.mostRecent().args[2].effectiveDate).toBe('2026-12-03');
+  });
+  it('reviews interest recovery before submission and invalidates the review after edits', () => {
+    mount('liquidatePrincipal');
+    c.form.patchValue({ payoutSavingsAccountId: 63, amount: 100 });
+    c.submit();
+    expect(service.executeBancroCommand.calls.mostRecent().args[2].preview).toBe(true);
+    response.next({ resourceId: 67, status: 'PREVIEW', succeeded: true, interestAdjustment: -3.05,
+      taxAdjustment: -0.31, netSettlement: 97.26, remainingPrincipal: 900, interestEntitlement: 8 });
+    expect(ref.close).not.toHaveBeenCalled();
+    c.submit();
+    expect(service.executeBancroCommand.calls.mostRecent().args[2]).toEqual(jasmine.objectContaining({
+      acceptedInterestAdjustment: -3.05, acceptedTaxAdjustment: -0.31
+    }));
+    response.next({ status: 'VALIDATION_FAILED', succeeded: false, message: 'Review changed account values.' });
+    c.form.patchValue({ amount: 90 });
+    expect(c.settlementPreview).toBeNull();
+    c.submit();
+    expect(service.executeBancroCommand.calls.mostRecent().args[2].preview).toBe(true);
   });
   it('uses available funds rather than the ledger balance for the form check', () => {
     data.bancroDetails.customerFundingAccounts[0].availableBalance = 50;
@@ -330,4 +350,35 @@ describe('Fixed-deposit command popup', () => {
     response.next({ resourceId: 67, succeeded: true, status: 'POSTED' });
     expect(ref.close).not.toHaveBeenCalled();
   });
+  it('reviews a maturity change before sending the exact accepted calculation', () => {
+    mount('changeTerm');
+    expect(fixture.nativeElement.querySelector('#fd-command-date').readOnly).toBe(true);
+    c.form.patchValue({newMaturityDate:'2026-12-20', reason:'Shorten synthetic deposit', payoutSavingsAccountId:63});
+    c.submit();
+    expect(service.executeBancroCommand.calls.mostRecent().args[2]).toEqual(jasmine.objectContaining({
+      preview:true, newMaturityDate:'2026-12-20', effectiveDate:'2026-12-03'}));
+    response.next({resourceId:67,status:'PREVIEW',succeeded:true,reviewToken:'a'.repeat(64),
+      newMaturityDate:'2026-12-20',previousMaturityDate:'2027-01-01',annualInterestRate:8,chartRate:10,penaltyRate:2,
+      interestEntitlement:80,interestAdjustment:-20,taxAdjustment:-2,netSettlement:-18,remainingPrincipal:1000});
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Product penalty');
+    expect(fixture.nativeElement.textContent).toContain('Net customer account debit');
+    expect(ref.close).not.toHaveBeenCalled();
+    c.submit();
+    expect(service.executeBancroCommand.calls.mostRecent().args[2]).toEqual(jasmine.objectContaining({
+      acceptedTermReviewToken:'a'.repeat(64),acceptedInterestAdjustment:-20,acceptedTaxAdjustment:-2}));
+    expect(service.executeBancroCommand.calls.mostRecent().args[2].preview).toBeUndefined();
+  });
+  it('rejects unchanged, past and invalid maturity dates and resets review after edits', () => {
+    mount('changeTerm');
+    c.form.patchValue({reason:'Test term',payoutSavingsAccountId:63});
+    for (const maturity of ['2027-01-01','2026-12-03','2026-02-30']) {
+      c.form.patchValue({newMaturityDate:maturity}); c.submit();
+    }
+    expect(service.executeBancroCommand).not.toHaveBeenCalled();
+    c.settlementPreview={reviewToken:'a'.repeat(64)};
+    c.form.patchValue({newMaturityDate:'2026-12-25'});
+    expect(c.settlementPreview).toBeNull();
+  });
+
 });

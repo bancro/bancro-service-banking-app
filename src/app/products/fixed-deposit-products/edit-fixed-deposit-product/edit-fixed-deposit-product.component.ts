@@ -1,3 +1,9 @@
+import { ChangeDetectorRef } from '@angular/core';
+import { MatStepper } from '@angular/material/stepper';
+import { ApplicationDraftsComponent } from 'app/shared/application-drafts/application-drafts.component';
+import { ApplicationDraftScope } from 'app/shared/application-drafts/application-drafts.service';
+import { firstDraftValue } from 'app/shared/application-drafts/application-draft-forms';
+import { captureProductDraft, restoreProductDraft } from 'app/shared/application-drafts/product-draft-forms';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { map } from 'rxjs/operators';
 import { submitProduct } from 'app/products/product-save';
@@ -24,6 +30,24 @@ import { SettingsService } from 'app/settings/settings.service';
   styleUrls: ['./edit-fixed-deposit-product.component.scss'],
 })
 export class EditFixedDepositProductComponent implements OnInit {
+  @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
+  @ViewChild(MatStepper) draftStepper: MatStepper;
+  private readonly draftChangeDetector = inject(ChangeDetectorRef);
+  get draftScope(): ApplicationDraftScope {
+    return { workflow: 'fixed-deposit', context: 'product', entityId: Number(this.fixedDepositProductsTemplate.id) };
+  }
+  private productDraftSteps() { return [this.fixedDepositProductDetailsStep, this.fixedDepositProductCurrencyStep, this.fixedDepositProductTermsStep, this.fixedDepositProductSettingsStep, this.fixedDepositProductInterestRateChartStep, this.fixedDepositProductChargesStep, this.fixedDepositProductAccountingStep]; }
+  captureDraft = () => captureProductDraft(this.productDraftSteps(), this, this.draftStepper.selectedIndex);
+  restoreDraft = async (saved: any) => {
+    // Recheck current API access and product existence before touching the form.
+    await firstDraftValue(this.productsService.getFixedDepositProductAndTemplate(String(this.draftScope.entityId)));
+    restoreProductDraft(this.productDraftSteps(), this, saved.state);
+    this.draftChangeDetector.detectChanges();
+    this.draftStepper.linear = false;
+    this.draftStepper.selectedIndex = Math.min(saved.step, this.draftStepper.steps.length - 1);
+    this.draftStepper.linear = true;
+  };
+
   readonly orientation$ = inject(BreakpointObserver)
     .observe('(max-width: 767px)')
     .pipe(map((state) => (state.matches ? ('vertical' as const) : ('horizontal' as const))));

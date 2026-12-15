@@ -202,7 +202,7 @@ describe('Reconciliation workspace workflows', () => {
     openResolution();
     component.resolutionNote = 'Evidence retained';
     component.saveResolution();
-    action.error({ error: { defaultUserMessage: 'Update rejected' } });
+    action.error({ status: 400, error: { defaultUserMessage: 'Update rejected' } });
     fixture.detectChanges();
     expect(component.resolutionNote).toBe('Evidence retained');
     expect(component.busy).toBe(false);

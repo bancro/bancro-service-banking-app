@@ -12,19 +12,19 @@
 
     <mat-form-field appearance="outline" fxFlex="31%">
       <mat-label>Minimum</mat-label>
-      <input type="number" matInput formControlName="minPrincipal" [min]="0" />
+      <input mifosxAmount type="number" matInput formControlName="minPrincipal" [min]="0" />
       <mat-error> Minimum Value must be <strong>greater equal to than 0</strong> </mat-error>
     </mat-form-field>
 
     <mat-form-field appearance="outline" fxFlex="31%">
       <mat-label>Default</mat-label>
-      <input type="number" matInput formControlName="principal" required />
+      <input mifosxAmount type="number" matInput formControlName="principal" required />
       <mat-error> Default Principal is <strong>required</strong> </mat-error>
     </mat-form-field>
 
     <mat-form-field appearance="outline" fxFlex="31%">
       <mat-label>Maximum</mat-label>
-      <input type="number" matInput formControlName="maxPrincipal" [min]="0" />
+      <input mifosxAmount type="number" matInput formControlName="maxPrincipal" [min]="0" />
       <mat-error>
         Maximum Value must be <strong>greater equal to than 0</strong> and must be greater than
         <strong>Minimum Principal</strong>

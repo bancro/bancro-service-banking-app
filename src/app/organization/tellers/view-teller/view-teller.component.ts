@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -76,10 +77,7 @@ export class ViewTellerComponent implements OnInit, OnDestroy {
             },
             error: (err) => {
               this.uncertain = !err?.status || err.status >= 500;
-              this.error = this.uncertain
-                ? 'Deletion outcome is unconfirmed. Check the directory and approvals before retrying.'
-                : err?.error?.errors?.[0]?.defaultUserMessage ||
-                  'The teller could not be deleted. Review its assigned cashiers and try again.';
+              this.error = formErrorMessage(err, 'Teller / Delete teller');
             },
           });
       });

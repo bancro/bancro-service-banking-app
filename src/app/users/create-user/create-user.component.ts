@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 /** Angular Imports */
 import { Component, OnInit, OnDestroy, TemplateRef, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, UntypedFormControl, Validators } from '@angular/forms';
@@ -185,7 +186,7 @@ export class CreateUserComponent implements OnInit, OnDestroy, AfterViewInit {
             this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
           }
         },
-        error: () => (this.error = 'The user could not be created. Check the details and try again.'),
+        error: (error) => (this.error = formErrorMessage(error, 'Administration / Create user') + ' Your entries are retained.'),
       });
   }
 

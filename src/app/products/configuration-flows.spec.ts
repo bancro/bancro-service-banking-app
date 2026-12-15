@@ -76,8 +76,8 @@ describe('Product configuration forms', () => {
     component.submit();
     component.submit();
     expect(service.createDelinquencyRange).toHaveBeenCalledTimes(1);
-    response.error({ error: { message: 'Please retry' } });
-    expect(component.saveError).toBe('Please retry');
+    response.error({ status: 400, error: { message: 'Please retry' } });
+    expect(component.saveError).toContain('Please retry');
     expect(component.saving).toBe(false);
     expect(component.delinquencyRangeForm.value.minimumAgeDays).toBe(30);
     service.createDelinquencyRange.and.returnValue(of({ resourceId: 10 }));
@@ -89,7 +89,7 @@ describe('Product configuration forms', () => {
     it('retains tax group dates and row metadata after a failed ' + (edit ? 'edit' : 'create'), () => {
       const method = edit ? 'updateTaxGroup' : 'createTaxGroup';
       const service = jasmine.createSpyObj('service', [method]);
-      service[method].and.returnValue(throwError({ error: { message: 'Retry later' } }));
+      service[method].and.returnValue(throwError({ status: 400, error: { message: 'Retry later' } }));
       const data: any = edit
         ? { taxGroup: { id: 4, name: 'Review group', taxComponents: [], taxAssociations: [] } }
         : { taxGroupTemplate: { taxComponents: [] } };
@@ -105,7 +105,7 @@ describe('Product configuration forms', () => {
       component.submit();
       expect(row.startDate).toBe(start);
       expect(row.isNew).toBe(true);
-      expect(component.saveError).toBe('Retry later');
+      expect(component.saveError).toContain('Retry later');
       expect(service[method]).toHaveBeenCalledTimes(2);
       const payload = service[method].calls.mostRecent().args[edit ? 1 : 0];
       expect(payload.taxComponents[0].startDate).toBe('05 December 2026');

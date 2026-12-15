@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 import { DirectivesModule } from 'app/directives/directives.module';
+import { SharedModule } from 'app/shared/shared.module';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { ProductsService } from '../products.service';
 import { SettingsService } from 'app/settings/settings.service';
@@ -39,7 +40,7 @@ export async function chargeFixture(component: any, data: any, permissions: stri
   };
   await TestBed.configureTestingModule({
     declarations: [component],
-    imports: [DirectivesModule],
+    imports: [DirectivesModule, SharedModule],
     providers: [
       { provide: ActivatedRoute, useValue: { data: of({ chargesTemplate: data }) } },
       { provide: ProductsService, useValue: service },

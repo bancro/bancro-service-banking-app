@@ -86,7 +86,7 @@ describe('User welcome email creation', () => {
     api.createUser.and.returnValue(throwError({ status: 400 }));
     fill(component);
     component.submit();
-    expect(component.error).toContain('could not be created');
+    expect(component.error).toContain('Administration / Create user');
     expect(component.pending).toBe(false);
     expect(component.userForm.value.username).toBe('qa-user');
   });

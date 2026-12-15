@@ -31,7 +31,7 @@
                     </mat-form-field>
                      <mat-form-field appearance="outline"  fxFlex="48%">
                         <mat-label>Base Price</mat-label>
-                        <input matInput required formControlName="basePrice">
+                        <input mifosxAmount matInput required formControlName="basePrice">
                         <mat-error *ngIf="collateralForm.controls.basePrice.hasError('required')">
                             Base Price is <strong>required</strong>
                         </mat-error>

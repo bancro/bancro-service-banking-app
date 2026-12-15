@@ -1,0 +1,80 @@
+<section class="bc-panel draft-panel" aria-label="Save and resume application" [attr.aria-busy]="busy">
+  <header class="bc-panel-heading">
+    <div>
+      <h2>Save your progress</h2>
+      <p>Private to your sign-in and office access. Save now and return to your work later.</p>
+    </div>
+    <button type="button" class="bc-button bc-button-secondary" (click)="refresh()" [disabled]="busy || submitted || locked">
+      <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh drafts
+    </button>
+  </header>
+  <div class="draft-controls">
+    <label class="bc-field"
+      >Draft name<input class="bc-input" [(ngModel)]="title" maxlength="200" [disabled]="busy || submitted || locked"
+    /></label>
+    <button type="button" class="bc-button bc-button-primary" (click)="save()" [disabled]="busy || !!candidate || submitted || locked">
+      <mifosx-bancro-icon icon="save"></mifosx-bancro-icon>Save progress
+    </button>
+  </div>
+  <p *ngIf="error" class="draft-message bc-alert" role="alert">{{ error }}</p>
+  <p *ngIf="notice" class="draft-message" role="status">{{ notice }}</p>
+  <button *ngIf="submitted && error" type="button" class="bc-button bc-button-secondary" (click)="retrySubmittedCleanup()" [disabled]="busy">
+    <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry draft cleanup
+  </button>
+  <details class="saved-drafts">
+    <summary>Saved {{ label }} drafts ({{ total }})</summary>
+    <div *ngFor="let item of items" class="draft-row">
+      <div>
+        <strong>{{ item.title }}</strong
+        ><small>Saved step {{ item.step + 1 }}</small>
+      </div>
+      <div class="draft-actions">
+        <button type="button" class="bc-button bc-button-secondary" (click)="choose(item)" [disabled]="busy || submitted || locked">
+          <mifosx-bancro-icon icon="history"></mifosx-bancro-icon>Resume
+        </button>
+        <button type="button" class="bc-button bc-button-secondary" (click)="choose(item, true)" [disabled]="busy || submitted || locked">
+          <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Discard
+        </button>
+      </div>
+    </div>
+    <p *ngIf="!items.length">No saved drafts for this application.</p>
+    <div class="draft-actions" *ngIf="total > 20">
+      <button
+        type="button"
+        class="bc-button bc-button-secondary"
+        [disabled]="busy || offset === 0"
+        (click)="refresh(offset - 20)"
+      >
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Previous
+      </button>
+      <button
+        type="button"
+        class="bc-button bc-button-secondary"
+        [disabled]="busy || offset + 20 >= total"
+        (click)="refresh(offset + 20)"
+      >
+        Next<mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+      </button>
+    </div>
+  </details>
+  <section *ngIf="candidate" class="draft-confirm" role="region" aria-label="Confirm saved draft action">
+    <h3>{{ discarding ? "Discard saved draft?" : "Resume saved progress?" }}</h3>
+    <p>
+      {{
+        discarding
+          ? "This removes only the saved draft. No account or transaction is affected."
+          : "This replaces the entries currently shown in the form. Save any current changes before continuing."
+      }}
+      <strong>{{ candidate.title }}</strong>
+    </p>
+    <div class="draft-actions">
+      <button type="button" class="bc-button bc-button-secondary" (click)="cancel()" [disabled]="busy || submitted || locked">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel
+      </button>
+      <button type="button" class="bc-button bc-button-primary" (click)="confirm()" [disabled]="busy || submitted || locked">
+        <mifosx-bancro-icon [icon]="discarding ? 'trash' : 'history'"></mifosx-bancro-icon
+        >{{ discarding ? "Discard draft" : "Resume draft" }}
+      </button>
+    </div>
+  </section>
+</section>

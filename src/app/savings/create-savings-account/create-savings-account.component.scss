@@ -1,0 +1,24 @@
+@import "../../../assets/styles/bancro-admin-workspace";
+:host {
+  display: block;
+  min-width: 0;
+}
+.savings-application {
+  width: 100%;
+}
+.application-tabs {
+  min-width: 0;
+  border: 1px solid var(--bancro-line);
+  border-radius: 18px;
+  background: white;
+  overflow: hidden;
+}
+.tab-number {
+  color: #8974a9;
+  font-size: 11px;
+  margin: 0 4px 0 8px;
+}
+:host ::ng-deep .application-tabs > .mat-horizontal-stepper-header-container {
+  background: #fbf9ff;
+  border-bottom: 1px solid var(--bancro-line);
+}

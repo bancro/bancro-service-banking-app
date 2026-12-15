@@ -90,9 +90,9 @@ describe('Loan originator workflows', () => {
   });
   it('shows server validation errors without closing the form', () => {
     component.draft = { name: 'Partner', externalId: 'qa', status: 'ACTIVE' };
-    service.save.and.returnValue(throwError({ error: { defaultUserMessage: 'Duplicate reference' } }));
+    service.save.and.returnValue(throwError({ status: 400, error: { defaultUserMessage: 'Duplicate reference' } }));
     component.save();
-    expect(component.dialogError).toBe('Duplicate reference');
+    expect(component.dialogError).toContain('Duplicate reference');
     expect(component.saving).toBe(false);
   });
 });

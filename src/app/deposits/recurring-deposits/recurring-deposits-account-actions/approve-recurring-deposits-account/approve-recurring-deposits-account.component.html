@@ -1,6 +1,8 @@
-<div class="container">
+<div class="container bc-transaction-action">
 
   <mat-card class="shadow-none">
+    <header class="bc-action-heading"><span class="bc-action-icon"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon></span><div><p class="eyebrow">RECURRING DEPOSITS / ACCOUNT ACTIONS</p><h2>Approve</h2><p>Review the details before confirming. Required fields are marked with an asterisk.</p></div></header>
+
 
     <form [formGroup]="approveRecurringDepositsAccountForm" (ngSubmit)="submit()">
 
@@ -29,8 +31,8 @@
       </mat-card-content>
 
       <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-        <button mat-raised-button color="primary" [disabled]="!approveRecurringDepositsAccountForm"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Confirm</button>
+        <button type="button" mat-flat-button [routerLink]="['../../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+        <button mat-flat-button color="primary" [disabled]="!approveRecurringDepositsAccountForm"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Confirm</button>
       </mat-card-actions>
 
     </form>

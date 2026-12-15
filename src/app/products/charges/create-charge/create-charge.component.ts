@@ -1,3 +1,4 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
 /** Angular Imports */
 import { Component, OnInit } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, UntypedFormControl, Validators } from '@angular/forms';
@@ -390,11 +391,7 @@ export class CreateChargeComponent implements OnInit {
             'The save outcome is uncertain. Check the charge directory before trying again; your entries are still shown here.';
           return;
         }
-        this.error =
-          response?.error?.errors
-            ?.map((item: any) => item.defaultUserMessage)
-            .filter(Boolean)
-            .join(' ') || 'The charge could not be saved. Your entries have been kept; review them and try again.';
+        this.error = formErrorMessage(response, 'Products / Create charge') + ' Your entries are retained.';
       },
     });
   }

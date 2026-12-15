@@ -13,7 +13,7 @@
       </div>
     </div>
     <span class="kyc-count" *ngIf="!loading"
-      >{{ model.parties.length }} linked {{ model.parties.length === 1 ? "party" : "parties" }}</span
+      >{{ model.parties.length }} linked {{ model.parties.length === 1 ? 'party' : 'parties' }}</span
     >
   </header>
   <div class="kyc-notice kyc-error" role="alert" *ngIf="error">{{ error }}</div>
@@ -38,9 +38,18 @@
     <form #partyForm="ngForm" (ngSubmit)="link()" class="kyc-link-form">
       <div class="kyc-field">
         <label for="kyc-scope">Link to</label
-        ><select id="kyc-scope" [(ngModel)]="accountId" name="account" [disabled]="busy || loading">
-          <option [ngValue]="null">Customer onboarding</option>
-          <option *ngFor="let a of model.accounts" [ngValue]="a.id">Account {{ a.accountNo }}</option></select
+        ><mifosx-account-select
+          id="kyc-scope"
+          [(ngModel)]="accountId"
+          name="account"
+          [disabled]="busy || loading"
+          label="Link to"
+          [showLabel]="false"
+        >
+          <mifosx-account-option [value]="null">Customer onboarding</mifosx-account-option>
+          <mifosx-account-option *ngFor="let a of model.accounts" [value]="a.id" [code]="a.accountNo"
+            >Account {{ a.accountNo }}</mifosx-account-option
+          ></mifosx-account-select
         ><small>Choose the customer or a specific account.</small>
       </div>
       <div class="kyc-field">
@@ -112,8 +121,8 @@
             >
               <mifosx-bancro-icon icon="users"></mifosx-bancro-icon>
               <strong>{{ client.displayName }}</strong>
-              <span>Client ID {{ client.id }} · Number {{ client.accountNumber || "—" }}</span>
-              <span>{{ client.officeName || "Branch unavailable" }}</span>
+              <span>Client ID {{ client.id }} · Number {{ client.accountNumber || '—' }}</span>
+              <span>{{ client.officeName || 'Branch unavailable' }}</span>
             </button>
           </div>
           <button type="button" class="kyc-client-retry" *ngIf="clientSearchError" (click)="searchClients(clientQuery)">
@@ -127,16 +136,16 @@
           <ng-container *ngIf="!clientSearchLoading && !clientSearchError && clientQuery.trim() && !selectedClient">
             {{
               clientResults.length
-                ? clientResults.length + " matching clients. Select a result."
-                : "No accessible clients found. Check the ID or try a name."
+                ? clientResults.length + ' matching clients. Select a result.'
+                : 'No accessible clients found. Check the ID or try a name.'
             }}
             <span *ngIf="clientSearchHasMore">More matches available. Refine your search.</span>
           </ng-container>
         </small>
         <div *ngIf="selectedClient" class="kyc-client-selection">
           <strong>Selected: {{ selectedClient.displayName }}</strong>
-          <span>Client ID {{ selectedClient.id }} · Number {{ selectedClient.accountNumber || "—" }}</span>
-          <span>{{ selectedClient.officeName || "Branch unavailable" }}</span>
+          <span>Client ID {{ selectedClient.id }} · Number {{ selectedClient.accountNumber || '—' }}</span>
+          <span>{{ selectedClient.officeName || 'Branch unavailable' }}</span>
         </div>
       </div>
       <div class="kyc-form-footer">
@@ -150,7 +159,7 @@
         >
           <span class="kyc-button-content">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-            <span>{{ busy ? "Saving..." : "Link party" }}</span>
+            <span>{{ busy ? 'Saving...' : 'Link party' }}</span>
           </span>
         </button>
       </div>
@@ -264,7 +273,7 @@
             <td>
               {{ displayLabel(event.action) | titlecase
               }}<span class="kyc-cell-detail"
-                >{{ displayLabel(event.oldRole) || "—" }} → {{ displayLabel(event.newRole) || "Removed" }}</span
+                >{{ displayLabel(event.oldRole) || '—' }} → {{ displayLabel(event.newRole) || 'Removed' }}</span
               >
             </td>
             <td>{{ event.reason }}</td>
@@ -444,7 +453,7 @@
           class="kyc-primary"
           [disabled]="busy || changeUncertain || changeForm.invalid || changeReason.trim().length < 5"
         >
-          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ busy ? "Saving…" : "Confirm change" }}
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ busy ? 'Saving…' : 'Confirm change' }}
         </button>
       </footer>
     </form>
