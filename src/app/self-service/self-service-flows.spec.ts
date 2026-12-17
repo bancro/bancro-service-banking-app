@@ -215,12 +215,12 @@ describe('Self-service user editor', () => {
   });
   it('retains fields and access selections after rejection and allows a successful retry', () => {
     api.createUser.and.returnValue(
-      throwError({ error: { errors: [{ defaultUserMessage: 'Username is already in use.' }] } }),
+      throwError({ status: 400, error: { errors: [{ defaultUserMessage: 'Username is already in use.' }] } }),
     );
     validCreate(component);
     component.review();
     component.submit();
-    expect(component.saveError).toBe('Username is already in use.');
+    expect(component.saveError).toContain('Username is already in use.');
     expect(component.saving).toBe(false);
     expect(component.form.value.username).toBe('newcustomer');
     expect(component.selectedClients[0].id).toBe(7);
@@ -247,7 +247,7 @@ describe('Self-service user editor', () => {
     component.submit();
     tick(60001);
     expect(component.saving).toBe(false);
-    expect(component.saveError).toContain('Check the user directory');
+    expect(component.saveError).toContain('Check the record or transaction history');
   }));
   it('cancels stale customer lookups when the search changes', () => {
     const first = new Subject<any>();

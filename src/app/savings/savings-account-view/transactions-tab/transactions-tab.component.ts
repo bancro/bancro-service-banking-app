@@ -51,8 +51,7 @@ export class TransactionsTabComponent implements OnInit {
     const balances = new Map<number, number>();
     for (const transaction of newestFirst) {
       balances.set(transaction.id, balance);
-      if (this.isCredit(transaction.transactionType)) { balance -= Number(transaction.amount); }
-      else if (this.isDebit(transaction.transactionType) && !transaction.transactionType.escheat) { balance += Number(transaction.amount); }
+      if (this.isCredit(transaction.transactionType)) { balance -= Number(transaction.amount); } else if (this.isDebit(transaction.transactionType) && !transaction.transactionType.escheat) { balance += Number(transaction.amount); }
     }
     this.transactionsData = (this.transactionsData || []).map((transaction: any) => ({
       ...transaction, ledgerBalance: balances.get(transaction.id)

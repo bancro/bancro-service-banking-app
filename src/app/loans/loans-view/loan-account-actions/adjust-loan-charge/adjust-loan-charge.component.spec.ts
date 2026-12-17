@@ -1,4 +1,7 @@
+import { SharedModule } from 'app/shared/shared.module';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
 
 import { AdjustLoanChargeComponent } from './adjust-loan-charge.component';
 
@@ -8,9 +11,18 @@ describe('AdjustLoanChargeComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AdjustLoanChargeComponent ]
-    })
-    .compileComponents();
+      imports: [SharedModule],
+      declarations: [AdjustLoanChargeComponent],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { params: { loanId: '74', id: '2' } },
+            data: of({ loansAccountCharge: { id: 2, amount: 150 }, loanDetailsData: { currency: { code: 'NGN' } } }),
+          },
+        },
+      ],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -20,6 +32,7 @@ describe('AdjustLoanChargeComponent', () => {
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(component.adjustLoanChargeForm.get('amount').value).toBe(150);
+    expect(component.loanId).toBe('74');
   });
 });

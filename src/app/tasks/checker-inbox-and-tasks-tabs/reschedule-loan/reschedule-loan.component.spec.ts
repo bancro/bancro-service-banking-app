@@ -1,3 +1,6 @@
+import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
+import { SharedModule } from 'app/shared/shared.module';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { RescheduleLoanComponent } from './reschedule-loan.component';
@@ -8,9 +11,18 @@ describe('RescheduleLoanComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ RescheduleLoanComponent ]
-    })
-    .compileComponents();
+      imports: [SharedModule],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({ recheduleLoansData: [] }),
+            snapshot: { params: { name: 'Withdrawal', savingAccountId: 74 } },
+          },
+        },
+      ],
+      declarations: [RescheduleLoanComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -19,7 +31,8 @@ describe('RescheduleLoanComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('uses resolved records and validates the permitted action', () => {
+    expect(component.dataSource.data).toEqual([]);
+    expect(component.selection.selected).toEqual([]);
   });
 });

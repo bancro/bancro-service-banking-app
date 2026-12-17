@@ -1,3 +1,4 @@
+import { SharedModule } from 'app/shared/shared.module';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ClientPreviewStepComponent } from './client-preview-step.component';
@@ -8,18 +9,25 @@ describe('ClientPreviewStepComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ClientPreviewStepComponent ]
-    })
-    .compileComponents();
+      imports: [SharedModule],
+      declarations: [ClientPreviewStepComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ClientPreviewStepComponent);
     component = fixture.componentInstance;
+    component.clientTemplate = {
+      clientLegalFormOptions: [{ id: 1, value: 'Person' }],
+      isAddressEnabled: false,
+      familyMemberOptions: {},
+    };
+    component.clientAddressFieldConfig = [];
+    component.client = { legalFormId: 1, firstname: 'Synthetic', lastname: 'Preview', familyMembers: [] };
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('renders the supplied application preview', () => {
+    expect(fixture.nativeElement.textContent).toContain('Synthetic');
   });
 });

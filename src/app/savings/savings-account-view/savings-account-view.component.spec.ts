@@ -86,6 +86,7 @@ describe('Savings account workspace', () => {
       'Performance History',
       'Total Withdrawals',
       '3,100.00',
+      '102,100.60',
       'Daily',
       'Monthly',
     ].forEach((v) => expect(text).toContain(v));

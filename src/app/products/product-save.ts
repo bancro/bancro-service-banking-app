@@ -13,7 +13,7 @@ export function submitProduct(
   state: ProductSaveState,
   valid: boolean,
   request: () => Observable<any>,
-  saved: (response: any) => void,
+  saved: (response: any) => void
 ): void {
   if (state.saving || state.draftPanel?.busy || state.draftPanel?.candidate || state.draftPanel?.submitted) {
     return;
@@ -27,16 +27,20 @@ export function submitProduct(
   defer(request)
     .pipe(
       timeout(60000),
-      finalize(() => (state.saving = false)),
+      finalize(() => (state.saving = false))
     )
     .subscribe({
       next: response => {
-        if (state.draftPanel) void state.draftPanel.finishSubmission(() => saved(response));
-        else saved(response);
+        if (state.draftPanel) {
+          void state.draftPanel.finishSubmission(() => saved(response));
+        } else {
+          saved(response);
+        }
       },
       error: (error: any) => {
-        state.saveError = formErrorMessage(error, 'Products / Save product') +
+        state.saveError =
+          formErrorMessage(error, 'Products / Save product') +
           ' Your entries are preserved. Check the product list before retrying after a timeout.';
-      },
+      }
     });
 }

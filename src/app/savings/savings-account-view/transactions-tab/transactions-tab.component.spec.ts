@@ -11,13 +11,14 @@ describe('Savings transaction workspace', () => {
   beforeEach(async () => {
     model = {
       status: { value: 'Active' },
+      summary: { accountBalance: 99000.6 },
       transactions: [
         {
           id: 114,
           date: [2026, 12, 3],
           amount: 1100.3,
           runningBalance: 99000.6,
-          transactionType: { value: 'Deposit' },
+          transactionType: { value: 'Deposit', deposit: true },
         },
         {
           id: 109,
@@ -26,7 +27,13 @@ describe('Savings transaction workspace', () => {
           runningBalance: 97900.3,
           transactionType: { value: 'Withdrawal', withdrawal: true },
         },
-        { id: 108, reversed: true, date: [2026, 12, 3], amount: 100, transactionType: { value: 'Deposit' } },
+        {
+          id: 108,
+          reversed: true,
+          date: [2026, 12, 3],
+          amount: 100,
+          transactionType: { value: 'Deposit', deposit: true },
+        },
       ],
     };
     await TestBed.configureTestingModule({

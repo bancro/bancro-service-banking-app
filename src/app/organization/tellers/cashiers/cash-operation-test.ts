@@ -127,7 +127,7 @@ export function cashOperationTests(component: any, operation: 'allocateCash' | '
       c.confirm();
       response.error({ status: 400, error: { errors: [{ defaultUserMessage: 'Insufficient cash' }] } });
       expect(c.form.value.txnAmount).toBe(100);
-      expect(c.error).toBe('Insufficient cash');
+      expect(c.error).toBe('Teller / Cash operation \u2014 Submit: Insufficient cash');
       expect(c.locked).toBe(false);
     });
     it('locks retry after unknown server or transport outcomes', () => {

@@ -1,18 +1,20 @@
-import { async, ComponentFixture, TestBed } from "@angular/core/testing";
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 
-import { CreateLoansAccountComponent } from "./create-loans-account.component";
+import { CreateLoansAccountComponent } from './create-loans-account.component';
 
-describe("CreateLoansAccountComponent", () => {
+describe('CreateLoansAccountComponent', () => {
   let component: CreateLoansAccountComponent;
   let fixture: ComponentFixture<CreateLoansAccountComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [CreateLoansAccountComponent],
-      providers: [{provide: ActivatedRoute, useValue: {data: of({loansAccountTemplate:{clientId:12}})}}],
-    }).overrideComponent(CreateLoansAccountComponent, {set:{template:''}}).compileComponents();
+      providers: [{ provide: ActivatedRoute, useValue: { data: of({ loansAccountTemplate: { clientId: 12 } }) } }],
+    })
+      .overrideComponent(CreateLoansAccountComponent, { set: { template: '' } })
+      .compileComponents();
   }));
 
   beforeEach(() => {
@@ -21,8 +23,8 @@ describe("CreateLoansAccountComponent", () => {
     fixture.detectChanges();
   });
 
-  it("should create", () => {
+  it('should create', () => {
     expect(component).toBeTruthy();
-    expect(component.draftScope).toEqual({workflow:'loan',context:'client',entityId:12});
+    expect(component.draftScope).toEqual({ workflow: 'loan', context: 'client', entityId: 12 });
   });
 });

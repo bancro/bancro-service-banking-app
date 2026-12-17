@@ -1,3 +1,4 @@
+import { SharedModule } from 'app/shared/shared.module';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ForeclosureComponent } from './foreclosure.component';
@@ -8,18 +9,20 @@ describe('ForeclosureComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ForeclosureComponent ]
-    })
-    .compileComponents();
+      imports: [SharedModule],
+      declarations: [ForeclosureComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ForeclosureComponent);
     component = fixture.componentInstance;
+    component.dataObject = { amount: 1250, date: [2026, 12, 1], principalPortion: 1200, interestPortion: 50 };
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('renders the supplied loan action template', () => {
+    expect(component.foreclosureForm.get('transactionAmount').value).toBe(1250);
+    expect(component.foreclosureForm.get('transactionAmount').disabled).toBe(true);
   });
 });

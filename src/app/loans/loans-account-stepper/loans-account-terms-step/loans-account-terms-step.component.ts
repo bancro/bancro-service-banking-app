@@ -222,7 +222,6 @@ export class LoansAccountTermsStepComponent implements OnInit, OnChanges {
         'multiDisburseLoan': this.loansAccountTermsData.multiDisburseLoan
       });
     }
-    this.createloansAccountTermsForm();
     // this.setCustomValidators();
     this.setLoanTermListener();
   }

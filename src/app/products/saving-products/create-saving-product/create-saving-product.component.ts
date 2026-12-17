@@ -32,20 +32,6 @@ export class CreateSavingProductComponent implements OnInit {
   @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
   @ViewChild(MatStepper) draftStepper: MatStepper;
   private readonly draftChangeDetector = inject(ChangeDetectorRef);
-  get draftScope(): ApplicationDraftScope {
-    return { workflow: 'savings', context: 'product-new', entityId: 1 };
-  }
-  private productDraftSteps() { return [this.savingProductDetailsStep, this.savingProductCurrencyStep, this.savingProductTermsStep, this.savingProductSettingsStep, this.savingProductChargesStep, this.savingProductAccountingStep]; }
-  captureDraft = () => captureProductDraft(this.productDraftSteps(), this, this.draftStepper.selectedIndex);
-  restoreDraft = async (saved: any) => {
-    // Recheck current API access and product existence before touching the form.
-    await firstDraftValue(this.productsService.getSavingProductsTemplate());
-    restoreProductDraft(this.productDraftSteps(), this, saved.state);
-    this.draftChangeDetector.detectChanges();
-    this.draftStepper.linear = false;
-    this.draftStepper.selectedIndex = Math.min(saved.step, this.draftStepper.steps.length - 1);
-    this.draftStepper.linear = true;
-  };
 
   readonly orientation$ = inject(BreakpointObserver)
     .observe('(max-width: 767px)')
@@ -67,6 +53,19 @@ export class CreateSavingProductComponent implements OnInit {
 
   savingProductsTemplate: any;
   accountingRuleData = ['None', 'Cash'];
+  captureDraft = () => captureProductDraft(this.productDraftSteps(), this, this.draftStepper.selectedIndex);
+  restoreDraft = async (saved: any) => {
+    // Recheck current API access and product existence before touching the form.
+    await firstDraftValue(this.productsService.getSavingProductsTemplate());
+    restoreProductDraft(this.productDraftSteps(), this, saved.state);
+    this.draftChangeDetector.detectChanges();
+    this.draftStepper.linear = false;
+    this.draftStepper.selectedIndex = Math.min(saved.step, this.draftStepper.steps.length - 1);
+    this.draftStepper.linear = true;
+  }
+  get draftScope(): ApplicationDraftScope {
+    return { workflow: 'savings', context: 'product-new', entityId: 1 };
+  }
 
   /**
    * @param {ActivatedRoute} route Activated Route.
@@ -85,8 +84,6 @@ export class CreateSavingProductComponent implements OnInit {
       this.savingProductsTemplate = data.savingProductsTemplate;
     });
   }
-
-  ngOnInit() {}
 
   get savingProductDetailsForm() {
     return this.savingProductDetailsStep.savingProductDetailsForm;
@@ -128,6 +125,9 @@ export class CreateSavingProductComponent implements OnInit {
       ...this.savingProductAccountingStep.savingProductAccounting,
     };
   }
+  private productDraftSteps() { return [this.savingProductDetailsStep, this.savingProductCurrencyStep, this.savingProductTermsStep, this.savingProductSettingsStep, this.savingProductChargesStep, this.savingProductAccountingStep]; }
+
+  ngOnInit() {}
 
   submit() {
     submitProduct(

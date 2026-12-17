@@ -61,7 +61,7 @@ export class SavingsAccountChargesStepComponent implements OnInit, OnChanges {
    ngOnInit() {
     if (this.savingsAccountTemplate) {
       if (!this.isChargesPatched && this.savingsAccountTemplate.charges) {
-        this.chargesDataSource = this.savingsAccountProductTemplate.charges.map((charge: any) => ({...charge, id: charge.chargeId})) || [];
+        this.chargesDataSource = this.savingsAccountTemplate.charges.map((charge: any) => ({...charge, id: charge.chargeId ?? charge.id}));
         this.isChargesPatched = true;
       } else {
         this.chargesDataSource = [];
@@ -72,8 +72,8 @@ export class SavingsAccountChargesStepComponent implements OnInit, OnChanges {
 
    ngOnChanges() {
     if (this.savingsAccountProductTemplate) {
-      this.chargeData = this.savingsAccountProductTemplate.chargeOptions;
-      this.chargesDataSource = this.savingsAccountProductTemplate.charges.map((charge: any) => ({...charge, id: charge.chargeId})) || [];
+      this.chargeData = this.savingsAccountProductTemplate.chargeOptions || [];
+      this.chargesDataSource = (this.savingsAccountProductTemplate.charges || []).map((charge: any) => ({...charge, id: charge.chargeId ?? charge.id}));
     }
    }
 

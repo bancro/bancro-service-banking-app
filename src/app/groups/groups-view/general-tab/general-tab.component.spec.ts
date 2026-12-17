@@ -1,3 +1,6 @@
+import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
+import { SharedModule } from 'app/shared/shared.module';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { GeneralTabComponent } from './general-tab.component';
@@ -8,9 +11,24 @@ describe('GeneralTabComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ GeneralTabComponent ]
-    })
-    .compileComponents();
+      imports: [SharedModule],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              groupAccountsData: { savingsAccounts: [], loanAccounts: [] },
+              groupSummary: [{ unavailable: true }],
+              glimData: [],
+              gsimData: [],
+            }),
+            parent: { data: of({ groupViewData: { clientMembers: [] } }) },
+            snapshot: { params: {} },
+          },
+        },
+      ],
+      declarations: [GeneralTabComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -19,7 +37,9 @@ describe('GeneralTabComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('renders resolved administration data and handles empty records', () => {
+    expect(fixture.nativeElement.textContent).toContain('Summary counts are unavailable');
+    component.toggleLoanAccountsOverview();
+    expect(component.showClosedLoanAccounts).toBe(true);
   });
 });

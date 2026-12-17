@@ -179,7 +179,7 @@ describe('Customer workbook regressions', () => {
     component.submit();
     expect(service.updateClient.calls.count()).toBe(1);
     expect(component.saving).toBe(true);
-    pending.error({ error: { errors: [{ defaultUserMessage: 'Synthetic validation failure' }] } });
+    pending.error({ status: 400, error: { errors: [{ defaultUserMessage: 'Synthetic validation failure' }] } });
     fixture.detectChanges();
     expect(component.saving).toBe(false);
     expect(component.editClientForm.value.mobileNo).toBe('08012345678');

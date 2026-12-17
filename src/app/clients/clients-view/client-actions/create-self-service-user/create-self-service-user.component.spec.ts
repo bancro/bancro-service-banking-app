@@ -95,7 +95,7 @@ describe('Customer action access editor', () => {
     expect(api.createUser).not.toHaveBeenCalled();
   });
   it('retains the customer and form after a server rejection', () => {
-    api.createUser.and.returnValue(throwError({ error: { defaultUserMessage: 'Duplicate username' } }));
+    api.createUser.and.returnValue(throwError({ status: 400, error: { defaultUserMessage: 'Duplicate username' } }));
     fill(component);
     component.review();
     component.submit();

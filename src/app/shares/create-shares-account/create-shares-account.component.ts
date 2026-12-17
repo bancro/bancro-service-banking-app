@@ -2,7 +2,12 @@ import { ApplicationDraftsComponent } from 'app/shared/application-drafts/applic
 import { finalize } from 'rxjs/operators';
 import { MatStepper } from '@angular/material/stepper';
 import { ApplicationDraftScope } from 'app/shared/application-drafts/application-drafts.service';
-import { DraftRestoreError, firstDraftValue, requireCurrentProduct, restoreApplicationForm } from 'app/shared/application-drafts/application-draft-forms';
+import {
+  DraftRestoreError,
+  firstDraftValue,
+  requireCurrentProduct,
+  restoreApplicationForm
+} from 'app/shared/application-drafts/application-draft-forms';
 /** Angular Imports */
 import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -28,19 +33,21 @@ import { Dates } from 'app/core/utils/dates';
 export class CreateSharesAccountComponent {
   @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
   isSubmitted = false;
-  private finishDraftSubmission(response: any, navigate: () => void) {
-    this.isSubmitted = true;
-    const afterCleanup = () => response.resourceId || response.savingsId || response?.data?.resourceId || response?.data?.data?.resourceId
-      ? navigate() : this.router.navigate(['/clients', this.draftScope.entityId]);
-    if (this.draftPanel) void this.draftPanel.finishSubmission(afterCleanup);
-    else afterCleanup();
-  }
   isSubmitting = false;
 
   @ViewChild('shareProductStepper') draftStepper: MatStepper;
-  get draftScope(): ApplicationDraftScope {
-    return { workflow: 'shares', context: 'client', entityId: Number(this.sharesAccountTemplate.clientId) };
-  }
+
+  /** Shares Account Template */
+  sharesAccountTemplate: any;
+  /** Shares Account Product Template */
+  sharesAccountProductTemplate: any;
+
+  /** Shares Account Details Step */
+  @ViewChild(SharesAccountDetailsStepComponent, { static: true }) sharesAccountDetailsStep: SharesAccountDetailsStepComponent;
+  /** Shares Account Terms Step */
+  @ViewChild(SharesAccountTermsStepComponent, { static: true }) sharesAccountTermsStep: SharesAccountTermsStepComponent;
+  /** Shares Account Charges Step */
+  @ViewChild(SharesAccountChargesStepComponent, { static: true }) sharesAccountChargesStep: SharesAccountChargesStepComponent;
   captureDraft = (): { step: number; state: any } => ({
     step: this.draftStepper.selectedIndex,
     state: {
@@ -49,15 +56,17 @@ export class CreateSharesAccountComponent {
         values: this.sharesAccountTermsForm.getRawValue()
       },
       charges: this.sharesAccountChargesStep.chargesDataSource,
-      collateral: [], disbursements: [], datatables: {}
+      collateral: [],
+      disbursements: [],
+      datatables: {}
     }
-  });
+  })
   restoreDraft = async (saved: any) => {
     const state = saved.state;
     requireCurrentProduct(this.sharesAccountDetailsStep.productData, state.details.productId);
-    const product: any = state.details.productId ? await firstDraftValue(
-      this.sharesService.getSharesAccountTemplate(String(this.draftScope.entityId), state.details.productId)
-    ) : null;
+    const product: any = state.details.productId
+      ? await firstDraftValue(this.sharesService.getSharesAccountTemplate(String(this.draftScope.entityId), state.details.productId))
+      : null;
     const savingsId = state.terms.values?.savingsAccountId;
     if (savingsId && !product?.clientSavingsAccounts?.some((account: any) => Number(account.id) === Number(savingsId))) {
       throw new DraftRestoreError('Savings account: the saved account is no longer eligible for this share product.');
@@ -73,20 +82,10 @@ export class CreateSharesAccountComponent {
     this.sharesAccountChargesStep.chargesDataSource = state.charges;
     this.changeDetector.detectChanges();
     this.draftStepper.selectedIndex = product ? Math.min(saved.step, this.draftStepper.steps.length - 1) : 0;
-  };
-
-
-  /** Shares Account Template */
-  sharesAccountTemplate: any;
-  /** Shares Account Product Template */
-  sharesAccountProductTemplate: any;
-
-  /** Shares Account Details Step */
-  @ViewChild(SharesAccountDetailsStepComponent, { static: true }) sharesAccountDetailsStep: SharesAccountDetailsStepComponent;
-  /** Shares Account Terms Step */
-  @ViewChild(SharesAccountTermsStepComponent, { static: true }) sharesAccountTermsStep: SharesAccountTermsStepComponent;
-  /** Shares Account Charges Step */
-  @ViewChild(SharesAccountChargesStepComponent, { static: true }) sharesAccountChargesStep: SharesAccountChargesStepComponent;
+  }
+  get draftScope(): ApplicationDraftScope {
+    return { workflow: 'shares', context: 'client', entityId: Number(this.sharesAccountTemplate.clientId) };
+  }
 
   /**
    * Fetches shares account template from `resolve`
@@ -96,23 +95,17 @@ export class CreateSharesAccountComponent {
    * @param {SharesService} sharesService Shares Service
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private route: ActivatedRoute,
-              private router: Router,
-              private dateUtils: Dates,
-              private sharesService: SharesService,
-              private settingsService: SettingsService,
-              private changeDetector: ChangeDetectorRef) {
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private dateUtils: Dates,
+    private sharesService: SharesService,
+    private settingsService: SettingsService,
+    private changeDetector: ChangeDetectorRef
+  ) {
     this.route.data.subscribe((data: { sharesAccountTemplate: any }) => {
       this.sharesAccountTemplate = data.sharesAccountTemplate;
     });
-  }
-
-  /**
-   * Sets shares account product template.
-   * @param {any} $event API response
-   */
-  setTemplate($event: any) {
-    this.sharesAccountProductTemplate = $event;
   }
 
   /**
@@ -133,10 +126,7 @@ export class CreateSharesAccountComponent {
    * Checks validity of overall shares account form.
    */
   get sharesAccountFormValid() {
-    return (
-      this.sharesAccountDetailsForm.valid &&
-      this.sharesAccountTermsForm.valid
-    );
+    return this.sharesAccountDetailsForm.valid && this.sharesAccountTermsForm.valid;
   }
 
   /**
@@ -149,12 +139,34 @@ export class CreateSharesAccountComponent {
       ...this.sharesAccountChargesStep.sharesAccountCharges
     };
   }
+  private finishDraftSubmission(response: any, navigate: () => void) {
+    this.isSubmitted = true;
+    const afterCleanup = () =>
+      response.resourceId || response.savingsId || response?.data?.resourceId || response?.data?.data?.resourceId
+        ? navigate()
+        : this.router.navigate(['/clients', this.draftScope.entityId]);
+    if (this.draftPanel) {
+      void this.draftPanel.finishSubmission(afterCleanup);
+    } else {
+      afterCleanup();
+    }
+  }
+
+  /**
+   * Sets shares account product template.
+   * @param {any} $event API response
+   */
+  setTemplate($event: any) {
+    this.sharesAccountProductTemplate = $event;
+  }
 
   /**
    * Creates a new share account.
    */
   submit() {
-    if (this.isSubmitting || this.isSubmitted || this.draftPanel?.busy || this.draftPanel?.candidate) return;
+    if (this.isSubmitting || this.isSubmitted || this.draftPanel?.busy || this.draftPanel?.candidate) {
+      return;
+    }
     // TODO: Update once language and date settings are setup
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -169,9 +181,15 @@ export class CreateSharesAccountComponent {
       locale
     };
     this.isSubmitting = true;
-    this.sharesService.createSharesAccount(sharesAccount).pipe(finalize(() => { this.isSubmitting = false; })).subscribe((response: any) => {
-      this.finishDraftSubmission(response, () => this.router.navigate(['../', response.resourceId], { relativeTo: this.route }));
-    });
+    this.sharesService
+      .createSharesAccount(sharesAccount)
+      .pipe(
+        finalize(() => {
+          this.isSubmitting = false;
+        })
+      )
+      .subscribe((response: any) => {
+        this.finishDraftSubmission(response, () => this.router.navigate(['../', response.resourceId], { relativeTo: this.route }));
+      });
   }
-
 }

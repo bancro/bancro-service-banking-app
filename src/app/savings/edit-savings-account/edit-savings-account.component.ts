@@ -2,7 +2,12 @@ import { MatStepper } from '@angular/material/stepper';
 import { finalize } from 'rxjs/operators';
 import { ApplicationDraftsComponent } from 'app/shared/application-drafts/application-drafts.component';
 import { ApplicationDraftScope } from 'app/shared/application-drafts/application-drafts.service';
-import { DraftRestoreError, firstDraftValue, requireCurrentProduct, restoreApplicationForm } from 'app/shared/application-drafts/application-draft-forms';
+import {
+  DraftRestoreError,
+  firstDraftValue,
+  requireCurrentProduct,
+  restoreApplicationForm
+} from 'app/shared/application-drafts/application-draft-forms';
 /** Angular Imports */
 import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -30,21 +35,38 @@ export class EditSavingsAccountComponent {
   @ViewChild('savingProductStepper') draftStepper: MatStepper;
   isSubmitting = false;
   isSubmitted = false;
-  get draftScope(): ApplicationDraftScope {
-    return { workflow: 'savings', context: 'account', entityId: Number(this.savingsAccountAndTemplate.id) };
-  }
-  captureDraft = (): { step: number; state: any } => ({ step: this.draftStepper.selectedIndex, state: {
-    details: this.savingsAccountDetailsForm.getRawValue(), terms: this.savingsAccountTermsForm.getRawValue(),
-    charges: this.savingsAccountChargesStep.chargesDataSource, collateral: [], disbursements: [], datatables: {}
-  }});
+
+  /** Savings Account Template */
+  savingsAccountAndTemplate: any;
+  /** Savings Account Product Template */
+  savingsAccountProductTemplate: any;
+
+  /** Savings Account Details Step */
+  @ViewChild(SavingsAccountDetailsStepComponent, { static: true }) savingsAccountDetailsStep: SavingsAccountDetailsStepComponent;
+  /** Savings Account Terms Step */
+  @ViewChild(SavingsAccountTermsStepComponent, { static: true }) savingsAccountTermsStep: SavingsAccountTermsStepComponent;
+  /** Savings Account Charges Step */
+  @ViewChild(SavingsAccountChargesStepComponent, { static: true }) savingsAccountChargesStep: SavingsAccountChargesStepComponent;
+  captureDraft = (): { step: number; state: any } => ({
+    step: this.draftStepper.selectedIndex,
+    state: {
+      details: this.savingsAccountDetailsForm.getRawValue(),
+      terms: this.savingsAccountTermsForm.getRawValue(),
+      charges: this.savingsAccountChargesStep.chargesDataSource,
+      collateral: [],
+      disbursements: [],
+      datatables: {}
+    }
+  })
   restoreDraft = async (saved: any) => {
     const fresh = await firstDraftValue(this.savingsService.getSavingsAccountAndTemplate(String(this.draftScope.entityId), true));
     if (!fresh.status?.submittedAndPendingApproval) {
       throw new DraftRestoreError('Savings account: this application is no longer pending. Refresh the account before making changes.');
     }
     requireCurrentProduct(fresh.productOptions, saved.state.details.productId);
-    const product = await firstDraftValue(this.savingsService.getSavingsAccountTemplate(
-      String(fresh.clientId || fresh.groupId), saved.state.details.productId, !fresh.clientId));
+    const product = await firstDraftValue(
+      this.savingsService.getSavingsAccountTemplate(String(fresh.clientId || fresh.groupId), saved.state.details.productId, !fresh.clientId)
+    );
     // All access and product checks complete before replacing any unsaved entries.
     this.savingsAccountDetailsForm.reset({}, { emitEvent: false });
     this.savingsAccountTermsForm.reset({}, { emitEvent: false });
@@ -59,20 +81,10 @@ export class EditSavingsAccountComponent {
     this.savingsAccountChargesStep.pristine = false;
     this.changeDetector.detectChanges();
     this.draftStepper.selectedIndex = Math.min(saved.step, this.draftStepper.steps.length - 1);
-  };
-
-
-  /** Savings Account Template */
-  savingsAccountAndTemplate: any;
-  /** Savings Account Product Template */
-  savingsAccountProductTemplate: any;
-
-  /** Savings Account Details Step */
-  @ViewChild(SavingsAccountDetailsStepComponent, { static: true }) savingsAccountDetailsStep: SavingsAccountDetailsStepComponent;
-  /** Savings Account Terms Step */
-  @ViewChild(SavingsAccountTermsStepComponent, { static: true }) savingsAccountTermsStep: SavingsAccountTermsStepComponent;
-  /** Savings Account Charges Step */
-  @ViewChild(SavingsAccountChargesStepComponent, { static: true }) savingsAccountChargesStep: SavingsAccountChargesStepComponent;
+  }
+  get draftScope(): ApplicationDraftScope {
+    return { workflow: 'savings', context: 'account', entityId: Number(this.savingsAccountAndTemplate.id) };
+  }
 
   /**
    * Fetches savings account template from `resolve`
@@ -82,24 +94,17 @@ export class EditSavingsAccountComponent {
    * @param {SavingsService} savingsService Savings Service
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private route: ActivatedRoute,
-              private router: Router,
-              private dateUtils: Dates,
-              private savingsService: SavingsService,
-              private settingsService: SettingsService,
-              private changeDetector: ChangeDetectorRef
-              ) {
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private dateUtils: Dates,
+    private savingsService: SavingsService,
+    private settingsService: SettingsService,
+    private changeDetector: ChangeDetectorRef
+  ) {
     this.route.data.subscribe((data: { savingsAccountAndTemplate: any }) => {
       this.savingsAccountAndTemplate = data.savingsAccountAndTemplate;
     });
-  }
-
-  /**
-   * Sets savings account product template.
-   * @param {any} $event API response
-   */
-  setTemplate($event: any) {
-    this.savingsAccountProductTemplate = $event;
   }
 
   /**
@@ -123,11 +128,7 @@ export class EditSavingsAccountComponent {
     return (
       this.savingsAccountDetailsForm.valid &&
       this.savingsAccountTermsForm.valid &&
-      (
-        !this.savingsAccountDetailsForm.pristine ||
-        !this.savingsAccountTermsForm.pristine ||
-        !this.savingsAccountChargesStep.pristine
-      )
+      (!this.savingsAccountDetailsForm.pristine || !this.savingsAccountTermsForm.pristine || !this.savingsAccountChargesStep.pristine)
     );
   }
 
@@ -143,10 +144,26 @@ export class EditSavingsAccountComponent {
   }
 
   /**
+   * Sets savings account product template.
+   * @param {any} $event API response
+   */
+  setTemplate($event: any) {
+    this.savingsAccountProductTemplate = $event;
+  }
+
+  /**
    * Creates a new share account.
    */
   submit() {
-    if (this.isSubmitting || this.isSubmitted || this.draftPanel?.busy || this.draftPanel?.candidate || !this.savingsAccountFormValidAndNotPristine) return;
+    if (
+      this.isSubmitting ||
+      this.isSubmitted ||
+      this.draftPanel?.busy ||
+      this.draftPanel?.candidate ||
+      !this.savingsAccountFormValidAndNotPristine
+    ) {
+      return;
+    }
     // TODO: Update once language and date settings are setup
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -171,12 +188,17 @@ export class EditSavingsAccountComponent {
       savingsAccount.groupId = this.savingsAccountAndTemplate.groupId;
     }
     this.isSubmitting = true;
-    this.savingsService.updateSavingsAccount(this.savingsAccountAndTemplate.id, savingsAccount).pipe(finalize(() => this.isSubmitting = false)).subscribe((response: any) => {
-      this.isSubmitted = true;
-      const navigate = () => this.router.navigate(['../'], { relativeTo: this.route });
-      if (this.draftPanel) void this.draftPanel.finishSubmission(navigate);
-      else navigate();
-    });
+    this.savingsService
+      .updateSavingsAccount(this.savingsAccountAndTemplate.id, savingsAccount)
+      .pipe(finalize(() => (this.isSubmitting = false)))
+      .subscribe((response: any) => {
+        this.isSubmitted = true;
+        const navigate = () => this.router.navigate(['../'], { relativeTo: this.route });
+        if (this.draftPanel) {
+          void this.draftPanel.finishSubmission(navigate);
+        } else {
+          navigate();
+        }
+      });
   }
-
 }

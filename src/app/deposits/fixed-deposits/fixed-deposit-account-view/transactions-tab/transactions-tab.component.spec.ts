@@ -58,16 +58,28 @@ describe('TransactionsTabComponent resolved account tab', () => {
   });
   it('shows signed interest recovery as a debit and refunded tax as a credit', () => {
     model.transactions = [
-      { id: 92, date: [2026,12,4], transactionType: { id: 3, value: 'Interest posting', interestPosting: true }, amount: -3.68, runningBalance: 599.63 },
-      { id: 93, date: [2026,12,4], transactionType: { id: 18, value: 'Withhold tax', withholdTax: true }, amount: -0.37, runningBalance: 600 }
+      {
+        id: 92,
+        date: [2026, 12, 4],
+        transactionType: { id: 3, value: 'Interest posting', interestPosting: true },
+        amount: -3.68,
+        runningBalance: 599.63,
+      },
+      {
+        id: 93,
+        date: [2026, 12, 4],
+        transactionType: { id: 18, value: 'Withhold tax', withholdTax: true },
+        amount: -0.37,
+        runningBalance: 600,
+      },
     ];
     render();
     const rows = Array.from(fixture.nativeElement.querySelectorAll('tr.mat-row')) as HTMLElement[];
     expect(rows[0].textContent).toContain('Prepaid interest recovery');
-    expect(rows[0].querySelector('.mat-column-debit')!.textContent).toContain('3.68');
-    expect(rows[0].querySelector('.mat-column-credit')!.textContent).toContain('—');
+    expect(rows[0].querySelector('.mat-column-debit')?.textContent).toContain('3.68');
+    expect(rows[0].querySelector('.mat-column-credit')?.textContent).toContain('—');
     expect(rows[1].textContent).toContain('Withholding tax refund');
-    expect(rows[1].querySelector('.mat-column-credit')!.textContent).toContain('0.37');
-    expect(rows[1].querySelector('.mat-column-debit')!.textContent).toContain('—');
+    expect(rows[1].querySelector('.mat-column-credit')?.textContent).toContain('0.37');
+    expect(rows[1].querySelector('.mat-column-debit')?.textContent).toContain('—');
   });
 });

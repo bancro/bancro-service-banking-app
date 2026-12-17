@@ -1,3 +1,6 @@
+import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
+import { SharedModule } from 'app/shared/shared.module';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ViewChargeComponent } from './view-charge.component';
@@ -8,9 +11,38 @@ describe('ViewChargeComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ViewChargeComponent ]
-    })
-    .compileComponents();
+      imports: [SharedModule],
+      declarations: [ViewChargeComponent],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              loansAccountCharge: {
+                id: 2,
+                name: 'Synthetic charge',
+                accountId: 63,
+                loanId: 74,
+                clientId: 46,
+                amount: 1250,
+                amountOutstanding: 1250,
+                amountPaid: 0,
+                amountWaived: 0,
+                isPaid: false,
+                isWaived: false,
+                chargeCalculationType: { value: 'Flat' },
+                chargeTimeType: { value: 'Specified due date' },
+                currency: { code: 'NGN', name: 'Nigerian Naira' },
+                clientTransactionDatas: [],
+              },
+              loanDetailsData: { id: 74, status: { value: 'Active' } },
+            }),
+            snapshot: { params: { clientId: '46', loanId: '74' } },
+            parent: { snapshot: { params: { recurringDepositAccountId: '79' } } },
+          },
+        },
+      ],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -19,7 +51,7 @@ describe('ViewChargeComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('displays the resolved record', () => {
+    expect(fixture.nativeElement.textContent).toContain('Synthetic charge');
   });
 });

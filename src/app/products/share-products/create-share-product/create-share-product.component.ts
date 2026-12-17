@@ -27,30 +27,16 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-create-share-product',
   templateUrl: './create-share-product.component.html',
-  styleUrls: ['./create-share-product.component.scss'],
+  styleUrls: ['./create-share-product.component.scss']
 })
 export class CreateShareProductComponent implements OnInit {
   @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
   @ViewChild(MatStepper) draftStepper: MatStepper;
   private readonly draftChangeDetector = inject(ChangeDetectorRef);
-  get draftScope(): ApplicationDraftScope {
-    return { workflow: 'shares', context: 'product-new', entityId: 1 };
-  }
-  private productDraftSteps() { return [this.shareProductDetailsStep, this.shareProductCurrencyStep, this.shareProductTermsStep, this.shareProductSettingsStep, this.shareProductMarketPriceStep, this.shareProductChargesStep, this.shareProductAccountingStep]; }
-  captureDraft = () => captureProductDraft(this.productDraftSteps(), this, this.draftStepper.selectedIndex);
-  restoreDraft = async (saved: any) => {
-    // Recheck current API access and product existence before touching the form.
-    await firstDraftValue(this.productsService.getShareProductsTemplate());
-    restoreProductDraft(this.productDraftSteps(), this, saved.state);
-    this.draftChangeDetector.detectChanges();
-    this.draftStepper.linear = false;
-    this.draftStepper.selectedIndex = Math.min(saved.step, this.draftStepper.steps.length - 1);
-    this.draftStepper.linear = true;
-  };
 
   readonly orientation$ = inject(BreakpointObserver)
     .observe('(max-width: 767px)')
-    .pipe(map((state) => (state.matches ? ('vertical' as const) : ('horizontal' as const))));
+    .pipe(map(state => (state.matches ? ('vertical' as const) : ('horizontal' as const))));
   saving = false;
   saveError = '';
 
@@ -70,6 +56,19 @@ export class CreateShareProductComponent implements OnInit {
 
   shareProductsTemplate: any;
   accountingRuleData = ['None', 'Cash'];
+  captureDraft = () => captureProductDraft(this.productDraftSteps(), this, this.draftStepper.selectedIndex);
+  restoreDraft = async (saved: any) => {
+    // Recheck current API access and product existence before touching the form.
+    await firstDraftValue(this.productsService.getShareProductsTemplate());
+    restoreProductDraft(this.productDraftSteps(), this, saved.state);
+    this.draftChangeDetector.detectChanges();
+    this.draftStepper.linear = false;
+    this.draftStepper.selectedIndex = Math.min(saved.step, this.draftStepper.steps.length - 1);
+    this.draftStepper.linear = true;
+  }
+  get draftScope(): ApplicationDraftScope {
+    return { workflow: 'shares', context: 'product-new', entityId: 1 };
+  }
 
   /**
    * @param {ActivatedRoute} route Activated Route.
@@ -82,14 +81,12 @@ export class CreateShareProductComponent implements OnInit {
     private route: ActivatedRoute,
     private productsService: ProductsService,
     private router: Router,
-    private settingsService: SettingsService,
+    private settingsService: SettingsService
   ) {
     this.route.data.subscribe((data: { shareProductsTemplate: any }) => {
       this.shareProductsTemplate = data.shareProductsTemplate;
     });
   }
-
-  ngOnInit() {}
 
   get shareProductDetailsForm() {
     return this.shareProductDetailsStep.shareProductDetailsForm;
@@ -134,9 +131,22 @@ export class CreateShareProductComponent implements OnInit {
       ...this.shareProductSettingsStep.shareProductSettings,
       ...this.shareProductMarketPriceStep.shareProductMarketPrice,
       ...this.shareProductChargesStep.shareProductCharges,
-      ...this.shareProductAccountingStep.shareProductAccounting,
+      ...this.shareProductAccountingStep.shareProductAccounting
     };
   }
+  private productDraftSteps() {
+    return [
+      this.shareProductDetailsStep,
+      this.shareProductCurrencyStep,
+      this.shareProductTermsStep,
+      this.shareProductSettingsStep,
+      this.shareProductMarketPriceStep,
+      this.shareProductChargesStep,
+      this.shareProductAccountingStep
+    ];
+  }
+
+  ngOnInit() {}
 
   submit() {
     submitProduct(
@@ -146,14 +156,14 @@ export class CreateShareProductComponent implements OnInit {
         const shareProduct = {
           ...this.shareProduct,
           chargesSelected: this.shareProduct.chargesSelected.map((charge: any) => ({ id: charge.id })),
-          locale: this.settingsService.language.code, // locale required for digitsAfterDecimal
+          locale: this.settingsService.language.code // locale required for digitsAfterDecimal
         };
 
         return this.productsService.createShareProduct(shareProduct);
       },
       (response: any) => {
         this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
-      },
+      }
     );
   }
 }

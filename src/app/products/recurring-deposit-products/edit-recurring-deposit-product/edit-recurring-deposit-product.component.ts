@@ -27,30 +27,16 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-edit-recurring-deposit-product',
   templateUrl: './edit-recurring-deposit-product.component.html',
-  styleUrls: ['./edit-recurring-deposit-product.component.scss'],
+  styleUrls: ['./edit-recurring-deposit-product.component.scss']
 })
 export class EditRecurringDepositProductComponent implements OnInit {
   @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
   @ViewChild(MatStepper) draftStepper: MatStepper;
   private readonly draftChangeDetector = inject(ChangeDetectorRef);
-  get draftScope(): ApplicationDraftScope {
-    return { workflow: 'recurring-deposit', context: 'product', entityId: Number(this.recurringDepositProductsTemplate.id) };
-  }
-  private productDraftSteps() { return [this.recurringDepositProductDetailsStep, this.recurringDepositProductCurrencyStep, this.recurringDepositProductTermsStep, this.recurringDepositProductSettingsStep, this.recurringDepositProductInterestRateChartStep, this.recurringDepositProductChargesStep, this.recurringDepositProductAccountingStep]; }
-  captureDraft = () => captureProductDraft(this.productDraftSteps(), this, this.draftStepper.selectedIndex);
-  restoreDraft = async (saved: any) => {
-    // Recheck current API access and product existence before touching the form.
-    await firstDraftValue(this.productsService.getRecurringDepositProductAndTemplate(String(this.draftScope.entityId)));
-    restoreProductDraft(this.productDraftSteps(), this, saved.state);
-    this.draftChangeDetector.detectChanges();
-    this.draftStepper.linear = false;
-    this.draftStepper.selectedIndex = Math.min(saved.step, this.draftStepper.steps.length - 1);
-    this.draftStepper.linear = true;
-  };
 
   readonly orientation$ = inject(BreakpointObserver)
     .observe('(max-width: 767px)')
-    .pipe(map((state) => (state.matches ? ('vertical' as const) : ('horizontal' as const))));
+    .pipe(map(state => (state.matches ? ('vertical' as const) : ('horizontal' as const))));
   saving = false;
   saveError = '';
 
@@ -71,6 +57,30 @@ export class EditRecurringDepositProductComponent implements OnInit {
 
   recurringDepositProductsTemplate: any;
   accountingRuleData = ['None', 'Cash'];
+  captureDraft = () => captureProductDraft(this.productDraftSteps(), this, this.draftStepper.selectedIndex);
+  restoreDraft = async (saved: any) => {
+    // Recheck current API access and product existence before touching the form.
+    await firstDraftValue(this.productsService.getRecurringDepositProductAndTemplate(String(this.draftScope.entityId)));
+    restoreProductDraft(this.productDraftSteps(), this, saved.state);
+    this.draftChangeDetector.detectChanges();
+    this.draftStepper.linear = false;
+    this.draftStepper.selectedIndex = Math.min(saved.step, this.draftStepper.steps.length - 1);
+    this.draftStepper.linear = true;
+  }
+  get draftScope(): ApplicationDraftScope {
+    return { workflow: 'recurring-deposit', context: 'product', entityId: Number(this.recurringDepositProductsTemplate.id) };
+  }
+  private productDraftSteps() {
+    return [
+      this.recurringDepositProductDetailsStep,
+      this.recurringDepositProductCurrencyStep,
+      this.recurringDepositProductTermsStep,
+      this.recurringDepositProductSettingsStep,
+      this.recurringDepositProductInterestRateChartStep,
+      this.recurringDepositProductChargesStep,
+      this.recurringDepositProductAccountingStep
+    ];
+  }
 
   /**
    * @param {ActivatedRoute} route Activated Route.
@@ -83,7 +93,7 @@ export class EditRecurringDepositProductComponent implements OnInit {
     private route: ActivatedRoute,
     private productsService: ProductsService,
     private router: Router,
-    private settingsService: SettingsService,
+    private settingsService: SettingsService
   ) {
     this.route.data.subscribe((data: { recurringDepositProductAndTemplate: any }) => {
       this.recurringDepositProductsTemplate = data.recurringDepositProductAndTemplate;
@@ -142,7 +152,7 @@ export class EditRecurringDepositProductComponent implements OnInit {
       ...this.recurringDepositProductSettingsStep.recurringDepositProductSettings,
       ...this.recurringDepositProductInterestRateChartStep.recurringDepositProductInterestRateChart,
       ...this.recurringDepositProductChargesStep.recurringDepositProductCharges,
-      ...this.recurringDepositProductAccountingStep.recurringDepositProductAccounting,
+      ...this.recurringDepositProductAccountingStep.recurringDepositProductAccounting
     };
   }
 
@@ -154,21 +164,18 @@ export class EditRecurringDepositProductComponent implements OnInit {
         const recurringDepositProduct = {
           ...this.recurringDepositProduct,
           charges: this.recurringDepositProduct.charges.map((charge: any) => ({ id: charge.id })),
-          locale: this.settingsService.language.code, // locale required for depositAmount
+          locale: this.settingsService.language.code // locale required for depositAmount
         };
         if (!recurringDepositProduct.description) {
           recurringDepositProduct.description = '';
         }
         delete recurringDepositProduct.advancedAccountingRules;
 
-        return this.productsService.updateRecurringDepositProduct(
-          this.recurringDepositProductsTemplate.id,
-          recurringDepositProduct,
-        );
+        return this.productsService.updateRecurringDepositProduct(this.recurringDepositProductsTemplate.id, recurringDepositProduct);
       },
       (response: any) => {
         this.router.navigate(['../'], { relativeTo: this.route });
-      },
+      }
     );
   }
 }

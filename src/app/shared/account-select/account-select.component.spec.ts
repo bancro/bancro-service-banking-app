@@ -59,7 +59,7 @@ describe('Shared searchable account selection', () => {
     overlay = TestBed.inject(OverlayContainer);
   });
   afterEach(() => overlay.ngOnDestroy());
-  function input(text: string, pasted = false) {
+  function input(text: string, pasted: boolean = false) {
     const element: HTMLInputElement = fixture.nativeElement.querySelector('input');
     element.value = text;
     element.dispatchEvent(new InputEvent('input', { inputType: pasted ? 'insertFromPaste' : 'insertText' }));

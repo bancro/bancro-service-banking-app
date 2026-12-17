@@ -1,3 +1,7 @@
+import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
+import { SharedModule } from 'app/shared/shared.module';
+import { SettingsService } from 'app/settings/settings.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ManageSavingsAccountComponent } from './manage-savings-account.component';
@@ -8,9 +12,22 @@ describe('ManageSavingsAccountComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ManageSavingsAccountComponent ]
-    })
-    .compileComponents();
+      imports: [SharedModule],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({ savingsAccountActionData: {} }),
+            snapshot: { params: { name: 'Hold Amount', savingAccountId: 74 } },
+          },
+        },
+        {
+          provide: SettingsService,
+          useValue: { businessDate: new Date(2026, 11, 4), dateFormat: 'dd MMMM yyyy', language: { code: 'en' } },
+        },
+      ],
+      declarations: [ManageSavingsAccountComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -19,7 +36,8 @@ describe('ManageSavingsAccountComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('keeps incomplete savings actions invalid', () => {
+    expect(component.transactionType.holdamount).toBe(true);
+    expect(component.manageSavingsAccountForm.get('reasonForBlock').hasError('required')).toBe(true);
   });
 });

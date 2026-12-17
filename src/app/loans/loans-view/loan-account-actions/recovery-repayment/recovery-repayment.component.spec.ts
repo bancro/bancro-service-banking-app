@@ -1,3 +1,4 @@
+import { SharedModule } from 'app/shared/shared.module';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { RecoveryRepaymentComponent } from './recovery-repayment.component';
@@ -8,18 +9,19 @@ describe('RecoveryRepaymentComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ RecoveryRepaymentComponent ]
-    })
-    .compileComponents();
+      imports: [SharedModule],
+      declarations: [RecoveryRepaymentComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(RecoveryRepaymentComponent);
     component = fixture.componentInstance;
+    component.dataObject = { amount: 1250, date: [2026, 12, 1], paymentTypeOptions: [] };
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('renders the supplied loan action template', () => {
+    expect(component.recoveryRepaymentLoanForm.get('transactionAmount').value).toBe(1250);
   });
 });

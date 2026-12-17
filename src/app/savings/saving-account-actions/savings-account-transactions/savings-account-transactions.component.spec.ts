@@ -1,3 +1,7 @@
+import { SettingsService } from 'app/settings/settings.service';
+import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
+import { SharedModule } from 'app/shared/shared.module';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SavingsAccountTransactionsComponent } from './savings-account-transactions.component';
@@ -8,9 +12,22 @@ describe('TransactionsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ SavingsAccountTransactionsComponent ]
-    })
-    .compileComponents();
+      imports: [SharedModule],
+      providers: [
+        {
+          provide: SettingsService,
+          useValue: { businessDate: new Date(2026, 11, 4), dateFormat: 'dd MMMM yyyy', language: { code: 'en' } },
+        },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({ savingsAccountActionData: { paymentTypeOptions: [{ id: 1, name: 'Cash' }] } }),
+            snapshot: { params: { name: 'Withdrawal', savingAccountId: 74 } },
+          },
+        },
+      ],
+      declarations: [SavingsAccountTransactionsComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -19,7 +36,9 @@ describe('TransactionsComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('uses resolved records and validates the permitted action', () => {
+    expect(component.transactionType.withdrawal).toBe(true);
+    expect(component.savingAccountTransactionForm.get('transactionAmount').hasError('required')).toBe(true);
+    expect(component.selectedPaymentTypeName).toBe('Choose a payment type');
   });
 });

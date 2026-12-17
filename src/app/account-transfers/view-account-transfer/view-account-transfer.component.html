@@ -61,7 +61,7 @@
         <div fxFlexFill>
           <span fxFlex="40%">{{ "labels.inputs.Client"| translate}}:</span>
           <span fxFlex="60%"><a [href]="transferToClient(viewAccountTransferData.toClient)">
-            {{ viewAccountTransferData.toClient.displayName }}</a>
+            {{ viewAccountTransferData.toClient?.displayName || viewAccountTransferData.toGroup?.name || '—' }}</a>
           </span>
         </div>
 
@@ -72,8 +72,9 @@
 
         <div fxFlexFill>
           <span fxFlex="40%">{{  "labels.inputs.Account No"| translate}}:</span>
-          <span fxFlex="60%"><a [href]="transferToAccount(viewAccountTransferData.toClient, viewAccountTransferData.toAccount)">
+          <span fxFlex="60%"><a *ngIf="destinationAccountUrl; else accountWithoutLink" [href]="destinationAccountUrl">
             {{ viewAccountTransferData.toAccount.accountNo }}</a>
+            <ng-template #accountWithoutLink>{{ viewAccountTransferData.toAccount?.accountNo }}<small class="account-link-unavailable">Account link unavailable. Open the customer profile to review accessible accounts.</small></ng-template>
           </span>
         </div>
 

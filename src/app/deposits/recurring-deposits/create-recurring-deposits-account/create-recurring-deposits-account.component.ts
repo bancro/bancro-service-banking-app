@@ -30,19 +30,26 @@ import { Dates } from 'app/core/utils/dates';
 export class CreateRecurringDepositsAccountComponent implements OnInit {
   @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
   isSubmitted = false;
-  private finishDraftSubmission(response: any, navigate: () => void) {
-    this.isSubmitted = true;
-    const afterCleanup = () => response.resourceId || response.savingsId || response?.data?.resourceId || response?.data?.data?.resourceId
-      ? navigate() : this.router.navigate(['/clients', this.draftScope.entityId]);
-    if (this.draftPanel) void this.draftPanel.finishSubmission(afterCleanup);
-    else afterCleanup();
-  }
   isSubmitting = false;
 
   @ViewChild('recurringDepositAccountStepper') draftStepper: MatStepper;
-  get draftScope(): ApplicationDraftScope {
-    return { workflow: 'recurring-deposit', context: 'client', entityId: Number(this.recurringDepositsAccountTemplate.clientId) };
-  }
+
+  /** Imports all the step component */
+  @ViewChild(RecurringDepositsAccountDetailsStepComponent, { static: true })
+  recurringDepositsAccountDetailsStep: RecurringDepositsAccountDetailsStepComponent;
+  @ViewChild(RecurringDepositsAccountCurrencyStepComponent, { static: true })
+  recurringDepositAccountCurrencyStep: RecurringDepositsAccountCurrencyStepComponent;
+  @ViewChild(RecurringDepositsAccountTermsStepComponent, { static: true })
+  recurringDepositAccountTermsStep: RecurringDepositsAccountTermsStepComponent;
+  @ViewChild(RecurringDepositsAccountSettingsStepComponent, { static: true })
+  recurringDepositAccountSettingsStep: RecurringDepositsAccountSettingsStepComponent;
+  @ViewChild(RecurringDepositsAccountChargesStepComponent, { static: true })
+  recurringDepositAccountChargesStep: RecurringDepositsAccountChargesStepComponent;
+
+  /** Recurring Deposits Account Template */
+  recurringDepositsAccountTemplate: any;
+  /** Recurring Deposit Account Product Template */
+  recurringDepositsAccountProductTemplate: any;
   captureDraft = (): { step: number; state: any } => ({
     step: this.draftStepper.selectedIndex,
     state: {
@@ -53,15 +60,19 @@ export class CreateRecurringDepositsAccountComponent implements OnInit {
         settings: this.recurringDepositAccountSettingsForm.getRawValue()
       },
       charges: this.recurringDepositAccountChargesStep.chargesDataSource,
-      collateral: [], disbursements: [], datatables: {}
+      collateral: [],
+      disbursements: [],
+      datatables: {}
     }
-  });
+  })
   restoreDraft = async (saved: any) => {
     const state = saved.state;
     requireCurrentProduct(this.recurringDepositsAccountDetailsStep.productData, state.details.productId);
-    const product: any = state.details.productId ? await firstDraftValue(
-      this.recurringDepositsService.getRecurringDepositsAccountTemplate(String(this.draftScope.entityId), state.details.productId)
-    ) : null;
+    const product: any = state.details.productId
+      ? await firstDraftValue(
+          this.recurringDepositsService.getRecurringDepositsAccountTemplate(String(this.draftScope.entityId), state.details.productId)
+        )
+      : null;
 
     this.recurringDepositAccountDetailsForm.reset({}, { emitEvent: false });
     this.recurringDepositAccountTermsForm.reset({}, { emitEvent: false });
@@ -77,42 +88,22 @@ export class CreateRecurringDepositsAccountComponent implements OnInit {
     this.recurringDepositAccountChargesStep.chargesDataSource = state.charges;
     this.changeDetector.detectChanges();
     this.draftStepper.selectedIndex = product ? Math.min(saved.step, this.draftStepper.steps.length - 1) : 0;
-  };
+  }
+  get draftScope(): ApplicationDraftScope {
+    return { workflow: 'recurring-deposit', context: 'client', entityId: Number(this.recurringDepositsAccountTemplate.clientId) };
+  }
 
-
-  /** Imports all the step component */
-  @ViewChild(RecurringDepositsAccountDetailsStepComponent, { static: true }) recurringDepositsAccountDetailsStep: RecurringDepositsAccountDetailsStepComponent;
-  @ViewChild(RecurringDepositsAccountCurrencyStepComponent, { static: true }) recurringDepositAccountCurrencyStep: RecurringDepositsAccountCurrencyStepComponent;
-  @ViewChild(RecurringDepositsAccountTermsStepComponent, { static: true }) recurringDepositAccountTermsStep: RecurringDepositsAccountTermsStepComponent;
-  @ViewChild(RecurringDepositsAccountSettingsStepComponent, { static: true }) recurringDepositAccountSettingsStep: RecurringDepositsAccountSettingsStepComponent;
-  @ViewChild(RecurringDepositsAccountChargesStepComponent, { static: true }) recurringDepositAccountChargesStep: RecurringDepositsAccountChargesStepComponent;
-
-  /** Recurring Deposits Account Template */
-  recurringDepositsAccountTemplate: any;
-  /** Recurring Deposit Account Product Template */
-  recurringDepositsAccountProductTemplate: any;
-
-  constructor(private route: ActivatedRoute,
+  constructor(
+    private route: ActivatedRoute,
     private router: Router,
     private dateUtils: Dates,
     private recurringDepositsService: RecurringDepositsService,
     private settingsService: SettingsService,
-    private changeDetector: ChangeDetectorRef,
+    private changeDetector: ChangeDetectorRef
   ) {
     this.route.data.subscribe((data: { recurringDepositsAccountTemplate: any }) => {
       this.recurringDepositsAccountTemplate = data.recurringDepositsAccountTemplate;
     });
-  }
-
-  /**
-   * Sets recurring deposits account product template.
-   * @param {any} $event API response
-   */
-  setTemplate($event: any) {
-    this.recurringDepositsAccountProductTemplate = $event;
-  }
-
-  ngOnInit() {
   }
 
   /** Get Recurring Deposit Account Details Form Data */
@@ -151,10 +142,9 @@ export class CreateRecurringDepositsAccountComponent implements OnInit {
       ...this.recurringDepositAccountCurrencyStep.recurringDepositAccountCurrency,
       ...this.recurringDepositAccountTermsStep.recurringDepositAccountTerms,
       ...this.recurringDepositAccountSettingsStep.recurringDepositAccountSettings,
-      ...this.recurringDepositAccountChargesStep.recurringDepositAccountCharges,
+      ...this.recurringDepositAccountChargesStep.recurringDepositAccountCharges
     };
   }
-
 
   /** Retrieves Data of all forms except Currency to submit the data */
   get recurringDepositAccount() {
@@ -162,15 +152,39 @@ export class CreateRecurringDepositsAccountComponent implements OnInit {
       ...this.recurringDepositsAccountDetailsStep.recurringDepositAccountDetails,
       ...this.recurringDepositAccountTermsStep.recurringDepositAccountTerms,
       ...this.recurringDepositAccountSettingsStep.recurringDepositAccountSettings,
-      ...this.recurringDepositAccountChargesStep.recurringDepositAccountCharges,
+      ...this.recurringDepositAccountChargesStep.recurringDepositAccountCharges
     };
   }
+  private finishDraftSubmission(response: any, navigate: () => void) {
+    this.isSubmitted = true;
+    const afterCleanup = () =>
+      response.resourceId || response.savingsId || response?.data?.resourceId || response?.data?.data?.resourceId
+        ? navigate()
+        : this.router.navigate(['/clients', this.draftScope.entityId]);
+    if (this.draftPanel) {
+      void this.draftPanel.finishSubmission(afterCleanup);
+    } else {
+      afterCleanup();
+    }
+  }
+
+  /**
+   * Sets recurring deposits account product template.
+   * @param {any} $event API response
+   */
+  setTemplate($event: any) {
+    this.recurringDepositsAccountProductTemplate = $event;
+  }
+
+  ngOnInit() {}
 
   /**
    * Submits the recurring deposit form to create a new recurring deposit account
    */
   submit() {
-    if (this.isSubmitting || this.isSubmitted || this.draftPanel?.busy || this.draftPanel?.candidate) return;
+    if (this.isSubmitting || this.isSubmitted || this.draftPanel?.busy || this.draftPanel?.candidate) {
+      return;
+    }
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const monthDayFormat = 'dd MMMM';
@@ -184,7 +198,9 @@ export class CreateRecurringDepositsAccountComponent implements OnInit {
         feeOnMonthDay: charge.feeOnMonthDay,
         feeInterval: charge.feeInterval
       })),
-      isCalendarInherited: this.recurringDepositAccount.recurringDepositAccount ? this.recurringDepositAccount.recurringDepositAccount : false,
+      isCalendarInherited: this.recurringDepositAccount.recurringDepositAccount
+        ? this.recurringDepositAccount.recurringDepositAccount
+        : false,
       submittedOnDate: this.dateUtils.formatDate(this.recurringDepositAccount.submittedOnDate, dateFormat),
       expectedFirstDepositOnDate: this.dateUtils.formatDate(this.recurringDepositAccount.expectedFirstDepositOnDate, dateFormat),
       dateFormat,
@@ -193,8 +209,15 @@ export class CreateRecurringDepositsAccountComponent implements OnInit {
     };
 
     this.isSubmitting = true;
-    this.recurringDepositsService.createRecurringDepositAccount(recurringDepositAccount).pipe(finalize(() => { this.isSubmitting = false; })).subscribe((response: any) => {
-      this.finishDraftSubmission(response, () => this.router.navigate(['../', response.resourceId], { relativeTo: this.route }));
-    });
+    this.recurringDepositsService
+      .createRecurringDepositAccount(recurringDepositAccount)
+      .pipe(
+        finalize(() => {
+          this.isSubmitting = false;
+        })
+      )
+      .subscribe((response: any) => {
+        this.finishDraftSubmission(response, () => this.router.navigate(['../', response.resourceId], { relativeTo: this.route }));
+      });
   }
 }

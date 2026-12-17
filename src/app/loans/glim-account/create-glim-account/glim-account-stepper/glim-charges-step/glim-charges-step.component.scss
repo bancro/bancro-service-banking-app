@@ -1,5 +1,15 @@
 :host {
-  .mat-column-purpose { min-width: 180px; }
-  .mat-column-purpose mat-form-field { width: 100%; min-width: 160px; }
-  .mat-column-amount mat-form-field { width: 100%; min-width: 140px; }
+  .mat-column-purpose {
+    min-width: 180px;
+  }
+
+  .mat-column-purpose mat-form-field {
+    width: 100%;
+    min-width: 160px;
+  }
+
+  .mat-column-amount mat-form-field {
+    width: 100%;
+    min-width: 140px;
+  }
 }

@@ -271,13 +271,24 @@ describe('Fixed-deposit command popup', () => {
     c.form.patchValue({ payoutSavingsAccountId: 63, amount: 100 });
     c.submit();
     expect(service.executeBancroCommand.calls.mostRecent().args[2].preview).toBe(true);
-    response.next({ resourceId: 67, status: 'PREVIEW', succeeded: true, interestAdjustment: -3.05,
-      taxAdjustment: -0.31, netSettlement: 97.26, remainingPrincipal: 900, interestEntitlement: 8 });
+    response.next({
+      resourceId: 67,
+      status: 'PREVIEW',
+      succeeded: true,
+      interestAdjustment: -3.05,
+      taxAdjustment: -0.31,
+      netSettlement: 97.26,
+      remainingPrincipal: 900,
+      interestEntitlement: 8,
+    });
     expect(ref.close).not.toHaveBeenCalled();
     c.submit();
-    expect(service.executeBancroCommand.calls.mostRecent().args[2]).toEqual(jasmine.objectContaining({
-      acceptedInterestAdjustment: -3.05, acceptedTaxAdjustment: -0.31
-    }));
+    expect(service.executeBancroCommand.calls.mostRecent().args[2]).toEqual(
+      jasmine.objectContaining({
+        acceptedInterestAdjustment: -3.05,
+        acceptedTaxAdjustment: -0.31,
+      }),
+    );
     response.next({ status: 'VALIDATION_FAILED', succeeded: false, message: 'Review changed account values.' });
     c.form.patchValue({ amount: 90 });
     expect(c.settlementPreview).toBeNull();
@@ -353,32 +364,59 @@ describe('Fixed-deposit command popup', () => {
   it('reviews a maturity change before sending the exact accepted calculation', () => {
     mount('changeTerm');
     expect(fixture.nativeElement.querySelector('#fd-command-date').readOnly).toBe(true);
-    c.form.patchValue({newMaturityDate:'2026-12-20', reason:'Shorten synthetic deposit', payoutSavingsAccountId:63});
+    c.form.patchValue({
+      newMaturityDate: '2026-12-20',
+      reason: 'Shorten synthetic deposit',
+      payoutSavingsAccountId: 63,
+    });
     c.submit();
-    expect(service.executeBancroCommand.calls.mostRecent().args[2]).toEqual(jasmine.objectContaining({
-      preview:true, newMaturityDate:'2026-12-20', effectiveDate:'2026-12-03'}));
-    response.next({resourceId:67,status:'PREVIEW',succeeded:true,reviewToken:'a'.repeat(64),
-      newMaturityDate:'2026-12-20',previousMaturityDate:'2027-01-01',annualInterestRate:8,chartRate:10,penaltyRate:2,
-      interestEntitlement:80,interestAdjustment:-20,taxAdjustment:-2,netSettlement:-18,remainingPrincipal:1000});
+    expect(service.executeBancroCommand.calls.mostRecent().args[2]).toEqual(
+      jasmine.objectContaining({
+        preview: true,
+        newMaturityDate: '2026-12-20',
+        effectiveDate: '2026-12-03',
+      }),
+    );
+    response.next({
+      resourceId: 67,
+      status: 'PREVIEW',
+      succeeded: true,
+      reviewToken: 'a'.repeat(64),
+      newMaturityDate: '2026-12-20',
+      previousMaturityDate: '2027-01-01',
+      annualInterestRate: 8,
+      chartRate: 10,
+      penaltyRate: 2,
+      interestEntitlement: 80,
+      interestAdjustment: -20,
+      taxAdjustment: -2,
+      netSettlement: -18,
+      remainingPrincipal: 1000,
+    });
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Product penalty');
     expect(fixture.nativeElement.textContent).toContain('Net customer account debit');
     expect(ref.close).not.toHaveBeenCalled();
     c.submit();
-    expect(service.executeBancroCommand.calls.mostRecent().args[2]).toEqual(jasmine.objectContaining({
-      acceptedTermReviewToken:'a'.repeat(64),acceptedInterestAdjustment:-20,acceptedTaxAdjustment:-2}));
+    expect(service.executeBancroCommand.calls.mostRecent().args[2]).toEqual(
+      jasmine.objectContaining({
+        acceptedTermReviewToken: 'a'.repeat(64),
+        acceptedInterestAdjustment: -20,
+        acceptedTaxAdjustment: -2,
+      }),
+    );
     expect(service.executeBancroCommand.calls.mostRecent().args[2].preview).toBeUndefined();
   });
   it('rejects unchanged, past and invalid maturity dates and resets review after edits', () => {
     mount('changeTerm');
-    c.form.patchValue({reason:'Test term',payoutSavingsAccountId:63});
-    for (const maturity of ['2027-01-01','2026-12-03','2026-02-30']) {
-      c.form.patchValue({newMaturityDate:maturity}); c.submit();
+    c.form.patchValue({ reason: 'Test term', payoutSavingsAccountId: 63 });
+    for (const maturity of ['2027-01-01', '2026-12-03', '2026-02-30']) {
+      c.form.patchValue({ newMaturityDate: maturity });
+      c.submit();
     }
     expect(service.executeBancroCommand).not.toHaveBeenCalled();
-    c.settlementPreview={reviewToken:'a'.repeat(64)};
-    c.form.patchValue({newMaturityDate:'2026-12-25'});
+    c.settlementPreview = { reviewToken: 'a'.repeat(64) };
+    c.form.patchValue({ newMaturityDate: '2026-12-25' });
     expect(c.settlementPreview).toBeNull();
   });
-
 });

@@ -1,3 +1,6 @@
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { of } from 'rxjs';
+import { SharedModule } from 'app/shared/shared.module';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { RescheduleLoanTabComponent } from './reschedule-loan-tab.component';
@@ -8,9 +11,22 @@ describe('RescheduleLoanTabComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ RescheduleLoanTabComponent ]
-    })
-    .compileComponents();
+      imports: [SharedModule],
+      declarations: [RescheduleLoanTabComponent],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            parent: {
+              data: of({ loanRescheduleData: [] }),
+              parent: {
+                snapshot: { paramMap: convertToParamMap({ clientId: '46' }), data: { loanRescheduleData: [] } },
+              },
+            },
+          },
+        },
+      ],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -19,7 +35,7 @@ describe('RescheduleLoanTabComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('renders resolved account data', () => {
+    expect(component.loanRescheduleData).toEqual([]);
   });
 });

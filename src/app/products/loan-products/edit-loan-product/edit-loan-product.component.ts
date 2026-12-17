@@ -40,20 +40,6 @@ export class EditLoanProductComponent implements OnInit {
   @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
   @ViewChild(MatStepper) draftStepper: MatStepper;
   private readonly draftChangeDetector = inject(ChangeDetectorRef);
-  get draftScope(): ApplicationDraftScope {
-    return { workflow: 'loan', context: 'product', entityId: Number(this.loanProductAndTemplate.id) };
-  }
-  private productDraftSteps() { return [this.loanProductDetailsStep, this.loanProductCurrencyStep, this.loanProductTermsStep, this.loanProductSettingsStep, this.loanProductChargesStep, this.loanProductAccountingStep]; }
-  captureDraft = () => captureProductDraft(this.productDraftSteps(), this, this.draftStepper.selectedIndex);
-  restoreDraft = async (saved: any) => {
-    // Recheck current API access and product existence before touching the form.
-    await firstDraftValue(this.productsService.getLoanProduct(String(this.draftScope.entityId), true));
-    restoreProductDraft(this.productDraftSteps(), this, saved.state);
-    this.draftChangeDetector.detectChanges();
-    this.draftStepper.linear = false;
-    this.draftStepper.selectedIndex = Math.min(saved.step, this.draftStepper.steps.length - 1);
-    this.draftStepper.linear = true;
-  };
 
   readonly orientation$ = inject(BreakpointObserver)
     .observe('(max-width: 767px)')
@@ -79,6 +65,19 @@ export class EditLoanProductComponent implements OnInit {
   wasPaymentAllocationChanged = false;
   paymentAllocation: PaymentAllocation[] = [];
   advancedPaymentAllocations: AdvancedPaymentAllocation[] = [];
+  captureDraft = () => captureProductDraft(this.productDraftSteps(), this, this.draftStepper.selectedIndex);
+  restoreDraft = async (saved: any) => {
+    // Recheck current API access and product existence before touching the form.
+    await firstDraftValue(this.productsService.getLoanProduct(String(this.draftScope.entityId), true));
+    restoreProductDraft(this.productDraftSteps(), this, saved.state);
+    this.draftChangeDetector.detectChanges();
+    this.draftStepper.linear = false;
+    this.draftStepper.selectedIndex = Math.min(saved.step, this.draftStepper.steps.length - 1);
+    this.draftStepper.linear = true;
+  }
+  get draftScope(): ApplicationDraftScope {
+    return { workflow: 'loan', context: 'product', entityId: Number(this.loanProductAndTemplate.id) };
+  }
 
   /**
    * @param {ActivatedRoute} route Activated Route.
@@ -107,10 +106,6 @@ export class EditLoanProductComponent implements OnInit {
     });
   }
 
-  ngOnInit() {
-    this.buildAdvancedPaymentAllocation();
-  }
-
   get loanProductDetailsForm() {
     return this.loanProductDetailsStep.loanProductDetailsForm;
   }
@@ -125,26 +120,6 @@ export class EditLoanProductComponent implements OnInit {
 
   get loanProductSettingsForm() {
     return this.loanProductSettingsStep.loanProductSettingsForm;
-  }
-
-  advancePaymentStrategy(value: string): void {
-    this.isAdvancedPaymentStrategy = value === 'advanced-payment-allocation-strategy';
-  }
-
-  buildAdvancedPaymentAllocation(): void {
-    this.advancedPaymentAllocations = this.advancedPaymentStrategy.buildAdvancedPaymentAllocationList(
-      this.loanProductAndTemplate,
-    );
-    this.paymentAllocation = this.advancedPaymentStrategy.buildPaymentAllocations(this.advancedPaymentAllocations);
-  }
-
-  setPaymentAllocation(paymentAllocation: PaymentAllocation[]): void {
-    this.paymentAllocation = paymentAllocation;
-    this.wasPaymentAllocationChanged = true;
-  }
-
-  paymentAllocationChanged(value: boolean): void {
-    this.wasPaymentAllocationChanged = value;
   }
 
   get loanProductAccountingForm() {
@@ -183,6 +158,31 @@ export class EditLoanProductComponent implements OnInit {
       loanProduct['paymentAllocation'] = this.paymentAllocation;
     }
     return loanProduct;
+  }
+  private productDraftSteps() { return [this.loanProductDetailsStep, this.loanProductCurrencyStep, this.loanProductTermsStep, this.loanProductSettingsStep, this.loanProductChargesStep, this.loanProductAccountingStep]; }
+
+  ngOnInit() {
+    this.buildAdvancedPaymentAllocation();
+  }
+
+  advancePaymentStrategy(value: string): void {
+    this.isAdvancedPaymentStrategy = value === 'advanced-payment-allocation-strategy';
+  }
+
+  buildAdvancedPaymentAllocation(): void {
+    this.advancedPaymentAllocations = this.advancedPaymentStrategy.buildAdvancedPaymentAllocationList(
+      this.loanProductAndTemplate,
+    );
+    this.paymentAllocation = this.advancedPaymentStrategy.buildPaymentAllocations(this.advancedPaymentAllocations);
+  }
+
+  setPaymentAllocation(paymentAllocation: PaymentAllocation[]): void {
+    this.paymentAllocation = paymentAllocation;
+    this.wasPaymentAllocationChanged = true;
+  }
+
+  paymentAllocationChanged(value: boolean): void {
+    this.wasPaymentAllocationChanged = value;
   }
 
   submit() {

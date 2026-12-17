@@ -1,3 +1,9 @@
+
+
+.search-box {
+  flex-wrap: wrap;
+}
+
 .container {
   .action-button {
     margin-left: auto;
@@ -71,9 +77,7 @@ tr.mat-header-row {
   font-size: 12px;
   color: #77758b;
 }
+
 .directory-message {
   padding: 20px;
-}
-.search-box {
-  flex-wrap: wrap;
 }

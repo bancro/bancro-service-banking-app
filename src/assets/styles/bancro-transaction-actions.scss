@@ -1,27 +1,135 @@
+/* Opt-in bridge: important declarations override Angular Flex Layout inline styles and legacy Material spacing. */
+
 /* Shared account-action presentation. Financial forms keep their own validators and handlers. */
-.bc-transaction-action.container {
-  width: 100% !important; max-width: none !important; padding: 0; margin: 0; box-shadow: none !important;
-  > mat-card { padding: 0; border: 1px solid #e6e2ef; border-radius: 18px; box-shadow: none; overflow: hidden; background: #fff; }
-  .bc-action-heading { display: flex; gap: 16px; align-items: center; padding: 22px 24px; border-bottom: 1px solid #ece8f3; }
-  .bc-action-icon { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; border-radius: 12px; background: #f2ecff; color: #7945e8; }
-  .bc-action-heading h2 { font-size: 22px; font-weight: 650; margin: 0 0 6px; color: #292638; }
-  .bc-action-heading p { font-size: 13px; line-height: 1.5; color: #777187; margin: 0; }
-  .bc-action-heading .eyebrow { font-size: 10px; letter-spacing: 1.3px; font-weight: 600; margin-bottom: 6px; }
-  form > mat-card-content { padding: 24px !important; margin: 0; }
-  mat-card-content > div[fxLayout="column"] { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 24px; align-items: start !important; }
-  mat-form-field { width: 100%; min-width: 0; }
-  mat-form-field:has(textarea), mat-card-content > div > div, mat-card-content > div > section,
-  mat-card-content > div > table, mat-card-content > div > mat-checkbox,
-  mat-card-content > div > .expandcollapsebutton, mat-card-content > div > p { grid-column: 1 / -1; }
-  .expandcollapsebutton { margin: 4px 0 16px !important; }
-  mat-card-actions { display: flex !important; flex-direction: row !important; justify-content: flex-end !important; gap: 12px !important; padding: 16px 24px 20px !important; margin: 0 !important; border-top: 1px solid #ece8f3; }
-  mat-card-actions button { min-height: 44px; border-radius: 10px; box-shadow: none !important; margin: 0 !important; }
-  mat-card-actions button:not(.mat-primary) { border: 1px solid #e6e2ef; background: #fff; }
-  mat-card-actions button:disabled { background: #eeeaf4 !important; color: #918b9e !important; }
-  @media(max-width: 760px) {
-    .bc-action-heading { padding: 18px; }
-    form > mat-card-content { padding: 18px !important; }
-    mat-card-content > div[fxLayout="column"] { grid-template-columns: minmax(0, 1fr); }
-    mat-card-actions { flex-wrap: wrap; }
+.bc-transaction-action.container {/* stylelint-disable-next-line declaration-no-important */
+  width: 100% !important;/* stylelint-disable-next-line declaration-no-important */
+  max-width: none !important;
+  padding: 0;
+  margin: 0;/* stylelint-disable-next-line declaration-no-important */
+  box-shadow: none !important;
+
+  mat-form-field {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .expandcollapsebutton {/* stylelint-disable-next-line declaration-no-important */
+    margin: 4px 0 16px !important;
+  }
+
+  mat-form-field:has(textarea),
+  mat-card-content > div > div,
+  mat-card-content > div > section,
+  mat-card-content > div > table,
+  mat-card-content > div > mat-checkbox,
+  mat-card-content > div > .expandcollapsebutton,
+  mat-card-content > div > p {
+    grid-column: 1 / -1;
+  }
+
+  > mat-card {
+    padding: 0;
+    border: 1px solid #e6e2ef;
+    border-radius: 18px;
+    box-shadow: none;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  .bc-action-heading {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    padding: 22px 24px;
+    border-bottom: 1px solid #ece8f3;
+  }
+
+  .bc-action-icon {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: #f2ecff;
+    color: #7945e8;
+  }
+
+  .bc-action-heading h2 {
+    font-size: 22px;
+    font-weight: 650;
+    margin: 0 0 6px;
+    color: #292638;
+  }
+
+  .bc-action-heading p {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #777187;
+    margin: 0;
+  }
+
+  .bc-action-heading .eyebrow {
+    font-size: 10px;
+    letter-spacing: 1.3px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  form > mat-card-content {/* stylelint-disable-next-line declaration-no-important */
+    padding: 24px !important;
+    margin: 0;
+  }
+
+  mat-card-content > [fxLayout="column"] {/* stylelint-disable-next-line declaration-no-important */
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 24px;/* stylelint-disable-next-line declaration-no-important */
+    align-items: start !important;
+  }
+
+  mat-card-actions {/* stylelint-disable-next-line declaration-no-important */
+    display: flex !important;/* stylelint-disable-next-line declaration-no-important */
+    flex-direction: row !important;/* stylelint-disable-next-line declaration-no-important */
+    justify-content: flex-end !important;/* stylelint-disable-next-line declaration-no-important */
+    gap: 12px !important;/* stylelint-disable-next-line declaration-no-important */
+    padding: 16px 24px 20px !important;/* stylelint-disable-next-line declaration-no-important */
+    margin: 0 !important;
+    border-top: 1px solid #ece8f3;
+  }
+
+  mat-card-actions button {
+    min-height: 44px;
+    border-radius: 10px;/* stylelint-disable-next-line declaration-no-important */
+    box-shadow: none !important;/* stylelint-disable-next-line declaration-no-important */
+    margin: 0 !important;
+  }
+
+  mat-card-actions button:not(.mat-primary) {
+    border: 1px solid #e6e2ef;
+    background: #fff;
+  }
+
+  mat-card-actions button:disabled {/* stylelint-disable-next-line declaration-no-important */
+    background: #eeeaf4 !important;/* stylelint-disable-next-line declaration-no-important */
+    color: #918b9e !important;
+  }
+
+  @media (max-width: 760px) {
+    .bc-action-heading {
+      padding: 18px;
+    }
+
+    form > mat-card-content {/* stylelint-disable-next-line declaration-no-important */
+      padding: 18px !important;
+    }
+
+    mat-card-content > [fxLayout="column"] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    mat-card-actions {
+      flex-wrap: wrap;
+    }
   }
 }

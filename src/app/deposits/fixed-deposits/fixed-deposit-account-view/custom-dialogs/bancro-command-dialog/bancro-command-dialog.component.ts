@@ -186,7 +186,7 @@ export class BancroCommandDialogComponent implements OnInit, OnDestroy {
         const value = control.value;
         const parsed = new Date(value + 'T00:00:00Z');
         return this.maximumDate && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(parsed.getTime()) &&
-          parsed.toISOString().slice(0,10) === value && value > this.maximumDate && value !== maturity
+          parsed.toISOString().slice(0, 10) === value && value > this.maximumDate && value !== maturity
           ? null : { maturityDate: true };
       };
       this.form = this.fb.group({
@@ -315,7 +315,7 @@ export class BancroCommandDialogComponent implements OnInit, OnDestroy {
       } else {
         payload.acceptedInterestAdjustment = this.settlementPreview.interestAdjustment;
         payload.acceptedTaxAdjustment = this.settlementPreview.taxAdjustment;
-        if (this.isTermCommand) payload.acceptedTermReviewToken = this.settlementPreview.reviewToken;
+        if (this.isTermCommand) { payload.acceptedTermReviewToken = this.settlementPreview.reviewToken; }
       }
     }
     this.submitting = true;

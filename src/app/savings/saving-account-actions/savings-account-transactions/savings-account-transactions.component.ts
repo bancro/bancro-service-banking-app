@@ -21,7 +21,7 @@ import { Dates } from 'app/core/utils/dates';
 export class SavingsAccountTransactionsComponent implements OnInit {
   submitting = false;
   submitted = false;
-  submitError = "";
+  submitError = '';
 
   @Input() currencyCode: string;
 

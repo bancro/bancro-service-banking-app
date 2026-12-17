@@ -8,7 +8,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { IconsModule } from 'app/shared/icons.module';
-import { NativeDateDirective } from 'app/shared/native-date/native-date.directive';
+import { SharedModule } from 'app/shared/shared.module';
 import { SettingsService } from 'app/settings/settings.service';
 import { LoansService } from '../../loans.service';
 import { LoansAccountDetailsStepComponent } from './loans-account-details-step.component';
@@ -44,8 +44,9 @@ describe('Loan application native details form', () => {
         NoopAnimationsModule,
         RouterTestingModule,
         IconsModule,
+        SharedModule,
       ],
-      declarations: [LoanDetailsHostComponent, LoansAccountDetailsStepComponent, NativeDateDirective],
+      declarations: [LoanDetailsHostComponent, LoansAccountDetailsStepComponent],
       providers: [
         { provide: LoansService, useValue: service },
         {
@@ -93,9 +94,17 @@ describe('Loan application native details form', () => {
   });
   it('retains the numeric linked savings ID and boolean standing instruction choice', () => {
     selectProduct();
-    const select: HTMLSelectElement = fixture.nativeElement.querySelector('select[formControlName=linkAccountId]');
-    select.selectedIndex = 1;
-    select.dispatchEvent(new Event('change'));
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('mifosx-account-select input');
+    input.dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    const option: HTMLElement =
+      document.querySelector('[role=option][data-account-code="000000063"]') ||
+      Array.from(document.querySelectorAll<HTMLElement>('[role=option]')).find((item) =>
+        item.textContent.includes('000000063'),
+      );
+    expect(option).toBeTruthy();
+    option.click();
+    fixture.detectChanges();
     const check: HTMLInputElement = fixture.nativeElement.querySelector('input[type=checkbox]');
     check.click();
     expect(component.loansAccountDetails.linkAccountId).toBe(63);

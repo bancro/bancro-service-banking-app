@@ -1,3 +1,6 @@
+import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
+import { SharedModule } from 'app/shared/shared.module';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { UpdateClientSavingsAccountComponent } from './update-client-savings-account.component';
@@ -8,9 +11,33 @@ describe('UpdateClientSavingsAccountComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ UpdateClientSavingsAccountComponent ]
-    })
-    .compileComponents();
+      imports: [SharedModule],
+      declarations: [UpdateClientSavingsAccountComponent],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              clientActionData: {
+                id: 46,
+                savingsAccountId: 63,
+                savingAccountOptions: [{ id: 63, accountNo: '000000063' }],
+              },
+            }),
+            snapshot: {
+              data: {
+                clientActionData: {
+                  id: 46,
+                  savingsAccountId: 63,
+                  savingAccountOptions: [{ id: 63, accountNo: '000000063' }],
+                },
+              },
+            },
+            parent: { snapshot: { params: { clientId: '46' } }, parent: { snapshot: { params: { clientId: '46' } } } },
+          },
+        },
+      ],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -19,7 +46,7 @@ describe('UpdateClientSavingsAccountComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('renders resolved customer data', () => {
+    expect(component.clientSavingsAccountForm.get('savingsAccountId').value).toBe(63);
   });
 });

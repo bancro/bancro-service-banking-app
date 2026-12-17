@@ -50,7 +50,7 @@
 }
 
 .corporate-card h2::before {
-  content: '';
+  content: "";
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -290,6 +290,7 @@
     padding: 14px;
   }
 }
+
 :host .onboarding-continuation {
   display: flex;
   justify-content: space-between;

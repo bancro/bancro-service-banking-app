@@ -1,3 +1,6 @@
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { of } from 'rxjs';
+import { SharedModule } from 'app/shared/shared.module';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ExportTransactionsComponent } from './export-transactions.component';
@@ -8,9 +11,25 @@ describe('ExportTransactionsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ExportTransactionsComponent ]
-    })
-    .compileComponents();
+      imports: [SharedModule],
+      declarations: [ExportTransactionsComponent],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            parent: {
+              data: of({ savingsAccountData: { id: 63, accountNo: '000000063' } }),
+              parent: {
+                snapshot: {
+                  paramMap: convertToParamMap({ clientId: '46' }),
+                  data: { savingsAccountData: { id: 63, accountNo: '000000063' } },
+                },
+              },
+            },
+          },
+        },
+      ],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -19,7 +38,8 @@ describe('ExportTransactionsComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('renders resolved account data', () => {
+    expect(component.savingsAccountId).toBe('000000063');
+    expect(component.transactionsReportForm.valid).toBe(false);
   });
 });

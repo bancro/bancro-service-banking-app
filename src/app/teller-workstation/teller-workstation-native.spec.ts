@@ -192,7 +192,7 @@ describe('Native teller workspace', () => {
     expect(service.withdrawCommand.calls.count()).toBe(1);
     expect(service.withdrawCommand).toHaveBeenCalledWith('approved-1', 'Banking date changed');
     response.error(new HttpErrorResponse({ status: 409, error: { defaultUserMessage: 'Already executing' } }));
-    expect(component.commandError).toBe('Already executing');
+    expect(component.commandError).toContain('Already executing');
     expect(component.commandDialog.close).not.toHaveBeenCalled();
     expect(component.commandBusy.has('approved-1')).toBe(false);
     component.eodReport = { awaitingExecution: 1 };

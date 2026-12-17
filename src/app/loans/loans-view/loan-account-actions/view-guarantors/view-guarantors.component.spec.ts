@@ -1,3 +1,4 @@
+import { SharedModule } from 'app/shared/shared.module';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ViewGuarantorsComponent } from './view-guarantors.component';
@@ -8,18 +9,25 @@ describe('ViewGuarantorsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ViewGuarantorsComponent ]
-    })
-    .compileComponents();
+      imports: [SharedModule],
+      declarations: [ViewGuarantorsComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ViewGuarantorsComponent);
     component = fixture.componentInstance;
+    component.dataObject = {
+      guarantors: [],
+      timeline: {},
+      currency: { code: 'NGN', name: 'Nigerian Naira' },
+      summary: { totalOverdue: 0 },
+    };
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('renders the supplied loan action template', () => {
+    expect(component.guarantorDetails).toEqual([]);
+    expect(fixture.nativeElement.textContent).toContain('Nigerian Naira');
   });
 });

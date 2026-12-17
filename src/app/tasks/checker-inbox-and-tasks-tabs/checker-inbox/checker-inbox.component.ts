@@ -1,23 +1,23 @@
-import { Component, OnDestroy, TemplateRef } from "@angular/core";
-import { ActivatedRoute } from "@angular/router";
-import { MatDialog, MatDialogRef } from "@angular/material/dialog";
-import { from, of, Subject, throwError } from "rxjs";
-import { concatMap, takeUntil, tap } from "rxjs/operators";
-import { AuthenticationService } from "app/core/authentication/authentication.service";
-import { TasksService } from "../../tasks.service";
+import { Component, OnDestroy, TemplateRef } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { from, of, Subject, throwError } from 'rxjs';
+import { concatMap, takeUntil, tap } from 'rxjs/operators';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { TasksService } from '../../tasks.service';
 
-type Decision = "approve" | "reject" | "delete";
+type Decision = 'approve' | 'reject' | 'delete';
 @Component({
-  selector: "mifosx-checker-inbox",
-  templateUrl: "./checker-inbox.component.html",
-  styleUrls: ["./checker-inbox.component.scss"],
+  selector: 'mifosx-checker-inbox',
+  templateUrl: './checker-inbox.component.html',
+  styleUrls: ['./checker-inbox.component.scss']
 })
 export class CheckerInboxComponent implements OnDestroy {
   journalApprovals = false;
   rows: any[] = [];
   makerCheckerTemplate: any = { actionNames: [], entityNames: [] };
-  filter = "";
-  filters = { makerDateTimeFrom: "", makerDateTimeTo: "", actionName: "", entityName: "", resourceId: "" };
+  filter = '';
+  filters = { makerDateTimeFrom: '', makerDateTimeTo: '', actionName: '', entityName: '', resourceId: '' };
   selected = new Set<number>();
   pageIndex = 0;
   pageSize = 10;
@@ -25,9 +25,9 @@ export class CheckerInboxComponent implements OnDestroy {
   pending = false;
   confirming = false;
   uncertain = false;
-  error = "";
-  notice = "";
-  action: Decision = "approve";
+  error = '';
+  notice = '';
+  action: Decision = 'approve';
   reviewRows: any[] = [];
   private destroyed = new Subject<void>();
   private dialogRef?: MatDialogRef<any>;
@@ -35,13 +35,13 @@ export class CheckerInboxComponent implements OnDestroy {
     route: ActivatedRoute,
     private dialog: MatDialog,
     private tasks: TasksService,
-    private authentication: AuthenticationService,
+    private authentication: AuthenticationService
   ) {
-    route.data.pipe(takeUntil(this.destroyed)).subscribe((data) => {
+    route.data.pipe(takeUntil(this.destroyed)).subscribe(data => {
       this.journalApprovals = data.journalApprovals === true;
       if (this.journalApprovals) {
-        this.filters.actionName = "CREATE";
-        this.filters.entityName = "JOURNALENTRY";
+        this.filters.actionName = 'CREATE';
+        this.filters.entityName = 'JOURNALENTRY';
       }
       this.rows = Array.isArray(data.makerCheckerResource) ? data.makerCheckerResource : [];
       this.makerCheckerTemplate = data.makerCheckerTemplate || { actionNames: [], entityNames: [] };
@@ -53,26 +53,23 @@ export class CheckerInboxComponent implements OnDestroy {
   get filteredRows(): any[] {
     const term = this.filter.trim().toLowerCase();
     return this.rows
-      .filter((row) => this.matchesWorkspace(row))
-      .filter((row) =>
-        [row.id, row.maker, row.actionName, row.entityName, row.resourceId].some((value) =>
-          String(value || "")
+      .filter(row => this.matchesWorkspace(row))
+      .filter(row =>
+        [row.id, row.maker, row.actionName, row.entityName, row.resourceId].some(value =>
+          String(value || '')
             .toLowerCase()
-            .includes(term),
-        ),
+            .includes(term)
+        )
       );
   }
   private matchesWorkspace(row: any): boolean {
-    return (
-      !this.journalApprovals ||
-      (row.entityName === "JOURNALENTRY" && row.actionName === "CREATE" && this.isPending(row))
-    );
+    return !this.journalApprovals || (row.entityName === 'JOURNALENTRY' && row.actionName === 'CREATE' && this.isPending(row));
   }
   private isPending(row: any): boolean {
-    return ["pending", "awaitingapproval"].includes(
-      String(row.processingResult || "")
+    return ['pending', 'awaitingapproval'].includes(
+      String(row.processingResult || '')
         .toLowerCase()
-        .replace(/[^a-z]/g, ""),
+        .replace(/[^a-z]/g, '')
     );
   }
   get pageRows(): any[] {
@@ -85,14 +82,12 @@ export class CheckerInboxComponent implements OnDestroy {
       Number.isSafeInteger(row?.id) &&
       row.id > 0 &&
       this.isPending(row) &&
-      ["ALL_FUNCTIONS", "CHECKER_SUPER_USER", `${row.actionName}_${row.entityName}_CHECKER`].some((value) =>
-        permissions.includes(value),
-      )
+      ['ALL_FUNCTIONS', 'CHECKER_SUPER_USER', `${row.actionName}_${row.entityName}_CHECKER`].some(value => permissions.includes(value))
     );
   }
   get allSelected(): boolean {
-    const rows = this.pageRows.filter((row) => this.canCheck(row));
-    return rows.length > 0 && rows.every((row) => this.selected.has(row.id));
+    const rows = this.pageRows.filter(row => this.canCheck(row));
+    return rows.length > 0 && rows.every(row => this.selected.has(row.id));
   }
   toggle(row: any): void {
     if (this.locked || this.uncertain || !this.canCheck(row)) {
@@ -105,9 +100,7 @@ export class CheckerInboxComponent implements OnDestroy {
       return;
     }
     const remove = this.allSelected;
-    this.pageRows
-      .filter((row) => this.canCheck(row))
-      .forEach((row) => (remove ? this.selected.delete(row.id) : this.selected.add(row.id)));
+    this.pageRows.filter(row => this.canCheck(row)).forEach(row => (remove ? this.selected.delete(row.id) : this.selected.add(row.id)));
   }
   applyFilter(): void {
     this.pageIndex = 0;
@@ -125,26 +118,24 @@ export class CheckerInboxComponent implements OnDestroy {
     }
     const values = { ...this.filters };
     if (this.journalApprovals) {
-      values.actionName = "CREATE";
-      values.entityName = "JOURNALENTRY";
+      values.actionName = 'CREATE';
+      values.entityName = 'JOURNALENTRY';
     }
     const validDate = (value: string) =>
       !value ||
       (/^\d{4}-\d{2}-\d{2}$/.test(value) &&
-        Number.isFinite(new Date(value + "T00:00:00Z").getTime()) &&
-        new Date(value + "T00:00:00Z").toISOString().slice(0, 10) === value);
+        Number.isFinite(new Date(value + 'T00:00:00Z').getTime()) &&
+        new Date(value + 'T00:00:00Z').toISOString().slice(0, 10) === value);
     if (
       !validDate(values.makerDateTimeFrom) ||
       !validDate(values.makerDateTimeTo) ||
       (values.makerDateTimeFrom && values.makerDateTimeTo && values.makerDateTimeFrom > values.makerDateTimeTo) ||
       (values.resourceId &&
-        (!/^\d+$/.test(values.resourceId) ||
-          !Number.isSafeInteger(Number(values.resourceId)) ||
-          Number(values.resourceId) <= 0)) ||
+        (!/^\d+$/.test(values.resourceId) || !Number.isSafeInteger(Number(values.resourceId)) || Number(values.resourceId) <= 0)) ||
       (values.actionName && !this.makerCheckerTemplate.actionNames?.includes(values.actionName)) ||
       (values.entityName && !this.makerCheckerTemplate.entityNames?.includes(values.entityName))
     ) {
-      this.error = "Check the date range, record ID and available filter options.";
+      this.error = 'Check the date range, record ID and available filter options.';
       return;
     }
     const query: any = { ...values };
@@ -155,15 +146,15 @@ export class CheckerInboxComponent implements OnDestroy {
       query.makerDateTimeTo = values.makerDateTimeTo;
     }
     this.loading = true;
-    this.error = "";
+    this.error = '';
     this.tasks
       .getMakerCheckerData(query)
       .pipe(takeUntil(this.destroyed))
       .subscribe({
-        next: (result) => {
+        next: result => {
           this.loading = false;
           if (!Array.isArray(result)) {
-            this.error = "The approval list could not be read. Refresh to try again.";
+            this.error = 'The approval list could not be read. Refresh to try again.';
             return;
           }
           this.rows = result;
@@ -173,104 +164,97 @@ export class CheckerInboxComponent implements OnDestroy {
         },
         error: () => {
           this.loading = false;
-          this.error = "The approval list could not be loaded. Your filters have been kept.";
-        },
+          this.error = 'The approval list could not be loaded. Your filters have been kept.';
+        }
       });
   }
   reset(): void {
     if (this.locked) {
       return;
     }
-    this.filters = { makerDateTimeFrom: "", makerDateTimeTo: "", actionName: "", entityName: "", resourceId: "" };
+    this.filters = { makerDateTimeFrom: '', makerDateTimeTo: '', actionName: '', entityName: '', resourceId: '' };
     if (this.journalApprovals) {
-      this.filters.actionName = "CREATE";
-      this.filters.entityName = "JOURNALENTRY";
+      this.filters.actionName = 'CREATE';
+      this.filters.entityName = 'JOURNALENTRY';
     }
-    this.filter = "";
+    this.filter = '';
     this.search();
   }
   review(action: Decision, template: TemplateRef<any>): void {
     if (this.locked || this.uncertain || !this.selected.size) {
       return;
     }
-    const rows = this.rows.filter((row) => this.selected.has(row.id));
-    if (rows.length !== this.selected.size || rows.some((row) => !this.canCheck(row))) {
-      this.error = "Refresh and select requests you can review.";
+    const rows = this.rows.filter(row => this.selected.has(row.id));
+    if (rows.length !== this.selected.size || rows.some(row => !this.canCheck(row))) {
+      this.error = 'Refresh and select requests you can review.';
       return;
     }
-    this.reviewRows = rows.map((row) => ({ ...row }));
+    this.reviewRows = rows.map(row => ({ ...row }));
     this.action = action;
     this.confirming = true;
     this.dialogRef = this.dialog.open(template, {
-      width: "640px",
-      maxWidth: "calc(100vw - 32px)",
-      maxHeight: "90vh",
-      ariaLabel: "Confirm selected approval requests",
+      width: '640px',
+      maxWidth: 'calc(100vw - 32px)',
+      maxHeight: '90vh',
+      ariaLabel: 'Confirm selected approval requests'
     });
     this.dialogRef
       .afterClosed()
       .pipe(takeUntil(this.destroyed))
-      .subscribe((confirmed) => {
+      .subscribe(confirmed => {
         this.confirming = false;
-        if (confirmed !== true || this.locked || this.reviewRows.some((row) => !this.canCheck(row))) {
+        if (confirmed !== true || this.locked || this.reviewRows.some(row => !this.canCheck(row))) {
           return;
         }
         this.pending = true;
-        this.error = "";
-        this.notice = "";
+        this.error = '';
+        this.notice = '';
         let completed = 0;
         from(this.reviewRows)
           .pipe(
-            concatMap((row) => {
+            concatMap(row => {
               if (!this.canCheck(row)) {
-                return throwError(() => new Error("Permission changed"));
+                return throwError(() => new Error('Permission changed'));
               }
               const request =
-                action === "delete"
-                  ? this.tasks.deleteMakerChecker(row.id)
-                  : this.tasks.executeMakerCheckerAction(row.id, action);
+                action === 'delete' ? this.tasks.deleteMakerChecker(row.id) : this.tasks.executeMakerCheckerAction(row.id, action);
               return request.pipe(
-                concatMap((result) => {
-                  if (action === "delete") {
-                    return Number(result?.commandId) === row.id
-                      ? of(row)
-                      : throwError(() => new Error("Unconfirmed deletion"));
+                concatMap(result => {
+                  if (action === 'delete') {
+                    return Number(result?.commandId) === row.id ? of(row) : throwError(() => new Error('Unconfirmed deletion'));
                   }
                   return this.tasks.getCheckerInboxDetail(row.id).pipe(
-                    tap((audit) => {
+                    tap(audit => {
                       if (
                         audit?.id !== row.id ||
-                        String(audit.processingResult).toLowerCase() !==
-                          (action === "approve" ? "processed" : "rejected")
+                        String(audit.processingResult).toLowerCase() !== (action === 'approve' ? 'processed' : 'rejected')
                       ) {
-                        throw new Error("Unconfirmed decision");
+                        throw new Error('Unconfirmed decision');
                       }
-                    }),
+                    })
                   );
                 }),
                 tap(() => {
                   completed++;
-                  this.rows = this.rows.filter((value) => value.id !== row.id);
+                  this.rows = this.rows.filter(value => value.id !== row.id);
                   this.selected.delete(row.id);
-                }),
+                })
               );
             }),
-            takeUntil(this.destroyed),
+            takeUntil(this.destroyed)
           )
           .subscribe({
             complete: () => {
               this.pending = false;
               this.pageIndex = 0;
-              this.notice = `${completed} request(s) ${
-                action === "approve" ? "approved" : action === "reject" ? "rejected" : "deleted"
-              }.`;
+              this.notice = `${completed} request(s) ${action === 'approve' ? 'approved' : action === 'reject' ? 'rejected' : 'deleted'}.`;
             },
             error: () => {
               this.pending = false;
               this.uncertain = true;
               this.pageIndex = 0;
               this.error = `${completed} request(s) confirmed. Processing stopped because the next decision could not be confirmed. Refresh before retrying remaining requests.`;
-            },
+            }
           });
       });
   }

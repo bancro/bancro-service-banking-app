@@ -95,13 +95,25 @@
 
 .posting-help {
   margin: 0 0 1rem;
-  padding: .85rem 1rem;
+  padding: 0.85rem 1rem;
   border: 1px solid #e7e3ef;
   border-radius: 12px;
   background: #fff;
   color: #5e586f;
-  font-size: .85rem;
-  summary { cursor: pointer; color: #493168; font-weight: 600; }
-  summary mifosx-bancro-icon { margin-right: .4rem; }
-  p { margin: .65rem 0 0; line-height: 1.55; }
+  font-size: 0.85rem;
+
+  summary {
+    cursor: pointer;
+    color: #493168;
+    font-weight: 600;
+  }
+
+  summary mifosx-bancro-icon {
+    margin-right: 0.4rem;
+  }
+
+  p {
+    margin: 0.65rem 0 0;
+    line-height: 1.55;
+  }
 }

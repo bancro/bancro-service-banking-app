@@ -1,3 +1,5 @@
+import { SharedModule } from 'app/shared/shared.module';
+import { UntypedFormControl } from '@angular/forms';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { RecurringDepositsAccountChargesStepComponent } from './recurring-deposits-account-charges-step.component';
@@ -8,18 +10,22 @@ describe('RecurringDepositsAccountChargesStepComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ RecurringDepositsAccountChargesStepComponent ]
-    })
-    .compileComponents();
+      imports: [SharedModule],
+      declarations: [RecurringDepositsAccountChargesStepComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(RecurringDepositsAccountChargesStepComponent);
     component = fixture.componentInstance;
+    component.currencyCode = new UntypedFormControl('NGN');
+    component.recurringDepositsAccountTemplate = { charges: [] };
+    component.recurringDepositsAccountProductTemplate = { charges: [], chargeOptions: [] };
     fixture.detectChanges();
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(component.chargesDataSource).toEqual([]);
+    expect(component.currencyCode.value).toBe('NGN');
   });
 });

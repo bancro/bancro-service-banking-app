@@ -1,3 +1,4 @@
+import { SharedModule } from 'app/shared/shared.module';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { LoansAccountDetailsStepComponent } from './loans-account-details-step.component';
@@ -8,18 +9,24 @@ describe('LoansAccountDetailsStepComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ LoansAccountDetailsStepComponent ]
-    })
-    .compileComponents();
+      imports: [SharedModule],
+      declarations: [LoansAccountDetailsStepComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(LoansAccountDetailsStepComponent);
     component = fixture.componentInstance;
+    component.loansAccountTemplate = {
+      clientId: 46,
+      group: { id: 7 },
+      productOptions: [{ id: 1, name: 'Synthetic product' }],
+    };
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('requires a product choice and submission date', () => {
+    expect(component.loansAccountDetailsForm.valid).toBe(false);
+    expect(component.loansAccountDetailsForm.get('productId').hasError('required')).toBe(true);
   });
 });

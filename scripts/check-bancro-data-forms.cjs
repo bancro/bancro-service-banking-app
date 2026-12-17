@@ -5,7 +5,7 @@ const core={Component:()=>c=>c,Injectable:()=>c=>c,Input:()=>()=>{},ViewChild:()
 const cache={};
 function load(file,modules={},extra={}){file=path.resolve(file);if(cache[file]&&!Object.keys(modules).length)return cache[file];const context={exports:{},console,setTimeout,clearTimeout,crypto:require('node:crypto').webcrypto,FormData,URL,...extra,require:k=>{
  if(modules[k])return modules[k];if(k==='@angular/core')return core;if(k==='rxjs')return rx;if(k==='rxjs/operators')return operators;
- if(k==='@angular/common/http')return {HttpParams:class{set(){return this;}}};
+ if(k==='@angular/common/http')return {HttpRequest:class{constructor(method,url,body){Object.assign(this,{method,url,body,urlWithParams:url,params:{get:()=>null}});}},HttpParams:class{set(){return this;}}};
  if(k.includes('settings.service'))return {};if(k==='./dates')return {Dates:{DEFAULT_DATEFORMAT:'yyyy-MM-dd',DEFAULT_DATETIMEFORMAT:'yyyy-MM-dd HH:mm:ss'}};
  if(k.startsWith('app/'))return load('src/'+k+'.ts');if(k.startsWith('.'))return load(path.resolve(path.dirname(file),k+'.ts'));return {};
  }};vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,experimentalDecorators:true}}).outputText,context);cache[file]=context.exports;return context.exports;}
@@ -21,12 +21,12 @@ test('Editing false and zero does not blank them',()=>{assert.equal(utility.valu
 test('Unsafe links cannot be opened as URLs',()=>{assert.equal(utility.isValidUrl('javascript:alert(1)'),false);assert.equal(utility.isValidUrl('https://example.test'),true);});
 let closed=0;const form={valid:true,markAllAsTouched(){},getRawValue:()=>({Amount:'12'}),get:()=>null};const ref={updateSize(){},close(){closed++;}};
 const {FormDialogComponent}=load('src/app/shared/form-dialog/form-dialog.component.ts');
-test('Save failure preserves form and leaves dialog open',()=>{const c=new FormDialogComponent(ref,{onSubmit:()=>rx.throwError({error:{message:'Correct the value'}})},{});c.form=form;c.submit();assert.equal(closed,0);assert.equal(c.error,'Correct the value');assert.equal(c.saving,false);});
+test('Save failure preserves form and leaves dialog open',()=>{const c=new FormDialogComponent(ref,{onSubmit:()=>rx.throwError({status:400,error:{message:'Correct the value'}})},{});c.form=form;c.submit();assert.equal(closed,0);assert.match(c.error,/Bancro \/ Edit details.*Correct the value.*Your entries are retained/);assert.equal(c.uncertain,false);assert.equal(c.saving,false);});
 test('Repeated save clicks wait for the pending request',()=>{const pending=new rx.Subject();let calls=0;const c=new FormDialogComponent(ref,{onSubmit:()=>{calls++;return pending;}},{});c.form=form;c.submit();c.submit();assert.equal(calls,1);pending.next({resourceId:10});pending.complete();assert.equal(closed,1);});
 let requests=[];let result=rx.of({});const http={skipErrorHandler(){return this;},get:()=>rx.of([]),post:(url,body)=>{requests.push({url,body});return result;}};
 const {FormImportComponent}=load('src/app/data-import/form-import/form-import.component.ts');const c=new FormImportComponent(http,{});c.table='A form';c.file=new Blob(['data']);c.preview={valid:true,schemaVersion:'v1'};c.key='stable-retry-key';
 test('Update import requires explicit confirmation',()=>{c.mode='UPDATE';c.save();assert.equal(requests.length,0);});
-test('Failed import preserves preview and retry key',()=>{c.mode='CREATE';result=rx.throwError({error:{message:'Retry safely'}});c.save();c.save();assert.equal(requests.length,2);assert.ok(requests[0].url.includes('A%20form'));assert.equal(requests[0].body.get('idempotencyKey'),requests[1].body.get('idempotencyKey'));assert.equal(c.error,'Retry safely');assert.equal(c.preview.valid,true);});
+test('Failed import preserves preview and retry key',()=>{c.mode='CREATE';result=rx.throwError({status:400,error:{message:'Retry safely'}});c.save();c.save();assert.equal(requests.length,2);assert.ok(requests[0].url.includes('A%20form'));assert.equal(requests[0].body.get('idempotencyKey'),requests[1].body.get('idempotencyKey'));assert.match(c.error,/Operations \/ Form import.*Retry safely.*selected file is retained/);assert.equal(c.preview.valid,true);});
 
 const {ViewBulkImportComponent}=load('src/app/organization/bulk-import/view-bulk-import/view-bulk-import.component.ts',{
  '@angular/material/table':{MatTableDataSource:class{constructor(data){this.data=data;}}},

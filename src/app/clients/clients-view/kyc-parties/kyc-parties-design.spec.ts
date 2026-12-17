@@ -144,7 +144,7 @@ describe('KYC design and form safeguards', () => {
       .expectOne('/bancro/kyc/555/1/changes')
       .flush({ message: 'Mandate requires review' }, { status: 400, statusText: 'Rejected' });
     await first;
-    expect(c.changeError).toBe('Mandate requires review');
+    expect(c.changeError).toContain('Customers / KYC / Change relationship \u2014 Submit: Mandate requires review');
     expect(c.changeReason).toBe('Reviewed correction');
     const second = c.saveChange();
     http.expectOne('/bancro/kyc/555/1/changes').flush({}, { status: 500, statusText: 'Unknown' });
