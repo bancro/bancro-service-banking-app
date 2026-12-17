@@ -38,6 +38,7 @@ jobs:
         run: |
           node scripts/check-multipart-security.cjs
           node scripts/check-critical-dependencies.cjs
+          node scripts/check-stream-dependencies.cjs
       - run: npm run test:ci
       - if: always() && steps.dependencies.outcome == 'success'
         run: npm run build

@@ -19,3 +19,13 @@ Tar 8 was rejected after the dedicated archive test failed, despite a passing ap
 - Audit: 124 findings (0 critical, 43 high, 77 moderate, 4 low). The lodash and adm-zip advisory entries are absent. Remaining high findings still fail the security gate; no suppression applied.
 - Validation logs: `security-high-tests.log`, `security-high-build.log`, `audit-high-candidate.json` in the isolated dependency workspace. Local Node remains 22.16; remote Node 24 revalidation is required for this follow-up.
 - Prior commit `7336df3` passed remote application tests/build, lint and Vercel deployment; its security job remains failed.
+
+## Sanitizer and streaming dependencies
+
+- DOMPurify 3.5.1, ws 8.23.3 (8.x users only) and tar-fs 2.1.6 (2.x users only) passed local validation.
+- All 3,078 application tests passed, including two new browser sanitizer tests for executable markup removal and safe SVG preservation. Production/offline-validation build passed, hash `bff8424cb793fd30`.
+- `check-stream-dependencies.cjs` passes a tar-fs filesystem archive round-trip and real local ws handshake/echo. Existing multipart, ZIP/tar, lodash, Piscina and faye tests also passed. The new check is included in CI.
+- Audit now reports 121 findings: 0 critical, 40 high, 77 moderate, 4 low. No DOMPurify, ws or tar-fs advisory remains. Overall security remains open.
+- decode-uri-component 0.5.1 was tested and rejected because its ESM export is incompatible with the existing CommonJS source-map consumer. Its override was removed before publication; related findings remain open.
+- Evidence: `security-stream-tests.log`, `security-stream-build.log`, `audit-stream-candidate.json` in the isolated dependency workspace. New spec passes targeted TSLint. Local Node 22.16; normal CI Node 24 verification remains required.
+- Published predecessor `b3b5a05` passed remote application/build, dedicated dependency checks, lint and Vercel; its npm audit gate failed as expected on remaining findings.
