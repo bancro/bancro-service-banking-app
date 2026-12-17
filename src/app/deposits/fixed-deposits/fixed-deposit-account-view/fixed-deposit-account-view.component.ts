@@ -136,6 +136,13 @@ export class FixedDepositAccountViewComponent implements OnInit {
       this.handleBancroCommand('reverseBancroEvent', event);
     }
   }
+  savingsEventStatus(event: any): string {
+    if (event.accountingStatus === 'NOT_REQUIRED' && ![true, 1].includes(event.hasNativeMovements)) {
+      return 'No savings movement required';
+    }
+    return this.eventLabel(event.nativeSyncStatus);
+  }
+
   eventOutcome(event: any): string {
     if (event.eventStatus === 'REVERSED' || ['REVERSED', 'POSTED', 'NOT_REQUIRED'].includes(event.accountingStatus)) {
       return event.accountingLastResult || event.note || 'Completed';

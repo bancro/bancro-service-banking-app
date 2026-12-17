@@ -207,8 +207,7 @@
   <div fxFlexFill>
     <span fxFlex="40%">Repayment strategy: </span>
     <span fxFlex="60%">{{
-      loansAccount.transactionProcessingStrategyCode
-        | find: loansAccountTemplate.transactionProcessingStrategyOptions : "code" : "name"
+      previewRepaymentStrategy
     }}</span>
   </div>
 

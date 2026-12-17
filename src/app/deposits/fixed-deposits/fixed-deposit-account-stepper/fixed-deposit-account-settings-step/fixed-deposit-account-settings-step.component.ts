@@ -57,7 +57,7 @@ export class FixedDepositAccountSettingsStepComponent implements OnInit, OnChang
         'preClosurePenalInterestOnTypeId': this.fixedDepositsAccountProductTemplate.preClosurePenalInterestOnType ? this.fixedDepositsAccountProductTemplate.preClosurePenalInterestOnType.id : ''
       });
       if (this.fixedDepositsAccountProductTemplate.withHoldTax) {
-        this.fixedDepositAccountSettingsForm.addControl('withHoldTax', new UntypedFormControl(false));
+        this.fixedDepositAccountSettingsForm.setControl('withHoldTax', new UntypedFormControl(false));
         this.fixedDepositAccountSettingsForm.get('withHoldTax').valueChanges.subscribe((value: boolean) => {
           if (value) {
             this.fixedDepositAccountSettingsForm.addControl('taxGroupId', new UntypedFormControl({ value: '', disabled: true }));
@@ -66,9 +66,14 @@ export class FixedDepositAccountSettingsStepComponent implements OnInit, OnChang
             this.fixedDepositAccountSettingsForm.removeControl('taxGroupId');
           }
         });
-        this.fixedDepositAccountSettingsForm.get('withHoldTax').patchValue(this.fixedDepositsAccountTemplate.withHoldTax);
+        this.fixedDepositAccountSettingsForm.get('withHoldTax').patchValue(
+          this.fixedDepositsAccountTemplate?.id != null
+            ? this.fixedDepositsAccountTemplate.withHoldTax === true
+            : this.fixedDepositsAccountProductTemplate.withHoldTax === true
+        );
       } else {
         this.fixedDepositAccountSettingsForm.removeControl('withHoldTax');
+        this.fixedDepositAccountSettingsForm.removeControl('taxGroupId');
       }
       this.setOptions();
     }

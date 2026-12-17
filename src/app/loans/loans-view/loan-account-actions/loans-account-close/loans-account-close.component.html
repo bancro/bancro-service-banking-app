@@ -7,6 +7,7 @@
     <form [formGroup]="closeLoanForm" (ngSubmit)="submit()">
 
       <mat-card-content>
+        <p *ngIf="actionError" role="alert">{{ actionError }}</p>
 
         <div fxLayout="column">
 
@@ -30,7 +31,7 @@
 
         <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
           <button type="button" mat-flat-button [routerLink]="['../../general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-          <button mat-flat-button color="primary" [disabled]="!closeLoanForm.valid"
+          <button mat-flat-button color="primary" [disabled]="submitting || !closeLoanForm.valid"
             *mifosxHasPermission="'CLOSE_LOAN'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
         </mat-card-actions>
 

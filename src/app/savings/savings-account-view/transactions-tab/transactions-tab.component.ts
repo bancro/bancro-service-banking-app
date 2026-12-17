@@ -20,7 +20,7 @@ export class TransactionsTabComponent implements OnInit {
   /** Transactions Data */
   transactionsData: any;
   /** Columns to be displayed in transactions table. */
-  displayedColumns: string[] = ['id', 'date', 'transactionType', 'debit', 'credit', 'balance', 'actions'];
+  displayedColumns: string[] = ['id', 'date', 'transactionType', 'debit', 'credit', 'restricted', 'balance', 'actions'];
   /** Data source for transactions table. */
   dataSource: MatTableDataSource<any>;
   @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
@@ -36,8 +36,27 @@ export class TransactionsTabComponent implements OnInit {
               private router: Router) {
     this.route.parent.parent.data.subscribe((data: { savingsAccountData: any }) => {
       this.transactionsData = data.savingsAccountData.transactions?.filter((transaction: any) => !transaction.reversed);
+      this.setLedgerBalances(data.savingsAccountData.summary?.accountBalance);
       this.status = data.savingsAccountData.status.value;
     });
+  }
+
+  /** The legacy runningBalance can include holds. Reconcile ledger rows to the account's posted balance. */
+  private setLedgerBalances(accountBalance: number): void {
+    if (accountBalance == null || !Number.isFinite(Number(accountBalance))) { return; }
+    let balance = Number(accountBalance);
+    const dateKey = (transaction: any) => (transaction.date || []).map((part: number) => String(part).padStart(2, '0')).join('-');
+    const newestFirst = [...(this.transactionsData || [])].sort((a, b) =>
+      dateKey(b).localeCompare(dateKey(a)) || b.id - a.id);
+    const balances = new Map<number, number>();
+    for (const transaction of newestFirst) {
+      balances.set(transaction.id, balance);
+      if (this.isCredit(transaction.transactionType)) { balance -= Number(transaction.amount); }
+      else if (this.isDebit(transaction.transactionType) && !transaction.transactionType.escheat) { balance += Number(transaction.amount); }
+    }
+    this.transactionsData = (this.transactionsData || []).map((transaction: any) => ({
+      ...transaction, ledgerBalance: balances.get(transaction.id)
+    }));
   }
 
   ngOnInit() {
@@ -53,12 +72,24 @@ export class TransactionsTabComponent implements OnInit {
    */
   isDebit(transactionType: any) {
     return transactionType.withdrawal === true || transactionType.feeDeduction === true
-            || transactionType.overdraftInterest === true || transactionType.withholdTax === true;
+            || transactionType.overdraftInterest === true || transactionType.withholdTax === true || transactionType.escheat === true;
   }
 
   /**
    * Checks transaction status.
    */
+  isRestriction(type: any): boolean {
+    return type?.amountHold === true || type?.amountRelease === true;
+  }
+
+  isCredit(type: any): boolean {
+    return type?.deposit === true || type?.interestPosting === true || type?.dividendPayout === true;
+  }
+
+  canRelease(transaction: any): boolean {
+    return transaction.transactionType?.amountHold === true && !transaction.reversed && !transaction.releaseTransactionId;
+  }
+
   checkStatus() {
     if (this.status === 'Active' || this.status === 'Closed' || this.status === 'Transfer in progress' ||
        this.status === 'Transfer on hold' || this.status === 'Premature Closed' || this.status === 'Matured') {
@@ -73,7 +104,8 @@ export class TransactionsTabComponent implements OnInit {
    */
   showTransactions(transactionsData: any) {
     if (transactionsData.transfer) {
-      this.router.navigate([`account-transfers/account-transfers/${transactionsData.transfer.id}`], { relativeTo: this.route });
+      const clientId = this.route.snapshot.pathFromRoot.map((part) => part.paramMap.get('clientId')).find(Boolean);
+      this.router.navigate(['/clients', clientId, 'standing-instructions', 'account-transfers', transactionsData.transfer.id]);
     } else {
       this.router.navigate([transactionsData.id, 'general'], { relativeTo: this.route });
     }

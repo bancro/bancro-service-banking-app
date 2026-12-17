@@ -35,6 +35,17 @@ export class LoansAccountPreviewStepComponent implements OnInit, OnChanges, OnDe
   /** Overdue Charges Displayed Columns */
   overdueChargesDisplayedColumns: string[] = ['name', 'type', 'amount', 'collectedon'];
 
+  get previewRepaymentStrategy(): string {
+    const code = this.loansAccount?.transactionProcessingStrategyCode;
+    const options = [
+      ...(this.loansAccountProductTemplate?.transactionProcessingStrategyOptions || []),
+      ...(this.loansAccountTemplate?.transactionProcessingStrategyOptions || []),
+    ];
+    const selected = options.find((option: any) => option.code === code);
+    return selected?.name || (this.loansAccountProductTemplate?.transactionProcessingStrategyCode === code
+      ? this.loansAccountProductTemplate?.transactionProcessingStrategyName : '') || code || 'Not selected';
+  }
+
   get previewInterestRate(): number | null {
     const value = this.loansAccount?.interestRatePerPeriod;
     return value !== null && value !== undefined && String(value).trim() !== '' && Number.isFinite(Number(value))

@@ -6,6 +6,7 @@ import { LoansService } from 'app/loans/loans.service';
 
 /** Custom Services */
 import { SettingsService } from 'app/settings/settings.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Dates } from 'app/core/utils/dates';
 
 @Component({
@@ -21,6 +22,8 @@ export class LoansAccountCloseComponent implements OnInit {
   closeLoanForm: UntypedFormGroup;
   /** Loan Id */
   loanId: any;
+  submitting = false;
+  actionError = '';
   /** Minimum Date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum Date allowed. */
@@ -38,7 +41,7 @@ export class LoansAccountCloseComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private dateUtils: Dates,
-    private settingsService: SettingsService) {
+    private settingsService: SettingsService, private snackBar: MatSnackBar) {
       this.loanId = this.route.snapshot.params['loanId'];
     }
 
@@ -65,6 +68,7 @@ export class LoansAccountCloseComponent implements OnInit {
    * if successful redirects to view created close.
    */
   submit() {
+    if (this.submitting) { return; }
     if (this.closeLoanForm.invalid) { this.closeLoanForm.markAllAsTouched(); return; }
     const closeLoanFormData = { ...this.closeLoanForm.value };
     const locale = this.settingsService.language.code;
@@ -78,10 +82,34 @@ export class LoansAccountCloseComponent implements OnInit {
       dateFormat,
       locale
     };
+    this.submitting = true;
+    this.actionError = '';
     this.loanService.submitLoanActionButton(this.loanId, data, 'close')
-      .subscribe((response: any) => {
-        this.router.navigate(['../../general'], { relativeTo: this.route });
-    });
+      .subscribe({
+        next: (response: any) => {
+          this.submitting = false;
+          this.snackBar.open(response?.resourceId && !response?.rollbackTransaction ? 'Close loan completed.' : 'Close loan submitted for approval.', 'Close', { duration: 5000 });
+          this.router.navigate(['../../general'], { relativeTo: this.route });
+        },
+        error: (failure: any) => {
+          this.submitting = false;
+          const errors = failure?.error?.errors || [];
+          const latestDate = errors.some((item: any) => item.userMessageGlobalisationCode ===
+            'error.msg.loan.close.loan.must.occur.on.or.after.latest.transaction.date');
+          const outstanding = errors.some((item: any) => item.userMessageGlobalisationCode ===
+            'error.msg.loan.close.loan.has.money.outstanding');
+          const fields = errors.map((item: any) => item.parameterName).filter((field: string) => field && field !== 'id');
+          if (latestDate || outstanding) {
+            this.actionError = 'Loans / Close loan: ' + (latestDate
+              ? 'Closed On — choose a date after the latest transaction date, within the current business date.'
+              : 'Outstanding balance — settle the remaining amount or use an authorised write-off before closing.') +
+              ' Your entries have been retained.';
+            return;
+          }
+          this.actionError = 'Loans / Close loan: Unable to close this account. Check the outstanding balance and closure date' +
+            (fields.length ? ' (' + fields.join(', ') + ')' : '') + '. Your entries have been retained.';
+        }
+      });
   }
 
 }

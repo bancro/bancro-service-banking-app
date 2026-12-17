@@ -62,6 +62,19 @@ describe('Loan booking interest summary', () => {
     component.ngOnChanges();
     fixture.detectChanges();
   });
+  it('shows the selected product repayment strategy even when the generic template has no options', () => {
+    component.loansAccount.transactionProcessingStrategyCode = 'creocore-unique';
+    component.loansAccountProductTemplate.transactionProcessingStrategyOptions = [
+      { code: 'creocore-unique', name: 'Creocore Unique' }
+    ];
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Creocore Unique');
+  });
+  it('keeps an unknown strategy code visible rather than showing an empty summary', () => {
+    component.loansAccount.transactionProcessingStrategyCode = 'custom-strategy';
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('custom-strategy');
+  });
   const content = (selector: string) => fixture.nativeElement.querySelector(selector)?.textContent;
   it('uses the entered rate, its percent sign, period and zero-valued basis enum', () => {
     expect(content('.preview-interest-summary')).toContain('1%');

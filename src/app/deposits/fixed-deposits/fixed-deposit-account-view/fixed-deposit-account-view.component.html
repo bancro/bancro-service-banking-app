@@ -136,11 +136,12 @@
                 <td>{{ displayOriginalInterestRate }}%</td>
               </tr>
               <tr *ngIf="bancroRateChanges.length">
-                <td>Bancro Rate Changes</td>
+                <td>Effective rate schedule</td>
                 <td>
                   <div class="bancro-rate-change-row" *ngFor="let rateChange of bancroRateChanges">
                     <span>{{ resolveRateEffectiveDateText(rateChange) || "Effective date not set" }}</span>
                     <strong>{{ resolveRateValue(rateChange) }}%</strong>
+                    <small>{{ rateChange.reason || "Reason not recorded" }}</small>
                   </div>
                 </td>
               </tr>
@@ -345,13 +346,13 @@
                 #{{ event.id }}<small>{{ event.effectiveDate | dateFormat }}</small>
               </td>
               <td>
-                {{ eventLabel(event.eventType) }}<small *ngIf="event.newMaturityDate">Maturity: {{ event.oldMaturityDate | dateFormat }} → {{ event.newMaturityDate | dateFormat }} · Rate {{ event.newInterestRate | number: '1.2-6' }}%</small><small>{{ eventLabel(event.eventStatus) }}</small>
+                {{ eventLabel(event.eventType) }}<small *ngIf="event.newMaturityDate">Maturity: {{ event.oldMaturityDate | dateFormat }} → {{ event.newMaturityDate | dateFormat }} · Rate {{ event.newInterestRate | number: '1.2-6' }}%</small><small *ngIf="event.eventType === 'changeInterestRate'">Rate: {{ event.oldInterestRate | number: '1.2-6' }}% → {{ event.newInterestRate | number: '1.2-6' }}%</small><small>{{ eventLabel(event.eventStatus) }}</small><small *ngIf="event.note">Reason / note: {{ event.note }}</small>
               </td>
               <td class="number">
                 {{ fixedDepositsAccountData.currency.code }} {{ event.amount | formatNumber: "zero" }}
               </td>
               <td>
-                {{ eventLabel(event.accountingStatus) }}<small>Savings: {{ eventLabel(event.nativeSyncStatus) }}</small
+                {{ event.accountingStatus === "NOT_REQUIRED" ? "No accounting posting required" : eventLabel(event.accountingStatus) }}<small>Savings: {{ savingsEventStatus(event) }}</small
                 ><small>Attempts: {{ event.accountingRetryCount || 0 }}</small>
               </td>
               <td class="event-outcome">

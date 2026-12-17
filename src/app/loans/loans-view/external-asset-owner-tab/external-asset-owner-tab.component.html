@@ -1,3 +1,4 @@
+<p *ngIf="actionError" role="alert">{{ actionError }}</p>
 <div class="tab-container mat-typography">
   <div fxFlexFill *ngIf="existActiveTransfer">
     <h3>Active Asset Transfer</h3>
@@ -15,7 +16,7 @@
     </div>
 
     <div fxFlex="10%" *ngIf="canBeCancelled()" >
-      <button mat-raised-button class="f-right" color="warn" (click)="cancelSaleLoan()" *mifosxHasPermission="'SALE_LOAN'">
+      <button mat-raised-button class="f-right" color="warn" (click)="cancelSaleLoan()" [disabled]="cancelling" *mifosxHasPermission="'CANCEL_ASSET_OWNER_TRANSACTION'">
         <mifosx-bancro-icon icon="trash" class="m-r-10"></mifosx-bancro-icon>Cancel Sell Loan
       </button>
     </div>
@@ -28,6 +29,7 @@
   </div>
 
   <table mat-table mat-sort [dataSource]="loanTransfersData" *ngIf="loanTransfersData.length>0">
+    <caption *ngIf="historyTotal > loanTransfersData.length">Showing the latest {{ loanTransfersData.length }} of {{ historyTotal }} transfer-history records.</caption>
 
     <ng-container matColumnDef="status">
       <th mat-header-cell *matHeaderCellDef> Status </th>

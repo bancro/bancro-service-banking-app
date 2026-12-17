@@ -3,7 +3,7 @@
     <div class="transaction-heading">
       <div>
         <h2>Transaction history</h2>
-        <p>Account movements, receipts and journal entries.</p>
+        <p>Account movements, receipts and journal entries. Holds restrict available funds; they are not credits or debits.</p>
       </div>
       <div class="transaction-actions" *ngIf="checkStatus()">
         <button type="button" class="secondary" [routerLink]="['/accounting', 'journal-entries']">
@@ -40,20 +40,32 @@
         <ng-container matColumnDef="credit">
           <th mat-header-cell class="r-amount" *matHeaderCellDef>Credit</th>
           <td mat-cell class="r-amount" *matCellDef="let transaction">
-            {{ !isDebit(transaction.transactionType) ? (transaction.amount | formatNumber) : "—" }}
+            {{ isCredit(transaction.transactionType) ? (transaction.amount | formatNumber) : "—" }}
           </td>
         </ng-container>
 
-        <ng-container matColumnDef="balance">
-          <th mat-header-cell class="r-amount" *matHeaderCellDef>Balance</th>
+        <ng-container matColumnDef="restricted">
+          <th mat-header-cell class="r-amount" *matHeaderCellDef>Hold / release</th>
           <td mat-cell class="r-amount" *matCellDef="let transaction">
-            {{ transaction.runningBalance | formatNumber }}
+            {{ isRestriction(transaction.transactionType) ? (transaction.amount | formatNumber) : "—" }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="balance">
+          <th mat-header-cell class="r-amount" *matHeaderCellDef>Ledger balance</th>
+          <td mat-cell class="r-amount" *matCellDef="let transaction">
+            {{ isRestriction(transaction.transactionType) || transaction.ledgerBalance == null ? "—" : (transaction.ledgerBalance | formatNumber) }}
           </td>
         </ng-container>
 
         <ng-container matColumnDef="actions">
           <th mat-header-cell class="center" *matHeaderCellDef>Actions</th>
           <td mat-cell class="center" *matCellDef="let transaction">
+            <span *ngIf="canRelease(transaction)">
+              <button type="button" class="account-action-button" *mifosxHasPermission="'RELEASEAMOUNT_SAVINGSACCOUNT'"
+                (click)="routeEdit($event)" [routerLink]="[transaction.id, 'general']" matTooltip="Review and release held amount" aria-label="Review and release held amount">
+                <mifosx-bancro-icon icon="lock-open"></mifosx-bancro-icon>
+              </button>
+            </span>
             <button
               class="account-action-button"
               type="button"

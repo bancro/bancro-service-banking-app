@@ -53,6 +53,12 @@ export function requestErrorMessage(request: HttpRequest<any>, response: HttpErr
   if (/insufficient.*balance|balance.*insufficient/i.test(raw + ' ' + code)) {
     return screen + ' — Transaction amount: The selected account has insufficient available balance. Reduce the amount or choose an eligible funded account.';
   }
+  if (code === 'error.msg.loan.close.loan.must.occur.on.or.after.latest.transaction.date') {
+    return screen + ' — Closed On: Choose a date after the latest transaction date, within the current business date. Your entries have been retained.';
+  }
+  if (code === 'error.msg.loan.close.loan.has.money.outstanding') {
+    return screen + ' — Outstanding balance: Settle the remaining amount or use an authorised write-off before closing.';
+  }
   if (/invalid.*credit|invalid.*debit|invalid.rule/i.test(raw + ' ' + code)) {
     return screen + ' — Accounting rule / Debit and credit accounts: Select accounts allowed by the rule, use the permitted number of lines and balance the debit and credit totals.';
   }

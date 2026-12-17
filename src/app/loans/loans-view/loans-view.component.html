@@ -1,4 +1,5 @@
 <mat-card class="loan-card">
+  <p *ngIf="actionError" role="alert">{{ actionError }}</p>
   <header class="loan-identity">
     <div class="loan-identity-main">
       <span class="loan-avatar"><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon></span>

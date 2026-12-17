@@ -19,6 +19,16 @@ import { animate, state, style, transition, trigger } from '@angular/animations'
 })
 export class FixedDepositAccountPreviewStepComponent implements OnChanges {
   @Input() submissionDisabled = false;
+  @Input() fundingAccounts: any[] = [];
+
+  get fundingAccountLabel(): string {
+    const id = this.fixedDepositAccountData?.linkAccountId;
+    if (id == null) { return 'Not selected'; }
+    const account = this.fundingAccounts.find(item => Number(item.id) === Number(id));
+    return account
+      ? [account.accountNo, account.productName, account.currency?.code].filter(Boolean).join(' · ')
+      : `Account ID ${id}`;
+  }
 
 
   /** Fixed Deposits Account Template */

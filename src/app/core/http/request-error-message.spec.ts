@@ -4,6 +4,14 @@ import { ErrorHandlerInterceptor } from './error-handler.interceptor';
 import { requestErrorMessage } from './request-error-message';
 
 describe('Contextual request errors', () => {
+  it('maps loan closure date errors to the date rather than the backend id field', () => {
+    const text = requestErrorMessage(new HttpRequest('POST', '/loans/4/transactions?command=close', {}),
+      new HttpErrorResponse({ status: 403, error: { errors: [{ parameterName: 'id',
+        userMessageGlobalisationCode: 'error.msg.loan.close.loan.must.occur.on.or.after.latest.transaction.date' }] } }));
+    expect(text).toContain('Loans / Close — Closed On');
+    expect(text).toContain('after the latest transaction date');
+    expect(text).not.toContain('Correct id');
+  });
   it('names savings withdrawal and the amount correction', () => {
     const text = requestErrorMessage(new HttpRequest('POST', '/savingsaccounts/63/transactions?command=withdrawal', { amount: 9999999 }),
       new HttpErrorResponse({ status: 403, error: { errors: [{ defaultUserMessage: 'Insufficient account balance.' }] } }));

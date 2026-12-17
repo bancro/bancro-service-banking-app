@@ -24,7 +24,7 @@
       <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>Edit
     </button>
   </span>
-  <span *ngIf="!transactionData.reversed && transactionData.transactionType.amountHold">
+  <span *ngIf="!transactionData.reversed && !transactionData.releaseTransactionId && transactionData.transactionType.amountHold">
     <button
       mat-raised-button
       color="primary"
@@ -39,12 +39,13 @@
     color="warn"
     *mifosxHasPermission="'UNDOTRANSACTION_SAVINGSACCOUNT'"
     (click)="undoTransaction()"
-    [disabled]="transactionData.reversed"
+    [disabled]="transactionData.reversed || coordinatedMovement"
   >
     <mifosx-bancro-icon icon="undo" class="m-r-10"></mifosx-bancro-icon>Undo
   </button>
 </div>
 
+<p *ngIf="coordinatedMovement" role="status">This movement belongs to a fixed-deposit event. Review and reverse the complete event from the fixed-deposit account.</p>
 <div class="container">
   <mat-card class="shadow-none">
     <mat-card-content>
@@ -82,9 +83,13 @@
         <div fxFlex="50%" class="mat-body-strong">Note</div>
 
         <div fxFlex="50%">
-          {{ transactionData.note }}
+          {{ transactionData.note || transactionData.transfer?.description || "No note recorded" }}
         </div>
 
+        <ng-container *ngIf="transactionData.referenceNumber">
+          <div fxFlex="50%" class="mat-body-strong">Movement reference</div>
+          <div fxFlex="50%">{{ transactionData.referenceNumber }}</div>
+        </ng-container>
         <mifosx-transaction-payment-detail
           *ngIf="transactionData.paymentDetailData"
           [paymentDetailData]="transactionData.paymentDetailData"

@@ -99,6 +99,7 @@
       <mifosx-fixed-deposit-account-preview-step
         [fixedDepositsAccountTemplate]="fixedDepositsAccountAndTemplate"
         [fixedDepositsAccountProductTemplate]="fixedDepositsAccountProductTemplate"
+        [fundingAccounts]="fixedDepositsAccountDetailsStep.fundingSavingsAccountData"
         [fixedDepositAccountData]="fixedDepositAccount" (submit)="submit()">
       </mifosx-fixed-deposit-account-preview-step>
 

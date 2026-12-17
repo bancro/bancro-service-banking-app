@@ -28,7 +28,7 @@
               Current Balance:
               {{recurringDepositsAccountData.currency.code}}&nbsp;{{ recurringDepositsAccountData.summary.accountBalance | formatNumber }}<br />
               Available Balance:
-              {{recurringDepositsAccountData.currency.code}}&nbsp;{{ recurringDepositsAccountData.summary.availableBalance | formatNumber }}<br />
+              {{recurringDepositsAccountData.currency.code}}&nbsp;{{ recurringDepositsAccountData.summary.availableBalance == null ? 'Not available' : (recurringDepositsAccountData.summary.availableBalance | formatNumber) }}<br />
             </span>
           </p>
         </mat-card-subtitle>
@@ -140,7 +140,7 @@
               </td>
             </tr>
             <tr>
-              <td>Withdrwals till Date</td>
+              <td>Withdrawals to date</td>
               <td><span
                   *ngIf="recurringDepositsAccountData.summary.totalWithdrawals">{{recurringDepositsAccountData.currency.code}}&nbsp;{{recurringDepositsAccountData.summary.totalWithdrawals | formatNumber}}</span>
                 <span

@@ -66,6 +66,16 @@ describe('Fixed-deposit account overview', () => {
     fixture = TestBed.createComponent(FixedDepositAccountViewComponent);
     fixture.detectChanges();
   }
+  it('does not describe a non-financial rate change as a pending savings payment', () => {
+    render();
+    const c = fixture.componentInstance;
+    expect(c.savingsEventStatus({ accountingStatus: 'NOT_REQUIRED', nativeSyncStatus: 'PENDING', hasNativeMovements: false }))
+      .toBe('No savings movement required');
+    expect(c.savingsEventStatus({ accountingStatus: 'PENDING', nativeSyncStatus: 'FAILED', hasNativeMovements: true }))
+      .toBe('FAILED');
+    expect(c.savingsEventStatus({ accountingStatus: 'NOT_REQUIRED', nativeSyncStatus: 'PENDING', hasNativeMovements: 1 }))
+      .toBe('PENDING');
+  });
   it('keeps menu buttons focused across updates and opens the selected settlement dialog', async () => {
     service.getBancroDetails.and.returnValue(of({
       capabilities: { allowPrincipalLiquidation: true },
