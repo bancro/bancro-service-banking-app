@@ -6,6 +6,8 @@ const http = require('node:http');
 const tar = require(require.resolve('tar', { paths: [path.dirname(require.resolve('pacote'))] }));
 const WebSocket = require('faye-websocket');
 const Piscina = require('piscina');
+const lodash = require('lodash');
+const AdmZip = require('adm-zip');
 
 async function main() {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'bancro-dependency-check-'));
@@ -14,6 +16,18 @@ async function main() {
   let client;
   const peers = [];
   try {
+    const archive = new AdmZip();
+    archive.addFile('synthetic.txt', Buffer.from('synthetic ZIP content'));
+    assert.equal(new AdmZip(archive.toBuffer()).readAsText('synthetic.txt'), 'synthetic ZIP content');
+    const original = { nested: { value: 42 } };
+    const clone = lodash.cloneDeep(original);
+    clone.nested.value = 1;
+    assert.equal(original.nested.value, 42);
+    const visited = [];
+    lodash.each({ a: 1, b: 2 }, (value, key) => visited.push([key, value]));
+    assert.equal(visited.length, 2);
+    lodash.set({}, '__proto__.bancroSecurityProbe', true);
+    assert.equal({}.bancroSecurityProbe, undefined);
     await fs.mkdir(path.join(root, 'extracted'));
     await fs.writeFile(path.join(root, 'sample.txt'), 'synthetic archive content');
     await tar.c({ cwd: root, file: path.join(root, 'sample.tgz'), gzip: true }, ['sample.txt']);
@@ -38,7 +52,7 @@ async function main() {
         try { assert.equal(event.data, 'synthetic echo'); resolve(); } catch (error) { reject(error); }
       });
     });
-    console.log('PASS: tar archive round-trip, Piscina worker, faye WebSocket handshake and echo.');
+    console.log('PASS: ZIP/tar round-trips, lodash clone/iteration/prototype guard, Piscina worker, faye WebSocket echo.');
   } finally {
     if (client) client.close();
     peers.forEach(peer => peer.close());

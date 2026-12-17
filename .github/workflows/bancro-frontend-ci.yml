@@ -34,6 +34,10 @@ jobs:
       - run: npm run test:authenticator
       - run: npm run test:joint
       - run: npm run test:data-forms
+      - name: Check patched dependency compatibility
+        run: |
+          node scripts/check-multipart-security.cjs
+          node scripts/check-critical-dependencies.cjs
       - run: npm run test:ci
       - if: always() && steps.dependencies.outcome == 'success'
         run: npm run build
