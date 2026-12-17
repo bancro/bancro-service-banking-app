@@ -124,5 +124,10 @@
   "engines": {
     "node": "^24.x || ^26.x",
     "npm": ">= 8.11.0"
+  },
+  "overrides": {
+    "request": {
+      "form-data": "2.5.7"
+    }
   }
 }
