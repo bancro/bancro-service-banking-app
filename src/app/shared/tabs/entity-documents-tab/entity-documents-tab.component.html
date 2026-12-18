@@ -1,15 +1,7 @@
-<div class="tab-container mat-typography">
-  <div fxLayout="row" fxLayoutAlign="start center" class="mb-5">
-    <h3 fxFlex="90%">Documents</h3>
-
-    <div fxFlex="10%" *mifosxHasPermission="'CREATE_DOCUMENT'">
-      <button mat-raised-button class="f-right" color="primary" (click)="uploadDocument()">
-        <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>Add
-      </button>
-    </div>
-  </div>
-
-  <div class="border overflow-hidden rounded-lg border-[#DFE5EC]">
+<div class="tab-container mat-typography bc-account-tab">
+<header class="bc-tab-heading"><div><h2>Documents</h2><p>Keep supporting records together and download them when needed.</p></div><button type="button" class="bc-tab-button" *mifosxHasPermission="'CREATE_DOCUMENT'" (click)="uploadDocument()"><mifosx-bancro-icon icon="upload" aria-hidden="true"></mifosx-bancro-icon>Upload document</button></header>
+<p class="bc-tab-feedback" role="status" *ngIf="notice">{{notice}}</p><p class="bc-tab-feedback bc-tab-error" role="alert" *ngIf="error">{{error}}</p>
+  <div class="bc-tab-table-scroll">
     <table class="border-none" mat-table #documentsTable [dataSource]="dataSource" matSort>
       <ng-container matColumnDef="name">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
@@ -33,7 +25,7 @@
             class="document-action-button"
             mat-raised-button
             color="primary"
-            (click)="downloadDocument(document.id)"
+            aria-label="Download document" matTooltip="Download document" (click)="downloadDocument(document.id)"
           >
             <mifosx-bancro-icon icon="cloud-download-alt"></mifosx-bancro-icon>
           </button>
@@ -41,7 +33,7 @@
             class="document-action-button"
             mat-raised-button
             color="warn"
-            (click)="deleteDocument(document.id, document.name)"
+            *mifosxHasPermission="'DELETE_DOCUMENT'" aria-label="Delete document" matTooltip="Delete document" (click)="deleteDocument(document.id, document.name)"
           >
             <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
           </button>
@@ -50,7 +42,7 @@
 
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
       <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-    </table>
+    </table><div class="bc-tab-empty" *ngIf="!dataSource?.data?.length" role="status"><mifosx-bancro-icon icon="folder-open" aria-hidden="true"></mifosx-bancro-icon><h3>No documents uploaded</h3><p>Use Upload document to add a supporting record.</p></div>
   </div>
   <mifosx-pagination
     *ngIf="entityDocuments && entityDocuments.length > 10"

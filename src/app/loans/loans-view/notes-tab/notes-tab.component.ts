@@ -1,3 +1,4 @@
+import { tap } from 'rxjs/operators';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
@@ -33,14 +34,14 @@ export class NotesTabComponent implements OnInit {
   ngOnInit() {}
 
   addNote = (noteContent: any) => {
-    this.loansService.createLoanNote(this.entityId, noteContent).subscribe((response: any) => {
+    return this.loansService.createLoanNote(this.entityId, noteContent).pipe(tap((response: any) => {
       this.entityNotes.push({
         id: response.resourceId,
         createdByUsername: this.username,
         createdOn: new Date(),
         note: noteContent.note,
       });
-    });
+    }));
   }
 
   editNote = (noteId: string, noteContent: any, index: number) => {

@@ -56,6 +56,21 @@ export function standingInstructionTests(componentType: any, serviceType: any, r
     expect(listing.getStandingInstructions.calls.count()).toBe(1);
   });
 
+  it('labels due-based transfers and missing end dates without broken separators', () => {
+    component.dataSource.data = [{ ...row, instructionType: { value: 'Dues' }, amount: null, validTill: null }];
+    fixture.detectChanges();
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain('Amount due');
+    expect(text).toContain('No end date');
+    expect(text).not.toContain('Dues/');
+  });
+
+  it('provides an explicit empty state', () => {
+    component.dataSource.data = [];
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('No standing instructions');
+  });
+
   it('prevents a duplicate delete and reloads only after confirmation from the service', () => {
     dialog.open.and.returnValue({ afterClosed: () => of({ delete: true }) });
     component.deleteStandingInstruction(27); component.deleteStandingInstruction(27);

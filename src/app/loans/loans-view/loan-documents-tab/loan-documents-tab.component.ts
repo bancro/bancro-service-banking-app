@@ -68,7 +68,7 @@ export class LoanDocumentsTabComponent implements OnInit {
   }
 
   deleteDocument(documentId: any) {
-    this.loansService.deleteLoanDocument(this.entityId, documentId).subscribe((res: any) => {});
+    return this.loansService.deleteLoanDocument(this.entityId, documentId);
   }
 
 }

@@ -1,0 +1,292 @@
+body .bc-account-tab.tab-container {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e8e4f0;
+  border-radius: 16px;
+  color: #302a40;
+
+  .bc-tab-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 22px 24px;
+    border-bottom: 1px solid #eeebf4;
+  }
+
+  .bc-tab-heading h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 18px;
+    font-weight: 650;
+    line-height: 1.4;
+  }
+
+  .bc-tab-heading h2::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    background: #9250f0;
+  }
+
+  .bc-tab-heading p {
+    margin: 6px 0 0;
+    color: #777086;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .bc-tab-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+  }
+
+  th,
+  td {
+    padding: 14px 20px;
+    vertical-align: middle;
+    border-bottom: 1px solid #eeebf4;
+  }
+
+  th {
+    background: #faf8fe;
+    color: #777086;
+    font-weight: 500;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  td {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .r-amount {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mat-column-actions {
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  .account-action-button,
+  .document-action-button {
+    min-width: 36px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    margin: 0 0 0 6px;
+    line-height: 36px;
+    border-radius: 9px;
+    box-shadow: none;
+  }
+
+  .bc-tab-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 42px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 10px;
+    background: #7544e9;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .bc-tab-button:disabled {
+    background: #eeeaf4;
+    color: #8b829b;
+    cursor: not-allowed;
+  }
+
+  .bc-tab-button:focus-visible {
+    outline: 2px solid #7544e9;
+    outline-offset: 3px;
+  }
+
+  .bc-tab-empty {
+    padding: 36px 24px;
+    text-align: center;
+    color: #777086;
+  }
+
+  .bc-tab-empty > mifosx-bancro-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #f3edff;
+    color: #7544e9;
+    margin-bottom: 12px;
+  }
+
+  .bc-tab-empty h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #302a40;
+  }
+
+  .bc-tab-empty p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .bc-instruction-kind,
+  .bc-cell-secondary {
+    display: block;
+    color: #777086;
+    font-size: 12px;
+  }
+
+  .bc-tab-feedback {
+    margin: 16px 24px;
+    padding: 12px;
+    background: #f4efff;
+    border-radius: 9px;
+  }
+
+  .bc-tab-error {
+    background: #fff1f4;
+    color: #9b2345;
+  }
+
+  .bc-note-composer {
+    display: grid;
+    gap: 10px;
+    padding: 20px 24px;
+    border-bottom: 1px solid #eeebf4;
+  }
+
+  .bc-note-composer[hidden] {
+    display: none;
+  }
+
+  .bc-note-composer label {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .bc-note-composer textarea {
+    box-sizing: border-box;
+    width: 100%;
+    resize: vertical;
+    min-height: 80px;
+    padding: 12px;
+    border: 1px solid #ded7ec;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 13px;
+    color: inherit;
+  }
+
+  .bc-note-composer textarea:focus {
+    outline: 2px solid #b49af2;
+    outline-offset: 1px;
+  }
+
+  .bc-note-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .bc-note-footer > span {
+    color: #777086;
+    font-size: 12px;
+  }
+
+  .bc-notes-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .bc-notes-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px 24px;
+    border-bottom: 1px solid #eeebf4;
+  }
+
+  .bc-note-symbol {
+    color: #7544e9;
+    background: #f3edff;
+    border-radius: 9px;
+    padding: 10px;
+  }
+
+  .bc-note-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .bc-note-content p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin: 0 0 6px;
+  }
+
+  .bc-note-content > span {
+    font-size: 12px;
+    color: #777086;
+  }
+
+  .bc-tab-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  @media (max-width: 640px) {
+    .bc-tab-heading,
+    .bc-note-composer,
+    .bc-notes-list li {
+      padding: 16px;
+    }
+
+    .bc-notes-list li {
+      flex-wrap: wrap;
+    }
+
+    .bc-note-content {
+      flex-basis: calc(100% - 60px);
+    }
+
+    .bc-notes-list .bc-tab-actions {
+      margin-left: auto;
+    }
+  }
+}

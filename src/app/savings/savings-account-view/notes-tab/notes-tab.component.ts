@@ -1,3 +1,4 @@
+import { tap } from 'rxjs/operators';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
@@ -29,14 +30,14 @@ export class NotesTabComponent implements OnInit {
   ngOnInit() {}
 
   addNote = (noteContent: any) => {
-    this.savingsService.createSavingsNote(this.entityId, noteContent).subscribe((response: any) => {
+    return this.savingsService.createSavingsNote(this.entityId, noteContent).pipe(tap((response: any) => {
       this.entityNotes.push({
         id: response.resourceId,
         createdByUsername: this.username,
         createdOn: new Date(),
         note: noteContent.note,
       });
-    });
+    }));
   }
 
   editNote = (noteId: string, noteContent: any, index: number) => {

@@ -65,7 +65,7 @@ export class SavingsDocumentsTabComponent implements OnInit {
   }
 
   deleteDocument(documentId: any) {
-    this.savingsService.deleteSavingsDocument(this.entityId, documentId).subscribe((res: any) => {});
+    return this.savingsService.deleteSavingsDocument(this.entityId, documentId);
   }
 
 }
