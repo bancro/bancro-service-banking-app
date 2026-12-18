@@ -161,6 +161,12 @@
                     >
                   </dl>
                 </section>
+                <section class="custom-entry" *ngFor="let address of row.payload.address; let index = index">
+                  <strong>Address {{ index + 1 }}</strong>
+                  <dl class="review-fields">
+                    <ng-container *ngFor="let field of reviewFields(address)"><dt>{{ field.label }}</dt><dd>{{ field.value }}</dd></ng-container>
+                  </dl>
+                </section>
               </details>
             </td>
             <td>{{ row.status }}</td>
