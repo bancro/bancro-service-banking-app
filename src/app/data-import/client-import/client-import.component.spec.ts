@@ -84,4 +84,10 @@ describe("ClientImportComponent", () => {
   it("exports quoted CSV values without interpreting spreadsheet formulas", () => {
     expect(ClientImportComponent.csv([["=1+1", 'a,"b', null]])).toBe('\uFEFF"\'=1+1","a,""b",""');
   });
+  it("keeps repeated addresses separate from the customer summary", () => {
+    expect(component.reviewFields({ firstname: "Synthetic", address: [{ addressLine1: "One" }, { addressLine1: "Two" }] }))
+      .toEqual([{ label: "Firstname", value: "Synthetic" }]);
+    expect(component.reviewFields({ addressLine1: "One", locale: "en" }))
+      .toEqual([{ label: "Address Line1", value: "One" }]);
+  });
 });

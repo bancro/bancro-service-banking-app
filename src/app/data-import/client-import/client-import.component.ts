@@ -199,7 +199,7 @@ export class ClientImportComponent implements OnInit, OnDestroy {
   reviewFields(payload: any): { label: string; value: any }[] {
     const fields: { label: string; value: any }[] = [];
     Object.entries(payload || {}).forEach(([key, value]) => {
-      if (["datatables", "locale", "dateFormat", "dateTimeFormat"].includes(key)) return;
+      if (["datatables", "address", "locale", "dateFormat", "dateTimeFormat"].includes(key)) return;
       if (value && typeof value === "object") fields.push(...this.reviewFields(value));
       else
         fields.push({
