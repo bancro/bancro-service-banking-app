@@ -1,4 +1,5 @@
 import { FormImportComponent } from './form-import/form-import.component';
+import { ClientImportComponent } from './client-import/client-import.component';
 import { NgModule } from '@angular/core';
 import { DataImportRoutingModule } from './data-import-routing.module';
 import { DataImportComponent } from './data-import.component';
@@ -9,7 +10,7 @@ import { FormsModule } from '@angular/forms'; // <-- Import FormsModule here
 
 @NgModule({
   imports: [SharedModule, PipesModule, DirectivesModule, DataImportRoutingModule, FormsModule],
-  declarations: [DataImportComponent, FormImportComponent],
+  declarations: [DataImportComponent, FormImportComponent, ClientImportComponent],
   providers: [],
 })
 export class DataImportModule {}
