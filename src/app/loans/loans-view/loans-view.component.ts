@@ -1,6 +1,7 @@
 /** Angular Imports */
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
 
 /** Custom Services */
@@ -42,11 +43,13 @@ export class LoansViewComponent implements OnInit {
   disburseTransactionNo = 0;
 
   loanStatus: LoanStatus;
+  recovering = false;
+  actionError = '';
 
   constructor(private route: ActivatedRoute,
               private router: Router,
               public loansService: LoansService,
-              public dialog: MatDialog) {
+              public dialog: MatDialog, private snackBar: MatSnackBar) {
     this.route.data.subscribe((data: { loanDetailsData: any, loanDatatables: any, loanArrearsDelinquencyConfig: any}) => {
       this.loanDetailsData = data.loanDetailsData;
       this.loanDatatables = data.loanDatatables;
@@ -111,7 +114,7 @@ export class LoansViewComponent implements OnInit {
       if (this.loanDetailsData.canDisburse || this.loanDetailsData.multiDisburseLoan) {
         this.buttonConfig.addButton({
           name: 'Disburse',
-          icon: 'hand-holding-usd',
+          icon: 'arrow-right',
           taskPermissionName: 'DISBURSE_LOAN'
         });
       }
@@ -184,13 +187,24 @@ export class LoansViewComponent implements OnInit {
    * Recover from guarantor action
    */
   private recoverFromGuarantor() {
+    if (this.recovering) { return; }
     const recoverFromGuarantorDialogRef = this.dialog.open(ConfirmationDialogComponent, {
       data: { heading: 'Recover from Guarantor', dialogContext: 'Are you sure you want recover from Guarantor', type: 'Mild' }
     });
     recoverFromGuarantorDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
-        this.loansService.loanActionButtons(this.loanId, 'recoverGuarantees').subscribe(() => {
-          this.reload();
+      if (response?.confirm && !this.recovering) {
+        this.recovering = true;
+        this.actionError = '';
+        this.loansService.loanActionButtons(this.loanId, 'recoverGuarantees').subscribe({
+          next: (result: any) => {
+            this.recovering = false;
+            this.snackBar.open(result?.resourceId && !result?.rollbackTransaction ? 'Guarantor recovery completed. Review the loan transactions.' : 'Guarantor recovery submitted for approval.', 'Close', { duration: 6000 });
+            this.reload();
+          },
+          error: () => {
+            this.recovering = false;
+            this.actionError = 'Loans / Recover from guarantor: Recovery could not be completed. Check the loan status, outstanding balance and available guarantor funds before trying again.';
+          }
         });
       }
     });

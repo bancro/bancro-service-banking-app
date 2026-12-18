@@ -13,7 +13,7 @@
     </div>
   
     <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_CASHIERS_FOR_TELLER'">
-      <fa-icon icon="plus" class="m-r-10"></fa-icon>
+      <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
       New Cashier
     </button>
   
@@ -61,7 +61,7 @@
 
     </table>
 
-    <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+    <mifosx-pagination [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mifosx-pagination>
 
   </div>
 

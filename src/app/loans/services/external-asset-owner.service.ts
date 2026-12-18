@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -39,7 +40,13 @@ export class ExternalAssetOwnerService {
    */
   retrieveExternalAssetOwnerTransfers(loanId: string): Observable<any> {
     const httpParams = new HttpParams().set('loanId', loanId);
-    return this.http.get(`${this.basePath}/transfers`, { params: httpParams });
+    // The backend sorts ascending and uses offset as a page index. Actions must use the latest page.
+    return this.http.get<any>(`${this.basePath}/transfers`, { params: httpParams }).pipe(switchMap(page => {
+      const lastPage = Math.max(0, (page.totalPages || 1) - 1);
+      return lastPage === 0 ? of(page) : this.http.get(`${this.basePath}/transfers`, {
+        params: httpParams.set('offset', String(lastPage))
+      });
+    }));
   }
 
   /**

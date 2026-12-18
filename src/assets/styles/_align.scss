@@ -17,21 +17,26 @@
   vertical-align: super;
 }
 
-.r-amount {
-  text-align: right !important;
-  padding-right: 5px !important;
+.r-amount,
+.mat-cell.r-amount,
+.mat-footer-cell.r-amount {
+  text-align: right;
+  padding-right: 5px;
 }
 
-.left {
-  text-align: left !important;
+.left,
+.mat-cell.left {
+  text-align: left;
 }
 
-.right {
-  text-align: right !important;
+.right,
+.mat-cell.right {
+  text-align: right;
 }
 
-.center {
-  text-align: center !important;
+.center,
+.mat-cell.center {
+  text-align: center;
 }
 
 .amount-plus {

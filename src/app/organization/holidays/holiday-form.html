@@ -1,0 +1,241 @@
+<section class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION / HOLIDAY CALENDAR</p>
+      <h1>{{title}}<span>.</span></h1>
+      <p class="bc-subtitle">Plan office holidays and review how scheduled repayments should move.</p>
+    </div>
+    <div class="holiday-actions">
+      <button type="button" class="bc-button bc-button-secondary" [disabled]="pending||confirming" (click)="back()">
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Holiday directory
+      </button>
+      <button
+        type="button"
+        *ngIf="mode!=='create'"
+        class="bc-button bc-button-secondary"
+        [disabled]="pending||confirming||loading||(dirty&&!uncertain&&!notice)"
+        (click)="refresh()"
+      >
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
+      </button>
+      <button
+        type="button"
+        *ngIf="mode==='view'&&canSave"
+        class="bc-button bc-button-primary"
+        [disabled]="locked"
+        (click)="edit()"
+      >
+        <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit holiday
+      </button>
+    </div>
+  </header>
+  <p role="alert" class="bc-alert" *ngIf="error">{{error}}</p>
+  <p role="status" class="holiday-notice" *ngIf="notice">{{notice}}</p>
+  <p role="status" *ngIf="loading">Loading holiday…</p>
+  <section class="bc-panel" *ngIf="loaded">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>{{mode==='view'?'Holiday details':'Holiday information'}}</h2>
+        <p>{{mode==='view'?'Saved calendar configuration':'Required fields are marked with an asterisk.'}}</p>
+      </div>
+      <span class="bc-status" *ngIf="mode!=='create'">{{holiday.status.value}}</span>
+    </div>
+    <dl class="holiday-fields" *ngIf="mode==='view'">
+      <div>
+        <dt>Holiday name</dt>
+        <dd>{{saved.name}}</dd>
+      </div>
+      <div>
+        <dt>Description</dt>
+        <dd>{{saved.description||'Not provided'}}</dd>
+      </div>
+      <div>
+        <dt>From</dt>
+        <dd>{{saved.fromDate}}</dd>
+      </div>
+      <div>
+        <dt>Through</dt>
+        <dd>{{saved.toDate}}</dd>
+      </div>
+      <div>
+        <dt>Repayment handling</dt>
+        <dd>{{scheduleLabel(saved.reschedulingType)}}</dd>
+      </div>
+      <div *ngIf="saved.reschedulingType===2">
+        <dt>Rescheduled to</dt>
+        <dd>{{saved.repaymentsRescheduledTo}}</dd>
+      </div>
+    </dl>
+    <div class="holiday-footer" *ngIf="mode==='view'">
+      <p *ngIf="holiday.status.id===100">Pending activation. Review the dates before making this holiday active.</p>
+      <div class="holiday-actions">
+        <button
+          type="button"
+          *ngIf="canActivate"
+          class="bc-button bc-button-primary"
+          [disabled]="locked"
+          (click)="review(reviewDialog,'activate')"
+        >
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Activate holiday</button
+        ><button
+          type="button"
+          *ngIf="canDelete"
+          class="bc-button bc-button-secondary"
+          [disabled]="locked"
+          (click)="review(reviewDialog,'delete')"
+        >
+          <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Delete holiday
+        </button>
+      </div>
+    </div>
+    <form *ngIf="mode!=='view'" (ngSubmit)="review(reviewDialog)" novalidate>
+      <fieldset class="holiday-fields" [disabled]="locked||!canSave">
+        <label class="bc-field"
+          >Holiday name *<input
+            class="bc-input"
+            name="name"
+            required
+            maxlength="100"
+            [(ngModel)]="draft.name"
+            (blur)="touched=true"
+          /><small class="bc-alert" *ngIf="touched&&!normalized.name">Enter a holiday name.</small></label
+        >
+        <label class="bc-field"
+          >Description<textarea
+            class="bc-input"
+            name="description"
+            rows="2"
+            maxlength="100"
+            [(ngModel)]="draft.description"
+          ></textarea
+          ><small>Optional, up to 100 characters.</small></label
+        >
+        <label class="bc-field"
+          >From date *<input
+            class="bc-input"
+            name="fromDate"
+            type="date"
+            required
+            [disabled]="!scheduleEditable"
+            [(ngModel)]="draft.fromDate"
+            (blur)="touched=true"
+        /></label>
+        <label class="bc-field"
+          >Through date *<input
+            class="bc-input"
+            name="toDate"
+            type="date"
+            required
+            [min]="draft.fromDate"
+            [disabled]="!scheduleEditable"
+            [(ngModel)]="draft.toDate"
+            (blur)="touched=true"
+        /></label>
+        <label class="bc-field"
+          >Repayment handling *<select
+            class="bc-input"
+            name="reschedulingType"
+            required
+            [disabled]="!scheduleEditable"
+            [(ngModel)]="draft.reschedulingType"
+          >
+            <option [ngValue]="null">Choose a schedule</option>
+            <option *ngFor="let type of schedulingTypes" [ngValue]="type.id">{{type.value}}</option>
+          </select></label
+        >
+        <label class="bc-field" *ngIf="draft.reschedulingType===2"
+          >Rescheduled repayment date *<input
+            class="bc-input"
+            name="repaymentsRescheduledTo"
+            type="date"
+            required
+            [disabled]="!scheduleEditable"
+            [(ngModel)]="draft.repaymentsRescheduledTo"
+            (blur)="touched=true"
+          /><small>Choose a working day outside the holiday, within 30 days before or after it.</small></label
+        >
+      </fieldset>
+      <div class="holiday-offices-section">
+        <p class="bc-alert" role="alert" *ngIf="touched&&!validSchedule">
+          Check the holiday date range and repayment date.
+        </p>
+        <p *ngIf="!scheduleEditable">
+          Dates and repayment handling are fixed after activation. You can update the name and description.
+        </p>
+      </div>
+      <div class="holiday-offices-section" *ngIf="mode==='create'">
+        <h2>Offices</h2>
+        <p>Choose each office this holiday applies to. Parent offices do not automatically select their branches.</p>
+        <label class="bc-field"
+          >Search offices<input type="search" class="bc-input" name="officeSearch" [(ngModel)]="officeSearch"
+        /></label>
+        <p>{{draft.officeIds.length}} selected offices</p>
+        <div class="holiday-offices">
+          <label class="holiday-check" *ngFor="let office of visibleOffices"
+            ><input
+              type="checkbox"
+              [checked]="draft.officeIds.includes(office.id)"
+              [disabled]="locked||!canSave"
+              (change)="toggleOffice(office.id,$event.target.checked)"
+            />{{office.name}}</label
+          >
+          <p *ngIf="!visibleOffices.length">No matching offices.</p>
+        </div>
+      </div>
+      <div class="holiday-footer">
+        <p *ngIf="!canSave">You have read-only access to this holiday.</p>
+        <div class="holiday-actions">
+          <button type="button" class="bc-button bc-button-secondary" [disabled]="locked||!dirty" (click)="discard()">
+            <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon>Discard changes</button
+          ><button type="submit" class="bc-button bc-button-primary" [disabled]="locked||!canSave||!valid||!dirty">
+            <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Review holiday
+          </button>
+        </div>
+      </div>
+    </form>
+  </section>
+</section>
+<ng-template #reviewDialog
+  ><div class="holiday-dialog">
+    <h2>{{action==='save'?'Review holiday details':action==='activate'?'Activate holiday':'Delete holiday'}}</h2>
+    <dl class="holiday-fields">
+      <div>
+        <dt>Holiday</dt>
+        <dd>{{normalized.name}}</dd>
+      </div>
+      <div>
+        <dt>Date range</dt>
+        <dd>{{draft.fromDate}} — {{draft.toDate}}</dd>
+      </div>
+      <div>
+        <dt>Repayment handling</dt>
+        <dd>{{scheduleLabel(draft.reschedulingType)}}</dd>
+      </div>
+      <div *ngIf="draft.reschedulingType===2">
+        <dt>Rescheduled to</dt>
+        <dd>{{draft.repaymentsRescheduledTo}}</dd>
+      </div>
+      <div *ngIf="mode==='create'">
+        <dt>Selected offices</dt>
+        <dd>{{selectedOfficeNames}}</dd>
+      </div>
+      <div>
+        <dt>Description</dt>
+        <dd>{{normalized.description||'Not provided'}}</dd>
+      </div>
+    </dl>
+    <p *ngIf="action==='activate'">
+      Activation makes this holiday available to repayment rescheduling. Its dates cannot be edited after activation.
+    </p>
+    <p *ngIf="action==='delete'">This removes the holiday from the usable calendar.</p>
+    <p *ngIf="action==='save'&&mode==='create'">The holiday is created pending activation.</p>
+    <div class="holiday-footer">
+      <button type="button" class="bc-button bc-button-secondary" (click)="closeReview(false)">
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>{{action==='save'?'Keep editing':'Cancel'}}</button
+      ><button type="button" class="bc-button bc-button-primary" (click)="closeReview(true)">
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{action==='save'?(mode==='create'?'Create holiday':'Save
+        changes'):action==='activate'?'Activate holiday':'Delete holiday'}}
+      </button>
+    </div>
+  </div></ng-template
+>

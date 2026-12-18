@@ -1,0 +1,206 @@
+@import "../../../../assets/styles/bancro-admin-workspace";
+
+.bc-panel + .bc-panel {
+  margin-top: 24px;
+}
+
+.cashier-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  border: 0;
+  padding: 0 24px 24px;
+  margin: 0;
+  min-width: 0;
+}
+
+.cashier-fields small,
+.bc-table small {
+  color: var(--bancro-muted);
+  display: block;
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.cashier-fields .bc-field {
+  align-content: start;
+}
+
+.cashier-fields .bc-input {
+  height: 44px;
+}
+
+.cashier-footer {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 18px 24px;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.cashier-footer label,
+.cashier-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.cashier-footer select {
+  width: 80px;
+}
+
+.cashier-hint,
+.cashier-stale {
+  margin: 0 24px 20px;
+  color: var(--bancro-muted);
+}
+
+.cashier-stale {
+  padding: 14px;
+  background: #f2ecfd;
+  border-radius: 10px;
+}
+
+.cashier-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cashier-status {
+  padding: 5px 9px;
+  background: #f2ecfd;
+  border-radius: 7px;
+}
+
+.cashier-status.failed {
+  color: #a42d43;
+  background: #fcebf0;
+}
+
+.cashier-empty {
+  text-align: center;
+  padding: 30px;
+}
+
+.cashier-dialog {
+  padding: 6px;
+  max-height: 75vh;
+  overflow: auto;
+}
+
+.cashier-dialog h2 {
+  font-size: 22px;
+  margin: 0 0 18px;
+}
+
+.cashier-dialog dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+  margin: 24px 0;
+}
+
+.cashier-dialog dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.cashier-dialog dt {
+  color: var(--bancro-muted);
+}
+
+.cashier-message {
+  white-space: pre-wrap;
+}
+
+@media (max-width: 1000px) {
+  .cashier-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 550px) {
+  .cashier-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cashier-dialog dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+.cashier-search-field {
+  grid-column: 1 / -1;
+}
+
+.cashier-notice {
+  margin: 20px 0;
+  padding: 16px;
+  background: #f2ecfd;
+  border-radius: 12px;
+}
+
+.cashier-actions {
+  flex-wrap: wrap;
+}
+
+.cashier-status.pending {
+  color: #8b6513;
+  background: #fff4d8;
+}
+
+.cashier-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  grid-column: 1 / -1;
+}
+
+.cashier-time {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  grid-column: 1 / -1;
+}
+
+.cashier-time small {
+  grid-column: 1 / -1;
+}
+
+.cashier-details {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr);
+  gap: 20px;
+  padding: 0 24px 24px;
+}
+
+.cashier-details dt {
+  color: var(--bancro-muted);
+}
+
+.cashier-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.cashier-sort {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 550px) {
+  .cashier-fields,
+  .cashier-time,
+  .cashier-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

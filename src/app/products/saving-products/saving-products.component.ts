@@ -12,10 +12,9 @@ import { ConfigurationWizardService } from '../../configuration-wizard/configura
 @Component({
   selector: 'mifosx-saving-products',
   templateUrl: './saving-products.component.html',
-  styleUrls: ['./saving-products.component.scss']
+  styleUrls: ['./saving-products.component.scss'],
 })
 export class SavingProductsComponent implements OnInit, AfterViewInit {
-
   savingProductsData: any;
   displayedColumns: string[] = ['name', 'shortName'];
   dataSource: MatTableDataSource<any>;
@@ -38,10 +37,12 @@ export class SavingProductsComponent implements OnInit, AfterViewInit {
    * @param {ConfigurationWizardService} configurationWizardService ConfigurationWizard Service.
    * @param {PopoverService} popoverService PopoverService.
    */
-  constructor(private route: ActivatedRoute,
-              private router: Router,
-              private configurationWizardService: ConfigurationWizardService,
-              private popoverService: PopoverService) {
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private configurationWizardService: ConfigurationWizardService,
+    private popoverService: PopoverService,
+  ) {
     this.route.data.subscribe((data: { savingProducts: any }) => {
       this.savingProductsData = data.savingProducts;
     });
@@ -55,6 +56,7 @@ export class SavingProductsComponent implements OnInit, AfterViewInit {
 
   applyFilter(filterValue: string) {
     this.dataSource.filter = filterValue.trim().toLowerCase();
+    this.dataSource.paginator?.firstPage();
   }
 
   /**
@@ -81,7 +83,12 @@ export class SavingProductsComponent implements OnInit, AfterViewInit {
    * @param position String.
    * @param backdrop Boolean.
    */
-  showPopover(template: TemplateRef<any>, target: HTMLElement | ElementRef<any>, position: string, backdrop: boolean): void {
+  showPopover(
+    template: TemplateRef<any>,
+    target: HTMLElement | ElementRef<any>,
+    position: string,
+    backdrop: boolean,
+  ): void {
     setTimeout(() => this.popoverService.open(template, target, position, backdrop, {}), 200);
   }
 

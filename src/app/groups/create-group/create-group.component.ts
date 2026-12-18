@@ -7,6 +7,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { GroupsService } from '../groups.service';
 import { ClientsService } from '../../clients/clients.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { AlertService } from 'app/core/alert/alert.service';
 import { Dates } from 'app/core/utils/dates';
 
 /**
@@ -15,10 +16,12 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-create-group',
   templateUrl: './create-group.component.html',
-  styleUrls: ['./create-group.component.scss']
+  styleUrls: ['./create-group.component.scss'],
 })
 export class CreateGroupComponent implements OnInit, AfterViewInit {
-
+  submitting = false;
+  submitNotice = '';
+  submitError = '';
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum date allowed. */
@@ -46,14 +49,17 @@ export class CreateGroupComponent implements OnInit, AfterViewInit {
    * @param {Dates} dateUtils Date Utils to format date.
    * @param {SettingsService} settingsService SettingsService
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private route: ActivatedRoute,
-              private router: Router,
-              private clientsService: ClientsService,
-              private groupService: GroupsService,
-              private dateUtils: Dates,
-              private settingsService: SettingsService) {
-    this.route.data.subscribe( (data: {offices: any} ) => {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private route: ActivatedRoute,
+    private router: Router,
+    private clientsService: ClientsService,
+    private groupService: GroupsService,
+    private dateUtils: Dates,
+    private settingsService: SettingsService,
+    private alerts: AlertService,
+  ) {
+    this.route.data.subscribe((data: { offices: any }) => {
       this.officeData = data.offices;
     });
   }
@@ -70,12 +76,13 @@ export class CreateGroupComponent implements OnInit, AfterViewInit {
    * Subscribes to Clients search filter:
    */
   ngAfterViewInit() {
-    this.clientChoice.valueChanges.subscribe( (value: string) => {
+    this.clientChoice.valueChanges.subscribe((value: string) => {
       if (value.length >= 2) {
-        this.clientsService.getFilteredClients('displayName', 'ASC', true, value, this.groupForm.get('officeId').value)
-        .subscribe( (data: any) => {
-          this.clientsData = data.pageItems;
-        });
+        this.clientsService
+          .getFilteredClients('displayName', 'ASC', true, value, this.groupForm.get('officeId').value)
+          .subscribe((data: any) => {
+            this.clientsData = data.pageItems;
+          });
       }
     });
   }
@@ -85,12 +92,12 @@ export class CreateGroupComponent implements OnInit, AfterViewInit {
    */
   createGroupForm() {
     this.groupForm = this.formBuilder.group({
-      'name': ['', [Validators.required, Validators.pattern('(^[A-z]).*')]],
-      'officeId': ['', Validators.required],
-      'submittedOnDate': [this.settingsService.businessDate, Validators.required],
-      'staffId': [''],
-      'externalId': [''],
-      'active': [false],
+      name: ['', [Validators.required, Validators.pattern('(^[A-z]).*')]],
+      officeId: ['', Validators.required],
+      submittedOnDate: [this.settingsService.businessDate, Validators.required],
+      staffId: [''],
+      externalId: [''],
+      active: [false],
     });
     this.buildDependencies();
   }
@@ -101,7 +108,7 @@ export class CreateGroupComponent implements OnInit, AfterViewInit {
    */
   buildDependencies() {
     this.groupForm.get('officeId').valueChanges.subscribe((option: any) => {
-      this.groupService.getStaff(option).subscribe(data => {
+      this.groupService.getStaff(option).subscribe((data) => {
         this.staffData = data['staffOptions'];
         if (this.staffData === undefined) {
           this.groupForm.controls['staffId'].disable();
@@ -150,7 +157,14 @@ export class CreateGroupComponent implements OnInit, AfterViewInit {
    * if successful redirects to groups.
    */
   submit() {
-    const groupFormData = this.groupForm.value;
+    if (this.submitting || this.groupForm.invalid) {
+      this.groupForm.markAllAsTouched();
+      return;
+    }
+    this.submitting = true;
+    this.submitError = '';
+    this.submitNotice = '';
+    const groupFormData = { ...this.groupForm.value };
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const submittedOnDate: Date = this.groupForm.value.submittedOnDate;
@@ -164,13 +178,32 @@ export class CreateGroupComponent implements OnInit, AfterViewInit {
     const data = {
       ...groupFormData,
       dateFormat,
-      locale
+      locale,
     };
     data.clientMembers = [];
     this.clientMembers.forEach((client: any) => data.clientMembers.push(client.id));
-    this.groupService.createGroup(data).subscribe((response: any) => {
-      this.router.navigate(['../groups', response.resourceId, 'general']);
+    this.groupService.createGroup(data).subscribe({
+      next: (response: any) => {
+        if (response.rollbackTransaction || (!response.resourceId && response.commandId)) {
+          this.submitNotice = 'Group submitted for independent approval. It has not been created yet.';
+          return;
+        }
+        if (!response.resourceId) {
+          this.submitNotice = 'The result is not confirmed. Check the groups list before retrying.';
+          return;
+        }
+        this.alerts.alert({
+          type: 'Create Success',
+          message: 'Group created successfully. Pending records are included in the list.',
+        });
+        this.router.navigate(['/groups'], { queryParams: { name: data.name }, state: { createdRecordName: data.name } });
+      },
+      error: (error: any) => {
+        this.submitting = error.status === 0 || error.status >= 500;
+        this.submitError = this.submitting
+          ? 'Customers / Create group: submission outcome is uncertain. Check the list before retrying; your entries are retained.'
+          : 'Customers / Create group: check Name, Office and Submitted on date. Your entries are retained.';
+      },
     });
   }
-
 }

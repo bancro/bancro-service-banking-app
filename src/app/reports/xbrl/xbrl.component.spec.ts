@@ -1,3 +1,6 @@
+import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
+import { SharedModule } from 'app/shared/shared.module';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { XBRLComponent } from './xbrl.component';
@@ -8,9 +11,23 @@ describe('XBRLComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ XBRLComponent ]
-    })
-    .compileComponents();
+      imports: [SharedModule],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              mixtaxonomy: [],
+              mixmapping: { config: '{}' },
+              glAccounts: [{ id: 1, name: 'Synthetic cash', glCode: '1001' }],
+            }),
+            parent: { data: of({ groupViewData: { clientMembers: [] } }) },
+            snapshot: { params: {} },
+          },
+        },
+      ],
+      declarations: [XBRLComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -19,7 +36,8 @@ describe('XBRLComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('renders resolved administration data and handles empty records', () => {
+    expect(component.applyFilter('1001').map((account: any) => account.id)).toEqual([1]);
+    expect(component.dataSource.data).toEqual([]);
   });
 });

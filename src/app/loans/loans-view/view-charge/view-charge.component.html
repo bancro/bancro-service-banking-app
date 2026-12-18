@@ -1,26 +1,26 @@
 <div *ngIf="loansAccountData.status.value === 'Active' && chargeData.amountOutstanding !== 0" fxLayout="row"
   fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column" class="container m-b-20">
   <button mat-raised-button color="primary" *mifosxHasPermission="'WAIVE_SAVINGSACCOUNTCHARGE'" (click)="editCharge()">
-    <fa-icon icon="flag" class="m-r-10"></fa-icon>
+    <mifosx-bancro-icon icon="flag" class="m-r-10"></mifosx-bancro-icon>
     Edit
   </button>
   <span *ngIf="allowPayCharge">
     <button mat-raised-button color="accent" *mifosxHasPermission="'PAY_SAVINGSACCOUNTCHARGE'" (click)="payCharge()">
-      <fa-icon icon="dollar-sign" class="m-r-10"></fa-icon>
+      <mifosx-bancro-icon icon="exchange-alt" class="m-r-10"></mifosx-bancro-icon>
       Pay
     </button>
   </span>
   <span *ngIf="allowWaive">
     <button mat-raised-button color="primary" *mifosxHasPermission="'WAIVE_SAVINGSACCOUNTCHARGE'"
       (click)="waiveCharge()">
-      <fa-icon icon="flag" class="m-r-10"></fa-icon>
+      <mifosx-bancro-icon icon="flag" class="m-r-10"></mifosx-bancro-icon>
       Waive
     </button>
   </span>
   <span>
     <button mat-raised-button color="accent" *mifosxHasPermission="'ADJUSTMENT_LOANCHARGE'"
       (click)="adjustmentCharge()">
-      <fa-icon icon="pen" class="m-r-10"></fa-icon>
+      <mifosx-bancro-icon icon="pen" class="m-r-10"></mifosx-bancro-icon>
       Adjustment
     </button>
   </span>
@@ -29,11 +29,11 @@
 <div *ngIf="loansAccountData.status.value === 'Submitted and pending approval'" fxLayout="row" fxLayoutAlign="end"
   fxLayoutGap="2%" fxLayout.lt-md="column" class="container m-b-20">
   <button mat-raised-button color="primary" *mifosxHasPermission="'UPDATE_SAVINGSACCOUNTCHARGE'" (click)="editCharge()">
-    <fa-icon icon="edit" class="m-r-10"></fa-icon>
+    <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
     Edit
   </button>
   <button mat-raised-button color="warn" *mifosxHasPermission="'DELETE_SAVINGSACCOUNTCHARGE'" (click)="deleteCharge()">
-    <fa-icon icon="trash" class="m-r-10"></fa-icon>
+    <mifosx-bancro-icon icon="trash" class="m-r-10"></mifosx-bancro-icon>
     Delete
   </button>
 </div>
@@ -139,7 +139,7 @@
       </div>
 
       <div fxLayout="row" fxLayoutAlign="center" fxLayoutGap="2%" fxLayout.lt-md="column">
-        <button type="button" mat-raised-button color="primary" [routerLink]="['../']">{{ 'Back' | translate }}</button>
+        <button type="button" mat-raised-button color="primary" [routerLink]="['../']"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> {{ 'Back' | translate }}</button>
       </div>
     </mat-card-content>
 

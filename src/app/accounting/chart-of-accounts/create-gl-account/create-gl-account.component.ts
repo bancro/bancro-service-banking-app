@@ -1,218 +1,222 @@
-/** Angular Imports */
-import { Component, OnInit, TemplateRef, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, OnDestroy, AfterViewInit, ViewChild, TemplateRef, ElementRef } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
-import { MatDialog } from '@angular/material/dialog';
-
-/** Custom Services */
+import { Subject, Subscription, combineLatest } from 'rxjs';
+import { finalize, takeUntil, timeout } from 'rxjs/operators';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { AccountingService } from '../../accounting.service';
+import { MatDialog } from '@angular/material/dialog';
 import { PopoverService } from '../../../configuration-wizard/popover/popover.service';
 import { ConfigurationWizardService } from '../../../configuration-wizard/configuration-wizard.service';
-
-/** Custom Dialog Component */
 import { ContinueSetupDialogComponent } from '../../../configuration-wizard/continue-setup-dialog/continue-setup-dialog.component';
-
-/**
- * Create gl account component.
- */
 @Component({
   selector: 'mifosx-create-gl-account',
   templateUrl: './create-gl-account.component.html',
-  styleUrls: ['./create-gl-account.component.scss']
+  styleUrls: ['./create-gl-account.component.scss'],
 })
-export class CreateGlAccountComponent implements OnInit, AfterViewInit {
-
-  /** GL account form. */
+export class CreateGlAccountComponent implements OnDestroy, AfterViewInit {
   glAccountForm: UntypedFormGroup;
-  /** Chart of accounts data. */
-  chartOfAccountsData: any;
-  /** Account type data. */
-  accountTypeData: any;
-  /** Account usage data. */
-  accountUsageData: any;
-  /** Parent data. */
-  parentData: any;
-  /** Tag data. */
-  tagData: any;
-  /** Account type id. (for creation of sub-ledger account) */
-  accountTypeId: number;
-  /** Parent id. (for creation of sub-ledger account) */
-  parentId: number;
-  /** Cancel route. (depending on creation of gl account or sub-ledger account) */
-  cancelRoute = '../../';
-
-  lastGlCode = 'Previous GL Code (GLC011)';
-
-  /* Reference of accounts form */
+  glAccount: any = {};
+  template: any = {};
+  accountTypeData: any[] = [];
+  accountUsageData: any[] = [];
+  parentData: any[] = [];
+  tagData: any[] = [];
+  pending = false;
+  error = '';
+  notice = '';
+  parentId: number = null;
+  accountTypeId: number = null;
+  private destroyed = new Subject<void>();
+  private request: Subscription;
+  private formChanges: Subscription;
+  private original: any = {};
+  private currentType: number;
+  private timer: ReturnType<typeof setTimeout>;
   @ViewChild('accountFormRef') accountFormRef: ElementRef<any>;
-  /* Template for popover on accounts form */
   @ViewChild('templateAccountFormRef') templateAccountFormRef: TemplateRef<any>;
-
-  /**
-   * Retrieves the chart of accounts data from `resolve`.
-   * @param {FormBuilder} formBuilder Form Builder.
-   * @param {AccountingService} accountingService Accounting Service.
-   * @param {ActivatedRoute} route Activated Route.
-   * @param {Router} router Router for navigation.
-   * @param {ConfigurationWizardService} configurationWizardService ConfigurationWizard Service.
-   * @param {PopoverService} popoverService PopoverService.
-   * @param {Matdialog} dialog Matdialog.
-   */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private accountingService: AccountingService,
-              private route: ActivatedRoute,
-              private router: Router,
-              private configurationWizardService: ConfigurationWizardService,
-              private popoverService: PopoverService,
-              public dialog: MatDialog) {
-    this.route.queryParamMap.subscribe(params => {
-      this.accountTypeId = Number(params.get('accountType'));
-      this.parentId = Number(params.get('parent'));
-      if (this.parentId) {
-        this.cancelRoute = `../view/${this.parentId}`;
-      }
-    });
-
-    this.route.data.subscribe((data: { chartOfAccountsTemplate: any }) => {
-      this.chartOfAccountsData = data.chartOfAccountsTemplate;
-      this.accountTypeData = data.chartOfAccountsTemplate.accountTypeOptions;
-      this.accountUsageData = data.chartOfAccountsTemplate.usageOptions;
-    });
-  }
-
-  /**
-   * Creates and sets gl account form.
-   */
-  ngOnInit() {
-    this.createGlAccountForm();
-    this.setGLAccountForm();
-  }
-
-  /**
-   * Creates gl account form.
-   */
-  createGlAccountForm() {
-    this.glAccountForm = this.formBuilder.group({
-      'type': ['', Validators.required],
-      'name': ['', Validators.required],
-      'usage': ['', Validators.required],
-      'glCode': ['', Validators.required],
-      'parentId': [this.parentId || undefined],
-      'tagId': [''],
-      'manualEntriesAllowed': [true, Validators.required],
-      'description': ['']
-    });
-  }
-
-  // update Last GlCode
-  updateLastGlCode(newCode: string): void {
-    this.lastGlCode =  `Previous GL Code (${newCode})`;
-  }
-  /**
-   * Sets gl account form for selected account type.
-   */
-  setGLAccountForm() {
-    this.glAccountForm.get('type').valueChanges.subscribe(accountTypeId => {
-      switch (accountTypeId) {
-        case 1: this.parentData = this.chartOfAccountsData.assetHeaderAccountOptions;
-                this.tagData = this.chartOfAccountsData.allowedAssetsTagOptions;
-        break;
-        case 2: this.parentData = this.chartOfAccountsData.liabilityHeaderAccountOptions;
-                this.tagData = this.chartOfAccountsData.allowedLiabilitiesTagOptions;
-        break;
-        case 3: this.parentData = this.chartOfAccountsData.equityHeaderAccountOptions;
-                this.tagData = this.chartOfAccountsData.allowedEquityTagOptions;
-        break;
-        case 4: this.parentData = this.chartOfAccountsData.incomeHeaderAccountOptions;
-                this.tagData = this.chartOfAccountsData.allowedIncomeTagOptions;
-        break;
-        case 5: this.parentData = this.chartOfAccountsData.expenseHeaderAccountOptions;
-                this.tagData = this.chartOfAccountsData.allowedExpensesTagOptions;
-        break;
-      }
-    });
-
-    this.glAccountForm.get('type').setValue(this.accountTypeId);
-  }
-
-  /**
-   * Submits the gl account form and creates gl account,
-   * if successful redirects to view created account.
-   */
-  submit() {
-    this.accountingService.createGlAccount(this.glAccountForm.value).subscribe((response: any) => {
-      if (this.configurationWizardService.showChartofAccounts === true) {
-        this.configurationWizardService.showChartofAccounts = false;
-        this.openDialog();
-      } else {
-        this.router.navigate(['../view', response.resourceId], { relativeTo: this.route });
-      }
-    });
-  }
-
-  /**
-   * Popover function
-   * @param template TemplateRef<any>.
-   * @param target HTMLElement | ElementRef<any>.
-   * @param position String.
-   * @param backdrop Boolean.
-   */
-  showPopover(template: TemplateRef<any>, target: HTMLElement | ElementRef<any>, position: string, backdrop: boolean): void {
-    setTimeout(() => this.popoverService.open(template, target, position, backdrop, {}), 200);
-  }
-
-  /**
-   * To show popover.
-   */
-  ngAfterViewInit() {
-    if (this.configurationWizardService.showChartofAccountsForm === true) {
-      setTimeout(() => {
-        this.showPopover(this.templateAccountFormRef, this.accountFormRef.nativeElement, 'bottom', true);
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private accountingService: AccountingService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private auth: AuthenticationService,
+    public configurationWizardService: ConfigurationWizardService,
+    private popoverService: PopoverService,
+    public dialog: MatDialog,
+  ) {
+    combineLatest([route.data, route.queryParamMap])
+      .pipe(takeUntil(this.destroyed))
+      .subscribe(([data, params]) => {
+        this.request?.unsubscribe();
+        this.pending = false;
+        this.error = '';
+        this.notice = '';
+        this.template = data.chartOfAccountsTemplate || {};
+        this.glAccount = {};
+        this.accountTypeData = this.template.accountTypeOptions || [];
+        this.accountUsageData = this.template.usageOptions || [];
+        this.parentId = Number(params.get('parent')) || null;
+        this.accountTypeId = Number(params.get('accountType')) || null;
+        this.createGlAccountForm();
       });
+  }
+  get canSave(): boolean {
+    const permissions = this.auth.getCredentials()?.permissions || [];
+    return permissions.includes('ALL_FUNCTIONS') || permissions.includes('CREATE_GLACCOUNT');
+  }
+  createGlAccountForm(): void {
+    this.formChanges?.unsubscribe();
+    this.glAccountForm = this.formBuilder.group({
+      type: [
+        this.glAccount.type?.id || this.accountTypeId,
+        [Validators.required, Validators.min(1), Validators.max(5)],
+      ],
+      name: [this.glAccount.name || '', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(200)]],
+      usage: [this.glAccount.usage?.id || null, Validators.required],
+      glCode: [this.glAccount.glCode || '', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(45)]],
+      parentId: [this.glAccount.parentId || this.glAccount.parent?.id || this.parentId || null],
+      tagId: [this.glAccount.tagId?.id || null],
+      manualEntriesAllowed: [this.glAccount.manualEntriesAllowed ?? true],
+      description: [this.glAccount.description || '', Validators.maxLength(500)],
+    });
+    this.setOptions(false);
+    this.original = { ...this.glAccountForm.value };
+    this.formChanges = this.glAccountForm
+      .get('type')
+      .valueChanges.pipe(takeUntil(this.destroyed))
+      .subscribe((type) => {
+        if (type !== this.currentType) {
+          this.setOptions(true);
+        }
+      });
+  }
+  setOptions(clear: boolean): void {
+    const keys = {
+      1: ['assetHeaderAccountOptions', 'allowedAssetsTagOptions'],
+      2: ['liabilityHeaderAccountOptions', 'allowedLiabilitiesTagOptions'],
+      3: ['equityHeaderAccountOptions', 'allowedEquityTagOptions'],
+      4: ['incomeHeaderAccountOptions', 'allowedIncomeTagOptions'],
+      5: ['expenseHeaderAccountOptions', 'allowedExpensesTagOptions'],
+    };
+    this.currentType = this.glAccountForm.get('type').value;
+    const fields = keys[this.currentType] || [];
+    this.parentData = (this.template[fields[0]] || []).filter((item: any) => item.id !== this.glAccount.id);
+    this.tagData = this.template[fields[1]] || [];
+    if (clear) {
+      for (const field of ['parentId', 'tagId']) {
+        this.glAccountForm.get(field).setValue(null);
+        this.glAccountForm.get(field).markAsDirty();
+      }
     }
   }
-
-  /**
-   * Next Step (Accounts Linked Accounting Page) Configuration Wizard.
-   */
-  nextStep() {
+  invalid(field: string): boolean {
+    const control = this.glAccountForm.get(field);
+    return control.touched && control.invalid;
+  }
+  submit(): void {
+    if (!this.canSave || this.pending || this.notice) {
+      return;
+    }
+    this.glAccountForm.markAllAsTouched();
+    if (this.glAccountForm.invalid) {
+      return;
+    }
+    const value = this.glAccountForm.value;
+    if (
+      !this.accountTypeData.some((item) => item.id === value.type) ||
+      !this.accountUsageData.some((item) => item.id === value.usage) ||
+      (value.parentId && !this.parentData.some((item) => item.id === value.parentId)) ||
+      (value.tagId && !this.tagData.some((item) => item.id === value.tagId))
+    ) {
+      this.error = 'Choose an account type, usage, parent and tag from the available options.';
+      return;
+    }
+    const payload: any = {};
+    Object.keys(value).forEach((field) => {
+      payload[field] = ['name', 'glCode'].includes(field)
+        ? value[field].trim()
+        : field === 'description'
+        ? value[field].trim() || null
+        : value[field];
+    });
+    if (!Object.keys(payload).length) {
+      return;
+    }
+    this.pending = true;
+    this.error = '';
+    this.request = this.accountingService
+      .createGlAccount(payload)
+      .pipe(
+        timeout(30000),
+        takeUntil(this.destroyed),
+        finalize(() => (this.pending = false)),
+      )
+      .subscribe({
+        next: (result: any) => {
+          if (!result?.resourceId) {
+            this.notice = 'Request submitted for approval. Return to the chart of accounts to review the saved state.';
+            return;
+          }
+          if (this.configurationWizardService.showChartofAccounts) {
+            this.configurationWizardService.showChartofAccounts = false;
+            this.openDialog();
+            return;
+          }
+          this.router.navigate(['/accounting/chart-of-accounts/gl-accounts/view', result.resourceId]);
+        },
+        error: () =>
+          (this.error =
+            'The account could not be saved. Check the code, selected options and whether the account is already in use. Your edits are retained.'),
+      });
+  }
+  cancel(): void {
+    if (!this.pending) {
+      this.router.navigate(
+        this.parentId
+          ? ['/accounting/chart-of-accounts/gl-accounts/view', this.parentId]
+          : ['/accounting/chart-of-accounts'],
+      );
+    }
+  }
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
+    this.formChanges?.unsubscribe();
+    clearTimeout(this.timer);
+  }
+  ngAfterViewInit(): void {
+    if (this.configurationWizardService.showChartofAccountsForm) {
+      this.timer = setTimeout(
+        () => this.popoverService.open(this.templateAccountFormRef, this.accountFormRef, 'bottom', true, {}),
+        200,
+      );
+    }
+  }
+  nextStep(): void {
     this.configurationWizardService.showChartofAccountsForm = false;
     this.configurationWizardService.showAccountsLinked = true;
     this.router.navigate(['/accounting']);
   }
-
-  /**
-   * Previous Step (Charts of Accounts Page) Configuration Wizard.
-   */
-  previousStep() {
+  previousStep(): void {
     this.configurationWizardService.showChartofAccountsForm = false;
     this.configurationWizardService.showChartofAccountsList = true;
     this.router.navigate(['/accounting/chart-of-accounts']);
   }
-
-  /**
-   * Opens dialog if the user wants to create more accounts.
-   */
-  openDialog() {
-  const continueSetupDialogRef = this.dialog.open(ContinueSetupDialogComponent, {
-    data: {
-      stepName: 'GL account'
-    },
-  });
-    continueSetupDialogRef.afterClosed().subscribe((response: { step: number }) => {
-      if (response.step === 1) {
-          this.configurationWizardService.showChartofAccountsForm = false;
-          this.router.navigate(['../'], { relativeTo: this.route });
-        } else if (response.step === 2) {
+  openDialog(): void {
+    this.dialog
+      .open(ContinueSetupDialogComponent, { data: { stepName: 'GL account' } })
+      .afterClosed()
+      .pipe(takeUntil(this.destroyed))
+      .subscribe((response) => {
+        if (response?.step === 2) {
           this.configurationWizardService.showChartofAccountsForm = true;
-          this.router.routeReuseStrategy.shouldReuseRoute = () => false;
-          this.router.onSameUrlNavigation = 'reload';
-          this.router.navigate(['/accounting/chart-of-accounts/gl-accounts/create']);
-        } else if (response.step === 3) {
-          this.configurationWizardService.showChartofAccountsForm = false;
-          this.configurationWizardService.showAccountsLinked = true;
-          this.router.navigate(['/accounting']);
+          this.createGlAccountForm();
+        } else if (response?.step === 3) {
+          this.nextStep();
+        } else {
+          this.cancel();
         }
-    });
+      });
   }
 }

@@ -1,38 +1,27 @@
- <mat-expansion-panel class="accordion_class__tab">
-  <mat-expansion-panel-header>
-    <mat-panel-title>
-      <div fxFlexFill>
-        <span fxFlex="40%">Transaction Type:</span>
-        <span fxFlex="60%">{{ transactionTypeValue(paymentAllocation.transactionType) }}</span>
-      </div>
-    </mat-panel-title>
-  </mat-expansion-panel-header>
-
-  <div fxFlexFill>
-
-    <div fxFlexFill>
-      <span fxFlex="40%">Future Installment Allocation:</span>
-      <span fxFlex="60%">{{ futureInstallmentRuleValue(paymentAllocation.futureInstallmentAllocationRule) }}</span>
-    </div>
-
-    <div fxFlexFill>
-      <span fxFlex="40%">Payment Allocation Order</span>
-      <span fxFlex="60%">
-        <table>
-          <thead>
-            <tr>
-              <th>Order</th>
-              <th>Payment Allocation Rule</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let paymentAllocation of paymentAllocation.paymentAllocationOrder; let idx = index;">
-              <td>{{ (idx + 1) }}</td>
-              <td>{{ allocationRuleValue(paymentAllocation.paymentAllocationRule) }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </span>
-    </div>
+<details class="allocation-review">
+  <summary>
+    <mifosx-bancro-icon icon="exchange-alt" aria-hidden="true"></mifosx-bancro-icon>
+    {{ transactionTypeValue(paymentAllocation.transactionType) }} allocation
+    <mifosx-bancro-icon class="allocation-chevron" icon="chevron-down" aria-hidden="true"></mifosx-bancro-icon>
+  </summary>
+  <p>
+    <span>Future instalments</span
+    ><strong>{{ futureInstallmentRuleValue(paymentAllocation.futureInstallmentAllocationRule) }}</strong>
+  </p>
+  <div class="allocation-table">
+    <table aria-label="Payment allocation order">
+      <thead>
+        <tr>
+          <th>Order</th>
+          <th>Payment allocation rule</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let rule of paymentAllocation.paymentAllocationOrder">
+          <td>{{ rule.order }}</td>
+          <td>{{ allocationRuleValue(rule.paymentAllocationRule) }}</td>
+        </tr>
+      </tbody>
+    </table>
   </div>
-</mat-expansion-panel>
+</details>

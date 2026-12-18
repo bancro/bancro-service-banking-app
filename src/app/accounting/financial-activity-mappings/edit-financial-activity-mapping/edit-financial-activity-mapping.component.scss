@@ -1,3 +1,33 @@
-.container {
-  max-width: 37rem;
+@import "../../../../assets/styles/bancro-admin-workspace";
+
+.mapping-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  padding: 0 22px 24px;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.mapping-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--bancro-line);
+  padding: 18px 22px;
+}
+
+.mapping-notice {
+  padding: 16px;
+  background: #f4effc;
+  border-radius: 12px;
+}
+
+@media (max-width: 700px) {
+  .mapping-fields {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 16px 20px;
+  }
 }

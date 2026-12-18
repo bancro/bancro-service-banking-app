@@ -1,10 +1,11 @@
+import { isMultiRowDatatable } from 'app/core/utils/datatable-shape';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mifosx-fixed-deposit-datatable-tab',
   templateUrl: './fixed-deposit-datatable-tab.component.html',
-  styleUrls: ['./fixed-deposit-datatable-tab.component.scss']
+  styleUrls: ['./fixed-deposit-datatable-tab.component.scss'],
 })
 export class FixedDepositDatatableTabComponent implements OnInit {
   entityId: string;
@@ -16,11 +17,9 @@ export class FixedDepositDatatableTabComponent implements OnInit {
 
     this.route.data.subscribe((data: { fixedDepositDatatable: any }) => {
       this.entityDatatable = data.fixedDepositDatatable;
-      this.multiRowDatatableFlag = this.entityDatatable.columnHeaders[0].columnName === 'id' ? true : false;
+      this.multiRowDatatableFlag = isMultiRowDatatable(this.entityDatatable);
     });
   }
 
-  ngOnInit(): void {
-  }
-
+  ngOnInit(): void {}
 }

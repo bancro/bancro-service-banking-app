@@ -1,4 +1,5 @@
 import { NgModule } from '@angular/core';
+import { DocumentTypesComponent } from './document-types/document-types.component';
 
 /** Routing Imports */
 import { Routes, RouterModule } from '@angular/router';
@@ -101,6 +102,11 @@ const routes: Routes = [
           component: SystemComponent
         },
         {
+          path: 'document-types',
+          component: DocumentTypesComponent,
+          data: { title: extract('Document types & requirements'), breadcrumb: 'Document types & requirements' }
+        },
+        {
           path: 'codes',
           data: { title: extract('View Codes'), breadcrumb: 'Codes' },
           children: [
@@ -196,18 +202,12 @@ const routes: Routes = [
               children: [
                 {
                   path: '',
-                  component: EmailComponent,
-                  resolve: {
-                    emailConfiguration: EmailConfigurationResolver
-                  }
+                  component: EmailComponent
                 },
                 {
                   path: 'edit',
                   component: EditEmailComponent,
-                  data: { title: extract('Edit Email Configuration'), breadcrumb: 'Edit' },
-                  resolve: {
-                    emailConfiguration: EmailConfigurationResolver
-                  }
+                  data: { title: extract('Edit Email Configuration'), breadcrumb: 'Edit' }
                 }
               ]
             },

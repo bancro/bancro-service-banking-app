@@ -11,10 +11,9 @@ import { MatTableDataSource } from '@angular/material/table';
 @Component({
   selector: 'mifosx-floating-rates',
   templateUrl: './floating-rates.component.html',
-  styleUrls: ['./floating-rates.component.scss']
+  styleUrls: ['./floating-rates.component.scss'],
 })
 export class FloatingRatesComponent implements OnInit {
-
   /** Floating Rates data. */
   floatingRatesData: any;
   /** Columns to be displayed in floating rates table. */
@@ -32,10 +31,10 @@ export class FloatingRatesComponent implements OnInit {
    * @param {ActivatedRoute} route Activated Route.
    */
   constructor(private route: ActivatedRoute) {
-    this.route.data.subscribe(( data: { floatingrates: any } ) => {
+    this.route.data.subscribe((data: { floatingrates: any }) => {
       this.floatingRatesData = data.floatingrates;
     });
-   }
+  }
 
   /**
    * Filters data in floating rates table based on passed value.
@@ -43,6 +42,7 @@ export class FloatingRatesComponent implements OnInit {
    */
   applyFilter(filterValue: string) {
     this.dataSource.filter = filterValue.trim().toLowerCase();
+    this.dataSource.paginator?.firstPage();
   }
 
   /**
@@ -56,9 +56,8 @@ export class FloatingRatesComponent implements OnInit {
    * Initializes the data source, paginator and sorter for floating rates table.
    */
   setFloatingRates() {
-   this.dataSource = new MatTableDataSource(this.floatingRatesData);
-   this.dataSource.paginator = this.paginator;
-   this.dataSource.sort = this.sort;
+    this.dataSource = new MatTableDataSource(this.floatingRatesData);
+    this.dataSource.paginator = this.paginator;
+    this.dataSource.sort = this.sort;
   }
-
 }

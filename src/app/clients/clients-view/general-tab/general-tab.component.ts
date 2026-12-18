@@ -1,8 +1,12 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 
 /** Custom Services. */
+import { Subscription } from 'rxjs';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { AccountsFilterPipe } from '../../../pipes/accounts-filter.pipe';
+import { ClientRecordsDialogComponent, ClientRecordsDialogData } from './client-records-dialog.component';
 import { ClientsService } from 'app/clients/clients.service';
 
 /**
@@ -11,22 +15,49 @@ import { ClientsService } from 'app/clients/clients.service';
 @Component({
   selector: 'mifosx-general-tab',
   templateUrl: './general-tab.component.html',
-  styleUrls: ['./general-tab.component.scss']
+  styleUrls: ['./general-tab.component.scss'],
 })
-export class GeneralTabComponent {
-
+export class GeneralTabComponent implements OnInit, OnDestroy {
   /** Open Loan Accounts Columns */
-  openLoansColumns: string[] = ['Account No', 'Loan Account', 'Original Loan', 'Loan Balance', 'Amount Paid', 'Type', 'Actions'];
+  openLoansColumns: string[] = [
+    'Account No',
+    'Loan Account',
+    'Original Loan',
+    'Loan Balance',
+    'Amount Paid',
+    'Type',
+    'Actions',
+  ];
   /** Closed Loan Accounts Columns */
-  closedLoansColumns: string[] = ['Account No', 'Loan Account', 'Original Loan', 'Loan Balance', 'Amount Paid', 'Type', 'Closed Date'];
+  closedLoansColumns: string[] = [
+    'Account No',
+    'Loan Account',
+    'Original Loan',
+    'Loan Balance',
+    'Amount Paid',
+    'Type',
+    'Closed Date',
+  ];
   /** Open Savings Accounts Columns */
   openSavingsColumns: string[] = ['Account No', 'Saving Account', 'Last Active', 'Balance', 'Actions'];
   /** Closed Savings Accounts Columns */
   closedSavingsColumns: string[] = ['Account No', 'Saving Account', 'Closed Date'];
   /** Open Shares Accounts Columns */
-  openSharesColumns: string[] = ['Account No', 'Share Account', 'Approved Shares', 'Pending For Approval Shares', 'Actions'];
+  openSharesColumns: string[] = [
+    'Account No',
+    'Share Account',
+    'Approved Shares',
+    'Pending For Approval Shares',
+    'Actions',
+  ];
   /** Closed Shares Accounts Columns */
-  closedSharesColumns: string[] = ['Account No', 'Share Account', 'Approved Shares', 'Pending For Approval Shares', 'Closed Date'];
+  closedSharesColumns: string[] = [
+    'Account No',
+    'Share Account',
+    'Approved Shares',
+    'Pending For Approval Shares',
+    'Closed Date',
+  ];
   /** Upcoming Charges Columns */
   upcomingChargesColumns: string[] = ['Name', 'Due as of', 'Due', 'Paid', 'Waived', 'Outstanding', 'Actions'];
   /** Collaterals Column */
@@ -44,22 +75,17 @@ export class GeneralTabComponent {
   upcomingCharges: any;
   /** Client Summary Data */
   clientSummary: any;
+  summaryLoading = false;
+  summaryError = '';
+  summaryRetryAllowed = true;
   /** Collaterals Data */
   collaterals: any;
 
-  /** Show Closed Loan Accounts */
-  showClosedLoanAccounts = false;
-  /** Show Closed Saving Accounts */
-  showClosedSavingAccounts = false;
-  /** Show Closed Share Accounts */
-  showClosedShareAccounts = false;
-  /** Show Closed Reccuring Deposits Accounts */
-  showClosedRecurringAccounts = false;
-  /** Show Closed Fixed Deposits Accounts */
-  showClosedFixedAccounts = false;
-
   /** Client Id */
   clientid: any;
+  private routeSubscription: Subscription;
+  private summaryRequest: Subscription;
+  private recordsDialog: MatDialogRef<ClientRecordsDialogComponent>;
 
   /**
    * @param {ActivatedRoute} route Activated Route
@@ -69,53 +95,110 @@ export class GeneralTabComponent {
   constructor(
     private route: ActivatedRoute,
     private clientService: ClientsService,
-    private router: Router
-  ) {
-    this.route.data.subscribe((data: { clientAccountsData: any, clientChargesData: any, clientSummary: any, clientCollateralData: any }) => {
-      this.clientAccountData = data.clientAccountsData;
-      this.savingAccounts = data.clientAccountsData.savingsAccounts;
-      this.loanAccounts = data.clientAccountsData.loanAccounts;
-      this.shareAccounts = data.clientAccountsData.shareAccounts;
-      this.upcomingCharges = data.clientChargesData.pageItems;
-      this.collaterals = data.clientCollateralData;
-      this.clientSummary = data.clientSummary ? data.clientSummary[0] : [];
-      this.clientid = this.route.parent.snapshot.params['clientId'];
-  });
+    private router: Router,
+    private dialog: MatDialog,
+  ) {}
+
+  ngOnInit() {
+    this.routeSubscription = this.route.data.subscribe(
+      (data: { clientAccountsData: any; clientChargesData: any; clientSummary: any; clientCollateralData: any }) => {
+        this.clientAccountData = data.clientAccountsData;
+        this.savingAccounts = data.clientAccountsData.savingsAccounts || [];
+        this.loanAccounts = data.clientAccountsData.loanAccounts || [];
+        this.shareAccounts = data.clientAccountsData.shareAccounts || [];
+        this.upcomingCharges = data.clientChargesData.pageItems;
+        this.collaterals = data.clientCollateralData;
+        this.clientid = this.route.parent.snapshot.params['clientId'];
+        this.loadSummary();
+      },
+    );
   }
 
-  /**
-   * Toggles Loan Accounts Overview
-   */
-  toggleLoanAccountsOverview() {
-    this.showClosedLoanAccounts = !this.showClosedLoanAccounts;
+  ngOnDestroy() {
+    this.routeSubscription?.unsubscribe();
+    this.summaryRequest?.unsubscribe();
+    this.recordsDialog?.close();
   }
 
-  /**
-   * Toggles Loan Accounts Overview
-   */
-  toggleSavingAccountsOverview() {
-    this.showClosedSavingAccounts = !this.showClosedSavingAccounts;
+  loadSummary() {
+    this.summaryRequest?.unsubscribe();
+    this.clientSummary = null;
+    this.summaryLoading = true;
+    this.summaryError = '';
+    this.summaryRetryAllowed = true;
+    this.summaryRequest = this.clientService.getClientSummary(this.clientid).subscribe({
+      next: (data: any) => {
+        const summary = Array.isArray(data) ? data[0] : null;
+        const keys = ['loanCycle', 'activeLoans', 'lastLoanAmount', 'activeSavings', 'totalSavings'];
+        if (
+          summary &&
+          keys.every(
+            (key) =>
+              summary[key] !== null &&
+              summary[key] !== undefined &&
+              summary[key] !== '' &&
+              Number.isFinite(Number(summary[key])),
+          )
+        ) {
+          this.clientSummary = summary;
+        } else {
+          this.summaryError = 'Performance figures are unavailable for this client.';
+        }
+        this.summaryLoading = false;
+      },
+      error: (error) => {
+        this.summaryLoading = false;
+        this.summaryRetryAllowed = error.status !== 403;
+        this.summaryError =
+          error.status === 403
+            ? 'You do not have access to this performance summary.'
+            : 'Unable to load performance figures. Please try again.';
+      },
+    });
   }
 
-  /**
-   * Toggles Loan Accounts Overview
-   */
-  toggleShareAccountsOverview() {
-    this.showClosedShareAccounts = !this.showClosedShareAccounts;
+  openChargesOverview() {
+    this.openRecords({ title: 'Charges overview', clientId: this.clientid, kind: 'charges' });
   }
 
-  /**
-   * Toggles Reccuring Accounts Overview
-   */
-  toggleRecurringAccountsOverview() {
-    this.showClosedRecurringAccounts = !this.showClosedRecurringAccounts;
+  openClosedAccounts(kind: ClientRecordsDialogData['kind']) {
+    const filter = new AccountsFilterPipe();
+    const types: { [kind: string]: { title: string; rows: any[]; type: string; subtype: string | null } } = {
+      loan: { title: 'Closed loan accounts', rows: this.loanAccounts, type: 'loan', subtype: null },
+      savings: { title: 'Closed savings accounts', rows: this.savingAccounts, type: 'saving', subtype: 'isSavings' },
+      fixed: { title: 'Closed fixed deposit accounts', rows: this.savingAccounts, type: 'saving', subtype: 'isFixed' },
+      recurring: {
+        title: 'Closed recurring deposit accounts',
+        rows: this.savingAccounts,
+        type: 'saving',
+        subtype: 'isRecurring',
+      },
+      shares: { title: 'Closed share accounts', rows: this.shareAccounts, type: 'share', subtype: null },
+    };
+    const group = types[kind];
+    if (!group) {
+      return;
+    }
+    this.openRecords({
+      title: group.title,
+      clientId: this.clientid,
+      kind,
+      records: filter.transform(group.rows || [], group.type, 'closed', group.subtype),
+    });
   }
 
-  /**
-   * Toggles Fixed Accounts Overview
-   */
-  toggleFixedAccountsOverview() {
-    this.showClosedFixedAccounts = !this.showClosedFixedAccounts;
+  private openRecords(data: ClientRecordsDialogData) {
+    this.recordsDialog?.close();
+    this.recordsDialog = this.dialog.open(ClientRecordsDialogComponent, {
+      data,
+      width: '1100px',
+      maxWidth: 'calc(100vw - 32px)',
+      maxHeight: '90vh',
+      panelClass: 'bancro-records-dialog',
+      ariaLabelledBy: 'client-records-title',
+      autoFocus: 'dialog',
+      restoreFocus: true,
+    });
   }
 
   /**
@@ -124,7 +207,7 @@ export class GeneralTabComponent {
    * @param clientId Selected Client Id.
    */
   waiveCharge(chargeId: string, clientId: string) {
-    const charge = { clientId: clientId.toString(), resourceType: chargeId};
+    const charge = { clientId: clientId.toString(), resourceType: chargeId };
     this.clientService.waiveClientCharge(charge).subscribe(() => {
       this.getChargeData(clientId);
     });
@@ -153,7 +236,9 @@ export class GeneralTabComponent {
    */
   routeTransferFund(loanId: any) {
     const queryParams: any = { loanId: loanId, accountType: 'fromloans' };
-    this.router.navigate(['../', 'loans-accounts', loanId, 'transfer-funds', 'make-account-transfer'], { relativeTo: this.route, queryParams: queryParams });
+    this.router.navigate(['../', 'loans-accounts', loanId, 'transfer-funds', 'make-account-transfer'], {
+      relativeTo: this.route,
+      queryParams: queryParams,
+    });
   }
-
 }

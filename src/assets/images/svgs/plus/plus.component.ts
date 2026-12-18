@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'app-plus-svg',
+  selector: 'mifosx-plus-svg',
   templateUrl: './plus.component.svg',
   styleUrls: ['./plus.component.css']
 })

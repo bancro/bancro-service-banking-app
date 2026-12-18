@@ -14,10 +14,9 @@ import { of } from 'rxjs';
 @Component({
   selector: 'mifosx-manage-tax-components',
   templateUrl: './manage-tax-components.component.html',
-  styleUrls: ['./manage-tax-components.component.scss']
+  styleUrls: ['./manage-tax-components.component.scss'],
 })
 export class ManageTaxComponentsComponent implements OnInit {
-
   /** Tax Components data. */
   taxComponentData: any;
   /** Columns to be displayed in tax component table. */
@@ -35,7 +34,7 @@ export class ManageTaxComponentsComponent implements OnInit {
    * @param {ActivatedRoute} route Activated Route.
    */
   constructor(private route: ActivatedRoute) {
-    this.route.data.subscribe(( data: { taxComponents: any }) => {
+    this.route.data.subscribe((data: { taxComponents: any }) => {
       this.taxComponentData = data.taxComponents;
     });
   }
@@ -46,6 +45,7 @@ export class ManageTaxComponentsComponent implements OnInit {
    */
   applyFilter(filterValue: string) {
     this.dataSource.filter = filterValue.trim().toLowerCase();
+    this.dataSource.paginator?.firstPage();
   }
 
   /**
@@ -63,5 +63,4 @@ export class ManageTaxComponentsComponent implements OnInit {
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
   }
-
 }

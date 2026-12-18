@@ -4,31 +4,31 @@
 
     <span *ngIf="smsCampaignData.campaignStatus.value !== 'active'">
       <button mat-raised-button color="primary" *mifosxHasPermission="'UPDATE_SMSCAMPAIGN'" [routerLink]="['edit']">
-        <fa-icon icon="edit" class="m-r-10"></fa-icon>Edit
+        <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>Edit
       </button>
     </span>
 
     <span *ngIf="smsCampaignData.campaignStatus.value === 'Pending'">
       <button mat-raised-button color="accent" *mifosxHasPermission="'ACTIVATE_SMSCAMPAIGN'" (click)="activateCampaign()">
-        <fa-icon icon="lock-open" class="m-r-10"></fa-icon>Activate
+        <mifosx-bancro-icon icon="lock-open" class="m-r-10"></mifosx-bancro-icon>Activate
       </button>
     </span>
 
     <span *ngIf="smsCampaignData.campaignStatus.value !== 'closed'">
       <button mat-raised-button color="warn" *mifosxHasPermission="'CLOSE_SMSCAMPAIGN'" (click)="closeCampaign()">
-        <fa-icon icon="times" class="m-r-10"></fa-icon>Close
+        <mifosx-bancro-icon icon="times" class="m-r-10"></mifosx-bancro-icon>Close
       </button>
     </span>
 
     <span *ngIf="smsCampaignData.campaignStatus.value !== 'Pending' && smsCampaignData.campaignStatus.value !== 'active'">
       <button mat-raised-button color="accent" *mifosxHasPermission="'REACTIVATE_SMSCAMPAIGN'" (click)="reactivateCampaign()">
-        <fa-icon icon="undo" class="m-r-10"></fa-icon>Reactivate
+        <mifosx-bancro-icon icon="undo" class="m-r-10"></mifosx-bancro-icon>Reactivate
       </button>
     </span>
 
     <span *ngIf="smsCampaignData.campaignStatus.value === 'closed'">
       <button mat-raised-button color="warn" *mifosxHasPermission="'DELETE_SMSCAMPAIGN'" (click)="deleteCampaign()">
-        <fa-icon icon="trash" class="m-r-10"></fa-icon>Delete
+        <mifosx-bancro-icon icon="trash" class="m-r-10"></mifosx-bancro-icon>Delete
       </button>
     </span>
 
@@ -40,7 +40,7 @@
 
       <mat-tab-group (selectedTabChange)="onTabChange($event)">
 
-        <mat-tab label="Campaign">
+        <mat-tab><ng-template mat-tab-label><mifosx-bancro-icon icon="envelope" aria-hidden="true"></mifosx-bancro-icon>Campaign</ng-template>
 
           <div class="tab-content mat-typography">
 
@@ -105,7 +105,7 @@
 
                 <div class="search-button" >
                   <button mat-raised-button color="primary">
-                  <fa-icon icon="search" class="m-r-10"></fa-icon>Search</button>
+                  <mifosx-bancro-icon icon="search" class="m-r-10"></mifosx-bancro-icon>Search</button>
                 </div>
               </div>
 

@@ -1,3 +1,108 @@
-.container {
-  max-width: 37rem;
+@import "../../../../../assets/styles/bancro-admin-workspace";
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.closure-workspace {
+  width: 100%;
+  min-width: 0;
+}
+
+.closure-fields {
+  border: 0;
+  margin: 0;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.closure-wide,
+.settlement-total {
+  grid-column: 1/-1;
+}
+
+.preview-action {
+  display: flex;
+  align-items: end;
+}
+
+.settlement-total {
+  display: grid;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 14px;
+  background: #faf7ff;
+}
+
+.settlement-total strong {
+  font-size: 28px;
+}
+
+.settlement-breakdown {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+  margin: 0;
+}
+
+.settlement-breakdown > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--bancro-line);
+}
+
+.settlement-breakdown dt {
+  color: var(--bancro-muted);
+}
+
+.settlement-breakdown dd {
+  margin: 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.closure-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 20px 24px;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.closure-error,
+.closure-notice {
+  margin: 0 24px 20px;
+  padding: 14px;
+  border-radius: 10px;
+}
+
+.closure-error {
+  color: #9f1239;
+  background: #fff1f2;
+}
+
+.closure-notice {
+  background: #f3edff;
+}
+
+@media (max-width: 700px) {
+  .settlement-breakdown {
+    grid-template-columns: 1fr;
+  }
+
+  .closure-fields {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+
+  .closure-footer {
+    padding: 16px;
+    flex-wrap: wrap;
+  }
 }

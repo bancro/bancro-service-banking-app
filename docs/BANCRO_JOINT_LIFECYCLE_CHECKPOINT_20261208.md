@@ -1,0 +1,39 @@
+# Joint lifecycle and administration continuation — 8 December 2026
+
+## Savings navigation follow-up — validated 8 December 2026
+
+- [x] Followed Customer profile > Actions > Account applications > New Savings Account through Details, Terms, Charges and Preview using the synthetic product/customer. No browser submission was performed.
+- [x] Fixed Terms Previous being permanently disabled. Browser verification returns to Details with the entered date retained.
+- [x] Fixed Preview Cancel leading to a blank savings container. New applications now return to the originating customer/group profile; existing edit callers keep their account-relative route. Actual customer cancellation returned to /clients/1135/general and rendered the expected synthetic customer heading.
+- [x] Six real-template navigation/terms checks pass. Updated frontend production build, application/spec TypeScript and all HTML checks pass.
+- [ ] Full frontend suite: 2,578 passed / 130 failed / 2,708 total. Inventory: logs/frontend-regression-savings-failures.json. Earlier 131-failure results below are historical checkpoints.
+- [ ] ER-03 retains its final submission-to-joint-setup UI acceptance item; form navigation/preview/cancellation and the separate actual API onboarding/lifecycle are verified. Excel remains 25/26 fully closed. Do not infer a browser submission from API coverage.
+- [ ] Other administration/workflow items retain their existing OPEN IDs and scope.
+
+Screenshots: logs/479-savings-navigation-preview-fixed.jpg and logs/480-savings-cancel-returns-profile.jpg. No account was submitted by this browser walkthrough. No executable application JAR/WAR; no actual source-repository application, commit, merge or push. Latest included allowance: 31% remaining; paid credits unchanged.
+
+All work in this checkpoint is local. No source-repository apply, commit, merge or push occurred. No executable application JAR/WAR was built. Existing work is preserved.
+
+- [x] Joint draft preservation: customer access and supporting-document links open separately; refreshing the same approved revision preserves the draft, while a newly approved revision resets stale holder/consent data and explains why.
+- [x] Fresh-tab authentication resumes the requested internal form after successful authentication. Ordinary administrator sign-in still lands on Overview; teller sign-in retains its workstation default. External/recursive return URLs and cancelled/incomplete challenges do not trigger a return navigation.
+- [x] Actual joint onboarding API: create three individual customers and separate MFA-enrolled logins, configure an independently approved mandate while the savings account is pending, then approve/activate the savings account with the mandate intact.
+- [x] Actual lifecycle API: native closure of a non-primary holder persists a freeze; withdrawal requests are rejected; reactivation alone leaves the freeze intact. An inactive proposed holder is rejected. A documented replacement remains frozen until an independent checker approves it. Stale revisions and removal of the current legal owner are rejected; prior instructions remain in history.
+- [x] 31 lifecycle API checks and 12 cleanup checks passed. Six temporary users were revoked, two temporary roles removed, the original disabled customer role restored and optional synthetic document/closure types retired. Account 83 remains zero-balance and frozen after acceptance. Pre-existing account/ledger hashes and business date are unchanged. No account financial transaction was posted.
+- [x] Browser: the linked customer-access form opens with the correct customer preselected after sign-in, while the original mandate draft remains intact. Corrected an oversized email-delivery checkbox in the shared access editor; it now measures 18 by 18 pixels.
+- [x] Responsive browser evidence at 390 px: customer access and joint mandate have no document-level horizontal overflow; the mandate table scrolls within its container. Mobile consent-rule selection, evidence selection by keyboard, review popup and Cancel verified. Readback confirms revision 2 / two approvals / two approved proposals, with no new request or financial entry. The first automated checkbox click did not change state; keyboard selection worked. Touch-device acceptance is not inferred from this check.
+- [x] Lookup mutation safety: updates and deletes now reject a code value that does not belong to the parent category in the request. Five backend tests and ten actual local API/cleanup checks passed. Correct-parent operations still succeed; all pre-existing lookup values are unchanged in final acceptance.
+- [x] Scheduler detail regression repaired with resolved job data and real template/permission tests. Inactive/never-run states, last-run history, read-only access and permitted edit links pass. The complete focused scheduler set passes 29 tests. This does not claim live scheduler execution.
+- [x] Final validation: 1,239 backend tests passed; 37 focused joint/lookup tests passed; 35 joint/navigation UI tests passed; application/spec TypeScript, all HTML checks, changed SCSS checks and final production frontend build passed.
+- [ ] Full frontend gate remains open: 2,573 passed and 131 failed out of 2,704, reduced from 132 failures. No failing test was disabled or marked skipped. Exact inventory: logs/frontend-regression-admin-failures.json.
+- [ ] ER-03 remains partially open only for the complete create-from-customer UI walkthrough; API onboarding, provisioning links, lifecycle and the recorded mobile review are now validated. The later Excel workbook remains 25/26 fully closed until that last walkthrough. Primary contact changes are not legal ownership transfers. A deceased legal owner stays frozen pending the separate approved ownership process.
+- [ ] Remaining administration work keeps its existing OPEN-01/OPEN-02 scopes: advanced accounting execution, jobs/COB and Business Date, populated data-table migration, remaining permission combinations and welcome/worker recovery. Live scheduler routes still depend on batch-manager mode, deliberately disabled in the shared local acceptance database. External delivery/deployment, SMS and surveys remain deferred.
+
+## Evidence and test-run corrections
+
+Screenshots (all synthetic local data): logs/471-joint-access-guidance.jpg; logs/474-customer-access-final-theme.jpg; logs/475-customer-access-mobile.jpg; logs/476-joint-mandate-mobile.jpg; logs/477-joint-mobile-review.jpg. The browser viewport override was reset. Earlier image 472 exposed the checkbox sizing defect and is superseded by 473/474. Prior blank mobile image 469 is not evidence.
+
+The lifecycle harness initially lacked a closure reason, then confused the parent resourceId with the child subResourceId returned by lookup creation. Its cleanup temporarily disabled existing local PaymentType value 14. Audit command 5304 recorded an actual change from active to inactive; value 14 was restored through its correct parent 33 and verified active. Owned synthetic reason 27 was retired. The harness now uses subResourceId, and the discovered production parent-validation defect is fixed. Restoration evidence: logs/joint-survivor-lookup-restoration.json and logs/joint-survivor-browser-readback.json. Earlier failed-attempt fixtures were retained for audit, with temporary access cleaned.
+
+The API serializes MySQL freeze flags as 0/1; the harness now tests their boolean meaning. Initial browser-runner disconnections were resolved by a local-only longer-timeout Karma wrapper. The local database needed more than 30 seconds to start; its runner wait is now 90 seconds, and the isolated stack restarted successfully without resetting data.
+
+Latest allowance check: 32% included usage remaining; paid-credit balance unchanged at 785.3042935000; no reset redeemed.

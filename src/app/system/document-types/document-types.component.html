@@ -1,0 +1,132 @@
+<div class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION / CUSTOMER ONBOARDING</p>
+      <h1>Document types &amp; requirements<span>.</span></h1>
+      <p>Define evidence for individuals, companies and their linked people.</p>
+    </div>
+    <button type="button" class="primary" (click)="open()" *mifosxHasPermission="'UPDATE_CONFIGURATION'">
+      <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon> Add document type
+    </button>
+  </header>
+  <p class="notice" role="status" *ngIf="notice">{{ notice }}</p>
+  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+  <section class="bc-panel">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Evidence catalog</h2>
+        <p>Keep existing records by retiring types instead of deleting them.</p>
+      </div>
+      <button type="button" class="secondary" (click)="load()" [disabled]="loading">
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon> Refresh
+      </button>
+    </div>
+    <div class="filters">
+      <label>Search types<input type="search" [(ngModel)]="search" placeholder="Name or description" /></label
+      ><label
+        >Applies to<select [(ngModel)]="filter">
+          <option value="">All categories</option>
+          <option *ngFor="let category of categories" [value]="category">{{ category }}</option>
+        </select></label
+      >
+    </div>
+    <div class="table-scroll" tabindex="0" aria-label="Document types">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th>Document type</th>
+            <th>Category</th>
+            <th>Activation requirement</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let type of filtered">
+            <td>
+              <strong>{{ type.name }}</strong
+              ><small>{{ type.description || "No description" }}</small>
+            </td>
+            <td>{{ type.category }}</td>
+            <td>
+              <span>{{ type.required ? "Required for customer" : "Optional for customer" }}</span
+              ><small *ngIf="type.linkedPersonRequired">Required for linked people</small>
+            </td>
+            <td>
+              <span class="badge" [class.inactive]="!type.active">{{ type.active ? "Active" : "Retired" }}</span>
+            </td>
+            <td>
+              <button
+                type="button"
+                class="secondary"
+                (click)="open(type)"
+                [attr.aria-label]="'Edit ' + type.name"
+                *mifosxHasPermission="'UPDATE_CONFIGURATION'"
+              >
+                <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon> Edit
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="!filtered.length">
+            <td colspan="5" class="bc-state">
+              {{ loading ? "Loading document types…" : "No matching types. Add a type or adjust your filters." }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="register-footer">{{ filtered.length }} matching types</p>
+  </section>
+</div>
+<ng-template #editor>
+  <form class="type-editor" [formGroup]="form" (ngSubmit)="save()">
+    <header>
+      <h2>{{ selected ? "Edit document type" : "Add document type" }}</h2>
+      <p>Choose where this evidence applies and when it is required.</p>
+    </header>
+    <div class="editor-body">
+      <p class="bc-alert" role="alert" *ngIf="saveError">{{ saveError }}</p>
+      <label
+        >Category *<select formControlName="category" (change)="categoryChanged()">
+          <option *ngFor="let category of categories" [value]="category">{{ category }}</option></select
+        ><small>Customer = individual person. Entity = company or organisation.</small></label
+      >
+      <label
+        >Document type name *<input formControlName="name" maxlength="100" placeholder="For example, CAC certificate or proof of address"
+      /></label>
+      <label
+        >Description<textarea
+          formControlName="description"
+          maxlength="500"
+          rows="2"
+          placeholder="Explain the evidence staff should collect"
+        ></textarea>
+      </label>
+      <fieldset>
+        <legend>Availability &amp; requirements</legend>
+        <label class="check"><input type="checkbox" formControlName="active" /> Available for new records</label
+        ><label class="check"
+          ><input type="checkbox" formControlName="required" /> Required before customer activation</label
+        ><label class="check" *ngIf="personType"
+          ><input type="checkbox" formControlName="linkedPersonRequired" /> Required for each linked person before
+          corporate activation</label
+        >
+      </fieldset>
+      <label
+        >Reason for change *<textarea
+          formControlName="reason"
+          maxlength="500"
+          rows="2"
+          placeholder="Recorded in the configuration audit"
+        ></textarea>
+      </label>
+    </div>
+    <footer>
+      <button type="button" class="secondary" [disabled]="saving" (click)="dialogRef.close()">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button
+      ><button type="submit" class="primary" [disabled]="saving || uncertain">
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{ saving ? "Saving…" : "Save type" }}
+      </button>
+    </footer>
+  </form>
+</ng-template>

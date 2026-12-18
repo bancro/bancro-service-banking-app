@@ -1,26 +1,154 @@
-@import "assets/styles/helper";
-
-.tab-container {
-  padding: 1%;
-  margin: 1%;
-
-  div: {
-    margin-top: 3px;
-  }
+:host {
+  display: block;
 }
 
-.mat-h3 {
-  margin-top: 10px !important;
-  font-weight: 300;
-  color: $status-approved;
+.product-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 28px 0;
 }
 
-.mat-h4 {
-  margin-top: 10px !important;
-  font-weight: 200;
-  color: $status-approved;
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--bancro-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+h2 {
+  margin: 0;
+  color: var(--bancro-ink);
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+
+.product-header p:last-child {
+  margin: 8px 0 0;
+  color: var(--bancro-muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.product-sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
+  padding-bottom: 32px;
+}
+
+.product-section {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.section-title {
+  margin: 0 0 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--bancro-line);
+  color: var(--bancro-ink);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.subsection-title {
+  margin: 22px 0 12px;
+  color: var(--bancro-ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.detail-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 14px 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f1f1f6;
+  color: var(--bancro-ink);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.detail-rows > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.detail-rows > span:nth-of-type(odd) {
+  color: var(--bancro-muted);
+}
+
+.detail-rows > span:nth-of-type(even) {
+  font-weight: 500;
+}
+
+.detail-rows > div,
+.detail-rows > h4,
+.detail-rows > .product-section {
+  grid-column: 1 / -1;
+}
+
+.product-section .product-section {
+  margin-top: 22px;
+  padding: 0;
+  border: 0;
+}
+
+.product-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 18px 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: left;
+}
+
+th {
+  padding: 12px;
+  background: var(--bancro-surface-soft);
+  color: var(--bancro-muted);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+td {
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--bancro-line);
+  color: var(--bancro-ink);
+  line-height: 1.7;
 }
 
 .repayment-strategy {
-  color: $status-approved;
+  color: var(--bancro-brand);
+}
+
+@media (max-width: 1100px) {
+  .product-sections {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 599px) {
+  .detail-rows {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .product-section {
+    padding: 20px;
+  }
 }

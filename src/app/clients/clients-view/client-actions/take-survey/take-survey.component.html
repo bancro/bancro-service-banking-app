@@ -31,8 +31,8 @@
 
               <mat-radio-group fxFlex="60" [(ngModel)]="question.answer">
 
-                <mat-radio-button fxLayout="column" class="radio-button" *ngFor="let options of question.responseDatas"
-                  style="margin-bottom: 5px; align-items: normal; white-space: normal;" [value]="options">
+                <mat-radio-button fxLayout="column" class="radio-button bancro-layout-9ece0984" *ngFor="let options of question.responseDatas"
+                  [value]="options">
                   <span class="wrap-mat-radio-label">
                     {{options.text}}
                   </span>
@@ -52,8 +52,8 @@
 
     </div>
 
-    <button mat-raised-button class="button-cancel" color="danger" [routerLink]="['../../general']">Cancel</button>
-    <button mat-raised-button class="button-submit" color="primary" (click)=submit()>Submit</button>
+    <button mat-raised-button class="button-cancel" color="danger" [routerLink]="['../../general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+    <button mat-raised-button class="button-submit" color="primary" (click)="submit()"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
 
   </div>
 

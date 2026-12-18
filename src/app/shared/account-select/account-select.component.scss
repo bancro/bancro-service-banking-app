@@ -1,0 +1,16 @@
+@import "../gl-account-select/gl-account-select.component";
+
+:host {
+  width: 100%;
+}
+
+.selection-error {
+  background: transparent;
+  color: #b42318;
+  padding: 6px 0;
+}
+
+[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: default;
+}

@@ -1,4 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
+import { SharedModule } from 'app/shared/shared.module';
 
 import { GeneralTabComponent } from './general-tab.component';
 
@@ -8,9 +11,21 @@ describe('GeneralTabComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ GeneralTabComponent ]
-    })
-    .compileComponents();
+      imports: [SharedModule],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              centerSummaryData: [{ unavailable: true }],
+              centerViewData: { status: { value: 'Pending' }, groupMembers: [] },
+              savingsAccountData: { savingsAccounts: [] },
+            }),
+          },
+        },
+      ],
+      declarations: [GeneralTabComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -19,7 +34,9 @@ describe('GeneralTabComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('keeps a pending center visible when its summary is unavailable', () => {
+    expect(fixture.nativeElement.textContent).toContain('Summary counts are unavailable');
+    expect(component.centerViewData.status.value).toBe('Pending');
+    expect(component.groupResourceData).toEqual([]);
   });
 });

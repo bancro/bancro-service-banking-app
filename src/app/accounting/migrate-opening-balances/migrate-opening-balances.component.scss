@@ -1,10 +1,196 @@
-.content {
-  div {
-    margin: 1rem 0;
-    word-wrap: break-word;
+@import "../../../assets/styles/bancro-admin-workspace";
 
-    &.header {
-      font-weight: 500;
-    }
+.bc-panel + .bc-panel {
+  margin-top: 20px;
+}
+
+.opening-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  gap: 20px;
+  align-items: start;
+  border: 0;
+  margin: 0;
+  padding: 0 22px 22px;
+  min-width: 0;
+}
+
+.opening-fields > button {
+  margin-top: 29px;
+}
+
+.opening-contra {
+  display: grid;
+  gap: 10px;
+}
+
+.opening-contra span,
+.opening-summary span,
+.opening-hint,
+.bc-table small {
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+.opening-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 0 22px;
+}
+
+.opening-summary > div {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 12px;
+  background: #f7f4fc;
+}
+
+.opening-summary strong {
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.opening-summary .is-balanced {
+  background: #eaf8f0;
+  color: #207148;
+}
+
+.opening-hint {
+  padding: 20px 22px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.opening-table-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.bc-table {
+  min-width: 660px;
+}
+
+.bc-table td {
+  vertical-align: top;
+}
+
+.bc-table small {
+  display: block;
+  margin-top: 8px;
+}
+
+.opening-summary strong small {
+  font-size: 12px;
+}
+
+.opening-amount {
+  min-width: 130px;
+  max-width: 200px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.bc-table .opening-error {
+  color: #a02340;
+  max-width: 240px;
+}
+
+.opening-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: flex-end;
+  padding: 18px 22px;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.opening-notice {
+  background: #f2ecfd;
+  padding: 18px;
+  border-radius: 12px;
+}
+
+.opening-dialog {
+  padding: 6px;
+  max-height: 75vh;
+  overflow: auto;
+}
+
+.opening-dialog h2 {
+  font-size: 22px;
+  font-weight: 650;
+  margin: 0 0 18px;
+}
+
+.opening-dialog p {
+  line-height: 1.6;
+}
+
+.opening-dialog dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  background: #f7f4fc;
+  padding: 18px;
+  border-radius: 12px;
+}
+
+.opening-dialog dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.opening-dialog .opening-footer {
+  padding: 18px 0 0;
+}
+
+.opening-toolbar,
+.opening-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+}
+
+.opening-toolbar p {
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+.opening-pager {
+  border-top: 1px solid var(--bancro-line);
+}
+
+.opening-pager > div,
+.opening-pager label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.opening-pager select {
+  width: 80px;
+}
+
+.opening-toolbar .bc-field {
+  min-width: 0;
+  width: min(100%, 360px);
+}
+
+@media (max-width: 700px) {
+  .opening-fields,
+  .opening-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .opening-fields > button {
+    margin-top: 0;
   }
 }

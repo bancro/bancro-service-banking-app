@@ -1,0 +1,195 @@
+:host {
+  display: block;
+  min-width: 0;
+  width: 100%;
+}
+
+.account-lookup {
+  display: grid;
+  gap: 8px;
+  color: var(--bc-text, #272538);
+}
+
+label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.muted,
+.lookup-help,
+.lookup-state,
+.selected-meta,
+small {
+  color: var(--bc-text-muted, #75758b);
+  font-size: 12px;
+}
+
+.lookup-help,
+.lookup-state {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.search-field {
+  position: relative;
+}
+
+.search-field[hidden] {
+  display: none;
+}
+
+.search-field > mifosx-bancro-icon {
+  position: absolute;
+  left: 14px;
+  top: 15px;
+  color: #847d99;
+}
+
+.search-field input {
+  width: 100%;
+  padding-left: 38px;
+  box-sizing: border-box;
+}
+
+.selected-account {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  background: #faf8ff;
+  border: 1px solid #ded3f8;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+
+.selection-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #7045ce;
+  font-size: 12px;
+}
+
+.selection-heading button {
+  margin-left: auto;
+  min-height: 32px;
+  padding: 4px 10px;
+}
+
+.account-status {
+  color: #287959;
+  background: #e7f5ee;
+  border-radius: 5px;
+  padding: 3px 7px;
+}
+
+.account-name {
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.selected-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.selected-meta b {
+  color: #343044;
+  margin-left: 5px;
+}
+
+.search-results {
+  border: 1px solid #e8e4f0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.search-results > p {
+  padding: 10px 12px;
+  background: #faf8ff;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+li + li {
+  border-top: 1px solid #efecf5;
+}
+
+.account-result {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 12px;
+  padding: 12px;
+  border: 0;
+  background: white;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.account-result:hover,
+.account-result:focus-visible {
+  background: #f4edff;
+  outline: 2px solid #8253df;
+  outline-offset: -2px;
+}
+
+.account-result:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.account-result > mifosx-bancro-icon {
+  color: #7950d2;
+  flex-shrink: 0;
+}
+
+.result-details {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.result-status {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  text-align: right;
+}
+
+.lookup-error {
+  font-size: 13px;
+  color: #a22642;
+}
+
+@media (max-width: 480px) {
+  .selected-account {
+    padding: 12px;
+  }
+
+  .account-result {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .account-result > mifosx-bancro-icon:last-child {
+    display: none;
+  }
+
+  .result-status {
+    margin-left: 24px;
+    text-align: left;
+  }
+}

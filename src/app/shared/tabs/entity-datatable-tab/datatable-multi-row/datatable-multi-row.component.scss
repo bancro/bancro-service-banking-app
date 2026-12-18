@@ -1,17 +1,66 @@
-@import "assets/styles/helper";
+@import "../../../styles/bancro-workspace";
 
-.tab-container {
-  padding: 1%;
-  margin: 1%;
-  .action-button{
-      margin-left: auto;
-  }
-  table {
-      width: 100%;
-  }
+.record-data {
+  border: 1px solid #e0e9e2;
+  border-radius: 16px;
 }
 
-.tobe-deleted {
-  text-decoration: line-through;
-  color: $orange;
+.bc-actions {
+  margin-top: 0;
+}
+
+.bc-actions a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9px;
+}
+
+.data-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+  margin: 0;
+}
+
+.data-detail-grid > div {
+  padding: 17px 0;
+  border-bottom: 1px solid #e2eade;
+  min-width: 0;
+}
+
+.data-detail-grid dt {
+  font-size: 12px;
+  color: #536b5d;
+  margin-bottom: 7px;
+}
+
+.data-detail-grid dd {
+  margin: 0;
+  font-size: 14px;
+  color: #244431;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.data-detail-grid a {
+  display: block;
+  margin-top: 7px;
+  font-size: 12px;
+}
+
+.bc-table-wrap td {
+  max-width: 360px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 650px) {
+  .data-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bc-actions {
+    margin-top: 12px;
+  }
 }

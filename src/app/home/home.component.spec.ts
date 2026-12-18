@@ -1,3 +1,5 @@
+import { HasPermissionDirective } from 'app/directives/has-permission/has-permission.directive';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { HomeComponent } from './home.component';
@@ -8,9 +10,20 @@ describe('HomeComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ HomeComponent ]
-    })
-    .compileComponents();
+      declarations: [HomeComponent, HasPermissionDirective],
+      providers: [
+        {
+          provide: AuthenticationService,
+          useValue: {
+            getCredentials: () => ({
+              username: 'qa-reviewer',
+              officeName: 'QA Office',
+              permissions: ['ALL_FUNCTIONS'],
+            }),
+          },
+        },
+      ],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -21,5 +34,7 @@ describe('HomeComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+    expect(fixture.nativeElement.textContent).toContain('Welcome back, qa-reviewer');
+    expect(fixture.nativeElement.textContent).toContain('QA Office');
   });
 });

@@ -48,10 +48,9 @@ export class AdvancePaymentAllocationData {
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AdvancedPaymentStrategy {
-
   public buildAdvancedPaymentAllocationList(loanProduct: any): AdvancedPaymentAllocation[] {
     const advancedPaymentAllocation: AdvancedPaymentAllocation[] = [];
     const advancedPaymentAllocationTransactionTypes: PaymentAllocationTransactionType[] =
@@ -63,10 +62,14 @@ export class AdvancedPaymentStrategy {
       loanProduct.paymentAllocation.forEach((item: PaymentAllocation) => {
         advancedPaymentAllocation.push({
           transaction: this.getItemByCode(item.transactionType, advancedPaymentAllocationTransactionTypes),
-          paymentAllocationOrder: this.buildCurrentPaymentAllocationOrder(item.paymentAllocationOrder,
-            advancedPaymentAllocationTypes),
-          futureInstallmentAllocationRule: this.getItemByCode(item.futureInstallmentAllocationRule,
-            advancedPaymentAllocationFutureInstallmentAllocationRules),
+          paymentAllocationOrder: this.buildCurrentPaymentAllocationOrder(
+            item.paymentAllocationOrder,
+            advancedPaymentAllocationTypes,
+          ),
+          futureInstallmentAllocationRule: this.getItemByCode(
+            item.futureInstallmentAllocationRule,
+            advancedPaymentAllocationFutureInstallmentAllocationRules,
+          ),
           futureInstallmentAllocationRules: advancedPaymentAllocationFutureInstallmentAllocationRules,
         });
       });
@@ -75,7 +78,11 @@ export class AdvancedPaymentStrategy {
     if (advancedPaymentAllocation.length === 0) {
       advancedPaymentAllocation.push({
         transaction: PaymentAllocationTransactionTypes.DEFAULT_TRANSACTION,
-        paymentAllocationOrder: this.buildPaymentAllocationTransactionOrder(true, [], loanProduct.advancedPaymentAllocationTypes),
+        paymentAllocationOrder: this.buildPaymentAllocationTransactionOrder(
+          true,
+          [],
+          loanProduct.advancedPaymentAllocationTypes,
+        ),
         futureInstallmentAllocationRule: loanProduct.advancedPaymentAllocationFutureInstallmentAllocationRules[0],
         futureInstallmentAllocationRules: loanProduct.advancedPaymentAllocationFutureInstallmentAllocationRules,
       });
@@ -83,9 +90,12 @@ export class AdvancedPaymentStrategy {
     return advancedPaymentAllocation;
   }
 
-  public buildAdvancedPaymentAllocation(forDefault: boolean, transaction: PaymentAllocationTransactionType,
+  public buildAdvancedPaymentAllocation(
+    forDefault: boolean,
+    transaction: PaymentAllocationTransactionType,
     currentItems: PaymentAllocationOrder[],
-    futureInstallmentAllocationRules: FutureInstallmentAllocationRule[]): AdvancedPaymentAllocation {
+    futureInstallmentAllocationRules: FutureInstallmentAllocationRule[],
+  ): AdvancedPaymentAllocation {
     return {
       transaction: transaction,
       paymentAllocationOrder: this.buildPaymentAllocationTransactionOrder(forDefault, currentItems, currentItems),
@@ -94,7 +104,11 @@ export class AdvancedPaymentStrategy {
     };
   }
 
-  public buildPaymentAllocationTransactionOrder(forDefault: boolean, currentItems: PaymentAllocationOrder[], defaultItems: PaymentAllocationOrder[]): PaymentAllocationOrder[] {
+  public buildPaymentAllocationTransactionOrder(
+    forDefault: boolean,
+    currentItems: PaymentAllocationOrder[],
+    defaultItems: PaymentAllocationOrder[],
+  ): PaymentAllocationOrder[] {
     const paymentAllocationOrder: PaymentAllocationOrder[] = [];
     if (forDefault) {
       return defaultItems;
@@ -116,7 +130,7 @@ export class AdvancedPaymentStrategy {
       paymentAllocations.push({
         transactionType: paymentAllocation.transaction.code,
         paymentAllocationOrder: this.buildPaymentAllocationOrder(paymentAllocation.paymentAllocationOrder),
-        futureInstallmentAllocationRule: paymentAllocation.futureInstallmentAllocationRule.code
+        futureInstallmentAllocationRule: paymentAllocation.futureInstallmentAllocationRule.code,
       });
     });
 
@@ -127,25 +141,26 @@ export class AdvancedPaymentStrategy {
     const paymentAllocations: any[] = [];
     paymentAllocationOrder.forEach((item: any, index: number) => {
       paymentAllocations.push({
-        order: (index + 1),
-        paymentAllocationRule: item.code
+        order: index + 1,
+        paymentAllocationRule: item.code,
       });
     });
 
     return paymentAllocations;
   }
 
-  public buildCurrentPaymentAllocationOrder(currentItems: any[], defaultItems: PaymentAllocationOrder[]):
-    PaymentAllocationOrder[] {
-      const paymentAllocationOrder: PaymentAllocationOrder[] = [];
-      currentItems.forEach((item: any) => {
-        paymentAllocationOrder.push(this.getItemByCode(item.paymentAllocationRule, defaultItems));
-      });
-      return paymentAllocationOrder;
+  public buildCurrentPaymentAllocationOrder(
+    currentItems: any[],
+    defaultItems: PaymentAllocationOrder[],
+  ): PaymentAllocationOrder[] {
+    const paymentAllocationOrder: PaymentAllocationOrder[] = [];
+    currentItems.forEach((item: any) => {
+      paymentAllocationOrder.push(this.getItemByCode(item.paymentAllocationRule, defaultItems));
+    });
+    return paymentAllocationOrder;
   }
 
-  public getItemByCode(code: string,
-      options: any[]): any {
+  public getItemByCode(code: string, options: any[]): any {
     let transaction: any;
     options.forEach((option: any) => {
       if (option.code === code) {
@@ -156,7 +171,6 @@ export class AdvancedPaymentStrategy {
   }
 
   public isDefault(transaction: PaymentAllocationTransactionType): boolean {
-    return (transaction.code === PaymentAllocationTransactionTypes.DEFAULT_TRANSACTION.code);
+    return transaction.code === PaymentAllocationTransactionTypes.DEFAULT_TRANSACTION.code;
   }
-
 }

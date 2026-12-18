@@ -3,28 +3,28 @@
   <mat-horizontal-stepper class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden" labelPosition="bottom" #smsCampaignStepper>
 
     <ng-template matStepperIcon="number">
-      <fa-icon icon="pencil-alt" size="sm"></fa-icon>
+      <mifosx-bancro-icon icon="pencil-alt" size="sm"></mifosx-bancro-icon>
     </ng-template>
 
     <ng-template matStepperIcon="edit">
-      <fa-icon icon="pencil-alt" size="sm"></fa-icon>
+      <mifosx-bancro-icon icon="pencil-alt" size="sm"></mifosx-bancro-icon>
     </ng-template>
 
     <ng-template matStepperIcon="done">
-      <fa-icon icon="check" size="sm"></fa-icon>
+      <mifosx-bancro-icon icon="check" size="sm"></mifosx-bancro-icon>
     </ng-template>
 
     <ng-template matStepperIcon="error">
-      <fa-icon icon="exclamation-triangle" size="lg"></fa-icon>
+      <mifosx-bancro-icon icon="exclamation-triangle" size="lg"></mifosx-bancro-icon>
     </ng-template>
 
     <ng-template matStepperIcon="preview">
-      <fa-icon icon="eye" size="sm"></fa-icon>
+      <mifosx-bancro-icon icon="eye" size="sm"></mifosx-bancro-icon>
     </ng-template>
 
     <mat-step completed>
 
-      <ng-template matStepLabel>CAMPAIGN</ng-template>
+      <ng-template matStepLabel><mifosx-bancro-icon icon="flag" aria-hidden="true"></mifosx-bancro-icon>Campaign</ng-template>
 
       <mifosx-edit-sms-campaign-step 
         [smsCampaign]="smsCampaign"
@@ -37,7 +37,7 @@
 
     <mat-step>
 
-      <ng-template matStepLabel>MESSAGE</ng-template>
+      <ng-template matStepLabel><mifosx-bancro-icon icon="envelope" aria-hidden="true"></mifosx-bancro-icon>Message</ng-template>
 
       <mifosx-campaign-message-step 
         [templateParameters]="templateParameters"
@@ -49,7 +49,7 @@
 
     <mat-step state="preview" completed>
 
-      <ng-template matStepLabel>PREVIEW</ng-template>
+      <ng-template matStepLabel><mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon>Preview</ng-template>
 
       <mifosx-campaign-preview-step
         [campaign]="smsCampaign"

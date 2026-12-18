@@ -1,15 +1,38 @@
-.space {
-  padding-bottom: 40px;
+@import "../global-configurations-tab/configuration-workspace";
+
+.business-date-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
 }
 
-.date-type {
-  font-size: 1.25rem;
-  font-weight: 400;
-  min-width: 40%;
+.date-content {
+  min-width: 0;
+  margin: 0;
+  padding: 24px;
+  border: 0;
 }
 
-.date-value {
-  display: inline;
-  font-size: 1rem;
-  min-width: 50%;
+.confirmed-date {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 8px;
+  font-size: 26px;
+  font-weight: 650;
+}
+
+.confirmed-date mifosx-bancro-icon {
+  color: var(--bancro-brand);
+}
+
+.date-format {
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 850px) {
+  .business-date-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

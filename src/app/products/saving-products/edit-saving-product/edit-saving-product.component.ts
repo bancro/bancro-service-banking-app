@@ -1,5 +1,14 @@
+import { ChangeDetectorRef } from '@angular/core';
+import { MatStepper } from '@angular/material/stepper';
+import { ApplicationDraftsComponent } from 'app/shared/application-drafts/application-drafts.component';
+import { ApplicationDraftScope } from 'app/shared/application-drafts/application-drafts.service';
+import { firstDraftValue } from 'app/shared/application-drafts/application-draft-forms';
+import { captureProductDraft, restoreProductDraft } from 'app/shared/application-drafts/product-draft-forms';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { map } from 'rxjs/operators';
+import { submitProduct } from 'app/products/product-save';
 /** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { inject, Component, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 /** Custom Components */
@@ -14,23 +23,49 @@ import { SavingProductAccountingStepComponent } from '../saving-product-stepper/
 import { ProductsService } from 'app/products/products.service';
 import { SettingsService } from 'app/settings/settings.service';
 
-
 @Component({
   selector: 'mifosx-edit-saving-product',
   templateUrl: './edit-saving-product.component.html',
-  styleUrls: ['./edit-saving-product.component.scss']
+  styleUrls: ['./edit-saving-product.component.scss'],
 })
 export class EditSavingProductComponent implements OnInit {
+  @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
+  @ViewChild(MatStepper) draftStepper: MatStepper;
+  private readonly draftChangeDetector = inject(ChangeDetectorRef);
 
-  @ViewChild(SavingProductDetailsStepComponent, { static: true }) savingProductDetailsStep: SavingProductDetailsStepComponent;
-  @ViewChild(SavingProductCurrencyStepComponent, { static: true }) savingProductCurrencyStep: SavingProductCurrencyStepComponent;
+  readonly orientation$ = inject(BreakpointObserver)
+    .observe('(max-width: 767px)')
+    .pipe(map((state) => (state.matches ? ('vertical' as const) : ('horizontal' as const))));
+  saving = false;
+  saveError = '';
+
+  @ViewChild(SavingProductDetailsStepComponent, { static: true })
+  savingProductDetailsStep: SavingProductDetailsStepComponent;
+  @ViewChild(SavingProductCurrencyStepComponent, { static: true })
+  savingProductCurrencyStep: SavingProductCurrencyStepComponent;
   @ViewChild(SavingProductTermsStepComponent, { static: true }) savingProductTermsStep: SavingProductTermsStepComponent;
-  @ViewChild(SavingProductSettingsStepComponent, { static: true }) savingProductSettingsStep: SavingProductSettingsStepComponent;
-  @ViewChild(SavingProductChargesStepComponent, { static: true }) savingProductChargesStep: SavingProductChargesStepComponent;
-  @ViewChild(SavingProductAccountingStepComponent, { static: true }) savingProductAccountingStep: SavingProductAccountingStepComponent;
+  @ViewChild(SavingProductSettingsStepComponent, { static: true })
+  savingProductSettingsStep: SavingProductSettingsStepComponent;
+  @ViewChild(SavingProductChargesStepComponent, { static: true })
+  savingProductChargesStep: SavingProductChargesStepComponent;
+  @ViewChild(SavingProductAccountingStepComponent, { static: true })
+  savingProductAccountingStep: SavingProductAccountingStepComponent;
 
   savingProductAndTemplate: any;
   accountingRuleData = ['None', 'Cash'];
+  captureDraft = () => captureProductDraft(this.productDraftSteps(), this, this.draftStepper.selectedIndex);
+  restoreDraft = async (saved: any) => {
+    // Recheck current API access and product existence before touching the form.
+    await firstDraftValue(this.productsService.getSavingProduct(String(this.draftScope.entityId), true));
+    restoreProductDraft(this.productDraftSteps(), this, saved.state);
+    this.draftChangeDetector.detectChanges();
+    this.draftStepper.linear = false;
+    this.draftStepper.selectedIndex = Math.min(saved.step, this.draftStepper.steps.length - 1);
+    this.draftStepper.linear = true;
+  }
+  get draftScope(): ApplicationDraftScope {
+    return { workflow: 'savings', context: 'product', entityId: Number(this.savingProductAndTemplate.id) };
+  }
 
   /**
    * @param {ActivatedRoute} route Activated Route.
@@ -39,16 +74,15 @@ export class EditSavingProductComponent implements OnInit {
    * @param {SettingsService} settingsService Settings Service.
    */
 
-  constructor(private route: ActivatedRoute,
-              private productsService: ProductsService,
-              private router: Router,
-              private settingsService: SettingsService) {
+  constructor(
+    private route: ActivatedRoute,
+    private productsService: ProductsService,
+    private router: Router,
+    private settingsService: SettingsService,
+  ) {
     this.route.data.subscribe((data: { savingProductAndTemplate: any }) => {
       this.savingProductAndTemplate = data.savingProductAndTemplate;
     });
-  }
-
-  ngOnInit() {
   }
 
   get savingProductDetailsForm() {
@@ -78,14 +112,12 @@ export class EditSavingProductComponent implements OnInit {
       this.savingProductTermsForm.valid &&
       this.savingProductSettingsForm.valid &&
       this.savingProductAccountingForm.valid &&
-      (
-        !this.savingProductDetailsForm.pristine ||
+      (!this.savingProductDetailsForm.pristine ||
         !this.savingProductCurrencyForm.pristine ||
         !this.savingProductTermsForm.pristine ||
         !this.savingProductSettingsForm.pristine ||
         !this.savingProductChargesStep.pristine ||
-        !this.savingProductAccountingForm.pristine
-      )
+        !this.savingProductAccountingForm.pristine)
     );
   }
 
@@ -96,22 +128,30 @@ export class EditSavingProductComponent implements OnInit {
       ...this.savingProductTermsStep.savingProductTerms,
       ...this.savingProductSettingsStep.savingProductSettings,
       ...this.savingProductChargesStep.savingProductCharges,
-      ...this.savingProductAccountingStep.savingProductAccounting
+      ...this.savingProductAccountingStep.savingProductAccounting,
     };
   }
+  private productDraftSteps() { return [this.savingProductDetailsStep, this.savingProductCurrencyStep, this.savingProductTermsStep, this.savingProductSettingsStep, this.savingProductChargesStep, this.savingProductAccountingStep]; }
+
+  ngOnInit() {}
 
   submit() {
-    // TODO: Update once language and date settings are setup
-    const savingProduct = {
-      ...this.savingProduct,
-      charges: this.savingProduct.charges.map((charge: any) => ({ id: charge.id })),
-      locale: this.settingsService.language.code // locale required for nominalAnnualInterestRate
-    };
-    delete savingProduct.advancedAccountingRules;
-    this.productsService.updateSavingProduct(this.savingProductAndTemplate.id, savingProduct)
-      .subscribe((response: any) => {
-        this.router.navigate(['../../', response.resourceId], { relativeTo: this.route });
-      });
-  }
+    submitProduct(
+      this,
+      this.savingProductFormValidAndNotPristine,
+      () => {
+        const savingProduct = {
+          ...this.savingProduct,
+          charges: this.savingProduct.charges.map((charge: any) => ({ id: charge.id })),
+          locale: this.settingsService.language.code, // locale required for nominalAnnualInterestRate
+        };
+        delete savingProduct.advancedAccountingRules;
 
+        return this.productsService.updateSavingProduct(this.savingProductAndTemplate.id, savingProduct);
+      },
+      (response: any) => {
+        this.router.navigate(['../../', response.resourceId], { relativeTo: this.route });
+      },
+    );
+  }
 }

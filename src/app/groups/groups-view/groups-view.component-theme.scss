@@ -1,7 +1,8 @@
-@use '@angular/material' as mat;
+@use "@angular/material" as mat;
 
 @mixin groups-view-component-theme($theme) {
   $primary: map-get($theme, primary);
+
   mifosx-groups-view {
     .group-card {
       .header {

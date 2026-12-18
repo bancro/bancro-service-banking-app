@@ -29,7 +29,7 @@
           <span *ngSwitchCase="5">Late</span>
           <button mat-icon-button color="primary"
             (click)="editAttendance(member)">
-            <fa-icon icon="pen"></fa-icon>
+            <mifosx-bancro-icon icon="pen"></mifosx-bancro-icon>
           </button>
         </td>
       </ng-container>
@@ -40,9 +40,9 @@
     </table>
 
     <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-      <button type="button" mat-raised-button [routerLink]="['../../']">Cancel</button>
+      <button type="button" mat-raised-button [routerLink]="['../../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
       <button mat-raised-button color="primary" (click)="submit()"
-        *mifosxHasPermission="'SAVEORUPDATEATTENDANCE_MEETING'">Confirm</button>
+        *mifosxHasPermission="'SAVEORUPDATEATTENDANCE_MEETING'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Confirm</button>
     </mat-card-actions>
 
   </mat-card>

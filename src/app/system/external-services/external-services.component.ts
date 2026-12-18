@@ -7,12 +7,10 @@ import { Component, OnInit } from '@angular/core';
 @Component({
   selector: 'mifosx-external-services',
   templateUrl: './external-services.component.html',
+  styleUrls: ['../system.component.scss'],
 })
 export class ExternalServicesComponent implements OnInit {
+  constructor() {}
 
-  constructor() { }
-
-  ngOnInit() {
-  }
-
+  ngOnInit() {}
 }

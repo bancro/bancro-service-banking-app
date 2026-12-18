@@ -9,7 +9,7 @@
 </div>
 
 <mat-dialog-actions align="end">
-  <button mat-raised-button mat-dialog-close>Cancel</button>
-  <button mat-raised-button *ngIf="signatureId" color="warn" [mat-dialog-close]="{ delete: true, id: signatureId }">Confirm</button>
-  <button mat-raised-button *ngIf="!signatureId" color="primary" [mat-dialog-close]="{ upload: true }">Upload</button>
+  <button mat-raised-button mat-dialog-close><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+  <button mat-raised-button *ngIf="signatureId" color="warn" [mat-dialog-close]="{ delete: true, id: signatureId }"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Confirm</button>
+  <button mat-raised-button *ngIf="!signatureId" color="primary" [mat-dialog-close]="{ upload: true }"><mifosx-bancro-icon icon="upload"></mifosx-bancro-icon> Upload</button>
 </mat-dialog-actions>

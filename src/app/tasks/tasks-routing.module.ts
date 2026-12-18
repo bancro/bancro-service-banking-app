@@ -35,6 +35,12 @@ const routes: Routes = [
       data: { title: extract('Checker Inbox & Tasks'), breadcrumb: 'Checker Inbox & Tasks' },
       children: [
         {
+          path: 'journal-approvals',
+          component: CheckerInboxComponent,
+          data: { title: extract('Pending journal approvals'), journalApprovals: true },
+          resolve: { makerCheckerResource: GetMakerCheckers, makerCheckerTemplate: MakerCheckerTemplate }
+        },
+        {
           path: 'checker-inbox',
           component: CheckerInboxComponent,
           data: { title: extract('Checker Inbox') },
@@ -49,7 +55,7 @@ const routes: Routes = [
           data: { title: extract('Client Approval') },
           resolve: {
             groupedClientData: GetGroupedClientsData
-          },
+          }
         },
         {
           path: 'loan-approval',
@@ -58,7 +64,7 @@ const routes: Routes = [
           resolve: {
             officesData: GetOffices,
             loansData: GetLoans
-          },
+          }
         },
         {
           path: 'loan-disbursal',
@@ -84,13 +90,13 @@ const routes: Routes = [
         {
           path: ':id/view',
           component: ViewCheckerInboxComponent,
-          data: { title: extract('View Checker Inbox Component'), routeParamBreadcrumb: 'clientId' },
+          data: { title: extract('Review request'), routeParamBreadcrumb: 'id' },
           resolve: {
             checkerInboxDetail: GetCheckerInboxDetailResolver
           }
         }
       ]
-    },
+    }
   ])
 ];
 
@@ -107,4 +113,4 @@ const routes: Routes = [
     GetCheckerInboxDetailResolver
   ]
 })
-export class TasksRoutingModule { }
+export class TasksRoutingModule {}

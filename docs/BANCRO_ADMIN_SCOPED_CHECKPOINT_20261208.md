@@ -1,0 +1,13 @@
+## Administrator permission and populated-schema acceptance — 8 December 2026
+
+- [x] Fixed missing independent checker permission definitions for role permission changes and payment-type create/update/delete. Migration 0196 adds four missing definitions without granting them to any existing role or changing maker-checker switches. Two migration regressions cover idempotence and preservation of existing definitions/grants.
+- [x] All 1,241 backend tests pass; no executable application JAR/WAR built. Local runtime applied the migration successfully.
+- [x] Thirty-six live local checks pass: four synthetic users enroll in normal authenticator MFA; read-only grants/updates are denied; pending grants remain unusable; own approval is denied; independent approval enables access; rejected revocation preserves it and approved revocation removes access from the existing session. Fund/payment-type pending, approval, rejection and duplicate decisions pass.
+- [x] All temporary scoped-approval users, roles, funds and payment types removed. Original maker-checker settings, every existing role permission and financial journal fingerprint match the baseline.
+- [x] Twenty-six populated-schema checks pass: pending/approved rename preserves rows; optional-column approval and required-column rejection preserve values; rejected delete preserves rows; populated-table deletion is refused. Cleanup removed owned rows before their table, then removed temporary users/roles and restored baseline state. The initial cleanup harness incorrectly attempted table deletion before its rows; the resumed cleanup passed and the harness was corrected.
+- [ ] Final joint-onboarding UI submission remains pending; API/lifecycle checks do not replace it. Excel remains 25/26.
+- [ ] Other administration workflow checks and the latest full frontend baseline (2,578 pass / 130 fail) remain open. Report-definition editor regressions are currently being addressed; no claim of a green full suite.
+- [ ] Production sign-in is resolved per the user. A separate incomplete TLS chain remains a deployment follow-up, not a confirmed login cause. No production configuration changed.
+
+Evidence: logs/admin-scoped-local-results.json (36), logs/admin-scoped-fixture.json (cleaned), logs/populated-schema-local-results.json (26), logs/populated-schema-fixture.json (cleaned), logs/backend-kyc-final-results.json.
+All work remains in the isolated workspace; no actual source-repository application, commit, merge or push. Latest included allowance 30%, paid credit balance unchanged. No new browser screenshots in this phase: browser takeover for final joint-account submission remains pending.

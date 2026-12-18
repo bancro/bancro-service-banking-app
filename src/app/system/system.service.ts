@@ -1,9 +1,10 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpContext } from '@angular/common/http';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
+import { BANCRO_INLINE_ERRORS } from 'app/core/http/inline-error-context';
 import { RunJobWithParamPayloadType } from './manage-jobs/scheduler-jobs/custom-parameters-popover/custom-parameters-popover.component';
 
 /**
@@ -245,21 +246,21 @@ export class SystemService {
    * @returns {Observable<any>} Fetches Jobs.
    */
   getJobs(): Observable<any> {
-    return this.http.get('/jobs');
+    return this.http.get('/jobs', { context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) });
   }
 
   /**
    * @returns {Observable<any>} Fetches Jobs.
    */
   getWorkflowJobNames(): Observable<any> {
-    return this.http.get('/jobs/names');
+    return this.http.get('/jobs/names', { context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) });
   }
 
   /**
    * @returns {Observable<any>} Fetches Jobs.
    */
   getWorkflowJobSteps(jobName: String): Observable<any> {
-    return this.http.get(`/jobs/${jobName}/steps`);
+    return this.http.get(`/jobs/${jobName}/steps`, { context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) });
   }
 
   /**
@@ -280,14 +281,14 @@ export class SystemService {
    * @returns {Observable<any>} Fetches Steps.
    */
   getAvailablesJobSteps(jobCategory: String): Observable<any> {
-    return this.http.get(`/jobs/${jobCategory}/available-steps`);
+    return this.http.get(`/jobs/${jobCategory}/available-steps`, { context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) });
   }
 
   /**
    * @returns {Observable<any>} Fetches Scheduler.
    */
   getScheduler(): Observable<any> {
-    return this.http.get('/scheduler');
+    return this.http.get('/scheduler', { context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) });
   }
 
   /**
@@ -361,7 +362,7 @@ export class SystemService {
    * @return {Observable<any>}
    */
   getDataTable(dataTableName: string): Observable<any> {
-    return this.http.get(`/datatables/${dataTableName}`);
+    return this.http.get(`/datatables/${encodeURIComponent(dataTableName)}`);
   }
 
   /**
@@ -369,7 +370,7 @@ export class SystemService {
    * @return {Observable<any>}
    */
   deleteDataTable(dataTableName: string): Observable<any> {
-    return this.http.delete(`/datatables/${dataTableName}`);
+    return this.http.delete(`/datatables/${encodeURIComponent(dataTableName)}`);
   }
 
   /**
@@ -378,7 +379,7 @@ export class SystemService {
    * @return {Observable<any>}
    */
   updateDataTable(dataTable: any, dataTableName: string): Observable<any> {
-    return this.http.put(`/datatables/${dataTableName}`, dataTable);
+    return this.http.put(`/datatables/${encodeURIComponent(dataTableName)}`, dataTable);
   }
 
   /**
@@ -708,35 +709,42 @@ export class SystemService {
 
   getEntityDatatable(entityId: string, datatableName: string) {
     const httpParams = new HttpParams().set('genericResultSet', 'true');
-    return this.http.get(`/datatables/${datatableName}/${entityId}`, { params: httpParams });
+    return this.http.get(`/datatables/${encodeURIComponent(datatableName)}/${encodeURIComponent(entityId)}`, { params: httpParams });
   }
 
   addEntityDatatableEntry(entityId: string, datatableName: string, data: any) {
     const httpParams = new HttpParams().set('genericResultSet', 'true');
-    return this.http.post(`/datatables/${datatableName}/${entityId}`, data, { params: httpParams });
+    return this.http.post(`/datatables/${encodeURIComponent(datatableName)}/${encodeURIComponent(entityId)}`, data, { params: httpParams });
   }
 
   editEntityDatatableEntry(entityId: string, datatableName: string, data: any) {
     const httpParams = new HttpParams().set('genericResultSet', 'true');
-    return this.http.put(`/datatables/${datatableName}/${entityId}`, data, { params: httpParams });
+    return this.http.put(`/datatables/${encodeURIComponent(datatableName)}/${encodeURIComponent(entityId)}`, data, { params: httpParams });
   }
 
   deleteDatatableContent(entityId: string, datatableName: string) {
     const httpParams = new HttpParams().set('genericResultSet', 'true');
-    return this.http.delete(`/datatables/${datatableName}/${entityId}`, { params: httpParams });
+    return this.http.delete(`/datatables/${encodeURIComponent(datatableName)}/${encodeURIComponent(entityId)}`, { params: httpParams });
   }
 
   deleteDatatableEntry(entityId: string, rowId: string, datatableName: string) {
     const httpParams = new HttpParams().set('genericResultSet', 'true');
-    return this.http.delete(`/datatables/${datatableName}/${entityId}/${rowId}`, { params: httpParams });
+    return this.http.delete(`/datatables/${encodeURIComponent(datatableName)}/${encodeURIComponent(entityId)}/${rowId}`, { params: httpParams });
   }
 
   getCOBCatchUpStatus() {
-    return this.http.get(`/loans/is-catch-up-running`);
+    return this.http.get('/loans/is-catch-up-running', { context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) });
   }
 
   runCOBCatchUp() {
     const emptyData = {};
     return this.http.post(`/loans/catch-up`, emptyData);
+  }
+
+  saveDataCollection(entityId: string, table: string, values: any, editing: boolean, retryKey: string, rowId?: string): import('rxjs').Observable<any> {
+    const url = '/datatables/' + encodeURIComponent(table) + '/' + encodeURIComponent(entityId)
+      + (rowId ? '/' + encodeURIComponent(rowId) : '');
+    const options = {headers: {'Idempotency-Key': retryKey}};
+    return editing ? this.http.skipErrorHandler().put(url, values, options) : this.http.skipErrorHandler().post(url, values, options);
   }
 }

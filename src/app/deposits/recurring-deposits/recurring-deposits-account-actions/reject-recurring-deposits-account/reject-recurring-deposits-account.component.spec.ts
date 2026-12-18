@@ -1,3 +1,5 @@
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { of } from 'rxjs';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { RejectRecurringDepositsAccountComponent } from './reject-recurring-deposits-account.component';
@@ -8,9 +10,28 @@ describe('RejectRecurringDepositsAccountComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ RejectRecurringDepositsAccountComponent ]
-    })
-    .compileComponents();
+      declarations: [RejectRecurringDepositsAccountComponent],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { params: {}, data: {}, paramMap: convertToParamMap({}) },
+            data: of({}),
+            params: of({}),
+            queryParams: of({}),
+            fragment: of(null),
+            parent: {
+              snapshot: {
+                params: { recurringDepositAccountId: '42' },
+                data: {},
+                paramMap: convertToParamMap({ recurringDepositAccountId: '42' }),
+              },
+              parent: null,
+            },
+          },
+        },
+      ],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -21,5 +42,7 @@ describe('RejectRecurringDepositsAccountComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+    expect(component.accountId).toBe('42');
+    expect(fixture.nativeElement.querySelector('form')).toBeTruthy();
   });
 });

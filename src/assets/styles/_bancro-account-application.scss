@@ -1,0 +1,25 @@
+@import "bancro-admin-workspace";
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.bc-application-stepper {
+  min-width: 0;
+  border: 1px solid var(--bancro-line);
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.bc-step-number {
+  color: #8974a9;
+  font-size: 11px;
+  margin-right: 5px;
+}
+
+:host ::ng-deep .bc-application-stepper > .mat-horizontal-stepper-header-container {
+  background: #fbf9ff;
+  border-bottom: 1px solid var(--bancro-line);
+}

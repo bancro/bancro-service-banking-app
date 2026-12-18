@@ -1,94 +1,213 @@
-/** Angular Imports */
-import { Component } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import * as _ from 'lodash';
-import { MatDialog } from '@angular/material/dialog';
-
-/** Custom Services */
+import { Component, OnDestroy, TemplateRef } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { TasksService } from '../tasks.service';
 
-/** Dialog Components */
-import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
-
+type Decision = 'approve' | 'reject' | 'delete';
 @Component({
   selector: 'mifosx-view-checker-inbox',
   templateUrl: './view-checker-inbox.component.html',
-  styleUrls: ['./view-checker-inbox.component.scss']
+  styleUrls: ['./view-checker-inbox.component.scss'],
 })
-export class ViewCheckerInboxComponent {
+export class ViewCheckerInboxComponent implements OnDestroy {
+  checkerInboxDetail: any = {};
+  fields: { label: string; value: string }[] = [];
+  malformed = false;
+  pending = false;
+  confirming = false;
+  uncertain = false;
+  removed = false;
+  error = '';
+  notice = '';
+  action: Decision = 'approve';
+  private destroyed = new Subject<void>();
+  private dialogRef?: MatDialogRef<any>;
 
-  /** Checker Inbox Details Data */
-  checkerInboxDetail: any;
-  /** JsonData */
-  jsondata: any;
-  /** Checks if there is any object or not in jsondata */
-  displayJSONData = false;
-
-  /**
-   * Retrieves the maker checker id data from `resolve`.
-   * @param {ActivatedRoute} route Activated Route.
-   * @param {Dialog} dialog MatDialog.
-   * @param {router} router Router.
-   * @param {TasksService} tasksService Tasks Service.
-   */
-  constructor(private route: ActivatedRoute,
+  constructor(
+    route: ActivatedRoute,
     private dialog: MatDialog,
-    private router: Router,
-    private tasksService: TasksService) {
-    this.route.data.subscribe((data: { checkerInboxDetail: any }) => {
-      this.checkerInboxDetail = data.checkerInboxDetail;
-      this.jsondata = JSON.parse(this.checkerInboxDetail.commandAsJson);
-      this.displayJSONData = !(_.isEmpty(this.jsondata));
-    });
-   }
-
-
-   /**
-    * Approve Checker
-    */
-  approveChecker() {
-    const approveCheckerDialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      data: { heading: 'Approve Checker', dialogContext: 'Are you sure you want to approve checker' }
-    });
-    approveCheckerDialogRef.afterClosed().subscribe((response: { confirm: any }) => {
-      if (response.confirm) {
-        this.tasksService.executeMakerCheckerAction(this.checkerInboxDetail.id, 'approve').subscribe((res: any) => {
-          this.router.navigate(['../../'], { relativeTo: this.route });
-        });
-      }
-    });
+    private tasks: TasksService,
+    private authentication: AuthenticationService,
+  ) {
+    route.data.pipe(takeUntil(this.destroyed)).subscribe((data) => this.readRecord(data.checkerInboxDetail));
   }
-
-  /**
-   * Reject checker
-   */
-  rejectChecker() {
-    const rejectCheckerDialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      data: { heading: 'Reject Checker', dialogContext: 'Are you sure you want to reject checker' }
-    });
-    rejectCheckerDialogRef.afterClosed().subscribe((response: { confirm: any }) => {
-      if (response.confirm) {
-        this.tasksService.executeMakerCheckerAction(this.checkerInboxDetail.id, 'reject').subscribe((res: any) => {
-          this.router.navigate(['../../'], { relativeTo: this.route });
-        });
-      }
-    });
+  get awaitingApproval(): boolean {
+    return ['pending', 'awaitingapproval'].includes(
+      String(this.checkerInboxDetail.processingResult || '')
+        .toLowerCase()
+        .replace(/[^a-z]/g, ''),
+    );
   }
-
-  /**
-   * Delete Checker
-   */
-  deleteChecker() {
-    const deleteCheckerDialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      data: { heading: 'Delete Checker', dialogContext: 'Are you sure you want to delete checker' }
-    });
-    deleteCheckerDialogRef.afterClosed().subscribe((response: { confirm: any }) => {
-      if (response.confirm) {
-        this.tasksService.deleteMakerChecker(this.checkerInboxDetail.id).subscribe((res: any) => {
-          this.router.navigate(['../../'], { relativeTo: this.route });
-        });
-      }
-    });
+  get hasPermission(): boolean {
+    const permissions = this.authentication.getCredentials()?.permissions || [];
+    const record = this.checkerInboxDetail;
+    return ['ALL_FUNCTIONS', 'CHECKER_SUPER_USER', `${record.actionName}_${record.entityName}_CHECKER`].some(
+      (permission) => permissions.includes(permission),
+    );
   }
-
+  get locked(): boolean {
+    return this.pending || this.confirming || this.uncertain || this.removed;
+  }
+  canDecide(action: Decision): boolean {
+    return (
+      !this.locked &&
+      this.awaitingApproval &&
+      this.hasPermission &&
+      Number.isSafeInteger(this.checkerInboxDetail.id) &&
+      this.checkerInboxDetail.id > 0 &&
+      (action !== 'approve' || !this.malformed)
+    );
+  }
+  private readRecord(record: any): void {
+    this.checkerInboxDetail = record || {};
+    this.fields = [];
+    this.malformed = false;
+    try {
+      const command = JSON.parse(record?.commandAsJson || '{}');
+      if (!command || typeof command !== 'object' || Array.isArray(command)) {
+        throw new Error('Invalid command');
+      }
+      this.fields = Object.keys(command).map((key) => ({
+        label: key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' '),
+        value: this.formatValue(key, command[key]),
+      }));
+    } catch (_) {
+      this.malformed = true;
+    }
+  }
+  private formatValue(key: string, value: any): string {
+    if (/password|secret|token|authentication|recovery|credential/i.test(key)) {
+      return 'Hidden for security';
+    }
+    if (value === null || value === undefined || value === '') {
+      return '—';
+    }
+    if (typeof value === 'object') {
+      return JSON.stringify(
+        value,
+        (childKey, childValue) =>
+          /password|secret|token|authentication|recovery|credential/i.test(childKey)
+            ? 'Hidden for security'
+            : childValue,
+        2,
+      );
+    }
+    return String(value);
+  }
+  review(action: Decision, template: TemplateRef<any>): void {
+    if (!this.canDecide(action)) {
+      return;
+    }
+    this.action = action;
+    this.confirming = true;
+    const id = this.checkerInboxDetail.id;
+    this.dialogRef = this.dialog.open(template, {
+      width: '540px',
+      maxWidth: 'calc(100vw - 32px)',
+      maxHeight: '90vh',
+      ariaLabel: `${action} request ${id}`,
+    });
+    this.dialogRef
+      .afterClosed()
+      .pipe(takeUntil(this.destroyed))
+      .subscribe((confirmed) => {
+        this.confirming = false;
+        if (confirmed !== true || id !== this.checkerInboxDetail.id || !this.canDecide(action)) {
+          return;
+        }
+        this.pending = true;
+        this.error = '';
+        this.notice = '';
+        const request =
+          action === 'delete' ? this.tasks.deleteMakerChecker(id) : this.tasks.executeMakerCheckerAction(id, action);
+        request.pipe(takeUntil(this.destroyed)).subscribe({
+          next: (result) => {
+            if (action === 'delete') {
+              this.pending = false;
+              if (Number(result?.commandId) !== id) {
+                this.markUncertain();
+                return;
+              }
+              this.removed = true;
+              this.notice = 'The pending request was deleted.';
+              return;
+            }
+            this.tasks
+              .getCheckerInboxDetail(id)
+              .pipe(takeUntil(this.destroyed))
+              .subscribe({
+                next: (record) => {
+                  this.pending = false;
+                  const expected = action === 'approve' ? 'processed' : 'rejected';
+                  if (record?.id !== id || String(record?.processingResult).toLowerCase() !== expected) {
+                    this.markUncertain();
+                    return;
+                  }
+                  this.readRecord(record);
+                  this.notice =
+                    action === 'approve'
+                      ? 'Request approved. The change has been applied.'
+                      : 'Request rejected. The change was not applied.';
+                },
+                error: () => {
+                  this.pending = false;
+                  this.markUncertain();
+                },
+              });
+          },
+          error: (failure) => {
+            this.pending = false;
+            if (!failure?.status || failure.status >= 500) {
+              this.markUncertain();
+              return;
+            }
+            this.error =
+              failure.status === 403
+                ? 'You are not permitted to make this decision.'
+                : failure.status === 404
+                ? 'This request is no longer awaiting approval. Refresh to check its status.'
+                : 'The decision was rejected. Refresh and check the request before trying again.';
+            this.uncertain = true;
+          },
+        });
+      });
+  }
+  private markUncertain(): void {
+    this.uncertain = true;
+    this.error = 'The outcome could not be confirmed. Refresh the request before taking another action.';
+  }
+  refresh(): void {
+    if (this.pending || this.confirming || this.removed || !Number.isSafeInteger(this.checkerInboxDetail.id)) {
+      return;
+    }
+    const id = this.checkerInboxDetail.id;
+    this.pending = true;
+    this.tasks
+      .getCheckerInboxDetail(id)
+      .pipe(takeUntil(this.destroyed))
+      .subscribe({
+        next: (record) => {
+          this.pending = false;
+          if (record?.id !== id) {
+            this.markUncertain();
+            return;
+          }
+          this.readRecord(record);
+          this.uncertain = false;
+          this.error = '';
+        },
+        error: () => {
+          this.pending = false;
+          this.markUncertain();
+        },
+      });
+  }
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
+    this.dialogRef?.close();
+  }
 }

@@ -1,109 +1,133 @@
-/** Angular Imports */
-import { Component, OnInit, OnDestroy, ViewEncapsulation } from '@angular/core';
-
-/** RxJS Imports */
-import { forkJoin } from 'rxjs';
-
-/** Custom Services */
+import { Component, OnInit, OnDestroy, HostListener, ElementRef, ViewChild } from '@angular/core';
+import { forkJoin, Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { NotificationsService } from 'app/notifications/notifications.service';
 
-/**
- * Notifications Tray Component
- */
 @Component({
   selector: 'mifosx-notifications-tray',
   templateUrl: './notifications-tray.component.html',
   styleUrls: ['./notifications-tray.component.scss'],
-  encapsulation: ViewEncapsulation.None
 })
 export class NotificationsTrayComponent implements OnInit, OnDestroy {
-
-  /** Read Notifications */
+  @ViewChild('notificationTrigger') notificationTrigger: ElementRef<HTMLButtonElement>;
   readNotifications: any[] = [];
-  /** Displayed Read Notifications */
   displayedReadNotifications: any[] = [];
-  /** Unread Notifications */
   unreadNotifications: any[] = [];
-  /** Timer to refetch notifications every 60 seconds */
-  timer: any;
-
-  /**
-   * Gets router link prefix from notification's objectType attribute
-   * Shares, Savings, Deposits, Loans routes inaccessible because of dependency on entity ID.
-   */
+  loading = false;
+  loadError = false;
+  readError = false;
+  trayOpen = false;
+  timer: ReturnType<typeof setTimeout>;
+  private destroyed = new Subject<void>();
   routeMap: any = {
-    'client' : '/clients/',
-    'group' : '/groups/',
-    'loan': '/loans-accounts/',
-    'center' : '/centers/',
-    'shareAccount' : '/shares-accounts/',
-    'fixedDeposit' : '/fixed-deposits-accounts/',
-    'recurringDepositAccount': '/recurringdeposits/',
-    'savingsAccount' : '/savings-accounts/',
-    'shareProduct': '/products/share-products/',
-    'loanProduct' : '/products/loan-products/'
+    client: '/clients/',
+    group: '/groups/',
+    loan: '/loans-accounts/',
+    center: '/centers/',
+    shareAccount: '/shares-accounts/',
+    fixedDeposit: '/fixed-deposits-accounts/',
+    recurringDepositAccount: '/recurringdeposits/',
+    savingsAccount: '/savings-accounts/',
+    shareProduct: '/products/share-products/',
+    loanProduct: '/products/loan-products/',
   };
 
-  /**
-   * @param {NotificationsService} notificationsService Notifications Service
-   */
-  constructor(public notificationsService: NotificationsService) {
-    forkJoin([this.notificationsService.getNotifications(true), this.notificationsService.getNotifications(false)])
-    .subscribe((response: any[]) => {
-      this.readNotifications = response[0].pageItems;
-      this.unreadNotifications = response[1].pageItems;
-      this.setNotifications();
-    });
-  }
-
+  constructor(
+    public notificationsService: NotificationsService,
+    private element: ElementRef<HTMLElement>,
+  ) {}
   ngOnInit() {
-    setTimeout(() => { this.fetchUnreadNotifications(); }, 60000);
+    this.refresh();
+    this.scheduleRefresh();
   }
-
   ngOnDestroy() {
     clearTimeout(this.timer);
+    this.destroyed.next();
+    this.destroyed.complete();
   }
 
-  /**
-   * Restructures displayed read notifications vis-a-vis unread notifications.
-   */
+  refresh() {
+    if (this.loading) {
+      return;
+    }
+    this.loading = true;
+    this.loadError = false;
+    forkJoin([this.notificationsService.getNotifications(true), this.notificationsService.getNotifications(false)])
+      .pipe(takeUntil(this.destroyed))
+      .subscribe(
+        (response: any[]) => {
+          this.readNotifications = response[0].pageItems || [];
+          this.unreadNotifications = response[1].pageItems || [];
+          this.setNotifications();
+          this.loading = false;
+        },
+        () => {
+          this.loadError = true;
+          this.loading = false;
+        },
+      );
+  }
+
+  private scheduleRefresh() {
+    this.timer = setTimeout(() => {
+      this.refresh();
+      this.scheduleRefresh();
+    }, 60000);
+  }
   setNotifications() {
-    const length = this.unreadNotifications.length;
-    this.displayedReadNotifications = length < 9 ? this.readNotifications.slice(0, 9 - length) : [];
+    this.displayedReadNotifications = this.readNotifications.slice(0, Math.max(0, 9 - this.unreadNotifications.length));
+  }
+  get unreadCountLabel(): string {
+    return this.unreadNotifications.length > 99 ? '99+' : String(this.unreadNotifications.length);
   }
 
-  /**
-   * Recursively fetch unread notifications.
-   */
-  fetchUnreadNotifications() {
-    this.notificationsService.getNotifications(false).subscribe((response: any) => {
-      this.unreadNotifications = this.unreadNotifications.concat(response.pageItems);
-      this.setNotifications();
-    });
-    // this.mockNotifications(); // Uncomment for Testing.
-    this.timer = setTimeout(() => { this.fetchUnreadNotifications(); }, 60000);
+  toggleTray() {
+    if (this.trayOpen) {
+      this.closeTray();
+    } else {
+      this.trayOpen = true;
+    }
   }
-
-  /**
-   * Update read/unread notifications.
-   */
+  closeTray(restoreFocus: boolean = false) {
+    if (!this.trayOpen) {
+      return;
+    }
+    this.trayOpen = false;
+    if (restoreFocus) {
+      this.notificationTrigger.nativeElement.focus();
+    }
+    if (!this.loading && !this.loadError && this.unreadNotifications.length) {
+      this.menuClosed();
+    }
+  }
   menuClosed() {
-    // Update the server for read notifications.
-    this.notificationsService.updateNotifications().subscribe(() => {});
-    // Update locally for read notifications.
-    this.readNotifications = this.unreadNotifications.concat(this.readNotifications);
-    this.unreadNotifications = [];
-    this.setNotifications();
+    this.readError = false;
+    const readIds = new Set(this.unreadNotifications.map((item) => item.id));
+    this.notificationsService
+      .updateNotifications()
+      .pipe(takeUntil(this.destroyed))
+      .subscribe(
+        () => {
+          this.readNotifications = this.unreadNotifications
+            .filter((item) => readIds.has(item.id))
+            .concat(this.readNotifications);
+          this.unreadNotifications = this.unreadNotifications.filter((item) => !readIds.has(item.id));
+          this.setNotifications();
+        },
+        () => {
+          this.readError = true;
+        },
+      );
   }
-
-  /**
-   * Function to test notifications in case of faulty backend.
-   */
-  mockNotifications() {
-    this.notificationsService.getMockUnreadNotification().subscribe((response: any) => {
-      this.unreadNotifications = this.unreadNotifications.concat(response.pageItems);
-      this.setNotifications();
-    });
+  trayFocusOut(event: FocusEvent) {
+    if (event.relatedTarget && !this.element.nativeElement.contains(event.relatedTarget as Node)) {
+      this.closeTray();
+    }
   }
-
+  @HostListener('document:click', ['$event'])
+  outsideClick(event: MouseEvent) {
+    if (!this.element.nativeElement.contains(event.target as Node)) {
+      this.closeTray();
+    }
+  }
 }

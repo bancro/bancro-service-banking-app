@@ -7,13 +7,13 @@
         <textarea formControlName="note" matInput placeholder="Write a note ...."></textarea>
       </mat-form-field>
       <button mat-raised-button fxFlex color="primary" [disabled]="!noteForm.valid" *mifosxHasPermission="'CREATE_GROUPNOTE'">
-        <fa-icon icon="plus" class="m-r-10"></fa-icon> {{"labels.buttons.Add" |translate}}
+        <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon> {{"labels.buttons.Add" |translate}}
       </button>
     </form>
   </div>
   <mat-list>
     <mat-list-item *ngFor="let centerNote of centerNotes; let i=index;">
-      <fa-icon icon="sticky-note" matListIcon></fa-icon>
+      <mifosx-bancro-icon icon="sticky-note" matListIcon></mifosx-bancro-icon>
       <h3 matLine>{{centerNote.note}} </h3>
       <p matLine>
         <span>{{ "labels.inputs.Created By" |translate}}: {{centerNote.createdByUsername}}</span><br />
@@ -21,10 +21,10 @@
       </p>
       <div fxLayout="row" fxLayoutAlign="flex-start">
         <button mat-button color="primary" (click)="editNote(centerNote.id,centerNote.note,i)">
-          <fa-icon icon="edit"></fa-icon>
+          <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>
         </button>
         <button mat-button color="warn" (click)="deleteNote(centerNote.id,i)">
-          <fa-icon icon="trash"></fa-icon>
+          <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
         </button>
       </div>
     </mat-list-item>

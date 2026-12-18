@@ -1,3 +1,18 @@
-.container {
-  max-width: 37rem;
+@import "../view-code/view-code.component";
+
+.code-form-fields {
+  padding: 0 22px 24px;
+}
+
+.code-form-fields .bc-field {
+  max-width: 680px;
+}
+
+.code-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 18px 22px;
+  border-top: 1px solid var(--bancro-line);
 }

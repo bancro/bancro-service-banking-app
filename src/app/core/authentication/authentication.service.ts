@@ -39,12 +39,14 @@ export class AuthenticationService {
   /** User credentials. */
 
   private credentials: Credentials;
+  private pendingOAuthToken?: OAuth2Token;
+  private pendingMfaResponse?: any;
   /** Key to store credentials in storage. */
-  private credentialsStorageKey = 'mifosXCredentials';
+  private credentialsStorageKey = 'bancroCredentialsV2';
   /** Key to store oauth token details in storage. */
-  private oAuthTokenDetailsStorageKey = 'mifosXOAuthTokenDetails';
+  private oAuthTokenDetailsStorageKey = 'bancroOAuthTokenV2';
   /** Key to store two factor authentication token in storage. */
-  private twoFactorAuthenticationTokenStorageKey = 'mifosXTwoFactorAuthenticationToken';
+  private twoFactorAuthenticationTokenStorageKey = 'bancroMfaTokenV2';
 
   /**
    * Initializes the type of storage and authorization headers depending on whether
@@ -58,6 +60,11 @@ export class AuthenticationService {
               private authenticationInterceptor: AuthenticationInterceptor) {
     this.rememberMe = false;
     this.storage = sessionStorage;
+    for (const store of [localStorage, sessionStorage]) {
+      for (const name of ['mifosXCredentials', 'mifosXOAuthTokenDetails', 'mifosXTwoFactorAuthenticationToken']) {
+        store.removeItem(name);
+      }
+    }
     const savedCredentials = JSON.parse(
       sessionStorage.getItem(this.credentialsStorageKey) || localStorage.getItem(this.credentialsStorageKey)
     );
@@ -84,6 +91,9 @@ export class AuthenticationService {
    * @returns {Observable<boolean>} True if authentication is successful.
    */
   login(loginContext: LoginContext) {
+    delete this.pendingMfaResponse;
+    this.authenticationInterceptor.removeAuthorization();
+    this.authenticationInterceptor.removeTwoFactorAuthorization();
     this.alertService.alert({ type: 'Authentication Start', message: 'Please wait...' });
     this.rememberMe = loginContext.remember;
     this.storage = this.rememberMe ? localStorage : sessionStorage;
@@ -93,7 +103,8 @@ export class AuthenticationService {
       httpParams = httpParams.set('client_id', 'community-app');
       httpParams = httpParams.set('grant_type', 'password');
       httpParams = httpParams.set('client_secret', '123');
-      return this.http.disableApiPrefix().post(`${environment.oauth.serverUrl}/oauth/token`, {}, { params: httpParams })
+      httpParams = httpParams.set('username', loginContext.username).set('password', loginContext.password);
+      return this.http.disableApiPrefix().post(`${environment.oauth.serverUrl}/oauth/token`, httpParams)
         .pipe(
           map((tokenResponse: OAuth2Token) => {
             this.getUserDetails(tokenResponse);
@@ -118,14 +129,11 @@ export class AuthenticationService {
    * @param {OAuth2Token} tokenResponse OAuth2 Token details.
    */
   private getUserDetails(tokenResponse: OAuth2Token) {
-    const httpParams = new HttpParams().set('access_token', tokenResponse.access_token);
-    this.refreshTokenOnExpiry(tokenResponse.expires_in);
-    this.http.get('/userdetails', { params: httpParams })
+    this.authenticationInterceptor.setAuthorizationToken(tokenResponse.access_token);
+    this.pendingOAuthToken = tokenResponse;
+    this.http.get('/userdetails')
       .subscribe((credentials: Credentials) => {
         this.onLoginSuccess(credentials);
-        if (!credentials.shouldRenewPassword) {
-          this.storage.setItem(this.oAuthTokenDetailsStorageKey, JSON.stringify(tokenResponse));
-        }
       });
   }
 
@@ -141,14 +149,15 @@ export class AuthenticationService {
    * Refreshes the oauth2 authorization token.
    */
   private refreshOAuthAccessToken() {
-    const oAuthRefreshToken = JSON.parse(this.storage.getItem(this.oAuthTokenDetailsStorageKey)).refresh_token;
+    const oAuthRefreshToken = JSON.parse(this.storage.getItem(this.oAuthTokenDetailsStorageKey))?.refresh_token;
+    if (!oAuthRefreshToken) { return; }
     this.authenticationInterceptor.removeAuthorization();
     let httpParams = new HttpParams();
     httpParams = httpParams.set('client_id', 'community-app');
     httpParams = httpParams.set('grant_type', 'refresh_token');
     httpParams = httpParams.set('client_secret', '123');
     httpParams = httpParams.set('refresh_token', oAuthRefreshToken);
-    this.http.disableApiPrefix().post(`${environment.oauth.serverUrl}/oauth/token`, {}, { params: httpParams })
+    this.http.disableApiPrefix().post(`${environment.oauth.serverUrl}/oauth/token`, httpParams)
       .subscribe((tokenResponse: OAuth2Token) => {
         this.storage.setItem(this.oAuthTokenDetailsStorageKey, JSON.stringify(tokenResponse));
         this.authenticationInterceptor.setAuthorizationToken(tokenResponse.access_token);
@@ -194,6 +203,20 @@ export class AuthenticationService {
    * Logs out the authenticated user and clears the credentials from storage.
    * @returns {Observable<boolean>} True if the user was logged out successfully.
    */
+  hasPendingChallenge(): boolean {
+    return !!this.credentials?.isTwoFactorAuthenticationRequired;
+  }
+
+  cancelChallenge() {
+    delete this.pendingMfaResponse;
+    delete this.credentials;
+    delete this.pendingOAuthToken;
+    this.authenticationInterceptor.removeAuthorization();
+    this.authenticationInterceptor.removeTwoFactorAuthorization();
+    this.setCredentials();
+    this.alertService.alert({ type: 'Login Challenge Cancelled', message: '' });
+  }
+
   logout(): Observable<boolean> {
     const twoFactorToken = JSON.parse(this.storage.getItem(this.twoFactorAuthenticationTokenStorageKey));
     if (twoFactorToken) {
@@ -212,9 +235,9 @@ export class AuthenticationService {
   twoFactorAccessTokenIsValid(): boolean {
     const twoFactorAccessToken = JSON.parse(this.storage.getItem(this.twoFactorAuthenticationTokenStorageKey));
     if (twoFactorAccessToken) {
-      return ((new Date()).getTime() < twoFactorAccessToken.validTo);
+      return Date.now() < (twoFactorAccessToken.validToEpochMillis ?? new Date(twoFactorAccessToken.validTo).getTime());
     }
-    return true;
+    return !this.getCredentials()?.isTwoFactorAuthenticationRequired;
   }
 
   /**
@@ -245,6 +268,11 @@ export class AuthenticationService {
    */
   private setCredentials(credentials?: Credentials) {
     if (credentials) {
+      if (this.pendingOAuthToken) {
+        this.storage.setItem(this.oAuthTokenDetailsStorageKey, JSON.stringify(this.pendingOAuthToken));
+        this.refreshTokenOnExpiry(this.pendingOAuthToken.expires_in);
+        delete this.pendingOAuthToken;
+      }
       credentials.rememberMe = this.rememberMe;
       this.storage.setItem(this.credentialsStorageKey, JSON.stringify(credentials));
     } else {
@@ -282,11 +310,14 @@ export class AuthenticationService {
    * @param {string} otp
    */
   validateOTP(otp: string) {
-    const httpParams = new HttpParams().set('token', otp);
-    return this.http.post(`/twofactor/validate`, {}, { params: httpParams })
+    const pending = this.credentials;
+    return this.http.skipErrorHandler().post('/twofactor/validate', { token: otp })
       .pipe(
         map(response => {
-          this.onOTPValidateSuccess(response);
+          if (pending && this.credentials === pending) {
+            if ((response as any).recoveryCodes?.length) { this.pendingMfaResponse = response; } else { this.onOTPValidateSuccess(response); }
+          }
+          return response;
         })
       );
   }
@@ -301,14 +332,39 @@ export class AuthenticationService {
    */
   private onOTPValidateSuccess(response: any) {
     this.authenticationInterceptor.setTwoFactorAccessToken(response.token);
+    const {recoveryCodes, ...session} = response;
+    this.storage.setItem(this.twoFactorAuthenticationTokenStorageKey, JSON.stringify(session));
+    this.credentials.mfaConfigured = true;
+    this.credentials.mfaEnabled = true;
+    this.credentials.mfaSetupRequired = false;
     if (this.credentials.shouldRenewPassword) {
       this.alertService.alert({ type: 'Password Expired', message: 'Your password has expired, please reset your password!' });
     } else {
       this.setCredentials(this.credentials);
       this.alertService.alert({ type: 'Authentication Success', message: `${this.credentials.username} successfully logged in!` });
       delete this.credentials;
-      this.storage.setItem(this.twoFactorAuthenticationTokenStorageKey, JSON.stringify(response));
     }
+  }
+
+  getPendingUsername(): string {
+    return this.credentials?.username || '';
+  }
+
+  getMfaStatus() {
+    return this.http.skipErrorHandler().get('/twofactor/status');
+  }
+
+  beginAuthenticatorSetup() {
+    return this.http.skipErrorHandler().post('/twofactor/setup', {});
+  }
+
+  completeMfaSetup(): boolean {
+    const response = this.pendingMfaResponse;
+    if (!response || !this.credentials) { return false; }
+    if (response.validToEpochMillis && Date.now() >= response.validToEpochMillis) { return false; }
+    delete this.pendingMfaResponse;
+    this.onOTPValidateSuccess(response);
+    return true;
   }
 
   /**

@@ -1,3 +1,116 @@
-.margin-t {
-  margin-top: 1em;
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.fd-form {
+  padding: 24px;
+  color: var(--bancro-ink);
+}
+
+.fd-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 0;
+}
+
+input,
+select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--bancro-ink);
+  font: inherit;
+  font-weight: 400;
+}
+
+input:focus,
+select:focus {
+  outline: 2px solid var(--bancro-brand);
+  outline-offset: 2px;
+}
+
+small {
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 400;
+  color: var(--bancro-muted);
+}
+
+.fd-notice {
+  padding: 12px;
+  border-radius: 8px;
+  background: #f5efff;
+  font-size: 13px;
+}
+
+.fd-error {
+  color: #a02340;
+  font-size: 13px;
+}
+
+.fd-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-top: 1px solid var(--bancro-line);
+  margin-top: 24px;
+  padding-top: 20px;
+}
+
+.fd-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  min-height: 42px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--bancro-ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.fd-button-primary {
+  background: var(--bancro-brand);
+  color: #fff;
+  border-color: var(--bancro-brand);
+}
+
+.fd-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.fd-button:focus-visible {
+  outline: 2px solid var(--bancro-brand);
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .fd-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fd-form {
+    padding: 18px;
+  }
 }

@@ -1,15 +1,16 @@
 .table-output {
-    overflow: auto;
+  overflow: auto;
 }
 
 .select-row:hover {
-    cursor: pointer;
-  }
+  cursor: pointer;
+}
 
-.mat-header-cell, .mat-cell {
-    min-width: 150px;
-    margin-left: 5px;
-    margin-right: 5px;
+.mat-header-cell,
+.mat-cell {
+  min-width: 150px;
+  margin-left: 5px;
+  margin-right: 5px;
 }
 
 .back-button {

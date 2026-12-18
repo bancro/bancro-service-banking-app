@@ -1,25 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { EditReportComponent } from './edit-report.component';
+import { reportEditorTests } from '../report-editor.testing';
 
-describe('EditReportComponent', () => {
-  let component: EditReportComponent;
-  let fixture: ComponentFixture<EditReportComponent>;
-
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [ EditReportComponent ]
-    })
-    .compileComponents();
-  }));
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(EditReportComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-});
+describe('EditReportComponent', () => reportEditorTests(EditReportComponent, true));

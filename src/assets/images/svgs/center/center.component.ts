@@ -1,8 +1,8 @@
-// @ts-nocheck 
+// @ts-nocheck
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'app-center-svg',
+  selector: 'mifosx-center-svg',
   templateUrl: './center.component.svg',
   styleUrls: ['./center.component.css']
 })

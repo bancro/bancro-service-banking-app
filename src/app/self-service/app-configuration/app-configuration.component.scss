@@ -1,4 +1,133 @@
-.header {
+@import "../self-service-workspace";
+
+.configuration-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0 24px 24px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  min-width: 0;
+}
+
+label {
+  display: grid;
+  gap: 8px;
   font-weight: 500;
 }
 
+.wide {
+  grid-column: 1 / -1;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 10px;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+
+textarea {
+  resize: vertical;
+}
+
+small,
+.scope-note {
+  color: var(--bancro-muted);
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+.preview-body {
+  padding: 0 24px 24px;
+  overflow-wrap: anywhere;
+}
+
+.preview-body h3 {
+  margin: 18px 0 12px;
+  font-size: 22px;
+}
+
+.preview-body p {
+  line-height: 1.7;
+}
+
+.description {
+  white-space: pre-wrap;
+}
+
+.preview-icon {
+  display: inline-flex;
+  padding: 16px;
+  background: #f1eaff;
+  color: #7847ef;
+  border-radius: 16px;
+  font-size: 24px;
+}
+
+.contact-line {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.scope-note {
+  padding: 20px 24px;
+  margin: 0;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.configuration-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.configuration-actions span {
+  margin-right: auto;
+  color: var(--bancro-muted);
+}
+
+.feedback {
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: #f1eaff;
+}
+
+.error {
+  background: #fff0f2;
+  color: #a42642;
+}
+
+@media (max-width: 850px) {
+  .configuration-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 550px) {
+  fieldset {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 16px 20px;
+  }
+
+  .configuration-actions span {
+    flex-basis: 100%;
+  }
+}

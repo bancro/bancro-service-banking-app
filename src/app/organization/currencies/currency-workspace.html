@@ -1,0 +1,190 @@
+<div class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION / ORGANIZATION</p>
+      <h1>{{editing ? 'Manage currencies' : 'Currencies'}}<span>.</span></h1>
+      <p class="bc-subtitle">Choose the currencies available when configuring banking products.</p>
+    </div>
+    <div class="currency-actions">
+      <button type="button" class="bc-button bc-button-secondary" [disabled]="pending||confirming" (click)="back()">
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>{{editing ? 'Currency directory' : 'Organization'}}</button
+      ><button
+        type="button"
+        class="bc-button bc-button-secondary"
+        [disabled]="loading||pending||confirming||(dirty&&!uncertain&&!notice)"
+        (click)="refresh()"
+      >
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh</button
+      ><button
+        type="button"
+        *ngIf="!editing&&canUpdate"
+        class="bc-button bc-button-primary"
+        [disabled]="locked"
+        (click)="manage()"
+      >
+        <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Manage currencies
+      </button>
+    </div>
+  </header>
+  <aside class="currency-notice" *ngIf="guided">
+    <strong>Currency setup</strong>
+    <p>Review configured currencies, then continue to holiday setup.</p>
+    <button type="button" class="bc-button bc-button-secondary" [disabled]="locked||dirty" (click)="finishGuide()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>Continue setup
+    </button>
+  </aside>
+  <p role="alert" class="bc-alert" *ngIf="error">{{error}}</p>
+  <p role="status" class="currency-notice" *ngIf="notice">{{notice}}</p>
+  <p role="status" *ngIf="loading">Loading currencies…</p>
+  <section class="bc-panel" *ngIf="loaded">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>{{editing ? 'Currency selection' : 'Configured currencies'}}</h2>
+        <p>
+          {{editing ? 'Add or remove currencies in your draft, then review the complete change.' : 'Currencies currently
+          enabled for the organization.'}}
+        </p>
+      </div>
+      <span class="bc-status">{{(editing ? draft : saved).length}} currencies</span>
+    </div>
+    <div class="currency-tools" *ngIf="editing">
+      <label class="bc-field"
+        >Add currency<select class="bc-input" [(ngModel)]="addition" [disabled]="locked||!canUpdate">
+          <option value="">Choose a currency</option>
+          <option *ngFor="let c of available" [value]="c.code">{{c.name}} ({{c.code}})</option>
+        </select></label
+      ><button
+        type="button"
+        class="bc-button bc-button-secondary"
+        [disabled]="locked||!canUpdate||!addition"
+        (click)="add()"
+      >
+        <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Add to selection
+      </button>
+    </div>
+    <div class="currency-tools">
+      <label class="bc-field"
+        >Search currencies<input
+          class="bc-input"
+          type="search"
+          placeholder="Currency name or code"
+          [(ngModel)]="query"
+          (ngModelChange)="search()"
+      /></label>
+    </div>
+    <div class="bc-table-wrap">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th scope="col" [attr.aria-sort]="ascending ? 'ascending' : 'descending'">
+              <button class="currency-sort" type="button" (click)="sort()">
+                Currency<mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>
+              </button>
+            </th>
+            <th scope="col">Code</th>
+            <th scope="col">Status</th>
+            <th scope="col" *ngIf="editing">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let c of rows">
+            <td>{{c.name}}</td>
+            <td>{{c.code}}</td>
+            <td><span class="bc-status">{{saved.includes(c.code) ? 'Configured' : 'Draft addition'}}</span></td>
+            <td *ngIf="editing">
+              <button
+                type="button"
+                class="bc-button bc-button-secondary"
+                [disabled]="locked||!canUpdate"
+                [attr.aria-label]="'Remove '+c.code+' from selection'"
+                (click)="remove(c.code)"
+              >
+                <mifosx-bancro-icon icon="minus"></mifosx-bancro-icon>Remove
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="!rows.length">
+            <td [attr.colspan]="editing ? 4 : 3">
+              {{query ? 'No currencies match your search.' : 'No currencies selected.'}}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="currency-footer">
+      <span>{{filtered.length}} matching currencies</span>
+      <div class="currency-actions">
+        <label
+          >Rows per page<select class="bc-input" [(ngModel)]="pageSize" (ngModelChange)="search()">
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="25">25</option>
+            <option [ngValue]="50">50</option>
+          </select></label
+        ><button
+          type="button"
+          class="bc-button bc-button-secondary"
+          aria-label="Previous page"
+          [disabled]="page===0"
+          (click)="move(-1)"
+        >
+          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
+        ><span>{{page+1}} / {{pages}}</span
+        ><button
+          type="button"
+          class="bc-button bc-button-secondary"
+          aria-label="Next page"
+          [disabled]="page+1>=pages"
+          (click)="move(1)"
+        >
+          <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+        </button>
+      </div>
+    </div>
+    <div class="currency-footer" *ngIf="editing">
+      <div>
+        <p *ngIf="!canUpdate">You have read-only access to currency configuration.</p>
+        <p *ngIf="!draft.length">Select at least one currency before saving.</p>
+        <p *ngIf="removed.length">
+          {{removed.length}} configured currencies will be removed from the available product choices.
+        </p>
+      </div>
+      <div class="currency-actions">
+        <button type="button" class="bc-button bc-button-secondary" [disabled]="locked||!dirty" (click)="discard()">
+          <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon>Discard changes</button
+        ><button
+          type="button"
+          class="bc-button bc-button-primary"
+          [disabled]="locked||!canUpdate||!dirty||!valid"
+          (click)="review(reviewDialog)"
+        >
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Review changes
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+<ng-template #reviewDialog
+  ><div class="currency-dialog">
+    <h2>Review currency changes</h2>
+    <h3>Add to configuration</h3>
+    <ul *ngIf="added.length">
+      <li *ngFor="let code of added">{{label(code)}}</li>
+    </ul>
+    <p *ngIf="!added.length">No additions</p>
+    <h3>Remove from configuration</h3>
+    <ul *ngIf="removed.length">
+      <li *ngFor="let code of removed">{{label(code)}}</li>
+    </ul>
+    <p *ngIf="!removed.length">No removals</p>
+    <p>
+      {{draft.length}} currencies will remain configured. Existing account balances are not converted by this action.
+    </p>
+    <div class="currency-footer">
+      <button type="button" class="bc-button bc-button-secondary" (click)="closeReview(false)">
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Keep editing</button
+      ><button type="button" class="bc-button bc-button-primary" (click)="closeReview(true)">
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Save changes
+      </button>
+    </div>
+  </div></ng-template
+>

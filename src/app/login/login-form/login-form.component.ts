@@ -1,28 +1,30 @@
 /** Angular Imports */
-import { Component, OnInit } from "@angular/core";
-import { UntypedFormGroup, UntypedFormBuilder, Validators } from "@angular/forms";
+import { Component, Input, OnInit } from '@angular/core';
+import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 
 /** rxjs Imports */
-import { finalize } from "rxjs/operators";
+import { finalize } from 'rxjs/operators';
 
 /** Custom Services */
-import { AuthenticationService } from "../../core/authentication/authentication.service";
+import { AuthenticationService } from '../../core/authentication/authentication.service';
 
 /**
  * Login form component.
  */
 @Component({
-  selector: "mifosx-login-form",
-  templateUrl: "./login-form.component.html",
-  styleUrls: ["./login-form.component.scss"],
+  selector: 'mifosx-login-form',
+  templateUrl: './login-form.component.html',
+  styleUrls: ['./login-form.component.scss'],
 })
 export class LoginFormComponent implements OnInit {
+  @Input() awaitingToken = false;
   /** Login form group. */
   loginForm: UntypedFormGroup;
   /** Password input field type. */
   passwordInputType: string;
   /** True if loading. */
   loading = false;
+  passwordHelp = false;
 
   /**
    * @param {FormBuilder} formBuilder Form Builder.
@@ -40,34 +42,45 @@ export class LoginFormComponent implements OnInit {
    */
   ngOnInit() {
     this.createLoginForm();
-    this.passwordInputType = "password";
+    this.passwordInputType = 'password';
   }
 
   /**
    * Authenticates the user if the credentials are valid.
    */
   login() {
+    if (this.loading || this.loginForm.disabled || this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
+      return;
+    }
     this.loading = true;
+    const credentials = this.loginForm.getRawValue();
     this.loginForm.disable();
     this.authenticationService
-      .login(this.loginForm.value)
+      .login(credentials)
       .pipe(
         finalize(() => {
-          this.loginForm.reset();
-          this.loginForm.markAsPristine();
-          // Angular Material Bug: Validation errors won't get removed on reset.
-          this.loginForm.enable();
+          if (!this.authenticationService.hasPendingChallenge()) {
+            this.loginForm.get('password').reset();
+            this.loginForm.enable();
+          }
           this.loading = false;
         }),
       )
-      .subscribe();
+      .subscribe({ error: () => { /* The HTTP interceptor reports login failures. */ } });
   }
 
   /**
    * TODO: Decision to be taken on providing this feature.
    */
+  restartLogin() {
+    this.authenticationService.cancelChallenge();
+    this.loginForm.enable();
+    this.loginForm.get('password').reset();
+  }
+
   forgotPassword() {
-    console.log("Forgot Password feature currently unavailable.");
+    this.passwordHelp = true;
   }
 
   /**
@@ -75,9 +88,8 @@ export class LoginFormComponent implements OnInit {
    */
   private createLoginForm() {
     this.loginForm = this.formBuilder.group({
-      username: ["", Validators.required],
-      password: ["", Validators.required],
-      token: ["", Validators.required],
+      username: ['', Validators.required],
+      password: ['', Validators.required],
       remember: false,
     });
   }

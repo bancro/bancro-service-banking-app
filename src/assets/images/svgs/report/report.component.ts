@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'app-report-svg',
+  selector: 'mifosx-report-svg',
   templateUrl: './report.component.svg',
   styleUrls: ['./report.component.css']
 })

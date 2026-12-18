@@ -1,0 +1,123 @@
+:host {
+  display: block;
+  min-width: 0;
+  color: var(--bancro-ink, #29263a);
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.gl-control {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--bancro-line, #dedbea);
+  border-radius: 10px;
+  background: white;
+  min-height: 44px;
+}
+
+.gl-control:focus-within {
+  border-color: #7743eb;
+  box-shadow: 0 0 0 3px #7743eb15;
+}
+
+input {
+  min-width: 0;
+  width: 100%;
+  padding: 11px 12px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+
+button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #7950cf;
+  cursor: pointer;
+}
+
+.gl-control [role="combobox"]:focus,
+.gl-control [role="combobox"]:focus-visible {
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+
+button:focus-visible {
+  outline: 2px solid #7743eb;
+  border-radius: 6px;
+}
+
+button:disabled,
+input:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.gl-dropdown {
+  width: 100%;
+  background: white;
+  color: #29263a;
+  border: 1px solid #dedbea;
+  border-radius: 12px;
+  box-shadow: 0 8px 28px #29263a1a;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.gl-options {
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+[role="option"] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-bottom: 1px solid #f0edf6;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+[role="option"] strong {
+  color: #7743eb;
+  overflow-wrap: anywhere;
+}
+
+[role="option"] span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+[role="option"]:hover,
+[role="option"].active,
+[aria-selected="true"] {
+  background: #f3edff;
+}
+
+small {
+  display: block;
+  padding: 10px 12px;
+  color: #777285;
+  background: #faf8fe;
+  font-size: 12px;
+}
+
+p {
+  padding: 14px;
+  font-size: 13px;
+}

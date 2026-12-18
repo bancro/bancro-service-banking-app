@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'app-self-service-svg',
+  selector: 'mifosx-self-service-svg',
   templateUrl: './self-service.component.svg',
   styleUrls: ['./self-service.component.css']
 })

@@ -49,7 +49,7 @@ export class ViewReportComponent implements OnInit {
       data: { deleteContext: `report ${this.reportData.id}` }
     });
     deleteReportDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete === true) {
         this.systemService.deleteReport(this.reportData.id)
           .subscribe(() => {
             this.router.navigate(['/system/reports']);

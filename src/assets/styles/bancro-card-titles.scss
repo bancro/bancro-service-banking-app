@@ -1,0 +1,44 @@
+/* One section-card heading, including dashboard widgets and account grid cards. */
+html:root :is(mifosx-shell, .bancro-records-dialog) {
+  .widget-heading h2,
+  .panel-heading h2,
+  .panel-heading h3,
+  .bc-panel-heading h2,
+  .product-section > .section-title,
+  .card-heading-row h2,
+  .overview-panel h2,
+  .heading-content h3,
+  .performance-summary > h3,
+  .mat-card > h2,
+  .mat-card > h3,
+  .mat-card-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    font-family: var(--bancro-font);
+    color: var(--bancro-ink);
+    font-size: 18px;
+    font-weight: 650;
+    line-height: 1.4;
+    letter-spacing: -0.025em;
+
+    &::before {
+      content: "";
+      flex: 0 0 8px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #b563f5, #7549e8);
+    }
+
+    > strong {
+      font-weight: inherit;
+    }
+
+    > mifosx-bancro-icon,
+    > .section-dot {
+      display: none;
+    }
+  }
+}

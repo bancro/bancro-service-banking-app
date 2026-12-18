@@ -8,11 +8,9 @@ import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'mifosx-view-fixed-deposit-product',
   templateUrl: './view-fixed-deposit-product.component.html',
-  styleUrls: ['./view-fixed-deposit-product.component.scss']
+  styleUrls: ['./view-fixed-deposit-product.component.scss'],
 })
-
 export class ViewFixedDepositProductComponent implements OnInit {
-
   fixedDepositDatatables: any = [];
 
   constructor(private route: ActivatedRoute) {
@@ -26,7 +24,9 @@ export class ViewFixedDepositProductComponent implements OnInit {
     });
   }
 
-  ngOnInit() {
+  get editing(): boolean {
+    return this.route.snapshot.firstChild?.routeConfig?.path === 'edit';
   }
 
+  ngOnInit() {}
 }

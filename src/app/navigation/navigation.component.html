@@ -72,15 +72,15 @@
         </ng-container>
 
         <ng-container *ngIf="selectedItem.itemType === 'center'">
-          <mifosx-center-navigation [centerData]="selectedItem" [groupData]="groupData" [centerAccountsData]='selectedItemAccounts' [centerSummaryData]='selectedItemSummary'></mifosx-center-navigation>
+          <mifosx-center-navigation [centerData]="selectedItem" [groupData]="groupData" [centerAccountsData]="selectedItemAccounts" [centerSummaryData]="selectedItemSummary"></mifosx-center-navigation>
         </ng-container>
   
         <ng-container *ngIf="selectedItem.itemType === 'group'">
-          <mifosx-group-navigation [groupData]="selectedItem" [clientData]="clientData" [groupAccountsData]='selectedItemAccounts'></mifosx-group-navigation>
+          <mifosx-group-navigation [groupData]="selectedItem" [clientData]="clientData" [groupAccountsData]="selectedItemAccounts"></mifosx-group-navigation>
         </ng-container>
     
         <ng-container *ngIf="selectedItem.itemType === 'client'">
-          <mifosx-client-navigation [clientData]="selectedItem" [clientAccountsData]='selectedItemAccounts'></mifosx-client-navigation>
+          <mifosx-client-navigation [clientData]="selectedItem" [clientAccountsData]="selectedItemAccounts"></mifosx-client-navigation>
         </ng-container>
   
       </mat-card>  

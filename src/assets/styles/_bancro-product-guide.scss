@@ -1,0 +1,30 @@
+// The same compact page heading used by the product catalog and admin lists.
+.product-guide {
+  padding: 22px 0 0;
+  margin-bottom: 24px;
+  background: transparent;
+  color: var(--bancro-ink);
+}
+
+.product-guide > span {
+  color: var(--bancro-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+}
+
+.product-guide h1 {
+  margin: 12px 0 10px;
+  color: var(--bancro-ink);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.product-guide p {
+  max-width: 900px;
+  margin: 0;
+  color: var(--bancro-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}

@@ -20,13 +20,13 @@
   transform: rotate(45deg);
 }
 
-:host-context(.top.right) .arrow {
-  transform-origin: top right;
+:host-context(.bottom.left, .bottom.center) .arrow {
+  transform-origin: bottom left;
   transform: rotate(-45deg);
 }
 
-:host-context(.bottom.left, .bottom.center) .arrow {
-  transform-origin: bottom left;
+:host-context(.top.right) .arrow {
+  transform-origin: top right;
   transform: rotate(-45deg);
 }
 

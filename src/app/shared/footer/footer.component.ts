@@ -10,7 +10,8 @@ import { VersionService } from 'app/system/version.service';
 
 /** Environment Configuration */
 import { environment } from 'environments/environment';
-import { Subscription } from 'rxjs';
+import { Subscription, Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 /**
  *  Footer component.
@@ -18,17 +19,16 @@ import { Subscription } from 'rxjs';
 @Component({
   selector: 'mifosx-footer',
   templateUrl: './footer.component.html',
-  styleUrls: ['./footer.component.scss']
+  styleUrls: ['./footer.component.scss'],
 })
 export class FooterComponent implements OnInit, OnDestroy {
-
   /** Mifos X version. */
   versions: any = {
     mifos: environment.version,
     fineract: {
       version: '',
-      hash: ''
-    }
+      hash: '',
+    },
   };
   /** Mifos X hash */
   hash: string = environment.hash;
@@ -41,21 +41,24 @@ export class FooterComponent implements OnInit, OnDestroy {
   /** Subscription to alerts. */
   alert$: Subscription;
   timer: any;
+  private destroyed = new Subject<void>();
 
   displayBackEndInfo: boolean = environment.displayBackEndInfo;
 
-  constructor(private systemService: SystemService,
+  constructor(
+    private systemService: SystemService,
     private settingsService: SettingsService,
     private authenticationService: AuthenticationService,
     private alertService: AlertService,
     private dateUtils: Dates,
-    private versionService: VersionService) { }
+    private versionService: VersionService,
+  ) {}
 
   ngOnInit() {
-    this.alert$ = this.alertService.alertEvent.subscribe((alertEvent: Alert) => {
+    this.alert$ = this.alertService.alertEvent.pipe(takeUntil(this.destroyed)).subscribe((alertEvent: Alert) => {
       const alertType = alertEvent.type;
       if (alertType === SettingsService.businessDateType + ' Set Config') {
-        this.isBusinessDateEnabled = (alertEvent.message === 'enabled') ? true : false;
+        this.isBusinessDateEnabled = alertEvent.message === 'enabled' ? true : false;
         this.isBusinessDateDefined = false;
         if (this.isBusinessDateEnabled) {
           this.setBusinessDate();
@@ -65,36 +68,54 @@ export class FooterComponent implements OnInit, OnDestroy {
           this.setBusinessDate();
         }
       } else if (alertType === 'Authentication Start') {
-        this.timer = setTimeout(() => { this.getConfigurations(); }, 60000);
+        this.timer = setTimeout(() => {
+          this.getConfigurations();
+        }, 60000);
       }
     });
     this.getConfigurations();
     this.server = this.settingsService.server;
-    this.versionService.getBackendInfo().subscribe((data: any) => {
-      const buildVersion: string = data.git.build.version.split('-');
-      this.versions.fineract.version = buildVersion[0];
-      this.versions.fineract.hash = buildVersion[1];
-    });
+    this.versionService
+      .getBackendInfo()
+      .pipe(takeUntil(this.destroyed))
+      .subscribe({
+        next: (data: any) => {
+          const version = data?.git?.build?.version;
+          const parts = typeof version === 'string' ? version.split('-') : [];
+          this.versions.fineract.version = parts[0] || '';
+          this.versions.fineract.hash = parts.slice(1).join('-');
+        },
+        error: () => {
+          this.versions.fineract = { version: '', hash: '' };
+        },
+      });
   }
 
   ngOnDestroy() {
     clearTimeout(this.timer);
+    this.destroyed.next();
+    this.destroyed.complete();
   }
 
   /**
    * Get the Configuration for Business Date
    */
   getConfigurations(): void {
-    if (this.authenticationService.isAuthenticated()) {
-      this.systemService.getConfigurationByName(SettingsService.businessDateConfigName)
-      .subscribe((configurationData: any) => {
-        this.isBusinessDateEnabled = configurationData.enabled;
-        this.settingsService.setBusinessDateConfig(configurationData.enabled);
-        if (this.isBusinessDateEnabled) {
-          this.setBusinessDate();
-          this.timer = setTimeout(() => { this.getConfigurations(); }, 60000);
-        }
-      });
+    clearTimeout(this.timer);
+    if (this.authenticationService.isAuthenticated() && this.canRead('CONFIGURATION')) {
+      this.systemService
+        .getConfigurationByName(SettingsService.businessDateConfigName)
+        .pipe(takeUntil(this.destroyed))
+        .subscribe((configurationData: any) => {
+          this.isBusinessDateEnabled = configurationData.enabled;
+          this.settingsService.setBusinessDateConfig(configurationData.enabled);
+          if (this.isBusinessDateEnabled) {
+            this.setBusinessDate();
+            this.timer = setTimeout(() => {
+              this.getConfigurations();
+            }, 60000);
+          }
+        });
     } else {
       clearTimeout(this.timer);
     }
@@ -104,11 +125,26 @@ export class FooterComponent implements OnInit, OnDestroy {
    * Get the Business Date data
    */
   setBusinessDate(): void {
-    this.systemService.getBusinessDate(SettingsService.businessDateType)
-    .subscribe((data: any) => {
-      this.businessDate = new Date(data.date);
-      this.settingsService.setBusinessDate(this.dateUtils.formatDate(this.businessDate, SettingsService.businessDateFormat));
-      this.isBusinessDateDefined = true;
-    });
+    if (!this.canRead('BUSINESS_DATE')) {
+      this.isBusinessDateDefined = false;
+      return;
+    }
+    this.systemService
+      .getBusinessDate(SettingsService.businessDateType)
+      .pipe(takeUntil(this.destroyed))
+      .subscribe((data: any) => {
+        this.businessDate = new Date(data.date);
+        this.settingsService.setBusinessDate(
+          this.dateUtils.formatDate(this.businessDate, SettingsService.businessDateFormat),
+        );
+        this.isBusinessDateDefined = true;
+      });
+  }
+
+  private canRead(resource: string): boolean {
+    const permissions = this.authenticationService.getCredentials()?.permissions || [];
+    return ['ALL_FUNCTIONS', 'ALL_FUNCTIONS_READ', 'READ_' + resource].some((permission) =>
+      permissions.includes(permission),
+    );
   }
 }

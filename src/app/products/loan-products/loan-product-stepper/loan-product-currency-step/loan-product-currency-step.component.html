@@ -24,24 +24,24 @@
 
      <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Currency in multiples of</mat-label>
-      <input type="number" matInput matTooltip="You can enter multiples of currency value. For example, if you put multiples of 100, the currency value will be rounded off to 200, 300, 400, etc." formControlName="inMultiplesOf">
+      <input mifosxAmount type="number" matInput matTooltip="You can enter multiples of currency value. For example, if you put multiples of 100, the currency value will be rounded off to 200, 300, 400, etc." formControlName="inMultiplesOf">
     </mat-form-field>
 
      <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Installment in multiples of</mat-label>
-      <input type="number" matInput formControlName="installmentAmountInMultiplesOf">
+      <input mifosxAmount type="number" matInput formControlName="installmentAmountInMultiplesOf">
     </mat-form-field>
 
   </div>
 
   <div fxLayout="row" class="margin-t" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="2%">
     <button mat-raised-button matStepperPrevious>
-      <fa-icon icon="arrow-left" class="m-r-10"></fa-icon>
+      <mifosx-bancro-icon icon="arrow-left" class="m-r-10"></mifosx-bancro-icon>
       Previous
     </button>
     <button mat-raised-button matStepperNext>
       Next
-      <fa-icon icon="arrow-right" class="m-l-10"></fa-icon>
+      <mifosx-bancro-icon icon="arrow-right" class="m-l-10"></mifosx-bancro-icon>
     </button>
   </div>
 

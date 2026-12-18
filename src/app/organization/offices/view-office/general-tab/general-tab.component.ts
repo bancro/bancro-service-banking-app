@@ -1,28 +1,10 @@
-/** Angular Imports */
 import { Component } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-
-/**
- * Office View General Tab
- */
+import { OfficeFormDirective } from '../../office-form.directive';
 @Component({
   selector: 'mifosx-general-tab',
-  templateUrl: './general-tab.component.html',
-  styleUrls: ['./general-tab.component.scss']
+  templateUrl: '../../office-form.html',
+  styleUrls: ['../../_office-form.scss'],
 })
-export class GeneralTabComponent {
-
-  /** Office data */
-  officeData: any;
-
-  /**
-   * Fetches office data from `resolve`
-   * @param {ActivatedRoute} route Activated Route
-   */
-  constructor(private route: ActivatedRoute) {
-    this.route.data.subscribe((data: { office: any }) => {
-      this.officeData = data.office;
-    });
-  }
-
+export class GeneralTabComponent extends OfficeFormDirective {
+  mode: 'create' | 'edit' | 'view' = 'view';
 }

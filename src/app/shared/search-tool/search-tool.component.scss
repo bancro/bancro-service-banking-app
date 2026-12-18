@@ -1,39 +1,85 @@
-.search-bar {
-  .search {
-    display: flex;
-    align-items: center;
-    max-width: 400px;
-    width: 400px;
-    font-size: 14px;
-    border-radius: 8px;
-    position: relative;
-    padding: 4px 50px 4px 16px;
-    background-color: #f5f7f9;
-    .mat-form-field-wrapper {
-      padding-bottom: 0 !important;
-    }
-    .search-select {
-      width: 80px;
-      position: absolute;
-      right: 4px;
-    }
-  }
-  .resource {
-    max-width: 90px;
-    width: 100%;
-    font-size: 14px;
-  }
+:host {
+  display: block;
+  width: 100%;
 }
 
-.search-icon {
-  margin-left: 1rem;
+.workspace-search {
   display: flex;
   align-items: center;
+  height: 44px;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #dcd9e6;
+  border-radius: 10px;
+  background: #fcfbff;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
-.mat-form-field.mat-form-field {
+
+.workspace-search:focus-within {
+  border-color: var(--bancro-brand);
+  box-shadow: 0 0 0 3px #8b2cf514;
+  background: #fff;
+}
+
+.workspace-search button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--bancro-muted);
+  cursor: pointer;
+}
+
+.workspace-search button:hover {
+  color: var(--bancro-brand);
+}
+
+.workspace-search button:focus-visible {
+  outline: 2px solid var(--bancro-brand);
+  outline-offset: -3px;
+}
+
+.workspace-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0 6px 0 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--bancro-ink);
+  font: inherit;
   font-size: 14px;
-  color: #666;
 }
-.mat-form-field-appearance-standard .mat-form-field-flex {
-  padding-top: 0;
+
+.workspace-search input::placeholder {
+  color: #7b7489;
+}
+
+.workspace-search select {
+  appearance: auto;
+  width: 66px;
+  flex: 0 0 66px;
+  height: 28px;
+  margin-right: 7px;
+  padding: 0 2px 0 7px;
+  border: 0;
+  border-left: 1px solid var(--bancro-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--bancro-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.workspace-search select:focus-visible {
+  outline: 2px solid var(--bancro-brand);
+  outline-offset: 2px;
 }

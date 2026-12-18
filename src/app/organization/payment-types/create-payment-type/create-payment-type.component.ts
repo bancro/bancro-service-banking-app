@@ -1,63 +1,23 @@
-/** Angular Imports */
-import { Component, OnInit } from '@angular/core';
-import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
-import { Router, ActivatedRoute } from '@angular/router';
-
-/** Custom Services */
-import { OrganizationService } from '../../organization.service';
-
-/**
- * Create Payment Type Component.
- */
+import { Component } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { OrganizationService } from 'app/organization/organization.service';
+import { PaymentTypesWorkspaceDirective } from '../payment-types-workspace.directive';
 @Component({
   selector: 'mifosx-create-payment-type',
-  templateUrl: './create-payment-type.component.html',
-  styleUrls: ['./create-payment-type.component.scss']
+  templateUrl: '../payment-types-workspace.html',
+  styleUrls: ['../_payment-types-workspace.scss'],
 })
-export class CreatePaymentTypeComponent implements OnInit {
-
-  /** Payment Type form. */
-  paymentTypeForm: UntypedFormGroup;
-
-  /**
-   * @param {FormBuilder} formBuilder Form Builder.
-   * @param {OrganizationService} organizationService Organization Service.
-   * @param {ActivatedRoute} route Activated Route.
-   * @param {Router} router Router for navigation.
-   */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private organizationService: OrganizationService,
-              private router: Router,
-              private route: ActivatedRoute) {}
-
-  /**
-   * Creates and sets the payment type form.
-   */
-  ngOnInit() {
-    this.createpaymentTypeForm();
+export class CreatePaymentTypeComponent extends PaymentTypesWorkspaceDirective {
+  mode: 'list' | 'create' | 'edit' = 'create';
+  constructor(
+    route: ActivatedRoute,
+    service: OrganizationService,
+    router: Router,
+    dialog: MatDialog,
+    auth: AuthenticationService,
+  ) {
+    super(route, service, router, dialog, auth);
   }
-
-  /**
-   * Creates the payment type form.
-   */
-  createpaymentTypeForm() {
-    this.paymentTypeForm = this.formBuilder.group({
-      'name': ['', Validators.required],
-      'description': [''],
-      'isCashPayment': [false],
-      'position': ['', Validators.required],
-    });
-  }
-
-  /**
-   * Submits the payment type form and creates payment type.
-   * if successful redirects to payment types
-   */
-  submit() {
-    const paymentType = this.paymentTypeForm.value;
-    this.organizationService.createPaymentType(paymentType).subscribe(response => {
-      this.router.navigate(['../'], { relativeTo: this.route });
-    });
-  }
-
 }

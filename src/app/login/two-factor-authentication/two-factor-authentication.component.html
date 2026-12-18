@@ -1,60 +1,237 @@
-<p><strong>{{ 'labels.text.Two Factor Authentication"  |translate}}</strong></p>
+<section class="mfa-card" [attr.aria-busy]="loading" aria-labelledby="mfa-title">
+  <div class="mfa-topline">
+    <span class="mfa-eyebrow">Bancro <span aria-hidden="true">&middot;</span> Secure access</span>
+    <span class="mfa-status"
+      ><span></span
+      >{{
+        recoveryCodes.length ? "Protected" : status?.mfaConfigured ? "Authenticator active" : "Account protection"
+      }}</span
+    >
+  </div>
+  <div class="mfa-emblem" aria-hidden="true">
+    <svg viewBox="0 0 32 32" fill="none" focusable="false">
+      <path d="M16 3 27 7v8c0 7-7 12-11 14C12 27 5 22 5 15V7L16 3Z" stroke="currentColor" stroke-width="1.8" />
+      <path
+        d="m11 16 3.5 3.5L22 12"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </div>
+  <h1 id="mfa-title">
+    {{
+      recoveryCodes.length
+        ? "Your account, protected."
+        : status?.mfaConfigured
+        ? "A quick security check."
+        : "Add your authenticator."
+    }}
+  </h1>
+  <p class="mfa-intro" *ngIf="!recoveryCodes.length">
+    <ng-container *ngIf="status?.mfaConfigured"
+      >Enter the code from your authenticator to continue as <strong>{{ username }}</strong
+      >.</ng-container
+    >
+    <ng-container *ngIf="!status?.mfaConfigured"
+      >Protect <strong>{{ username }}</strong> with an authenticator app. No email or SMS needed.</ng-container
+    >
+  </p>
+  <p class="mfa-intro" *ngIf="recoveryCodes.length">
+    Save these recovery codes before you continue. Each code can recover access once if you lose your phone.
+  </p>
 
-<mat-divider></mat-divider>
+  <div class="mfa-progress" *ngIf="!status?.mfaConfigured && !recoveryCodes.length" aria-label="Setup progress">
+    <span class="complete"><b>1</b> Account</span><i></i><span [class.complete]="!!setup"><b>2</b> Scan QR</span><i></i
+    ><span><b>3</b> Verify</span>
+  </div>
 
-<!-- Select delivery method to receive OTP -->
-<p *ngIf="!otpRequested">{{ 'labels.text.Please select a delivery method"  |translate}}:</p>
+  <div class="mfa-loading" *ngIf="loading && !status" role="status">
+    <span class="bc-spinner" aria-hidden="true"></span><span>Checking account protection...</span>
+  </div>
 
-<form fxLayout="column" *ngIf="!otpRequested" [formGroup]="twoFactorAuthenticationDeliveryMethodForm" class="two-factor-auth-form"
-  (ngSubmit)="requestOTP()">
+  <ng-container *ngIf="status && !status.mfaConfigured && !recoveryCodes.length">
+    <div class="mfa-setup-intro" *ngIf="!setup">
+      <div class="mfa-app-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" focusable="false">
+          <rect x="6" y="2" width="12" height="20" rx="3" />
+          <path d="M10 5h4M11 19h2M9 10l2 2 4-4" />
+        </svg>
+      </div>
+      <div>
+        <strong>Secure your account with an authenticator.</strong>
+        <p>Use Microsoft Authenticator, Google Authenticator, 1Password, or another authenticator app.</p>
+      </div>
+      <button
+        class="mfa-primary bc-button bc-button-primary"
+        type="button"
+        (click)="startSetup()"
+        [disabled]="loading || retrySeconds > 0"
+      >
+        <span class="mfa-button-content"
+          ><mifosx-bancro-icon icon="key" aria-hidden="true"></mifosx-bancro-icon
+          ><span
+            ><span class="bc-spinner" aria-hidden="true" *ngIf="loading"></span
+            >{{ loading ? "Preparing your QR code..." : "Set up authenticator" }}</span
+          ></span
+        >
+      </button>
+    </div>
+    <div class="mfa-enrollment" *ngIf="setup">
+      <div class="mfa-qr-frame">
+        <img
+          *ngIf="qrImage"
+          [src]="qrImage"
+          width="196"
+          height="196"
+          alt="Scan this Bancro setup QR code with your authenticator app"
+        />
+        <span *ngIf="!qrImage">Use the setup key below</span>
+        <span class="mfa-qr-label">{{ setupExpired ? "Setup expired" : "Ready to scan - " + timeRemaining }}</span>
+      </div>
+      <ol class="mfa-instructions">
+        <li>Open your authenticator app.</li>
+        <li>Choose <strong>Add account</strong>, then scan this QR code.</li>
+        <li>Enter its six-digit code below.</li>
+      </ol>
+      <button type="button" class="mfa-text-button bc-button bc-button-quiet" (click)="showSecret = !showSecret">
+        <span class="mfa-button-content"
+          ><mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon
+          ><span>{{ showSecret ? "Hide setup key" : "Cannot scan? Use a setup key" }}</span></span
+        >
+      </button>
+      <div class="mfa-manual-key" *ngIf="showSecret">
+        <label for="mfa-secret">Bancro setup key (time-based)</label>
+        <input id="mfa-secret" [value]="setup.secret" readonly aria-label="Manual authenticator setup key" />
+        <button type="button" (click)="copy(setup.secret)" class="bc-button bc-button-quiet">
+          <span class="mfa-button-content"
+            ><mifosx-bancro-icon icon="copy" aria-hidden="true"></mifosx-bancro-icon><span>Copy setup key</span></span
+          >
+        </button>
+      </div>
+      <button
+        *ngIf="setupExpired"
+        type="button"
+        (click)="startSetup()"
+        [disabled]="loading || retrySeconds > 0"
+        class="bc-button bc-button-secondary"
+      >
+        <span class="mfa-button-content"
+          ><mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon><span>Generate a new QR code</span></span
+        >
+      </button>
+    </div>
+  </ng-container>
 
-  <mat-radio-group fxLayout="column" fxFlexAlign="center" formControlName="twoFactorAuthenticationDeliveryMethod">
-    <mat-radio-button *ngFor="let twoFactorAuthenticationDeliveryMethod of twoFactorAuthenticationDeliveryMethods"
-      [value]="twoFactorAuthenticationDeliveryMethod">
-      {{ 'labels.inputs.Send"  |translate}} {{ twoFactorAuthenticationDeliveryMethod.name }} {{ 'labels.inputs.to"  |translate}} {{ twoFactorAuthenticationDeliveryMethod.target }}
-    </mat-radio-button>
-  </mat-radio-group>
+  <form
+    *ngIf="(status?.mfaConfigured || setup) && !recoveryCodes.length"
+    (ngSubmit)="verify()"
+    #tokenForm="ngForm"
+    class="mfa-code-form"
+  >
+    <label for="mfa-code">{{ recoveryMode ? "Recovery code" : "Authenticator code" }}</label>
+    <input
+      #codeInput
+      id="mfa-code"
+      name="code"
+      [(ngModel)]="code"
+      [class.recovery]="recoveryMode"
+      [attr.inputmode]="recoveryMode ? 'text' : 'numeric'"
+      [attr.maxlength]="recoveryMode ? 32 : 12"
+      autocomplete="one-time-code"
+      autocapitalize="off"
+      spellcheck="false"
+      [placeholder]="recoveryMode ? 'XXXXXX-XXXXXX-XXXXXX-XXXXXX' : '000 000'"
+      [disabled]="loading || setupExpired || retrySeconds > 0"
+      required
+      aria-describedby="mfa-code-help"
+    />
+    <p id="mfa-code-help" class="mfa-helper">
+      {{
+        recoveryMode
+          ? "Use one of the recovery codes you saved during setup."
+          : "Your app generates a new code every 30 seconds."
+      }}
+    </p>
+    <button
+      class="mfa-primary bc-button bc-button-primary"
+      type="submit"
+      [disabled]="loading || !codeValid || setupExpired || retrySeconds > 0"
+    >
+      <span class="mfa-button-content"
+        ><mifosx-bancro-icon *ngIf="!loading" icon="lock" aria-hidden="true"></mifosx-bancro-icon
+        ><span class="bc-spinner" aria-hidden="true" *ngIf="loading"></span
+        ><span>{{
+          loading
+            ? "Checking your code..."
+            : status?.mfaConfigured
+            ? "Verify and sign in"
+            : "Confirm and secure account"
+        }}</span></span
+      >
+    </button>
+    <button
+      *ngIf="status?.mfaConfigured"
+      type="button"
+      class="mfa-text-button bc-button bc-button-quiet"
+      (click)="toggleRecovery()"
+      [disabled]="loading"
+    >
+      <span class="mfa-button-content"
+        ><mifosx-bancro-icon icon="key" aria-hidden="true"></mifosx-bancro-icon
+        ><span>{{ recoveryMode ? "Use authenticator code" : "Lost your phone? Use a recovery code" }}</span></span
+      >
+    </button>
+  </form>
 
-  <button mat-raised-button color="primary" fxFlexAlign="center" fxFlexFill [disabled]="!twoFactorAuthenticationDeliveryMethodForm.valid">
-    {{"labels.buttons.Request OTP"  |translate}}
-    <mat-spinner [diameter]="20" *ngIf="loading"></mat-spinner>
+  <div class="mfa-recovery" *ngIf="recoveryCodes.length">
+    <div class="mfa-recovery-grid">
+      <code *ngFor="let item of recoveryCodes">{{ item }}</code>
+    </div>
+    <p class="mfa-helper">These codes are shown once. Keep them in a password manager or another private place.</p>
+    <div class="mfa-recovery-actions">
+      <button type="button" (click)="downloadRecoveryCodes()" class="bc-button bc-button-secondary">
+        <span class="mfa-button-content"
+          ><mifosx-bancro-icon icon="download" aria-hidden="true"></mifosx-bancro-icon><span>Download codes</span></span
+        >
+      </button>
+      <button type="button" (click)="copy(recoveryCodes.join('\n'))" class="bc-button bc-button-quiet">
+        <span class="mfa-button-content"
+          ><mifosx-bancro-icon icon="copy" aria-hidden="true"></mifosx-bancro-icon><span>Copy codes</span></span
+        >
+      </button>
+    </div>
+    <label class="mfa-save-confirm"
+      ><input type="checkbox" [(ngModel)]="savedCodes" /> I have saved my recovery codes.</label
+    >
+    <button class="mfa-primary bc-button bc-button-primary" type="button" [disabled]="!savedCodes" (click)="complete()">
+      <span class="mfa-button-content">
+        <span>Continue to Bancro</span>
+        <svg class="mfa-button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M5 12h14m-6-6 6 6-6 6" />
+        </svg>
+      </span>
+    </button>
+  </div>
+
+  <div
+    *ngIf="message"
+    class="mfa-message"
+    [class.error]="messageIsError"
+    [attr.role]="messageIsError ? 'alert' : 'status'"
+  >
+    {{ message }}<span *ngIf="retrySeconds > 0"> Try again in {{ retrySeconds }}s.</span>
+  </div>
+  <button *ngIf="!status && !loading" type="button" (click)="loadStatus()" class="bc-button bc-button-secondary">
+    <span class="mfa-button-content"><mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon><span>Try again</span></span>
   </button>
-
-</form>
-
-<!-- Show input for OTP -->
-<p *ngIf="otpRequested">{{ 'labels.text.Please enter the OTP"  |translate}}:</p>
-
-<form fxLayout="column" *ngIf="otpRequested" [formGroup]="twoFactorAuthenticationForm" class="two-factor-auth-form"
-  (ngSubmit)="validateOTP()">
-
-   <mat-form-field appearance="outline"  fxFlexAlign="center" class="two-factor-auth-input">
-    <span matPrefix>
-      <fa-icon icon="user-shield" class="m-r-10"></fa-icon>
-    </span>
-    <mat-label>{{ 'labels.inputs.OTP"  |translate}}</mat-label>
-    <input type="password" matInput autocomplete="off" required formControlName="otp">
-    <mat-hint align="start">
-      <strong>{{ 'labels.inputs.Delivery Method"  |translate}}:</strong> {{ selectedTwoFactorAuthenticationDeliveryMethod.name }}
-    </mat-hint>
-    <mat-hint align="end">
-      <strong>{{ 'labels.inputs.Validity"  |translate}}:</strong> {{ tokenValidityTime / 60 }} {{ 'labels.inputs.mins"  |translate}}
-    </mat-hint>
-    <mat-error *ngIf="twoFactorAuthenticationForm.controls.otp.hasError('required')">
-      {{ 'labels.inputs.OTP"  |translate}} {{ 'labels.commons.is' | translate }} <strong>{{ 'labels.commons.required' | translate }}</strong>
-    </mat-error>
-  </mat-form-field>
-
-  <button mat-raised-button color="primary" fxFlexAlign="center" class="two-factor-auth-button"
-    [disabled]="!twoFactorAuthenticationForm.valid">
-    {{"labels.buttons.Validate OTP"  |translate}}
-    <mat-spinner [diameter]="20" *ngIf="loading"></mat-spinner>
-  </button>
-
-  <button type="button" mat-button fxFlexAlign="center" class="two-factor-auth-button" (click)="resendOTP()"
-    [disabled]="loading || resendOTPLoading">
-    {{"labels.buttons.Resend OTP"  |translate}}
-    <mat-spinner [diameter]="20" *ngIf="resendOTPLoading"></mat-spinner>
-  </button>
-
-</form>
+  <div class="mfa-footer">
+    <span>Secure sign-in, built around you.</span
+    ><button type="button" (click)="cancel.emit()" class="bc-button bc-button-quiet">
+      <span class="mfa-button-content"
+        ><mifosx-bancro-icon icon="user" aria-hidden="true"></mifosx-bancro-icon><span>Use another account</span></span
+      >
+    </button>
+  </div>
+</section>

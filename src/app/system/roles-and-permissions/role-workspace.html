@@ -1,0 +1,307 @@
+<div class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION / ACCESS CONTROL</p>
+      <h1>{{title}}<span>.</span></h1>
+      <p class="bc-subtitle">Define staff responsibilities and review the access each role provides.</p>
+    </div>
+    <div class="role-actions">
+      <button
+        *ngIf="mode!=='list'"
+        type="button"
+        class="bc-button bc-button-secondary"
+        [disabled]="pending||confirming"
+        (click)="back()"
+      >
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>All roles
+      </button>
+      <button
+        *ngIf="mode==='list'||mode==='view'"
+        type="button"
+        class="bc-button bc-button-secondary"
+        [disabled]="loading||pending||confirming||(editing&&dirty&&!uncertain)"
+        (click)="refresh()"
+      >
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
+      </button>
+      <a *ngIf="mode==='list'&&has('CREATE_ROLE')" class="bc-button bc-button-primary" routerLink="add"
+        ><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Create role</a
+      >
+    </div>
+  </header>
+  <p *ngIf="error" role="alert" class="bc-alert">{{error}}</p>
+  <p *ngIf="notice" role="status" class="role-notice">{{notice}}</p>
+  <section *ngIf="guide&&mode==='list'" class="role-guide">
+    <h2>Guided setup</h2>
+    <p>Review roles before assigning users.</p>
+    <div class="role-actions">
+      <button type="button" class="bc-button bc-button-secondary" (click)="guideStep(false)">
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Previous</button
+      ><button type="button" class="bc-button bc-button-primary" (click)="guideStep(true)">
+        Continue to users<mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+      </button>
+    </div>
+  </section>
+  <section class="bc-panel" *ngIf="mode==='list'">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Role directory</h2>
+        <p>{{filtered.length}} matching roles</p>
+      </div>
+      <label class="bc-field"
+        >Search roles<input class="bc-input" type="search" [(ngModel)]="query" (ngModelChange)="filter()"
+      /></label>
+    </div>
+    <div class="table-scroll">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th>Role</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of visibleRows">
+            <td><strong>{{row.name}}</strong></td>
+            <td>{{row.description||'—'}}</td>
+            <td><span class="bc-status">{{row.disabled?'Disabled':'Enabled'}}</span></td>
+            <td>
+              <a class="bc-button bc-button-secondary" [routerLink]="[row.id]" [attr.aria-label]="'View role '+row.name"
+                ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>View</a
+              >
+            </td>
+          </tr>
+          <tr *ngIf="!filtered.length">
+            <td colspan="4">No roles match your search.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ng-container *ngTemplateOutlet="pagination"></ng-container>
+  </section>
+  <section class="bc-panel" *ngIf="mode==='create'||mode==='edit'">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Role details</h2>
+        <p>{{mode==='create'?'Create the role, then review its permissions.':'The role name is retained.'}}</p>
+      </div>
+    </div>
+    <form (ngSubmit)="review(reviewDialog)" novalidate>
+      <fieldset class="role-fields" [disabled]="locked||!allowed('save')">
+        <label class="bc-field"
+          >Role name *<input
+            class="bc-input"
+            name="roleName"
+            [(ngModel)]="draft.name"
+            maxlength="100"
+            required
+            [disabled]="mode==='edit'" /></label
+        ><label class="bc-field role-full"
+          >Description *<textarea
+            class="bc-input"
+            name="description"
+            [(ngModel)]="draft.description"
+            maxlength="500"
+            rows="4"
+            required
+          ></textarea>
+        </label>
+      </fieldset>
+      <div class="role-footer">
+        <button type="button" class="bc-button bc-button-secondary" [disabled]="pending||confirming" (click)="back()">
+          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+        ><button type="submit" class="bc-button bc-button-primary" [disabled]="locked||!ready('save')">
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{pending?'Saving…':'Review changes'}}
+        </button>
+      </div>
+    </form>
+  </section>
+  <ng-container *ngIf="mode==='view'&&record">
+    <section class="bc-panel">
+      <div class="bc-panel-heading">
+        <div>
+          <h2>{{record.name}}</h2>
+          <p>{{record.description}}</p>
+          <span class="bc-status">{{record.disabled?'Disabled':'Enabled'}}</span>
+        </div>
+        <div class="role-actions">
+          <a *ngIf="allowed('save')&&!locked&&!editing" class="bc-button bc-button-secondary" routerLink="edit"
+            ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit description</a
+          >
+          <button
+            *ngIf="allowed(record.disabled?'enable':'disable')"
+            type="button"
+            class="bc-button bc-button-secondary"
+            [disabled]="locked||editing"
+            (click)="review(reviewDialog,record.disabled?'enable':'disable')"
+          >
+            <mifosx-bancro-icon [icon]="record.disabled?'lock-open':'lock'"></mifosx-bancro-icon
+            >{{record.disabled?'Enable role':'Disable role'}}
+          </button>
+          <button
+            *ngIf="allowed('delete')"
+            type="button"
+            class="bc-button bc-button-secondary"
+            [disabled]="locked||editing"
+            (click)="review(reviewDialog,'delete')"
+          >
+            <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Delete role
+          </button>
+        </div>
+      </div>
+      <p *ngIf="protectedRole" class="role-notice">This system role is protected from changes.</p>
+    </section>
+    <section class="bc-panel">
+      <div class="bc-panel-heading">
+        <div>
+          <h2>Permissions</h2>
+          <p>{{filtered.length}} matching permissions · {{changes.length}} unsaved changes</p>
+        </div>
+        <button
+          *ngIf="!editing&&allowed('permissions')"
+          type="button"
+          class="bc-button bc-button-primary"
+          [disabled]="locked"
+          (click)="editPermissions()"
+        >
+          <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit permissions
+        </button>
+      </div>
+      <div class="role-filter">
+        <label class="bc-field"
+          >Search permissions<input
+            class="bc-input"
+            type="search"
+            [(ngModel)]="query"
+            (ngModelChange)="filter()" /></label
+        ><label class="bc-field"
+          >Permission group<select class="bc-input" [(ngModel)]="grouping" (ngModelChange)="filter()">
+            <option value="">All groups</option>
+            <option *ngFor="let group of groups" [value]="group">{{label(group)}}</option>
+          </select></label
+        >
+      </div>
+      <div class="table-scroll">
+        <table class="bc-table">
+          <thead>
+            <tr>
+              <th>Permission</th>
+              <th>Group</th>
+              <th>Access</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let permission of visibleRows">
+              <td>
+                <strong>{{label(permission.code)}}</strong
+                ><small class="role-permission-code">{{permission.code}}</small>
+              </td>
+              <td>{{label(permission.grouping||'Other')}}</td>
+              <td>
+                <label class="role-check"
+                  ><input
+                    type="checkbox"
+                    [checked]="permission.selected"
+                    [disabled]="!editing||locked||!allowed('permissions')"
+                    [attr.aria-label]="permission.code"
+                    (change)="setPermission(permission,$event.target.checked)"
+                  />{{permission.selected?'Allowed':'Not allowed'}}</label
+                >
+              </td>
+            </tr>
+            <tr *ngIf="!filtered.length">
+              <td colspan="3">No permissions match these filters.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ng-container *ngTemplateOutlet="pagination"></ng-container>
+      <div *ngIf="editing" class="role-footer">
+        <button
+          type="button"
+          class="bc-button bc-button-secondary"
+          [disabled]="pending||confirming"
+          (click)="cancelPermissions()"
+        >
+          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Discard changes</button
+        ><button
+          type="button"
+          class="bc-button bc-button-primary"
+          [disabled]="locked||!ready('permissions')"
+          (click)="review(reviewDialog,'permissions')"
+        >
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{pending?'Saving…':'Review permissions'}}
+        </button>
+      </div>
+    </section>
+  </ng-container>
+</div>
+<ng-template #pagination
+  ><div class="role-footer">
+    <span>Page {{page+1}}</span>
+    <div class="role-actions">
+      <label
+        >Rows per page<select class="bc-input" [ngModel]="pageSize" (ngModelChange)="size($event)">
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="25">25</option>
+          <option [ngValue]="50">50</option>
+          <option [ngValue]="100">100</option>
+        </select></label
+      ><button
+        type="button"
+        class="bc-button bc-button-secondary"
+        aria-label="Previous page"
+        [disabled]="page===0"
+        (click)="move(-1)"
+      >
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
+      ><button
+        type="button"
+        class="bc-button bc-button-secondary"
+        aria-label="Next page"
+        [disabled]="(page+1)*pageSize>=filtered.length"
+        (click)="move(1)"
+      >
+        <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+      </button>
+    </div></div
+></ng-template>
+<ng-template #reviewDialog
+  ><div class="role-dialog">
+    <h2>Review role change</h2>
+    <p><strong>{{record?.name||draft.name}}</strong></p>
+    <p *ngIf="action==='save'">{{draft.description}}</p>
+    <ng-container *ngIf="action==='permissions'"
+      ><p>{{changes.length}} permission changes will affect users assigned to this role.</p>
+      <table class="role-review-table">
+        <thead>
+          <tr>
+            <th>Permission</th>
+            <th>Change</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let permission of changes">
+            <td>{{permission.code}}</td>
+            <td>{{permission.selected?'Grant access':'Remove access'}}</td>
+          </tr>
+        </tbody>
+      </table></ng-container
+    >
+    <p *ngIf="action==='delete'">
+      Delete this role? Roles assigned to users may be rejected by the server. Deletion cannot be undone.
+    </p>
+    <p *ngIf="action==='enable'||action==='disable'">
+      {{action==='enable'?'Enable':'Disable'}} access provided by this role for its assigned users?
+    </p>
+    <div class="role-footer">
+      <button type="button" class="bc-button bc-button-secondary" (click)="closeReview(false)">
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Keep editing</button
+      ><button type="button" class="bc-button bc-button-primary" (click)="closeReview(true)">
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Confirm change
+      </button>
+    </div>
+  </div></ng-template
+>

@@ -53,7 +53,7 @@ export class LoanCreditBalanceRefundComponent implements OnInit {
    */
   createCreditBalanceLoanForm() {
     this.creditBalanceLoanForm = this.formBuilder.group({
-      'transactionDate': [new Date(), Validators.required],
+      'transactionDate': [this.settingsService.businessDate, Validators.required],
       'transactionAmount': ['', Validators.required],
       'externalId': '',
       'note': ''
@@ -68,7 +68,8 @@ export class LoanCreditBalanceRefundComponent implements OnInit {
 
   /** Submits the Credit Balance form */
   submit() {
-    const creditBalanceLoanFormData = this.creditBalanceLoanForm.value;
+    if (this.creditBalanceLoanForm.invalid) { this.creditBalanceLoanForm.markAllAsTouched(); return; }
+    const creditBalanceLoanFormData = { ...this.creditBalanceLoanForm.value };
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const prevTransactionDate: Date = this.creditBalanceLoanForm.value.transactionDate;

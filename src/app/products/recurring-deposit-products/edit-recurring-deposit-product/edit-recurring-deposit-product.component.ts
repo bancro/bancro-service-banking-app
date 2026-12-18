@@ -1,5 +1,14 @@
+import { ChangeDetectorRef } from '@angular/core';
+import { MatStepper } from '@angular/material/stepper';
+import { ApplicationDraftsComponent } from 'app/shared/application-drafts/application-drafts.component';
+import { ApplicationDraftScope } from 'app/shared/application-drafts/application-drafts.service';
+import { firstDraftValue } from 'app/shared/application-drafts/application-draft-forms';
+import { captureProductDraft, restoreProductDraft } from 'app/shared/application-drafts/product-draft-forms';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { map } from 'rxjs/operators';
+import { submitProduct } from 'app/products/product-save';
 /** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { inject, Component, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 /** Custom Components */
@@ -21,17 +30,57 @@ import { SettingsService } from 'app/settings/settings.service';
   styleUrls: ['./edit-recurring-deposit-product.component.scss']
 })
 export class EditRecurringDepositProductComponent implements OnInit {
+  @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
+  @ViewChild(MatStepper) draftStepper: MatStepper;
+  private readonly draftChangeDetector = inject(ChangeDetectorRef);
 
-  @ViewChild(RecurringDepositProductDetailsStepComponent, { static: true }) recurringDepositProductDetailsStep: RecurringDepositProductDetailsStepComponent;
-  @ViewChild(RecurringDepositProductCurrencyStepComponent, { static: true }) recurringDepositProductCurrencyStep: RecurringDepositProductCurrencyStepComponent;
-  @ViewChild(RecurringDepositProductTermsStepComponent, { static: true }) recurringDepositProductTermsStep: RecurringDepositProductTermsStepComponent;
-  @ViewChild(RecurringDepositProductSettingsStepComponent, { static: true }) recurringDepositProductSettingsStep: RecurringDepositProductSettingsStepComponent;
-  @ViewChild(RecurringDepositProductInterestRateChartStepComponent, { static: true }) recurringDepositProductInterestRateChartStep: RecurringDepositProductInterestRateChartStepComponent;
-  @ViewChild(RecurringDepositProductChargesStepComponent, { static: true }) recurringDepositProductChargesStep: RecurringDepositProductChargesStepComponent;
-  @ViewChild(RecurringDepositProductAccountingStepComponent, { static: true }) recurringDepositProductAccountingStep: RecurringDepositProductAccountingStepComponent;
+  readonly orientation$ = inject(BreakpointObserver)
+    .observe('(max-width: 767px)')
+    .pipe(map(state => (state.matches ? ('vertical' as const) : ('horizontal' as const))));
+  saving = false;
+  saveError = '';
+
+  @ViewChild(RecurringDepositProductDetailsStepComponent, { static: true })
+  recurringDepositProductDetailsStep: RecurringDepositProductDetailsStepComponent;
+  @ViewChild(RecurringDepositProductCurrencyStepComponent, { static: true })
+  recurringDepositProductCurrencyStep: RecurringDepositProductCurrencyStepComponent;
+  @ViewChild(RecurringDepositProductTermsStepComponent, { static: true })
+  recurringDepositProductTermsStep: RecurringDepositProductTermsStepComponent;
+  @ViewChild(RecurringDepositProductSettingsStepComponent, { static: true })
+  recurringDepositProductSettingsStep: RecurringDepositProductSettingsStepComponent;
+  @ViewChild(RecurringDepositProductInterestRateChartStepComponent, { static: true })
+  recurringDepositProductInterestRateChartStep: RecurringDepositProductInterestRateChartStepComponent;
+  @ViewChild(RecurringDepositProductChargesStepComponent, { static: true })
+  recurringDepositProductChargesStep: RecurringDepositProductChargesStepComponent;
+  @ViewChild(RecurringDepositProductAccountingStepComponent, { static: true })
+  recurringDepositProductAccountingStep: RecurringDepositProductAccountingStepComponent;
 
   recurringDepositProductsTemplate: any;
   accountingRuleData = ['None', 'Cash'];
+  captureDraft = () => captureProductDraft(this.productDraftSteps(), this, this.draftStepper.selectedIndex);
+  restoreDraft = async (saved: any) => {
+    // Recheck current API access and product existence before touching the form.
+    await firstDraftValue(this.productsService.getRecurringDepositProductAndTemplate(String(this.draftScope.entityId)));
+    restoreProductDraft(this.productDraftSteps(), this, saved.state);
+    this.draftChangeDetector.detectChanges();
+    this.draftStepper.linear = false;
+    this.draftStepper.selectedIndex = Math.min(saved.step, this.draftStepper.steps.length - 1);
+    this.draftStepper.linear = true;
+  }
+  get draftScope(): ApplicationDraftScope {
+    return { workflow: 'recurring-deposit', context: 'product', entityId: Number(this.recurringDepositProductsTemplate.id) };
+  }
+  private productDraftSteps() {
+    return [
+      this.recurringDepositProductDetailsStep,
+      this.recurringDepositProductCurrencyStep,
+      this.recurringDepositProductTermsStep,
+      this.recurringDepositProductSettingsStep,
+      this.recurringDepositProductInterestRateChartStep,
+      this.recurringDepositProductChargesStep,
+      this.recurringDepositProductAccountingStep
+    ];
+  }
 
   /**
    * @param {ActivatedRoute} route Activated Route.
@@ -40,17 +89,18 @@ export class EditRecurringDepositProductComponent implements OnInit {
    * @param {SettingsService} settingsService Settings Service.
    */
 
-  constructor(private route: ActivatedRoute,
-              private productsService: ProductsService,
-              private router: Router,
-              private settingsService: SettingsService) {
+  constructor(
+    private route: ActivatedRoute,
+    private productsService: ProductsService,
+    private router: Router,
+    private settingsService: SettingsService
+  ) {
     this.route.data.subscribe((data: { recurringDepositProductAndTemplate: any }) => {
       this.recurringDepositProductsTemplate = data.recurringDepositProductAndTemplate;
     });
   }
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   get recurringDepositProductDetailsForm() {
     return this.recurringDepositProductDetailsStep.recurringDepositProductDetailsForm;
@@ -84,14 +134,13 @@ export class EditRecurringDepositProductComponent implements OnInit {
       this.recurringDepositProductSettingsForm.valid &&
       this.recurringDepositProductInterestRateChartForm.valid &&
       this.recurringDepositProductAccountingForm.valid &&
-      (
-        this.recurringDepositProductDetailsForm.pristine ||
-        this.recurringDepositProductCurrencyForm.pristine ||
-        this.recurringDepositProductTermsForm.pristine ||
-        this.recurringDepositProductSettingsForm.pristine ||
-        this.recurringDepositProductInterestRateChartForm.pristine ||
-        this.recurringDepositProductAccountingForm.pristine
-      )
+      (!this.recurringDepositProductDetailsForm.pristine ||
+        !this.recurringDepositProductCurrencyForm.pristine ||
+        !this.recurringDepositProductTermsForm.pristine ||
+        !this.recurringDepositProductSettingsForm.pristine ||
+        !this.recurringDepositProductInterestRateChartForm.pristine ||
+        !this.recurringDepositProductAccountingForm.pristine ||
+        !this.recurringDepositProductChargesStep.pristine)
     );
   }
 
@@ -108,20 +157,25 @@ export class EditRecurringDepositProductComponent implements OnInit {
   }
 
   submit() {
-    // TODO: Update once language and date settings are setup
-    const recurringDepositProduct = {
-      ...this.recurringDepositProduct,
-      charges: this.recurringDepositProduct.charges.map((charge: any) => ({ id: charge.id })),
-      locale: this.settingsService.language.code // locale required for depositAmount
-    };
-    if (!recurringDepositProduct.description) {
-      recurringDepositProduct.description = '';
-    }
-    delete recurringDepositProduct.advancedAccountingRules;
-    this.productsService.updateRecurringDepositProduct(this.recurringDepositProductsTemplate.id, recurringDepositProduct)
-      .subscribe((response: any) => {
-        this.router.navigate(['../'], { relativeTo: this.route });
-      });
-  }
+    submitProduct(
+      this,
+      this.recurringDepositProductFormValidAndNotPrinstine,
+      () => {
+        const recurringDepositProduct = {
+          ...this.recurringDepositProduct,
+          charges: this.recurringDepositProduct.charges.map((charge: any) => ({ id: charge.id })),
+          locale: this.settingsService.language.code // locale required for depositAmount
+        };
+        if (!recurringDepositProduct.description) {
+          recurringDepositProduct.description = '';
+        }
+        delete recurringDepositProduct.advancedAccountingRules;
 
+        return this.productsService.updateRecurringDepositProduct(this.recurringDepositProductsTemplate.id, recurringDepositProduct);
+      },
+      (response: any) => {
+        this.router.navigate(['../'], { relativeTo: this.route });
+      }
+    );
+  }
 }

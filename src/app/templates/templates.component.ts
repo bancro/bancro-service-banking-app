@@ -1,64 +1,101 @@
-/** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort } from '@angular/material/sort';
-import { MatTableDataSource } from '@angular/material/table';
-import { ActivatedRoute } from '@angular/router';
-
-/**
- * Templates component.
- */
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Subject, Subscription } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { TemplatesService } from './templates.service';
 @Component({
   selector: 'mifosx-templates',
   templateUrl: './templates.component.html',
-  styleUrls: ['./templates.component.scss']
+  styleUrls: ['./templates.component.scss'],
 })
-export class TemplatesComponent implements OnInit {
-
-  /** Templates data. */
-  templatesData: any;
-  /** Columns to be displayed in templates table. */
-  displayedColumns: string[] = ['entity', 'type', 'name'];
-  /** Data source for templates table. */
-  dataSource: MatTableDataSource<any>;
-
-  /** Paginator for templates table. */
-  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
-  /** Sorter for templates table. */
-  @ViewChild(MatSort, { static: true }) sort: MatSort;
-
-  /**
-   * Retrieves the templates data from `resolve`.
-   * @param {ActivatedRoute} route Activated Route.
-   */
-  constructor(private route: ActivatedRoute) {
-    this.route.data.subscribe(( data: { templates: any }) => {
-      this.templatesData = data.templates;
-    });
+export class TemplatesComponent implements OnInit, OnDestroy {
+  templatesData: any[] = [];
+  loading = false;
+  error = '';
+  search = '';
+  entity = '';
+  type = '';
+  pageIndex = 0;
+  pageSize = 10;
+  sortDirection = 1;
+  private request: Subscription;
+  private destroyed = new Subject<void>();
+  constructor(
+    private service: TemplatesService,
+    private auth: AuthenticationService,
+  ) {}
+  get canCreate(): boolean {
+    const p = this.auth.getCredentials()?.permissions || [];
+    return p.includes('ALL_FUNCTIONS') || p.includes('CREATE_TEMPLATE');
   }
-
-  /**
-   * Filters data in templates table based on passed value.
-   * @param {string} filterValue Value to filter data.
-   */
-  applyFilter(filterValue: string) {
-    this.dataSource.filter = filterValue.trim().toLowerCase();
+  get filtered(): any[] {
+    const term = this.search.trim().toLowerCase();
+    return this.templatesData
+      .filter(
+        (row) =>
+          (!this.entity || row.entity === this.entity) &&
+          (!this.type || row.type === this.type) &&
+          [row.name, row.entity, row.type].some((value) =>
+            String(value || '')
+              .toLowerCase()
+              .includes(term),
+          ),
+      )
+      .sort((a, b) => this.sortDirection * String(a.name).localeCompare(String(b.name)) || Number(a.id) - Number(b.id));
   }
-
-  /**
-   * Sets the templates table.
-   */
-  ngOnInit() {
-    this.setTemplates();
+  get rows(): any[] {
+    return this.filtered.slice(this.pageIndex * this.pageSize, (this.pageIndex + 1) * this.pageSize);
   }
-
-  /**
-   * Initializes the data source, paginator and sorter for templates table.
-   */
-  setTemplates() {
-    this.dataSource = new MatTableDataSource(this.templatesData);
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
+  get entities(): string[] {
+    return [...new Set(this.templatesData.map((row) => row.entity))].sort();
   }
-
+  get types(): string[] {
+    return [...new Set(this.templatesData.map((row) => row.type))].sort();
+  }
+  ngOnInit(): void {
+    this.load();
+  }
+  load(): void {
+    this.request?.unsubscribe();
+    this.loading = true;
+    this.error = '';
+    this.templatesData = [];
+    this.pageIndex = 0;
+    this.request = this.service
+      .getTemplates()
+      .pipe(takeUntil(this.destroyed))
+      .subscribe({
+        next: (data) => {
+          this.templatesData = Array.isArray(data) ? data : [];
+          this.loading = false;
+        },
+        error: () => {
+          this.loading = false;
+          this.error = 'The template library could not be loaded. Try again.';
+        },
+      });
+  }
+  applyFilter(value: string): void {
+    this.search = value;
+    this.pageIndex = 0;
+  }
+  reset(): void {
+    this.search = '';
+    this.entity = '';
+    this.type = '';
+    this.pageIndex = 0;
+  }
+  sort(): void {
+    this.sortDirection *= -1;
+    this.pageIndex = 0;
+  }
+  page(event: { pageIndex: number; pageSize: number }): void {
+    this.pageSize = event.pageSize;
+    this.pageIndex = Math.max(0, Math.min(event.pageIndex, Math.ceil(this.filtered.length / this.pageSize) - 1));
+  }
+  ngOnDestroy(): void {
+    this.request?.unsubscribe();
+    this.destroyed.next();
+    this.destroyed.complete();
+  }
 }

@@ -1,5 +1,6 @@
 export const appTableData: { displayValue: string, value: string }[] = [
-  { displayValue: 'Client', value: 'm_client' },
+  { displayValue: 'Customer (person or entity)', value: 'm_client' },
+  { displayValue: 'Staff member', value: 'm_staff' },
   { displayValue: 'Group', value: 'm_group' },
   { displayValue: 'Center', value: 'm_center' },
   { displayValue: 'Office', value: 'm_office' },

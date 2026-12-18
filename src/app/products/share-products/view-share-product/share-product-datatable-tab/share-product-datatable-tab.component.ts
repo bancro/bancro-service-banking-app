@@ -1,13 +1,13 @@
+import { isMultiRowDatatable } from 'app/core/utils/datatable-shape';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mifosx-share-product-datatable-tab',
   templateUrl: './share-product-datatable-tab.component.html',
-  styleUrls: ['./share-product-datatable-tab.component.scss']
+  styleUrls: ['./share-product-datatable-tab.component.scss'],
 })
 export class ShareProductDatatableTabComponent implements OnInit {
-
   entityId: string;
   entityDatatable: any;
   multiRowDatatableFlag: boolean;
@@ -17,11 +17,9 @@ export class ShareProductDatatableTabComponent implements OnInit {
 
     this.route.data.subscribe((data: { shareProductDatatable: any }) => {
       this.entityDatatable = data.shareProductDatatable;
-      this.multiRowDatatableFlag = this.entityDatatable.columnHeaders[0].columnName === 'id' ? true : false;
+      this.multiRowDatatableFlag = isMultiRowDatatable(this.entityDatatable);
     });
   }
 
-  ngOnInit(): void {
-  }
-
+  ngOnInit(): void {}
 }

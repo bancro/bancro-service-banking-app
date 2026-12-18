@@ -19,7 +19,7 @@
         <div class="mat-header-row">
           <div class="mat-header-cell">Client Details</div>
           <button mat-icon-button (click)="addClient()">
-            <fa-icon icon="plus"></fa-icon>
+            <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>
           </button>
         </div>
         <div class="mat-row">
@@ -48,7 +48,7 @@
           <div fxFlex></div>
           <button mat-icon-button color="warn" (click)="removeClient(i, client)" matTooltip="Remove Client from Group"
             matTooltipPosition="left">
-            <fa-icon icon="trash"></fa-icon>
+            <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
           </button>
         </div>
       </mat-nav-list>
@@ -59,7 +59,7 @@
 
   <mat-card-actions>
     <div fxLayout="row" fxLayoutAlign="center" fxLayoutGap="2%" fxLayout.lt-md="column">
-      <button type="button" mat-raised-button color="primary" [routerLink]="['../..']">{{ 'Back' | translate }}</button>
+      <button type="button" mat-raised-button color="primary" [routerLink]="['../..']"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> {{ 'Back' | translate }}</button>
     </div>
   </mat-card-actions>
 

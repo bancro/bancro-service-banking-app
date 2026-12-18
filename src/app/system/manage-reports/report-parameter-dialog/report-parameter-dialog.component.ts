@@ -40,6 +40,7 @@ export class ReportParameterDialogComponent implements OnInit {
    * Closes the dialog and returns value of the form.
    */
   submit() {
+    if (this.reportParameterForm.invalid) { this.reportParameterForm.markAllAsTouched(); return; }
     this.dialogRef.close(this.reportParameterForm.value);
   }
 

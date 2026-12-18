@@ -23,7 +23,7 @@
 
              <mat-form-field appearance="outline" >
               <mat-label>Amount</mat-label>
-              <input type="number" required matInput formControlName="amount" />
+              <input mifosxAmount type="number" required matInput formControlName="amount" />
               <mat-error *ngIf="clientChargeForm.controls.amount.hasError('required')">
                 Amount is <strong>required</strong>
               </mat-error>
@@ -80,8 +80,8 @@
         </div>
 
         <mat-card-actions fxLayoutGap="5px" fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center">
-          <button type="button" mat-raised-button [routerLink]="['../../']">Cancel</button>
-          <button mat-raised-button color="primary" [disabled]="!clientChargeForm.valid">Submit</button>
+          <button type="button" mat-raised-button [routerLink]="['../../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+          <button mat-raised-button color="primary" [disabled]="!clientChargeForm.valid"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
         </mat-card-actions>
 
       </mat-card-content>

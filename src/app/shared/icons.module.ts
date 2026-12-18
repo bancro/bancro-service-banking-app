@@ -1,6 +1,8 @@
-// @ts-nocheck 
+// @ts-nocheck
 /** Angular Imports */
 import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { BancroIconComponent } from './bancro-icon.component';
 
 /** Angular Font Awesome Imports */
 import { FontAwesomeModule, FaIconLibrary } from '@fortawesome/angular-fontawesome';
@@ -16,6 +18,7 @@ import {
   faBuilding,
   faCalendar,
   faCalendarAlt,
+  faCamera,
   faChartBar,
   faCheck,
   faCheckCircle,
@@ -44,6 +47,7 @@ import {
   faFillDrip,
   faHandHoldingUsd,
   faHome,
+  faHistory,
   faKey,
   faLink,
   faList,
@@ -59,6 +63,7 @@ import {
   faPlay,
   faPlus,
   faPlusCircle,
+  faPrint,
   faQuestionCircle,
   faRandom,
   faRoad,
@@ -106,7 +111,9 @@ import {
   faCoins,
   faPiggyBank,
   faFileExcel,
-  faFileExport
+  faFileExport,
+  faEllipsisH,
+  faExchangeAlt,
 } from '@fortawesome/free-solid-svg-icons';
 
 /**
@@ -115,10 +122,11 @@ import {
  * Angular Font Awesome module is exported here.
  */
 @NgModule({
-  exports: [FontAwesomeModule]
+  imports: [CommonModule, FontAwesomeModule],
+  declarations: [BancroIconComponent],
+  exports: [FontAwesomeModule, BancroIconComponent],
 })
 export class IconsModule {
-
   constructor(library: FaIconLibrary) {
     library.addIcons(
       faAnchor,
@@ -132,6 +140,7 @@ export class IconsModule {
       faBuilding,
       faCalendar,
       faCalendarAlt,
+      faCamera,
       faChartBar,
       faCheck,
       faCheckCircle,
@@ -159,9 +168,12 @@ export class IconsModule {
       faFileWord,
       faFileExcel,
       faFileExport,
+      faEllipsisH,
+      faExchangeAlt,
       faFillDrip,
       faHandHoldingUsd,
       faHome,
+      faHistory,
       faKey,
       faLink,
       faList,
@@ -177,6 +189,7 @@ export class IconsModule {
       faPlay,
       faPlus,
       faPlusCircle,
+      faPrint,
       faQuestionCircle,
       faRandom,
       faRoad,
@@ -223,8 +236,7 @@ export class IconsModule {
       faTasks,
       faCoins,
       faPiggyBank,
-      faBars
+      faBars,
     );
   }
-
 }

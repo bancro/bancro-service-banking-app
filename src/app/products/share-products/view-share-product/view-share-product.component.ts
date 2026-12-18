@@ -4,10 +4,9 @@ import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'mifosx-view-share-product',
   templateUrl: './view-share-product.component.html',
-  styleUrls: ['./view-share-product.component.scss']
+  styleUrls: ['./view-share-product.component.scss'],
 })
 export class ViewShareProductComponent implements OnInit {
-
   shareProductDatatables: any = [];
 
   constructor(private route: ActivatedRoute) {
@@ -19,7 +18,9 @@ export class ViewShareProductComponent implements OnInit {
     });
   }
 
-  ngOnInit() {
+  get editing(): boolean {
+    return this.route.snapshot.firstChild?.routeConfig?.path === 'edit';
   }
 
+  ngOnInit() {}
 }

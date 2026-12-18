@@ -1,4 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
 
 import { CreateLoansAccountComponent } from './create-loans-account.component';
 
@@ -8,9 +10,11 @@ describe('CreateLoansAccountComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ CreateLoansAccountComponent ]
+      declarations: [CreateLoansAccountComponent],
+      providers: [{ provide: ActivatedRoute, useValue: { data: of({ loansAccountTemplate: { clientId: 12 } }) } }],
     })
-    .compileComponents();
+      .overrideComponent(CreateLoansAccountComponent, { set: { template: '' } })
+      .compileComponents();
   }));
 
   beforeEach(() => {
@@ -21,5 +25,6 @@ describe('CreateLoansAccountComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+    expect(component.draftScope).toEqual({ workflow: 'loan', context: 'client', entityId: 12 });
   });
 });

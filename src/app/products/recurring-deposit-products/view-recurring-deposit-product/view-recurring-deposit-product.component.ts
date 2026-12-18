@@ -4,10 +4,9 @@ import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'mifosx-view-recurring-deposit-product',
   templateUrl: './view-recurring-deposit-product.component.html',
-  styleUrls: ['./view-recurring-deposit-product.component.scss']
+  styleUrls: ['./view-recurring-deposit-product.component.scss'],
 })
 export class ViewRecurringDepositProductComponent implements OnInit {
-
   recurringDepositDatatables: any = [];
 
   constructor(private route: ActivatedRoute) {
@@ -21,7 +20,9 @@ export class ViewRecurringDepositProductComponent implements OnInit {
     });
   }
 
-  ngOnInit() {
+  get editing(): boolean {
+    return this.route.snapshot.firstChild?.routeConfig?.path === 'edit';
   }
 
+  ngOnInit() {}
 }

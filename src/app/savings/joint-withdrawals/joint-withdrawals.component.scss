@@ -1,0 +1,20 @@
+@import "../../shared/styles/bancro-workspace";
+
+:host {
+  display: block;
+}
+
+.bc-signatories {
+  margin-top: 24px;
+}
+
+.bc-history {
+  margin-top: 24px;
+  color: #77738b;
+  font-size: 13px;
+}
+
+.bc-history summary {
+  cursor: pointer;
+  padding: 10px 0;
+}

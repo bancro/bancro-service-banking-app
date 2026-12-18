@@ -2,7 +2,7 @@
 import { CollectionViewer, DataSource } from '@angular/cdk/collections';
 
 /** rxjs Imports */
-import { Observable, BehaviorSubject } from 'rxjs';
+import { Observable, BehaviorSubject, Subscription } from 'rxjs';
 
 /** Custom Services */
 import { GroupsService } from './groups.service';
@@ -11,6 +11,9 @@ import { GroupsService } from './groups.service';
  * Groups custom data source to implement server side filtering, pagination and sorting.
  */
 export class GroupsDataSource implements DataSource<any> {
+  private request: Subscription;
+  loading = false;
+  error = '';
 
   /** groups behavior subject to represent loaded groups page. */
   private groupsSubject = new BehaviorSubject<any[]>([]);
@@ -22,7 +25,7 @@ export class GroupsDataSource implements DataSource<any> {
   /**
    * @param {GroupsService} groupsService Groups Service
    */
-  constructor(private groupsService: GroupsService) { }
+  constructor(private groupsService: GroupsService) {}
 
   /**
    * Gets groups on the basis of provided parameters and emits the value.
@@ -33,14 +36,23 @@ export class GroupsDataSource implements DataSource<any> {
    * @param {number} limit Number of entries within the page.
    * @param {boolean} groupActive Specify whether to only filter active groups.
    */
-  getGroups(filterBy: any, orderBy: string = '', sortOrder: string = '', pageIndex: number = 0, limit: number = 10, groupActive: boolean = true) {
+  getGroups(filterBy: any, orderBy: string = '', sortOrder: string = '', pageIndex: number = 0, limit: number = 10) {
+    this.request?.unsubscribe();
+    this.loading = true;
+    this.error = '';
+    this.recordsSubject.next(0);
     this.groupsSubject.next([]);
-    this.groupsService.getGroups(filterBy, orderBy, sortOrder, pageIndex * limit, limit)
-      .subscribe((groups: any) => {
-        groups.pageItems = (groupActive) ? (groups.pageItems.filter((group: any) => group.active)) : groups.pageItems;
+    this.request = this.groupsService.getGroups(filterBy, orderBy, sortOrder, pageIndex * limit, limit).subscribe({
+      next: (groups: any) => {
         this.recordsSubject.next(groups.totalFilteredRecords);
         this.groupsSubject.next(groups.pageItems);
-      });
+        this.loading = false;
+      },
+      error: () => {
+        this.loading = false;
+        this.error = 'Customers / Groups: records could not be loaded. Retry or check your access.';
+      },
+    });
   }
 
   /**
@@ -54,8 +66,8 @@ export class GroupsDataSource implements DataSource<any> {
    * @param {CollectionViewer} collectionViewer
    */
   disconnect(collectionViewer: CollectionViewer): void {
+    this.request?.unsubscribe();
     this.groupsSubject.complete();
     this.recordsSubject.complete();
   }
-
 }

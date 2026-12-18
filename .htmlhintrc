@@ -11,7 +11,10 @@
   "tag-self-close": false,
   "head-script-disabled": true,
   "doctype-html5": true,
-  "id-class-value": "dash",
+  "id-class-value": {
+    "regId": "^(?:-?[_a-zA-Z]+[_a-zA-Z0-9-]*|(?:[a-z0-9-]+:)*!?-?[a-z][a-z0-9/.-]*(?:\\[[^\\s<>\\\"\\'{}]+\\])?(?:/[a-z0-9.]+)?)$",
+    "message": "Use a CSS identifier or a valid Tailwind utility token (including variants and arbitrary values)."
+  },
   "style-disabled": true,
   "inline-style-disabled": true,
   "inline-script-disabled": true,

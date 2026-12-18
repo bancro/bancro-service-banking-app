@@ -1,74 +1,225 @@
 <div class="container">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">CUSTOMERS / ONBOARDING</p>
+      <h1>Create customer<span>.</span></h1>
+      <p>Complete the details now, or save your progress and return later.</p>
+    </div>
+    <a class="bc-button bc-button-secondary" [routerLink]="['../']"
+      ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Customer directory</a
+    >
+  </header>
+  <section class="bc-panel draft-panel" aria-labelledby="draft-heading">
+    <header class="bc-panel-heading">
+      <div>
+        <h2 id="draft-heading">Save your progress</h2>
+        <p>Save incomplete details and pick up where you left off. A draft does not create or activate a customer.</p>
+      </div>
+      <span class="draft-privacy"><mifosx-bancro-icon icon="lock"></mifosx-bancro-icon>Private draft</span>
+    </header>
+    <div class="draft-toolbar">
+      <label class="bc-field"
+        ><span>Draft name</span
+        ><input
+          class="bc-input"
+          maxlength="200"
+          [(ngModel)]="draftTitle"
+          placeholder="For example, company name or onboarding reference"
+          [disabled]="draftBusy || submitting || submissionLocked"
+      /></label>
+      <button
+        type="button"
+        class="bc-button bc-button-primary"
+        (click)="saveDraft()"
+        [disabled]="draftBusy || submitting || submissionLocked || !draftTitle.trim()"
+      >
+        <mifosx-bancro-icon icon="save"></mifosx-bancro-icon>{{ draftBusy ? 'Please wait…' : 'Save draft' }}
+      </button>
+      <button
+        type="button"
+        class="bc-button bc-button-secondary"
+        (click)="refreshDrafts()"
+        [disabled]="draftBusy || draftListBusy"
+      >
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh drafts
+      </button>
+    </div>
+    <p class="bc-alert" role="alert" *ngIf="draftError">{{ draftError }}</p>
+    <p class="draft-notice" role="status" *ngIf="draftNotice">
+      <mifosx-bancro-icon icon="check-circle"></mifosx-bancro-icon>{{ draftNotice }}
+    </p>
+    <details class="draft-list" [open]="draftChoice">
+      <summary>Saved onboarding drafts ({{ draftTotal | number }})</summary>
+      <p *ngIf="draftListBusy" role="status">Loading saved drafts…</p>
+      <p *ngIf="!draftListBusy && !draftRows.length">No saved drafts within your current office access.</p>
+      <div class="draft-row" *ngFor="let draft of draftRows">
+        <div>
+          <strong>{{ draft.title }}</strong
+          ><small>Saved at step {{ draft.step + 1 }}</small>
+        </div>
+        <button
+          type="button"
+          class="bc-button bc-button-secondary"
+          (click)="draftChoice = draft"
+          [disabled]="draftBusy || submitting || submissionLocked"
+        >
+          <mifosx-bancro-icon icon="history"></mifosx-bancro-icon>Resume
+        </button>
+      </div>
+      <div class="draft-paging" *ngIf="draftTotal > 20">
+        <button
+          type="button"
+          class="bc-button bc-button-secondary"
+          [disabled]="draftOffset === 0 || draftListBusy || draftBusy"
+          (click)="refreshDrafts(draftOffset - 20)"
+        >
+          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Previous
+        </button>
+        <span>{{ draftOffset + 1 }}–{{ draftOffset + draftRows.length }} of {{ draftTotal }}</span>
+        <button
+          type="button"
+          class="bc-button bc-button-secondary"
+          [disabled]="draftOffset + 20 >= draftTotal || draftListBusy || draftBusy"
+          (click)="refreshDrafts(draftOffset + 20)"
+        >
+          Next<mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+        </button>
+      </div>
+    </details>
+    <div class="draft-confirm" *ngIf="draftChoice" role="region" aria-label="Confirm draft restoration">
+      <p>
+        Resume <strong>{{ draftChoice.title }}</strong
+        >? This replaces the current form entries. Save your current work first if you need to keep it.
+      </p>
+      <button type="button" class="bc-button bc-button-secondary" (click)="draftChoice = null" [disabled]="draftBusy">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Keep editing
+      </button>
+      <button type="button" class="bc-button bc-button-primary" (click)="resumeDraft()" [disabled]="draftBusy">
+        <mifosx-bancro-icon icon="history"></mifosx-bancro-icon>Resume saved draft
+      </button>
+    </div>
+  </section>
 
-  <mat-horizontal-stepper class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden" labelPosition="bottom" #clientStepper>
-
+  <mat-horizontal-stepper
+    [attr.inert]="draftBusy || submitting || submissionLocked ? '' : null"
+    class="onboarding-form"
+    labelPosition="bottom"
+    #clientStepper
+  >
     <ng-template matStepperIcon="number">
-      <fa-icon icon="pencil-alt" size="sm"></fa-icon>
+      <mifosx-bancro-icon icon="pencil-alt" size="sm"></mifosx-bancro-icon>
     </ng-template>
 
     <ng-template matStepperIcon="edit">
-      <fa-icon icon="pencil-alt" size="sm"></fa-icon>
+      <mifosx-bancro-icon icon="pencil-alt" size="sm"></mifosx-bancro-icon>
     </ng-template>
 
     <ng-template matStepperIcon="done">
-      <fa-icon icon="check" size="sm"></fa-icon>
+      <mifosx-bancro-icon icon="check" size="sm"></mifosx-bancro-icon>
     </ng-template>
 
     <ng-template matStepperIcon="error">
-      <fa-icon icon="exclamation-triangle" size="lg"></fa-icon>
+      <mifosx-bancro-icon icon="exclamation-triangle" size="lg"></mifosx-bancro-icon>
     </ng-template>
 
     <ng-template matStepperIcon="preview">
-      <fa-icon icon="eye" size="sm"></fa-icon>
+      <mifosx-bancro-icon icon="eye" size="sm"></mifosx-bancro-icon>
     </ng-template>
 
     <mat-step [stepControl]="clientGeneralForm">
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>General</ng-template
+      >
 
-      <ng-template matStepLabel>GENERAL</ng-template>
-
-      <mifosx-client-general-step [clientTemplate]="clientTemplate" (legalFormChangeEvent)="legalFormChange($event)"></mifosx-client-general-step>
-
+      <mifosx-client-general-step
+        [clientTemplate]="clientTemplate"
+        (legalFormChangeEvent)="legalFormChange($event)"
+      ></mifosx-client-general-step>
     </mat-step>
 
-    <mat-step>
+    <mat-step *ngIf="legalFormType === 1">
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="users" aria-hidden="true"></mifosx-bancro-icon>Family members</ng-template
+      >
 
-      <ng-template matStepLabel>FAMILY MEMBERS</ng-template>
-
-      <mifosx-client-family-members-step #clientFamily [clientTemplate]="clientTemplate"></mifosx-client-family-members-step>
-
+      <mifosx-client-family-members-step
+        #clientFamily
+        [clientTemplate]="clientTemplate"
+        [clientFamilyMembers]="familyDraft"
+      ></mifosx-client-family-members-step>
     </mat-step>
 
     <mat-step *ngIf="clientTemplate.isAddressEnabled">
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="building" aria-hidden="true"></mifosx-bancro-icon>Address</ng-template
+      >
 
-      <ng-template matStepLabel>ADDRESS</ng-template>
-
-      <mifosx-client-address-step #clientAddress [clientTemplate]="clientTemplate"
-        [clientAddressFieldConfig]="clientAddressFieldConfig">
+      <mifosx-client-address-step
+        #clientAddress
+        [clientTemplate]="clientTemplate"
+        [clientAddressFieldConfig]="clientAddressFieldConfig"
+      >
       </mifosx-client-address-step>
-
     </mat-step>
 
     <mat-step *ngFor="let datatable of datatables">
-
-      <ng-template matStepLabel>{{datatable.registeredTableName}}</ng-template>
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon
+        >{{ datatable.registeredTableName }}</ng-template
+      >
 
       <mifosx-client-datatable-step [datatableData]="datatable" #dtclient></mifosx-client-datatable-step>
-
     </mat-step>
 
-    <mat-step *ngIf="areFormvalids()" completed>
+    <mat-step [completed]="areFormvalids()">
+      <ng-template matStepLabel
+        ><mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon>Preview</ng-template
+      >
 
-      <ng-template matStepLabel>PREVIEW</ng-template>
-
+      <section class="onboarding-review" *ngIf="reviewIssues().length">
+        <h2>Review the remaining details</h2>
+        <p>Your progress is kept. Complete these sections to preview and submit the customer.</p>
+        <div class="review-issue" *ngFor="let issue of reviewIssues()">
+          <div>
+            <strong>{{ issue.section }}</strong>
+            <p>{{ issue.message }}</p>
+          </div>
+          <button type="button" class="bc-button bc-button-secondary" (click)="reviewSection(issue.step)">
+            <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Review section
+          </button>
+        </div>
+      </section>
       <mifosx-client-preview-step
+        *ngIf="!reviewIssues().length"
         [clientTemplate]="clientTemplate"
         [clientAddressFieldConfig]="clientAddressFieldConfig"
-        [client]="client" (submit)="submit()"
+        [client]="client"
+        (submit)="submit()"
       >
       </mifosx-client-preview-step>
-
     </mat-step>
-
   </mat-horizontal-stepper>
-
+  <p class="bc-alert submission-status" role="alert" *ngIf="submissionError">{{ submissionError }}</p>
+  <p class="draft-notice submission-status" role="status" *ngIf="submissionNotice || submitting">
+    {{ submitting ? 'Submitting customer details…' : submissionNotice }}
+  </p>
+  <div class="submission-actions" *ngIf="submissionLocked && draftId">
+    <button
+      type="button"
+      class="bc-button bc-button-secondary"
+      (click)="checkSubmission()"
+      [disabled]="submitting || draftBusy"
+    >
+      <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh submission status
+    </button>
+    <button
+      type="button"
+      class="bc-button bc-button-primary"
+      *ngIf="submissionState === 'reserved'"
+      (click)="checkSubmission(true)"
+      [disabled]="submitting || draftBusy"
+    >
+      <mifosx-bancro-icon icon="history"></mifosx-bancro-icon>Resume saved submission
+    </button>
+  </div>
 </div>

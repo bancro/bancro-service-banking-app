@@ -1,59 +1,73 @@
-.container {
-  .action-button{
-    margin-left: auto;
-  }
-  .search-button{
-    min-width: 30px;
-    margin: 4px;
-  }
-  .search-box{
-    display: flex;
-    grid-column-gap: 10px;
-    align-items: center;
-  }
-  .search-container{
-    display: flex;
-    align-items: center;
-    position: relative;
-    span{
-      position: absolute;
-      left: 10px;
-    }
-  }
-  .search {
-    background: #F5F7F9;
-    border: 1px solid #dfe5ec;
-    border-radius: 5px;
-    padding: 4px 16px 4px 30px;
-    max-width: 400px;
-    min-width: 180px;
-    min-height: 32px;
-    width: 100%;
-  }
+@import "../../assets/styles/bancro-workspace";
+
+.client-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
 }
 
-table {
-  border: none;
-  tr.select-row:hover {
-    cursor: pointer;
-  }
-  tr:nth-child(odd).td{
-    color:#0E0F0C;
-  }
+.client-filters .bc-field {
+  flex: 1 1 270px;
 }
-th.mat-header-cell {
-  background-color: #F9FAFB;
-  border-bottom-width: 1px;
-  border-color: #EAECF0;
-  color:#0E0F0C;
+
+.client-filters .bc-input {
+  min-height: 40px;
+  width: 340px;
+  max-width: 100%;
+  font-size: 13px;
+}
+
+.client-filters .bc-button {
+  min-height: 40px;
+}
+
+.client-name {
+  color: var(--bancro-ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.client-name:hover {
+  color: var(--bancro-brand);
+  text-decoration: underline;
+}
+
+.client-id {
+  display: block;
+  margin-top: 4px;
+  color: var(--bancro-muted);
   font-size: 12px;
-  font-weight:500;
 }
-.mat-header-cell {
-  color:#0E0F0C;
-  font-size: 12px;
-  font-weight:500;
+
+.bc-panel-heading {
+  padding: 19px 22px;
+  border-bottom: 1px solid var(--bancro-line);
 }
-tr.mat-header-row {
-  height: 50px;
+
+.bc-record-count {
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 0;
+}
+
+@media (max-width: 767px) {
+  .client-filters {
+    width: 100%;
+    margin: 0;
+  }
+
+  .client-filters .bc-input {
+    width: 100%;
+  }
+
+  .bc-page-header .bc-actions {
+    width: 100%;
+  }
+
+  .bc-page-header .bc-button {
+    flex: 1;
+  }
 }

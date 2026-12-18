@@ -34,7 +34,7 @@
 
                      <mat-form-field appearance="outline"  fxFlex="48%">
                         <mat-label>Base Price</mat-label>
-                        <input matInput required autoFocus formControlName="basePrice">
+                        <input mifosxAmount matInput required autoFocus formControlName="basePrice">
                         <mat-error *ngIf="collateralForm.controls.basePrice.hasError('required')">
                             Base Price is <strong>required</strong>
                         </mat-error>
@@ -63,10 +63,10 @@
                 </div>
 
             </mat-card-content>
-            
+
             <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-                <button type="button" mat-raised-button [routerLink]="['../']">Cancel</button>
-                <button mat-raised-button color="primary" [disabled]="!collateralForm.valid" *mifosxHasPermission="'UPDATE_CHARGE'">Submit</button> 
+                <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+                <button mat-raised-button color="primary" [disabled]="!collateralForm.valid" *mifosxHasPermission="'UPDATE_CHARGE'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
             </mat-card-actions>
 
         </form>

@@ -1,0 +1,100 @@
+@import "../../../assets/styles/bancro-admin-workspace";
+
+.fund-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.fund-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  padding: 0 24px 24px;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.fund-fields small,
+.fund-fields dt {
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+.fund-fields dd {
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.fund-footer {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 18px 24px;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.fund-footer label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fund-footer select {
+  width: 80px;
+}
+
+.fund-dialog {
+  padding: 6px;
+  max-height: 75vh;
+  overflow: auto;
+}
+
+.fund-dialog h2 {
+  font-size: 22px;
+  font-weight: 650;
+  margin: 0 0 18px;
+}
+
+.fund-dialog p {
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+
+.fund-dialog .fund-fields {
+  padding: 0 0 24px;
+}
+
+.fund-dialog .fund-footer {
+  padding: 18px 0 0;
+}
+
+.fund-guide,
+.fund-notice {
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  background: #f2ecfd;
+}
+
+.fund-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 650px) {
+  .fund-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

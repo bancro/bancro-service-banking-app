@@ -1,4 +1,4 @@
-<div class="tab-container">
+<div class="tab-container bc-account-tab"><header class="bc-tab-heading"><div><h2>Loan charges</h2><p>Review fees, penalties and outstanding amounts for this loan.</p></div></header><div class="bc-tab-table-scroll">
 
   <table mat-table [dataSource]="dataSource" matSort>
 
@@ -21,7 +21,7 @@
     </ng-container>
 
     <ng-container matColumnDef="dueDate">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header [hide]="useDueDate">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>
         <span *ngIf="useDueDate"> Due as of </span>
         <span *ngIf="!useDueDate"> Submitted On </span>
       </th>
@@ -64,36 +64,36 @@
       <th mat-header-cell class="r-amount" *matHeaderCellDef mat-sort-header> Actions </th>
       <td mat-cell class="center" *matCellDef="let charge">
         <span *ngIf="status === 'Submitted and pending approval'">
-          <button class="account-action-button" mat-raised-button color="primary" matTooltip="Edit Charge"
+          <button class="account-action-button" mat-raised-button color="primary" matTooltip="Edit Charge" aria-label="Edit Charge"
             (click)="routeEdit($event); editCharge(charge)">
-            <i class="fa fa-pencil"></i>
+            <mifosx-bancro-icon icon="edit" aria-hidden="true"></mifosx-bancro-icon>
           </button>
-          <button class="account-action-button" mat-raised-button color="warn" matTooltip="Delete Charge"
+          <button class="account-action-button" mat-raised-button color="warn" matTooltip="Delete Charge" aria-label="Delete Charge"
             (click)="routeEdit($event); deleteCharge(charge.id)">
-            <i class="fa fa-trash"></i>
+            <mifosx-bancro-icon icon="trash" aria-hidden="true"></mifosx-bancro-icon>
           </button>
         </span>
-        <button class="account-action-button" mat-raised-button color="accent" matTooltip="Adjust Charge"
+        <button class="account-action-button" mat-raised-button color="accent" matTooltip="Adjust Charge" aria-label="Adjust Charge"
           *ngIf="!charge.paid && status=='Active'"
           (click)="routeEdit($event); adjustCharge(charge.id)">
-          <i class="fa fa-pencil"></i>
+          <mifosx-bancro-icon icon="edit" aria-hidden="true"></mifosx-bancro-icon>
         </button>
-        <button class="account-action-button" mat-raised-button color="primary" matTooltip="Pay Charge"
+        <button class="account-action-button" mat-raised-button color="primary" matTooltip="Pay Charge" aria-label="Pay Charge"
           *ngIf="charge.chargePayable && !charge.paid && status=='Active'"
           (click)="routeEdit($event); payCharge(charge.id)">
-          <i class="fa fa-dollar"></i>
+          <mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon>
         </button>
-        <button class="account-action-button" mat-raised-button color="primary" matTooltip="Waive Charge"
+        <button class="account-action-button" mat-raised-button color="primary" matTooltip="Waive Charge" aria-label="Waive Charge"
           *ngIf="!charge.actionFlag" (click)="routeEdit($event); waiveCharge(charge.id)">
-          <i class="fa fa-flag"></i>
+          <mifosx-bancro-icon icon="flag" aria-hidden="true"></mifosx-bancro-icon>
         </button>
       </td>
     </ng-container>
 
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
     <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="select-row" [routerLink]="[row.id]"></tr>
-  </table>
+  </table><div class="bc-tab-empty" *ngIf="!dataSource?.data?.length" role="status"><mifosx-bancro-icon icon="folder-open" aria-hidden="true"></mifosx-bancro-icon><h3>No charges on this loan</h3><p>Charges will appear here when they are added to the account.</p></div></div>
 
-  <mat-paginator [pageSizeOptions]="[50, 100, 200]" showFirstLastButtons></mat-paginator>
+  <mifosx-pagination [pageSizeOptions]="[50, 100, 200]" showFirstLastButtons></mifosx-pagination>
 
 </div>

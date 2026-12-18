@@ -1,3 +1,6 @@
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { of } from 'rxjs';
+import { SharedModule } from 'app/shared/shared.module';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ChargesTabComponent } from './charges-tab.component';
@@ -8,9 +11,29 @@ describe('ChargesTabComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ChargesTabComponent ]
-    })
-    .compileComponents();
+      imports: [SharedModule],
+      declarations: [ChargesTabComponent],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            parent: {
+              data: of({
+                loanDetailsData: { id: 74, charges: [], status: { value: 'Active' }, currency: { code: 'NGN' } },
+              }),
+              parent: {
+                snapshot: {
+                  paramMap: convertToParamMap({ clientId: '46' }),
+                  data: {
+                    loanDetailsData: { id: 74, charges: [], status: { value: 'Active' }, currency: { code: 'NGN' } },
+                  },
+                },
+              },
+            },
+          },
+        },
+      ],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -19,7 +42,7 @@ describe('ChargesTabComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('renders resolved account data', () => {
+    expect(component.chargesData).toEqual([]);
   });
 });

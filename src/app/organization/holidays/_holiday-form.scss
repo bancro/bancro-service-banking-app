@@ -1,0 +1,128 @@
+@import "../../../assets/styles/bancro-admin-workspace";
+
+.holiday-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.holiday-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  padding: 0 24px 24px;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.holiday-fields small,
+.holiday-fields dt {
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+.holiday-fields dd {
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.holiday-footer {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 18px 24px;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.holiday-footer label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.holiday-footer select {
+  width: 80px;
+}
+
+.holiday-dialog {
+  padding: 6px;
+  max-height: 75vh;
+  overflow: auto;
+}
+
+.holiday-dialog h2 {
+  font-size: 22px;
+  font-weight: 650;
+  margin: 0 0 18px;
+}
+
+.holiday-dialog p {
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+
+.holiday-dialog .holiday-fields {
+  padding: 0 0 24px;
+}
+
+.holiday-dialog .holiday-footer {
+  padding: 18px 0 0;
+}
+
+.holiday-guide,
+.holiday-notice {
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  background: #f2ecfd;
+}
+
+.holiday-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 650px) {
+  .holiday-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.holiday-check {
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: #faf8ff;
+  border: 1px solid var(--bancro-line);
+  border-radius: 12px;
+}
+
+.holiday-check input {
+  accent-color: #7843e9;
+  width: 18px;
+  height: 18px;
+}
+
+.holiday-offices {
+  max-height: 260px;
+  overflow-y: auto;
+  display: grid;
+  gap: 8px;
+}
+
+.holiday-offices-section {
+  padding: 0 24px 24px;
+}

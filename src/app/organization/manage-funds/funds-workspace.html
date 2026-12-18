@@ -1,0 +1,200 @@
+<div class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION / ORGANIZATION</p>
+      <h1>{{title}}<span>.</span></h1>
+      <p class="bc-subtitle">Organize the funding sources available to your lending products.</p>
+    </div>
+    <div class="fund-actions">
+      <button
+        *ngIf="mode!=='list'"
+        class="bc-button bc-button-secondary"
+        type="button"
+        [disabled]="pending||confirming"
+        (click)="back()"
+      >
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>All funds
+      </button>
+      <button
+        *ngIf="mode==='list'||mode==='view'||uncertain||notice"
+        type="button"
+        class="bc-button bc-button-secondary"
+        [disabled]="loading||pending||confirming"
+        (click)="refresh()"
+      >
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>{{mode==='create'?'Check saved funds':'Refresh'}}
+      </button>
+      <a *ngIf="mode==='list'&&has('CREATE_FUND')" class="bc-button bc-button-primary" routerLink="create"
+        ><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Create fund</a
+      >
+    </div>
+  </header>
+  <p class="bc-alert" role="alert" *ngIf="error">{{error}}</p>
+  <p class="fund-notice" role="status" *ngIf="notice">{{notice}}</p>
+  <p role="status" *ngIf="loading">Loading saved funds…</p>
+  <section *ngIf="guide&&mode==='list'" class="fund-guide">
+    <h2>Guided setup</h2>
+    <p>Create or review your funding sources, then continue to report setup.</p>
+    <div class="fund-actions">
+      <button type="button" class="bc-button bc-button-secondary" (click)="guideStep(false)">
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Previous</button
+      ><button type="button" class="bc-button bc-button-primary" (click)="guideStep(true)">
+        Continue to reports<mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+      </button>
+    </div>
+  </section>
+  <section class="bc-panel" *ngIf="mode==='list'&&loaded">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Fund directory</h2>
+        <p>{{filtered.length}} matching funds</p>
+      </div>
+      <label class="bc-field"
+        >Search funds<input
+          class="bc-input"
+          type="search"
+          [(ngModel)]="query"
+          (ngModelChange)="filter()"
+          placeholder="Name or external ID"
+      /></label>
+    </div>
+    <div class="table-scroll">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th [attr.aria-sort]="descending?'descending':'ascending'">
+              <button class="fund-sort" type="button" (click)="descending=!descending;filter()">
+                Fund name<mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>
+              </button>
+            </th>
+            <th>External ID</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of visibleRows">
+            <td><strong>{{row.name}}</strong></td>
+            <td>{{row.externalId||'—'}}</td>
+            <td>
+              <a class="bc-button bc-button-secondary" [routerLink]="[row.id]" [attr.aria-label]="'View fund '+row.name"
+                ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>View</a
+              >
+            </td>
+          </tr>
+          <tr *ngIf="!filtered.length">
+            <td colspan="3">No funds match your search.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <footer class="fund-footer">
+      <span>{{filtered.length}} funds · Page {{page+1}} of {{totalPages}}</span>
+      <div class="fund-actions">
+        <label
+          >Rows per page<select class="bc-input" [(ngModel)]="pageSize" (ngModelChange)="filter()">
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="25">25</option>
+            <option [ngValue]="50">50</option>
+          </select></label
+        ><button
+          type="button"
+          class="bc-button bc-button-secondary"
+          [disabled]="page===0"
+          (click)="page=page-1"
+          aria-label="Previous page"
+        >
+          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
+        ><button
+          type="button"
+          class="bc-button bc-button-secondary"
+          [disabled]="page+1>=totalPages"
+          (click)="page=page+1"
+          aria-label="Next page"
+        >
+          <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+        </button>
+      </div>
+    </footer>
+  </section>
+  <section class="bc-panel" *ngIf="mode==='view'&&loaded">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Funding source</h2>
+        <p>Saved fund information</p>
+      </div>
+      <a *ngIf="has('UPDATE_FUND')" class="bc-button bc-button-primary" routerLink="edit"
+        ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit fund</a
+      >
+    </div>
+    <dl class="fund-fields">
+      <div>
+        <dt>Fund name</dt>
+        <dd>{{record.name}}</dd>
+      </div>
+      <div>
+        <dt>External ID</dt>
+        <dd>{{record.externalId||'Not provided'}}</dd>
+      </div>
+    </dl>
+  </section>
+  <section class="bc-panel" *ngIf="(mode==='create'||mode==='edit')&&loaded">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Fund information</h2>
+        <p>Name is required. Review your changes before saving.</p>
+      </div>
+    </div>
+    <form (ngSubmit)="review(reviewDialog)">
+      <fieldset class="fund-fields" [disabled]="locked||!canSave">
+        <label class="bc-field"
+          >Fund name *<input class="bc-input" name="fundName" required maxlength="100" [(ngModel)]="name" /><small
+            *ngIf="!name.trim()"
+            >Enter a fund name.</small
+          ></label
+        ><label class="bc-field"
+          >External ID<input class="bc-input" name="externalId" maxlength="100" [(ngModel)]="externalId" /><small
+            >Optional reference used by another system.</small
+          ></label
+        >
+      </fieldset>
+      <div class="fund-footer">
+        <p *ngIf="!canSave">You do not have permission to save this fund.</p>
+        <div class="fund-actions">
+          <button
+            class="bc-button bc-button-secondary"
+            type="button"
+            [disabled]="pending||confirming"
+            (click)="cancel()"
+          >
+            <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+          ><button class="bc-button bc-button-primary" type="submit" [disabled]="locked||!canSave||!valid||!dirty">
+            <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{pending?'Saving…':'Review fund'}}
+          </button>
+        </div>
+      </div>
+    </form>
+  </section>
+</div>
+<ng-template #reviewDialog
+  ><div class="fund-dialog">
+    <h2>Review fund</h2>
+    <p>Check the funding source before {{mode==='create'?'creating it':'saving your changes'}}.</p>
+    <dl class="fund-fields">
+      <div>
+        <dt>Fund name</dt>
+        <dd>{{name.trim()}}</dd>
+      </div>
+      <div>
+        <dt>External ID</dt>
+        <dd>{{externalId.trim()||'Not provided'}}</dd>
+      </div>
+    </dl>
+    <div class="fund-footer">
+      <button class="bc-button bc-button-secondary" type="button" (click)="closeReview(false)">
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Keep editing</button
+      ><button class="bc-button bc-button-primary" type="button" (click)="closeReview(true)">
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Save fund
+      </button>
+    </div>
+  </div></ng-template
+>

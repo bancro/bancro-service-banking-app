@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'app-admin-svg',
+  selector: 'mifosx-admin-svg',
   templateUrl: './admin.component.svg',
   styleUrls: ['./admin.component.css']
 })

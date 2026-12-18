@@ -1,95 +1,127 @@
-/** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
-import { Router, ActivatedRoute } from '@angular/router';
-
-/** Custom Services */
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subject, Subscription } from 'rxjs';
+import { finalize, takeUntil, timeout } from 'rxjs/operators';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { AccountingService } from '../../accounting.service';
-
-/**
- * Create financial activity mapping component.
- */
 @Component({
   selector: 'mifosx-create-financial-activity-mapping',
   templateUrl: './create-financial-activity-mapping.component.html',
-  styleUrls: ['./create-financial-activity-mapping.component.scss']
+  styleUrls: ['./create-financial-activity-mapping.component.scss'],
 })
-export class CreateFinancialActivityMappingComponent implements OnInit {
-
-  /** Financial activity mapping form. */
+export class CreateFinancialActivityMappingComponent implements OnDestroy {
   financialActivityMappingForm: UntypedFormGroup;
-  /** GL Account options. */
-  glAccountOptions: any;
-  /** GL Account data. */
-  glAccountData: any;
-  /** Financial activity data. */
-  financialActivityData: any;
-
-  /**
-   * Retrieves the gl account options and financial activity data from `resolve`.
-   * @param {FormBuilder} formBuilder Form Builder.
-   * @param {AccountingService} accountingService Accounting Service.
-   * @param {ActivatedRoute} route Activated Route.
-   * @param {Router} router Router for navigation.
-   */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private accountingService: AccountingService,
-              private route: ActivatedRoute,
-              private router: Router) {
-    this.route.data.subscribe((data: { financialActivityAccountsTemplate: any }) => {
-      this.glAccountOptions = data.financialActivityAccountsTemplate.glAccountOptions;
-      this.financialActivityData = data.financialActivityAccountsTemplate.financialActivityOptions;
-    });
-  }
-
-  /**
-   * Creates the financial activity mapping form and sets the gl account data.
-   */
-  ngOnInit() {
-    this.createFinancialActivityMappingForm();
-    this.setGlAccountData();
-  }
-
-  /**
-   * Creates the financial activity mapping form.
-   */
-  createFinancialActivityMappingForm() {
-    this.financialActivityMappingForm = this.formBuilder.group({
-      'financialActivityId': ['', Validators.required],
-      'glAccountId': ['', Validators.required]
-    });
-  }
-
-  /**
-   * Sets the gl account data on the basis of selected financial activity.
-   */
-  setGlAccountData() {
-    this.financialActivityMappingForm.get('financialActivityId').valueChanges
-      .subscribe(financialActivityId => {
-        switch (financialActivityId) {
-          case 100:
-          case 101:
-          case 102:
-          case 103: this.glAccountData = this.glAccountOptions.assetAccountOptions;
-          break;
-          case 200:
-          case 201: this.glAccountData = this.glAccountOptions.liabilityAccountOptions;
-          break;
-          case 300: this.glAccountData = this.glAccountOptions.equityAccountOptions;
-          break;
+  mapping: any = {};
+  glAccountOptions: any = {};
+  glAccountData: any[] = [];
+  financialActivityData: any[] = [];
+  pending = false;
+  error = '';
+  notice = '';
+  private destroyed = new Subject<void>();
+  private request: Subscription;
+  private changes: Subscription;
+  private currentActivity: number;
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private accountingService: AccountingService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private auth: AuthenticationService,
+  ) {
+    route.data.pipe(takeUntil(this.destroyed)).subscribe((data) => {
+      this.request?.unsubscribe();
+      this.changes?.unsubscribe();
+      this.pending = false;
+      this.error = '';
+      this.notice = '';
+      const template = data.financialActivityAccountsTemplate || {};
+      this.mapping = {};
+      this.glAccountOptions = template.glAccountOptions || {};
+      this.financialActivityData = template.financialActivityOptions || [];
+      this.financialActivityMappingForm = this.formBuilder.group({
+        financialActivityId: [this.mapping.financialActivityData?.id || null, Validators.required],
+        glAccountId: [this.mapping.glAccountData?.id || null, Validators.required],
+      });
+      this.setOptions(false);
+      this.changes = this.financialActivityMappingForm.get('financialActivityId').valueChanges.subscribe((id) => {
+        if (id !== this.currentActivity) {
+          this.setOptions(true);
         }
       });
-  }
-
-  /**
-   * Submits the financial activity mapping form and creates financial activity account,
-   * if successful redirects to view created account.
-   */
-  submit() {
-    this.accountingService.createFinancialActivityAccount(this.financialActivityMappingForm.value)
-      .subscribe((response: any) => {
-        this.router.navigate(['../view', response.resourceId], { relativeTo: this.route });
     });
   }
-
+  get canSave(): boolean {
+    const grants = this.auth.getCredentials()?.permissions || [];
+    return grants.includes('ALL_FUNCTIONS') || grants.includes('CREATE_FINANCIALACTIVITYACCOUNT');
+  }
+  label(value: string): string {
+    return (value || '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (letter) => letter.toUpperCase());
+  }
+  setOptions(clear: boolean): void {
+    this.currentActivity = this.financialActivityMappingForm.get('financialActivityId').value;
+    const activity = this.financialActivityData.find((item) => item.id === this.currentActivity);
+    const fields = {
+      ASSET: 'assetAccountOptions',
+      LIABILITY: 'liabilityAccountOptions',
+      EQUITY: 'equityAccountOptions',
+      INCOME: 'incomeAccountOptions',
+      EXPENSE: 'expenseAccountOptions',
+    };
+    this.glAccountData = this.glAccountOptions[fields[activity?.mappedGLAccountType]] || [];
+    if (clear) {
+      this.financialActivityMappingForm.get('glAccountId').setValue(null);
+      this.financialActivityMappingForm.get('glAccountId').markAsDirty();
+    }
+  }
+  submit(): void {
+    if (!this.canSave || this.pending || this.notice) {
+      return;
+    }
+    this.financialActivityMappingForm.markAllAsTouched();
+    if (this.financialActivityMappingForm.invalid) {
+      return;
+    }
+    const value = this.financialActivityMappingForm.value;
+    if (
+      !this.financialActivityData.some((item) => item.id === value.financialActivityId) ||
+      !this.glAccountData.some((item) => item.id === value.glAccountId)
+    ) {
+      this.error = 'Choose an activity and a compatible account from the available options.';
+      return;
+    }
+    const payload: any = { ...value };
+    this.pending = true;
+    this.error = '';
+    this.request = this.accountingService
+      .createFinancialActivityAccount(payload)
+      .pipe(
+        timeout(30000),
+        takeUntil(this.destroyed),
+        finalize(() => (this.pending = false)),
+      )
+      .subscribe({
+        next: (result: any) => {
+          if (!result?.resourceId) {
+            this.notice = 'Request submitted for approval. The saved mapping remains unchanged until approval.';
+            return;
+          }
+          this.router.navigate(['/accounting/financial-activity-mappings/view', result.resourceId]);
+        },
+        error: () =>
+          (this.error =
+            'The mapping could not be saved. Check whether this activity is already mapped and that the account has the correct type. Your selection is retained.'),
+      });
+  }
+  cancel(): void {
+    if (!this.pending) {
+      this.router.navigate(['/accounting/financial-activity-mappings']);
+    }
+  }
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
+    this.changes?.unsubscribe();
+  }
 }

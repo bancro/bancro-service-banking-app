@@ -1,27 +1,25 @@
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-
+import { Component } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { OrganizationService } from 'app/organization/organization.service';
+import { ConfigurationWizardService } from 'app/configuration-wizard/configuration-wizard.service';
+import { FundsWorkspaceDirective } from '../funds-workspace.directive';
 @Component({
   selector: 'mifosx-view-fund',
-  templateUrl: './view-fund.component.html',
-  styleUrls: ['./view-fund.component.scss']
+  templateUrl: '../funds-workspace.html',
+  styleUrls: ['../_funds-workspace.scss'],
 })
-export class ViewFundComponent implements OnInit {
-
-  /** Fund data. */
-  fundData: any;
-
-  /**
-   * Retrieves the charge data from `resolve`.
-   * @param {Router} router Router for navigation.
-   */
-  constructor(private route: ActivatedRoute) {
-    this.route.data.subscribe((data: { fundData: any }) => {
-      this.fundData = data.fundData;
-    });
+export class ViewFundComponent extends FundsWorkspaceDirective {
+  mode: 'list' | 'create' | 'edit' | 'view' = 'view';
+  constructor(
+    route: ActivatedRoute,
+    service: OrganizationService,
+    router: Router,
+    dialog: MatDialog,
+    auth: AuthenticationService,
+    wizard: ConfigurationWizardService,
+  ) {
+    super(route, service, router, dialog, auth, wizard);
   }
-
-  ngOnInit() {
-  }
-
 }

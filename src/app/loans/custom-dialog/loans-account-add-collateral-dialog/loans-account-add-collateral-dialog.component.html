@@ -38,7 +38,7 @@
 </div>
 
 <mat-dialog-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="2%">
-  <button mat-raised-button mat-dialog-close> Cancel </button>
+  <button mat-raised-button mat-dialog-close><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>  Cancel </button>
   <button mat-raised-button color="primary" [mat-dialog-close]="{ data: addCollateralForm }"
-    [disabled]="!addCollateralForm.valid || addCollateralForm.pristine">{{ layout.addButtonText }}</button>
+    [disabled]="!addCollateralForm.valid || addCollateralForm.pristine"><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon> {{ layout.addButtonText }}</button>
 </mat-dialog-actions>

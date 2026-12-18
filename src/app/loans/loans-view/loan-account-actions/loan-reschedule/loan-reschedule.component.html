@@ -1,107 +1,119 @@
-<div class="container mat-elevation-z8">
+<form class="bancro-action-form" [attr.aria-busy]="isSubmitting" [formGroup]="rescheduleLoanForm" (ngSubmit)="submit()">
+  <div class="reschedule-fields">
+    <mat-form-field appearance="outline" (click)="rescheduleDatePicker.open()">
+      <mat-label>Reschedule from Installment On</mat-label>
+      <input
+        matInput
+        [min]="minDate"
+        [matDatepicker]="rescheduleDatePicker"
+        required
+        formControlName="rescheduleFromDate"
+      />
+      <mat-datepicker-toggle matSuffix [for]="rescheduleDatePicker"></mat-datepicker-toggle>
+      <mat-datepicker #rescheduleDatePicker></mat-datepicker>
+      <mat-error *ngIf="rescheduleLoanForm.controls.rescheduleFromDate.hasError('required')">
+        Reschedule Date <strong>is required</strong>
+      </mat-error>
+    </mat-form-field>
 
-  <mat-card class="shadow-none">
+    <mat-form-field appearance="outline">
+      <mat-label>Reason for Rescheduling</mat-label>
+      <mat-select formControlName="rescheduleReasonId">
+        <mat-option *ngFor="let rescheduleReasonCode of codes" [value]="rescheduleReasonCode.id">
+          {{ rescheduleReasonCode.name }}
+        </mat-option>
+      </mat-select>
+      <mat-error *ngIf="rescheduleLoanForm.controls.rescheduleReasonId.hasError('required')">
+        Reason for Rescheduling <strong>is required</strong>
+      </mat-error>
+    </mat-form-field>
 
-    <form [formGroup]="rescheduleLoanForm" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline" (click)="submittedDatePicker.open()">
+      <mat-label>Submitted On</mat-label>
+      <input
+        matInput
+        [min]="minDate"
+        [matDatepicker]="submittedDatePicker"
+        required
+        formControlName="submittedOnDate"
+      />
+      <mat-datepicker-toggle matSuffix [for]="submittedDatePicker"></mat-datepicker-toggle>
+      <mat-datepicker #submittedDatePicker></mat-datepicker>
+      <mat-error *ngIf="rescheduleLoanForm.controls.submittedOnDate.hasError('required')">
+        Submitted On Date <strong>is required</strong>
+      </mat-error>
+    </mat-form-field>
 
-      <mat-card-content>
+    <mat-form-field class="wide" appearance="outline">
+      <mat-label>Comments</mat-label>
+      <textarea matInput formControlName="rescheduleReasonComment"></textarea>
+    </mat-form-field>
 
-        <div fxLayout="column">
+    <mat-checkbox [formControl]="changeRepaymentDate"> Change Repayment Date </mat-checkbox>
 
-           <mat-form-field appearance="outline"  (click)="rescheduleDatePicker.open()">
-            <mat-label>Reschedule from Installment On</mat-label>
-            <input matInput [min]="minDate" [matDatepicker]="rescheduleDatePicker" required
-              formControlName="rescheduleFromDate">
-            <mat-datepicker-toggle matSuffix [for]="rescheduleDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #rescheduleDatePicker></mat-datepicker>
-            <mat-error *ngIf="rescheduleLoanForm.controls.rescheduleFromDate.hasError('required')">
-              Reschedule Date <strong>is required</strong>
-            </mat-error>
-          </mat-form-field>
+    <ng-container *ngIf="changeRepaymentDate.value" (click)="installmentrescheduledDatePicker.open()">
+      <mat-form-field appearance="outline">
+        <mat-label>Installment Rescheduled to</mat-label>
+        <input
+          matInput
+          [min]="minDate"
+          [matDatepicker]="installmentrescheduledDatePicker"
+          formControlName="adjustedDueDate"
+        />
+        <mat-datepicker-toggle matSuffix [for]="installmentrescheduledDatePicker"></mat-datepicker-toggle>
+        <mat-datepicker #installmentrescheduledDatePicker></mat-datepicker>
+      </mat-form-field>
+    </ng-container>
 
-           <mat-form-field appearance="outline" >
-            <mat-label>Reason for Rescheduling</mat-label>
-            <mat-select formControlName="rescheduleReasonId">
-              <mat-option *ngFor="let rescheduleReasonCode of codes" [value]="rescheduleReasonCode.id">
-                {{ rescheduleReasonCode.name }}
-              </mat-option>
-            </mat-select>
-            <mat-error *ngIf="rescheduleLoanForm.controls.rescheduleReasonId.hasError('required')">
-              Reason for Rescheduling <strong>is required</strong>
-            </mat-error>
-          </mat-form-field>
+    <mat-checkbox [formControl]="introduceGracePeriods"> Introduce Mid-term grace periods </mat-checkbox>
 
-           <mat-form-field appearance="outline"  (click)="submittedDatePicker.open()">
-            <mat-label>Submitted On</mat-label>
-            <input matInput [min]="minDate" [matDatepicker]="submittedDatePicker" required
-              formControlName="submittedOnDate">
-            <mat-datepicker-toggle matSuffix [for]="submittedDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #submittedDatePicker></mat-datepicker>
-            <mat-error *ngIf="rescheduleLoanForm.controls.submittedOnDate.hasError('required')">
-              Submitted On Date <strong>is required</strong>
-            </mat-error>
-          </mat-form-field>
+    <ng-container *ngIf="introduceGracePeriods.value">
+      <mat-form-field appearance="outline">
+        <mat-label>Principal Grace Periods </mat-label>
+        <input matInput formControlName="graceOnPrincipal" />
+      </mat-form-field>
 
-           <mat-form-field appearance="outline" >
-            <mat-label>Comments</mat-label>
-            <textarea matInput formControlName="rescheduleReasonComment"></textarea>
-          </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Interest Grace Periods </mat-label>
+        <input matInput formControlName="graceOnInterest" />
+      </mat-form-field>
+    </ng-container>
 
-          <mat-checkbox [formControl]="changeRepaymentDate"> Change Repayment Date </mat-checkbox>
+    <mat-checkbox [formControl]="extendRepaymentPeriod"> Extend Repayment Period </mat-checkbox>
 
-          <ng-container *ngIf="changeRepaymentDate.value" (click)="installmentrescheduledDatePicker.open()">
-             <mat-form-field appearance="outline" >
-              <mat-label>Installment Rescheduled to</mat-label>
-              <input matInput [min]="minDate" [matDatepicker]="installmentrescheduledDatePicker"
-                formControlName="adjustedDueDate">
-              <mat-datepicker-toggle matSuffix [for]="installmentrescheduledDatePicker"></mat-datepicker-toggle>
-              <mat-datepicker #installmentrescheduledDatePicker></mat-datepicker>
-            </mat-form-field>
-          </ng-container>
+    <ng-container *ngIf="extendRepaymentPeriod.value">
+      <mat-form-field appearance="outline">
+        <mat-label>Number Of new Repayments</mat-label>
+        <input matInput formControlName="extraTerms" />
+      </mat-form-field>
+    </ng-container>
 
-          <mat-checkbox [formControl]="introduceGracePeriods"> Introduce Mid-term grace periods </mat-checkbox>
+    <mat-checkbox [formControl]="adjustinterestrates"> Adjust interest rates for remainder of loan </mat-checkbox>
+    <ng-container *ngIf="adjustinterestrates.value">
+      <mat-form-field appearance="outline">
+        <mat-label>New Interest Rate</mat-label>
+        <input matInput formControlName="newInterestRate" />
+      </mat-form-field>
+    </ng-container>
+  </div>
 
-          <ng-container *ngIf="introduceGracePeriods.value">
-             <mat-form-field appearance="outline" >
-              <mat-label>Principal Grace Periods </mat-label>
-              <input matInput formControlName="graceOnPrincipal">
-            </mat-form-field>
-
-             <mat-form-field appearance="outline" >
-              <mat-label>Interest Grace Periods </mat-label>
-              <input matInput formControlName="graceOnInterest">
-            </mat-form-field>
-          </ng-container>
-
-          <mat-checkbox [formControl]="extendRepaymentPeriod"> Extend Repayment Period </mat-checkbox>
-
-          <ng-container *ngIf="extendRepaymentPeriod.value">
-             <mat-form-field appearance="outline" >
-              <mat-label>Number Of new Repayments</mat-label>
-              <input matInput formControlName="extraTerms">
-            </mat-form-field>
-          </ng-container>
-
-          <mat-checkbox [formControl]="adjustinterestrates"> Adjust interest rates for remainder of loan </mat-checkbox>
-          <ng-container *ngIf="adjustinterestrates.value">
-             <mat-form-field appearance="outline" >
-              <mat-label>New Interest Rate</mat-label>
-              <input matInput formControlName="newInterestRate">
-            </mat-form-field>
-          </ng-container>
-
-        </div>
-
-        <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-          <button type="button" mat-raised-button [routerLink]="['../../general']">Cancel</button>
-          <button mat-raised-button color="primary" [disabled]="!rescheduleLoanForm.valid"
-            *mifosxHasPermission="'APPROVE_RESCHEDULELOAN'">Submit</button>
-        </mat-card-actions>
-
-      </mat-card-content>
-
-    </form>
-
-  </mat-card>
-
-</div>
+  <p *ngIf="submitError" class="bancro-action-error" role="alert">{{ submitError }}</p>
+  <div class="bancro-action-footer">
+    <button
+      type="button"
+      class="bc-button bc-button-secondary"
+      [disabled]="isSubmitting"
+      [routerLink]="['../../general']"
+    >
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel
+    </button>
+    <button
+      type="submit"
+      class="bc-button bc-button-primary"
+      [disabled]="isSubmitting || rescheduleLoanForm.invalid"
+      *mifosxHasPermission="'APPROVE_RESCHEDULELOAN'"
+    >
+      <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ isSubmitting ? 'Saving…' : 'Submit' }}
+    </button>
+  </div>
+</form>

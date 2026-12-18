@@ -9,6 +9,8 @@ import { Route } from '../core/route/route.service';
 import { extract } from '../core/i18n/i18n.service';
 
 /** Custom Components */
+import { EmailDeliveriesComponent } from './email-deliveries/email-deliveries.component';
+import { EmailRulesComponent } from './email-rules/email-rules.component';
 import { TemplatesComponent } from './templates.component';
 import { ViewTemplateComponent } from './view-template/view-template.component';
 import { EditTemplateComponent } from './edit-template/edit-template.component';
@@ -30,17 +32,21 @@ const routes: Routes = [
         {
           path: '',
           component: TemplatesComponent,
-          resolve: {
-            templates: TemplatesResolver
-          }
         },
         {
           path: 'create',
           data: { title: extract('Create Template'), breadcrumb: 'Create Template' },
           component: CreateTemplateComponent,
-          resolve: {
-            createTemplateData: CreateTemplateResolver
-          }
+        },
+        {
+          path: 'email-rules',
+          component: EmailRulesComponent,
+          data: { title: extract('Email rules'), breadcrumb: 'Email rules' },
+        },
+        {
+          path: 'email-deliveries',
+          component: EmailDeliveriesComponent,
+          data: { title: extract('Email delivery'), breadcrumb: 'Email delivery' },
         },
         {
           path: ':id',
@@ -49,23 +55,17 @@ const routes: Routes = [
             {
               path: '',
               component: ViewTemplateComponent,
-              resolve: {
-                template: TemplateResolver
-              }
             },
             {
               path: 'edit',
               component: EditTemplateComponent,
               data: { title: extract('Edit Template'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
-              resolve: {
-                editTemplateData: EditTemplateResolver
-              }
-            }
-          ]
-        }
-      ]
-    }
-  ])
+            },
+          ],
+        },
+      ],
+    },
+  ]),
 ];
 
 /**
@@ -76,11 +76,6 @@ const routes: Routes = [
 @NgModule({
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
-  providers: [
-    TemplatesResolver,
-    TemplateResolver,
-    EditTemplateResolver,
-    CreateTemplateResolver
-  ]
+  providers: [TemplatesResolver, TemplateResolver, EditTemplateResolver, CreateTemplateResolver],
 })
-export class TemplatesRoutingModule { }
+export class TemplatesRoutingModule {}

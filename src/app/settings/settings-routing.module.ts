@@ -1,24 +1,24 @@
 /** Angular Imports */
-import { NgModule } from "@angular/core";
-import { Routes, RouterModule } from "@angular/router";
+import { NgModule } from '@angular/core';
+import { Routes, RouterModule } from '@angular/router';
 
 /** Routing Imports */
-import { Route } from "../core/route/route.service";
+import { Route } from '../core/route/route.service';
 
 /** Translation Imports */
-import { extract } from "../core/i18n/i18n.service";
+import { extract } from '../core/i18n/i18n.service';
 
 /** Custom Components */
-import { SettingsComponent } from "./settings.component";
-import { DataImportComponent } from "app/data-import/data-import.component";
+import { SettingsComponent } from './settings.component';
+import { DataImportComponent } from 'app/data-import/data-import.component';
 
 /** Settings Routes */
 const routes: Routes = [
   Route.withShell([
     {
-      path: "settings",
+      path: 'settings',
       component: SettingsComponent,
-      data: { title: extract("Settings"), breadcrumb: "Settings" },
+      data: { title: extract('Settings'), breadcrumb: 'Settings' },
     },
   ]),
 ];

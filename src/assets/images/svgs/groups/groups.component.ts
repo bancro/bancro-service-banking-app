@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'app-groups-svg',
+  selector: 'mifosx-groups-svg',
   templateUrl: './groups.component.svg',
   styleUrls: ['./groups.component.css']
 })

@@ -1,3 +1,4 @@
+import { JointSignatoryComponent } from './joint-signatory/joint-signatory.component';
 /** Angular Imports */
 import { NgModule } from '@angular/core';
 
@@ -24,6 +25,7 @@ import { TranslateModule } from '@ngx-translate/core';
     TranslateModule.forRoot()
   ],
   declarations: [
+    JointSignatoryComponent,
     LoginComponent,
     LoginFormComponent,
     ResetPasswordComponent,

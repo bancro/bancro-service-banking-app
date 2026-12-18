@@ -1,0 +1,39 @@
+@import "../../report-workspace";
+
+.result-scroll {
+  max-height: 55vh;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.result-scroll th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  min-width: 140px;
+}
+
+.result-scroll td {
+  min-width: 240px;
+  max-width: 320px;
+  overflow-wrap: break-word;
+  vertical-align: top;
+}
+
+.result-scroll tbody tr:nth-child(even) {
+  background: #fcfcfe;
+}
+
+.result-scroll .numeric-cell {
+  min-width: 140px;
+  white-space: nowrap;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.export-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 24px 20px;
+  color: var(--bancro-muted);
+}

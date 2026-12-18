@@ -1,36 +1,30 @@
 <div class="container">
-
   <mat-card class="shadow-none">
-
     <form [formGroup]="clientSavingsAccountForm" (ngSubmit)="submit()">
-
       <mat-card-content>
-
         <div fxLayout="column">
-
-           <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>Default Savings Account</mat-label>
-            <mat-select formControlName="savingsAccountId">
-              <mat-option *ngFor="let account of savingsAccounts" [value]="account.id">
+          <div fxFlex="48%" class="bc-account-field">
+            <mifosx-account-select formControlName="savingsAccountId" label="Default Savings Account">
+              <mifosx-account-option
+                *ngFor="let account of savingsAccounts"
+                [value]="account.id"
+                [code]="account.accountNo"
+              >
                 {{ account.accountNo }}
-              </mat-option>
-            </mat-select>
-            <mat-error *ngIf="clientSavingsAccountForm.controls.savingsAccountId.hasError('required')">
-              Account is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
-
+              </mifosx-account-option>
+            </mifosx-account-select>
+          </div>
         </div>
-
       </mat-card-content>
 
       <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../../']">Cancel</button>
-        <button mat-raised-button color="primary" [disabled]="!clientSavingsAccountForm.valid">Confirm</button>
+        <button type="button" mat-raised-button [routerLink]="['../../']">
+          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel
+        </button>
+        <button mat-raised-button color="primary" [disabled]="!clientSavingsAccountForm.valid">
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Confirm
+        </button>
       </mat-card-actions>
-
     </form>
-
   </mat-card>
-
 </div>

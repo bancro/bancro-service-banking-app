@@ -6,31 +6,52 @@
 @tailwind components;
 @tailwind utilities;
 
-// Import Default Theme for MifosX
+/* Import Default Theme for MifosX */
 @import "theme/mifosx-theme";
 
-// Global Imports
+/* Global Imports */
+
 /* You can add global styles to this file, and also import other style files */
 @import "assets/styles/helper";
+@import "assets/styles/bancro-internal-dore";
 
 .shadow-none {
   box-shadow: none;
   border: 1px solid #e5e7ec;
 }
+
 .accordion_class {
   display: grid;
   row-gap: 12px;
 }
+
 .accordion_class__tab {
   box-shadow: none;
   border: 1px solid #e5e7ec;
-  border-radius: 8px !important;
+  border-radius: 10px;
 }
+
 button {
-  border-radius: 8px !important;
-  box-shadow: none !important;
+  border-radius: 10px;
+  box-shadow: none;
 }
+
 input:focus {
-  box-shadow: none !important;
+  box-shadow: none;
   outline: none;
 }
+
+body {
+  color: #454745;
+}
+
+/* Load the approved visual foundation after legacy overrides. */
+@import "assets/styles/bancro-design-system";
+@import "assets/styles/bancro-controls";
+@import "assets/styles/bancro-reference-controls";
+@import "assets/styles/bancro-forms";
+@import "assets/styles/bancro-tables";
+@import "assets/styles/bancro-card-titles";
+@import "assets/styles/bancro-transaction-actions";
+
+@import "assets/styles/bancro-account-tabs";

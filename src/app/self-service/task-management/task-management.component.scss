@@ -1,0 +1,90 @@
+@import "../self-service-workspace";
+
+.task-filters,
+.task-footer,
+.task-footer > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.task-footer {
+  padding: 18px 24px;
+  justify-content: space-between;
+  color: var(--bancro-muted);
+}
+
+.task-footer select {
+  padding: 8px;
+  margin-left: 8px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 8px;
+  background: white;
+}
+
+.task-badge {
+  display: inline-block;
+  padding: 5px 8px;
+  border-radius: 6px;
+  color: #765111;
+  background: #fff5dc;
+}
+
+.task-review {
+  margin: 0;
+  box-shadow: none;
+}
+
+.review-content {
+  padding: 0 24px;
+}
+
+.task-changes > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  padding: 12px 0;
+  gap: 16px;
+  border-bottom: 1px solid var(--bancro-line);
+}
+
+.task-changes dt {
+  color: var(--bancro-muted);
+}
+
+.task-changes dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.bc-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: flex-end;
+  padding: 20px 24px;
+}
+
+.bc-feedback {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #f3edff;
+  color: #553081;
+}
+
+.bc-feedback.error {
+  background: #fff0f3;
+  color: #92283b;
+}
+
+@media (max-width: 700px) {
+  .task-filters,
+  .task-filters .bc-admin-filter {
+    width: 100%;
+  }
+
+  .task-changes > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}

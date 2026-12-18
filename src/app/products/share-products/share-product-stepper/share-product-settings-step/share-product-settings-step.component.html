@@ -1,74 +1,104 @@
 <form [formGroup]="shareProductSettingsForm">
-
   <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
+    <h4 fxFlex="98%" class="mat-h4">
+      Shares per Client
+      <mifosx-bancro-icon
+        icon="question-circle"
+        tabindex="0"
+        aria-label="Field help"
+        matTooltip="These fields are used to define the minimum, default, maximum shares per customer"
+      ></mifosx-bancro-icon>
+    </h4>
 
-    <h4 fxFlex="98%" class="mat-h4">Shares per Client <i class="fas fa-question" matTooltip="These fields are used to define the minimum, default, maximum shares per customer"></i></h4>
-
-     <mat-form-field appearance="outline"  fxFlex="31%">
+    <mat-form-field appearance="outline" fxFlex="31%">
       <mat-label>Minimum</mat-label>
-      <input type="number" matInput formControlName="minimumShares">
+      <input type="number" matInput formControlName="minimumShares" />
     </mat-form-field>
 
-     <mat-form-field appearance="outline"  fxFlex="31%">
+    <mat-form-field appearance="outline" fxFlex="31%">
       <mat-label>Default</mat-label>
-      <input type="number" matInput formControlName="nominalShares" required>
-      <mat-error>
-        Default Shares per Client is <strong>required</strong>
-      </mat-error>
+      <input type="number" matInput formControlName="nominalShares" required />
+      <mat-error> Default Shares per Client is <strong>required</strong> </mat-error>
     </mat-form-field>
 
-     <mat-form-field appearance="outline"  fxFlex="31%">
+    <mat-form-field appearance="outline" fxFlex="31%">
       <mat-label>Maximum</mat-label>
-      <input type="number" matInput formControlName="maximumShares">
+      <input type="number" matInput formControlName="maximumShares" />
     </mat-form-field>
 
-    <h4 fxFlex="98%" class="mat-h4">Minimum Active Period <i class="fas fa-question" matTooltip="Minimum active period to consider for dividend calculations"></i></h4>
+    <h4 fxFlex="98%" class="mat-h4">
+      Minimum Active Period
+      <mifosx-bancro-icon
+        icon="question-circle"
+        tabindex="0"
+        aria-label="Field help"
+        matTooltip="Minimum active period to consider for dividend calculations"
+      ></mifosx-bancro-icon>
+    </h4>
 
-     <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>Frequency</mat-label>
-      <input type="number" matInput formControlName="minimumActivePeriodForDividends">
+      <input type="number" matInput formControlName="minimumActivePeriodForDividends" />
     </mat-form-field>
 
-     <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>Type</mat-label>
       <mat-select formControlName="minimumactiveperiodFrequencyType">
-        <mat-option *ngFor="let minimumActivePeriodFrequencyType of minimumActivePeriodFrequencyTypeData" [value]="minimumActivePeriodFrequencyType.id">
+        <mat-option
+          *ngFor="let minimumActivePeriodFrequencyType of minimumActivePeriodFrequencyTypeData"
+          [value]="minimumActivePeriodFrequencyType.id"
+        >
           {{ minimumActivePeriodFrequencyType.value }}
         </mat-option>
       </mat-select>
     </mat-form-field>
 
-    <h4 fxFlex="98%" class="mat-h4">Lock-in Period <i class="fas fa-question" matTooltip="Used to indicate the length of time that a share account of this share product type is locked-in and redeems are not allowed"></i></h4>
+    <h4 fxFlex="98%" class="mat-h4">
+      Lock-in Period
+      <mifosx-bancro-icon
+        icon="question-circle"
+        tabindex="0"
+        aria-label="Field help"
+        matTooltip="Used to indicate the length of time that a share account of this share product type is locked-in and redeems are not allowed"
+      ></mifosx-bancro-icon>
+    </h4>
 
-     <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>Frequency</mat-label>
-      <input type="number" matInput formControlName="lockinPeriodFrequency">
+      <input type="number" matInput formControlName="lockinPeriodFrequency" />
     </mat-form-field>
 
-     <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>Type</mat-label>
       <mat-select formControlName="lockinPeriodFrequencyType">
-        <mat-option *ngFor="let lockinPeriodFrequencyType of lockinPeriodFrequencyTypeData" [value]="lockinPeriodFrequencyType.id">
+        <mat-option
+          *ngFor="let lockinPeriodFrequencyType of lockinPeriodFrequencyTypeData"
+          [value]="lockinPeriodFrequencyType.id"
+        >
           {{ lockinPeriodFrequencyType.value }}
         </mat-option>
       </mat-select>
     </mat-form-field>
 
-    <mat-checkbox fxFlex="98%" class="margin-v" labelPosition="before" matTooltip="Indicates whether the dividends can be processed even share account of this share product is inactive" formControlName="allowDividendCalculationForInactiveClients">
+    <mat-checkbox
+      fxFlex="98%"
+      class="margin-v"
+      labelPosition="before"
+      matTooltip="Indicates whether the dividends can be processed even share account of this share product is inactive"
+      formControlName="allowDividendCalculationForInactiveClients"
+    >
       Allow dividends for inactive clients
     </mat-checkbox>
-
   </div>
 
   <div fxLayout="row" class="margin-t" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="2%">
     <button mat-raised-button matStepperPrevious>
-      <fa-icon icon="arrow-left" class="m-r-10"></fa-icon>
+      <mifosx-bancro-icon icon="arrow-left" class="m-r-10"></mifosx-bancro-icon>
       Previous
     </button>
     <button mat-raised-button matStepperNext>
       Next
-      <fa-icon icon="arrow-right" class="m-l-10"></fa-icon>
+      <mifosx-bancro-icon icon="arrow-right" class="m-l-10"></mifosx-bancro-icon>
     </button>
   </div>
-
 </form>

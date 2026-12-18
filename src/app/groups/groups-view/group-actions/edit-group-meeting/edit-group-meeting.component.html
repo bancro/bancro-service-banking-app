@@ -1,6 +1,6 @@
 <div class="container m-b-20" fxLayout="row" fxLayoutAlign="end">
   <button mat-raised-button color="primary" (click)="editSchedule()">
-    <fa-icon icon="edit" class="m-r-10"></fa-icon>
+    <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
     Edit Schedule
   </button>
 </div>
@@ -70,9 +70,9 @@
       </mat-card-content>
 
       <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../../']">Cancel</button>
+        <button type="button" mat-raised-button [routerLink]="['../../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
         <button mat-raised-button color="primary" [disabled]="!groupEditMeetingForm.valid" (click)="submit()"
-        *mifosxHasPermission="'CREATE_MEETING'">Submit</button>
+        *mifosxHasPermission="'CREATE_MEETING'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
       </mat-card-actions>
 
     </form>

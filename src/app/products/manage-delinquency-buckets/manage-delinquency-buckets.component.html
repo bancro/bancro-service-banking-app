@@ -1,43 +1,33 @@
-<div class="container">
-
-  <mat-card class="shadow-none">
-
-    <div fxLayout="row" fxLayout.lt-md="column">
-
-      <div fxFlex="50%">
-
-        <mat-nav-list>
-
-          <mat-list-item [routerLink]="['ranges']" *mifosxHasPermission="'READ_DELINQUENCY_RANGE'">
-            <mat-icon matListIcon>
-              <fa-icon icon="building" size="sm"></fa-icon>
-            </mat-icon>
-            <h4 matLine>Manage Delinquency Ranges</h4>
-            <p matLine>Define delinquency day ranges</p>
-          </mat-list-item>
-
-        </mat-nav-list>
-
-      </div>
-
-      <div fxFlex="50%">
-
-        <mat-nav-list>
-
-          <mat-list-item [routerLink]="['buckets']" *mifosxHasPermission="'READ_DELINQUENCY_BUCKET'">
-            <mat-icon matListIcon>
-              <fa-icon icon="building" size="sm"></fa-icon>
-            </mat-icon>
-            <h4 matLine>Manage Delinquency Buckets</h4>
-            <p matLine>Define delinquency bucket as set of ranges</p>
-          </mat-list-item>
-
-        </mat-nav-list>
-
-      </div>
-
+<section class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">PRODUCTS / CONFIGURATION</p>
+      <h1>Delinquency configuration<span>.</span></h1>
+      <p>Organise overdue-day classifications for your lending products.</p>
     </div>
-
-  </mat-card>
-
-</div>
+    <a class="bc-button bc-button-secondary" [routerLink]="['../']"
+      ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</a
+    >
+  </header>
+  <section class="bc-panel">
+    <div class="bc-panel-heading"><h2>Delinquency configuration</h2></div>
+    <nav class="bc-directory" aria-label="Delinquency configuration">
+      <a class="bc-directory-card" [routerLink]="['ranges']" *mifosxHasPermission="'READ_DELINQUENCY_RANGE'">
+        <span class="bc-directory-icon"><mifosx-bancro-icon icon="calendar-alt"></mifosx-bancro-icon></span>
+        <span class="bc-directory-copy"
+          ><strong>Delinquency ranges</strong
+          ><span>Define classifications and their minimum and maximum overdue days.</span></span
+        >
+        <mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+      ></a>
+      <a class="bc-directory-card" [routerLink]="['buckets']" *mifosxHasPermission="'READ_DELINQUENCY_BUCKET'">
+        <span class="bc-directory-icon"><mifosx-bancro-icon icon="list"></mifosx-bancro-icon></span>
+        <span class="bc-directory-copy"
+          ><strong>Delinquency buckets</strong
+          ><span>Combine ranges into the classifications used by loan products.</span></span
+        >
+        <mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+      ></a>
+    </nav>
+  </section>
+</section>

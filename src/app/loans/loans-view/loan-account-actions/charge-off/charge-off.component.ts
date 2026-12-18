@@ -67,7 +67,8 @@ export class ChargeOffComponent implements OnInit {
   }
 
   submit() {
-    const chargeoffLoanFormData = this.chargeoffLoanForm.value;
+    if (this.chargeoffLoanForm.invalid) { this.chargeoffLoanForm.markAllAsTouched(); return; }
+    const chargeoffLoanFormData = { ...this.chargeoffLoanForm.value };
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const prevTransactionDate: Date = this.chargeoffLoanForm.value.transactionDate;

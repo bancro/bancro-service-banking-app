@@ -1,10 +1,11 @@
-import { SelectionModel } from '@angular/cdk/collections';
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatTableDataSource } from '@angular/material/table';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { LoansService } from 'app/loans/loans.service';
+import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
 import { ErrorDialogComponent } from 'app/shared/error-dialog/error-dialog.component';
 import { SystemService } from 'app/system/system.service';
 import { TasksService } from 'app/tasks/tasks.service';
@@ -12,135 +13,198 @@ import { TasksService } from 'app/tasks/tasks.service';
 @Component({
   selector: 'mifosx-loan-locked',
   templateUrl: './loan-locked.component.html',
-  styleUrls: ['./loan-locked.component.scss']
+  styleUrls: ['./loan-locked.component.scss'],
 })
-export class LoanLockedComponent implements OnInit {
-
-  /** Loans Data */
+export class LoanLockedComponent implements OnInit, OnDestroy {
+  @Input() canProcess = true;
   loans: any[] = [];
-  /** Batch Requests */
-  batchRequests: any[];
-  /** Datasource for loans disbursal table */
-  dataSource: MatTableDataSource<any>;
-  /** Row Selection */
-  selection: SelectionModel<any>;
-  /** Displayed Columns for loan disbursal data */
-  displayedColumns: string[] = ['select', 'loanId', 'lockPlacedOn', 'lockOwner', 'error', 'details'];
-
-  /** Paginator for the table */
-  @ViewChild(MatPaginator, {static: false})
-  set paginator(value: MatPaginator) {
-    if (this.dataSource != null) {
-      this.dataSource.paginator = value;
-    }
-  }
-
+  selected = new Set<number>();
   currentPage = 0;
-  itemsToRead = 5000;
-  pageSize = 100;
-  /** Control for enable/disable button */
-  allowRunInlineJob = false;
-  /** Const for the jobName */
-  jobName: String = 'LOAN_COB';
-
-  showPaginator = false;
-
-  /**
-   * @param {LoansService} loansService Loans Service
-   * @param {Router} router Router for navigation.
-   * @param {MatDialog} dialog Dialog reference.
-   */
-  constructor(private route: ActivatedRoute,
+  pageSize = 25;
+  hasNextPage = false;
+  filter = '';
+  loading = false;
+  pending = false;
+  opening = false;
+  error = '';
+  notice = '';
+  private destroyed = new Subject<void>();
+  constructor(
     private router: Router,
     private loansService: LoansService,
     private systemService: SystemService,
     private tasksService: TasksService,
-    private dialog: MatDialog) {
+    private dialog: MatDialog,
+    private auth: AuthenticationService,
+  ) {}
+  get canExecute(): boolean {
+    const permissions = this.auth.getCredentials()?.permissions || [];
+    return permissions.includes('ALL_FUNCTIONS') || permissions.includes('EXECUTE_INLINE_JOB');
   }
-
+  get visibleLoans(): any[] {
+    const search = this.filter.trim().toLowerCase();
+    return this.loans.filter(
+      (loan) =>
+        !search ||
+        String(loan.loanId).includes(search) ||
+        String(loan.error || '')
+          .toLowerCase()
+          .includes(search),
+    );
+  }
+  get canSelect(): boolean {
+    return this.canExecute && this.canProcess && !this.loading && !this.pending && !this.error;
+  }
+  get allSelected(): boolean {
+    return this.visibleLoans.length > 0 && this.visibleLoans.every((loan) => this.selected.has(loan.loanId));
+  }
   ngOnInit(): void {
-    this.allowRunInlineJob = false;
     this.getLoansLocked(0);
   }
-
-  applyFilter(filterValue: string = '') {
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-  }
-
-  changePaging(e: any) {
-    this.pageSize = e.pageSize;
-    if (this.currentPage !== e.pageIndex) {
-      this.currentPage = e.pageIndex;
+  getLoansLocked(page: number): void {
+    if (this.loading || this.pending || !Number.isInteger(page) || page < 0) {
+      return;
     }
+    this.loading = true;
+    this.error = '';
+    this.loans = [];
+    this.selected.clear();
+    this.hasNextPage = false;
+    this.filter = '';
+    this.tasksService
+      .getAllLoansLocked(page, this.pageSize)
+      .pipe(takeUntil(this.destroyed))
+      .subscribe({
+        next: (data) => {
+          this.loans = data.content || [];
+          this.currentPage = page;
+          this.loading = false;
+          this.hasNextPage = this.loans.length === this.pageSize;
+        },
+        error: () => {
+          this.loading = false;
+          this.error = 'Locked loans could not be loaded. Refresh to try again.';
+        },
+      });
   }
-
-  getLoansLocked(page: number) {
-    this.tasksService.getAllLoansLocked(page, this.itemsToRead).subscribe((data: any) => {
-      this.loans = data.content;
-      this.dataSource = new MatTableDataSource(this.loans);
-      this.dataSource.paginator = this.paginator;
-      this.showPaginator = (this.loans.length > this.pageSize);
-      this.allowRunInlineJob = false;
-      this.selection = new SelectionModel(true, []);
-    });
+  changePageSize(value: string): void {
+    const size = Number(value);
+    if (this.loading || this.pending || ![10, 25, 50, 100].includes(size)) {
+      return;
+    }
+    this.pageSize = size;
+    this.getLoansLocked(0);
   }
-
-  /** Whether the number of selected elements matches the total number of rows. */
-  isAllSelected() {
-    const numSelected = this.selection.selected.length;
-    if (numSelected === 0) {
-      this.allowRunInlineJob = false;
+  applyFilter(value: string): void {
+    if (this.pending || this.loading) {
+      return;
+    }
+    this.filter = value;
+    this.selected.clear();
+  }
+  toggle(loan: any): void {
+    if (!this.canSelect || !this.visibleLoans.some((row) => row.loanId === loan.loanId)) {
+      return;
+    }
+    if (this.selected.has(loan.loanId)) {
+      this.selected.delete(loan.loanId);
     } else {
-      this.allowRunInlineJob = true;
+      this.selected.add(loan.loanId);
     }
-    const numRows = this.dataSource.data.length;
-    return numSelected === numRows;
   }
-
-  /** Selects all rows if they are not all selected; otherwise clear selection. */
-  masterToggle() {
-    this.isAllSelected() ?
-      this.selection.clear() :
-      this.dataSource.data.forEach((row: any) => this.selection.select(row));
-  }
-
-  /** The label for the checkbox on the passed row */
-  checkboxLabel(row?: any): string {
-    if (!row) {
-      return `${this.isAllSelected() ? 'select' : 'deselect'} all`;
+  masterToggle(): void {
+    if (!this.canSelect) {
+      return;
     }
-    return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.position + 1}`;
+    if (this.allSelected) {
+      this.selected.clear();
+    } else {
+      this.selected = new Set(this.visibleLoans.map((loan) => loan.loanId));
+    }
   }
-
-  showDetails(loan: any) {
+  showDetails(loan: any): void {
+    const value = String(loan.stacktrace || loan.error || 'No error details were recorded.');
+    const safe = value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     this.dialog.open(ErrorDialogComponent, {
       width: '960px',
-      height: '400px',
-      data: '<pre><code>' + loan.stacktrace + '</code></pre>'
+      maxWidth: '95vw',
+      maxHeight: '85vh',
+      data: '<pre><code>' + safe + '</code></pre>',
     });
   }
-
-  viewLoanAccount(loan: any) {
-    const loanId = loan.loanId;
-    this.loansService.getLoanAccountDetails(loanId).subscribe((loanData: any) => {
-      const clientId = loanData.clientId;
-      this.router.navigateByUrl(`/clients/${clientId}/loans-accounts/${loanId}/general`);
-    });
-  }
-
-  runInlineCOB(): void {
-    const loanIds: any = [];
-    this.selection.selected.forEach((row: any) => {
-      loanIds.push(row.loanId);
-    });
-    if (loanIds.length > 0) {
-      const payload = {
-        loanIds: loanIds
-      };
-      this.systemService.runInlineCOB(this.jobName, payload).subscribe((data: any) => {
-        this.getLoansLocked(0);
-      });
+  viewLoanAccount(loan: any): void {
+    if (this.opening) {
+      return;
     }
+    this.opening = true;
+    this.loansService
+      .getLoanAccountDetails(loan.loanId)
+      .pipe(takeUntil(this.destroyed))
+      .subscribe({
+        next: (data) => {
+          this.opening = false;
+          if (data.clientId) {
+            this.router.navigateByUrl('/clients/' + data.clientId + '/loans-accounts/' + loan.loanId + '/general');
+          } else {
+            this.notice = 'No customer profile was returned for this loan account.';
+          }
+        },
+        error: () => {
+          this.opening = false;
+          this.notice = 'The loan account could not be opened. Try again.';
+        },
+      });
   }
-
+  runInlineCOB(): void {
+    if (!this.canSelect || !this.selected.size) {
+      return;
+    }
+    const loanIds = this.visibleLoans.filter((loan) => this.selected.has(loan.loanId)).map((loan) => loan.loanId);
+    if (!loanIds.length) {
+      return;
+    }
+    this.pending = true;
+    this.dialog
+      .open(ConfirmationDialogComponent, {
+        width: '560px',
+        maxWidth: '95vw',
+        data: {
+          heading: 'Start inline processing',
+          type: 'warning',
+          dialogContext: 'Start close-of-business processing for the selected loan IDs: ' + loanIds.join(', '),
+        },
+      })
+      .afterClosed()
+      .pipe(takeUntil(this.destroyed))
+      .subscribe((response) => {
+        if (!response?.confirm) {
+          this.pending = false;
+          return;
+        }
+        if (!this.canExecute || !this.canProcess) {
+          this.pending = false;
+          return;
+        }
+        this.systemService
+          .runInlineCOB('LOAN_COB', { loanIds })
+          .pipe(takeUntil(this.destroyed))
+          .subscribe({
+            next: () => {
+              this.pending = false;
+              this.notice = 'Processing request accepted. The list has been refreshed.';
+              this.getLoansLocked(this.currentPage);
+            },
+            error: () => {
+              this.pending = false;
+              this.selected.clear();
+              this.error =
+                'The processing request could not be confirmed. Refresh and review the loan status before retrying.';
+            },
+          });
+      });
+  }
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
+  }
 }

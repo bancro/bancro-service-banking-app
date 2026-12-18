@@ -4,6 +4,7 @@ import { NgModule } from '@angular/core';
 /** Custom Modules */
 import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
 import { SharedModule } from '../shared/shared.module';
+import { PipesModule } from '../pipes/pipes.module';
 import { DirectivesModule } from '../directives/directives.module';
 import { TemplatesRoutingModule } from './templates-routing.module';
 
@@ -13,23 +14,27 @@ import { ViewTemplateComponent } from './view-template/view-template.component';
 import { EditTemplateComponent } from './edit-template/edit-template.component';
 import { CreateTemplateComponent } from './create-template/create-template.component';
 
+import { EmailDeliveriesComponent } from './email-deliveries/email-deliveries.component';
+import { EmailPreviewComponent } from './email-preview.component';
+import { EmailRulesComponent } from './email-rules/email-rules.component';
+import { TemplateEditorComponent } from './template-editor.component';
+
 /**
  * Templates Module
  *
  * Templates components should be declared here.
  */
 @NgModule({
-  imports: [
-    CKEditorModule,
-    SharedModule,
-    DirectivesModule,
-    TemplatesRoutingModule
-  ],
+  imports: [CKEditorModule, SharedModule, PipesModule, DirectivesModule, TemplatesRoutingModule],
   declarations: [
+    EmailDeliveriesComponent,
+    EmailPreviewComponent,
+    EmailRulesComponent,
+    TemplateEditorComponent,
     TemplatesComponent,
     ViewTemplateComponent,
     EditTemplateComponent,
     CreateTemplateComponent,
-  ]
+  ],
 })
-export class TemplatesModule { }
+export class TemplatesModule {}

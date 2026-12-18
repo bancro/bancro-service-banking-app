@@ -1,25 +1,11 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { RevertTransactionComponent } from './revert-transaction.component';
-
-describe('RevertTransactionComponent', () => {
-  let component: RevertTransactionComponent;
-  let fixture: ComponentFixture<RevertTransactionComponent>;
-
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [ RevertTransactionComponent ]
-    })
-    .compileComponents();
-  }));
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(RevertTransactionComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+describe('Native reversal comments', () => {
+  it('permits empty comments and limits input to 500 characters', () => {
+    const c = new RevertTransactionComponent({} as any, { transactionId: 'TX1' });
+    expect(c.comments.valid).toBe(true);
+    c.comments.setValue('x'.repeat(500));
+    expect(c.comments.valid).toBe(true);
+    c.comments.setValue('x'.repeat(501));
+    expect(c.comments.invalid).toBe(true);
   });
 });

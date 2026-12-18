@@ -18,14 +18,21 @@ import { ConfigurationWizardService } from '../../configuration-wizard/configura
 @Component({
   selector: 'mifosx-charges',
   templateUrl: './charges.component.html',
-  styleUrls: ['./charges.component.scss']
+  styleUrls: ['./charges.component.scss'],
 })
 export class ChargesComponent implements OnInit, AfterViewInit {
-
   /** Charge data. */
   chargeData: any;
   /** Columns to be displayed in charges table. */
-  displayedColumns: string[] = ['name', 'chargeAppliesTo', 'chargeTimeType', 'chargeCalculationType', 'amount', 'penalty', 'active'];
+  displayedColumns: string[] = [
+    'name',
+    'chargeAppliesTo',
+    'chargeTimeType',
+    'chargeCalculationType',
+    'amount',
+    'penalty',
+    'active',
+  ];
   /** Data source for charges table. */
   dataSource: MatTableDataSource<any>;
 
@@ -50,11 +57,13 @@ export class ChargesComponent implements OnInit, AfterViewInit {
    * @param {ConfigurationWizardService} configurationWizardService ConfigurationWizard Service.
    * @param {PopoverService} popoverService PopoverService.
    */
-  constructor(private route: ActivatedRoute,
-              private router: Router,
-              private configurationWizardService: ConfigurationWizardService,
-              private popoverService: PopoverService) {
-    this.route.data.subscribe(( data: { charges: any }) => {
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private configurationWizardService: ConfigurationWizardService,
+    private popoverService: PopoverService,
+  ) {
+    this.route.data.subscribe((data: { charges: any }) => {
       this.chargeData = data.charges;
     });
   }
@@ -65,6 +74,7 @@ export class ChargesComponent implements OnInit, AfterViewInit {
    */
   applyFilter(filterValue: string) {
     this.dataSource.filter = filterValue.trim().toLowerCase();
+    this.dataSource.paginator?.firstPage();
   }
 
   /**
@@ -82,8 +92,10 @@ export class ChargesComponent implements OnInit, AfterViewInit {
     this.dataSource.paginator = this.paginator;
     this.dataSource.sortingDataAccessor = (charge: any, property: any) => {
       switch (property) {
-        case 'chargeAppliesTo': return charge.chargeAppliesTo.value;
-        default: return charge[property];
+        case 'chargeAppliesTo':
+          return charge.chargeAppliesTo.value;
+        default:
+          return charge[property];
       }
     };
     this.dataSource.sort = this.sort;
@@ -113,7 +125,12 @@ export class ChargesComponent implements OnInit, AfterViewInit {
    * @param position String.
    * @param backdrop Boolean.
    */
-  showPopover(template: TemplateRef<any>, target: HTMLElement | ElementRef<any>, position: string, backdrop: boolean): void {
+  showPopover(
+    template: TemplateRef<any>,
+    target: HTMLElement | ElementRef<any>,
+    position: string,
+    backdrop: boolean,
+  ): void {
     setTimeout(() => this.popoverService.open(template, target, position, backdrop, {}), 200);
   }
 

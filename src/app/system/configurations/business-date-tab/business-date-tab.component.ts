@@ -1,141 +1,214 @@
-/** Angular Imports */
-import { Component, OnInit } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
-
-import { ActivatedRoute } from '@angular/router';
-import { Alert } from 'app/core/alert/alert.model';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { AbstractControl, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { AlertService } from 'app/core/alert/alert.service';
-import { Dates } from 'app/core/utils/dates';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SettingsService } from 'app/settings/settings.service';
-import { Subscription } from 'rxjs';
-
-/** Custom Services */
+import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
 import { SystemService } from '../../system.service';
 
 @Component({
   selector: 'mifosx-business-date-tab',
   templateUrl: './business-date-tab.component.html',
-  styleUrls: ['./business-date-tab.component.scss']
+  styleUrls: ['./business-date-tab.component.scss'],
 })
-export class BusinessDateTabComponent implements OnInit {
-  /** Subscription to alerts. */
-  alert$: Subscription;
-
-  /** Minimum date allowed. */
-  minDate = new Date(2000, 0, 1);
-  /** Maximum date allowed. */
-  maxDate = new Date(2100, 0, 1);
-  /** Business date */
-  businessDate = new Date();
-  /** COB date */
-  cobDate = new Date();
-  /** business Date form. */
+export class BusinessDateTabComponent implements OnInit, OnDestroy {
+  readonly configurationName = SettingsService.businessDateConfigName;
+  readonly dates = [
+    {
+      key: 'businessDate',
+      label: 'Business date',
+      type: SettingsService.businessDateType,
+      description: 'The date used for current banking operations.',
+    },
+    {
+      key: 'cobDate',
+      label: 'Close-of-business date',
+      type: SettingsService.cobDateType,
+      description: 'The date used by close-of-business processing.',
+    },
+  ];
   businessDateForm: UntypedFormGroup;
-  /** Business data. */
-  businessDateData: any;
-
-  dateIndex = 0;
-  userDateFormat: '';
+  confirmedDates: { [key: string]: string } = { businessDate: '', cobDate: '' };
   isBusinessDateEnabled = false;
-  isEditInProgress = false;
-
-  /**
-   * Retrieves the configurations data from `resolve`.
-   * @param {SystemService} systemService System Service.
-   * @param {SettingsService} settingsService Settings Service.
-   * @param {FormBuilder} formBuilder Form Builder.
-   * @param {Dates} dateUtils Date Utils.
-   */
+  editing: string | null = null;
+  loading = false;
+  pending = false;
+  error = '';
+  notice = '';
+  private destroyed = new Subject<void>();
   constructor(
     private systemService: SystemService,
     private settingsService: SettingsService,
     private formBuilder: UntypedFormBuilder,
-    private dateUtils: Dates,
-    private alertService: AlertService) {}
-
+    private alertService: AlertService,
+    private authenticationService: AuthenticationService,
+    private dialog: MatDialog,
+  ) {}
+  get canUpdate(): boolean {
+    const permissions = this.authenticationService.getCredentials()?.permissions || [];
+    return permissions.includes('ALL_FUNCTIONS') || permissions.includes('UPDATE_BUSINESS_DATE');
+  }
   ngOnInit(): void {
-    this.alert$ = this.alertService.alertEvent.subscribe((alertEvent: Alert) => {
-      const alertType = alertEvent.type;
-      if (alertType === SettingsService.businessDateType + ' Set Config') {
-        this.isBusinessDateEnabled = (alertEvent.message === 'enabled') ? true : false;
-        if (this.isBusinessDateEnabled) {
-          this.setBusinessDates();
-          this.createBusinessDateForm();
-        }
-      }
-    });
-    this.userDateFormat = this.settingsService.dateFormat;
-    this.getConfigurations();
-    this.createBusinessDateForm();
-  }
-
-  /**
-   * Get the Configuration and the Business Date data
-   */
-   getConfigurations(): void {
-    this.systemService.getConfigurationByName(SettingsService.businessDateConfigName)
-    .subscribe((configurationData: any) => {
-      this.isBusinessDateEnabled = configurationData.enabled;
-      if (this.isBusinessDateEnabled) {
-        this.setBusinessDates();
-      }
-    });
-  }
-
-  setBusinessDates(): void {
-    this.systemService.getBusinessDates()
-    .subscribe((businessDateData: any) => {
-      businessDateData.forEach((data: any) => {
-        if (data.type === SettingsService.businessDateType) {
-          this.businessDate = new Date(data.date);
-          this.businessDateForm.patchValue({
-            businessDate: this.businessDate
-          });
-        } else {
-          this.cobDate = new Date(data.date);
-          this.businessDateForm.patchValue({
-            cobDate: this.cobDate
-          });
-        }
-      });
-    });
-  }
-
-  /**
-   * Creates the Business Date form.
-   */
-  createBusinessDateForm(): void {
+    const validator = (control: AbstractControl) => (this.validDate(control.value) ? null : { date: true });
     this.businessDateForm = this.formBuilder.group({
-      'businessDate': [new Date(), Validators.required],
-      'cobDate': [new Date(), Validators.required],
+      businessDate: ['', [Validators.required, validator]],
+      cobDate: ['', [Validators.required, validator]],
     });
+    this.alertService.alertEvent.pipe(takeUntil(this.destroyed)).subscribe((event) => {
+      if (event.type === SettingsService.businessDateType + ' Set Config') {
+        this.refresh();
+      }
+    });
+    this.refresh();
   }
-
-  /**
-   * Flag to display or not the datepicker control to set the Business Date value
-   */
-   editInProgressToggle(index: any): void {
-    this.dateIndex = index;
-    this.isEditInProgress = !this.isEditInProgress;
-  }
-
-  submit() {
-    const locale = this.settingsService.language.code;
-    const dateFormat = this.settingsService.dateFormat;
-    const prevBusinessDate: Date = this.businessDateForm.value.businessDate;
-    let dateType = SettingsService.businessDateType;
-    if (this.dateIndex === 1) {
-      dateType = SettingsService.cobDateType;
+  private validDate(value: string): boolean {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '') || value < '2000-01-01' || value > '2100-01-01') {
+      return false;
     }
-    const data = {
-      date: this.dateUtils.formatDate(prevBusinessDate, dateFormat),
-      type: dateType,
-      dateFormat,
-      locale
-    };
-    this.systemService.updateBusinessDate(data).subscribe((response: any) => {
-      this.getConfigurations();
-      this.editInProgressToggle(this.dateIndex);
-    });
+    const date = new Date(value + 'T00:00:00Z');
+    return !isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+  }
+  private dateInput(value: any): string {
+    const text = Array.isArray(value)
+      ? value.map((part, index) => (index ? String(part).padStart(2, '0') : String(part))).join('-')
+      : String(value || '').slice(0, 10);
+    return this.validDate(text) ? text : '';
+  }
+  refresh(): void {
+    if (this.pending) {
+      return;
+    }
+    this.loading = true;
+    this.error = '';
+    this.editing = null;
+    this.systemService
+      .getConfigurationByName(this.configurationName)
+      .pipe(takeUntil(this.destroyed))
+      .subscribe({
+        next: (config) => {
+          this.isBusinessDateEnabled = !!config.enabled;
+          if (this.isBusinessDateEnabled) {
+            this.loadDates();
+          } else {
+            this.loading = false;
+            this.confirmedDates = { businessDate: '', cobDate: '' };
+            this.businessDateForm.reset(this.confirmedDates);
+          }
+        },
+        error: () => {
+          this.loading = false;
+          this.error = 'Business date settings could not be loaded. Refresh to try again.';
+        },
+      });
+  }
+  private loadDates(): void {
+    this.systemService
+      .getBusinessDates()
+      .pipe(takeUntil(this.destroyed))
+      .subscribe({
+        next: (data: any[]) => {
+          for (const date of this.dates) {
+            this.confirmedDates[date.key] = this.dateInput(data.find((row) => row.type === date.type)?.date);
+          }
+          this.businessDateForm.reset(this.confirmedDates);
+          this.loading = false;
+          if (this.confirmedDates.businessDate) {
+            this.settingsService.setBusinessDate(this.confirmedDates.businessDate);
+          }
+          if (this.dates.some((date) => !this.confirmedDates[date.key])) {
+            this.error =
+              'One or more processing dates are unavailable. Refresh or ask your system administrator to check the configuration.';
+          }
+        },
+        error: () => {
+          this.loading = false;
+          this.error = 'Processing dates could not be loaded. Refresh before editing.';
+        },
+      });
+  }
+  edit(key: string): void {
+    if (
+      !this.canUpdate ||
+      this.pending ||
+      this.loading ||
+      this.error ||
+      !this.isBusinessDateEnabled ||
+      !this.dates.some((date) => date.key === key)
+    ) {
+      return;
+    }
+    this.businessDateForm.reset(this.confirmedDates);
+    this.editing = key;
+    this.notice = '';
+  }
+  cancel(): void {
+    if (this.pending) {
+      return;
+    }
+    this.editing = null;
+    this.error = '';
+    this.businessDateForm.reset(this.confirmedDates);
+  }
+  submit(): void {
+    if (!this.canUpdate || this.pending || this.loading || !this.editing || !this.isBusinessDateEnabled) {
+      return;
+    }
+    const date = this.dates.find((item) => item.key === this.editing);
+    const control = this.businessDateForm.get(date.key);
+    control.markAsTouched();
+    if (control.invalid || control.value === this.confirmedDates[date.key]) {
+      return;
+    }
+    const payload = { type: date.type, date: control.value, dateFormat: 'yyyy-MM-dd', locale: 'en' };
+    this.pending = true;
+    this.error = '';
+    this.dialog
+      .open(ConfirmationDialogComponent, {
+        width: '560px',
+        maxWidth: '95vw',
+        data: {
+          heading: 'Change ' + date.label.toLowerCase(),
+          dialogContext:
+            'Change ' + date.label.toLowerCase() + ' from ' + this.confirmedDates[date.key] + ' to ' + payload.date,
+          type: 'warning',
+        },
+      })
+      .afterClosed()
+      .pipe(takeUntil(this.destroyed))
+      .subscribe((response) => {
+        if (!response?.confirm) {
+          this.pending = false;
+          return;
+        }
+        this.systemService
+          .updateBusinessDate(payload)
+          .pipe(takeUntil(this.destroyed))
+          .subscribe({
+            next: (result) => {
+              this.pending = false;
+              this.editing = null;
+              this.notice = result?.changes?.[date.type]
+                ? 'Update accepted. The dates below are reloaded from the server.'
+                : 'Request submitted. Check approval status and the confirmed dates below.';
+              this.refresh();
+              this.alertService.alert({
+                type: SettingsService.businessDateType + ' Set',
+                message: 'Refresh confirmed processing dates',
+              });
+            },
+            error: () => {
+              this.pending = false;
+              this.error =
+                'The date update could not be confirmed. Your entered date has been kept; refresh to check the saved date before retrying.';
+            },
+          });
+      });
+  }
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
   }
 }

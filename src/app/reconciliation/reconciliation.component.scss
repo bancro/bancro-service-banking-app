@@ -1,0 +1,147 @@
+@import "../../assets/styles/bancro-workspace";
+
+.container {
+  padding: 24px;
+}
+
+.mb-4 {
+  margin-bottom: 24px;
+}
+
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.filters {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.kpis .label {
+  font-size: 13px;
+  color: var(--bancro-muted);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.kpis .value {
+  font-size: 28px;
+  font-weight: 600;
+  margin: 6px 0;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 900px;
+}
+
+.notice {
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border-radius: 6px;
+}
+
+.success {
+  background: #edf7ed;
+}
+
+.error {
+  background: #fdecea;
+}
+
+@media (max-width: 900px) {
+  .kpis {
+    grid-template-columns: repeat(2, minmax(160px, 1fr));
+  }
+}
+
+@media (max-width: 580px) {
+  .kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .container {
+    padding: 16px;
+  }
+}
+
+.reconciliation-page > mat-card {
+  padding: 22px;
+  border-radius: 18px;
+}
+
+.reconciliation-page > mat-card > mat-card-title {
+  margin-bottom: 18px;
+}
+
+.filters mat-form-field {
+  min-width: 130px;
+}
+
+.empty-grid {
+  text-align: center;
+  color: var(--bancro-muted);
+}
+
+button mifosx-bancro-icon {
+  margin-right: 7px;
+}
+
+.kpis mat-card {
+  border-radius: 18px;
+  padding: 18px;
+}
+
+.kpis small {
+  color: var(--bancro-muted);
+}
+
+.kpis .label mifosx-bancro-icon {
+  color: var(--bancro-brand);
+  font-size: 16px;
+}
+
+.reconciliation-page .bc-page-header > div {
+  flex: 1 1 520px;
+}
+
+.reconciliation-page .bc-page-header > button {
+  flex: 0 0 auto;
+}
+
+.exceptions-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.record-count,
+.resolution-intro {
+  color: var(--bancro-muted);
+  font-size: 13px;
+}
+
+.resolution-note {
+  width: 100%;
+  margin-top: 14px;
+}

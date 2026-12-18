@@ -7,10 +7,9 @@ import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'mifosx-delinquency-range',
   templateUrl: './delinquency-range.component.html',
-  styleUrls: ['./delinquency-range.component.scss']
+  styleUrls: ['./delinquency-range.component.scss'],
 })
 export class DelinquencyRangeComponent implements OnInit {
-
   delinquencyRangeData: any;
   /** Columns to be displayed in delinquency range table. */
   displayedColumns: string[] = ['classification', 'minimumAgeDays', 'maximumAgeDays'];
@@ -23,7 +22,7 @@ export class DelinquencyRangeComponent implements OnInit {
   @ViewChild(MatSort, { static: true }) sort: MatSort;
 
   constructor(private route: ActivatedRoute) {
-    this.route.data.subscribe(( data: { delinquencyRanges: any }) => {
+    this.route.data.subscribe((data: { delinquencyRanges: any }) => {
       this.delinquencyRangeData = data.delinquencyRanges;
     });
   }
@@ -36,8 +35,9 @@ export class DelinquencyRangeComponent implements OnInit {
    * Filters data in delinquency range table based on passed value.
    * @param {string} filterValue Value to filter data.
    */
-   applyFilter(filterValue: string) {
+  applyFilter(filterValue: string) {
     this.dataSource.filter = filterValue.trim().toLowerCase();
+    this.dataSource.paginator?.firstPage();
   }
 
   /**

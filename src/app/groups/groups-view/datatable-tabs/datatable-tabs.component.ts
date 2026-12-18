@@ -1,3 +1,4 @@
+import { isMultiRowDatatable } from 'app/core/utils/datatable-shape';
 /** Angular Imports */
 import { Component } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
@@ -8,10 +9,9 @@ import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'mifosx-datatable-tabs',
   templateUrl: './datatable-tabs.component.html',
-  styleUrls: ['./datatable-tabs.component.scss']
+  styleUrls: ['./datatable-tabs.component.scss'],
 })
 export class DatatableTabsComponent {
-
   entityId: string;
   /** Group Datatable */
   entityDatatable: any;
@@ -27,8 +27,7 @@ export class DatatableTabsComponent {
 
     this.route.data.subscribe((data: { groupDatatable: any }) => {
       this.entityDatatable = data.groupDatatable;
-      this.multiRowDatatableFlag = this.entityDatatable.columnHeaders[0].columnName === 'id' ? true : false;
+      this.multiRowDatatableFlag = isMultiRowDatatable(this.entityDatatable);
     });
   }
-
 }

@@ -1,129 +1,166 @@
-<div class="container">
-
-  <mat-card class="shadow-none">
-
-    <form [formGroup]="centerForm">
-
-      <mat-card-content>
-
-        <div fxLayout="column">
-
-           <mat-form-field appearance="outline" >
-            <mat-label>{{"labels.inputs.name" |translate}}</mat-label>
-            <input matInput required formControlName="name">
-            <mat-error *ngIf="centerForm.controls.name.hasError('required')">
-              {{"labels.inputs.Center Name" |translate}} {{ "labels.commons.is"  |translate}} <strong>{{ "labels.commons.required" | translate}}</strong>
-            </mat-error>
-            <mat-error *ngIf="centerForm.controls.name.hasError('pattern')">
-              {{"labels.inputs.Center Name" |translate}} <strong>{{"labels.inputs.cannot" |translate}}</strong> {{"labels.inputs.begin with a special character or number" |translate}}
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline" >
-            <mat-label>{{"labels.inputs.Office" |translate}}</mat-label>
-            <mat-select required formControlName="officeId">
-              <mat-option *ngFor="let office of officeData" [value]="office.id">
-                {{ office.name }}
-              </mat-option>
-            </mat-select>
-            <mat-error *ngIf="centerForm.controls.officeId.hasError('required')">
-              {{"labels.inputs.Office" |translate}} {{ "labels.commons.is"  |translate}} <strong>{{ "labels.commons.required" | translate}}</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline" >
-            <mat-label>{{"labels.inputs.Staff" |translate}}</mat-label>
-            <mat-select formControlName="staffId">
-              <mat-option *ngFor="let staff of staffData" [value]="staff.id">
-                {{ staff.displayName }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-
-          <mat-checkbox labelPosition="before" formControlName="active">
-            {{"labels.inputs.Active" |translate}}
-          </mat-checkbox>
-
-           <mat-form-field appearance="outline"  *ngIf="this.centerForm.controls.active.value" (click)="activationDatePicker.open()">
-            <mat-label>{{"labels.inputs.Activation Date" |translate}}</mat-label>
-            <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="activationDatePicker" required formControlName="activationDate">
-            <mat-datepicker-toggle matSuffix [for]="activationDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #activationDatePicker></mat-datepicker>
-            <mat-error *ngIf="centerForm.controls.activationDate.hasError('required')">
-              {{"labels.inputs.Activation Date" |translate}} {{ "labels.commons.is"  |translate}} <strong>{{ "labels.commons.required" | translate}}</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline" >
-            <mat-label>{{"labels.inputs.External Id" |translate}}</mat-label>
-            <input matInput formControlName="externalId">
-          </mat-form-field>
-
-           <mat-form-field appearance="outline"  (click)="submittedOnDatePicker.open()">
-            <mat-label>{{"labels.inputs.Submitted On" |translate}}</mat-label>
-            <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="submittedOnDatePicker" required formControlName="submittedOnDate">
-            <mat-datepicker-toggle matSuffix [for]="submittedOnDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #submittedOnDatePicker></mat-datepicker>
-            <mat-error *ngIf="centerForm.controls.submittedOnDate.hasError('required')">
-              {{"labels.inputs.Submission Date" |translate}} {{ "labels.commons.is"  |translate}} <strong>{{ "labels.commons.required" | translate}}</strong>
-            </mat-error>
-          </mat-form-field>
-
-           <mat-form-field appearance="outline" >
-            <mat-label>{{"labels.inputs.Select and Add groups" |translate}}</mat-label>
-            <mat-select [formControl]="groupChoice">
-              <mat-option *ngFor="let group of groupsData" [value]="group">
-                {{ group.name }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-
-        </div>
-
-        <div fxLayout="row">
-
-          <div class="mat-table" *ngIf="groupChoice.value">
-            <div class="mat-header-row">
-              <div class="mat-header-cell">{{"labels.inputs.Group Details" |translate}}</div>
-              <button mat-icon-button (click)="addGroup()">
-                <fa-icon icon="plus"></fa-icon>
-              </button>
-            </div>
-            <div class="mat-row">
-              <div class="mat-cell">{{"labels.inputs.name" |translate}}</div>
-              <div class="mat-cell">{{groupChoice.value.name}}</div>
-            </div>
-            <div class="mat-row">
-              <div class="mat-cell">{{"labels.inputs.Id" |translate}}</div>
-              <div class="mat-cell">{{groupChoice.value.id}}</div>
-            </div>
-            <div class="mat-row">
-              <div class="mat-cell">{{"labels.inputs.Office" |translate}}</div>
-              <div class="mat-cell">{{groupChoice.value.officeName}}</div>
-            </div>
+<section class="center-create">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">CUSTOMERS / CENTERS</p>
+      <h1>Create center<span>.</span></h1>
+      <p>Organize groups, assign an office and choose when the center becomes active.</p>
+    </div>
+    <a class="bc-button bc-button-secondary" [routerLink]="['../']"
+      ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Centers</a
+    >
+  </header>
+  <p class="form-notice error" role="alert" *ngIf="submitError">{{ submitError }}</p>
+  <p class="form-notice" role="status" *ngIf="submitNotice">{{ submitNotice }}</p>
+  <form [formGroup]="centerForm" (ngSubmit)="submit()">
+    <fieldset [disabled]="submitting">
+      <section class="form-card">
+        <header>
+          <h2>Center details</h2>
+          <p>Required fields are marked with an asterisk.</p>
+        </header>
+        <div class="fields-grid">
+          <div class="field">
+            <label for="center-name">Center name *</label
+            ><input class="bc-input" id="center-name" required formControlName="name" /><small
+              class="field-error"
+              *ngIf="centerForm.controls.name.touched && centerForm.controls.name.invalid"
+              >Enter a center name beginning with a letter.</small
+            >
           </div>
-
-          <mat-nav-list *ngIf="groupMembers.length">
-            <h3 matSubheader>{{"labels.heading.Selected Groups" |translate}}</h3>
-            <div mat-list-item *ngFor="let group of groupMembers index as i">
-              <button mat-icon-button (click)="removeGroup(i)">
-                <fa-icon icon="trash"></fa-icon>
-              </button>
-              <span matLine>{{group.name}}</span>
-            </div>
-          </mat-nav-list>
-
+          <div class="field">
+            <label for="center-office">Office *</label
+            ><select class="bc-input" id="center-office" required formControlName="officeId">
+              <option value="" disabled>Choose an office</option>
+              <option *ngFor="let office of officeData" [ngValue]="office.id">{{ office.name }}</option></select
+            ><small
+              class="field-error"
+              *ngIf="centerForm.controls.officeId.touched && centerForm.controls.officeId.invalid"
+              >Choose the office responsible for this center.</small
+            >
+          </div>
+          <div class="field">
+            <label for="center-staff">Assigned staff <span>(optional)</span></label
+            ><select class="bc-input" id="center-staff" formControlName="staffId">
+              <option value="">Unassigned</option>
+              <option *ngFor="let staff of staffData" [ngValue]="staff.id">{{ staff.displayName }}</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="center-external">External ID <span>(optional)</span></label
+            ><input class="bc-input" id="center-external" formControlName="externalId" />
+          </div>
+          <div class="field">
+            <label for="center-submitted">Submitted on *</label
+            ><input
+              class="bc-input"
+              id="center-submitted"
+              type="date"
+              mifosxNativeDate
+              [nativeMin]="minDate"
+              [nativeMax]="maxDate"
+              required
+              formControlName="submittedOnDate"
+            /><small
+              class="field-error"
+              *ngIf="centerForm.controls.submittedOnDate.touched && centerForm.controls.submittedOnDate.invalid"
+              >Choose a submission date within the permitted range.</small
+            >
+          </div>
+          <div class="activation-choice">
+            <label for="center-active"
+              ><input id="center-active" type="checkbox" formControlName="active" /> Activate this center</label
+            >
+            <p>
+              {{
+                centerForm.controls.active.value
+                  ? 'Enter the activation date below.'
+                  : 'Leave unticked to save a pending center. It will remain visible in the Centers list.'
+              }}
+            </p>
+          </div>
+          <div class="field" *ngIf="centerForm.controls.active.value">
+            <label for="center-activation">Activation date *</label
+            ><input
+              class="bc-input"
+              id="center-activation"
+              type="date"
+              mifosxNativeDate
+              [nativeMin]="minDate"
+              [nativeMax]="maxDate"
+              required
+              formControlName="activationDate"
+            /><small
+              class="field-error"
+              *ngIf="centerForm.controls.activationDate.touched && centerForm.controls.activationDate.invalid"
+              >Choose a valid activation date.</small
+            >
+          </div>
         </div>
-
-      </mat-card-content>
-
-      <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../']">{{ "labels.buttons.Cancel" | translate}}</button>
-        <button mat-raised-button color="primary" [disabled]="!centerForm.valid" (click)="submit()" *mifosxHasPermission="'CREATE_CENTER'">{{ "labels.buttons.Submit" | translate}}</button>
-      </mat-card-actions>
-
-    </form>
-
-  </mat-card>
-
-</div>
+      </section>
+      <section class="form-card">
+        <header>
+          <h2>
+            Groups in this center <span class="count">{{ groupMembers.length }}</span>
+          </h2>
+          <p>Choose groups from the selected office. You can also add them later.</p>
+        </header>
+        <div class="group-picker">
+          <div class="field">
+            <label for="center-group">Add a group</label
+            ><select class="bc-input" id="center-group" [formControl]="groupChoice">
+              <option value="">
+                {{ centerForm.controls.officeId.value ? 'Choose a group' : 'Choose an office first' }}
+              </option>
+              <option *ngFor="let group of groupsData" [ngValue]="group">
+                {{ group.name }} · {{ group.accountNo || group.id }}
+              </option>
+            </select>
+          </div>
+          <button
+            type="button"
+            class="bc-button bc-button-secondary"
+            [disabled]="!groupChoice.value"
+            (click)="addGroup()"
+          >
+            <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon> Add group
+          </button>
+        </div>
+        <p class="empty-state" *ngIf="!groupMembers.length">
+          <mifosx-bancro-icon icon="users"></mifosx-bancro-icon> No groups added yet.
+        </p>
+        <ul class="selected-groups" *ngIf="groupMembers.length">
+          <li *ngFor="let group of groupMembers; index as i">
+            <span
+              ><strong>{{ group.name }}</strong
+              ><small>{{ group.officeName }}</small></span
+            ><button
+              type="button"
+              class="bc-button bc-button-quiet"
+              [attr.aria-label]="'Remove ' + group.name"
+              (click)="removeGroup(i)"
+            >
+              <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon> Remove
+            </button>
+          </li>
+        </ul>
+      </section>
+      <footer class="form-actions">
+        <span>{{
+          centerForm.controls.active.value
+            ? 'Creates an active center, subject to approval settings.'
+            : 'Creates a pending center, subject to approval settings.'
+        }}</span
+        ><a class="bc-button bc-button-secondary" [routerLink]="['../']"
+          ><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</a
+        ><button
+          type="submit"
+          class="bc-button bc-button-primary"
+          [disabled]="!centerForm.valid || submitting"
+          *mifosxHasPermission="'CREATE_CENTER'"
+        >
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{ submitting ? 'Submitting…' : 'Create center' }}
+        </button>
+      </footer>
+    </fieldset>
+  </form>
+</section>

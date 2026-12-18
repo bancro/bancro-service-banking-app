@@ -1,0 +1,207 @@
+<div class="activity-page">
+  <header class="header-row">
+    <div>
+      <p class="eyebrow">OPERATIONS &amp; OVERSIGHT</p>
+      <h1>Activity trail<span>.</span></h1>
+      <p>Follow customer, teller, payment and operational events within your access scope.</p>
+    </div>
+    <button type="button" class="bc-button bc-button-secondary" (click)="refresh()">
+      <mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon><span>Refresh activity</span>
+    </button>
+  </header>
+  <div *ngIf="error" class="error" role="alert">{{ error }}</div>
+  <div *ngIf="summaryError" class="error" role="alert">{{ summaryError }}</div>
+  <section class="kpis" [attr.aria-busy]="summaryLoading" aria-label="Matching activity totals">
+    <article>
+      <span class="kpi-icon"><mifosx-bancro-icon icon="history" aria-hidden="true"></mifosx-bancro-icon></span>
+      <div>
+        <span>Matching activities</span
+        ><strong *ngIf="summary && !summaryLoading; else totalsPlaceholder">{{
+          summary.total | number: "1.0-0"
+        }}</strong>
+      </div>
+    </article>
+    <article>
+      <span class="kpi-icon kpi-error"><mifosx-bancro-icon icon="exclamation-circle" aria-hidden="true"></mifosx-bancro-icon></span>
+      <div>
+        <span>Failed / blocked</span
+        ><strong *ngIf="summary && !summaryLoading; else totalsPlaceholder">{{
+          summary.failed | number: "1.0-0"
+        }}</strong>
+      </div>
+    </article>
+    <article>
+      <span class="kpi-icon kpi-blue"><mifosx-bancro-icon icon="university" aria-hidden="true"></mifosx-bancro-icon></span>
+      <div>
+        <span>Teller activities</span
+        ><strong *ngIf="summary && !summaryLoading; else totalsPlaceholder">{{
+          summary.teller | number: "1.0-0"
+        }}</strong>
+      </div>
+    </article>
+    <article>
+      <span class="kpi-icon kpi-pink"><mifosx-bancro-icon icon="money-check" aria-hidden="true"></mifosx-bancro-icon></span>
+      <div>
+        <span>Payment activities</span
+        ><strong *ngIf="summary && !summaryLoading; else totalsPlaceholder">{{
+          summary.payments | number: "1.0-0"
+        }}</strong>
+      </div>
+    </article>
+  </section>
+  <ng-template #totalsPlaceholder
+    ><strong>{{ summaryLoading ? "..." : "\u2014" }}</strong></ng-template
+  >
+  <p class="scope-note">
+    <mifosx-bancro-icon icon="calendar-alt" aria-hidden="true"></mifosx-bancro-icon> All dates &middot; Totals follow the applied filters. Teller and
+    payment figures count activity events.
+  </p>
+  <section class="filters" aria-labelledby="activity-filter-title">
+    <header class="panel-heading">
+      <h2 id="activity-filter-title">Find an activity</h2>
+      <span>Apply filters to the totals and history</span>
+    </header>
+    <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="filter-grid">
+      <label class="bc-field" for="activity-category"
+        >Category<select id="activity-category" class="bc-select" formControlName="category">
+          <option value="">All categories</option>
+          <option value="CORE">Core banking</option>
+          <option value="TELLER">Teller</option>
+          <option value="PAYMENTS">Payments</option>
+          <option value="CONTROLS">Controls</option>
+          <option value="OPERATIONS">Operations</option>
+          <option value="RECONCILIATION">Reconciliation</option>
+          <option value="DISPUTES">Disputes</option>
+          <option value="POS">POS</option>
+          <option value="CARDS">Cards</option>
+          <option value="RISK">Risk</option>
+          <option value="ACCOUNTING">Accounting</option>
+          <option value="INTEGRATIONS">Integrations</option>
+        </select></label
+      >
+      <label class="bc-field" for="activity-action"
+        >Action<input
+          id="activity-action"
+          class="bc-input"
+          formControlName="action"
+          placeholder="e.g. COMMAND_APPROVED"
+      /></label>
+      <label class="bc-field" for="activity-status"
+        >Status<input id="activity-status" class="bc-input" formControlName="status" placeholder="e.g. SUCCESS, FAILED"
+      /></label>
+      <label class="bc-field" for="activity-transactionReference"
+        >Transaction reference<input
+          id="activity-transactionReference"
+          class="bc-input"
+          formControlName="transactionReference"
+          placeholder="Search a reference"
+      /></label>
+      <label class="bc-field" for="activity-entityType"
+        >Entity type<input
+          id="activity-entityType"
+          class="bc-input"
+          formControlName="entityType"
+          placeholder="e.g. CLIENT, LOAN"
+      /></label>
+      <label class="bc-field" for="activity-entityId"
+        >Entity ID<input
+          id="activity-entityId"
+          class="bc-input"
+          formControlName="entityId"
+          placeholder="Search an entity"
+      /></label>
+      <label class="bc-field" for="activity-username"
+        >User<input id="activity-username" class="bc-input" formControlName="username" placeholder="Username or SYSTEM"
+      /></label>
+      <label class="mine-checkbox"><input type="checkbox" formControlName="mine" /><span>My activity only</span></label>
+      <div class="filter-actions">
+        <button type="submit" class="bc-button bc-button-primary">
+          <mifosx-bancro-icon icon="check" aria-hidden="true"></mifosx-bancro-icon><span>Apply filters</span></button
+        ><button type="button" class="bc-button bc-button-secondary" (click)="reset()">
+          <mifosx-bancro-icon icon="undo" aria-hidden="true"></mifosx-bancro-icon><span>Reset</span>
+        </button>
+      </div>
+    </form>
+  </section>
+  <div class="activity-layout" [class.has-detail]="selected">
+    <section class="activity-list" aria-labelledby="activity-history-title">
+      <header class="panel-heading">
+        <h2 id="activity-history-title">Activity history</h2>
+        <span>{{ totalRows | number: "1.0-0" }} matching records</span>
+      </header>
+      <mifosx-pagination
+        [length]="totalRows"
+        [pageIndex]="pageIndex"
+        [pageSize]="pageSize"
+        [pageSizeOptions]="[25, 50, 100, 200, 500]"
+        [disabled]="loading"
+        (page)="changePage($event)"
+        showFirstLastButtons
+        aria-label="Activity history pages"
+      ></mifosx-pagination>
+      <div class="activity-rows" [attr.aria-busy]="loading">
+        <button
+          type="button"
+          class="activity-row"
+          *ngFor="let a of activities; trackBy: trackActivity"
+          (click)="open(a)"
+          [class.selected]="selected?.id === a.id"
+          [attr.aria-pressed]="selected?.id === a.id"
+        >
+          <mifosx-bancro-icon icon="history" class="activity-event-icon" aria-hidden="true"></mifosx-bancro-icon>
+          <span class="activity-main">
+            <strong>{{ a.summary }}</strong>
+            <span class="meta"
+              >{{ a.category }} &middot; {{ a.action }} &middot; {{ a.username || "SYSTEM" }} &middot;
+              {{ a.created_at ? (a.created_at | date: "medium") : "Time unavailable" }}</span
+            >
+            <span class="meta" *ngIf="a.transaction_reference">Transaction: {{ a.transaction_reference }}</span>
+          </span>
+          <span class="status" [attr.data-status]="a.status">{{ a.status }}</span>
+        </button>
+        <p *ngIf="!activities.length && !loading && !error">No activity matches the selected filters.</p>
+        <p *ngIf="loading" role="status">Loading activity&hellip;</p>
+      </div>
+    </section>
+    <aside class="detail" *ngIf="selected" aria-label="Selected activity detail">
+      <header class="panel-heading">
+        <h2>Activity detail</h2>
+        <button
+          type="button"
+          class="bc-button bc-button-quiet"
+          aria-label="Close activity detail"
+          (click)="selected = null"
+        >
+          <mifosx-bancro-icon icon="times" aria-hidden="true"></mifosx-bancro-icon><span>Close</span>
+        </button>
+      </header>
+      <dl>
+        <dt>Activity reference</dt>
+        <dd>{{ selected.activity_reference }}</dd>
+        <dt>Summary</dt>
+        <dd>{{ selected.summary }}</dd>
+        <dt>Category</dt>
+        <dd>{{ selected.category }}</dd>
+        <dt>Action</dt>
+        <dd>{{ selected.action }}</dd>
+        <dt>Status</dt>
+        <dd>{{ selected.status }}</dd>
+        <dt>User</dt>
+        <dd>
+          {{ selected.username || "SYSTEM" }}<span *ngIf="selected.user_id"> (#{{ selected.user_id }})</span>
+        </dd>
+        <dt>Entity</dt>
+        <dd>
+          {{ selected.entity_type || "-" }} <span *ngIf="selected.entity_id">&middot; {{ selected.entity_id }}</span>
+        </dd>
+        <dt>Transaction</dt>
+        <dd>{{ selected.transaction_reference || "—" }}</dd>
+        <dt>Office</dt>
+        <dd>{{ selected.office_id || "—" }}</dd>
+        <dt>Time</dt>
+        <dd>{{ selected.created_at ? (selected.created_at | date: "medium") : "Time unavailable" }}</dd>
+      </dl>
+      <pre *ngIf="details(selected)">{{ details(selected) | json }}</pre>
+    </aside>
+  </div>
+</div>

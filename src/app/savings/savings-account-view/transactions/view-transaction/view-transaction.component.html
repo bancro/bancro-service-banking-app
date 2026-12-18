@@ -1,13 +1,13 @@
 <div class="container">
   <nav mat-tab-nav-bar class="navigation-tabs">
     <a mat-tab-link [routerLink]="['./general']" routerLinkActive #general="routerLinkActive"
-      [active]="general.isActive">
+      [active]="general.isActive"><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>
       General
     </a>
     <ng-container *ngFor="let entityDatatable of entityDatatables">
       <a mat-tab-link [routerLink]="['./datatables',entityDatatable.registeredTableName]" routerLinkActive
         #datatable="routerLinkActive" [active]="datatable.isActive"
-        *mifosxHasPermission="'READ_' + entityDatatable.registeredTableName">
+        *mifosxHasPermission="'READ_' + entityDatatable.registeredTableName"><mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon>
         {{entityDatatable.registeredTableName}}
       </a>
     </ng-container>

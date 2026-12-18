@@ -2,16 +2,34 @@
 <html lang="en" class="h-full bg-gray-100">
   <head>
     <meta charset="utf-8" />
-    <title>{{ 'APP_NAME' | translate }}</title>
+    <title>Bancro | Core Banking</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
 
-    <link rel="icon" type="image/x-icon" href="favicon.ico" />
-    <link rel="icon" type="image/png" href="assets/images/BancroLogo.png" sizes="182x184" />
+    <link rel="icon" type="image/svg+xml" href="assets/images/brand/bancro-mark.svg" />
     <link rel="apple-touch-icon" type="image/png" href="apple-touch-icon.png" sizes="182x184" />
     <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#7845ed" />
+    <style>
+      .bancro-startup {
+        position: fixed; inset: 0; display: grid; place-content: center;
+        justify-items: center; gap: 24px; padding: 24px; text-align: center;
+        background: #f7f6fc; color: #29253b;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      .bancro-startup img { width: 176px; max-width: 65vw; height: auto; }
+      .bancro-startup p { margin: 0; font-size: 14px; line-height: 1.6; color: #736d86; }
+      .bancro-startup-track { width: 160px; height: 4px; border-radius: 8px; overflow: hidden; background: #e9e1f8; }
+      .bancro-startup-track::after {
+        content: ""; display: block; width: 45%; height: 100%; border-radius: inherit;
+        background: linear-gradient(90deg, #a45bf5, #7139df);
+        animation: bancro-startup-progress 1.6s ease-in-out infinite alternate;
+      }
+      @keyframes bancro-startup-progress { from { transform: translateX(0); } to { transform: translateX(122%); } }
+      @media (prefers-reduced-motion: reduce) { .bancro-startup-track::after { animation: none; width: 100%; } }
+    </style>
 
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -20,15 +38,10 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap"
       rel="stylesheet"
     />
-    <!-- Load environment variables -->
-    <script src="assets/env.js"></script>
-    <style>
-      body{
-        color:#454745;
-      }
-    </style>
   </head>
   <body class="h-full">
+    <!-- Environment must load before the Angular bootstrap scripts. -->
+    <script src="assets/env.js"></script>
     <!--[if lt IE 10]>
       <p>
         You are using an <strong>outdated</strong> browser. Please
@@ -49,9 +62,11 @@
     </script>
 
     <mifosx-web-app>
-     <div class="loader-wrapper flex items-center justify-center">
-      <div class="custom-loader"></div>
-     </div>
+      <div class="bancro-startup" role="status" aria-live="polite" aria-label="Loading Bancro">
+        <img src="assets/images/brand/bancro-wordmark.svg" alt="Bancro" width="176" />
+        <div class="bancro-startup-track" aria-hidden="true"></div>
+        <p>Opening your banking workspace</p>
+      </div>
     </mifosx-web-app>
   </body>
 </html>

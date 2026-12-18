@@ -1,3 +1,79 @@
-.container {
-  max-width: 37rem;
+@import "../../../../assets/styles/bancro-workspace";
+
+.teller-form-page {
+  width: 100%;
+}
+
+.teller-form-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  background: var(--bancro-brand-soft);
+  color: var(--bancro-brand);
+  border-radius: 14px;
+  font-size: 20px;
+}
+
+.bc-panel-heading .eyebrow {
+  margin-bottom: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+.teller-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  border: 0;
+  padding: 12px 24px 28px;
+  margin: 0;
+  min-width: 0;
+}
+
+.teller-form-grid .bc-field {
+  align-content: start;
+}
+
+.teller-description {
+  grid-column: 1 / -1;
+}
+
+.teller-form-grid small {
+  color: var(--bancro-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.teller-form-grid .field-error {
+  color: var(--bancro-danger);
+  font-size: 12px;
+}
+
+.teller-form-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 20px 24px;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.teller-form-footer p {
+  color: var(--bancro-muted);
+  font-size: 12px;
+  margin: 0;
+}
+
+@media (max-width: 767px) {
+  .teller-form-grid {
+    grid-template-columns: 1fr;
+    padding: 6px 18px 24px;
+  }
+
+  .teller-form-footer {
+    padding: 18px;
+  }
 }

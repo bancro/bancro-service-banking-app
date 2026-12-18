@@ -13,14 +13,14 @@ import { HomeComponent } from './home.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
 
 /** Custom Resolvers */
-import { OfficesResolver } from '../accounting/common-resolvers/offices.resolver';
+import { OverviewOfficesResolver } from './dashboard/overview-offices.resolver';
 
 /** Home and Dashboard Routes */
 const routes: Routes = [
   Route.withShell([
     {
       path: '',
-      redirectTo: '/home',
+      redirectTo: '/dashboard',
       pathMatch: 'full'
     },
     {
@@ -31,9 +31,9 @@ const routes: Routes = [
     {
       path: 'dashboard',
       component: DashboardComponent,
-      data: { title: extract('Dashboard'), breadcrumb: 'Dashboard' },
+      data: { title: extract('Overview'), breadcrumb: 'Overview' },
       resolve: {
-        offices: OfficesResolver
+        offices: OverviewOfficesResolver
       }
     }
   ])
@@ -47,6 +47,6 @@ const routes: Routes = [
 @NgModule({
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
-  providers: [OfficesResolver]
+  providers: [OverviewOfficesResolver]
 })
 export class HomeRoutingModule { }

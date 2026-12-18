@@ -1,5 +1,5 @@
 <div class="tab-container mat-typography mx-auto">
-  <div style="margin-top: 5px">
+  <div class="bancro-layout-ab7ef1bf">
     <h2>Charges Overview</h2>
 
     <div class="border rounded-lg overflow-hidden">
@@ -7,10 +7,9 @@
         <ng-container matColumnDef="name">
           <th mat-header-cell *matHeaderCellDef>Name</th>
           <td mat-cell *matCellDef="let chargeOverviewData">
-            <i
-              class="fa fa-stop"
+            <mifosx-bancro-icon aria-hidden="true" icon="stop"
               [ngClass]="!(chargeOverviewData.isWaived || chargeOverviewData.isPaid) | statusLookup"
-            ></i>
+            ></mifosx-bancro-icon>
             {{ chargeOverviewData.name }}
           </td>
         </ng-container>
@@ -22,28 +21,28 @@
 
         <ng-container matColumnDef="due">
           <th mat-header-cell *matHeaderCellDef>Due</th>
-          <td mat-cell *matCellDef="let chargeOverviewData">{{ chargeOverviewData.amount }}</td>
+          <td mat-cell *matCellDef="let chargeOverviewData">{{ chargeOverviewData.amount | formatNumber }}</td>
         </ng-container>
 
         <ng-container matColumnDef="paid">
           <th mat-header-cell *matHeaderCellDef>Paid</th>
-          <td mat-cell *matCellDef="let chargeOverviewData">{{ chargeOverviewData.amountPaid }}</td>
+          <td mat-cell *matCellDef="let chargeOverviewData">{{ chargeOverviewData.amountPaid | formatNumber }}</td>
         </ng-container>
 
         <ng-container matColumnDef="waived">
           <th mat-header-cell *matHeaderCellDef>Waived</th>
-          <td mat-cell *matCellDef="let chargeOverviewData">{{ chargeOverviewData.amountWaived }}</td>
+          <td mat-cell *matCellDef="let chargeOverviewData">{{ chargeOverviewData.amountWaived | formatNumber }}</td>
         </ng-container>
 
         <ng-container matColumnDef="outstanding">
           <th mat-header-cell *matHeaderCellDef>Outstanding</th>
-          <td mat-cell *matCellDef="let chargeOverviewData">{{ chargeOverviewData.amountOutstanding }}</td>
+          <td mat-cell *matCellDef="let chargeOverviewData">{{ chargeOverviewData.amountOutstanding | formatNumber }}</td>
         </ng-container>
 
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
       </table>
-      <mat-paginator [pageSizeOptions]="[10, 20, 25]" showFirstLastButtons></mat-paginator>
+      <mifosx-pagination [pageSizeOptions]="[10, 20, 25]" showFirstLastButtons></mifosx-pagination>
     </div>
   </div>
 </div>

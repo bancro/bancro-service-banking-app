@@ -1,0 +1,354 @@
+<section class="joint-setup" [attr.aria-busy]="busy">
+  <header class="setup-heading">
+    <div>
+      <p class="eyebrow">HOLDERS &amp; AUTHORISATION</p>
+      <h3>Joint account mandate</h3>
+      <p>Choose the holders and consent rule, then send the mandate for independent review.</p>
+    </div>
+    <button type="button" class="secondary" (click)="refresh()" [disabled]="busy || !!review">
+      <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon> Refresh status
+    </button>
+  </header>
+  <p class="notice error" *ngIf="error" role="alert">{{ error }}</p>
+  <p class="notice" *ngIf="notice" role="status">{{ notice }}</p>
+  <p *ngIf="busy" role="status">Loading or saving mandate details…</p>
+  <ng-container *ngIf="model">
+    <div class="notice warning" *ngIf="model.mandate?.frozen">
+      <strong>Withdrawals frozen.</strong> {{ model.mandate.frozen_reason }} Supporting documents and independent
+      approval are required to resume.
+    </div>
+    <div class="current-rule" *ngIf="model.mandate?.account_id">
+      <strong>{{ model.mandate.joint_name || 'Existing joint mandate' }}</strong
+      ><span>{{ model.mandate.required_approvals }} holder approval(s) required · Revision {{ model.revision }}</span>
+      <button
+        type="button"
+        class="secondary"
+        *ngIf="permitted('CREATE_JOINTMANDATE') && !model.mandate.frozen"
+        (click)="open(reviewDialog, 'freeze')"
+        [disabled]="locked"
+      >
+        <mifosx-bancro-icon icon="lock"></mifosx-bancro-icon> Freeze withdrawals
+      </button>
+    </div>
+    <p class="notice" *ngIf="pending">
+      A mandate request is awaiting review by a different administrator. No second request can be submitted until it is
+      decided.
+    </p>
+    <form *ngIf="permitted('CREATE_JOINTMANDATE') && !pending" (ngSubmit)="open(reviewDialog, 'propose')">
+      <fieldset [disabled]="locked">
+        <legend>1. Account name and holders</legend>
+        <div class="field">
+          <label for="joint-account-name">Joint account name *</label
+          ><input
+            id="joint-account-name"
+            name="jointName"
+            [(ngModel)]="jointName"
+            maxlength="150"
+            required
+            placeholder="Enter the agreed account name"
+          />
+        </div>
+        <p class="help">
+          Include the current account owner (client {{ model.ownerId }}). The primary holder is the contact person; this
+          does not change legal ownership.
+        </p>
+        <div class="field">
+          <label for="joint-holder-search">Find a holder by client ID, number or name</label
+          ><input
+            id="joint-holder-search"
+            name="holderSearch"
+            [ngModel]="query"
+            (ngModelChange)="search($event)"
+            autocomplete="off"
+            placeholder="Search existing customer profiles"
+          />
+        </div>
+        <p class="help" *ngIf="searchBusy" role="status">Looking up the customer and eligible logins…</p>
+        <p class="error" *ngIf="searchError" role="alert">{{ searchError }}</p>
+        <ul class="search-results" aria-label="Matching customers" *ngIf="results.length">
+          <li *ngFor="let client of results">
+            <button type="button" (click)="select(client)">
+              <mifosx-bancro-icon icon="user"></mifosx-bancro-icon
+              ><span
+                >{{ client.displayName
+                }}<small>Client ID {{ client.id }} · {{ client.accountNumber }} · {{ client.officeName }}</small></span
+              >
+            </button>
+          </li>
+        </ul>
+        <p class="help" *ngIf="searchMore">More matches exist. Refine the name or use the client ID.</p>
+        <div class="holder-login" *ngIf="selectedClient && !searchBusy">
+          <div class="field">
+            <label for="joint-holder-login">{{ selectedClient.displayName }} — self-service login</label
+            ><select id="joint-holder-login" name="holderLogin" [(ngModel)]="selectedUser">
+              <option [ngValue]="undefined">Choose a login</option>
+              <option *ngFor="let login of logins" [ngValue]="login.userId">{{ login.username }}</option>
+            </select>
+          </div>
+          <button
+            class="secondary"
+            type="button"
+            (click)="addHolder()"
+            [disabled]="!selectedUser || holders.length >= 10"
+          >
+            <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon> Add holder
+          </button>
+        </div>
+        <p class="help" *ngIf="selectedClient && !searchBusy && !logins.length">
+          No eligible login was found. Check that the customer is an Active individual, then
+          <a
+            [routerLink]="['/clients', selectedClient.id, 'actions', 'Create Self Service User']"
+            target="_blank"
+            rel="noopener"
+            ><mifosx-bancro-icon icon="user-plus"></mifosx-bancro-icon>create their self-service access in a new tab</a
+          >
+          and search again here. Your mandate draft stays on this page. Each login must map only to its own holder.
+        </p>
+        <div class="table-wrap" *ngIf="holders.length">
+          <table>
+            <thead>
+              <tr>
+                <th>Holder</th>
+                <th>Login</th>
+                <th>Primary contact</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let holder of holders">
+                <td>
+                  {{ holder.name }}<small>Client ID {{ holder.clientId }}</small>
+                </td>
+                <td>{{ holder.username }}</td>
+                <td>
+                  <label class="radio"
+                    ><input
+                      type="radio"
+                      name="primaryHolder"
+                      [value]="holder.clientId"
+                      [(ngModel)]="primaryHolderId"
+                      [attr.aria-label]="'Make ' + holder.name + ' primary contact'"
+                    />
+                    Primary</label
+                  >
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    class="text-button"
+                    (click)="removeHolder(holder)"
+                    [attr.aria-label]="'Remove ' + holder.name + ' from draft'"
+                  >
+                    <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Remove
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </fieldset>
+      <fieldset [disabled]="locked">
+        <legend>2. Consent rule and supporting documents</legend>
+        <div class="form-grid">
+          <div class="field">
+            <label for="joint-rule">Withdrawal approval rule *</label
+            ><select id="joint-rule" name="rule" [(ngModel)]="rule">
+              <option value="ALL">All holders must approve</option>
+              <option value="ANY">Any one holder may approve</option>
+              <option value="CUSTOM">A specified number must approve</option>
+            </select>
+          </div>
+          <div class="field" *ngIf="rule === 'CUSTOM'">
+            <label for="joint-count">Required holder approvals *</label
+            ><input
+              id="joint-count"
+              name="required"
+              type="number"
+              min="1"
+              [max]="holders.length"
+              step="1"
+              [(ngModel)]="required"
+            />
+          </div>
+        </div>
+        <p class="help">
+          Each approving holder supplies their own evidence and authenticated consent. A holder's rejection stops the
+          request. Administrator review never substitutes for holder consent.
+        </p>
+        <div class="field">
+          <label for="joint-reason">Reason for this mandate *</label
+          ><textarea
+            id="joint-reason"
+            name="reason"
+            [(ngModel)]="reason"
+            minlength="5"
+            maxlength="500"
+            rows="3"
+            required
+          ></textarea>
+        </div>
+        <p class="help">
+          For a revision or release of a freeze, select supporting documents already uploaded to the account owner's
+          profile.
+          <a [routerLink]="['/clients', model.ownerId, 'documents']" target="_blank" rel="noopener"
+            >Manage supporting documents in a new tab</a
+          >.
+        </p>
+        <div class="documents">
+          <label *ngFor="let document of model.documents"
+            ><input
+              type="checkbox"
+              [checked]="documentIds.includes(document.id)"
+              (change)="chooseDocument(document.id, $event.target.checked)"
+            />
+            {{ document.name }} · #{{ document.id }}</label
+          >
+          <p class="help" *ngIf="!model.documents.length">No documents found on the owner's profile.</p>
+        </div>
+      </fieldset>
+      <footer>
+        <span class="help">{{ holders.length }} holders · {{ approvalCount }} approval(s) required</span
+        ><button class="primary" type="submit" [disabled]="locked || !valid">
+          <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon> Review mandate
+        </button>
+      </footer>
+    </form>
+    <section class="history" *ngIf="model.proposals.length">
+      <h4>Mandate requests and decisions</h4>
+      <p class="help">Latest 25 requests. Previous and proposed instructions remain in the review history.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Submitted</th>
+              <th>Mandate</th>
+              <th>Status</th>
+              <th>Review</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let proposal of model.proposals">
+              <td>
+                {{ proposal.created_at | date: 'medium' }}<small>Maker #{{ proposal.maker_id }}</small>
+              </td>
+              <td>
+                {{ proposal.proposed.jointName
+                }}<small
+                  >{{ proposal.proposed.requiredApprovals }} of {{ proposal.proposed.holders.length }} holders</small
+                >
+                <details>
+                  <summary>Instruction and evidence</summary>
+                  <p>{{ proposal.proposed.reason }}</p>
+                  <p>Primary holder #{{ proposal.proposed.primaryHolderId }}</p>
+                  <p *ngFor="let holder of proposal.proposed.holders">
+                    Client #{{ holder.clientId }} · Login #{{ holder.userId }}
+                  </p>
+                  <p>Documents: {{ proposal.proposed.documentIds.join(', ') || 'None' }}</p>
+                  <p *ngIf="proposal.decision_note">
+                    Reviewer #{{ proposal.checker_id }}: {{ proposal.decision_note }}
+                  </p>
+                </details>
+              </td>
+              <td>
+                <span class="status">{{ proposal.status | titlecase }}</span>
+              </td>
+              <td>
+                <div class="row-actions" *ngIf="canDecide(proposal)">
+                  <button
+                    type="button"
+                    class="secondary"
+                    (click)="open(reviewDialog, 'approve', proposal)"
+                    [disabled]="locked"
+                  >
+                    <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Approve</button
+                  ><button
+                    type="button"
+                    class="text-button"
+                    (click)="open(reviewDialog, 'reject', proposal)"
+                    [disabled]="locked"
+                  >
+                    <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Reject
+                  </button>
+                </div>
+                <span class="help" *ngIf="!canDecide(proposal)">{{
+                  proposal.status === 'PENDING' ? 'Independent reviewer required' : 'Decision recorded'
+                }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </ng-container>
+</section>
+<ng-template #reviewDialog
+  ><section class="mandate-dialog">
+    <h3>
+      {{
+        reviewMode === 'propose'
+          ? 'Review joint mandate'
+          : reviewMode === 'freeze'
+          ? 'Freeze joint withdrawals'
+          : 'Review mandate decision'
+      }}
+    </h3>
+    <p class="notice error" *ngIf="error" role="alert">{{ error }}</p>
+    <ng-container *ngIf="reviewMode === 'propose'"
+      ><p>
+        <strong>{{ review.jointName }}</strong>
+      </p>
+      <p>{{ review.requiredApprovals }} of {{ review.holders.length }} holders must approve each withdrawal.</p>
+      <p>Primary holder #{{ review.primaryHolderId }}</p>
+      <p>{{ review.reason }}</p>
+      <p>
+        This sends a request to a different administrator. It does not activate or replace the mandate.
+      </p></ng-container
+    >
+    <ng-container *ngIf="reviewMode === 'approve' || reviewMode === 'reject'"
+      ><p>
+        <strong>{{ review.proposed.jointName }}</strong> · {{ review.proposed.requiredApprovals }} of
+        {{ review.proposed.holders.length }} holder approvals
+      </p>
+      <p>{{ review.proposed.reason }}</p>
+      <p>Supporting documents: {{ review.proposed.documentIds.join(', ') || 'None' }}</p>
+      <a [routerLink]="['/clients', model.ownerId, 'documents']" target="_blank" rel="noopener"
+        >Open owner's supporting documents</a
+      ><label class="check" *ngIf="reviewMode === 'approve'"
+        ><input type="checkbox" [(ngModel)]="documentsReviewed" [disabled]="busy" /> I reviewed the holders, consent
+        rule and supporting documents.</label
+      ></ng-container
+    >
+    <p *ngIf="reviewMode === 'freeze'">
+      Withdrawals will stop immediately, including previously approved requests. Only a valid revised mandate with
+      supporting documents and independent administrator approval can clear this freeze.
+    </p>
+    <div class="field" *ngIf="reviewMode !== 'propose'">
+      <label for="joint-review-note">{{ reviewMode === 'freeze' ? 'Freeze reason' : 'Review note' }} *</label
+      ><textarea
+        id="joint-review-note"
+        [(ngModel)]="reviewNote"
+        minlength="5"
+        maxlength="500"
+        rows="3"
+        [disabled]="busy"
+      ></textarea>
+    </div>
+    <footer>
+      <button type="button" class="secondary" (click)="cancelReview()" [disabled]="busy">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button
+      ><button
+        type="button"
+        class="primary"
+        (click)="confirm()"
+        [disabled]="
+          busy ||
+          uncertain ||
+          (reviewMode !== 'propose' && reviewNote.trim().length < 5) ||
+          (reviewMode === 'approve' && !documentsReviewed)
+        "
+      >
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{ busy ? 'Saving…' : 'Confirm' }}
+      </button>
+    </footer>
+  </section></ng-template
+>

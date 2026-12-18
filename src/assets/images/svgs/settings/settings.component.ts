@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'app-settings-svg',
+  selector: 'mifosx-settings-svg',
   templateUrl: './settings.component.svg',
   styleUrls: ['./settings.component.css']
 })

@@ -479,8 +479,9 @@ body {
   padding: 0 80px;
 }
 
-.no-padding {
-  padding: 0 !important;
+.no-padding,
+.mat-card.no-padding {
+  padding: 0;
 }
 
 .no-pad-lr,

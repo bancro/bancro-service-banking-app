@@ -11,11 +11,11 @@
       </div>
 
       <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../../general']">Cancel</button>
-        <button type="button" (click)="reset()">Reset</button>
-        <button type="button" color="primary" mat-raised-button (click)="applyPattern()">Pattern</button>
-        <button type="button" color="primary" mat-raised-button [disabled]="!wasChanged" (click)="validate()">Validate</button>
-        <button type="button" color="primary" mat-raised-button [disabled]="!wasValidated" (click)="submit()">Submit</button>
+        <button type="button" mat-raised-button [routerLink]="['../../general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+        <button type="button" (click)="reset()"><mifosx-bancro-icon icon="sync"></mifosx-bancro-icon> Reset</button>
+        <button type="button" color="primary" mat-raised-button (click)="applyPattern()"><mifosx-bancro-icon icon="cog"></mifosx-bancro-icon> Pattern</button>
+        <button type="button" color="primary" mat-raised-button [disabled]="!wasChanged" (click)="validate()"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Validate</button>
+        <button type="button" color="primary" mat-raised-button [disabled]="!wasValidated" (click)="submit()"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
       </mat-card-actions>
 
     </mat-card-content>

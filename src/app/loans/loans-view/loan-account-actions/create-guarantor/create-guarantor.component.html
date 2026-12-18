@@ -1,35 +1,33 @@
-<div class="container mat-elevation-z8">
-
+<div class="container  bc-transaction-action">
   <mat-card class="shadow-none">
+    <header class="bc-action-heading"><span class="bc-action-icon"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon></span><div><p class="eyebrow">LOANS / ACCOUNT ACTIONS</p><h2>Create guarantor</h2><p>Review the details before confirming. Required fields are marked with an asterisk.</p></div></header>
 
     <form [formGroup]="newGuarantorForm" (ngSubmit)="submit()">
-
       <mat-card-content>
-
         <div fxLayout="column">
-
-          <mat-checkbox labelPosition="before" formControlName="existingClient">
-            Existing Client
-          </mat-checkbox>
+          <mat-checkbox labelPosition="before" formControlName="existingClient"> Existing Client </mat-checkbox>
 
           <ng-container *ngIf="!showClientDetailsForm">
-
-             <mat-form-field appearance="outline"  fxFlex="30%">
+            <mat-form-field appearance="outline" fxFlex="30%">
               <mat-label>Name</mat-label>
-              <input matInput formControlName="name" [matAutocomplete]="clientsAutocomplete">
+              <input matInput formControlName="name" [matAutocomplete]="clientsAutocomplete" />
               <mat-error *ngIf="newGuarantorForm.controls.name.hasError('required')">
                 Name <strong>is required</strong>
               </mat-error>
             </mat-form-field>
 
-            <mat-autocomplete autoActiveFirstOption #clientsAutocomplete="matAutocomplete" [displayWith]="displayClient"
-              (optionSelected)="clientSelected($event.option.value)">
+            <mat-autocomplete
+              autoActiveFirstOption
+              #clientsAutocomplete="matAutocomplete"
+              [displayWith]="displayClient"
+              (optionSelected)="clientSelected($event.option.value)"
+            >
               <mat-option *ngFor="let client of clientsData" [value]="client">
                 {{ client.displayName }}
               </mat-option>
             </mat-autocomplete>
 
-             <mat-form-field appearance="outline" >
+            <mat-form-field appearance="outline">
               <mat-label>Relationship</mat-label>
               <mat-select formControlName="clientRelationshipTypeId">
                 <mat-option *ngFor="let relationType of relationTypes" [value]="relationType.id">
@@ -39,28 +37,27 @@
             </mat-form-field>
 
             <ng-container *ngIf="accountOptions.length > 0">
-
-               <mat-form-field appearance="outline" >
-                <mat-label>Account</mat-label>
-                <mat-select formControlName="savingsId">
-                  <mat-option *ngFor="let accountOption of accountOptions" [value]="accountOption.id">
+              <div class="bc-account-field">
+                <mifosx-account-select formControlName="savingsId" label="Account">
+                  <mifosx-account-option
+                    *ngFor="let accountOption of accountOptions"
+                    [value]="accountOption.id"
+                    [code]="accountOption.accountNo"
+                  >
                     {{ accountOption.productName }} - {{ accountOption.accountNo }}
-                  </mat-option>
-                </mat-select>
-              </mat-form-field>
+                  </mifosx-account-option>
+                </mifosx-account-select>
+              </div>
 
-               <mat-form-field appearance="outline" >
+              <mat-form-field appearance="outline">
                 <mat-label>Amount</mat-label>
-                <input type="number" matInput required formControlName="amount">
+                <input mifosxAmount type="number" matInput required formControlName="amount" />
               </mat-form-field>
-
             </ng-container>
-
           </ng-container>
 
           <ng-container *ngIf="showClientDetailsForm">
-
-             <mat-form-field appearance="outline" >
+            <mat-form-field appearance="outline">
               <mat-label>Relationship</mat-label>
               <mat-select formControlName="clientRelationshipTypeId">
                 <mat-option *ngFor="let relationType of relationTypes" [value]="relationType.id">
@@ -69,71 +66,75 @@
               </mat-select>
             </mat-form-field>
 
-             <mat-form-field appearance="outline" >
+            <mat-form-field appearance="outline">
               <mat-label>First Name</mat-label>
-              <input matInput required formControlName="firstname">
+              <input matInput required formControlName="firstname" />
               <mat-error *ngIf="newGuarantorForm.controls.firstname.hasError('required')">
                 First Name <strong>is required</strong>
               </mat-error>
             </mat-form-field>
 
-             <mat-form-field appearance="outline" >
+            <mat-form-field appearance="outline">
               <mat-label>Last Name</mat-label>
-              <input matInput required formControlName="lastname">
+              <input matInput required formControlName="lastname" />
               <mat-error *ngIf="newGuarantorForm.controls.lastname.hasError('required')">
                 Last Name <strong>is required</strong>
               </mat-error>
             </mat-form-field>
 
-             <mat-form-field appearance="outline"  (click)="dobDatePicker.open()">
+            <mat-form-field appearance="outline" (click)="dobDatePicker.open()">
               <mat-label>Date Of Birth</mat-label>
-              <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="dobDatePicker" formControlName="dob">
+              <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="dobDatePicker" formControlName="dob" />
               <mat-datepicker-toggle matSuffix [for]="dobDatePicker"></mat-datepicker-toggle>
               <mat-datepicker #dobDatePicker></mat-datepicker>
             </mat-form-field>
 
-             <mat-form-field appearance="outline" >
+            <mat-form-field appearance="outline">
               <mat-label>Address Line 1</mat-label>
-              <input matInput formControlName="addressLine1">
+              <input matInput formControlName="addressLine1" />
             </mat-form-field>
 
-             <mat-form-field appearance="outline" >
+            <mat-form-field appearance="outline">
               <mat-label>Address Line 2</mat-label>
-              <input matInput formControlName="addressLine2">
+              <input matInput formControlName="addressLine2" />
             </mat-form-field>
 
-             <mat-form-field appearance="outline" >
+            <mat-form-field appearance="outline">
               <mat-label>City</mat-label>
-              <input matInput formControlName="city">
+              <input matInput formControlName="city" />
             </mat-form-field>
 
-             <mat-form-field appearance="outline" >
+            <mat-form-field appearance="outline">
               <mat-label>Zip</mat-label>
-              <input matInput formControlName="zip">
+              <input matInput formControlName="zip" />
             </mat-form-field>
 
-             <mat-form-field appearance="outline" >
+            <mat-form-field appearance="outline">
               <mat-label>Mobile</mat-label>
-              <input type="number" matInput formControlName="mobileNumber">
+              <input type="number" matInput formControlName="mobileNumber" />
             </mat-form-field>
 
-             <mat-form-field appearance="outline" >
+            <mat-form-field appearance="outline">
               <mat-label>Residence Phone #</mat-label>
-              <input type="number" matInput formControlName="housePhoneNumber">
+              <input type="number" matInput formControlName="housePhoneNumber" />
             </mat-form-field>
-
           </ng-container>
-
         </div>
 
         <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-          <button type="button" mat-raised-button [routerLink]="['../../general']">Cancel</button>
-          <button mat-raised-button color="primary" [disabled]="!newGuarantorForm.valid"
-            *mifosxHasPermission="'CREATE_GUARANTOR'">Submit</button>
+          <button type="button" mat-flat-button [routerLink]="['../../general']">
+            <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel
+          </button>
+          <button
+            mat-flat-button
+            color="primary"
+            [disabled]="!newGuarantorForm.valid"
+            *mifosxHasPermission="'CREATE_GUARANTOR'"
+          >
+            <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit
+          </button>
         </mat-card-actions>
-
       </mat-card-content>
-
     </form>
 
     <ng-container *ngIf="!(newGuarantorForm.controls.name === undefined)">
@@ -143,19 +144,17 @@
         </div>
         <div class="mat-row">
           <div class="mat-cell">Name</div>
-          <div class="mat-cell">{{newGuarantorForm.controls.name.value.displayName}}</div>
+          <div class="mat-cell">{{ newGuarantorForm.controls.name.value.displayName }}</div>
         </div>
         <div class="mat-row">
           <div class="mat-cell">Id</div>
-          <div class="mat-cell">{{newGuarantorForm.controls.name.value.id}}</div>
+          <div class="mat-cell">{{ newGuarantorForm.controls.name.value.id }}</div>
         </div>
         <div class="mat-row">
           <div class="mat-cell">Office</div>
-          <div class="mat-cell">{{newGuarantorForm.controls.name.value.officeName}}</div>
+          <div class="mat-cell">{{ newGuarantorForm.controls.name.value.officeName }}</div>
         </div>
       </div>
     </ng-container>
-
   </mat-card>
-
 </div>

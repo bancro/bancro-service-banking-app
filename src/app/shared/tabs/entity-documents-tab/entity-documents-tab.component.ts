@@ -9,6 +9,7 @@ import { LoansService } from 'app/loans/loans.service';
 import { SavingsService } from 'app/savings/savings.service';
 import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
 import { Observable } from 'rxjs';
+import { finalize } from 'rxjs/operators';
 
 @Component({
   selector: 'mifosx-entity-documents-tab',
@@ -24,12 +25,15 @@ export class EntityDocumentsTabComponent implements OnInit {
 
   @Input() callbackUpload: (documentData: FormData) => Observable<any>;
   @Input() callbackDownload: (documentId: string) => void;
-  @Input() callbackDelete: (documentId: string) => void;
+  @Input() callbackDelete: (documentId: string) => Observable<any>;
 
   /** Status of the loan account */
   status: any;
   /** Choice */
   choice: boolean;
+  notice = '';
+  error = '';
+  deleting = new Set<string>();
 
   /** Columns to be displayed in loan documents table. */
   displayedColumns: string[] = ['name', 'description', 'filename', 'actions'];
@@ -37,9 +41,13 @@ export class EntityDocumentsTabComponent implements OnInit {
   dataSource: MatTableDataSource<any>;
 
   /** Paginator for codes table. */
-  @ViewChild(MatPaginator) paginator: MatPaginator;
+  @ViewChild(MatPaginator) set paginator(value: MatPaginator) {
+    if (this.dataSource) { this.dataSource.paginator = value; }
+  }
   /** Sorter for codes table. */
-  @ViewChild(MatSort) sort: MatSort;
+  @ViewChild(MatSort) set sort(value: MatSort) {
+    if (this.dataSource) { this.dataSource.sort = value; }
+  }
 
   /**
    *
@@ -54,9 +62,8 @@ export class EntityDocumentsTabComponent implements OnInit {
     private clientsService: ClientsService) { }
 
   ngOnInit() {
+    this.entityDocuments = this.entityDocuments || [];
     this.dataSource = new MatTableDataSource(this.entityDocuments);
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
   }
 
   downloadDocument(documentId: string) {
@@ -64,6 +71,8 @@ export class EntityDocumentsTabComponent implements OnInit {
   }
 
   uploadDocument() {
+    this.error = '';
+    this.notice = '';
     const uploadDocumentDialogRef = this.dialog.open(UploadDocumentDialogComponent, {
       data: { documentIdentifier: false, entityType: 'Loan' }
     });
@@ -73,7 +82,7 @@ export class EntityDocumentsTabComponent implements OnInit {
         formData.append('name', dialogResponse.fileName);
         formData.append('file', dialogResponse.file);
         formData.append('description', dialogResponse.description);
-        this.callbackUpload(formData).subscribe((res: any) => {
+        this.callbackUpload(formData).subscribe({ next: (res: any) => {
           this.entityDocuments.push({
             id: res.resourceId,
             parentEntityType: this.entityType,
@@ -82,25 +91,33 @@ export class EntityDocumentsTabComponent implements OnInit {
             description: dialogResponse.description,
             fileName: dialogResponse.file.name
           });
-          this.documentsTable.renderRows();
-        });
+          this.dataSource.data = [...this.entityDocuments];
+          this.notice = 'Document uploaded.';
+        }, error: () => {
+          this.error = 'Documents / Upload: The document could not be uploaded. Check the file and try again.';
+        }});
       }
     });
   }
 
   deleteDocument(documentId: string, name: number) {
+    if (this.deleting.has(documentId)) { return; }
     const deleteDocumentDialogRef = this.dialog.open(DeleteDialogComponent, {
       data: { deleteContext: `Document: ${name}` }
     });
     deleteDocumentDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
-        this.callbackDelete(documentId);
-        for (let i = 0; i < this.entityDocuments.length; i++) {
-          if (this.entityDocuments[i].id === documentId) {
-            this.entityDocuments.splice(i, 1);
-          }
-        }
-        this.documentsTable.renderRows();
+      if (response?.delete && !this.deleting.has(documentId)) {
+        this.deleting.add(documentId);
+        this.error = '';
+        this.callbackDelete(documentId).pipe(finalize(() => this.deleting.delete(documentId))).subscribe({
+          next: () => {
+            const index = this.entityDocuments.findIndex((document: any) => document.id === documentId);
+            if (index >= 0) { this.entityDocuments.splice(index, 1); }
+            this.dataSource.data = [...this.entityDocuments];
+            this.notice = 'Document deleted.';
+          },
+          error: () => this.error = 'Documents / Delete: The document could not be deleted. It remains in the list.'
+        });
       }
     });
   }

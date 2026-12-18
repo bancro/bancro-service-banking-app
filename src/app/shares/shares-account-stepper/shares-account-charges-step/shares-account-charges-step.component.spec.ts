@@ -1,3 +1,5 @@
+import { SharedModule } from 'app/shared/shared.module';
+import { UntypedFormControl } from '@angular/forms';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SharesAccountChargesStepComponent } from './shares-account-charges-step.component';
@@ -8,18 +10,22 @@ describe('SharesAccountChargesStepComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ SharesAccountChargesStepComponent ]
-    })
-    .compileComponents();
+      imports: [SharedModule],
+      declarations: [SharesAccountChargesStepComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SharesAccountChargesStepComponent);
     component = fixture.componentInstance;
+    component.currencyCode = new UntypedFormControl('NGN');
+    component.sharesAccountTemplate = { charges: [] };
+    component.sharesAccountProductTemplate = { charges: [], chargeOptions: [] };
     fixture.detectChanges();
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(component.chargesDataSource).toEqual([]);
+    expect(component.currencyCode.value).toBe('NGN');
   });
 });

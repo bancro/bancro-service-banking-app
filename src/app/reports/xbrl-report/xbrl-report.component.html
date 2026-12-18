@@ -23,8 +23,8 @@
       </mat-card-content>
 
       <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../']">Cancel</button>
-        <button mat-raised-button color="primary" id="runreport">Run Report</button>
+        <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+        <button mat-raised-button color="primary" id="runreport"><mifosx-bancro-icon icon="chart-bar"></mifosx-bancro-icon> Run Report</button>
       </mat-card-actions>
 
     </form>
@@ -37,7 +37,7 @@
 
   <mat-card *ngIf="!isCollapsed">
 
-    <button mat-raised-button color="primary" (click)="isCollapsed = !isCollapsed">
+    <button mat-raised-button color="primary" (click)="isCollapsed = !isCollapsed"><mifosx-bancro-icon icon="cog"></mifosx-bancro-icon> 
       Parameters
     </button>
 
@@ -66,9 +66,9 @@
       </table>
 
       <div class="container m-t-20" fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="10px">
-        <button type="button" mat-raised-button [routerLink]="['../']">Cancel</button>
+        <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
         <a [href]="submit()" download="file.xml">
-        <button mat-raised-button color="primary">Submit</button>
+        <button mat-raised-button color="primary"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
         </a>
       </div>
 

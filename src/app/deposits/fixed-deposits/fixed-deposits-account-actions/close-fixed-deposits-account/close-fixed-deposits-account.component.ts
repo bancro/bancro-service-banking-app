@@ -82,12 +82,14 @@ export class CloseFixedDepositsAccountComponent implements OnInit {
    */
   addTransferDetails() {
     this.closeOnMaturityAccountForm.get('onAccountClosureId').valueChanges.subscribe((id: any) => {
+      const form = this.closeOnMaturityAccountForm;
+      form.removeControl('toSavingsAccountId');
+      form.removeControl('transferDescription');
+      if (id === 200 || id === 400) {
+        form.addControl('toSavingsAccountId', new UntypedFormControl(null, id === 200 ? Validators.required : []));
+      }
       if (id === 200) {
-        this.closeOnMaturityAccountForm.addControl('toSavingsAccountId', new UntypedFormControl('', Validators.required));
-        this.closeOnMaturityAccountForm.addControl('transferDescription', new UntypedFormControl(''));
-      } else {
-        this.closeOnMaturityAccountForm.removeControl('toSavingsAccountId');
-        this.closeOnMaturityAccountForm.removeControl('transferDescription');
+        form.addControl('transferDescription', new UntypedFormControl(''));
       }
     });
   }
@@ -103,6 +105,9 @@ export class CloseFixedDepositsAccountComponent implements OnInit {
     const prevClosedDate: Date = this.closeOnMaturityAccountForm.value.closedOnDate;
     if (closeOnMaturityAccountFormData.closedOnDate instanceof Date) {
       closeOnMaturityAccountFormData.closedOnDate = this.dateUtils.formatDate(prevClosedDate, dateFormat);
+    }
+    if (closeOnMaturityAccountFormData.toSavingsAccountId == null) {
+      delete closeOnMaturityAccountFormData.toSavingsAccountId;
     }
     const data = {
       ...closeOnMaturityAccountFormData,

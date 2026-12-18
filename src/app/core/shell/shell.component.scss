@@ -1,18 +1,67 @@
 #mifosx-shell-container {
+  --bancro-sidebar-width: 232px;
+  --bancro-sidebar-compact-width: 80px;
+
   max-width: 100%;
   height: 100vh;
+  background: var(--bancro-surface-soft);
 
   .sidebar-panel {
     min-height: 100vh;
-    overflow: auto;
-  
+    overflow: hidden;
+    border-right: 1px solid var(--bancro-line);
+    background: #fff;
+    box-shadow: none;
   }
 
   .sidebar-full {
-    width: 240px;
+    width: var(--bancro-sidebar-width);
   }
 
   .sidebar-compact {
-    width: 5rem;
+    width: var(--bancro-sidebar-compact-width);
+  }
+
+  .bancro-shell-content {
+    background: var(--bancro-surface-soft);
+  }
+
+  .bancro-progress {
+    position: sticky;
+    top: 88px;
+    z-index: 15;
+    height: 2px;
+    opacity: 0;
+  }
+
+  .bancro-progress.is-active {
+    opacity: 1;
+  }
+
+  .bancro-page-stage {
+    min-height: calc(100vh - 88px);
+    padding: 0 26px 34px;
+  }
+
+  .bancro-route-content {
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 1199px) {
+    .bancro-page-stage {
+      padding: 0 18px 28px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .bancro-progress {
+      top: 132px;
+    }
+
+    .bancro-page-stage {
+      padding: 0 10px 24px;
+    }
   }
 }

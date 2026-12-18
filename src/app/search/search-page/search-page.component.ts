@@ -20,7 +20,13 @@ export class SearchPageComponent {
   /** Displayed Columns for serach results */
   displayedColumns: string[] = ['entityType', 'entityName', 'entityAccount', 'externalId', 'parentType', 'parentName', 'details'];
   /** Paginator for the table */
-  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
+  private paginator: MatPaginator;
+  @ViewChild(MatPaginator) set resultPaginator(value: MatPaginator) {
+    this.paginator = value;
+    if (this.dataSource) {
+      this.dataSource.paginator = value;
+    }
+  }
 
   hasResults = false;
 
@@ -38,6 +44,7 @@ export class SearchPageComponent {
       if (this.overload) {
         this.dataSource = new MatTableDataSource(data.searchResults.slice(0, 200));
       }
+      this.dataSource.paginator = this.paginator;
     });
   }
 
@@ -60,7 +67,13 @@ export class SearchPageComponent {
         this.router.navigate(['clients', entity.parentId, 'shares-accounts', entity.entityId]);
         break;
       case 'SAVING':
-        this.router.navigate(['clients', entity.parentId, 'savings-accounts', entity.entityId, 'transactions']);
+        if (entity.subEntityType === 'depositAccountType.recurringDeposit') {
+          this.router.navigate(['clients', entity.parentId, 'recurringdeposits', entity.entityId]);
+        } else if (entity.subEntityType === 'depositAccountType.fixedDeposit') {
+          this.router.navigate(['clients', entity.parentId, 'fixed-deposits-accounts', entity.entityId]);
+        } else {
+          this.router.navigate(['clients', entity.parentId, 'savings-accounts', entity.entityId, 'transactions']);
+        }
         break;
       case 'LOAN':
         this.router.navigate(['clients', entity.parentId, 'loans-accounts', entity.entityId, 'general']);

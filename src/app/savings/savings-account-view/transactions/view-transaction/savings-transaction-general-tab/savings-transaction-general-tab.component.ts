@@ -45,7 +45,12 @@ export class SavingsTransactionGeneralTabComponent implements OnInit {
     });
   }
 
+  get coordinatedMovement(): boolean {
+    return this.transactionData?.referenceNumber?.startsWith('BFD-') === true;
+  }
+
   undoTransaction(): void {
+    if (this.coordinatedMovement || this.transactionData.reversed) { return; }
     const undoTransactionAccountDialogRef = this.dialog.open(UndoTransactionDialogComponent);
     undoTransactionAccountDialogRef.afterClosed().subscribe((response: any) => {
       if (response.confirm) {

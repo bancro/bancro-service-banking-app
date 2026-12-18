@@ -1,3 +1,4 @@
+import { BulkImports } from './view-bulk-import/bulk-imports';
 /** Angular Imports */
 import { Component, OnInit } from '@angular/core';
 
@@ -10,9 +11,9 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./bulk-import.component.scss']
 })
 export class BulkImportComponent implements OnInit {
+  readonly imports = BulkImports;
 
   constructor() {}
 
   ngOnInit() {}
-
 }

@@ -1,14 +1,62 @@
-.container {
-  max-width: 37rem;
+@import "assets/styles/bancro-admin-workspace";
 
-  .content {
-    div {
-      margin: 1rem 0;
-      word-wrap: break-word;
+:host {
+  display: block;
+  min-width: 0;
+}
 
-      span {
-        display: block;
-      }
-    }
+.bc-panel {
+  margin-bottom: 24px;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr);
+  gap: 18px;
+  padding: 24px;
+  margin: 0;
+  font-size: 13px;
+}
+
+dt {
+  color: var(--bancro-muted);
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.roles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 24px;
+}
+
+.roles article {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  background: #f9f6ff;
+  border-radius: 12px;
+}
+
+.roles p {
+  color: var(--bancro-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 700px) {
+  .roles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bc-panel-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 20px;
   }
 }

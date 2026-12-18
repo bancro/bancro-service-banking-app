@@ -13,18 +13,12 @@ import { FormControl } from '@angular/forms';
   styleUrls: ['./search-tool.component.scss'],
   animations: [
     trigger('fadeInOut', [
-      transition(':enter', [
-        style({ opacity: 0 }),
-        animate(500, style({ opacity: 1 }))
-      ]),
-      transition(':leave', [
-        animate(500, style({ opacity: 0 }))
-      ])
-    ])
-  ]
+      transition(':enter', [style({ opacity: 0 }), animate(500, style({ opacity: 1 }))]),
+      transition(':leave', [animate(500, style({ opacity: 0 }))]),
+    ]),
+  ],
 })
 export class SearchToolComponent {
-
   /** Query Form Control */
   query = new FormControl('');
   /** Resource Form Control */
@@ -36,27 +30,27 @@ export class SearchToolComponent {
   resourceOptions: any[] = [
     {
       name: 'All',
-      value: 'clients,clientIdentifiers,groups,savings,shares,loans'
+      value: 'clients,clientIdentifiers,groups,savings,shares,loans',
     },
     {
       name: 'Clients',
-      value: 'clients,clientIdentifiers'
+      value: 'clients,clientIdentifiers',
     },
     {
       name: 'Groups',
-      value: 'groups'
+      value: 'groups',
     },
     {
       name: 'Savings',
-      value: 'savings'
+      value: 'savings',
     },
     {
       name: 'Shares',
-      value: 'shares'
+      value: 'shares',
     },
     {
       name: 'Loans',
-      value: 'loans'
+      value: 'loans',
     },
   ];
 
@@ -78,11 +72,14 @@ export class SearchToolComponent {
    * Searches server for query and resource.
    */
   search() {
+    const query = (this.query.value || '').trim();
+    if (!query) {
+      return;
+    }
     const queryParams: any = {
-      query: this.query.value,
-      resource: this.resource.value
+      query,
+      resource: this.resource.value,
     };
     this.router.navigate(['/search'], { queryParams: queryParams });
   }
-
 }

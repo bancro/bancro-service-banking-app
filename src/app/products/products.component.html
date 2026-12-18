@@ -1,126 +1,125 @@
-<div class="container">
-  <mat-nav-list class="grid grid-cols-3 gap-6 list-grid">
-    <div #loanProducts>
-      <mat-list-item class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4"
-        [routerLink]="['loan-products']" *mifosxHasPermission="'READ_LOANPRODUCT'">
-        <mat-icon matListIcon>
-          <fa-icon icon="briefcase" size="xs" class="text-[#454745]"></fa-icon>
-        </mat-icon>
-        <h4 matLine>Loan Products</h4>
-        <p matLine>Add new loan product or modify or inactivate loan product</p>
-      </mat-list-item>
+<div class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">PRODUCT CATALOG</p>
+      <h1>Products<span>.</span></h1>
+      <p>Manage the products, pricing and rules behind every account.</p>
     </div>
+  </header>
+  <section class="bc-panel">
+    <div class="bc-panel-heading"><h2>Product workspace</h2></div>
+    <nav class="bc-directory" aria-label="Products">
+      <div #loanProducts>
+        <a class="bc-directory-card" [routerLink]="['loan-products']" *mifosxHasPermission="'READ_LOANPRODUCT'"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="money-bill-alt"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>Loan Products</strong><span>Define lending terms, interest and repayment rules.</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
+      </div>
 
-    <div #savingsProducts>
-      <mat-list-item class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4"
-        [routerLink]="['saving-products']" *mifosxHasPermission="'READ_SAVINGSPRODUCT'">
-        <mat-icon matListIcon>
-          <fa-icon icon="briefcase" size="xs" class="text-[#454745]"></fa-icon>
-        </mat-icon>
-        <h4 matLine>Savings Products</h4>
-        <p matLine>Add new savings product or modify or inactivate savings product</p>
-      </mat-list-item>
-    </div>
+      <div #savingsProducts>
+        <a class="bc-directory-card" [routerLink]="['saving-products']" *mifosxHasPermission="'READ_SAVINGSPRODUCT'"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="piggy-bank"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>Savings Products</strong><span>Set up savings accounts, rates and account rules.</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
+      </div>
 
-    <div #shareProducts>
-      <mat-list-item class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4"
-        [routerLink]="['share-products']" *mifosxHasPermission="'READ_SHAREPRODUCT'">
-        <mat-icon matListIcon>
-          <fa-icon icon="briefcase" size="xs" class="text-[#454745]"></fa-icon>
-        </mat-icon>
-        <h4 matLine>Share Products</h4>
-        <p matLine>Add new share product or modify or inactivate share product</p>
-      </mat-list-item>
-    </div>
+      <div #shareProducts>
+        <a class="bc-directory-card" [routerLink]="['share-products']" *mifosxHasPermission="'READ_SHAREPRODUCT'"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="chart-bar"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>Share Products</strong><span>Manage share offerings and dividend settings.</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
+      </div>
 
-    <div #charges>
-      <mat-list-item class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4"
-        [routerLink]="['charges']" *mifosxHasPermission="'READ_CHARGE'">
-        <mat-icon matListIcon>
-          <fa-icon icon="money-bill-alt" size="xs" class="text-[#454745]"></fa-icon>
-        </mat-icon>
-        <h4 matLine>Charges</h4>
-        <p matLine>Define charges/penalties for loan products, savings and deposit products</p>
-      </mat-list-item>
-    </div>
+      <div #charges>
+        <a class="bc-directory-card" [routerLink]="['charges']" *mifosxHasPermission="'READ_CHARGE'"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>Charges</strong><span>Configure fees and penalties for your products.</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
+      </div>
 
-    <mat-list-item class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4"
-      [routerLink]="['collaterals']">
-      <mat-icon matListIcon>
-        <fa-icon icon="money-bill-alt" size="xs" class="text-[#454745]"></fa-icon>
-      </mat-icon>
-      <h4 matLine>Collateral Management</h4>
-      <p matLine>Define collaterals for Collateral Management</p>
-    </mat-list-item>
+      <a class="bc-directory-card" [routerLink]="['collaterals']"
+        ><span class="bc-directory-icon"><mifosx-bancro-icon icon="lock"></mifosx-bancro-icon></span
+        ><span class="bc-directory-copy"
+          ><strong>Collateral Management</strong><span>Manage collateral types and security values.</span></span
+        ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+      ></a>
 
-    <mat-list-item class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4"
-      [routerLink]="['delinquency-bucket-configurations']" *mifosxHasPermission="'READ_DELINQUENCY_BUCKET'">
-      <mat-icon matListIcon>
-        <fa-icon icon="briefcase" size="xs" class="text-[#454745]"></fa-icon>
-      </mat-icon>
-      <h4 matLine>Delinquency Buckets</h4>
-      <p matLine>Define delinquency day ranges and bucket set for loan products</p>
-    </mat-list-item>
+      <a
+        class="bc-directory-card"
+        [routerLink]="['delinquency-bucket-configurations']"
+        *mifosxHasPermission="'READ_DELINQUENCY_BUCKET'"
+        ><span class="bc-directory-icon"><mifosx-bancro-icon icon="calendar-alt"></mifosx-bancro-icon></span
+        ><span class="bc-directory-copy"
+          ><strong>Delinquency Buckets</strong><span>Group overdue loans by days in arrears.</span></span
+        ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+      ></a>
 
-    <mat-list-item class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4"
-      [routerLink]="['products-mix']" *mifosxHasPermission="'READ_PRODUCTMIX'">
-      <mat-icon matListIcon>
-        <fa-icon icon="random" size="xs" class="text-[#454745]"></fa-icon>
-      </mat-icon>
-      <h4 matLine>Products Mix</h4>
-      <p matLine>Defines rules for taking multiple rules</p>
-    </mat-list-item>
+      <a class="bc-directory-card" [routerLink]="['products-mix']" *mifosxHasPermission="'READ_PRODUCTMIX'"
+        ><span class="bc-directory-icon"><mifosx-bancro-icon icon="random"></mifosx-bancro-icon></span
+        ><span class="bc-directory-copy"
+          ><strong>Products Mix</strong><span>Set the products a customer can hold together.</span></span
+        ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+      ></a>
 
-    <div #fixedDepositProducts>
-      <mat-list-item class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4"
-        [routerLink]="['fixed-deposit-products']" *mifosxHasPermission="'READ_FIXEDDEPOSITPRODUCT'">
-        <mat-icon matListIcon>
-          <fa-icon icon="briefcase" size="xs" class="text-[#454745]"></fa-icon>
-        </mat-icon>
-        <h4 matLine>Fixed Deposit Products</h4>
-        <p matLine>Add, modify or inactivate a Fixed deposit product</p>
-      </mat-list-item>
-    </div>
-    <div #fixedDepositProducts>
-      <mat-list-item class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4"
-        [routerLink]="['custom-fixed-deposit-products']"
-        *mifosxHasPermission="'READ_FIXEDDEPOSITPRODUCT'">
-        <mat-icon matListIcon>
-          <fa-icon icon="briefcase" size="xs" class="text-[#454745]"></fa-icon>
-        </mat-icon>
-        <h4 matLine>Custom Fixed Deposit Products</h4>
-        <p matLine>Add, modify or inactivate a Fixed deposit product</p>
-      </mat-list-item>
-    </div>
-    <div #recurringDepositProducts>
-      <mat-list-item class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4"
-        [routerLink]="['recurring-deposit-products']" *mifosxHasPermission="'READ_RECURRINGDEPOSITPRODUCT'">
-        <mat-icon matListIcon>
-          <fa-icon icon="briefcase" size="xs" class="text-[#454745]"></fa-icon>
-        </mat-icon>
-        <h4 matLine>Recurring Deposit Products</h4>
-        <p matLine>Add, modify or inactivate a Recurring Deposit product</p>
-      </mat-list-item>
-    </div>
+      <div #fixedDepositProducts>
+        <a
+          class="bc-directory-card"
+          [routerLink]="['fixed-deposit-products']"
+          *mifosxHasPermission="'READ_FIXEDDEPOSITPRODUCT'"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="university"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>Fixed Deposit Products</strong
+            ><span>Define deposit terms, interest and maturity rules.</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
+      </div>
+      <div #customFixedDepositProducts>
+        <a
+          class="bc-directory-card"
+          [routerLink]="['custom-fixed-deposit-products']"
+          *mifosxHasPermission="'READ_FIXEDDEPOSITPRODUCT'"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="briefcase"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>Custom Fixed Deposit Products</strong><span>Manage tailored fixed deposit offerings.</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
+      </div>
+      <div #recurringDepositProducts>
+        <a
+          class="bc-directory-card"
+          [routerLink]="['recurring-deposit-products']"
+          *mifosxHasPermission="'READ_RECURRINGDEPOSITPRODUCT'"
+          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="calendar"></mifosx-bancro-icon></span
+          ><span class="bc-directory-copy"
+            ><strong>Recurring Deposit Products</strong
+            ><span>Configure regular savings and deposit schedules.</span></span
+          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+        ></a>
+      </div>
 
-    <mat-list-item class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4"
-      [routerLink]="['tax-configurations']" *mifosxHasPermission="'READ_TAXGROUP'">
-      <mat-icon matListIcon>
-        <fa-icon icon="cogs" size="xs" class="text-[#454745]"></fa-icon>
-      </mat-icon>
-      <h4 matLine>Manage Tax Configurations</h4>
-      <p matLine>Define Tax components and Tax groups</p>
-    </mat-list-item>
+      <a class="bc-directory-card" [routerLink]="['tax-configurations']" *mifosxHasPermission="'READ_TAXGROUP'"
+        ><span class="bc-directory-icon"><mifosx-bancro-icon icon="cogs"></mifosx-bancro-icon></span
+        ><span class="bc-directory-copy"
+          ><strong>Manage Tax Configurations</strong><span>Set up tax components and tax groups.</span></span
+        ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+      ></a>
 
-    <mat-list-item class="border border-[#E5E7EC] rounded-lg hover:bg-[#EDEFEB75] flex items-start gap-x-4"
-      [routerLink]="['floating-rates']" *mifosxHasPermission="'READ_FLOATINGRATE'">
-      <mat-icon matListIcon>
-        <fa-icon icon="money-bill-alt" size="xs" class="text-[#454745]"></fa-icon>
-      </mat-icon>
-      <h4 matLine>Floating Rates</h4>
-      <p matLine>Define floating rates for loan products</p>
-    </mat-list-item>
-  </mat-nav-list>
+      <a class="bc-directory-card" [routerLink]="['floating-rates']" *mifosxHasPermission="'READ_FLOATINGRATE'"
+        ><span class="bc-directory-icon"><mifosx-bancro-icon icon="chart-line"></mifosx-bancro-icon></span
+        ><span class="bc-directory-copy"
+          ><strong>Floating Rates</strong><span>Manage reference rates for variable-rate lending.</span></span
+        ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+      ></a>
+    </nav>
+  </section>
 </div>
 
 <ng-template #templateCharges let-popover="popover">
@@ -132,10 +131,15 @@
   </p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
       Close
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); previousStepCharges()">Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close(); nextStepCharges()">Next</button>
+    <button mat-raised-button color="primary" (click)="popover.close(); previousStepCharges()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button mat-raised-button color="primary" (click)="popover.close(); nextStepCharges()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>
 
@@ -147,10 +151,15 @@
   </p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
       Close
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); previousStepLoanProducts()">Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close(); nextStepLoanProducts()">Next</button>
+    <button mat-raised-button color="primary" (click)="popover.close(); previousStepLoanProducts()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button mat-raised-button color="primary" (click)="popover.close(); nextStepLoanProducts()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>
 
@@ -163,10 +172,15 @@
   </p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
       Close
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); previousStepSavingsProducts()">Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close(); nextStepSavingsProducts()">Next</button>
+    <button mat-raised-button color="primary" (click)="popover.close(); previousStepSavingsProducts()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button mat-raised-button color="primary" (click)="popover.close(); nextStepSavingsProducts()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>
 
@@ -179,10 +193,15 @@
   </p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
       Close
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); previousStepShareProducts()">Back</button>
-    <button mat-raised-button color="primary" (click)="popover.close(); nextStepShareProducts()">Next</button>
+    <button mat-raised-button color="primary" (click)="popover.close(); previousStepShareProducts()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+    </button>
+    <button mat-raised-button color="primary" (click)="popover.close(); nextStepShareProducts()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>
 
@@ -195,12 +214,16 @@
   </p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
       Close
     </button>
     <button mat-raised-button color="primary" (click)="popover.close(); previousStepFixedDepositProducts()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>
       Back
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); nextStepFixedDepositProducts()">Next</button>
+    <button mat-raised-button color="primary" (click)="popover.close(); nextStepFixedDepositProducts()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+    </button>
   </div>
 </ng-template>
 
@@ -213,12 +236,15 @@
   </p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
       Close
     </button>
     <button mat-raised-button color="primary" (click)="popover.close(); previousStepRecurringDepositProducts()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>
       Back
     </button>
     <button mat-raised-button color="primary" (click)="popover.close(); nextStepRecurringDepositProducts()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>
       Next
     </button>
   </div>

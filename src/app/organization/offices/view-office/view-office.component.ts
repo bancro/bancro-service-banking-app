@@ -8,10 +8,9 @@ import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'mifosx-view-office',
   templateUrl: './view-office.component.html',
-  styleUrls: ['./view-office.component.scss']
+  styleUrls: ['./view-office.component.scss'],
 })
 export class ViewOfficeComponent {
-
   /** Office datatables data */
   officeDatatables: any;
 
@@ -24,5 +23,4 @@ export class ViewOfficeComponent {
       this.officeDatatables = data.officeDatatables;
     });
   }
-
 }

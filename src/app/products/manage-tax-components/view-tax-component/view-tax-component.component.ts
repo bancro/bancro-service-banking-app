@@ -8,10 +8,9 @@ import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'mifosx-view-tax-component',
   templateUrl: './view-tax-component.component.html',
-  styleUrls: ['./view-tax-component.component.scss']
+  styleUrls: ['./view-tax-component.component.scss'],
 })
 export class ViewTaxComponentComponent implements OnInit {
-
   /** tax Component Data. */
   taxComponentData: any;
 
@@ -25,7 +24,5 @@ export class ViewTaxComponentComponent implements OnInit {
     });
   }
 
-  ngOnInit() {
-  }
-
+  ngOnInit() {}
 }

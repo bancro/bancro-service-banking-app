@@ -1,3 +1,4 @@
+import { readFileSync } from 'fs';
 /** Protractor Imports */
 import { browser, element, by } from 'protractor';
 
@@ -26,8 +27,11 @@ export class LoginPage {
 
   /** Login with correct credentials */
   validLogin() {
-    this.usernameField.sendKeys('mifos');
-    this.passwordField.sendKeys('password');
+    const file = process.env.TEST_PASSWORD_FILE || process.env.BANCRO_ADMIN_PASSWORD_FILE;
+    const secret = process.env.TEST_PASSWORD || (file && readFileSync(file, 'utf8').replace(/\r?\n$/, ''));
+    if (!secret) { throw new Error('Configure a test tenant password or password file'); }
+    this.usernameField.sendKeys(process.env.TEST_USERNAME || 'bancro');
+    this.passwordField.sendKeys(secret);
     this.loginButton.click();
   }
 

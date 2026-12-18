@@ -6,6 +6,9 @@ import { MatTableDataSource } from '@angular/material/table';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SelectionModel } from '@angular/cdk/collections';
 import { MatDialog } from '@angular/material/dialog';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
+import { ErrorDialogComponent } from 'app/shared/error-dialog/error-dialog.component';
 
 /** rxjs Imports */
 import { SystemService } from '../../system.service';
@@ -24,18 +27,33 @@ import { CustomParametersPopoverComponent } from './custom-parameters-popover/cu
 @Component({
   selector: 'mifosx-manage-scheduler-jobs',
   templateUrl: './manage-scheduler-jobs.component.html',
-  styleUrls: ['./manage-scheduler-jobs.component.scss']
+  styleUrls: ['./manage-scheduler-jobs.component.scss'],
 })
 export class ManageSchedulerJobsComponent implements OnInit, AfterViewInit {
-
   /** Jobs data. */
   jobData: any;
   /** Scheduler data */
   schedulerData: any;
   /** Columns to be displayed in manage scheduler jobs table. */
-  displayedColumns: string[] = ['select', 'displayName', 'active', 'nextRunTime', 'previousRunTime', 'previousRunStatus', 'currentlyRunning', 'errorLog'];
+  displayedColumns: string[] = [
+    'select',
+    'displayName',
+    'active',
+    'nextRunTime',
+    'previousRunTime',
+    'previousRunStatus',
+    'currentlyRunning',
+    'errorLog',
+  ];
   /** Data source for manage scheduler jobs table. */
-  dataSource: MatTableDataSource<any>;
+  dataSource = new MatTableDataSource<any>([]);
+  loading = false;
+  pending = false;
+  error = '';
+  jobsError = '';
+  schedulerError = '';
+  notice = '';
+  search = '';
   /** Initialize Selection */
   selection = new SelectionModel<any>(true, []);
   /** Scheduler Status */
@@ -65,12 +83,15 @@ export class ManageSchedulerJobsComponent implements OnInit, AfterViewInit {
    * @param {ConfigurationWizardService} configurationWizardService ConfigurationWizard Service.
    * @param {PopoverService} popoverService PopoverService.
    */
-  constructor(private route: ActivatedRoute,
+  constructor(
+    private route: ActivatedRoute,
     private systemService: SystemService,
     private router: Router,
     private dialog: MatDialog,
     private configurationWizardService: ConfigurationWizardService,
-    private popoverService: PopoverService) {
+    private popoverService: PopoverService,
+    private authenticationService: AuthenticationService,
+  ) {
     this.route.data.subscribe((data: { jobsScheduler: any }) => {
       if (data.jobsScheduler) {
         this.jobData = data.jobsScheduler[0];
@@ -83,92 +104,211 @@ export class ManageSchedulerJobsComponent implements OnInit, AfterViewInit {
    * Filters data in manage scheduler jobs table based on passed value.
    * @param {string} filterValue Value to filter data.
    */
-  applyFilter(filterValue: string) {
-    this.dataSource.filter = filterValue.trim().toLowerCase();
+  can(permission: string): boolean {
+    const permissions = this.authenticationService.getCredentials()?.permissions || [];
+    return permissions.includes('ALL_FUNCTIONS') || permissions.includes(permission);
   }
 
-  /**
-   * Whether the number of selected elements matches the total number of rows.
-   */
-  isAllSelected() {
-    const numSelected = this.selection.selected.length;
-    return numSelected === this.jobsCounter;
+  applyFilter(value: string) {
+    this.search = value;
+    this.dataSource.filter = value.trim().toLowerCase();
+    this.selection.clear();
+    this.paginator?.firstPage();
   }
 
-  /**
-   * Selects all rows if they are not all selected; otherwise clear selection.
-   */
-  masterToggle() {
-    this.isAllSelected() ?
-      this.selection.clear() :
-      this.dataSource.data.forEach(row => this.selection.select(row));
+  get eligibleJobs(): any[] {
+    if (this.loading || this.jobsError) {
+      return [];
+    }
+    return this.dataSource.filteredData.filter((job) => job.active && !job.currentlyRunning);
   }
 
-  /**
-   * Sets the manage scheduler jobs table.
-   */
+  isAllSelected(): boolean {
+    return this.eligibleJobs.length > 0 && this.eligibleJobs.every((job) => this.selection.isSelected(job));
+  }
+
+  masterToggle(): void {
+    if (!this.can('EXECUTEJOB_SCHEDULER') || this.pending) {
+      return;
+    }
+    const jobs = this.eligibleJobs;
+    this.isAllSelected()
+      ? jobs.forEach((job) => this.selection.deselect(job))
+      : jobs.forEach((job) => this.selection.select(job));
+  }
+
+  toggleJob(job: any): void {
+    if (this.can('EXECUTEJOB_SCHEDULER') && !this.pending && this.eligibleJobs.includes(job)) {
+      this.selection.toggle(job);
+    }
+  }
+
   ngOnInit() {
     this.setJobs();
     this.getScheduler();
   }
 
-  /**
-   * Initializes the data source, paginator and sorter for manage scheduler jobs table.
-   */
   setJobs() {
-    this.systemService.getJobs()
-      .subscribe((jobData: any) => {
-        this.dataSource = new MatTableDataSource(jobData);
+    this.loading = true;
+    this.jobsError = '';
+    this.systemService.getJobs().subscribe({
+      next: (jobs: any[]) => {
+        this.dataSource.data = jobs || [];
         this.dataSource.paginator = this.paginator;
         this.dataSource.sort = this.sort;
-        this.jobsCounter = jobData.length;
+        this.jobsCounter = this.dataSource.data.length;
         this.selection.clear();
+        this.dataSource.filter = this.search.trim().toLowerCase();
         this.dataSource.sortingDataAccessor = (item, property) => {
-          switch (property) {
-            case 'previousRunStatus': return item.lastRunHistory.status;
-            case 'errorLog': return item.lastRunHistory.status;
-            case 'previousRunTime': return new Date(item.lastRunHistory.jobRunStartTime);
-            case 'nextRunTime': return new Date(item.nextRunTime);
-            default: return item[property];
+          if (property === 'previousRunStatus' || property === 'errorLog') {
+            return item.lastRunHistory?.status || '';
           }
+          if (property === 'previousRunTime') {
+            return item.lastRunHistory?.jobRunStartTime || '';
+          }
+          return item[property] == null ? '' : item[property];
         };
-      });
+        this.loading = false;
+      },
+      error: (response) => {
+        this.loading = false;
+        this.dataSource.data = [];
+        this.selection.clear();
+        this.jobsCounter = 0;
+        this.jobsError = this.loadError(response, 'Jobs could not be loaded. Refresh to try again.');
+      },
+    });
   }
 
   getScheduler() {
-    this.systemService.getScheduler()
-      .subscribe((schedulerData: any) => {
-        this.schedulerData = schedulerData;
-        this.schedulerActive = this.schedulerData.active;
-      });
+    this.schedulerError = '';
+    this.schedulerData = null;
+    this.systemService.getScheduler().subscribe({
+      next: (data) => {
+        this.schedulerData = data;
+        this.schedulerActive = !!data.active;
+      },
+      error: (response) => {
+        this.schedulerError = this.loadError(
+          response,
+          'The scheduler status could not be loaded. Refresh before changing it.',
+        );
+        this.schedulerData = null;
+      },
+    });
   }
 
-  suspendScheduler(): void {
-    this.systemService.runCommandOnScheduler('stop')
-      .subscribe(() => {
-        this.getScheduler();
-      });
+  private loadError(response: any, fallback: string): string {
+    return response?.error?.userMessageGlobalisationCode === 'error.msg.invalid.instance.type'
+      ? 'Scheduled processing is unavailable on this server. Open the batch-processing server to manage jobs.'
+      : fallback;
   }
 
-  activateScheduler(): void {
-    this.systemService.runCommandOnScheduler('start')
-      .subscribe(() => {
-        this.getScheduler();
+  changeScheduler(command: 'start' | 'stop'): void {
+    if (!this.can('UPDATE_SCHEDULER') || this.pending || !this.schedulerData) {
+      return;
+    }
+    this.pending = true;
+    this.dialog
+      .open(ConfirmationDialogComponent, {
+        width: '520px',
+        maxWidth: '95vw',
+        data: {
+          heading: command === 'start' ? 'Activate scheduler' : 'Suspend scheduler',
+          dialogContext:
+            command === 'start'
+              ? 'Activate scheduled processing for this tenant'
+              : 'Suspend scheduled processing for this tenant',
+          type: 'warning',
+        },
+      })
+      .afterClosed()
+      .subscribe((response) => {
+        if (!response?.confirm) {
+          this.pending = false;
+          return;
+        }
+        this.systemService.runCommandOnScheduler(command).subscribe({
+          next: () => {
+            this.pending = false;
+            this.getScheduler();
+          },
+          error: () => {
+            this.pending = false;
+            this.error = 'The scheduler could not be updated. Its status has not been confirmed.';
+            this.getScheduler();
+          },
+        });
       });
   }
 
   isAnyJobSelected(): boolean {
-    return (this.selection.selected.length > 0);
+    return this.selection.selected.some((job) => this.eligibleJobs.includes(job));
   }
 
   runSelectedJobs(): void {
-    this.selection.selected.forEach((job) => {
-      this.systemService.runSelectedJob(job.jobId);
+    if (!this.can('EXECUTEJOB_SCHEDULER') || this.pending) {
+      return;
+    }
+    const jobs = this.selection.selected.filter((job) => this.eligibleJobs.includes(job));
+    if (!jobs.length) {
+      return;
+    }
+    this.pending = true;
+    this.dialog
+      .open(ConfirmationDialogComponent, {
+        width: '560px',
+        maxWidth: '95vw',
+        data: {
+          heading: 'Run selected jobs',
+          dialogContext: 'Run ' + jobs.map((job) => job.displayName).join(', ') + ' now',
+          type: 'warning',
+        },
+      })
+      .afterClosed()
+      .subscribe(async (response) => {
+        if (!response?.confirm) {
+          this.pending = false;
+          return;
+        }
+        this.error = '';
+        const results = await Promise.all(
+          jobs.map((job) =>
+            Promise.resolve()
+              .then(() => this.systemService.runSelectedJob(job.jobId))
+              .then(
+                () => true,
+                () => false,
+              ),
+          ),
+        );
+        const failed = jobs.filter((job, index) => !results[index]);
+        this.notice =
+          jobs.length - failed.length + ' job request(s) accepted. Check run history for the final outcome.';
+        this.pending = false;
+        this.setJobs();
+        if (failed.length) {
+          this.error =
+            'Could not start: ' + failed.map((job) => job.displayName).join(', ') + '. Review before retrying.';
+        }
+      });
+  }
+
+  openError(job: any, event: Event): void {
+    event.stopPropagation();
+    this.dialog.open(ErrorDialogComponent, {
+      width: '760px',
+      maxWidth: '95vw',
+      data:
+        job.lastRunHistory?.jobRunErrorLog || 'No error details were supplied. Open run history for more information.',
     });
   }
 
   refresh(): void {
-    this.setJobs();
+    if (!this.pending) {
+      this.setJobs();
+      this.getScheduler();
+    }
   }
   /**
    * Popover function
@@ -177,7 +317,12 @@ export class ManageSchedulerJobsComponent implements OnInit, AfterViewInit {
    * @param position String.
    * @param backdrop Boolean.
    */
-  showPopover(template: TemplateRef<any>, target: HTMLElement | ElementRef<any>, position: string, backdrop: boolean): void {
+  showPopover(
+    template: TemplateRef<any>,
+    target: HTMLElement | ElementRef<any>,
+    position: string,
+    backdrop: boolean,
+  ): void {
     setTimeout(() => this.popoverService.open(template, target, position, backdrop, {}), 200);
   }
 
@@ -224,11 +369,11 @@ export class ManageSchedulerJobsComponent implements OnInit, AfterViewInit {
       data: {
         nextStepName: 'Setup Accounting',
         previousStepName: 'System',
-        stepPercentage: 60
+        stepPercentage: 60,
       },
     });
     nextStepDialogRef.afterClosed().subscribe((response: { nextStep: boolean }) => {
-      if (response.nextStep) {
+      if (response?.nextStep) {
         this.configurationWizardService.showSchedulerJobsPage = false;
         this.configurationWizardService.showSchedulerJobsList = false;
         this.configurationWizardService.showChartofAccounts = true;
@@ -245,11 +390,20 @@ export class ManageSchedulerJobsComponent implements OnInit, AfterViewInit {
    * Open Custom Parameters Dialog
    */
   openCustomParametersDialog() {
-    this.dialog.open(CustomParametersPopoverComponent, {
-      data: {
-        selectedJobs: this.selection
-      }
-    });
+    if (!this.can('EXECUTEJOB_SCHEDULER') || this.pending) {
+      return;
+    }
+    const jobs = this.selection.selected.filter((job) => this.eligibleJobs.includes(job));
+    if (!jobs.length) {
+      return;
+    }
+    this.dialog
+      .open(CustomParametersPopoverComponent, {
+        width: '920px',
+        maxWidth: '96vw',
+        data: { selectedJobs: new SelectionModel<any>(true, jobs) },
+      })
+      .afterClosed()
+      .subscribe(() => this.refresh());
   }
-
 }

@@ -18,9 +18,9 @@
     <mifosx-file-upload flex="60%" (change)="onFileSelect($event)"></mifosx-file-upload>
 
     <mat-dialog-actions align="end">
-      <button mat-raised-button mat-dialog-close>Cancel</button>
+      <button mat-raised-button mat-dialog-close><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
       <button mat-raised-button color="primary" [disabled]="!uploadDocumentForm.valid"
-        [mat-dialog-close]="uploadDocumentForm.value">Confirm</button>
+        [mat-dialog-close]="uploadDocumentForm.value"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Confirm</button>
     </mat-dialog-actions>
 
   </form>

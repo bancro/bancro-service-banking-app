@@ -61,7 +61,8 @@ export class WaiveInterestComponent implements OnInit {
    * Submits loan interest form.
    */
   submit() {
-    const loanInterestFormData = this.loanInterestForm.value;
+    if (this.loanInterestForm.invalid) { this.loanInterestForm.markAllAsTouched(); return; }
+    const loanInterestFormData = { ...this.loanInterestForm.value };
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const prevTransactionDate = this.loanInterestForm.value.transactionDate;

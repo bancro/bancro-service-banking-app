@@ -24,7 +24,7 @@
 
      <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Currency in multiples of</mat-label>
-      <input type="number" matInput formControlName="inMultiplesOf" required>
+      <input mifosxAmount type="number" matInput formControlName="inMultiplesOf" required>
       <mat-error>
         Currency in multiples of is <strong>required</strong>
       </mat-error>
@@ -34,12 +34,12 @@
 
   <div fxLayout="row" class="margin-t" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="2%">
     <button mat-raised-button matStepperPrevious>
-      <fa-icon icon="arrow-left" class="m-r-10"></fa-icon>
+      <mifosx-bancro-icon icon="arrow-left" class="m-r-10"></mifosx-bancro-icon>
       Previous
     </button>
     <button mat-raised-button matStepperNext>
       Next
-      <fa-icon icon="arrow-right" class="m-l-10"></fa-icon>
+      <mifosx-bancro-icon icon="arrow-right" class="m-l-10"></mifosx-bancro-icon>
     </button>
   </div>
 

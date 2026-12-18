@@ -12,19 +12,18 @@ import { ClientFamilyMemberDialogComponent } from './client-family-member-dialog
 @Component({
   selector: 'mifosx-client-family-members-step',
   templateUrl: './client-family-members-step.component.html',
-  styleUrls: ['./client-family-members-step.component.scss']
+  styleUrls: ['./client-family-members-step.component.scss'],
 })
 export class ClientFamilyMembersStepComponent {
-
   /** Cient Template */
   @Input() clientTemplate: any;
   /** Client Family Members */
-  clientFamilyMembers: any[] = [];
+  @Input() clientFamilyMembers: any[] = [];
 
   /**
    * @param {MatDialog} dialog Mat Dialog
    */
-  constructor(public dialog: MatDialog) { }
+  constructor(public dialog: MatDialog) {}
 
   /**
    * Adds a family member.
@@ -35,10 +34,10 @@ export class ClientFamilyMembersStepComponent {
         context: 'Add',
         options: this.clientTemplate.familyMemberOptions,
       },
-      width: '50rem'
+      width: '50rem',
     });
     addFamilyMemberDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.member) {
+      if (response?.member) {
         this.clientFamilyMembers.push(response.member);
       }
     });
@@ -56,10 +55,10 @@ export class ClientFamilyMembersStepComponent {
         member: member,
         options: this.clientTemplate.familyMemberOptions,
       },
-      width: '50rem'
+      width: '50rem',
     });
     addFamilyMemberDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.member) {
+      if (response?.member) {
         this.clientFamilyMembers.splice(index, 1, response.member);
       }
     });
@@ -70,10 +69,10 @@ export class ClientFamilyMembersStepComponent {
    */
   deleteFamilyMember(name: string, index: number) {
     const deleteFamilyMemberDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `Family member name : ${name} ${index}` }
+      data: { deleteContext: `Family member name : ${name} ${index}` },
     });
     deleteFamilyMemberDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.clientFamilyMembers.splice(index, 1);
       }
     });
@@ -85,5 +84,4 @@ export class ClientFamilyMembersStepComponent {
   get familyMembers() {
     return { familyMembers: this.clientFamilyMembers };
   }
-
 }

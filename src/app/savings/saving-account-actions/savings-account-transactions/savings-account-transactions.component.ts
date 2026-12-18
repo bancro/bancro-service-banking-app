@@ -1,3 +1,5 @@
+import { formErrorMessage } from 'app/core/http/request-error-message';
+import { finalize } from 'rxjs/operators';
 /** Angular Imports */
 import { Component, Input, OnInit } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormControl } from '@angular/forms';
@@ -17,6 +19,9 @@ import { Dates } from 'app/core/utils/dates';
   styleUrls: ['./savings-account-transactions.component.scss']
 })
 export class SavingsAccountTransactionsComponent implements OnInit {
+  submitting = false;
+  submitted = false;
+  submitError = '';
 
   @Input() currencyCode: string;
 
@@ -80,10 +85,15 @@ export class SavingsAccountTransactionsComponent implements OnInit {
   createSavingAccountTransactionForm() {
     this.savingAccountTransactionForm = this.formBuilder.group({
       'transactionDate': [this.settingsService.businessDate, Validators.required],
-      'transactionAmount': [0, Validators.required],
-      'paymentTypeId': [''],
+      'transactionAmount': [null, [Validators.required, Validators.min(0.00000001)]],
+      'paymentTypeId': ['', Validators.required],
       'note': ['']
     });
+  }
+
+  get selectedPaymentTypeName(): string {
+    const selected = (this.paymentTypeOptions || []).find(option => option.id === this.savingAccountTransactionForm.value.paymentTypeId);
+    return selected ? selected.name : 'Choose a payment type';
   }
 
   /**
@@ -110,7 +120,13 @@ export class SavingsAccountTransactionsComponent implements OnInit {
    * Method to submit the transaction details.
    */
   submit() {
-    const savingAccountTransactionFormData = this.savingAccountTransactionForm.value;
+    if (this.submitting || this.submitted || this.savingAccountTransactionForm.invalid) {
+      this.savingAccountTransactionForm.markAllAsTouched();
+      return;
+    }
+    this.submitting = true;
+    this.submitError = '';
+    const savingAccountTransactionFormData = { ...this.savingAccountTransactionForm.value };
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const prevTransactionDate: Date = this.savingAccountTransactionForm.value.transactionDate;
@@ -122,8 +138,11 @@ export class SavingsAccountTransactionsComponent implements OnInit {
       dateFormat,
       locale
     };
-    this.savingsService.executeSavingsAccountTransactionsCommand(this.savingAccountId, this.transactionCommand, data).subscribe(res => {
+    this.savingsService.executeSavingsAccountTransactionsCommand(this.savingAccountId, this.transactionCommand, data).pipe(finalize(() => this.submitting = false)).subscribe(res => {
+      this.submitted = true;
       this.router.navigate(['../../transactions'], { relativeTo: this.route });
+    }, (error) => {
+      this.submitError = formErrorMessage(error, `Savings ${this.transactionType.withdrawal ? 'withdrawal' : 'deposit'}`) + ' Your entered information has been kept.';
     });
   }
 }

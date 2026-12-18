@@ -1,3 +1,6 @@
+import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
+import { SharedModule } from 'app/shared/shared.module';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SavingsAccountAssignStaffComponent } from './savings-account-assign-staff.component';
@@ -8,9 +11,20 @@ describe('SavingsAccountAssignStaffComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ SavingsAccountAssignStaffComponent ]
-    })
-    .compileComponents();
+      imports: [SharedModule],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              savingsAccountActionData: { fieldOfficerOptions: [{ id: 4, displayName: 'Synthetic officer' }] },
+            }),
+            snapshot: { params: { loanId: 74, savingAccountId: 74 } },
+          },
+        },
+      ],
+      declarations: [SavingsAccountAssignStaffComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -19,7 +33,8 @@ describe('SavingsAccountAssignStaffComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('renders resolved account data and retains required validation', () => {
+    expect(component.fieldOfficerData.length).toBe(1);
+    expect(component.savingsAssignStaffForm.get('assignmentDate').hasError('required')).toBe(true);
   });
 });

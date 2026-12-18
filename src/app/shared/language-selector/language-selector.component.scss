@@ -1,4 +1,25 @@
-#language-selector,
-.languageselector {
-  max-width: 6rem;
+.language-selector {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--bancro-muted);
+  font-size: 13px;
+}
+
+.language-selector select {
+  appearance: auto;
+  max-width: 156px;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--bancro-ink);
+  font: inherit;
+}
+
+.language-selector select:focus-visible {
+  outline: 2px solid var(--bancro-brand);
+  outline-offset: 2px;
 }

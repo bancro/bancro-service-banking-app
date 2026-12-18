@@ -7,20 +7,19 @@ import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.co
 @Component({
   selector: 'mifosx-recurring-deposit-product-charges-step',
   templateUrl: './recurring-deposit-product-charges-step.component.html',
-  styleUrls: ['./recurring-deposit-product-charges-step.component.scss']
+  styleUrls: ['./recurring-deposit-product-charges-step.component.scss'],
 })
 export class RecurringDepositProductChargesStepComponent implements OnInit {
-
   @Input() recurringDepositProductsTemplate: any;
   @Input() currencyCode: UntypedFormControl;
 
+  pristine = true;
   chargeData: any;
 
   chargesDataSource: {}[];
   displayedColumns: string[] = ['name', 'chargeCalculationType', 'amount', 'chargeTimeType', 'action'];
 
-  constructor(public dialog: MatDialog) {
-  }
+  constructor(public dialog: MatDialog) {}
 
   ngOnInit() {
     this.chargeData = this.recurringDepositProductsTemplate.chargeOptions;
@@ -29,20 +28,22 @@ export class RecurringDepositProductChargesStepComponent implements OnInit {
     } else {
       this.chargesDataSource = [];
     }
-    this.currencyCode.valueChanges.subscribe(() => this.chargesDataSource = []);
+    this.currencyCode.valueChanges.subscribe(() => (this.chargesDataSource = []));
   }
 
   addCharge(charge: any) {
+    this.pristine = false;
     this.chargesDataSource = this.chargesDataSource.concat([charge.value]);
     charge.value = '';
   }
 
   deleteCharge(charge: any) {
     const deleteChargeDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `charge ${charge.name}` }
+      data: { deleteContext: `charge ${charge.name}` },
     });
     deleteChargeDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
+        this.pristine = false;
         this.chargesDataSource.splice(this.chargesDataSource.indexOf(charge), 1);
         this.chargesDataSource = this.chargesDataSource.concat([]);
       }
@@ -51,8 +52,7 @@ export class RecurringDepositProductChargesStepComponent implements OnInit {
 
   get recurringDepositProductCharges() {
     return {
-      charges: this.chargesDataSource
+      charges: this.chargesDataSource,
     };
   }
-
 }

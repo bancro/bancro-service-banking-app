@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Bancro</title>
+  <circle cx="24" cy="32" r="17" stroke="#8428F5" stroke-width="9"/>
+  <circle cx="41" cy="32" r="17" stroke="#F172C4" stroke-width="9"/>
+  <path d="M24 15a17 17 0 0 1 17 17" stroke="#8428F5" stroke-width="9"/>
+</svg>

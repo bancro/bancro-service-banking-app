@@ -1,3 +1,5 @@
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { of } from 'rxjs';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CloseCenterComponent } from './close-center.component';
@@ -8,9 +10,29 @@ describe('CloseCenterComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ CloseCenterComponent ]
-    })
-    .compileComponents();
+      declarations: [CloseCenterComponent],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              params: {},
+              data: { centeractionData: { closureReasons: [{ id: 1, name: 'Completed' }] } },
+              paramMap: convertToParamMap({}),
+              queryParams: {},
+            },
+            data: of({ centeractionData: { closureReasons: [{ id: 1, name: 'Completed' }] } }),
+            params: of({}),
+            queryParams: of({}),
+            fragment: of(null),
+            parent: {
+              snapshot: { params: { centerId: '42' }, data: {}, paramMap: convertToParamMap({ centerId: '42' }) },
+              parent: null,
+            },
+          },
+        },
+      ],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -21,5 +43,6 @@ describe('CloseCenterComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+    expect(component.centerId).toBe('42');
   });
 });

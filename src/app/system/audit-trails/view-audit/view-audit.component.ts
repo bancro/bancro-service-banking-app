@@ -1,66 +1,68 @@
-/** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort } from '@angular/material/sort';
-import { MatTableDataSource } from '@angular/material/table';
-
-/**
- * View Audit Component.
- */
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 @Component({
   selector: 'mifosx-view-audit',
   templateUrl: './view-audit.component.html',
-  styleUrls: ['./view-audit.component.scss']
+  styleUrls: ['./view-audit.component.scss'],
 })
-export class ViewAuditComponent implements OnInit {
-
-  /** Audit Trail Data. */
-  auditTrailData: any;
-  /** Columns to be displayed in audit trail table. */
-  displayedColumns: string[] = ['command', 'commandValue'];
-  /** Data source for audit trail table. */
-  dataSource: MatTableDataSource<any>;
-
-  /** Paginator for audit trails table. */
-  @ViewChild(MatPaginator) paginator: MatPaginator;
-  /** Sorter for audit trails table. */
-  @ViewChild(MatSort, { static: true }) sort: MatSort;
-
-  /**
-   * Retrieves the audit trail data from `resolve`.
-   * @param {ActivatedRoute} route Activated Route.
-   */
-  constructor(private route: ActivatedRoute) {
-    this.route.data.subscribe((data: { auditTrail: any }) => {
-      this.auditTrailData = data.auditTrail;
+export class ViewAuditComponent implements OnDestroy {
+  audit: any = {};
+  entries: { name: string; value: string }[] = [];
+  error = '';
+  readonly fields = [
+    { key: 'id', label: 'Audit ID' },
+    { key: 'processingResult', label: 'Status' },
+    { key: 'maker', label: 'Made by' },
+    { key: 'checker', label: 'Checked by' },
+    { key: 'actionName', label: 'Action' },
+    { key: 'entityName', label: 'Entity' },
+    { key: 'resourceId', label: 'Resource ID' },
+    { key: 'officeName', label: 'Office' },
+    { key: 'savingsAccountNo', label: 'Savings account' },
+    { key: 'loanAccountNo', label: 'Loan account' },
+  ];
+  private destroy$ = new Subject<void>();
+  constructor(route: ActivatedRoute) {
+    route.data.pipe(takeUntil(this.destroy$)).subscribe((data) => {
+      this.audit = data.auditTrail || {};
+      this.entries = [];
+      this.error = '';
+      try {
+        const input = JSON.parse(this.audit.commandAsJson || '{}');
+        if (!input || typeof input !== 'object' || Array.isArray(input)) {
+          throw new Error();
+        }
+        const safe = this.redact(input);
+        this.entries = Object.entries(safe).map(([name, value]) => ({
+          name,
+          value: typeof value === 'string' ? value : JSON.stringify(value, null, 2),
+        }));
+      } catch {
+        this.error = 'The saved command cannot be displayed. The audit summary is still available.';
+      }
     });
   }
-
-  /**
-   * Sets the audit trail commands table.
-   */
-  ngOnInit() {
-    this.setAuditTrailCommands();
+  private redact(value: any, depth: number = 0): any {
+    if (depth > 12) {
+      return '[Nested content omitted]';
+    }
+    if (Array.isArray(value)) {
+      return value.map((item) => this.redact(item, depth + 1));
+    }
+    if (value && typeof value === 'object') {
+      return Object.entries(value).reduce((result, [key, item]) => {
+        result[key] = /password|secret|token|authorization|api.?key|server.?key|private.?key|credential/i.test(key)
+            ? '[Hidden]'
+            : this.redact(item, depth + 1);
+        return result;
+      }, Object.create(null));
+    }
+    return value;
   }
-
-  /**
-   * Initalizes Audit Trail Commands Data.
-   */
-  get auditTrailCommandsData() {
-    return Object.entries(JSON.parse(this.auditTrailData.commandAsJson))
-      .map(
-        ([key, value]) => ({ command: key, commandValue: value })
-      );
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
-
-  /**
-   * Initializes the data source, paginator and sorter for audit trail commands table.
-   */
-  setAuditTrailCommands() {
-    this.dataSource = new MatTableDataSource(this.auditTrailCommandsData);
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
-  }
-
 }

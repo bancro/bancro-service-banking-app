@@ -1,40 +1,24 @@
-<div
+<form
   *ngIf="searchVisible"
-  class="search-bar"
-  fxFlex="auto"
-  fxHide.lt-sm="true"
-  fxLayout="row"
-  fxLayoutGap="2%"
-  [@fadeInOut]
+  class="workspace-search"
+  role="search"
+  aria-label="Search banking records"
+  (submit)="search(); $event.preventDefault()"
 >
-  <div class="search" appearance="">
-    <span matPrefix> <fa-icon icon="search" class="text-grey-2" size="md"></fa-icon>&nbsp;&nbsp; </span>
-    <input
-      matInput
-      type="text"
-      [formControl]="query"
-      class="text-grey-3 p-l-2"
-      placeholder="Search"
-      (keydown.enter)="search()"
-    />
-    <mat-select class="search-select" matSuffix [formControl]="resource">
-      <mat-option *ngFor="let option of resourceOptions" [value]="option.value">
-        {{ option.name }}
-      </mat-option>
-    </mat-select>
-  </div>
-
-  <!--  <mat-form-field appearance="outline"  class="resource" appearance="">
-    <mat-select [formControl]="resource">
-      <mat-option *ngFor="let option of resourceOptions" [value]="option.value">
-        {{ option.name }}
-      </mat-option>
-    </mat-select>
-  </mat-form-field> -->
-</div>
-
-<!-- <div class="search-icon">
-  <button mat-icon-button (click)="toggleSearchVisibility()" fxHide.lt-sm="true">
-    <fa-icon icon="search" size="lg" matTooltip="Search"></fa-icon>
+  <button type="submit" aria-label="Search banking records" title="Search">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.5" />
+      <path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+    </svg>
   </button>
-</div> -->
+  <input
+    type="search"
+    [formControl]="query"
+    aria-label="Search customers and accounts"
+    placeholder="Search customers, accounts&hellip;"
+    autocomplete="off"
+  />
+  <select [formControl]="resource" aria-label="Search category">
+    <option *ngFor="let option of resourceOptions" [value]="option.value">{{ option.name }}</option>
+  </select>
+</form>

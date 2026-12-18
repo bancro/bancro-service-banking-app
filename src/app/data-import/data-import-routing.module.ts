@@ -1,7 +1,7 @@
-import { NgModule } from "@angular/core";
-import { RouterModule, Routes } from "@angular/router";
-import { DataImportComponent } from "./data-import.component";
-import { extract } from "app/core/i18n/i18n.service";
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { DataImportComponent } from './data-import.component';
+import { extract } from 'app/core/i18n/i18n.service';
 
 /** Routing Imports */
 import { Route } from '../core/route/route.service';
@@ -9,9 +9,9 @@ import { Route } from '../core/route/route.service';
 const routes: Routes = [
   Route.withShell([
     {
-      path: "data-import",
+      path: 'data-import',
       component: DataImportComponent,
-      data: { title: extract("Imports"), breadcrumb: "Data Import", routeParamBreadcrumb: false },
+      data: { title: extract('Imports'), breadcrumb: 'Data Import', routeParamBreadcrumb: false },
     },
   ]),
 ];

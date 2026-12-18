@@ -1,0 +1,188 @@
+@import "bancro-workspace";
+
+.bc-directory {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 0 22px 22px;
+}
+
+.bc-directory > div {
+  min-width: 0;
+}
+
+.bc-directory > div:not(.bc-directory-card):not(:has(.bc-directory-card)) {
+  display: none;
+}
+
+.bc-directory-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  height: 100%;
+  min-width: 0;
+  padding: 20px 16px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--bancro-ink);
+  text-decoration: none;
+  transition:
+    background 160ms,
+    border-color 160ms;
+}
+
+a.bc-directory-card:hover,
+a.bc-directory-card:focus-visible {
+  background: #faf7ff;
+  border-color: #bfa5f3;
+}
+
+a.bc-directory-card:focus-visible {
+  outline: 2px solid var(--bancro-brand);
+  outline-offset: 2px;
+}
+
+.bc-directory-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #f2ecfd;
+  color: var(--bancro-brand);
+  font-size: 21px;
+}
+
+.bc-directory-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.bc-directory-copy strong {
+  display: block;
+  margin: 1px 0 8px;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.bc-directory-copy > span {
+  display: block;
+  font-size: 12px;
+  color: var(--bancro-muted);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.bc-directory-arrow {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--bancro-brand);
+}
+
+.unavailable {
+  flex-wrap: wrap;
+  background: #fafafd;
+}
+
+.availability {
+  color: var(--bancro-muted);
+  font-size: 11px;
+}
+
+.bc-admin-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 320px);
+  border: 1px solid var(--bancro-line);
+  border-radius: 10px;
+  padding: 0 12px;
+  background: #fff;
+  color: var(--bancro-muted);
+}
+
+.bc-admin-filter input {
+  min-width: 0;
+  width: 100%;
+  height: 42px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--bancro-ink);
+  font: inherit;
+}
+
+.bc-admin-filter:focus-within {
+  outline: 2px solid var(--bancro-brand);
+  outline-offset: 1px;
+}
+
+.bc-admin-filter input:focus {
+  box-shadow: none;
+}
+
+.bc-panel-heading .bc-result-count {
+  margin-top: 7px;
+}
+
+.bc-table a {
+  color: var(--bancro-ink);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.bc-table a:hover {
+  color: var(--bancro-brand);
+  text-decoration: underline;
+}
+
+.bc-table .status-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #f3f0f8;
+  font-size: 12px;
+}
+
+.bc-table .status-label.active {
+  background: #e9f7ef;
+  color: #247951;
+}
+
+.bc-table .open-record {
+  display: inline-flex;
+  padding: 10px;
+  color: var(--bancro-brand);
+}
+
+@media (max-width: 1150px) {
+  .bc-directory {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .bc-directory {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 14px 14px;
+    gap: 12px;
+  }
+
+  .bc-page-header {
+    gap: 14px;
+  }
+
+  .bc-admin-filter {
+    width: 100%;
+  }
+
+  .bc-page-header .bc-actions {
+    width: 100%;
+  }
+}

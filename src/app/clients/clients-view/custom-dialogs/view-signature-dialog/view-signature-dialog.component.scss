@@ -1,0 +1,55 @@
+.signature-view {
+  color: var(--bancro-ink);
+}
+
+.signature-view h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 22px;
+}
+
+.signature-content {
+  padding: 20px 0;
+}
+
+.signature-content img {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+.signature-empty {
+  padding: 28px;
+  border: 1px dashed #d6c1f4;
+  border-radius: 14px;
+  background: #fbf9ff;
+  text-align: center;
+}
+
+.signature-empty > mifosx-bancro-icon {
+  font-size: 30px;
+  color: var(--bancro-brand);
+}
+
+.signature-empty p {
+  color: var(--bancro-muted);
+}
+
+.signature-error {
+  padding: 16px;
+  border-radius: 12px;
+  background: #fff1f4;
+  color: #a02340;
+}
+
+.signature-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 1px solid var(--bancro-line);
+}

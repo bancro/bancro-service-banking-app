@@ -1,0 +1,18 @@
+Bancro MVP12.11 changed files versus MVP12.10:
+
+ADDED: BANCRO_MVP12_11_DORE_APPWIDE_UI_REFRESH.md
+ADDED: MVP12_11_CHANGED_FILES.txt
+ADDED: tools/bancro-dore-ui-mvp12-11-smoke.sh
+MODIFIED: src/app/core/shell/shell.component.scss
+MODIFIED: src/app/core/shell/sidenav/sidenav.component.html
+MODIFIED: src/app/core/shell/sidenav/sidenav.component.scss
+MODIFIED: src/app/core/shell/sidenav/sidenav.component.ts
+MODIFIED: src/app/core/shell/toolbar/toolbar.component.html
+MODIFIED: src/app/core/shell/toolbar/toolbar.component.scss
+MODIFIED: src/app/home/dashboard/dashboard.component.html
+MODIFIED: src/app/home/dashboard/dashboard.component.scss
+MODIFIED: src/app/home/dashboard/dashboard.component.ts
+MODIFIED: src/app/system/manage-data-tables/column-dialog/column-dialog.component.html
+MODIFIED: src/app/system/manage-data-tables/column-dialog/column-dialog.component.scss
+MODIFIED: src/assets/styles/bancro-internal-dore.scss
+MODIFIED: tools/bancro-frontend-dependency-mvp12-3-smoke.sh

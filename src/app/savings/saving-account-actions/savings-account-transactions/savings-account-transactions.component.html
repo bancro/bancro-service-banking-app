@@ -1,13 +1,19 @@
-<div class="container mat-elevation-z8">
+<div class="transaction-workspace">
 
-  <mat-card class="shadow-none">
+  <mat-card class="transaction-card">
 
-    <h2 mat-title *ngIf="transactionType.withdrawal">Withdraw Money From Saving Account</h2>
-    <h2 mat-title *ngIf="transactionType.deposit">Deposit Money To Saving Account</h2>
-
+    <header class="transaction-heading">
+      <span class="transaction-icon"><mifosx-bancro-icon [icon]="transactionType.withdrawal ? 'arrow-up' : 'arrow-down'"></mifosx-bancro-icon></span>
+      <div><p class="eyebrow">SAVINGS / TRANSACTIONS</p>
+        <h2>{{ transactionType.withdrawal ? 'Withdraw money' : 'Deposit money' }}</h2>
+        <p>Complete the transaction details and check the summary before submitting.</p>
+      </div>
+      <span class="currency-badge">{{ currencyCode }}</span>
+    </header>
     <form [formGroup]="savingAccountTransactionForm" (ngSubmit)="submit()">
 
-      <mat-card-content fxLayout="column">
+      <mat-card-content class="transaction-fields">
+        <h3 class="section-title">Transaction details</h3>
 
          <mat-form-field appearance="outline"  (click)="dueDatePicker.open()">
           <mat-label>Transaction Date</mat-label>
@@ -20,14 +26,15 @@
           </mat-error>
         </mat-form-field>
 
-         <mat-form-field appearance="outline"  appearance="fill">
+         <mat-form-field appearance="outline">
           <mat-label>Transaction Amount</mat-label>
           <span matTextSuffix class="m-l-10">{{ currencyCode }}</span>
           <span fxFlex="auto"></span>
-          <input type="number" class="right-input" formControlName="transactionAmount" required matInput />
+          <input mifosxAmount type="number" class="right-input" formControlName="transactionAmount" required matInput />
           <mat-error *ngIf="savingAccountTransactionForm.controls.transactionAmount.hasError('required')">
             Transaction Amount is <strong>required</strong>
           </mat-error>
+          <mat-error *ngIf="savingAccountTransactionForm.controls.transactionAmount.hasError('min')">Enter an amount greater than zero.</mat-error>
         </mat-form-field>
 
          <mat-form-field appearance="outline" >
@@ -39,24 +46,29 @@
           </mat-select>
         </mat-form-field>
 
-        <div fxFlexFill>
-          <span fxFlex="75%" class="expandcollapsebutton m-l-10 m-t-40" (click)="addPaymentDetails()">
-            <mat-slide-toggle>
-              <div [className]="addPaymentDetailsFlag ? 'enabled' : 'disabled'">
-                <span class="m-l-10">Show Payment Details</span>
-              </div>
-            </mat-slide-toggle>
-          </span>
+        <aside class="transaction-summary" aria-label="Transaction summary">
+          <h3 class="section-title">Transaction summary</h3>
+          <p class="summary-label">{{ transactionType.withdrawal ? 'Withdrawal amount' : 'Deposit amount' }}</p>
+          <p class="summary-amount"><span>{{ currencyCode }}</span> {{ savingAccountTransactionForm.value.transactionAmount == null ? '—' : (savingAccountTransactionForm.value.transactionAmount | number:'1.2-8') }}</p>
+          <dl>
+            <div><dt>Transaction date</dt><dd>{{ (savingAccountTransactionForm.value.transactionDate | date:'dd MMM yyyy') || 'Choose a date' }}</dd></div>
+            <div><dt>Payment type</dt><dd>{{ selectedPaymentTypeName }}</dd></div>
+          </dl>
+          <p class="summary-caption">Review these details before you submit.</p>
+        </aside>
+        <div class="payment-details-toggle">
+          <mat-slide-toggle [checked]="addPaymentDetailsFlag" (change)="addPaymentDetails()">Add payment reference details</mat-slide-toggle>
+          <p>Optional bank, cheque and receipt references for this transaction.</p>
         </div>
 
          <mat-form-field appearance="outline"  *ngIf="addPaymentDetailsFlag">
           <mat-label>Account Number</mat-label>
-          <input type="number" formControlName="accountNumber" matInput />
+          <input type="text" formControlName="accountNumber" matInput />
         </mat-form-field>
 
          <mat-form-field appearance="outline"  *ngIf="addPaymentDetailsFlag">
           <mat-label>Cheque</mat-label>
-          <input type="number" formControlName="checkNumber" matInput />
+          <input type="text" formControlName="checkNumber" matInput />
         </mat-form-field>
 
          <mat-form-field appearance="outline"  *ngIf="addPaymentDetailsFlag">
@@ -74,14 +86,15 @@
           <input formControlName="bankNumber" matInput />
         </mat-form-field>
 
-         <mat-form-field appearance="outline" >
+         <mat-form-field appearance="outline" class="transaction-notes">
           <mat-label>Notes</mat-label>
-          <textarea formControlName="note" matInput cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
+          <textarea formControlName="note" matInput cdkTextareaAutosize cdkAutosizeMinRows="2" placeholder="Add a note for this transaction (optional)"></textarea>
         </mat-form-field>
 
-        <mat-card-actions fxLayoutGap="5px" fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center">
-          <button type="button" mat-raised-button [routerLink]="['../../transactions']">Cancel</button>
-          <button mat-raised-button color="primary" [disabled]="!savingAccountTransactionForm.valid">Submit</button>
+        <p *ngIf="submitError" class="transaction-error" role="alert">{{ submitError }}</p>
+        <mat-card-actions class="transaction-footer">
+          <button class="transaction-button secondary" type="button" [routerLink]="['../../transactions']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+          <button class="transaction-button primary" type="submit" [disabled]="!savingAccountTransactionForm.valid || submitting || submitted"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{ submitting ? 'Submitting…' : (transactionType.withdrawal ? 'Submit withdrawal' : 'Submit deposit') }}</button>
         </mat-card-actions>
 
       </mat-card-content>

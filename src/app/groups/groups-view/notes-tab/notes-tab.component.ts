@@ -1,3 +1,4 @@
+import { tap } from 'rxjs/operators';
 /** Angular Imports */
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
@@ -14,10 +15,9 @@ import { GroupsService } from '../../groups.service';
 @Component({
   selector: 'mifosx-notes-tab',
   templateUrl: './notes-tab.component.html',
-  styleUrls: ['./notes-tab.component.scss']
+  styleUrls: ['./notes-tab.component.scss'],
 })
 export class NotesTabComponent implements OnInit {
-
   /** Group ID */
   entityId: string;
   /** Username */
@@ -31,9 +31,11 @@ export class NotesTabComponent implements OnInit {
    * @param {GroupsService} groupsService Groups Service
    * @param {AuthenticationService} authenticationService Authentication Service.
    */
-  constructor(private route: ActivatedRoute,
-              private authenticationService: AuthenticationService,
-              private groupsService: GroupsService) {
+  constructor(
+    private route: ActivatedRoute,
+    private authenticationService: AuthenticationService,
+    private groupsService: GroupsService,
+  ) {
     const savedCredentials = this.authenticationService.getCredentials();
     this.username = savedCredentials.username;
     this.entityId = this.route.parent.snapshot.params['groupId'];
@@ -42,21 +44,20 @@ export class NotesTabComponent implements OnInit {
     });
   }
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   /**
    * Adds a new note.
    */
-  addNote(noteContent: any) {
-    this.groupsService.createGroupNote(this.entityId, noteContent).subscribe((response: any) => {
+  addNote = (noteContent: any) => {
+    return this.groupsService.createGroupNote(this.entityId, noteContent).pipe(tap((response: any) => {
       this.entityNotes.push({
         id: response.resourceId,
         createdByUsername: this.username,
         createdOn: new Date(),
-        note: noteContent.note
+        note: noteContent.note,
       });
-    });
+    }));
   }
 
   /**
@@ -64,7 +65,7 @@ export class NotesTabComponent implements OnInit {
    * @param {string} noteId Note Id.
    * @param {any} noteContent Note's content.
    */
-  editNote(noteId: string, noteContent: any, index: number) {
+  editNote = (noteId: string, noteContent: any, index: number) => {
     this.groupsService.editGroupNote(this.entityId, noteId, noteContent).subscribe(() => {
       this.entityNotes[index].note = noteContent.note;
     });
@@ -74,11 +75,9 @@ export class NotesTabComponent implements OnInit {
    * Delets the given note.
    * @param {string} noteId Note Id.
    */
-  deleteNote(noteId: string, index: number) {
-    this.groupsService.deleteGroupNote(this.entityId, noteId)
-    .subscribe(() => {
+  deleteNote = (noteId: string, index: number) => {
+    this.groupsService.deleteGroupNote(this.entityId, noteId).subscribe(() => {
       this.entityNotes.splice(index, 1);
     });
   }
-
 }

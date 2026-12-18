@@ -1,0 +1,157 @@
+@import "../../../assets/styles/bancro-admin-workspace";
+
+.adhoc-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  padding: 0 24px 24px;
+}
+
+.adhoc-fields .bc-field {
+  align-content: start;
+}
+
+.adhoc-wide {
+  grid-column: 1/-1;
+}
+
+.adhoc-code,
+.adhoc-dialog pre {
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+}
+
+.adhoc-fields textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.adhoc-fields small,
+.bc-table small {
+  color: var(--bancro-muted);
+  font-size: 12px;
+  display: block;
+  margin-top: 6px;
+}
+
+.adhoc-fields:disabled .bc-input {
+  color: var(--bancro-ink);
+  opacity: 1;
+}
+
+.adhoc-footer,
+.adhoc-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.adhoc-footer {
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-top: 1px solid var(--bancro-line);
+}
+
+.adhoc-search {
+  min-width: 250px;
+  max-width: 100%;
+}
+
+.adhoc-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.adhoc-empty {
+  text-align: center;
+  padding: 28px;
+}
+
+.adhoc-badge {
+  background: #f2ecfd;
+  border-radius: 7px;
+  padding: 5px 9px;
+}
+
+.adhoc-badge.active {
+  background: #e7f5ed;
+  color: #17663d;
+}
+
+.adhoc-note {
+  margin: 0 24px 24px;
+  padding: 16px;
+  border-radius: 10px;
+  background: #f5f1fc;
+}
+
+.adhoc-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: #7543ed;
+}
+
+.adhoc-dialog {
+  padding: 6px;
+  max-height: 75vh;
+  overflow: auto;
+}
+
+.adhoc-dialog h2 {
+  font-size: 22px;
+  margin: 0 0 20px;
+}
+
+.adhoc-dialog dl {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 15px;
+}
+
+.adhoc-dialog dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.adhoc-dialog dt {
+  color: var(--bancro-muted);
+}
+
+.adhoc-dialog pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #f7f5fc;
+  padding: 16px;
+  border-radius: 10px;
+}
+
+@media (max-width: 650px) {
+  .adhoc-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .adhoc-search {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .adhoc-dialog dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

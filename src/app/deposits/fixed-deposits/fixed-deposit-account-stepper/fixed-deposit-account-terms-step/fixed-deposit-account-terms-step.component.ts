@@ -1,6 +1,6 @@
 /** Angular Imports */
 import { Component, OnInit, Input, OnChanges } from '@angular/core';
-import { UntypedFormGroup, UntypedFormBuilder, Validators} from '@angular/forms';
+import { AbstractControl, UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { SettingsService } from 'app/settings/settings.service';
 
 /**
@@ -9,10 +9,9 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-fixed-deposit-account-terms-step',
   templateUrl: './fixed-deposit-account-terms-step.component.html',
-  styleUrls: ['./fixed-deposit-account-terms-step.component.scss']
+  styleUrls: ['./fixed-deposit-account-terms-step.component.scss'],
 })
 export class FixedDepositAccountTermsStepComponent implements OnInit, OnChanges {
-
   /** Fixed deposits account template */
   @Input() fixedDepositsAccountTemplate: any;
   /** Fixed deposits account and product template */
@@ -32,15 +31,19 @@ export class FixedDepositAccountTermsStepComponent implements OnInit, OnChanges 
   interestCalculationTypeData: any;
   /** Interest Calculation Days in Year Data */
   interestCalculationDaysInYearTypeData: any;
-   /** Period Frequency Type Data */
+  /** Period Frequency Type Data */
   periodFrequencyTypeData: any;
+  minDepositAmount: number | null = null;
+  maxDepositAmount: number | null = null;
 
   /**
    * @param {FormBuilder} formBuilder Form Builder
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-    private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private settingsService: SettingsService,
+  ) {
     this.createFixedDepositsAccountTermsForm();
   }
 
@@ -54,13 +57,13 @@ export class FixedDepositAccountTermsStepComponent implements OnInit, OnChanges 
     this.maxDate = this.settingsService.businessDate;
     if (this.fixedDepositsAccountTemplate.interestCompoundingPeriodType) {
       this.fixedDepositAccountTermsForm.patchValue({
-        'interestCompoundingPeriodType': this.fixedDepositsAccountTemplate.interestCompoundingPeriodType.id,
-        'interestPostingPeriodType': this.fixedDepositsAccountTemplate.interestPostingPeriodType.id,
-        'interestCalculationType': this.fixedDepositsAccountTemplate.interestCalculationType.id,
-        'interestCalculationDaysInYearType': this.fixedDepositsAccountTemplate.interestCalculationDaysInYearType.id,
-        'depositAmount': this.fixedDepositsAccountTemplate.depositAmount,
-        'depositPeriod': this.fixedDepositsAccountTemplate.depositPeriod,
-        'depositPeriodFrequencyId': this.fixedDepositsAccountTemplate.depositPeriodFrequency.id,
+        interestCompoundingPeriodType: this.fixedDepositsAccountTemplate.interestCompoundingPeriodType.id,
+        interestPostingPeriodType: this.fixedDepositsAccountTemplate.interestPostingPeriodType.id,
+        interestCalculationType: this.fixedDepositsAccountTemplate.interestCalculationType.id,
+        interestCalculationDaysInYearType: this.fixedDepositsAccountTemplate.interestCalculationDaysInYearType.id,
+        depositAmount: this.fixedDepositsAccountTemplate.depositAmount,
+        depositPeriod: this.fixedDepositsAccountTemplate.depositPeriod,
+        depositPeriodFrequencyId: this.fixedDepositsAccountTemplate.depositPeriodFrequency.id,
       });
     }
   }
@@ -70,13 +73,26 @@ export class FixedDepositAccountTermsStepComponent implements OnInit, OnChanges 
    */
   createFixedDepositsAccountTermsForm() {
     this.fixedDepositAccountTermsForm = this.formBuilder.group({
-      'interestCompoundingPeriodType': ['', Validators.required],
-      'interestPostingPeriodType': ['', Validators.required],
-      'interestCalculationType': ['', Validators.required],
-      'interestCalculationDaysInYearType': ['', Validators.required],
-      'depositAmount': ['', Validators.required],
-      'depositPeriod': ['', Validators.required],
-      'depositPeriodFrequencyId': ['', Validators.required]
+      interestCompoundingPeriodType: ['', Validators.required],
+      interestPostingPeriodType: ['', Validators.required],
+      interestCalculationType: ['', Validators.required],
+      interestCalculationDaysInYearType: ['', Validators.required],
+      depositAmount: [
+        '',
+        [
+          Validators.required,
+          (control: AbstractControl) =>
+            control.value != null && Number(control.value) > 0 ? null : { positive: true },
+        ],
+      ],
+      depositPeriod: ['', [Validators.required, Validators.min(1), Validators.pattern(/^\d+$/)]],
+      depositPeriodFrequencyId: [
+        '',
+        [
+          Validators.required,
+          (control: AbstractControl) => ([0, 1, 2, 3].includes(control.value) ? null : { periodUnit: true }),
+        ],
+      ],
     });
   }
 
@@ -84,11 +100,30 @@ export class FixedDepositAccountTermsStepComponent implements OnInit, OnChanges 
    * Sets all select dropdown options.
    */
   setOptions() {
-    this.interestCompoundingPeriodTypeData = this.fixedDepositsAccountProductTemplate.interestCompoundingPeriodTypeOptions;
+    this.interestCompoundingPeriodTypeData =
+      this.fixedDepositsAccountProductTemplate.interestCompoundingPeriodTypeOptions;
     this.interestPostingPeriodTypeData = this.fixedDepositsAccountProductTemplate.interestPostingPeriodTypeOptions;
     this.interestCalculationTypeData = this.fixedDepositsAccountProductTemplate.interestCalculationTypeOptions;
-    this.interestCalculationDaysInYearTypeData = this.fixedDepositsAccountProductTemplate.interestCalculationDaysInYearTypeOptions;
-    this.periodFrequencyTypeData = this.fixedDepositsAccountProductTemplate.periodFrequencyTypeOptions;
+    this.interestCalculationDaysInYearTypeData =
+      this.fixedDepositsAccountProductTemplate.interestCalculationDaysInYearTypeOptions;
+    this.periodFrequencyTypeData = (this.fixedDepositsAccountProductTemplate.periodFrequencyTypeOptions || []).filter(
+      (option: any) => [0, 1, 2, 3].includes(option.id),
+    );
+    this.minDepositAmount = this.fixedDepositsAccountProductTemplate.minDepositAmount ?? null;
+    this.maxDepositAmount = this.fixedDepositsAccountProductTemplate.maxDepositAmount ?? null;
+    const amount = this.fixedDepositAccountTermsForm.get('depositAmount');
+    const validators = [
+      Validators.required,
+      (control: any) => (control.value != null && Number(control.value) > 0 ? null : { positive: true }),
+    ];
+    if (this.minDepositAmount !== null) {
+      validators.push(Validators.min(this.minDepositAmount));
+    }
+    if (this.maxDepositAmount !== null) {
+      validators.push(Validators.max(this.maxDepositAmount));
+    }
+    amount.setValidators(validators);
+    amount.updateValueAndValidity();
   }
 
   /**
@@ -103,5 +138,4 @@ export class FixedDepositAccountTermsStepComponent implements OnInit, OnChanges 
     }
     return fixedDepositAccountTerms;
   }
-
 }

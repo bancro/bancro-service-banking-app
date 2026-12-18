@@ -3,9 +3,11 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 @Component({
   selector: 'mifosx-saving-product-preview-step',
   templateUrl: './saving-product-preview-step.component.html',
-  styleUrls: ['./saving-product-preview-step.component.scss']
+  styleUrls: ['./saving-product-preview-step.component.scss'],
 })
 export class SavingProductPreviewStepComponent implements OnInit {
+  @Input() cancelRoute: any[] = ['/products', 'saving-products'];
+  @Input() saving = false;
 
   @Input() savingProductsTemplate: any;
   @Input() accountingRuleData: any;
@@ -17,9 +19,7 @@ export class SavingProductPreviewStepComponent implements OnInit {
   paymentFundSourceDisplayedColumns: string[] = ['paymentTypeId', 'fundSourceAccountId'];
   feesPenaltyIncomeDisplayedColumns: string[] = ['chargeId', 'incomeAccountId'];
 
-  constructor() { }
+  constructor() {}
 
-  ngOnInit() {
-  }
-
+  ngOnInit() {}
 }

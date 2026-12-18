@@ -20,7 +20,7 @@
 
      <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Nominal/Unit Price</mat-label>
-      <input type="number" matInput matTooltip="Unit/Nominal Price of each share" formControlName="unitPrice" required>
+      <input mifosxAmount type="number" matInput matTooltip="Unit/Nominal Price of each share" formControlName="unitPrice" required>
       <mat-error>
         Nominal Price is <strong>required</strong>
       </mat-error>
@@ -28,7 +28,7 @@
 
      <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Capital Value</mat-label>
-      <input type="number" matInput matTooltip="Total Capital Value" formControlName="shareCapital" readonly>
+      <input mifosxAmount type="number" matInput matTooltip="Total Capital Value" formControlName="shareCapital" readonly>
       <mat-hint>
         Shares to be Issued * Nominal Price (Auto calculated)
       </mat-hint>
@@ -38,12 +38,12 @@
 
   <div fxLayout="row" class="margin-t" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="2%">
     <button mat-raised-button matStepperPrevious>
-      <fa-icon icon="arrow-left" class="m-r-10"></fa-icon>
+      <mifosx-bancro-icon icon="arrow-left" class="m-r-10"></mifosx-bancro-icon>
       Previous
     </button>
     <button mat-raised-button matStepperNext>
       Next
-      <fa-icon icon="arrow-right" class="m-l-10"></fa-icon>
+      <mifosx-bancro-icon icon="arrow-right" class="m-l-10"></mifosx-bancro-icon>
     </button>
   </div>
 

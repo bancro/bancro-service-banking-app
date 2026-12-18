@@ -3,16 +3,20 @@ import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 
 // Not Found Component
-import {NotFoundComponent} from './not-found/not-found.component';
+import { NotFoundComponent } from './not-found/not-found.component';
+import { Route } from './core/route/route.service';
 
 /**
  * Fallback to this route when no prior route is matched.
  */
-const routes: Routes = [
-  {
-    path: '**',
-    component: NotFoundComponent
-  }
+export const fallbackRoutes: Routes = [
+  Route.withShell([
+    {
+      path: '**',
+      component: NotFoundComponent,
+      data: { title: 'Page not found', breadcrumb: 'Page not found' },
+    },
+  ]),
 ];
 
 /**
@@ -21,8 +25,8 @@ const routes: Routes = [
  * Configures the fallback route.
  */
 @NgModule({
-  imports: [RouterModule.forRoot(routes, { useHash: true })],
+  imports: [RouterModule.forRoot(fallbackRoutes, { useHash: true })],
   exports: [RouterModule],
-  providers: []
+  providers: [],
 })
-export class AppRoutingModule { }
+export class AppRoutingModule {}

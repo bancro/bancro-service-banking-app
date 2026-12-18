@@ -1,25 +1,20 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { ViewJournalEntryComponent } from './view-journal-entry.component';
-
-describe('ViewJournalEntryComponent', () => {
-  let component: ViewJournalEntryComponent;
-  let fixture: ComponentFixture<ViewJournalEntryComponent>;
-
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [ ViewJournalEntryComponent ]
-    })
-    .compileComponents();
-  }));
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(ViewJournalEntryComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+describe('Native journal entry popup', () => {
+  it('handles absent optional detail data', () => {
+    const c = new ViewJournalEntryComponent({} as any, {});
+    expect(c.existsPaymentDetails).toBe(false);
+    expect(c.data.journalEntry).toEqual({});
   });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('retains supplied payment details and distinct account code', () => {
+    const data = {
+      journalEntry: {
+        glAccountId: 7,
+        glAccountCode: '1101',
+        transactionDetails: { paymentDetails: { accountNumber: 'synthetic' } },
+      },
+    };
+    const c = new ViewJournalEntryComponent({} as any, data);
+    expect(c.existsPaymentDetails).toBe(true);
+    expect(c.data.journalEntry.glAccountCode).toBe('1101');
   });
 });

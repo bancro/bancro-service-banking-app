@@ -1,0 +1,107 @@
+@import "../../assets/styles/bancro-admin-workspace";
+
+.date-fields {
+  border: 0;
+  margin: 0;
+  padding: 0 22px 24px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 22px;
+  min-width: 0;
+}
+
+.date-explanation {
+  display: flex;
+  gap: 12px;
+  padding: 18px;
+  background: #f7f4fc;
+  border-radius: 12px;
+  line-height: 1.6;
+}
+
+.date-explanation p {
+  margin: 0;
+}
+
+.date-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  grid-column: 1 / -1;
+}
+
+.date-checkbox input {
+  accent-color: #7c3aed;
+  width: 18px;
+  height: 18px;
+}
+
+.date-checkbox input:checked {
+  background-color: #7c3aed;
+  border-color: #7c3aed;
+}
+
+.date-footer {
+  border-top: 1px solid var(--bancro-line);
+  padding: 18px 22px;
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.date-notice {
+  background: #f2ecfd;
+  padding: 18px;
+  border-radius: 12px;
+}
+
+.date-error {
+  color: #a32343;
+}
+
+.date-dialog {
+  padding: 6px;
+  max-height: 75vh;
+  overflow: auto;
+}
+
+.date-dialog h2 {
+  font-size: 22px;
+  font-weight: 650;
+  margin: 0 0 18px;
+}
+
+.date-dialog p {
+  line-height: 1.6;
+}
+
+.date-dialog dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  background: #f7f4fc;
+  padding: 18px;
+  border-radius: 12px;
+}
+
+.date-dialog dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.date-dialog .date-footer {
+  padding: 18px 0 0;
+}
+
+@media (max-width: 700px) {
+  .date-fields {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 16px 20px;
+  }
+
+  .date-dialog dl {
+    grid-template-columns: 1fr;
+  }
+}

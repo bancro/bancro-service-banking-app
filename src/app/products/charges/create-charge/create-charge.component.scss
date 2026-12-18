@@ -1,11 +1,126 @@
-.penalty-wrapper {
-  padding: 17.5px 0 17.5px 0;
+@import "../../../../assets/styles/bancro-admin-workspace";
+
+:host {
+  display: block;
+  min-width: 0;
 }
 
-.active-wrapper {
-  padding: 17.5px 0 17.5px 0;
+.charge-form-page {
+  width: 100%;
+  min-width: 0;
 }
 
-.add-fee-frequency-wrapper {
-  padding: 17.5px 0 17.5px 0;
+.charge-form-body {
+  padding: 24px;
+}
+
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 24px;
+  min-width: 0;
+}
+
+fieldset:last-child {
+  margin-bottom: 0;
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.charge-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
+}
+
+.bc-field {
+  min-width: 0;
+}
+
+.bc-input {
+  width: 100%;
+}
+
+.charge-guidance {
+  color: var(--bancro-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+  align-self: center;
+}
+
+.field-error {
+  color: #a72c46;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.charge-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.charge-checkbox input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--bancro-brand);
+}
+
+.charge-switches {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.charge-form-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 24px;
+  border-top: 1px solid var(--bancro-line);
+  background: #fcfbff;
+  border-radius: 0 0 18px 18px;
+}
+
+.charge-form-footer > span {
+  color: var(--bancro-muted);
+  font-size: 13px;
+}
+
+.charge-form-footer > div {
+  display: flex;
+  gap: 10px;
+}
+
+@media (max-width: 700px) {
+  .charge-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .charge-form-body {
+    padding: 18px;
+  }
+
+  .charge-form-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 18px;
+  }
+
+  .charge-form-footer > div {
+    width: 100%;
+  }
+
+  .charge-form-footer .bc-button {
+    flex: 1;
+  }
 }

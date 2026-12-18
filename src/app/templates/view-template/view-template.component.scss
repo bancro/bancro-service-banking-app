@@ -1,10 +1,7 @@
-.container {
-  max-width: 37rem;
-  
-  .content {
-    div {
-      margin: 1rem 0;
-      word-wrap: break-word;
-    }
-  }
+@import "../template-workspace";
+
+summary {
+  color: var(--bancro-muted);
+  cursor: pointer;
+  padding-bottom: 14px;
 }

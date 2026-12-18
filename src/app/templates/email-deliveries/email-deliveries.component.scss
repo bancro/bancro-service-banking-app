@@ -1,0 +1,93 @@
+@import "../template-workspace";
+
+.email-deliveries {
+  width: 100%;
+  min-width: 0;
+}
+
+.delivery-filters,
+.delivery-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.delivery-footer {
+  padding: 18px 24px;
+  justify-content: space-between;
+  border-top: 1px solid var(--bancro-border);
+}
+
+label {
+  display: grid;
+  gap: 5px;
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+select {
+  border: 1px solid var(--bancro-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: white;
+  color: var(--bancro-ink);
+  font: inherit;
+}
+
+td small {
+  display: block;
+  color: var(--bancro-muted);
+  margin-top: 5px;
+}
+
+.delivery-status {
+  display: inline-block;
+  background: #f1eafb;
+  color: #6237b3;
+  padding: 5px 9px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.delivery-status.failed {
+  background: #fff1f2;
+  color: #ad2845;
+}
+
+.delivery-dialog {
+  width: 100%;
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+}
+
+.delivery-content {
+  padding: 0 24px 16px;
+}
+
+.delivery-timeline {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+}
+
+.delivery-timeline li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--bancro-border);
+}
+
+.delivery-timeline mifosx-bancro-icon {
+  color: var(--bancro-brand);
+  margin-top: 3px;
+}
+
+.delivery-timeline time,
+.delivery-timeline small {
+  display: block;
+  color: var(--bancro-muted);
+  margin-top: 6px;
+  font-size: 12px;
+}

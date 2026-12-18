@@ -1,3 +1,5 @@
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { of } from 'rxjs';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ActivateSharesAccountComponent } from './activate-shares-account.component';
@@ -8,9 +10,28 @@ describe('ActivateSharesAccountComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ActivateSharesAccountComponent ]
-    })
-    .compileComponents();
+      declarations: [ActivateSharesAccountComponent],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { params: {}, data: {}, paramMap: convertToParamMap({}) },
+            data: of({}),
+            params: of({}),
+            queryParams: of({}),
+            fragment: of(null),
+            parent: {
+              snapshot: {
+                params: { shareAccountId: '42' },
+                data: {},
+                paramMap: convertToParamMap({ shareAccountId: '42' }),
+              },
+              parent: null,
+            },
+          },
+        },
+      ],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -21,5 +42,7 @@ describe('ActivateSharesAccountComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+    expect(component.accountId).toBe('42');
+    expect(fixture.nativeElement.querySelector('form')).toBeTruthy();
   });
 });

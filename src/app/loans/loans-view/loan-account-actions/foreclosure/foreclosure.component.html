@@ -1,6 +1,8 @@
-<div class="container mat-elevation-z8">
+<div class="container  bc-transaction-action">
 
   <mat-card class="shadow-none">
+    <header class="bc-action-heading"><span class="bc-action-icon"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon></span><div><p class="eyebrow">LOANS / ACCOUNT ACTIONS</p><h2>Foreclosure</h2><p>Review the details before confirming. Required fields are marked with an asterisk.</p></div></header>
+
 
     <form [formGroup]="foreclosureForm" (ngSubmit)="submit()">
 
@@ -21,7 +23,7 @@
 
            <mat-form-field appearance="outline" >
             <mat-label>Principal</mat-label>
-            <input matInput formControlName="outstandingPrincipalPortion">
+            <input mifosxAmount matInput formControlName="outstandingPrincipalPortion">
           </mat-form-field>
 
            <mat-form-field appearance="outline" >
@@ -41,7 +43,7 @@
 
            <mat-form-field appearance="outline" >
             <mat-label>Transaction Amount</mat-label>
-            <input matInput required formControlName="transactionAmount">
+            <input mifosxAmount matInput required formControlName="transactionAmount">
           </mat-form-field>
 
            <mat-form-field appearance="outline" >
@@ -52,9 +54,9 @@
         </div>
 
         <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-          <button type="button" mat-raised-button [routerLink]="['../../general']">Cancel</button>
-          <button mat-raised-button color="primary" [disabled]="!foreclosureForm.valid"
-            *mifosxHasPermission="'FORECLOSURE_LOAN'">Foreclosure</button>
+          <button type="button" mat-flat-button [routerLink]="['../../general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+          <button mat-flat-button color="primary" [disabled]="!foreclosureForm.valid"
+            *mifosxHasPermission="'FORECLOSURE_LOAN'"><mifosx-bancro-icon icon="heart-broken"></mifosx-bancro-icon> Foreclosure</button>
         </mat-card-actions>
 
       </mat-card-content>

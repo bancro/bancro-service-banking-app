@@ -1,3 +1,6 @@
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { of } from 'rxjs';
+import { SharedModule } from 'app/shared/shared.module';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { OverdueChargesTabComponent } from './overdue-charges-tab.component';
@@ -8,9 +11,25 @@ describe('OverdueChargesTabComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ OverdueChargesTabComponent ]
-    })
-    .compileComponents();
+      imports: [SharedModule],
+      declarations: [OverdueChargesTabComponent],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            parent: {
+              data: of({ loanDetailsData: { id: 74, overdueCharges: [] } }),
+              parent: {
+                snapshot: {
+                  paramMap: convertToParamMap({ clientId: '46' }),
+                  data: { loanDetailsData: { id: 74, overdueCharges: [] } },
+                },
+              },
+            },
+          },
+        },
+      ],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -19,7 +38,7 @@ describe('OverdueChargesTabComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('renders resolved account data', () => {
+    expect(component.dataSource.data).toEqual([]);
   });
 });

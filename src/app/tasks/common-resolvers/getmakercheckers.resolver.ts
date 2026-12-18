@@ -1,6 +1,6 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
+import { ActivatedRouteSnapshot, Resolve } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -13,7 +13,6 @@ import { TasksService } from '../tasks.service';
  */
 @Injectable()
 export class GetMakerCheckers implements Resolve<Object> {
-
   /**
    * @param {TasksService} tasksService Tasks service.
    */
@@ -23,8 +22,9 @@ export class GetMakerCheckers implements Resolve<Object> {
    * Returns the maker checker data.
    * @returns {Observable<any>}
    */
-  resolve(): Observable<any> {
-    return this.tasksService.getMakerCheckerData();
+  resolve(route?: ActivatedRouteSnapshot): Observable<any> {
+    return this.tasksService.getMakerCheckerData(
+      route?.data?.journalApprovals ? { entityName: 'JOURNALENTRY', actionName: 'CREATE' } : undefined
+    );
   }
-
 }

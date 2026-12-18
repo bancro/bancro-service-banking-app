@@ -41,7 +41,7 @@ export class CenterActionsResolver implements Resolve<Object> {
         const calendarId = route.queryParamMap.get('calendarId');
         return this.centersService.getCalendarAndTemplate(centerId, calendarId);
       case 'Staff Assignment History':
-        return this.centersService.getStaffAssignmentHistoryData('Staff Assignment History', centerId, 'default', 'en');
+        return this.centersService.getCentersData(centerId, '');
       default:
         return undefined;
     }

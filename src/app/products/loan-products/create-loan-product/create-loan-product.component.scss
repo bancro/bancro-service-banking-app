@@ -1,8 +1,12 @@
+@import "../../../../assets/styles/bancro-product-guide";
+
 .container {
- padding-bottom: 30px;
+  padding-bottom: 30px;
 }
 
-fa-icon {
-  position: relative;
-  left: 5%;
+.product-save-error {
+  color: #962525;
+  background: #fff0ef;
+  padding: 16px;
+  border-radius: 10px;
 }

@@ -4,10 +4,9 @@ import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'mifosx-view-loan-product',
   templateUrl: './view-loan-product.component.html',
-  styleUrls: ['./view-loan-product.component.scss']
+  styleUrls: ['./view-loan-product.component.scss'],
 })
 export class ViewLoanProductComponent implements OnInit {
-
   loanProductDatatables: any = [];
 
   constructor(private route: ActivatedRoute) {
@@ -16,7 +15,9 @@ export class ViewLoanProductComponent implements OnInit {
     });
   }
 
-  ngOnInit() {
+  get editing(): boolean {
+    return this.route.snapshot.firstChild?.routeConfig?.path === 'edit';
   }
 
+  ngOnInit() {}
 }

@@ -1,0 +1,213 @@
+@import "../../../assets/styles/bancro-admin-workspace";
+
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.container {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+:host ::ng-deep .mat-stepper-horizontal {
+  width: 100%;
+}
+
+.draft-panel {
+  margin-bottom: 20px;
+}
+
+.draft-panel .bc-panel-heading {
+  padding: 18px 24px 0;
+}
+
+.draft-privacy {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--bancro-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.draft-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  padding: 16px 24px;
+}
+
+.draft-toolbar .bc-field {
+  flex: 1 1 280px;
+}
+
+.draft-notice,
+.draft-panel .bc-alert,
+.draft-list,
+.draft-confirm {
+  margin: 0 24px 14px;
+}
+
+.draft-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  color: var(--bancro-ink);
+  background: #f5f1fd;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.draft-notice mifosx-bancro-icon {
+  color: var(--bancro-brand);
+  flex-shrink: 0;
+}
+
+.draft-list summary {
+  cursor: pointer;
+  color: var(--bc-primary, #7843e9);
+  padding: 8px 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.draft-list summary:focus-visible {
+  outline: 2px solid var(--bancro-brand);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.draft-list {
+  border-top: 1px solid var(--bancro-line);
+  padding-top: 6px;
+}
+
+:host ::ng-deep .onboarding-form .mat-horizontal-stepper-header-container {
+  counter-reset: onboarding-step;
+}
+
+:host ::ng-deep .onboarding-form .mat-step-text-label::before {
+  counter-increment: onboarding-step;
+  content: counter(onboarding-step, decimal-leading-zero);
+  font-size: 10px;
+  opacity: 0.7;
+  font-weight: 700;
+}
+
+:host ::ng-deep .onboarding-form .mat-horizontal-content-container {
+  padding: 24px;
+}
+
+.draft-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid #eeebf5;
+}
+
+.draft-row strong {
+  overflow-wrap: anywhere;
+}
+
+.draft-row small {
+  display: block;
+  margin-top: 4px;
+  color: #77748a;
+}
+
+.draft-confirm {
+  padding: 16px;
+  border: 1px solid #dfd5f7;
+  border-radius: 12px;
+  background: #f8f5fe;
+}
+
+.draft-confirm button {
+  margin-right: 8px;
+}
+
+.draft-paging {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+}
+
+.onboarding-review h2 {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.onboarding-review p {
+  color: var(--bancro-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.review-issue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px;
+  margin-top: 16px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 12px;
+  background: #faf8fe;
+}
+
+.submission-status {
+  margin: 16px 0;
+}
+
+.submission-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+@media (max-width: 600px) {
+  .draft-panel .bc-panel-heading {
+    padding: 16px 16px 0;
+    gap: 10px;
+  }
+
+  :host ::ng-deep .onboarding-form .mat-horizontal-content-container {
+    padding: 16px;
+  }
+
+  .draft-toolbar {
+    align-items: stretch;
+    padding: 16px;
+  }
+
+  .draft-toolbar > .bc-field,
+  .draft-toolbar > button {
+    flex: 1 1 100%;
+  }
+
+  .draft-notice,
+  .draft-panel .bc-alert,
+  .draft-list,
+  .draft-confirm {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+
+  .draft-paging {
+    flex-wrap: wrap;
+  }
+}

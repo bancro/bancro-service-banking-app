@@ -1,3 +1,7 @@
+import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
+import { SharedModule } from 'app/shared/shared.module';
+import { SettingsService } from 'app/settings/settings.service';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ApplyAnnualFeesSavingsAccountComponent } from './apply-annual-fees-savings-account.component';
@@ -8,9 +12,22 @@ describe('ApplyAnnualFeesSavingsAccountComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ApplyAnnualFeesSavingsAccountComponent ]
-    })
-    .compileComponents();
+      imports: [SharedModule],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({ savingsAccountActionData: { charges: [] } }),
+            snapshot: { params: { name: 'Hold Amount', savingAccountId: 74 } },
+          },
+        },
+        {
+          provide: SettingsService,
+          useValue: { businessDate: new Date(2026, 11, 4), dateFormat: 'dd MMMM yyyy', language: { code: 'en' } },
+        },
+      ],
+      declarations: [ApplyAnnualFeesSavingsAccountComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -19,7 +36,8 @@ describe('ApplyAnnualFeesSavingsAccountComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('keeps incomplete savings actions invalid', () => {
+    expect(component.applyAnnualFeesForm.get('dueDate').hasError('required')).toBe(true);
+    expect(component.chargeId).toBeUndefined();
   });
 });

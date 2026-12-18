@@ -1,5 +1,7 @@
+import { Subject } from 'rxjs';
+import { finalize, takeUntil } from 'rxjs/operators';
 /** Angular Imports. */
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, OnDestroy, Output, EventEmitter } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -12,11 +14,15 @@ import { LoansService } from 'app/loans/loans.service';
 @Component({
   selector: 'mifosx-add-collateral',
   templateUrl: './add-collateral.component.html',
-  styleUrls: ['./add-collateral.component.scss']
+  styleUrls: ['./add-collateral.component.scss'],
 })
-export class AddCollateralComponent implements OnInit {
-
+export class AddCollateralComponent implements OnInit, OnDestroy {
   @Input() dataObject: any;
+  @Output() savingChange = new EventEmitter<boolean>();
+  isSubmitting = false;
+  submitError = '';
+  private readonly destroyed = new Subject<void>();
+
 
   /** Collateral form. */
   collateralForm: UntypedFormGroup;
@@ -30,10 +36,17 @@ export class AddCollateralComponent implements OnInit {
    * @param {ActivatedRoute} route Activated Route.
    * @param {LoansService} LoansService loans service.
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private router: Router,
-              private route: ActivatedRoute,
-              private loanService: LoansService ) { }
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private router: Router,
+    private route: ActivatedRoute,
+    private loanService: LoansService,
+  ) {}
+
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
+  }
 
   ngOnInit() {
     this.createAddCollateralForm();
@@ -44,9 +57,9 @@ export class AddCollateralComponent implements OnInit {
    */
   createAddCollateralForm() {
     this.collateralForm = this.formBuilder.group({
-      'collateralTypeId': ['', Validators.required],
-      'value': ['', Validators.required],
-      'description': ['']
+      collateralTypeId: ['', Validators.required],
+      value: ['', Validators.required],
+      description: [''],
     });
   }
 
@@ -54,16 +67,32 @@ export class AddCollateralComponent implements OnInit {
    * Submits collateral form.
    */
   submit() {
-    const collateralTypeId = this.collateralForm.value.collateralTypeId;
-    this.collateralForm.patchValue({
-      'collateralTypeId': collateralTypeId
-    });
+    if (this.isSubmitting) {
+      return;
+    }
+    this.collateralForm.markAllAsTouched();
+    if (this.collateralForm.invalid) {
+      return;
+    }
+    this.submitError = '';
+    this.setSaving(true);
     const loanId = this.route.snapshot.params['loanId'];
-    const collateralForm = this.collateralForm.value;
-    collateralForm.locale = 'en';
-    this.loanService.createLoanCollateral(loanId, collateralForm).subscribe((response: any) => {
-      this.router.navigate(['../../loan-collateral'], { relativeTo: this.route });
-    });
+    const collateralForm = { ...this.collateralForm.value, locale: 'en' };
+    this.loanService
+      .createLoanCollateral(loanId, collateralForm)
+      .pipe(
+        takeUntil(this.destroyed),
+        finalize(() => this.setSaving(false)),
+      )
+      .subscribe({
+        next: () => this.router.navigate(['../../loan-collateral'], { relativeTo: this.route }),
+        error: () =>
+          (this.submitError =
+            'The collateral could not be saved. Your details are retained. Please check the account and retry.'),
+      });
   }
-
+  private setSaving(value: boolean): void {
+    this.isSubmitting = value;
+    this.savingChange.emit(value);
+  }
 }

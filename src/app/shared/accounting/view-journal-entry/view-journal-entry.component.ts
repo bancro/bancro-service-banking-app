@@ -8,22 +8,21 @@ import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 @Component({
   selector: 'mifosx-view-journal-entry',
   templateUrl: './view-journal-entry.component.html',
-  styleUrls: ['./view-journal-entry.component.scss']
+  styleUrls: ['./view-journal-entry.component.scss'],
 })
 export class ViewJournalEntryComponent implements OnInit {
-
   existsPaymentDetails = false;
   /**
    * @param {MatDialogRef} dialogRef Component reference to dialog.
    * @param {any} data Provides journal entry.
    */
-  constructor(public dialogRef: MatDialogRef<ViewJournalEntryComponent>,
-              @Inject(MAT_DIALOG_DATA) public data: any) {
-
-    this.existsPaymentDetails = (data.journalEntry.transactionDetails != null && data.journalEntry.transactionDetails.paymentDetails != null);
+  constructor(
+    public dialogRef: MatDialogRef<ViewJournalEntryComponent>,
+    @Inject(MAT_DIALOG_DATA) public data: any,
+  ) {
+    this.data = { ...data, journalEntry: data?.journalEntry || {} };
+    this.existsPaymentDetails = !!this.data.journalEntry.transactionDetails?.paymentDetails;
   }
 
-  ngOnInit() {
-  }
-
+  ngOnInit() {}
 }

@@ -20,7 +20,6 @@ import { confirmPasswordValidator } from './confirm-password.validator';
   styleUrls: ['./reset-password.component.scss']
 })
 export class ResetPasswordComponent implements OnInit {
-
   /** Reset password form group. */
   resetPasswordForm: UntypedFormGroup;
   /** Password input field type. */
@@ -32,8 +31,10 @@ export class ResetPasswordComponent implements OnInit {
    * @param {FormBuilder} formBuilder Form Builder.
    * @param {AuthenticationService} authenticationService Authentication Service.
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private authenticationService: AuthenticationService) {  }
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private authenticationService: AuthenticationService
+  ) {}
 
   /**
    * Creates reset password form.
@@ -51,24 +52,30 @@ export class ResetPasswordComponent implements OnInit {
   resetPassword() {
     this.loading = true;
     this.resetPasswordForm.disable();
-    this.authenticationService.resetPassword(this.resetPasswordForm.value)
-      .pipe(finalize(() => {
-        this.resetPasswordForm.reset();
-        this.resetPasswordForm.markAsPristine();
-        // Angular Material Bug: Validation errors won't get removed on reset.
-        this.resetPasswordForm.enable();
-        this.loading = false;
-      })).subscribe();
+    this.authenticationService
+      .resetPassword(this.resetPasswordForm.value)
+      .pipe(
+        finalize(() => {
+          this.resetPasswordForm.reset();
+          this.resetPasswordForm.markAsPristine();
+          // Angular Material Bug: Validation errors won't get removed on reset.
+          this.resetPasswordForm.enable();
+          this.loading = false;
+        })
+      )
+      .subscribe();
   }
 
   /**
    * Creates reset password form.
    */
   private createResetPasswordForm() {
-    this.resetPasswordForm = this.formBuilder.group({
-      'password': ['', Validators.required],
-      'repeatPassword': ['', Validators.required]
-    }, { validator: confirmPasswordValidator });
+    this.resetPasswordForm = this.formBuilder.group(
+      {
+        password: ['', Validators.required],
+        repeatPassword: ['', Validators.required]
+      },
+      { validator: confirmPasswordValidator }
+    );
   }
-
 }

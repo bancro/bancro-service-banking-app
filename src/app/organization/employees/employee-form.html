@@ -1,0 +1,185 @@
+<section class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION / EMPLOYEE DETAILS</p>
+      <h1>{{title}}<span>.</span></h1>
+      <p class="bc-subtitle">Manage staff identity, office assignment and employment details.</p>
+    </div>
+    <div class="employee-actions">
+      <button type="button" class="bc-button bc-button-secondary" [disabled]="pending||confirming" (click)="back()">
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Employee directory
+      </button>
+      <button
+        type="button"
+        *ngIf="mode!=='create'"
+        class="bc-button bc-button-secondary"
+        [disabled]="pending||confirming||loading||(dirty&&!uncertain&&!notice)"
+        (click)="refresh()"
+      >
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
+      </button>
+      <button type="button" *ngIf="mode==='view'&&canSave" class="bc-button bc-button-primary" (click)="edit()">
+        <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit employee
+      </button>
+    </div>
+  </header>
+  <p role="alert" class="bc-alert" *ngIf="error">{{error}}</p>
+  <p role="status" class="employee-notice" *ngIf="notice">{{notice}}</p>
+  <p role="status" *ngIf="loading">Loading employee…</p>
+  <aside class="employee-notice" *ngIf="guide.showEmployeeForm">
+    <strong>Employee setup</strong>
+    <p>Complete the employee profile, or continue to the working calendar.</p>
+    <button type="button" class="bc-button bc-button-secondary" [disabled]="locked||dirty" (click)="continueSetup()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>Continue setup
+    </button>
+  </aside>
+  <section class="bc-panel" *ngIf="loaded">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>{{mode==='view'?'Employee profile':'Employee information'}}</h2>
+        <p>{{mode==='view'?'Saved staff details':'Required fields are marked with an asterisk.'}}</p>
+      </div>
+      <span *ngIf="mode==='view'" class="bc-status">{{saved.isActive?'Active':'Inactive'}}</span>
+    </div>
+    <dl class="employee-fields" *ngIf="mode==='view'">
+      <div>
+        <dt>First name</dt>
+        <dd>{{saved.firstname}}</dd>
+      </div>
+      <div>
+        <dt>Last name</dt>
+        <dd>{{saved.lastname}}</dd>
+      </div>
+      <div>
+        <dt>Office</dt>
+        <dd>{{employee.officeName}}</dd>
+      </div>
+      <div>
+        <dt>Joined on</dt>
+        <dd>{{saved.joiningDate||'Not recorded'}}</dd>
+      </div>
+      <div>
+        <dt>Mobile number for SMS</dt>
+        <dd>{{saved.mobileNo||'Not assigned'}}</dd>
+      </div>
+      <div>
+        <dt>Loan officer</dt>
+        <dd>{{saved.isLoanOfficer?'Yes':'No'}}</dd>
+      </div>
+    </dl>
+    <form *ngIf="mode!=='view'" (ngSubmit)="review(reviewDialog)" novalidate>
+      <fieldset class="employee-fields" [disabled]="locked||!canSave">
+        <label class="bc-field"
+          >First name *<input
+            class="bc-input"
+            name="firstname"
+            required
+            maxlength="50"
+            [(ngModel)]="draft.firstname"
+            (blur)="touched=true"
+          /><small class="bc-alert" *ngIf="touched&&!normalized.firstname">Enter a first name.</small></label
+        >
+        <label class="bc-field"
+          >Last name *<input
+            class="bc-input"
+            name="lastname"
+            required
+            maxlength="50"
+            [(ngModel)]="draft.lastname"
+            (blur)="touched=true"
+          /><small class="bc-alert" *ngIf="touched&&!normalized.lastname">Enter a last name.</small></label
+        >
+        <label class="bc-field"
+          >Office *<select class="bc-input" name="office" required [(ngModel)]="draft.officeId">
+            <option [ngValue]="null">Choose an office</option>
+            <option *ngFor="let office of offices" [ngValue]="office.id">{{office.name}}</option>
+          </select></label
+        >
+        <label class="bc-field"
+          >Joined on *<input
+            class="bc-input"
+            type="date"
+            name="joiningDate"
+            required
+            [max]="maxDate"
+            [(ngModel)]="draft.joiningDate"
+            (blur)="touched=true"
+          /><small class="bc-alert" *ngIf="touched&&!validDate"
+            >Enter a valid date on or before the business date.</small
+          ></label
+        >
+        <label class="bc-field"
+          >Mobile number for SMS<input
+            class="bc-input"
+            type="tel"
+            name="mobileNo"
+            maxlength="50"
+            [(ngModel)]="draft.mobileNo"
+          /><small>Optional contact number for staff notifications.</small></label
+        >
+        <div>
+          <label class="employee-check"
+            ><input type="checkbox" name="isLoanOfficer" [(ngModel)]="draft.isLoanOfficer" />Loan officer</label
+          ><label class="employee-check"
+            ><input type="checkbox" name="isActive" [(ngModel)]="draft.isActive" />Active employee</label
+          >
+        </div>
+      </fieldset>
+      <div class="employee-footer">
+        <p *ngIf="!canSave">You have read-only access to this employee profile.</p>
+        <div class="employee-actions">
+          <button type="button" class="bc-button bc-button-secondary" [disabled]="locked||!dirty" (click)="discard()">
+            <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon>Discard changes</button
+          ><button type="submit" class="bc-button bc-button-primary" [disabled]="locked||!canSave||!valid||!dirty">
+            <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Review employee
+          </button>
+        </div>
+      </div>
+    </form>
+  </section>
+  <mifosx-record-data-forms
+    *ngIf="mode==='view'&&loaded"
+    [entityId]="employee.id"
+    entityType="staff"
+    applicationTable="m_staff"
+  ></mifosx-record-data-forms>
+</section>
+<ng-template #reviewDialog
+  ><div class="employee-dialog">
+    <h2>Review employee details</h2>
+    <dl class="employee-fields">
+      <div>
+        <dt>Employee name</dt>
+        <dd>{{normalized.firstname}} {{normalized.lastname}}</dd>
+      </div>
+      <div>
+        <dt>Office</dt>
+        <dd>{{officeLabel(draft.officeId)}}</dd>
+      </div>
+      <div>
+        <dt>Joined on</dt>
+        <dd>{{draft.joiningDate}}</dd>
+      </div>
+      <div>
+        <dt>Mobile number for SMS</dt>
+        <dd>{{normalized.mobileNo||'Not assigned'}}</dd>
+      </div>
+      <div>
+        <dt>Loan officer</dt>
+        <dd>{{draft.isLoanOfficer?'Yes':'No'}}</dd>
+      </div>
+      <div>
+        <dt>Status</dt>
+        <dd>{{draft.isActive?'Active':'Inactive'}}</dd>
+      </div>
+    </dl>
+    <p *ngIf="mode==='edit'&&draft.officeId!==saved.officeId">This change reassigns the employee to another office.</p>
+    <div class="employee-footer">
+      <button type="button" class="bc-button bc-button-secondary" (click)="closeReview(false)">
+        <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Keep editing</button
+      ><button type="button" class="bc-button bc-button-primary" (click)="closeReview(true)">
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{mode==='create'?'Create employee':'Save changes'}}
+      </button>
+    </div>
+  </div></ng-template
+>

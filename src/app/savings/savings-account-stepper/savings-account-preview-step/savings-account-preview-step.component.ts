@@ -10,6 +10,8 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
   styleUrls: ['./savings-account-preview-step.component.scss']
 })
 export class SavingsAccountPreviewStepComponent {
+  @Input() submissionDisabled = false;
+
 
   /** Savings Account Product Template */
   @Input() savingsAccountProductTemplate: any;
@@ -19,6 +21,9 @@ export class SavingsAccountPreviewStepComponent {
   @Input() savingsAccountTermsForm: any;
   /** Savings Account */
   @Input() savingsAccount: any;
+
+  /** Return to the caller's existing profile or account without saving. */
+  @Input() cancelRoute: any[] = ['../'];
 
   /** Display columns for charges table */
   chargesDisplayedColumns: string[] = ['name', 'chargeCalculationType', 'amount', 'chargeTimeType', 'date', 'repaymentsEvery'];

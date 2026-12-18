@@ -1,0 +1,61 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.records-dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 0 18px;
+  border-bottom: 1px solid var(--bancro-line);
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--bancro-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+}
+
+.records-dialog-heading h2.mat-dialog-title {
+  padding: 0;
+  border: 0;
+  background: none;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.records-grid {
+  overflow: auto;
+}
+
+.records-state {
+  padding: 24px;
+  text-align: center;
+  color: var(--bancro-muted);
+  font-size: 13px;
+}
+
+.amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+table {
+  white-space: nowrap;
+}
+
+mat-dialog-content {
+  padding: 0;
+  margin: 0 -24px;
+}
+
+mat-dialog-actions {
+  padding: 16px 0 0;
+  margin-bottom: 0;
+  min-height: 0;
+}

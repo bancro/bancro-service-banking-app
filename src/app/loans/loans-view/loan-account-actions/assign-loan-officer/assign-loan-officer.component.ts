@@ -56,12 +56,13 @@ export class AssignLoanOfficerComponent implements OnInit {
   createassignOfficerForm() {
     this.assignOfficerForm = this.formBuilder.group({
       'toLoanOfficerId': ['', Validators.required],
-      'assignmentDate': [new Date(), Validators.required]
+      'assignmentDate': [this.settingsService.businessDate, Validators.required]
     });
   }
 
   submit() {
-    const assignOfficerFormData = this.assignOfficerForm.value;
+    if (this.assignOfficerForm.invalid) { this.assignOfficerForm.markAllAsTouched(); return; }
+    const assignOfficerFormData = { ...this.assignOfficerForm.value };
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const assignmentDate = this.assignOfficerForm.value.assignmentDate;

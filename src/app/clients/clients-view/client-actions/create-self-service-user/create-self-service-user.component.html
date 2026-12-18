@@ -53,7 +53,7 @@
                             Override Password Expire Policy ?
                         </mat-checkbox>
     
-                        <i class="fa fa-question-circle fa fa-align-left" title="Determines if passwords do not expire for this user even if global configuration for password expiry is enabled"></i>
+                        <mifosx-bancro-icon aria-hidden="true" icon="question-circle" title="Determines if passwords do not expire for this user even if global configuration for password expiry is enabled"></mifosx-bancro-icon>
 
                     </div>
 
@@ -84,9 +84,9 @@
                 </div>
         
                 <mat-card-actions fxLayoutGap="5px" fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center">
-                  <button type="button" mat-raised-button [routerLink]="['../../']">Cancel</button>
-                  <button mat-raised-button color="primary" [disabled]="!createSelfServiceForm.valid">Activate Self Service User</button>
-                  <i class="fa fa-question-circle fa-2x" title="Activate Self Service User Help"></i>
+                  <button type="button" mat-raised-button [routerLink]="['../../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+                  <button mat-raised-button color="primary" [disabled]="!createSelfServiceForm.valid"><mifosx-bancro-icon icon="users"></mifosx-bancro-icon> Activate Self Service User</button>
+                  <mifosx-bancro-icon aria-hidden="true" icon="question-circle" title="Activate Self Service User Help"></mifosx-bancro-icon>
                 </mat-card-actions>
         
             </mat-card-content>
