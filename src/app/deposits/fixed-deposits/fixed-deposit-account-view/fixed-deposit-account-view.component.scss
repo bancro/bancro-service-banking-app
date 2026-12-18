@@ -325,13 +325,34 @@ dd {
   align-items: start;
   overflow-wrap: anywhere;
 
-  strong { text-align: right; padding-right: 8px; }
+  strong {
+    text-align: right;
+    padding-right: 8px;
+  }
+
   small { font-size: inherit; }
 }
 
-.fd-rate-schedule-title { font-weight: 600; text-align: left; }
-.fd-date-help { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; color: #625873; }
-.fd-rate-schedule-help { text-align: left; font-size: 12px; color: #625873; margin: 6px 0 12px; }
+.fd-rate-schedule-title {
+  font-weight: 600;
+  text-align: left;
+}
+
+.fd-date-help {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  color: #625873;
+}
+
+.fd-rate-schedule-help {
+  text-align: left;
+  font-size: 12px;
+  color: #625873;
+  margin: 6px 0 12px;
+}
+
 .fd-rate-schedule-heading {
   font-size: 12px;
   font-weight: 600;
