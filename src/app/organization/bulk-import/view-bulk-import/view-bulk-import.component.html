@@ -14,6 +14,7 @@
     <li><span>2</span>Complete and upload</li>
     <li><span>3</span>Review the results</li>
   </ol>
+  <p *ngIf="bulkImport.name === 'Clients'" class="import-guidance"><a class="bc-button bc-button-secondary" routerLink="/data-import/clients"><mifosx-bancro-icon icon="users"></mifosx-bancro-icon>Import clients with custom forms and independent approval</a></p>
   <p *ngIf="bulkImport.name === 'Users'" class="import-guidance" role="note">
     Without email delivery, choose False in the Email password column. After import, open each person in Users and
     choose Change Password before their first sign-in. Passwords never appear in the spreadsheet. Choose True only when
