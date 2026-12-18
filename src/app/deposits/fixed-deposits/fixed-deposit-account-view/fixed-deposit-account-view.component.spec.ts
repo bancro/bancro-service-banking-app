@@ -62,6 +62,14 @@ describe('Fixed-deposit account overview', () => {
       ],
     }).compileComponents();
   });
+  it('uses the schedule effective-from date instead of a legacy event date', () => {
+    render();
+    expect(fixture.componentInstance.resolveRateEffectiveDateText({ effectiveFromDate: '2026-12-15', effectiveDate: '2026-12-13' })).toBe('2026-12-15');
+  });
+  it('does not substitute record creation time for an unknown effective date', () => {
+    render();
+    expect(fixture.componentInstance.resolveRateEffectiveDateText({ createdDate: '2026-12-13' })).toBeNull();
+  });
   function render() {
     fixture = TestBed.createComponent(FixedDepositAccountViewComponent);
     fixture.detectChanges();

@@ -501,7 +501,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
     }
 
     return (
-      row.effectiveDate ?? row.effectiveFromDate ?? row.effective_from_date ?? row.startDate ?? row.createdDate ?? null
+      row.effectiveFromDate ?? row.effective_from_date ?? row.effectiveDate ?? row.startDate ?? null
     );
   }
 

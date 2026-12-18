@@ -97,7 +97,7 @@
                 </td>
               </tr>
               <tr>
-                <td>Maturity Date</td>
+                <td>Maturity date <small class="fd-date-help">Investment end date</small></td>
                 <td>
                   {{
                     fixedDepositsAccountData.maturityDate ? (fixedDepositsAccountData.maturityDate | dateFormat) : "N/A"
@@ -136,10 +136,14 @@
                 <td>{{ displayOriginalInterestRate }}%</td>
               </tr>
               <tr *ngIf="bancroRateChanges.length">
-                <td>Effective rate schedule</td>
-                <td>
+                <td colspan="2">
+                  <div class="fd-rate-schedule-title">Effective rate schedule</div>
+                  <p class="fd-rate-schedule-help">Effective from is when the rate starts applying. It is separate from the maturity date shown above.</p>
+                  <div class="bancro-rate-change-row fd-rate-schedule-heading" aria-hidden="true">
+                    <span>Effective from</span><span>Annual rate</span><span>Reason</span>
+                  </div>
                   <div class="bancro-rate-change-row" *ngFor="let rateChange of bancroRateChanges">
-                    <span>{{ resolveRateEffectiveDateText(rateChange) || "Effective date not set" }}</span>
+                    <span>{{ resolveRateEffectiveDateText(rateChange) ? (resolveRateEffectiveDateText(rateChange) | dateFormat) : "Effective date not recorded" }}</span>
                     <strong>{{ resolveRateValue(rateChange) }}%</strong>
                     <small>{{ rateChange.reason || "Reason not recorded" }}</small>
                   </div>
