@@ -26,7 +26,7 @@
         </header>
         <div class="date-content" *ngIf="editing !== date.key">
           <p class="confirmed-date">
-            <mifosx-bancro-icon icon="calendar"></mifosx-bancro-icon>{{ confirmedDates[date.key] || 'Unavailable' }}
+            <mifosx-bancro-icon icon="calendar"></mifosx-bancro-icon>{{ confirmedDates[date.key] || 'Not set' }}
           </p>
           <span class="date-format">Year · month · day</span>
         </div>
@@ -48,7 +48,7 @@
             [disabled]="pending || loading || !!error || !!editing"
             (click)="edit(date.key)"
           >
-            <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit {{ date.label.toLowerCase() }}
+            <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>{{ confirmedDates[date.key] ? 'Edit' : 'Set' }} {{ date.label.toLowerCase() }}
           </button>
           <ng-container *ngIf="editing === date.key"
             ><button type="button" class="bc-button bc-button-secondary" (click)="cancel()" [disabled]="pending">

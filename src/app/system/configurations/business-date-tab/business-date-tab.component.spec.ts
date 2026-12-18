@@ -155,7 +155,17 @@ describe('Business and COB date controls', () => {
     service.getBusinessDates.and.returnValue(of([]));
     component.refresh();
     expect(component.confirmedDates.businessDate).toBe('');
-    expect(component.error).toContain('unavailable');
+    expect(component.error).toBe('');
+    expect(component.notice).toContain('not been initialised');
+    component.edit('businessDate');
+    expect(component.editing).toBe('businessDate');
+    expect(component.businessDateForm.value.businessDate).toBe('');
+    component.businessDateForm.patchValue({businessDate: '2026-01-01'});
+    component.submit();
+    expect(dialog.open.calls.mostRecent().args[1].data.dialogContext).toContain('Set the initial business date to 2026-01-01');
+    expect(service.updateBusinessDate).not.toHaveBeenCalled();
+    confirm.next({confirm: true});
+    expect(service.updateBusinessDate).toHaveBeenCalledWith({type: 'BUSINESS_DATE', date: '2026-01-01', dateFormat: 'yyyy-MM-dd', locale: 'en'});
   });
   it('handles a disabled configuration and disposes pending confirmations on destruction', () => {
     component.edit('businessDate');
