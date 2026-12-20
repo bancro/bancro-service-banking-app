@@ -110,7 +110,8 @@
             ><th mat-header-cell *matHeaderCellDef>Status</th>
             <td mat-cell *matCellDef="let p">
               <span class="bc-status-chip" [attr.data-status]="p.status">{{ p.status }}</span
-              ><br /><small *ngIf="p.approvalStatus && p.approvalStatus !== 'NOT_REQUIRED'"
+              ><br /><small *ngIf="p.channel === 'MOBILE_NIP'">Customer confirmed · NIP simulator</small
+              ><small *ngIf="p.approvalStatus && p.approvalStatus !== 'NOT_REQUIRED' && p.channel !== 'MOBILE_NIP'"
                 >Approval: {{ p.approvalStatus }}</small
               ><br /><small *ngIf="p.riskStatus && p.riskStatus !== 'CLEAR'">Risk: {{ p.riskStatus }}</small>
             </td></ng-container
@@ -136,7 +137,7 @@
               <button
                 mat-button
                 type="button"
-                *ngIf="p.approvalStatus && p.approvalStatus !== 'NOT_REQUIRED' && p.channel !== 'TELLER'"
+                *ngIf="p.approvalStatus && p.approvalStatus !== 'NOT_REQUIRED' && p.channel !== 'TELLER' && p.channel !== 'MOBILE_NIP'"
                 (click)="openApproval(p, approvalReview)"
                 [attr.aria-label]="'Review approval for ' + p.transactionReference"
               >
@@ -192,7 +193,7 @@
                       <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon>Request reversal
                     </button>
                   </div>
-                  <div *ngIf="(p.rail === 'NIP' || p.rail === 'NPS') && !p.coreDebitTransactionId" class="actions">
+                  <div *ngIf="(p.rail === 'NIP' || p.rail === 'NPS') && (!p.coreDebitTransactionId || p.channel === 'MOBILE_NIP')" class="actions">
                     <button
                       mat-menu-item
                       *ngIf="p.approvalStatus === 'APPROVED' && p.status === 'CREATED'"
@@ -224,7 +225,7 @@
                       <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>Preview ISO 20022
                     </button>
                   </div>
-                  <span *ngIf="(p.rail === 'NIP' || p.rail === 'NPS') && p.coreDebitTransactionId"
+                  <span *ngIf="(p.rail === 'NIP' || p.rail === 'NPS') && p.coreDebitTransactionId && p.channel !== 'MOBILE_NIP'"
                     ><small>Managed by originating channel</small></span
                   >
                 </mat-menu>

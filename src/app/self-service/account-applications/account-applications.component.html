@@ -1,0 +1,82 @@
+<section class="bc-page">
+  <header class="bc-page-header"><div>
+    <span class="eyebrow">Self service / Maker-checker</span>
+    <h1>Account applications<span>.</span></h1>
+    <p>Review account applications and previously queued transfers. New recurring-deposit contributions and customer-authorised payments post directly and do not enter this approval queue.</p>
+  </div><a class="bc-button bc-button-secondary" routerLink="../task-management">
+    <mifosx-bancro-icon icon="users"></mifosx-bancro-icon>Customer-access tasks</a></header>
+  <p *ngIf="error" class="bc-feedback error" role="alert">{{ error }}</p>
+  <p *ngIf="notice" class="bc-feedback" role="status">{{ notice }}</p>
+  <section class="bc-panel">
+    <div class="bc-panel-heading"><div><h2>Awaiting review</h2>
+      <p>Your office and checker permissions determine which requests appear.</p></div>
+      <form class="task-filters" (ngSubmit)="load(true)">
+        <label class="bc-admin-filter">Request type
+          <select name="type" [(ngModel)]="type" (ngModelChange)="load(true)" [disabled]="pending">
+            <option *ngFor="let item of allowedTypes" [value]="item.code">{{ item.label }}</option>
+          </select></label>
+        <label class="bc-admin-filter">Search applications
+          <input name="search" [(ngModel)]="search" maxlength="200" aria-label="Search account applications" placeholder="Reference, maker or office" /></label>
+        <button class="bc-button bc-button-secondary" type="submit" [disabled]="loading || pending">
+          <mifosx-bancro-icon icon="search"></mifosx-bancro-icon>Search</button>
+        <button class="bc-button bc-button-quiet" type="button" (click)="load()" [disabled]="loading || pending">
+          <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh</button>
+      </form>
+    </div>
+    <div class="table-scroll"><table class="bc-table"><thead><tr>
+      <th>Application</th><th>Customer / account</th><th>Submitted by</th><th>Office / date</th><th>Status</th><th>Action</th>
+    </tr></thead><tbody>
+      <tr *ngFor="let row of rows">
+        <td><strong>Request #{{ row.id }}</strong><small class="record-secondary">{{ row.entity === 'ACCOUNTTRANSFER' ? (isContribution(row) ? 'Recurring-deposit contribution' : 'Internal transfer') : row.action === 'CREATE' ? 'Create application' : 'Approve application' }}</small></td>
+        <td *ngIf="row.entity === 'ACCOUNTTRANSFER'">{{ row.changes.destinationName || ('Customer ' + row.changes.toClientId) }}
+          <small class="record-secondary">{{ row.changes.destinationAccountNumber || row.changes.toAccountId }} · {{ row.changes.currencyCode }} {{ row.changes.transferAmount | number:'1.2-2' }}</small></td>
+        <td *ngIf="row.entity !== 'ACCOUNTTRANSFER'">{{ row.changes.fullname || ((row.changes.firstname || '') + ' ' + (row.changes.lastname || '')).trim() || ('Customer ' + (row.changes.clientId || '—')) }}
+          <small class="record-secondary">Product {{ row.changes.productId || '—' }} · Account {{ row.changes.accountNo || row.resourceId || 'Not created' }}</small></td>
+        <td>{{ row.maker || '—' }}</td><td>{{ row.office || '—' }}<small class="record-secondary">{{ row.submitted ? (row.submitted | date:'dd MMM yyyy, HH:mm') : '—' }}</small></td>
+        <td><span class="task-badge">{{ row.canDecide ? 'Pending review' : 'Another reviewer needed' }}</span></td>
+        <td><button type="button" class="bc-button bc-button-secondary" (click)="review(row)">
+          <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>Review</button></td>
+      </tr>
+      <tr *ngIf="!rows.length"><td colspan="6" class="bc-state">{{ loading ? 'Loading applications…' : error ? 'Applications are unavailable.' : 'No pending commands match your access and search.' }}</td></tr>
+    </tbody></table></div>
+    <footer class="task-footer"><span>{{ firstRow }}–{{ lastRow }} of {{ total }} requests</span><div>
+      <label>Rows per page <select aria-label="Rows per page" [(ngModel)]="pageSize" (ngModelChange)="load(true)" [disabled]="pending || loading">
+        <option [ngValue]="10">10</option><option [ngValue]="25">25</option><option [ngValue]="50">50</option></select></label>
+      <button type="button" class="bc-button bc-button-quiet" aria-label="Previous page" (click)="move(-1)" [disabled]="loading || pending || page === 0"><mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button>
+      <button type="button" class="bc-button bc-button-quiet" aria-label="Next page" (click)="move(1)" [disabled]="loading || pending || lastRow >= total"><mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon></button>
+    </div></footer>
+  </section>
+  <p class="bc-feedback">Approving a queued transfer or contribution moves funds between the selected accounts. Approving account creation does not automatically activate it or disburse a loan.</p>
+</section>
+<ng-template #reviewDialog><section class="bc-panel task-review" *ngIf="selected">
+  <div class="bc-panel-heading"><div><h2>{{ selected.entity === 'ACCOUNTTRANSFER' ? (isContribution(selected) ? 'Review recurring-deposit contribution' : 'Review internal transfer') : 'Review account application' }}</h2><p>Request #{{ selected.id }} · {{ selected.action }}</p></div></div>
+  <div class="review-content">
+    <p>Submitted by <strong>{{ selected.maker || '—' }}</strong> · {{ selected.office || 'Office unavailable' }}</p>
+    <div *ngIf="selected.missingKycRequirements?.length" class="bc-feedback error" role="alert">
+      <strong>Required KYC evidence is missing</strong>
+      <ul><li *ngFor="let requirement of selected.missingKycRequirements">{{ requirement }}</li></ul>
+      <p>Update the customer's KYC records, then refresh this review. You can return the application for correction or reject it.</p>
+    </div>
+    <p *ngIf="selected.entity === 'SHAREACCOUNT'" class="bc-feedback">The linked savings account receives dividends. This command does not debit that account. Creating the share application records the product's configured accounting entries; verify the share purchase payment separately before normal approval and activation.</p>
+    <p *ngIf="selected.entity === 'FIXEDDEPOSITACCOUNT' && selected.changes?.fundingSavingsAccountId" class="bc-feedback">The selected savings account funds this deposit when staff activate it. This review does not debit or reserve money; activation checks the available balance again.</p>
+    <p *ngIf="selected.entity === 'ACCOUNTTRANSFER' && !isContribution(selected)" class="bc-feedback">Confirm the recipient, transfer fee and total source debit. The destination receives the transfer amount; fees are charged to the source. Approval rechecks balances, fees and access.</p>
+    <p *ngIf="isContribution(selected)" class="bc-feedback">This previously queued contribution debits the customer’s savings account and credits their recurring deposit. Approval also updates the deposit instalment schedule. New contributions are authorised by the customer and post directly.</p>
+    <dl class="task-changes"><div *ngFor="let key of changeKeys"><dt>{{ labels[key] }}</dt><dd>{{ ['principal', 'depositAmount', 'mandatoryRecommendedDepositAmount', 'unitPrice', 'purchaseAmount', 'transferAmount', 'transferFee', 'totalDebitAmount'].includes(key) ? (selected.changes[key] | number:'1.2-6') : displayChange(key) }}</dd></div></dl>
+    <p *ngIf="!changeKeys.length">No summary fields were included in this command.</p>
+    <p *ngIf="!selected.canDecide" class="bc-feedback">A different authorized checker must review this request.</p>
+    <div *ngIf="canCorrect" class="correction-reason">
+      <label for="savings-correction-note">Reason for correction</label>
+      <textarea id="savings-correction-note" [(ngModel)]="correctionNote" rows="3" maxlength="1000" [disabled]="pending"
+        aria-describedby="savings-correction-help" placeholder="Explain what the customer needs to correct."></textarea>
+      <p id="savings-correction-help">Use 10–1000 characters. Returning a request preserves its history and does not create an account.</p>
+    </div>
+    <p *ngIf="decisionError" class="bc-feedback error" role="alert">{{ decisionError }}</p>
+  </div>
+  <footer class="bc-form-actions">
+    <button type="button" class="bc-button bc-button-secondary" (click)="close()" [disabled]="pending"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button>
+    <button *ngIf="canCorrect" type="button" class="bc-button bc-button-secondary" (click)="requestCorrection()"
+      [disabled]="pending || !!decisionError || correctionNote.trim().length < 10"><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Return for correction</button>
+    <button type="button" class="bc-button bc-button-secondary" (click)="decide('reject')" [disabled]="pending || !selected.canDecide || !!decisionError"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Reject</button>
+    <button type="button" class="bc-button bc-button-primary" (click)="decide('approve')" [disabled]="pending || !selected.canDecide || !!decisionError || selected.missingKycRequirements?.length"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Submitting…' : selected.entity === 'ACCOUNTTRANSFER' ? (isContribution(selected) ? 'Approve contribution' : 'Approve transfer') : 'Approve application' }}</button>
+  </footer>
+</section></ng-template>

@@ -1,0 +1,35 @@
+.refund-form {
+  padding: 0 24px 24px;
+  display: grid;
+  gap: 16px;
+}
+
+.refund-form label,
+.task-filters label {
+  display: grid;
+  gap: 8px;
+}
+
+input,
+textarea,
+select {
+  padding: 12px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 10px;
+  background: white;
+  font: inherit;
+  color: inherit;
+}
+
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.refund-form > button {
+  justify-self: end;
+}
+
+td {
+  overflow-wrap: anywhere;
+}

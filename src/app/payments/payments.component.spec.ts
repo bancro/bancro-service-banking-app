@@ -65,6 +65,14 @@ describe('Payments workspace and request dialog', () => {
     page.next({ totalFilteredRecords: total, pageItems: [] });
     fixture.detectChanges();
   }
+  it('shows customer-confirmed NIP payments without an approval button', () => {
+    page.next({totalFilteredRecords: 1, pageItems: [{id: 'mobile-1', transactionReference: 'MOBILE-1', rail: 'NIP',
+      channel: 'MOBILE_NIP', approvalStatus: 'CUSTOMER_AUTHORIZED', status: 'SUCCESS', amount: 125.5,
+      currencyCode: 'NGN', coreDebitTransactionId: 101, destinationName: 'Synthetic beneficiary'}]});
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Customer confirmed · NIP simulator');
+    expect(fixture.nativeElement.querySelector('[aria-label="Review approval for MOBILE-1"]')).toBeNull();
+  });
   function validRequest() {
     component.form.patchValue({
       destinationAccount: '1234567890',

@@ -1,0 +1,71 @@
+<section class="bc-page">
+  <header class="bc-page-header"><div><span class="eyebrow">Self service / Customer onboarding</span><h1>Digital onboarding<span>.</span></h1><p>Review applicants, check their evidence and complete approved customer access.</p></div><div class="bc-page-actions"><a *ngIf="has('READ_CONFIGURATION') || has('ALL_FUNCTIONS_READ')" class="bc-button bc-button-secondary" routerLink="../payment-policies">Payment policies</a><a *ngIf="has('READ_BANCRO_PAYMENT')" class="bc-button bc-button-secondary" routerLink="../scheduled-payments">Scheduled payments</a><a class="bc-button bc-button-secondary" routerLink="../customer-kyc">Customer KYC validation</a></div></header>
+  <p *ngIf="error" class="bc-feedback error" role="alert">{{ error }}</p><p *ngIf="notice" class="bc-feedback" role="status">{{ notice }}</p>
+  <section class="bc-panel">
+    <div class="bc-panel-heading"><h2>Applications</h2><div class="task-filters">
+      <label class="bc-admin-filter">Review status<select [(ngModel)]="status" (ngModelChange)="load(true)" [disabled]="pending"><option *ngFor="let item of statuses" [value]="item.value">{{ item.label }}</option></select></label>
+      <button type="button" class="bc-button bc-button-secondary" (click)="load()" [disabled]="loading || pending"><mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh</button>
+    </div></div>
+    <div class="table-scroll"><table class="bc-table"><thead><tr><th>Application reference</th><th>Submitted</th><th>Status</th><th>Office</th><th>Action</th></tr></thead><tbody>
+      <tr *ngFor="let row of rows"><td>{{ row.applicationId }}</td><td>{{ row.submittedAt * 1000 | date:'dd MMM yyyy, HH:mm' }}</td><td><span class="task-badge">{{ label(row.status) }}</span></td><td>{{ row.officeId }}</td><td><button type="button" class="bc-button bc-button-secondary" (click)="review(row.applicationId)" [disabled]="pending"><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>Review</button></td></tr>
+      <tr *ngIf="!rows.length"><td colspan="5" class="bc-state">{{ loading ? 'Loading applicationsâ€¦' : error ? 'Applications are unavailable.' : 'No applications match this status and your office access.' }}</td></tr>
+    </tbody></table></div>
+    <footer class="task-footer"><span>{{ total ? page * pageSize + 1 : 0 }}â€“{{ lastRow }} of {{ total }}</span><div>
+      <button type="button" class="bc-button bc-button-quiet" aria-label="Previous page" (click)="move(-1)" [disabled]="page === 0 || pending || loading"><mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button>
+      <button type="button" class="bc-button bc-button-quiet" aria-label="Next page" (click)="move(1)" [disabled]="lastRow >= total || pending || loading"><mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon></button>
+    </div></footer>
+  </section>
+  <section *ngIf="selectedId" class="bc-panel" aria-live="polite">
+    <div class="bc-panel-heading"><div><h2>{{ title }}</h2><p>{{ selectedId }}</p></div><div class="task-filters">
+      <button class="bc-button bc-button-secondary" type="button" (click)="review(selectedId)" [disabled]="pending || reviewing"><mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh review</button>
+      <button class="bc-button bc-button-quiet" type="button" (click)="close()" [disabled]="pending"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Close</button>
+    </div></div>
+    <div class="review-content"><p *ngIf="reviewing">Loading reviewâ€¦</p><p *ngIf="reviewError" class="bc-feedback error" role="alert">{{ reviewError }}</p>
+      <ng-container *ngIf="detail">
+        <div class="review-stages"><div><span>Application</span><strong>{{ label(detail.status) }}</strong></div><div><span>Customer</span><strong>{{ existingLink?.status === 'APPROVED' ? 'Existing customer linked' : label(activation?.state) }}</strong></div><div><span>Mobile login</span><strong>{{ mobile ? label(mobile.status) : 'User access permission required' }}</strong></div></div>
+        <h3>Applicant details</h3><dl class="task-changes"><div *ngFor="let key of profileKeys"><dt>{{ profileLabels[key] }}</dt><dd>{{ detail.draft.profile[key] || 'â€”' }}</dd></div></dl>
+        <h3>Submitted evidence</h3><p>Check the content and authenticity of each document before approving the customer.</p>
+        <div class="task-filters"><button *ngFor="let doc of detail.documents" type="button" class="bc-button bc-button-secondary" (click)="image(doc.documentTypeId)" [disabled]="pending || imageLoading"><mifosx-bancro-icon icon="image"></mifosx-bancro-icon>{{ doc.typeName || ('Document ' + doc.documentTypeId) }}</button><span *ngIf="!detail.documents?.length">No images submitted.</span></div>
+        <p *ngIf="imageLoading">Loading documentâ€¦</p><div class="evidence-preview" *ngIf="imageUrl"><img *ngIf="!documentIsPdf" [src]="imageUrl" alt="Submitted applicant evidence" /><div *ngIf="documentIsPdf"><p>PDF evidence is ready. Open it to review every page before making a decision.</p><a class="bc-button bc-button-secondary" [href]="imageUrl" target="_blank" rel="noopener noreferrer"><mifosx-bancro-icon icon="file"></mifosx-bancro-icon>Open PDF preview</a></div><button type="button" class="bc-button bc-button-quiet" (click)="clearImage()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Close document</button></div>
+        <ng-container *ngIf="detail.status === 'SUBMITTED'">
+          <ul *ngIf="detail.reviewChecks?.blockers?.length" class="bc-feedback"><li *ngFor="let blocker of detail.reviewChecks.blockers">{{ blocker.message }}</li></ul>
+          <label class="review-note">Review note<textarea [(ngModel)]="note" maxlength="1000" rows="3" placeholder="Record your review or explain what the applicant must correct." [disabled]="pending"></textarea><small>At least 10 characters. Your note is retained if the request cannot be confirmed.</small></label>
+          <div class="bc-form-actions" *ngIf="has('CREATE_CLIENT_CHECKER')">
+            <button type="button" class="bc-button bc-button-secondary" (click)="decide('requestCorrection')" [disabled]="!canDecide || !noteValid"><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Request correction</button>
+            <button type="button" class="bc-button bc-button-secondary" (click)="decide('reject')" [disabled]="!canDecide || !noteValid"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Reject</button>
+            <button *ngIf="has('CREATE_CLIENT')" type="button" class="bc-button bc-button-primary" (click)="decide('approve')" [disabled]="!canDecide || !noteValid || !detail.reviewChecks?.currentRequirementsSatisfied || linkPending || existingLink?.status === 'APPROVED'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Approve customer creation</button>
+          </div>
+        </ng-container>
+        <section class="existing-link" *ngIf="canReviewLink && detail.status === 'SUBMITTED'">
+          <h3>Link an existing customer</h3>
+          <p>Use an existing Active individual in this office when the verified identity matches. A different staff member must approve the link. Existing passwords and authenticators are never replaced.</p>
+          <p *ngIf="linkError" role="alert" class="bc-feedback error">{{ linkError }}</p>
+          <p *ngIf="existingLink?.clientId" class="bc-feedback">Customer {{ existingLink.clientId }} Â· {{ existingLink.status === 'APPROVED' ? 'Link approved' : existingLink.status === 'PENDING' ? 'Awaiting independent review' : 'Link rejected' }}</p>
+          <ng-container *ngIf="has('CREATE_USER') && !linkPending && existingLink?.status !== 'APPROVED'">
+            <div class="task-filters"><label class="bc-admin-filter">Find customer by name<input type="search" [(ngModel)]="customerQuery" (keyup.enter)="searchCustomers()" [disabled]="pending" placeholder="Enter at least two characters" /></label>
+              <button type="button" class="bc-button bc-button-secondary" (click)="searchCustomers()" [disabled]="!canDecide || searchingCustomers || customerQuery.trim().length < 2"><mifosx-bancro-icon icon="search"></mifosx-bancro-icon>Search customers</button></div>
+            <p *ngIf="searchingCustomers">Searching your office's customersâ€¦</p>
+            <mifosx-account-select *ngIf="customerChoices.length" label="Existing customer" placeholder="Search the matching names or account numbers" [(ngModel)]="selectedCustomerId" [disabled]="pending">
+              <mifosx-account-option *ngFor="let customer of customerChoices" [value]="customer.id" [code]="customer.accountNo">{{ customer.displayName }} Â· {{ customer.accountNo }} Â· Client {{ customer.id }}</mifosx-account-option>
+            </mifosx-account-select>
+            <small>Up to 30 matches are shown. Refine the name if the customer is not listed.</small>
+            <div class="bc-form-actions"><button class="bc-button bc-button-primary" type="button" (click)="link('propose')" [disabled]="!canDecide || !noteValid || !selectedCustomerId"><mifosx-bancro-icon icon="user"></mifosx-bancro-icon>Propose customer link</button></div>
+          </ng-container>
+          <div class="bc-form-actions" *ngIf="linkPending"><button type="button" class="bc-button bc-button-secondary" (click)="link('reject')" [disabled]="!canDecideLink"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Reject link</button><button type="button" class="bc-button bc-button-primary" (click)="link('approve')" [disabled]="!canDecideLink"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Approve customer link</button></div>
+          <p *ngIf="linkPending && !canDecideLink">A different authorised checker must review the selected customer and enter a review note.</p>
+        </section>
+        <p *ngIf="approval?.status === 'CORE_APPROVAL_PENDING'" class="bc-feedback">Customer creation is awaiting an independent core checker. Review the request in Account applications before continuing here.</p>
+        <ng-container *ngIf="approval?.clientId || existingLink?.status === 'APPROVED'">
+          <h3>Complete approved onboarding</h3><p *ngIf="activation?.missingRequirements?.length" class="bc-feedback">{{ activation.missingRequirements.join(' Â· ') }}</p>
+          <div class="task-filters">
+            <button *ngIf="has('CREATE_DOCUMENT') && has('CREATE_CLIENT_CHECKER') && !activation?.customerActive" type="button" class="bc-button bc-button-secondary" (click)="decide('evidence')" [disabled]="!canDecide"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon>Attach reviewed evidence</button>
+            <ng-container *ngIf="has('ACTIVATE_CLIENT') && activation?.state === 'READY_FOR_STAFF_ACTIVATION'"><label class="bc-admin-filter">Activation date<input type="date" [(ngModel)]="activationDate" [disabled]="pending" /></label><button type="button" class="bc-button bc-button-primary" (click)="decide('activate')" [disabled]="!canDecide || !activationDate"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Activate customer</button></ng-container>
+            <button *ngIf="has('CREATE_USER') && has('READ_USER') && has('CREATE_CLIENT_CHECKER') && (activation?.customerActive || existingLink?.status === 'APPROVED') && mobile?.status !== 'LOGIN_PROVISIONED'" type="button" class="bc-button bc-button-primary" (click)="decide('mobile')" [disabled]="!canDecide"><mifosx-bancro-icon icon="user"></mifosx-bancro-icon>Complete mobile login</button>
+          </div>
+          <p *ngIf="mobile?.status === 'CORE_APPROVAL_PENDING'" class="bc-feedback">User creation is awaiting the core checker. Complete that review before finishing mobile login setup.</p>
+          <p *ngIf="mobile?.status === 'LOGIN_PROVISIONED'" class="bc-feedback">Login ready: {{ mobile.username }}. The customer keeps their password and authenticator and must sign in again. Financial accounts require separate applications.</p>
+        </ng-container>
+      </ng-container>
+    </div>
+  </section>
+</section>
