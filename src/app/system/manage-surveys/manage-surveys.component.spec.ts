@@ -1,3 +1,4 @@
+import { SharedModule } from 'app/shared/shared.module';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ManageSurveysComponent } from './manage-surveys.component';
@@ -8,6 +9,9 @@ describe('SurveysComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      imports: [SharedModule],
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
       declarations: [ ManageSurveysComponent ]
     })
     .compileComponents();

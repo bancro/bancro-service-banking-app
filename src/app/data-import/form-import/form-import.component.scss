@@ -5,11 +5,13 @@
 }
 
 .bancro-workspace {
-  max-width: 1160px;
-  margin: 24px auto;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 22px 0;
   padding: 28px;
   background: white;
-  border: 1px solid #dfe9e4;
+  border: 1px solid var(--bancro-line, #e8e5ef);
   border-radius: 20px;
 }
 
@@ -17,7 +19,7 @@
   display: flex;
   gap: 12px;
   padding: 16px;
-  background: #f1f7f3;
+  background: var(--bancro-brand-soft, #f1ebfd);
   border-radius: 12px;
   line-height: 1.6;
   margin: 16px 0;
@@ -38,7 +40,7 @@
 }
 
 .upload-panel {
-  border: 1px dashed #8aaa99;
+  border: 1px dashed #c8b9eb;
   border-radius: 16px;
   padding: 24px;
   margin: 24px 0;
@@ -68,12 +70,12 @@ table {
 th,
 td {
   padding: 12px;
-  border-bottom: 1px solid #e3ebe6;
+  border-bottom: 1px solid var(--bancro-line, #e8e5ef);
   vertical-align: top;
 }
 
 th {
-  background: #f1f6f3;
+  background: #faf8fe;
 }
 
 .error-message {
@@ -105,3 +107,14 @@ summary {
     grid-template-columns: 1fr;
   }
 }
+
+.workspace-header .eyebrow { display: block; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; color: var(--bancro-muted, #77758a); margin-bottom: 12px; }
+.workspace-header h2 { margin: 0 0 10px; font-size: 27px; line-height: 1.25; font-weight: 700; color: var(--bancro-ink, #252438); }
+.workspace-header p { margin: 0; color: var(--bancro-muted, #77758a); line-height: 1.6; }
+.actions button, .upload-panel button { min-height: 44px; border-radius: 10px; }
+.upload-panel { background: #fcfaff; border-color: #c8b9eb; }
+.preview h3, section > h3 { font-size: 18px; font-weight: 600; }
+.preview h3::before, section > h3::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 9px; border-radius: 50%; background: var(--bancro-brand, #7546ed); vertical-align: middle; }
+@media (max-width: 640px) { .bancro-workspace { padding: 18px; } .form-grid { grid-template-columns: 1fr; } }
+
+.review-note { display: block; width: 100%; margin-top: 20px; }

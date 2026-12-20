@@ -1,3 +1,4 @@
+import { SharedModule } from 'app/shared/shared.module';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { of } from 'rxjs';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -10,6 +11,9 @@ describe('SavingsDocumentsTabComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [SharedModule],
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
       declarations: [SavingsDocumentsTabComponent],
       providers: [
         {

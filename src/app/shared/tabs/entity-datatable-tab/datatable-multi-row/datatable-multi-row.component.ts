@@ -30,6 +30,9 @@ export class DatatableMultiRowComponent implements OnInit, OnDestroy, OnChanges 
   isLoading = false;
   error = '';
   message = '';
+  query = '';
+  pageIndex = 0;
+  pageSize = 10;
   @ViewChild('dataTable') dataTableRef: MatTable<Element>;
   private destroyed$ = new Subject<void>();
   constructor(private route: ActivatedRoute, private systemService: SystemService, private dialog: MatDialog,
@@ -48,6 +51,7 @@ export class DatatableMultiRowComponent implements OnInit, OnDestroy, OnChanges 
     while (names.includes(this.ACTION_NAME_FIELD)) { this.ACTION_NAME_FIELD += '_'; }
     this.datatableColumns = [this.SELECT_NAME_FIELD, ...names, this.ACTION_NAME_FIELD];
     this.datatableData = this.dataObject.data || [];
+    this.pageIndex = 0;
     this.selection.clear(); this.isSelected = false;
     if (this.dataTableRef) { this.dataTableRef.renderRows(); }
   }
@@ -113,10 +117,20 @@ export class DatatableMultiRowComponent implements OnInit, OnDestroy, OnChanges 
     }
     return value;
   }
-  isAllSelected(): boolean { return this.datatableData.length > 0 && this.selection.selected.length === this.datatableData.length; }
+  get filteredRows(): any[] {
+    const query = this.query.trim().toLocaleLowerCase();
+    return !query ? this.datatableData : this.datatableData.filter(row => this.datatableColumns.slice(1, -1)
+      .some(name => String(this.formatValue(row, name)).toLocaleLowerCase().includes(query)));
+  }
+  get visibleRows(): any[] { return this.filteredRows.slice(this.pageIndex * this.pageSize, (this.pageIndex + 1) * this.pageSize); }
+  filterRows(): void { this.pageIndex = 0; this.selection.clear(); this.isSelected = false; }
+  changePage(event: {pageIndex: number; pageSize: number}): void {
+    this.pageIndex = event.pageIndex; this.pageSize = event.pageSize; this.selection.clear(); this.isSelected = false;
+  }
+  isAllSelected(): boolean { return this.visibleRows.length > 0 && this.visibleRows.every(row => this.selection.isSelected(row)); }
   isAnySelected(): boolean { return this.selection.selected.length > 0; }
   masterToggle(change: MatCheckboxChange): void {
-    if (change.checked) { this.datatableData.forEach(row => this.selection.select(row)); } else { this.selection.clear(); }
+    if (change.checked) { this.visibleRows.forEach(row => this.selection.select(row)); } else { this.selection.clear(); }
     this.isSelected = this.isAnySelected();
   }
   itemToggle(row: any): void { this.selection.toggle(row); this.isSelected = this.isAnySelected(); }

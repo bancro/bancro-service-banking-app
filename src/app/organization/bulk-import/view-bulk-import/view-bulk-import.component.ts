@@ -21,8 +21,12 @@ import { BulkImports } from './bulk-imports';
   styleUrls: ['./view-bulk-import.component.scss'],
 })
 export class ViewBulkImportComponent implements OnInit, OnDestroy {
+  impact = '';
+  get transactionKind(): string { return ({loantransactions:'loans',savingstransactions:'savings',fixeddeposittransactions:'fixed',recurringdepositstransactions:'recurring'} as any)[this.bulkImport.entityType] || ''; }
+  changeImpact(value: string): void { this.impact=value; this.template=null; this.error=''; this.success=''; }
   busy = false;
   refreshing = false;
+  historyQuery = '';
   error = '';
   success = '';
   private readonly destroyed = new Subject<void>();
@@ -133,8 +137,19 @@ export class ViewBulkImportComponent implements OnInit, OnDestroy {
    */
   setImports() {
     this.dataSource = new MatTableDataSource(this.importsData);
+    this.dataSource.filterPredicate = (entry: any, query: string) => {
+      const status = entry.completed ? (entry.failureCount ? 'with errors' : 'processing complete') : 'processing';
+      return `${entry.name || ''} ${status}`.toLowerCase().includes(query);
+    };
+    this.dataSource.filter = this.historyQuery.trim().toLowerCase();
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
+  }
+
+  filterHistory(value: string): void {
+    this.historyQuery = value;
+    this.dataSource.filter = value.trim().toLowerCase();
+    this.paginator?.firstPage();
   }
 
   /**
@@ -275,6 +290,7 @@ export class ViewBulkImportComponent implements OnInit, OnDestroy {
     return this.bulkImportForm.value.legalForm === 'Entity' ? 'CLIENTS_ENTITY' : 'CLIENTS_PERSON';
   }
   private ready(): boolean {
+    if(this.transactionKind && this.impact !== 'POST'){this.error='Choose Post transactions to use the balance-affecting workbook.';return false;}
     this.bulkImportForm.markAllAsTouched();
     if (this.bulkImportForm.invalid) {
       this.error = 'Choose Person or Entity before downloading or uploading a customer template.';

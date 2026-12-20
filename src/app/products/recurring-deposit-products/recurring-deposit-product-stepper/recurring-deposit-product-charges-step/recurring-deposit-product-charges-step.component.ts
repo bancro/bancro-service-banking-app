@@ -22,9 +22,9 @@ export class RecurringDepositProductChargesStepComponent implements OnInit {
   constructor(public dialog: MatDialog) {}
 
   ngOnInit() {
-    this.chargeData = this.recurringDepositProductsTemplate.chargeOptions;
+    this.chargeData = this.recurringDepositProductsTemplate?.chargeOptions || [];
     if (!(this.recurringDepositProductsTemplate === undefined) && this.recurringDepositProductsTemplate.id) {
-      this.chargesDataSource = this.recurringDepositProductsTemplate.charges;
+      this.chargesDataSource = [...(this.recurringDepositProductsTemplate.charges || [])];
     } else {
       this.chargesDataSource = [];
     }

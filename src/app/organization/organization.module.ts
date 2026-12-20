@@ -1,3 +1,4 @@
+import { TransactionHistoryImportComponent } from './bulk-import/view-bulk-import/transaction-history-import.component';
 import { LoanOriginatorsComponent } from './loan-originators/loan-originators.component';
 /** Angular Imports */
 import { NgModule } from '@angular/core';
@@ -139,6 +140,7 @@ import { InvestorsComponent } from './investors/investors.component';
     EditAdhocQueryComponent,
     BulkImportComponent,
     ViewBulkImportComponent,
+    TransactionHistoryImportComponent,
     CreateCampaignComponent,
     SmsCampaignStepComponent,
     CampaignMessageStepComponent,

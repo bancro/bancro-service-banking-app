@@ -1,3 +1,5 @@
+import { SharedModule } from 'app/shared/shared.module';
+import { GlobalConfigurationsTabComponent } from 'app/system/configurations/global-configurations-tab/global-configurations-tab.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ConfigurationsComponent } from './configurations.component';
@@ -8,7 +10,10 @@ describe('ConfigurationsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ConfigurationsComponent ]
+      imports: [SharedModule],
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
+      declarations: [ConfigurationsComponent, GlobalConfigurationsTabComponent]
     })
     .compileComponents();
   });

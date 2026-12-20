@@ -52,7 +52,11 @@
         <tbody>
           <tr *ngFor="let row of visibleRows">
             <td><strong>{{row.staffName || 'Staff ' + row.staffId}}</strong><small>Assignment {{row.id}}</small></td>
-            <td>{{row.startDate | dateFormat}}<small>to {{row.endDate | dateFormat}}</small></td>
+            <td>
+              {{(row.startDate | dateFormat) || 'Not set'}}<small
+                >{{row.endDate ? 'to ' + (row.endDate | dateFormat) : 'No end date'}}</small
+              >
+            </td>
             <td>{{row.isFullDay ? 'Full day' : clock(row.startTime) + ' – ' + clock(row.endTime)}}</td>
             <td>{{row.description || '—'}}</td>
             <td>
@@ -63,12 +67,12 @@
                   *ngIf="has('ALLOCATECASHTOCASHIER_TELLER')"
                   class="bc-button bc-button-secondary"
                   [routerLink]="[row.id,'allocate']"
-                  ><mifosx-bancro-icon icon="arrow-up"></mifosx-bancro-icon>Allocate</a
+                  ><mifosx-bancro-icon icon="arrow-down"></mifosx-bancro-icon>Allocate</a
                 ><a
                   *ngIf="has('SETTLECASHFROMCASHIER_TELLER')"
                   class="bc-button bc-button-secondary"
                   [routerLink]="[row.id,'settle']"
-                  ><mifosx-bancro-icon icon="arrow-down"></mifosx-bancro-icon>Settle</a
+                  ><mifosx-bancro-icon icon="arrow-up"></mifosx-bancro-icon>Settle</a
                 ><a
                   *ngIf="has('ALLOCATECASHTOCASHIER_TELLER')"
                   class="bc-button bc-button-secondary"
@@ -213,7 +217,7 @@
       <dt>Start date</dt>
       <dd>{{draft.startDate | dateFormat}}</dd>
       <dt>End date</dt>
-      <dd>{{draft.endDate | dateFormat}}</dd>
+      <dd>{{(draft.endDate | dateFormat) || 'Not set'}}</dd>
       <dt>Daily hours</dt>
       <dd>{{draft.isFullDay ? 'Full day' : draft.startTime + ' – ' + draft.endTime}}</dd>
       <dt>Notes</dt>
@@ -262,7 +266,8 @@
   ><div class="cashier-dialog">
     <h2>Remove cashier assignment?</h2>
     <p>
-      Remove {{staffName}} from {{tellerName}} for {{draft.startDate | dateFormat}} to {{draft.endDate | dateFormat}}?
+      Remove {{staffName}} from {{tellerName}} for {{draft.startDate | dateFormat}} to {{(draft.endDate | dateFormat) ||
+      'Not set'}}?
     </p>
     <p>The staff record is retained. Existing cash balances may prevent removal.</p>
     <div class="cashier-footer">

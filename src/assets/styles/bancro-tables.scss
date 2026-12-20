@@ -3,11 +3,6 @@
  * Alignment, sorting, conditional row colors and data paging remain with each grid.
  */
 html:root :is(mifosx-shell, .bancro-records-dialog) {
-  .bc-grid-action:focus-visible {
-    outline: 3px solid #a98aee;
-    outline-offset: 2px;
-  }
-
   table,
   mat-table {
     width: 100%;
@@ -89,6 +84,11 @@ html:root :is(mifosx-shell, .bancro-records-dialog) {
     color: var(--bancro-muted);
     box-shadow: none;
     line-height: 1;
+  }
+
+  .bc-grid-action:focus-visible {
+    outline: 3px solid #a98aee;
+    outline-offset: 2px;
   }
 
   table .bc-grid-action:hover,

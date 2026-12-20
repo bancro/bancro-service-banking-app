@@ -74,7 +74,8 @@ export class CreateRuleComponent implements OnDestroy {
       },
       { validators: oneOfTheFieldsIsRequiredValidator },
     );
-    this.sides.forEach((side) =>
+    this.sides.forEach((side) => {
+      this.syncAccountMode(side);
       this.changes.add(
         this.accountingRuleForm.get(side + 'RuleType').valueChanges.subscribe(() => {
           this.accountingRuleForm.patchValue({
@@ -82,9 +83,20 @@ export class CreateRuleComponent implements OnDestroy {
             [side + 'Tags']: [],
             [this.multipleField(side)]: false,
           });
+          this.syncAccountMode(side);
         }),
-      ),
-    );
+      );
+    });
+  }
+  private syncAccountMode(side: string): void {
+    // A removed required GL selector can leave its control invalid until revalidation.
+    // Only the selected mode participates in form validity and submission.
+    const account = this.accountingRuleForm.get(this.accountField(side));
+    if (this.accountingRuleForm.get(side + 'RuleType').value === 'fixedAccount') {
+      account.enable({ emitEvent: false });
+    } else {
+      account.disable({ emitEvent: false });
+    }
   }
   accountField(side: string): string {
     return side === 'debit' ? 'accountToDebit' : 'accountToCredit';

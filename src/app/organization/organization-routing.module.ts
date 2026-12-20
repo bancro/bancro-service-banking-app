@@ -633,7 +633,8 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: BulkImportComponent,
+              pathMatch: 'full',
+              redirectTo: '/data-import',
             },
             {
               path: ':import-name',

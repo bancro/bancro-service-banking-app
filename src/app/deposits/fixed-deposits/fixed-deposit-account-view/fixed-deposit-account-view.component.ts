@@ -314,6 +314,11 @@ export class FixedDepositAccountViewComponent implements OnInit {
   }
 
   get displayInterestAmountAtMaturity(): any {
+    return this.bancroDetails?.remainingAvailableInterest ?? this.bancroDetails?.availableInterestAmount ??
+      this.displayTotalProjectedInterest;
+  }
+
+  get displayTotalProjectedInterest(): any {
     return this.bancroDetails?.interestAmountAtMaturity ?? this.fixedDepositsAccountData?.interestAmountAtMaturity ?? 0;
   }
 

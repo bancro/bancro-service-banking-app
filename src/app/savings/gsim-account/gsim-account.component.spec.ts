@@ -1,3 +1,4 @@
+import { SharedModule } from 'app/shared/shared.module';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { GsimAccountComponent } from './gsim-account.component';
@@ -8,6 +9,9 @@ describe('GsimAccountComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [SharedModule],
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
       declarations: [ GsimAccountComponent ]
     })
     .compileComponents();

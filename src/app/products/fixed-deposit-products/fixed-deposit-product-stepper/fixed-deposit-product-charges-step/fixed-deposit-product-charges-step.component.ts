@@ -22,9 +22,9 @@ export class FixedDepositProductChargesStepComponent implements OnInit {
   constructor(public dialog: MatDialog) {}
 
   ngOnInit() {
-    this.chargeData = this.fixedDepositProductsTemplate.chargeOptions;
+    this.chargeData = this.fixedDepositProductsTemplate?.chargeOptions || [];
     if (!(this.fixedDepositProductsTemplate === undefined) && this.fixedDepositProductsTemplate.id) {
-      this.chargesDataSource = this.fixedDepositProductsTemplate.charges;
+      this.chargesDataSource = [...(this.fixedDepositProductsTemplate.charges || [])];
     } else {
       this.chargesDataSource = [];
     }
