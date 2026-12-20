@@ -1,7 +1,14 @@
-<div class="container">
-  <mat-card class="shadow-none">
+<div class="bc-page standing-instruction-page">
+  <header class="bc-page-header">
+    <div><p class="eyebrow">ACCOUNTS / STANDING INSTRUCTIONS</p>
+      <h1>Create standing instruction<span>.</span></h1>
+      <p>Choose the source, beneficiary and schedule for recurring account transfers.</p>
+    </div>
+  </header>
+  <mat-card class="shadow-none bc-panel">
     <form [formGroup]="createStandingInstructionsForm">
       <mat-card-content>
+        <h2 class="instruction-heading">Transfer and schedule details</h2>
         <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
           <mat-form-field appearance="outline" fxFlex="48%">
             <mat-label>{{ 'labels.inputs.name' | translate }}</mat-label>
@@ -271,7 +278,7 @@
         </div>
       </mat-card-content>
 
-      <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
+      <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="end" fxLayoutGap="12px">
         <button type="button" mat-raised-button [routerLink]="['../']">
           <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{ 'labels.buttons.Cancel' | translate }}
         </button>
@@ -282,7 +289,7 @@
           *mifosxHasPermission="'CREATE_STANDINGINSTRUCTION'"
           (click)="submit()"
         >
-          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{"labels.buttons.Submit | translate}}
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{ 'labels.buttons.Submit' | translate }}
         </button>
       </mat-card-actions>
     </form>

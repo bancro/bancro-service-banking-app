@@ -1,10 +1,12 @@
-<mat-card class="container">
+<div class="bc-page">
+<header class="bc-page-header"><div><p class="eyebrow">ACCOUNTS / SCHEDULED TRANSFERS</p><h1>Standing instructions<span>.</span></h1><p>Find recurring transfers and review their accounts, amounts and validity.</p></div></header>
+<mat-card class="bc-panel">
 
   <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
 
     <div fxFlexFill *ngIf="isFromClient">
       <span fxFlex="40%">
-        <h3 class="mat-h3">{{ "labels.heading.Client Type" | translate}}</h3>
+        <h3 class="mat-h3">{{ "labels.inputs.Client" | translate}}</h3>
       </span>
       <span fxFlex="60%">
         <h3 class="mat-h3">{{ clientName }}</h3>
@@ -39,11 +41,12 @@
     </mifosx-account-select>
 
     <button mat-raised-button color="primary" *mifosxHasPermission="'READ_STANDINGINSTRUCTION'" (click)="filterStandingInstructions()" class="filter-button"><mifosx-bancro-icon icon="search"></mifosx-bancro-icon>
-      &nbsp;&nbsp;{{  "labels.buttons.filter" | translate}}
+      &nbsp;&nbsp;Filter
     </button>
   </div>
 
 
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Standing instructions">
   <table mat-table #instructionsTable [dataSource]="dataSource">
 
     <ng-container matColumnDef="client">
@@ -84,22 +87,22 @@
       <th mat-header-cell *matHeaderCellDef> {{  "labels.inputs.Actions" | translate}} </th>
       <td mat-cell *matCellDef="let instruction">
         <span *ngIf="instruction.status.value!=='Deleted'">
-          <button class="account-action-button" mat-raised-button color="primary" matTooltip="Edit Standing Instruction"
+          <button class="account-action-button" mat-raised-button color="primary" matTooltip="Edit Standing Instruction" aria-label="Edit standing instruction"
             *mifosxHasPermission="'UPDATE_STANDINGINSTRUCTION'"
             [routerLink]="['../', instruction.id, 'edit']">
-            <i class="fa fa-edit"></i>
+            <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>
           </button>
         </span>
         <span *ngIf="instruction.status.value!=='Deleted'">
-          <button class="account-action-button" mat-raised-button color="warn" matTooltip="Delete Standing Instruction"
+          <button class="account-action-button" mat-raised-button color="warn" matTooltip="Delete Standing Instruction" aria-label="Delete standing instruction"
             *mifosxHasPermission="'DELETE_STANDINGINSTRUCTION'" (click)="deleteStandingInstruction(instruction.id)">
-            <i class="fa fa-times"></i>
+            <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
           </button>
         </span>
-        <button class="account-action-button" mat-raised-button color="primary" matTooltip="View Standing Instruction"
+        <button class="account-action-button" mat-raised-button color="primary" matTooltip="View Standing Instruction" aria-label="View standing instruction"
           *mifosxHasPermission="'READ_STANDINGINSTRUCTION'"
           [routerLink]="['../', instruction.id, 'view']">
-          <i class="fa fa-eye"></i>
+          <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>
         </button>
       </td>
     </ng-container>
@@ -108,7 +111,11 @@
     <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
 
   </table>
+</div>
+<p class="bc-state" *ngIf="!dataSource.data.length">No standing instructions match these filters.</p>
 
   <mifosx-pagination [pageSize]="10" [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mifosx-pagination>
 
 </mat-card>
+
+</div>

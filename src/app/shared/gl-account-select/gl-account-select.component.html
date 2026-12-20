@@ -1,4 +1,4 @@
-<label [for]="inputId">{{ label }}{{ required ? ' *' : '' }}</label>
+<label [for]="inputId">{{ label }}{{ required ? " *" : "" }}</label>
 <div class="gl-control" cdkOverlayOrigin #origin="cdkOverlayOrigin">
   <input
     #input
@@ -42,7 +42,7 @@
   cdkConnectedOverlay
   [cdkConnectedOverlayOrigin]="origin"
   [cdkConnectedOverlayOpen]="open && !disabled && !locked"
-  [cdkConnectedOverlayWidth]="origin.elementRef.nativeElement.getBoundingClientRect().width"
+  [cdkConnectedOverlayWidth]="overlayWidth"
   [cdkConnectedOverlayPush]="true"
   (overlayOutsideClick)="close()"
   (detach)="close()"
@@ -59,7 +59,7 @@
         (click)="select(account)"
       >
         <strong>{{ account.glCode }}</strong
-        ><span>{{ account.name || 'GL account ' + account.id }}</span>
+        ><span>{{ account.name || "GL account " + account.id }}</span>
         <mifosx-bancro-icon *ngIf="account.id === value" icon="check"></mifosx-bancro-icon>
       </div>
       <p *ngIf="!filtered.length" role="status">No matching GL accounts. Try a different code or name.</p>

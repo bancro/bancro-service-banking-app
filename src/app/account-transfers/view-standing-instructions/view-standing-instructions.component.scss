@@ -1,22 +1,11 @@
-.mat-elevation-z1 {
-  margin: 1em 0 1.5em 0;
-}
-
-h2,
-h3,
-h4 {
-  margin: 0;
-  font-weight: 500;
-}
-
-span {
-  margin: 0.5em 0;
-}
-
-.margin-t {
-  margin-top: 1em;
-}
-
-mat-divider {
-  margin: 0 0 1em 0;
-}
+@import '../../../assets/styles/bancro-workspace';
+.bc-page { max-width: 1180px; margin-inline: auto; }
+.bc-panel { padding: 24px; box-shadow: none; }
+.instruction-actions { margin-bottom: 20px; }
+.instruction-actions button { min-height: 44px; border-radius: 10px; box-shadow: none; }
+h2 { margin: 0 0 18px; font-size: 19px; font-weight: 700; }
+mat-card-content > div > div { padding: 12px 0; border-bottom: 1px solid var(--bancro-line, #e8e5ef); gap: 12px; }
+span { min-width: 0; overflow-wrap: anywhere; }
+span:first-child { color: var(--bancro-muted); }
+mat-divider { margin-bottom: 8px; }
+@media (max-width: 599px) { .bc-panel { padding: 18px; } }

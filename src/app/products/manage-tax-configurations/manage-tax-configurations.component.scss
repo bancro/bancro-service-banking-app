@@ -1,1 +1,5 @@
 @import "../../../assets/styles/bancro-configuration";
+
+.bc-panel + .bc-panel {
+  margin-top: 20px;
+}

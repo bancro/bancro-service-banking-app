@@ -1,1 +1,5 @@
 @import "../scheduler-workspace";
+
+input[type="checkbox"] {
+  accent-color: var(--bancro-brand, #7545ed);
+}

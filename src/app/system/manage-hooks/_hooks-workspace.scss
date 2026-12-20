@@ -113,3 +113,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.hook-check input {
+  accent-color: var(--bancro-brand, #7545ed);
+}

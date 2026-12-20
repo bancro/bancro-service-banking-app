@@ -46,6 +46,7 @@ export class BancroIconComponent {
     up: 'up',
     down: 'down',
     info: 'info',
+    'info-circle': 'info',
     tag: 'tag',
     briefcase: 'briefcase',
     keyboard: 'keyboard',

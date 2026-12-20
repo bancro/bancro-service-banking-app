@@ -1,26 +1,32 @@
+@import "../../../assets/styles/bancro-admin-workspace";
+:host {
+  display: block;
+  min-width: 0;
+}
 .record-forms {
-  background: #fff;
-  border: 1px solid #e0e9e3;
-  border-radius: 16px;
   margin-top: 24px;
-  padding: 24px;
 }
-
-.eyebrow {
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  font-weight: 700;
-  color: #296246;
+.record-forms-body {
+  padding: 0 22px 22px;
 }
-
-h2 {
-  color: #173e2d;
+.bc-field {
+  display: grid;
+  gap: 8px;
+  max-width: 480px;
+  margin-bottom: 16px;
 }
-
-p {
-  line-height: 1.6;
+.bc-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--bancro-ink);
+  padding: 10px 12px;
+  font: inherit;
 }
-
-mat-form-field {
-  width: min(100%, 480px);
+.bc-field select:focus-visible {
+  outline: 2px solid var(--bancro-brand);
+  outline-offset: 2px;
 }
