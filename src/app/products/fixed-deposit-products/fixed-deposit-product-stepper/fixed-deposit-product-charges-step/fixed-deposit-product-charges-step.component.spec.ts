@@ -1,3 +1,4 @@
+import { UntypedFormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProductsModule } from 'app/products/products.module';
 import { productRegressionRoute, initializeProductInputs } from 'app/products/product-regression-fixture';
@@ -42,5 +43,27 @@ describe('FixedDepositProductChargesStepComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
     expect(fixture.nativeElement.textContent.trim().length).toBeGreaterThan(0);
+  });
+});
+
+
+describe('Fixed deposit charge defaults', () => {
+  it('treats an omitted charge list on an existing product as empty', () => {
+    const component = new FixedDepositProductChargesStepComponent(null as any);
+    component.fixedDepositProductsTemplate = { id: 7 };
+    component.currencyCode = new UntypedFormControl('NGN');
+    component.ngOnInit();
+    expect(component.chargesDataSource).toEqual([]);
+    expect(component.chargeData).toEqual([]);
+  });
+  it('keeps editing independent of the resolved product charge list', () => {
+    const charge = { id: 1 };
+    const saved = [charge];
+    const component = new FixedDepositProductChargesStepComponent(null as any);
+    component.fixedDepositProductsTemplate = { id: 7, charges: saved };
+    component.currencyCode = new UntypedFormControl('NGN');
+    component.ngOnInit();
+    component.chargesDataSource.splice(0, 1);
+    expect(saved).toEqual([charge]);
   });
 });

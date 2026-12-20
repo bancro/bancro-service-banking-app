@@ -1,3 +1,4 @@
+import { SharedModule } from 'app/shared/shared.module';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SavingProductsComponent } from './saving-products.component';
@@ -8,6 +9,9 @@ describe('SavingProductsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      imports: [SharedModule],
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
       declarations: [ SavingProductsComponent ]
     })
     .compileComponents();

@@ -108,11 +108,11 @@
       <span>Number of Repayments:</span>
       <span>{{
         loanProduct.numberOfRepayments +
-          ' (Min: ' +
+          " (Min: " +
           (loanProduct.minNumberOfRepayments ? loanProduct.minNumberOfRepayments : loanProduct.numberOfRepayments) +
-          ', Max: ' +
+          ", Max: " +
           (loanProduct.maxNumberOfRepayments ? loanProduct.maxNumberOfRepayments : loanProduct.numberOfRepayments) +
-          ')'
+          ")"
       }}</span>
     </div>
 
@@ -125,16 +125,11 @@
       <span>Nominal interest rate:</span>
       <span>{{
         loanProduct.interestRatePerPeriod +
-          ' (Min: ' +
-          (loanProduct.minInterestRatePerPeriod
-            ? loanProduct.minInterestRatePerPeriod
-            : loanProduct.interestRatePerPeriod) +
-          ', Max: ' +
-          (loanProduct.maxInterestRatePerPeriod
-            ? loanProduct.maxInterestRatePerPeriod
-            : loanProduct.interestRatePerPeriod) +
-          ')' +
-          ' ' +
+          "% (Min: " +
+          (loanProduct.minInterestRatePerPeriod ?? loanProduct.interestRatePerPeriod) +
+          "%, Max: " +
+          (loanProduct.maxInterestRatePerPeriod ?? loanProduct.interestRatePerPeriod) +
+          "%) " +
           loanProduct.interestRateFrequencyType.value
       }}</span>
     </div>
@@ -149,15 +144,15 @@
       <span>Floating Interest Rate:</span>
       <span>{{
         loanProduct.defaultDifferentialLendingRate +
-          ' (Min: ' +
+          " (Min: " +
           (loanProduct.minDifferentialLendingRate
             ? loanProduct.minDifferentialLendingRate
             : loanProduct.defaultDifferentialLendingRate) +
-          ', Max: ' +
+          ", Max: " +
           (loanProduct.maxDifferentialLendingRate
             ? loanProduct.maxDifferentialLendingRate
             : loanProduct.defaultDifferentialLendingRate) +
-          ')'
+          ")"
       }}</span>
     </div>
 
@@ -279,7 +274,7 @@
 
     <div class="detail-rows">
       <span>Repay Every:</span>
-      <span>{{ loanProduct.repaymentEvery + ' ' + loanProduct.repaymentFrequencyType.value }}</span>
+      <span>{{ loanProduct.repaymentEvery + " " + loanProduct.repaymentFrequencyType.value }}</span>
     </div>
 
     <div *ngIf="loanProduct.minimumDaysBetweenDisbursalAndFirstRepayment" class="detail-rows">
@@ -392,11 +387,11 @@
     <div *ngIf="loanProduct.allowVariableInstallments" class="detail-rows">
       <span>Variable Installments:</span>
       <span>{{
-        '(Min: ' +
+        "(Min: " +
           loanProduct.minimumGap +
-          ', Max: ' +
+          ", Max: " +
           (loanProduct.maximumGap ? loanProduct.maximumGap : loanProduct.minimumGap) +
-          ')'
+          ")"
       }}</span>
     </div>
 
@@ -433,7 +428,7 @@
               loanProduct.interestRecalculationData.recalculationCompoundingFrequencyNthDay
             "
             >&nbsp;&nbsp;{{
-              'on ' + loanProduct.interestRecalculationData.recalculationCompoundingFrequencyNthDay?.value
+              "on " + loanProduct.interestRecalculationData.recalculationCompoundingFrequencyNthDay?.value
             }}</span
           >
           <span
@@ -452,7 +447,7 @@
               loanProduct.interestRecalculationData.recalculationCompoundingFrequencyOnDay
             "
             >&nbsp;&nbsp;{{
-              'on day ' + loanProduct.interestRecalculationData.recalculationCompoundingFrequencyOnDay
+              "on day " + loanProduct.interestRecalculationData.recalculationCompoundingFrequencyOnDay
             }}</span
           >
         </span>
@@ -474,7 +469,7 @@
               loanProduct.interestRecalculationData.recalculationRestFrequencyNthDay
             "
             >&nbsp;&nbsp;{{
-              'on ' + loanProduct.interestRecalculationData.recalculationRestFrequencyNthDay?.value
+              "on " + loanProduct.interestRecalculationData.recalculationRestFrequencyNthDay?.value
             }}</span
           >
           <span
@@ -490,7 +485,7 @@
               loanProduct.interestRecalculationData.recalculationRestFrequencyType.id === 4 &&
               loanProduct.interestRecalculationData.recalculationRestFrequencyOnDay
             "
-            >&nbsp;&nbsp;{{ 'on day ' + loanProduct.interestRecalculationData.recalculationRestFrequencyOnDay }}</span
+            >&nbsp;&nbsp;{{ "on day " + loanProduct.interestRecalculationData.recalculationRestFrequencyOnDay }}</span
           >
         </span>
       </div>
@@ -632,7 +627,7 @@
             <tbody>
               <tr *ngFor="let charge of loanProduct.charges | chargesPenaltyFilter: false">
                 <td>
-                  {{ charge.name + ', ' + charge.currency.code }}
+                  {{ charge.name + ", " + charge.currency.code }}
                 </td>
                 <td>
                   {{ charge.chargeCalculationType.value }}
@@ -664,7 +659,7 @@
             <tbody>
               <tr *ngFor="let overdueCharge of loanProduct.charges | chargesPenaltyFilter: true">
                 <td>
-                  {{ overdueCharge.name + ', ' + overdueCharge.currency.code }}
+                  {{ overdueCharge.name + ", " + overdueCharge.currency.code }}
                 </td>
                 <td>
                   {{ overdueCharge.chargeCalculationType.value }}

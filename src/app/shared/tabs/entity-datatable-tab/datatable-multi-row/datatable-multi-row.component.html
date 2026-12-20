@@ -6,10 +6,16 @@
   <div class="bc-notice error" *ngIf="error" role="alert">{{error}}</div><div class="bc-notice" *ngIf="message" role="status">{{message}}</div>
   <div class="bc-loading" *ngIf="isLoading" role="status"><mat-spinner [diameter]="20"></mat-spinner>Refreshing entries...</div>
   <p class="bc-empty" *ngIf="!datatableData.length && !isLoading">No entries yet. Add an entry or import a completed template to collect information for this record.</p>
-  <div class="bc-table-wrap" *ngIf="datatableData.length"><table #dataTable mat-table [dataSource]="datatableData">
-    <ng-container [matColumnDef]="SELECT_NAME_FIELD"><th mat-header-cell *matHeaderCellDef><mat-checkbox *mifosxHasPermission="'DELETE_' + datatableName" (change)="masterToggle($event)" [checked]="isAllSelected()" [indeterminate]="isAnySelected() && !isAllSelected()" [disabled]="isLoading" aria-label="Select all entries"></mat-checkbox></th><td mat-cell *matCellDef="let row"><mat-checkbox *mifosxHasPermission="'DELETE_' + datatableName" (change)="itemToggle(row)" [checked]="selection.isSelected(row)" [disabled]="isLoading" [attr.aria-label]="checkboxLabel(row)"></mat-checkbox></td></ng-container>
+  <div class="data-toolbar" *ngIf="datatableData.length">
+    <label><span>Search entries</span><input type="search" [(ngModel)]="query" (ngModelChange)="filterRows()" [disabled]="isLoading" placeholder="Search custom field values" /></label>
+    <span role="status">{{filteredRows.length}} of {{datatableData.length}} entries</span>
+  </div>
+  <div class="bc-table-wrap" role="region" aria-label="Custom data entries" tabindex="0" *ngIf="datatableData.length"><table #dataTable mat-table [dataSource]="visibleRows">
+    <ng-container [matColumnDef]="SELECT_NAME_FIELD"><th mat-header-cell *matHeaderCellDef><mat-checkbox *mifosxHasPermission="'DELETE_' + datatableName" (change)="masterToggle($event)" [checked]="isAllSelected()" [indeterminate]="isAnySelected() && !isAllSelected()" [disabled]="isLoading" aria-label="Select entries on this page"></mat-checkbox></th><td mat-cell *matCellDef="let row"><mat-checkbox *mifosxHasPermission="'DELETE_' + datatableName" (change)="itemToggle(row)" [checked]="selection.isSelected(row)" [disabled]="isLoading" [attr.aria-label]="checkboxLabel(row)"></mat-checkbox></td></ng-container>
     <ng-container *ngFor="let name of datatableColumns.slice(1,-1)" [matColumnDef]="name"><th mat-header-cell *matHeaderCellDef>{{getInputName(name)}}</th><td mat-cell *matCellDef="let row">{{formatValue(row,name)}}</td></ng-container>
     <ng-container [matColumnDef]="ACTION_NAME_FIELD"><th mat-header-cell *matHeaderCellDef>Actions</th><td mat-cell *matCellDef="let row"><button mat-button class="bc-secondary" type="button" *mifosxHasPermission="'UPDATE_' + datatableName" (click)="edit(row)" [disabled]="isLoading"><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon> Edit entry</button></td></ng-container>
     <tr mat-header-row *matHeaderRowDef="datatableColumns"></tr><tr mat-row *matRowDef="let row; columns:datatableColumns"></tr>
+    <tr *matNoDataRow><td [attr.colspan]="datatableColumns.length" class="data-empty">No entries match your search.</td></tr>
   </table></div>
+  <mifosx-pagination *ngIf="datatableData.length" [length]="filteredRows.length" [pageIndex]="pageIndex" [pageSize]="pageSize" [pageSizeOptions]="[10,25,50]" [disabled]="isLoading" (page)="changePage($event)" showFirstLastButtons></mifosx-pagination>
 </section>

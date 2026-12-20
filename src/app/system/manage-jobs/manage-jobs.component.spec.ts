@@ -1,3 +1,5 @@
+import { SharedModule } from 'app/shared/shared.module';
+import { ManageSchedulerJobsComponent } from 'app/system/manage-jobs/scheduler-jobs/manage-scheduler-jobs.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ManageJobsComponent } from './manage-jobs.component';
@@ -8,7 +10,10 @@ describe('ManageJobsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ManageJobsComponent ]
+      imports: [SharedModule],
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
+      declarations: [ManageJobsComponent, ManageSchedulerJobsComponent]
     })
     .compileComponents();
   });

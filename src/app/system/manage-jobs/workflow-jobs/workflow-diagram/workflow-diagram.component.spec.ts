@@ -1,3 +1,5 @@
+import { SharedModule } from 'app/shared/shared.module';
+import { NgxGraphModule } from '@swimlane/ngx-graph';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { WorkflowDiagramComponent } from './workflow-diagram.component';
@@ -8,6 +10,9 @@ describe('WorkflowDiagramComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [SharedModule, NgxGraphModule],
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
       declarations: [ WorkflowDiagramComponent ]
     })
     .compileComponents();

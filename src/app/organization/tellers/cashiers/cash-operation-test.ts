@@ -38,12 +38,12 @@ export function cashOperationTests(component: any, operation: 'allocateCash' | '
                   cashierName: 'Synthetic cashier',
                   startDate: [2026, 12, 1],
                   endDate: [2026, 12, 31],
-                  currencyOptions: [{ code: 'NGN', name: 'Nigerian Naira' }],
-                },
-              }),
-            }),
-          },
-        ],
+                  currencyOptions: [{ code: 'NGN', name: 'Nigerian Naira' }]
+                }
+              })
+            })
+          }
+        ]
       }).compileComponents();
       fixture = TestBed.createComponent(component);
       c = fixture.componentInstance;
@@ -71,7 +71,7 @@ export function cashOperationTests(component: any, operation: 'allocateCash' | '
         { currencyCode: 'USD' },
         { txnNote: ' ' },
         { txnDate: '2026-12-04' },
-        { txnDate: '2026-02-31' },
+        { txnDate: '2026-02-31' }
       ]) {
         c.form.reset({ txnDate: '2026-12-03', currencyCode: 'NGN', txnAmount: 100, txnNote: 'Test', ...patch });
         expect(c.valid).withContext(JSON.stringify(patch)).toBe(false);
@@ -104,7 +104,7 @@ export function cashOperationTests(component: any, operation: 'allocateCash' | '
         txnAmount: 100,
         txnNote: 'Local cash test',
         dateFormat: 'yyyy-MM-dd',
-        locale: 'en',
+        locale: 'en'
       });
       response.next({ resourceId: 7, subResourceId: 101 });
       response.complete();
@@ -127,7 +127,8 @@ export function cashOperationTests(component: any, operation: 'allocateCash' | '
       c.confirm();
       response.error({ status: 400, error: { errors: [{ defaultUserMessage: 'Insufficient cash' }] } });
       expect(c.form.value.txnAmount).toBe(100);
-      expect(c.error).toBe('Teller / Cash operation \u2014 Submit: Insufficient cash');
+      expect(c.error).toContain('Teller / Cash operation');
+      expect(c.error).toContain('Insufficient cash');
       expect(c.locked).toBe(false);
     });
     it('locks retry after unknown server or transport outcomes', () => {

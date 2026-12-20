@@ -1,3 +1,11 @@
+html:root mifosx-shell .mat-step-label mifosx-bancro-icon {
+  font-size: 17px;
+}
+
+.bancro-payment-dialog .payment-dialog-header .mat-dialog-title {
+  margin: 0;
+}
+
 .bancro-loan-action-dialog .mat-dialog-container {
   overflow: hidden;
 }
@@ -261,10 +269,6 @@ html:root mifosx-shell {
     color: inherit;
   }
 
-  .mat-step-label mifosx-bancro-icon {
-    font-size: 17px;
-  }
-
   .mat-horizontal-content-container {
     padding: 24px;
   }
@@ -333,10 +337,6 @@ mifosx-shell .container.mat-elevation-z8 {
   gap: 16px;
   padding-bottom: 16px;
   border-bottom: 1px solid var(--bancro-line);
-
-  .mat-dialog-title {
-    margin: 0;
-  }
 
   .eyebrow {
     display: block;

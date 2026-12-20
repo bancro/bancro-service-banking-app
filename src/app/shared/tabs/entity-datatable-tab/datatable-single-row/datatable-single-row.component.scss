@@ -1,8 +1,10 @@
 @import "../../../styles/bancro-workspace";
 
 .record-data {
-  border: 1px solid #e0e9e2;
+  border: 1px solid var(--bancro-border, #e9e6f1);
   border-radius: 16px;
+  background: #fff;
+  min-width: 0;
 }
 
 .bc-actions {
@@ -25,20 +27,20 @@
 
 .data-detail-grid > div {
   padding: 17px 0;
-  border-bottom: 1px solid #e2eade;
+  border-bottom: 1px solid var(--bancro-border, #e9e6f1);
   min-width: 0;
 }
 
 .data-detail-grid dt {
   font-size: 12px;
-  color: #536b5d;
+  color: var(--bancro-muted, #77738b);
   margin-bottom: 7px;
 }
 
 .data-detail-grid dd {
   margin: 0;
   font-size: 14px;
-  color: #244431;
+  color: var(--bancro-ink, #292638);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -64,3 +66,7 @@
     margin-top: 12px;
   }
 }
+
+.bc-header h3::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #7547ed; margin-right: 9px; vertical-align: middle; }
+
+.record-data .bc-primary { background: var(--bancro-brand, #7547ed); color: #fff; }

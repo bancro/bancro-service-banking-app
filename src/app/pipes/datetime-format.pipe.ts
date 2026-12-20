@@ -11,8 +11,8 @@ export class DatetimeFormatPipe implements PipeTransform {
   }
 
   transform(value: any, datetimeFormat?: string): any {
-    const defaultDateFormat = this.settingsService.dateFormat.replace('dd', 'DD');
-    if (typeof value === 'undefined') {
+    const defaultDateFormat = (this.settingsService.dateFormat || 'dd MMMM YYYY').replace('dd', 'DD');
+    if (value == null || value === '') {
       return '';
     }
     let dateVal;

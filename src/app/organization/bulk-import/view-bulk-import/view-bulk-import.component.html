@@ -5,218 +5,313 @@
       <h1>Import {{ bulkImport.name | lowercase }}<span>.</span></h1>
       <p class="bc-page-description">Download a template, upload your completed workbook and review the results.</p>
     </div>
-    <a class="bc-button bc-button-secondary" routerLink="../"
+    <a class="bc-button bc-button-secondary" routerLink="/data-import"
       ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>All imports</a
     >
   </header>
-  <ol class="import-steps" aria-label="Import steps">
-    <li><span>1</span>Download your template</li>
-    <li><span>2</span>Complete and upload</li>
-    <li><span>3</span>Review the results</li>
-  </ol>
-  <p *ngIf="bulkImport.name === 'Clients'" class="import-guidance"><a class="bc-button bc-button-secondary" routerLink="/data-import/clients"><mifosx-bancro-icon icon="users"></mifosx-bancro-icon>Import clients with custom forms and independent approval</a></p>
-  <p *ngIf="bulkImport.name === 'Users'" class="import-guidance" role="note">
-    Without email delivery, choose False in the Email password column. After import, open each person in Users and
-    choose Change Password before their first sign-in. Passwords never appear in the spreadsheet. Choose True only when
-    SMTP is configured.
-  </p>
-  <p *ngIf="error" class="import-error" role="alert">{{ error }}</p>
-  <p *ngIf="success" class="import-success" role="status">{{ success }}</p>
-  <mat-progress-bar *ngIf="busy" mode="indeterminate" aria-label="Processing import request"></mat-progress-bar>
-  <div class="import-grid">
-    <section class="bc-panel template-card">
-      <header class="bc-panel-heading">
-        <div>
-          <h2>Download template</h2>
-          <p>Choose the details for this import.</p>
+  <section class="bc-panel" *ngIf="transactionKind">
+    <div class="import-card-body">
+      <h2>How should this import affect the account?</h2>
+      <mat-form-field class="impact-select" appearance="outline"
+        ><mat-label>Balance impact</mat-label
+        ><mat-select [value]="impact" (selectionChange)="changeImpact($event.value)" [disabled]="busy" required
+          ><mat-option value="POST">Post transactions and affect balances</mat-option
+          ><mat-option value="HISTORY">Historical records only - do not affect balances</mat-option></mat-select
+        ></mat-form-field
+      >
+      <p *ngIf="impact === 'POST'" class="import-guidance">
+        This posts real transactions. Balances and accounting change only when the normal posting and configured
+        approval checks succeed. Use this mode only for movements that have not already been booked. An identical
+        original file is blocked, even if renamed. To correct failed rows, use the downloaded result workbook and retain
+        the statuses on accepted rows. Recreating or editing a file is not a safe way to retry a posted transaction.
+      </p>
+      <p *ngIf="!impact">Choose a mode before downloading a template or uploading transactions.</p>
+    </div>
+  </section>
+  <mifosx-transaction-history-import
+    *ngIf="transactionKind && impact === 'HISTORY'"
+    [kind]="transactionKind"
+  ></mifosx-transaction-history-import>
+  <div [hidden]="transactionKind && impact !== 'POST'">
+    <p *ngIf="bulkImport.name === 'Clients'" class="import-guidance"><a class="bc-button bc-button-secondary" routerLink="/data-import/clients">Import clients with custom forms and independent approval</a></p>
+<ol class="import-steps" aria-label="Import steps">
+      <li><span>1</span>Download your template</li>
+      <li><span>2</span>Complete and upload</li>
+      <li><span>3</span>Review the results</li>
+    </ol>
+    <aside class="import-guidance" *ngIf="bulkImport.name === 'Journal Entries'" role="note">
+      <strong>Before importing journals</strong>
+      <p>
+        Use a unique transaction reference for each journal within an office. Keep its debit and credit lines together,
+        with the same date, currency and payment details. Every journal must balance.
+      </p>
+      <p>
+        Accepted journals may still await maker-checker approval. Download the results to see the posting reference or
+        approval request for each journal. Processing complete does not mean every journal has been posted.
+      </p>
+    </aside>
+    <p *ngIf="bulkImport.name === 'Users'" class="import-guidance" role="note">
+      Without email delivery, choose False in the Email password column. After import, open each person in Users and
+      choose Change Password before their first sign-in. Passwords never appear in the spreadsheet. Choose True only
+      when SMTP is configured.
+    </p>
+    <p *ngIf="bulkImport.name === 'Clients'" class="import-guidance" role="note">
+      Import company profiles as pending customers. Add their promoters/directors and required KYC documents before
+      activation.
+    </p>
+    <p *ngIf="transactionKind === 'fixed'" class="import-guidance" role="note">
+      The standard transaction importer does not add principal to an active fixed deposit. Use the investment's Top up
+      principal action for an eligible running facility. Historical mode only archives records.
+    </p>
+    <aside
+      *ngIf="!transactionKind && bulkImport.name !== 'Journal Entries' && bulkImport.name !== 'Chart of Accounts'"
+      class="import-guidance"
+      role="note"
+    >
+      <strong>Processing and approval are separate</strong>
+      <p>
+        When maker-checker is enabled for an action, accepted rows wait for an independent checker. Download the result
+        workbook for each approval reference. After approval, complete any remaining activation, meeting setup or
+        disbursement from the approved record.
+      </p>
+    </aside>
+    <p *ngIf="bulkImport.name === 'Chart of Accounts'" class="import-guidance" role="note">
+      GL-account creation is controlled by accounting permissions. It does not use a checker approval queue in this
+      release. Review the account codes and classifications before uploading.
+    </p>
+    <p *ngIf="error" class="import-error" role="alert">{{ error }}</p>
+    <p *ngIf="success" class="import-success" role="status">{{ success }}</p>
+    <mat-progress-bar *ngIf="busy" mode="indeterminate" aria-label="Processing import request"></mat-progress-bar>
+    <div class="import-grid">
+      <section class="bc-panel template-card">
+        <header class="bc-panel-heading">
+          <div>
+            <h2>Download template</h2>
+            <p>Choose the details for this import.</p>
+          </div>
+        </header>
+        <div class="import-card-body">
+          <form [formGroup]="bulkImportForm">
+            <div class="template-fields">
+              <div *ngIf="bulkImport.formFields >= 1">
+                <mat-form-field appearance="outline">
+                  <mat-label>Office</mat-label>
+                  <mat-select formControlName="officeId">
+                    <mat-option *ngFor="let office of officeData" [value]="office.id">
+                      {{ office.name }}
+                    </mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+
+              <div *ngIf="bulkImport.formFields >= 2">
+                <mat-form-field appearance="outline">
+                  <mat-label>Staff</mat-label>
+                  <mat-select formControlName="staffId">
+                    <mat-option *ngFor="let staff of staffData" [value]="staff.id">
+                      {{ staff.displayName }}
+                    </mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+
+              <div *ngIf="bulkImport.formFields === 3">
+                <mat-form-field appearance="outline">
+                  <mat-label>Customer type</mat-label>
+                  <mat-select required formControlName="legalForm">
+                    <mat-option value="Entity">Entity</mat-option>
+                    <mat-option value="Person">Person</mat-option>
+                  </mat-select>
+                  <mat-error>Select Person or Entity to match the workbook.</mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+          </form>
+          <button
+            class="bc-button bc-button-primary"
+            type="button"
+            (click)="downloadTemplate()"
+            [disabled]="busy || bulkImportForm.invalid"
+            *mifosxHasPermission="bulkImport.permission"
+          >
+            <mifosx-bancro-icon icon="download"></mifosx-bancro-icon>Download template
+          </button>
         </div>
-      </header>
-      <div class="import-card-body">
-        <form [formGroup]="bulkImportForm">
-          <div class="template-fields">
-            <div *ngIf="bulkImport.formFields >= 1">
-              <mat-form-field appearance="outline">
-                <mat-label>Office</mat-label>
-                <mat-select formControlName="officeId">
-                  <mat-option *ngFor="let office of officeData" [value]="office.id">
-                    {{ office.name }}
-                  </mat-option>
-                </mat-select>
-              </mat-form-field>
-            </div>
-
-            <div *ngIf="bulkImport.formFields >= 2">
-              <mat-form-field appearance="outline">
-                <mat-label>Staff</mat-label>
-                <mat-select formControlName="staffId">
-                  <mat-option *ngFor="let staff of staffData" [value]="staff.id">
-                    {{ staff.displayName }}
-                  </mat-option>
-                </mat-select>
-              </mat-form-field>
-            </div>
-
-            <div *ngIf="bulkImport.formFields === 3">
-              <mat-form-field appearance="outline">
-                <mat-label>Customer type</mat-label>
-                <mat-select required formControlName="legalForm">
-                  <mat-option value="Entity">Entity</mat-option>
-                  <mat-option value="Person">Person</mat-option>
-                </mat-select>
-                <mat-error>Select Person or Entity to match the workbook.</mat-error>
-              </mat-form-field>
+      </section>
+      <section class="bc-panel upload-card">
+        <header class="bc-panel-heading">
+          <div>
+            <h2>Upload workbook</h2>
+            <p>Use the template downloaded for this import.</p>
+          </div>
+        </header>
+        <div class="import-card-body">
+          <input
+            #workbookInput
+            class="file-input"
+            type="file"
+            accept=".xls,.xlsx"
+            [disabled]="busy"
+            (change)="onFileSelect($event); workbookInput.value = ''"
+            aria-label="Choose Excel workbook"
+            tabindex="-1"
+          />
+          <div
+            class="workbook-dropzone"
+            [class.has-file]="template"
+            (dragover)="allowDrop($event)"
+            (drop)="onFileDrop($event)"
+          >
+            <mifosx-bancro-icon [icon]="template ? 'file-alt' : 'upload'"></mifosx-bancro-icon>
+            <strong>{{ template ? template.name : 'Drop your workbook here' }}</strong>
+            <span>{{
+              template
+                ? (template.size / 1024 | number: '1.0-1') + ' KB · Ready to upload'
+                : 'XLS or XLSX · Maximum 5 MB'
+            }}</span>
+            <div class="file-actions">
+              <button
+                type="button"
+                class="bc-button bc-button-secondary"
+                [disabled]="busy"
+                (click)="workbookInput.click()"
+              >
+                <mifosx-bancro-icon icon="folder-open"></mifosx-bancro-icon
+                >{{ template ? 'Replace file' : 'Choose file' }}</button
+              ><button
+                *ngIf="template"
+                type="button"
+                class="bc-button bc-button-quiet"
+                [disabled]="busy"
+                (click)="removeFile()"
+              >
+                <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Remove
+              </button>
             </div>
           </div>
-        </form>
-        <button
-          class="bc-button bc-button-primary"
-          type="button"
-          (click)="downloadTemplate()"
-          [disabled]="busy || bulkImportForm.invalid"
-          *mifosxHasPermission="bulkImport.permission"
-        >
-          <mifosx-bancro-icon icon="download"></mifosx-bancro-icon>Download template
-        </button>
-      </div>
-    </section>
-    <section class="bc-panel upload-card">
+          <p class="upload-hint" *ngIf="bulkImport.name === 'Clients'">
+            Choose Person or Entity in the template panel to match your workbook. The filename does not determine the
+            customer type.
+          </p>
+          <button
+            class="bc-button bc-button-primary"
+            type="button"
+            [disabled]="busy || !template || bulkImportForm.invalid"
+            (click)="uploadTemplate()"
+          >
+            <mifosx-bancro-icon icon="upload"></mifosx-bancro-icon>{{ busy ? 'Processing…' : 'Upload workbook' }}
+          </button>
+        </div>
+      </section>
+    </div>
+    <section class="bc-panel history-card">
       <header class="bc-panel-heading">
         <div>
-          <h2>Upload workbook</h2>
-          <p>Use the template downloaded for this import.</p>
+          <h2>Import history</h2>
+          <p>
+            {{ dataSource.filteredData.length }}{{ historyQuery ? ' matching' : '' }} workbook{{
+              dataSource.filteredData.length === 1 ? '' : 's'
+            }}
+            · Download a result file to review any rejected rows. Accepted entries may still await configured checker
+            approval.
+          </p>
+        </div>
+        <div class="history-tools">
+          <label class="history-search"
+            >Search import history
+            <input
+              type="search"
+              [value]="historyQuery"
+              (input)="filterHistory($any($event.target).value)"
+              placeholder="Workbook or status"
+            />
+          </label>
+          <button
+            class="bc-button bc-button-secondary"
+            type="button"
+            (click)="refreshDocuments()"
+            [disabled]="refreshing"
+          >
+            <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>{{ refreshing ? 'Refreshing…' : 'Refresh' }}
+          </button>
         </div>
       </header>
-      <div class="import-card-body">
-        <input
-          #workbookInput
-          class="file-input"
-          type="file"
-          accept=".xls,.xlsx"
-          [disabled]="busy"
-          (change)="onFileSelect($event); workbookInput.value = ''"
-          aria-label="Choose Excel workbook"
-          tabindex="-1"
-        />
-        <div
-          class="workbook-dropzone"
-          [class.has-file]="template"
-          (dragover)="allowDrop($event)"
-          (drop)="onFileDrop($event)"
-        >
-          <mifosx-bancro-icon [icon]="template ? 'file-alt' : 'upload'"></mifosx-bancro-icon>
-          <strong>{{ template ? template.name : 'Drop your workbook here' }}</strong>
-          <span>{{
-            template ? (template.size / 1024 | number: '1.0-1') + ' KB · Ready to upload' : 'XLS or XLSX · Maximum 5 MB'
-          }}</span>
-          <div class="file-actions">
-            <button
-              type="button"
-              class="bc-button bc-button-secondary"
-              [disabled]="busy"
-              (click)="workbookInput.click()"
-            >
-              <mifosx-bancro-icon icon="folder-open"></mifosx-bancro-icon
-              >{{ template ? 'Replace file' : 'Choose file' }}</button
-            ><button
-              *ngIf="template"
-              type="button"
-              class="bc-button bc-button-quiet"
-              [disabled]="busy"
-              (click)="removeFile()"
-            >
-              <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Remove
-            </button>
-          </div>
-        </div>
-        <p class="upload-hint" *ngIf="bulkImport.name === 'Clients'">
-          Choose Person or Entity in the template panel to match your workbook. The filename does not determine the
-          customer type.
-        </p>
-        <button
-          class="bc-button bc-button-primary"
-          type="button"
-          [disabled]="busy || !template || bulkImportForm.invalid"
-          (click)="uploadTemplate()"
-        >
-          <mifosx-bancro-icon icon="upload"></mifosx-bancro-icon>{{ busy ? 'Processing…' : 'Upload workbook' }}
-        </button>
+      <div class="imports-table" role="region" aria-label="Import history" tabindex="0">
+        <table #importsTable mat-table [dataSource]="dataSource" matSort>
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Workbook</th>
+            <td mat-cell *matCellDef="let import">
+              <span class="workbook-name">{{ import.name }}</span
+              ><small>Uploaded {{ import.importTime | dateFormat }}</small>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="completed">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+            <td mat-cell *matCellDef="let import">
+              <span
+                class="bc-status-chip"
+                [class.status-active]="import.completed && !import.failureCount"
+                [class.status-pending]="!import.completed || import.failureCount"
+                >{{
+                  import.completed ? (import.failureCount ? 'With errors' : 'Processing complete') : 'Processing'
+                }}</span
+              ><small *ngIf="import.endTime">Finished {{ import.endTime | dateFormat }}</small>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="totalRecords">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+              {{ bulkImport.name === 'Journal Entries' ? 'Input rows' : 'Total records' }}
+            </th>
+            <td mat-cell *matCellDef="let import">{{ import.totalRecords }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="successCount">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+              {{ bulkImport.name === 'Journal Entries' ? 'Accepted journals' : 'Accepted records' }}
+            </th>
+            <td mat-cell *matCellDef="let import">{{ import.successCount }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="failureCount">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+              {{ bulkImport.name === 'Journal Entries' ? 'Reported issues' : 'Rejected' }}
+            </th>
+            <td mat-cell *matCellDef="let import">{{ import.failureCount }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="download">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Download</th>
+            <td mat-cell *matCellDef="let import">
+              <button
+                mat-icon-button
+                [attr.aria-label]="'Download result for ' + import.name"
+                (click)="downloadDocument(import.name, import.importId)"
+                *mifosxHasPermission="'READ_DOCUMENT'"
+              >
+                <mifosx-bancro-icon icon="cloud-download-alt"></mifosx-bancro-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell empty-grid" [attr.colspan]="displayedColumns.length">
+              {{
+                refreshing
+                  ? 'Loading import history�'
+                  : historyQuery
+                  ? 'No workbooks match your search. Clear the search to see all imports.'
+                  : 'No imports yet. Upload a completed workbook to get started.'
+              }}
+            </td>
+          </tr>
+        </table>
       </div>
+      <mifosx-pagination [pageSize]="10" [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mifosx-pagination>
     </section>
   </div>
-  <section class="bc-panel history-card">
-    <header class="bc-panel-heading">
-      <div>
-        <h2>Import history</h2>
-        <p>
-          {{ dataSource.data.length }} workbook{{ dataSource.data.length === 1 ? '' : 's' }} · Download a result file to
-          review any rejected rows.
-        </p>
-      </div>
-      <button class="bc-button bc-button-secondary" type="button" (click)="refreshDocuments()" [disabled]="refreshing">
-        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>{{ refreshing ? 'Refreshing…' : 'Refresh' }}
-      </button>
-    </header>
-    <div class="imports-table" role="region" aria-label="Import history" tabindex="0">
-      <table #importsTable mat-table [dataSource]="dataSource" matSort>
-        <ng-container matColumnDef="name">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>Workbook</th>
-          <td mat-cell *matCellDef="let import">
-            <span class="workbook-name">{{ import.name }}</span
-            ><small>Imported {{ import.importTime | dateFormat }}</small>
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="completed">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
-          <td mat-cell *matCellDef="let import">
-            <span
-              class="bc-status-chip"
-              [class.status-active]="import.completed && !import.failureCount"
-              [class.status-pending]="!import.completed || import.failureCount"
-              >{{ import.completed ? (import.failureCount ? 'With errors' : 'Completed') : 'Processing' }}</span
-            ><small *ngIf="import.endTime">Finished {{ import.endTime | dateFormat }}</small>
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="totalRecords">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>Total Records</th>
-          <td mat-cell *matCellDef="let import">{{ import.totalRecords }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="successCount">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>Success Count</th>
-          <td mat-cell *matCellDef="let import">{{ import.successCount }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="failureCount">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>Failure Count</th>
-          <td mat-cell *matCellDef="let import">{{ import.failureCount }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="download">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>Download</th>
-          <td mat-cell *matCellDef="let import">
-            <button
-              mat-icon-button
-              [attr.aria-label]="'Download result for ' + import.name"
-              (click)="downloadDocument(import.name, import.importId)"
-              *mifosxHasPermission="'READ_DOCUMENT'"
-            >
-              <mifosx-bancro-icon icon="cloud-download-alt"></mifosx-bancro-icon>
-            </button>
-          </td>
-        </ng-container>
-
-        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-
-        <tr class="mat-row" *matNoDataRow>
-          <td class="mat-cell empty-grid" [attr.colspan]="displayedColumns.length">
-            {{ refreshing ? 'Loading import history…' : 'No imports yet. Upload a completed workbook to get started.' }}
-          </td>
-        </tr>
-      </table>
-    </div>
-    <mifosx-pagination [pageSize]="10" [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mifosx-pagination>
-  </section>
 </section>

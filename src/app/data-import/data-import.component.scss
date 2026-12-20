@@ -1,20 +1,24 @@
 .import-hub {
-  max-width: 1120px;
-  margin: 24px auto;
-  padding: 24px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 22px 0;
 }
 
 header {
-  padding: 28px;
-  background: #153f2d;
-  color: white;
+  padding: 24px;
+  background: linear-gradient(120deg, var(--bancro-brand-soft, #f1ebfd), #fff);
+  border: 1px solid var(--bancro-line, #e8e5ef);
+  color: var(--bancro-ink, #252438);
   border-radius: 20px;
 }
 
 header > span {
   font-size: 11px;
   letter-spacing: 0.12em;
-  color: #d5eebc;
+  color: var(--bancro-muted, #77758a);
+  font-weight: 700;
 }
 
 h1 {
@@ -32,7 +36,7 @@ p {
   gap: 16px;
   padding: 20px;
   margin: 20px 0;
-  background: #eff6f0;
+  background: var(--bancro-brand-soft, #f1ebfd);
   border-radius: 12px;
 }
 
@@ -42,7 +46,7 @@ p {
 
 .import-options {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -51,17 +55,17 @@ p {
   gap: 16px;
   align-items: center;
   padding: 22px;
-  border: 1px solid #dce7df;
+  border: 1px solid var(--bancro-line, #e8e5ef);
   border-radius: 14px;
   background: white;
-  color: #183f2c;
+  color: var(--bancro-ink, #252438);
   text-decoration: none;
 }
 
 .import-option:hover,
 .import-option:focus-visible {
-  border-color: #276b47;
-  box-shadow: 0 4px 20px #173d2c14;
+  border-color: var(--bancro-brand, #7546ed);
+  box-shadow: 0 4px 20px #7546ed14;
 }
 
 .import-option > span {
@@ -71,7 +75,7 @@ p {
 small {
   display: block;
   margin-top: 6px;
-  color: #56665d;
+  color: var(--bancro-muted, #77758a);
   line-height: 1.5;
 }
 
@@ -84,3 +88,19 @@ small {
     grid-template-columns: 1fr;
   }
 }
+
+.import-option mifosx-bancro-icon, .import-guidance mifosx-bancro-icon { color: var(--bancro-brand, #7546ed); flex-shrink: 0; }
+.import-option { min-width: 0; padding: 18px; }
+.import-option > span { min-width: 0; overflow-wrap: anywhere; }
+@media (min-width: 641px) and (max-width: 1050px) { .import-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.import-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; margin-top: 24px; }
+.import-filters label { display: flex; flex: 1 1 230px; flex-direction: column; gap: 8px; min-width: 0; color: var(--bancro-ink, #292638); font-size: 13px; }
+.import-filters input, .import-filters select { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--bancro-line, #e8e5ef); border-radius: 10px; background: white; font: inherit; color: inherit; }
+.import-filters input:focus-visible, .import-filters select:focus-visible { outline: 2px solid #7546ed; outline-offset: 2px; }
+.import-filters button { min-height: 44px; border-radius: 10px; }
+.import-count { color: var(--bancro-muted, #77758a); font-size: 13px; }
+.import-empty { padding: 24px; border: 1px dashed var(--bancro-line, #e8e5ef); border-radius: 14px; background: white; }
+
+.import-hub h1 { font-weight: 700; font-size: 28px; margin: 8px 0 10px; }
+.import-count { margin: 16px 0 12px; }

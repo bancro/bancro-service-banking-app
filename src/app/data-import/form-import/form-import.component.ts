@@ -18,6 +18,10 @@ export class FormImportComponent implements OnInit, OnDestroy {
   mode = 'CREATE';
   preview: any;
   history: any[] = [];
+  pending: any[] = [];
+  review: any;
+  reviewNote = '';
+  get approvalRequired(): boolean { return !!this.schema?.[this.mode === 'CREATE' ? 'createApprovalRequired' : 'updateApprovalRequired']; }
   error = '';
   success = '';
   busy = false;
@@ -42,11 +46,11 @@ export class FormImportComponent implements OnInit, OnDestroy {
     this.error = formErrorMessage(error, 'Operations / Form import') + ' Your selected file is retained.';
   }
   select(): void {
-    this.schema = null; this.file = null; this.reset(); this.history = []; this.mode = 'CREATE';
+    this.schema = null; this.file = null; this.reset(); this.history = []; this.pending = []; this.review = null; this.mode = 'CREATE';
     if (!this.table) { return; }
     this.busy = true;
     this.http.skipErrorHandler().get(this.path('schema')).pipe(timeout(30000), takeUntil(this.destroyed), finalize(() => this.busy = false)).subscribe({
-      next: data => { this.schema = data; this.refreshHistory(); }, error: error => this.fail(error)
+      next: data => { this.schema = data; this.refreshHistory(); this.refreshPending(); }, error: error => this.fail(error)
     });
   }
   reset(): void { this.preview = null; this.error = ''; this.success = ''; this.confirmUpdate = false; this.key = ''; }
@@ -85,13 +89,29 @@ export class FormImportComponent implements OnInit, OnDestroy {
     const data = this.body(); data.append('schemaVersion', this.preview.schemaVersion); data.append('idempotencyKey', this.key); data.append('confirmUpdate', String(this.confirmUpdate));
     this.http.skipErrorHandler().post<any>(this.path('commit'), data).pipe(timeout(120000), takeUntil(this.destroyed), finalize(() => this.busy = false)).subscribe({
       next: result => {
-        this.success = `${result.rows} entries ${result.replayed ? 'were already saved; no duplicates were added' : 'saved successfully'}. Receipt: ${result.id}`;
+        this.success = `${result.rows} entries: ${result.status === 'PENDING' ? 'awaiting independent approval; no records changed' : result.status === 'REJECTED' ? 'batch rejected; no records changed' : 'saved successfully'}${result.replayed ? ' (existing receipt; no duplicate submission)' : ''}. Receipt: ${result.id}`;
         this.preview = null; this.file = null; this.refreshHistory();
       }, error: error => this.fail(error)
     });
   }
   refreshHistory(): void {
     this.http.skipErrorHandler().get<any[]>(this.path('history')).pipe(timeout(30000), takeUntil(this.destroyed)).subscribe({next: data => this.history = data, error: () => this.history = []});
+  }
+  refreshPending(): void {
+    if (!this.schema?.canReview) { return; }
+    this.http.skipErrorHandler().get<any[]>(this.path('pending')).pipe(timeout(30000), takeUntil(this.destroyed)).subscribe({next: data => this.pending = data, error: error => this.fail(error)});
+  }
+  openReview(id: string): void {
+    if (this.busy) { return; }
+    this.busy = true; this.error = ''; this.review = null; this.reviewNote = '';
+    this.http.skipErrorHandler().get(this.path(`review/${encodeURIComponent(id)}`)).pipe(timeout(30000), takeUntil(this.destroyed), finalize(() => this.busy = false)).subscribe({next: data => this.review = data, error: error => this.fail(error)});
+  }
+  decide(approve: boolean): void {
+    if (this.busy || !this.review || !this.reviewNote.trim()) { return; }
+    this.busy = true; this.error = '';
+    this.http.skipErrorHandler().post<any>(this.path(`review/${encodeURIComponent(this.review.id)}`), {approve, note: this.reviewNote.trim()}).pipe(timeout(120000), takeUntil(this.destroyed), finalize(() => this.busy = false)).subscribe({
+      next: result => { this.success = result.status === 'APPLIED' ? `${result.rows} entries approved and saved.` : 'Batch rejected. No records changed.'; this.review = null; this.refreshPending(); this.refreshHistory(); }, error: error => this.fail(error)
+    });
   }
   errorsCsv(): void {
     const cell = (value: any): string => `"${String(value ?? '').replace(/^[=+@-]/, '\'$&').replace(/"/g, '""')}"`;

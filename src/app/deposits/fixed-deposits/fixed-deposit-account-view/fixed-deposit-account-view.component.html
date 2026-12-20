@@ -217,12 +217,16 @@
                 </td>
               </tr>
               <tr>
-                <td>Interest Amount at Maturity</td>
+                <td>Remaining Interest at Maturity</td>
                 <td>
                   {{ fixedDepositsAccountData.currency.code }}&nbsp;{{
                     displayInterestAmountAtMaturity | formatNumber: "zero"
                   }}
                 </td>
+              </tr>
+              <tr>
+                <td>Total Projected Interest (Including Paid Interest)</td>
+                <td>{{ fixedDepositsAccountData.currency.code }}&nbsp;{{ displayTotalProjectedInterest | formatNumber: "zero" }}</td>
               </tr>
               <tr>
                 <td>Withhold Tax Amount at Maturity</td>

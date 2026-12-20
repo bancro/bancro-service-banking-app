@@ -120,7 +120,7 @@
 
   </ng-container>
 
-  <div fxFlexFill *ngIf="client.familyMembers.length" fxLayout="row wrap" fxLayout.lt-md="column" class="m-b-20">
+  <div fxFlexFill *ngIf="client.legalFormId === 1 && client.familyMembers?.length" fxLayout="row wrap" fxLayout.lt-md="column" class="m-b-20">
 
     <h3 class="mat-h3" fxFlexFill>Family Members</h3>
 
