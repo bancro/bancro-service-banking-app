@@ -134,6 +134,19 @@ describe('Native grouped sidebar navigation', () => {
     expect(page.querySelector('button[aria-controls="nav-customer"]')).toBeNull();
   });
 
+  it('shows the account application inbox to an independent savings checker', () => {
+    fixture.destroy();
+    spyOn(TestBed.inject(AuthenticationService), 'getCredentials').and.returnValue({
+      username: 'savings-checker',
+      permissions: ['READ_SAVINGSACCOUNT', 'CREATE_SAVINGSACCOUNT_CHECKER']
+    } as any);
+    fixture = TestBed.createComponent(SidenavComponent);
+    fixture.detectChanges();
+    const section = fixture.componentInstance.visibleNavigation.find((item) => item.id === 'self-service');
+    expect(section).toBeTruthy();
+    expect(section.children.map((item) => item.id)).toEqual(['self-service-account-applications']);
+  });
+
   it('retains permitted customer, reporting and catalogue pages without exposing other children', () => {
     fixture.destroy();
     spyOn(TestBed.inject(AuthenticationService), 'getCredentials').and.returnValue({

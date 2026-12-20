@@ -1,0 +1,105 @@
+@import "../task-management/task-management.component";
+
+.review-content {
+  padding-bottom: 24px;
+}
+
+.review-stages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.review-stages > div {
+  padding: 16px;
+  border-radius: 12px;
+  background: #f6f2ff;
+}
+
+.review-stages span,
+.review-stages strong {
+  display: block;
+}
+
+.review-stages span {
+  color: var(--bancro-muted);
+  margin-bottom: 8px;
+}
+
+.review-note {
+  display: grid;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.review-note textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 10px;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.evidence-preview {
+  margin: 20px 0;
+  padding: 16px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 12px;
+}
+
+.evidence-preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 700px) {
+  .review-stages {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.task-filters .bc-admin-filter {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  height: auto;
+  min-width: 240px;
+  box-shadow: none;
+  background: transparent;
+  font-size: 12px;
+}
+
+.bc-admin-filter select,
+.bc-admin-filter input {
+  padding: 10px 12px;
+  min-height: 42px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--bancro-text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.existing-link {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid var(--bancro-line);
+  border-radius: 14px;
+  background: #fbfaff;
+}
+
+.existing-link small {
+  display: block;
+  color: var(--bancro-muted);
+  margin-top: 10px;
+}
+
+.bc-page-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }

@@ -1,0 +1,145 @@
+<section class="bc-page">
+  <header class="bc-page-header">
+    <div>
+      <p class="eyebrow">SELF SERVICE / CUSTOMER CONSENT</p>
+      <h1>Onboarding terms<span>.</span></h1>
+      <p>Manage the terms and privacy notice customers review before submitting their application.</p>
+    </div>
+    <button class="bc-button bc-button-secondary" (click)="load()" [disabled]="loading || pending || !canRead">
+      <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Reload current version
+    </button>
+  </header>
+  <p *ngIf="!canRead" class="bc-feedback error">Configuration-read permission is required.</p>
+  <p *ngIf="error" role="alert" class="bc-feedback error">{{ error }}</p>
+  <p *ngIf="notice" role="status" class="bc-feedback">{{ notice }}</p>
+  <section class="bc-panel" *ngIf="current">
+    <div class="bc-panel-heading">
+      <div>
+        <h2>Current publication</h2>
+        <p>Published text is immutable. Use a new version when changing the wording or onboarding office.</p>
+      </div>
+      <span class="terms-status">{{ current.enabled ? "Published" : "Not published" }}</span>
+    </div>
+    <div class="terms-summary">
+      <div>
+        <small>Version</small><strong>{{ current.version || "No version published" }}</strong>
+      </div>
+      <div>
+        <small>Revision</small><strong>{{ current.revision }}</strong>
+      </div>
+      <div>
+        <small>Onboarding office</small><strong>{{ current.officeId || "Not configured" }}</strong>
+      </div>
+    </div>
+  </section>
+  <section class="bc-panel" *ngIf="canRead">
+    <div class="bc-panel-heading">
+      <h2>Prepare the customer notice</h2>
+      <button class="bc-button bc-button-quiet" (click)="useCurrent()" [disabled]="pending || !current">
+        <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon>Use current version
+      </button>
+    </div>
+    <form class="terms-form" (ngSubmit)="review()">
+      <fieldset [disabled]="pending || loading || !canWrite">
+        <div class="terms-fields">
+          <label
+            >Version<input name="version" [(ngModel)]="version" maxlength="80" placeholder="For example, 2026.12-v1"
+          /></label>
+          <div>
+            <label
+              >Find an onboarding office<input name="officeSearch" [(ngModel)]="officeSearch" maxlength="100" /></label
+            ><button
+              type="button"
+              class="bc-button bc-button-secondary"
+              (click)="searchOffices()"
+              [disabled]="searching"
+            >
+              <mifosx-bancro-icon icon="search"></mifosx-bancro-icon>Search offices
+            </button>
+          </div>
+        </div>
+        <mifosx-account-select
+          name="office"
+          label="Onboarding office"
+          placeholder="Search office name or ID"
+          [(ngModel)]="officeId"
+          [disabled]="pending || !canWrite"
+          ><mifosx-account-option *ngFor="let office of offices" [value]="office.id" [code]="office.id.toString()">{{
+            office.name
+          }}</mifosx-account-option></mifosx-account-select
+        >
+        <p class="terms-hint">
+          Only offices within your access are listed. Refine your search if more than 100 offices match.
+        </p>
+        <div class="terms-fields">
+          <label
+            >Terms of service<textarea
+              name="terms"
+              [(ngModel)]="termsText"
+              minlength="20"
+              maxlength="20000"
+              rows="12"
+            ></textarea
+            ><small>{{ termsText.length }} / 20,000 characters</small></label
+          ><label
+            >Privacy notice<textarea
+              name="privacy"
+              [(ngModel)]="privacyText"
+              minlength="20"
+              maxlength="20000"
+              rows="12"
+            ></textarea
+            ><small>{{ privacyText.length }} / 20,000 characters</small></label
+          >
+        </div>
+        <label class="terms-toggle"
+          ><input type="checkbox" name="enabled" [(ngModel)]="enabled" />Publish this version for new onboarding
+          applications</label
+        >
+        <p class="terms-hint">
+          Plain text is displayed exactly as entered. Saving does not accept terms on behalf of any customer.
+        </p>
+        <p *ngIf="requiresNewVersion" role="alert" class="bc-feedback error">
+          The current version cannot be overwritten. Enter a new version identifier for changed text or office.
+        </p>
+      </fieldset>
+      <footer>
+        <button
+          type="submit"
+          class="bc-button bc-button-primary"
+          [disabled]="!canWrite || !valid || pending || loading"
+        >
+          <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>Review changes
+        </button>
+      </footer>
+    </form>
+  </section>
+  <section class="bc-panel" *ngIf="preview">
+    <div class="bc-panel-heading">
+      <h2>Customer preview</h2>
+      <span>{{ version }}</span>
+    </div>
+    <div class="terms-preview">
+      <h3>Terms of service</h3>
+      <p>{{ termsText }}</p>
+      <h3>Privacy notice</h3>
+      <p>{{ privacyText }}</p>
+      <p class="bc-feedback">
+        {{
+          enabled
+            ? "This version will be available to new applicants."
+            : "New onboarding terms will be unavailable until a version is published."
+        }}
+      </p>
+      <button
+        type="button"
+        class="bc-button bc-button-primary"
+        (click)="save()"
+        [disabled]="pending || uncertain || !canWrite"
+      >
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon
+        >{{ enabled ? "Publish version" : "Save withdrawn version" }}
+      </button>
+    </div>
+  </section>
+</section>
