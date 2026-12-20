@@ -195,9 +195,9 @@ describe('Account application review', () => {
     (fixture.nativeElement.querySelector('tbody button') as HTMLButtonElement).click();
     fixture.detectChanges();
     await fixture.whenStable();
-    const dialog = document.querySelector('mat-dialog-container');
-    expect(dialog.textContent).toContain('Customer: provide proof of address');
-    const buttons = Array.from(dialog.querySelectorAll('button')) as HTMLButtonElement[];
+    const renderedDialog = document.querySelector('mat-dialog-container');
+    expect(renderedDialog.textContent).toContain('Customer: provide proof of address');
+    const buttons = Array.from(renderedDialog.querySelectorAll('button')) as HTMLButtonElement[];
     expect(buttons.find(button => button.textContent.includes('Approve application')).disabled).toBe(true);
     expect(buttons.find(button => button.textContent.includes('Reject')).disabled).toBe(false);
     fixture.componentInstance.decide('approve');

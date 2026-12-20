@@ -1,15 +1,63 @@
-@import '../../../assets/styles/bancro-workspace';
+@import "../../../assets/styles/bancro-workspace";
 
-.standing-instruction-page { max-width: 1180px; margin-inline: auto; }
-.bc-panel { padding: 0; box-shadow: none; }
-mat-card-content { padding: 24px; margin: 0; }
-.instruction-heading { margin: 0 0 24px; font-size: 17px; font-weight: 700; }
-.instruction-heading::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 9px; border-radius: 50%; background: var(--bancro-brand, #7545ed); }
-mat-card-actions { margin: 0; padding: 20px 24px !important; border-top: 1px solid var(--bancro-line, #e8e5ef); background: #fcfbff; }
-mat-card-actions button { min-height: 44px; border-radius: 10px; box-shadow: none; }
-.bc-account-field { min-width: 0; }
+.standing-instruction-page {
+  max-width: 1180px;
+  margin-inline: auto;
+}
+
+.bc-panel {
+  padding: 0;
+  box-shadow: none;
+}
+
+mat-card-content {
+  padding: 24px;
+  margin: 0;
+}
+
+.instruction-heading {
+  margin: 0 0 24px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.instruction-heading::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: var(--bancro-brand, #7545ed);
+}
+
+.standing-instruction-page mat-card-actions {
+  margin: 0;
+  padding: 20px 24px;
+  border-top: 1px solid var(--bancro-line, #e8e5ef);
+  background: #fcfbff;
+}
+
+mat-card-actions button {
+  min-height: 44px;
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.bc-account-field {
+  min-width: 0;
+}
+
 @media (max-width: 599px) {
-  mat-card-content { padding: 18px; }
-  mat-card-actions { padding: 16px !important; }
-  mat-card-actions button { width: 100%; }
+  mat-card-content {
+    padding: 18px;
+  }
+
+  .standing-instruction-page mat-card-actions {
+    padding: 16px;
+  }
+
+  mat-card-actions button {
+    width: 100%;
+  }
 }

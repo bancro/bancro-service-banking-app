@@ -1,23 +1,228 @@
-:host { display: block; color: #25243a; }
-.policy-eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: .14em; color: #77748c; }
-.bc-panel { margin-top: 22px; }
-.bc-panel h2 { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 650; }
-.bc-panel h2::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #8a46f5; }
-.policy-overview, .policy-review { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; margin: 22px 0; }
-.policy-overview>div, .policy-review>div { padding: 18px 20px; background: white; border: 1px solid #e9e6f1; border-radius: 14px; }
-.policy-overview span, .policy-review span { display: block; color: #79748b; font-size: 12px; margin-bottom: 9px; }
-.policy-overview strong { font-size: 20px; }.policy-review { grid-template-columns: repeat(4,minmax(0,1fr)); }
-.policy-callout { display: flex; gap: 12px; align-items: center; padding: 18px 22px; background: #f1ebfc; border-radius: 14px; color: #5b4480; }.policy-callout p { margin: 0; }
-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
-.policy-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px; margin: 22px 0; }
-.policy-fields label, .policy-decision { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
-input:not([type=checkbox]), textarea { width: 100%; box-sizing: border-box; border: 1px solid #dfdaeb; border-radius: 10px; padding: 12px 14px; font: inherit; color: #25243a; background: white; }
-input:focus, textarea:focus { outline: 2px solid #b69ae9; outline-offset: 1px; } small,.policy-muted { display: block; color: #79748b; font-size: 12px; }
-.policy-fields .policy-toggle { flex-direction: row; align-items: center; gap: 12px; }.policy-toggle input { accent-color: #8043ed; width: 18px; height: 18px; }.policy-toggle small { margin-top: 6px; }
-.policy-actions { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-top: 18px; border-top: 1px solid #eeeaf5; margin-top: 20px; }.policy-actions>span { color: #79748b; font-size: 12px; }.policy-actions>div { display: flex; gap: 10px; }
-.policy-table { overflow: auto; } table { width: 100%; border-collapse: collapse; } th,td { text-align: left; padding: 16px; border-bottom: 1px solid #eeeaf5; font-size: 13px; } th { background: #faf9fd; font-weight: 500; color: #79748b; } td small { margin-top: 5px; } tbody tr:nth-child(even) { background: #fcfbfe; }
-.policy-badge { display: inline-block; padding: 6px 10px; background: #f0eafa; color: #7140c9; border-radius: 8px; font-size: 12px; }
-@media(max-width:900px) { .policy-overview,.policy-review { grid-template-columns: repeat(2,minmax(0,1fr)); }.policy-actions { flex-wrap: wrap; } }
-@media(max-width:600px) { .policy-fields,.policy-overview,.policy-review { grid-template-columns: 1fr; }.policy-actions>div { flex-wrap: wrap; } }
+:host {
+  display: block;
+  color: #25243a;
+}
 
-.bc-panel form, .policy-decision { padding: 0 24px 24px; }
+.policy-eyebrow {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #77748c;
+}
+
+.bc-panel {
+  margin-top: 22px;
+}
+
+.bc-panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.bc-panel h2::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #8a46f5;
+}
+
+.policy-overview,
+.policy-review {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 22px 0;
+}
+
+.policy-overview > div,
+.policy-review > div {
+  padding: 18px 20px;
+  background: white;
+  border: 1px solid #e9e6f1;
+  border-radius: 14px;
+}
+
+.policy-overview span,
+.policy-review span {
+  display: block;
+  color: #79748b;
+  font-size: 12px;
+  margin-bottom: 9px;
+}
+
+.policy-overview strong {
+  font-size: 20px;
+}
+
+.policy-review {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.policy-callout {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 18px 22px;
+  background: #f1ebfc;
+  border-radius: 14px;
+  color: #5b4480;
+}
+
+.policy-callout p {
+  margin: 0;
+}
+
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.policy-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin: 22px 0;
+}
+
+.policy-fields label,
+.policy-decision {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+input:not([type="checkbox"]),
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #dfdaeb;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font: inherit;
+  color: #25243a;
+  background: white;
+}
+
+input:focus,
+textarea:focus {
+  outline: 2px solid #b69ae9;
+  outline-offset: 1px;
+}
+
+small,
+.policy-muted {
+  display: block;
+  color: #79748b;
+  font-size: 12px;
+}
+
+.policy-fields .policy-toggle {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.policy-toggle input {
+  accent-color: #8043ed;
+  width: 18px;
+  height: 18px;
+}
+
+td small {
+  margin-top: 5px;
+}
+
+.policy-toggle small {
+  margin-top: 6px;
+}
+
+.policy-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding-top: 18px;
+  border-top: 1px solid #eeeaf5;
+  margin-top: 20px;
+}
+
+.policy-actions > span {
+  color: #79748b;
+  font-size: 12px;
+}
+
+.policy-actions > div {
+  display: flex;
+  gap: 10px;
+}
+
+.policy-table {
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 16px;
+  border-bottom: 1px solid #eeeaf5;
+  font-size: 13px;
+}
+
+th {
+  background: #faf9fd;
+  font-weight: 500;
+  color: #79748b;
+}
+
+tbody tr:nth-child(even) {
+  background: #fcfbfe;
+}
+
+.policy-badge {
+  display: inline-block;
+  padding: 6px 10px;
+  background: #f0eafa;
+  color: #7140c9;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .policy-overview,
+  .policy-review {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .policy-actions {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .policy-fields,
+  .policy-overview,
+  .policy-review {
+    grid-template-columns: 1fr;
+  }
+
+  .policy-actions > div {
+    flex-wrap: wrap;
+  }
+}
+
+.bc-panel form,
+.policy-decision {
+  padding: 0 24px 24px;
+}

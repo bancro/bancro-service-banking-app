@@ -34,7 +34,7 @@
 .hook-check input {
   width: 18px;
   height: 18px;
-  accent-color: var(--bancro-brand);
+  accent-color: var(--bancro-brand, #7545ed);
 }
 
 .hook-footer {
@@ -112,8 +112,4 @@
   .hook-details {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-.hook-check input {
-  accent-color: var(--bancro-brand, #7545ed);
 }

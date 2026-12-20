@@ -19,6 +19,7 @@
   margin: 0;
   padding: 0 22px 24px;
   min-width: 0;
+  align-items: start;
 }
 
 .provider-fields small {
@@ -139,9 +140,6 @@
   background: #f2ecfd;
 }
 
-.provider-fields {
-  align-items: start;
-}
 .provider-fields .bc-field {
   align-content: start;
 }

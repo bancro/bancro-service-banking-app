@@ -1,21 +1,27 @@
 @import "../../../assets/styles/bancro-admin-workspace";
+
 :host {
   display: block;
   min-width: 0;
 }
+
 .ledger-filter {
   padding: 0 22px 20px;
 }
+
 .ledger-filter .bc-admin-filter {
   max-width: 440px;
 }
+
 .ledger-table-scroll {
   overflow: auto;
 }
+
 .bc-table {
   min-width: 760px;
   width: 100%;
 }
+
 .ledger-status {
   display: inline-block;
   border-radius: 6px;
@@ -24,41 +30,50 @@
   color: #146044;
   font-size: 12px;
 }
+
 .ledger-disabled {
   background: #fff0f3;
   color: #a32847;
 }
+
 .ledger-empty {
   padding: 28px;
   text-align: center;
   color: var(--bancro-muted);
 }
+
 .ledger-tree-area {
   padding: 0 22px 22px;
 }
+
 .ledger-tree-actions {
   justify-content: flex-end;
   margin-bottom: 20px;
 }
+
 .ledger-tree-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
 }
+
 .gl-account-tree {
   min-width: 0;
   background: transparent;
 }
+
 .ledger-node {
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: 48px;
 }
+
 .ledger-toggle {
   min-width: 34px;
   padding: 6px;
 }
+
 .ledger-node-label {
   border: 0;
   background: transparent;
@@ -68,35 +83,43 @@
   cursor: pointer;
   overflow-wrap: anywhere;
 }
+
 .ledger-node-label:focus-visible {
   outline: 2px solid var(--bancro-brand);
   outline-offset: 3px;
 }
+
 .ledger-children {
   padding-left: 20px;
 }
+
 .ledger-detail {
   background: #faf8ff;
   border: 1px solid var(--bancro-border);
   border-radius: 16px;
   padding: 20px;
 }
+
 .ledger-detail dl {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
 }
+
 .ledger-detail dt {
   color: var(--bancro-muted);
 }
+
 .ledger-detail dd {
   margin: 0;
   overflow-wrap: anywhere;
 }
+
 @media (max-width: 700px) {
   .ledger-tree-grid {
     grid-template-columns: 1fr;
   }
+
   .ledger-tree-area,
   .ledger-filter {
     padding-left: 16px;

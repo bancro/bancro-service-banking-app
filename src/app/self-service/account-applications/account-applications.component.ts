@@ -125,7 +125,7 @@ export class AccountApplicationsComponent implements OnInit, OnDestroy {
   }
   displayChange(key: string): string {
     const value = this.selected?.changes?.[key];
-    if (key === 'transferPurpose') return value === 'RECURRING_CONTRIBUTION' ? 'Recurring-deposit contribution' : 'Internal transfer';
+    if (key === 'transferPurpose') { return value === 'RECURRING_CONTRIBUTION' ? 'Recurring-deposit contribution' : 'Internal transfer'; }
     if (['recurringFrequencyType', 'interestRateFrequencyType', 'repaymentFrequencyType', 'depositPeriodFrequencyId'].includes(key)) {
       const periods: Record<string, string> = { '0': 'Days', '1': 'Weeks', '2': 'Months', '3': 'Years', '4': 'Whole loan term' };
       return periods[String(value)] || 'Period unavailable';

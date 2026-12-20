@@ -1,20 +1,25 @@
 @import "../../../assets/styles/bancro-admin-workspace";
+
 :host {
   display: block;
   min-width: 0;
 }
+
 .record-forms {
   margin-top: 24px;
 }
+
 .record-forms-body {
   padding: 0 22px 22px;
 }
+
 .bc-field {
   display: grid;
   gap: 8px;
   max-width: 480px;
   margin-bottom: 16px;
 }
+
 .bc-field select {
   width: 100%;
   min-width: 0;
@@ -26,6 +31,7 @@
   padding: 10px 12px;
   font: inherit;
 }
+
 .bc-field select:focus-visible {
   outline: 2px solid var(--bancro-brand);
   outline-offset: 2px;

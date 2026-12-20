@@ -67,16 +67,73 @@
   }
 }
 
-.bc-header h3::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #7547ed; margin-right: 9px; vertical-align: middle; }
+.bc-header h3::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #7547ed;
+  margin-right: 9px;
+  vertical-align: middle;
+}
 
-.data-toolbar { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin: 20px 0; }
-.data-toolbar label { display: flex; flex-direction: column; gap: 8px; flex: 0 1 420px; min-width: 0; font-size: 13px; }
-.data-toolbar input { width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 12px; border: 1px solid var(--bancro-border, #e9e6f1); border-radius: 10px; color: inherit; font: inherit; background: white; }
-.data-toolbar input:focus-visible { outline: 2px solid #7547ed; outline-offset: 2px; }
-.data-toolbar > span { font-size: 13px; color: var(--bancro-muted, #77738b); }
-.data-empty { padding: 24px; text-align: center; color: var(--bancro-muted, #77738b); }
+.data-toolbar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 20px 0;
+}
 
-.record-data .bc-primary { background: var(--bancro-brand, #7547ed); color: #fff; }
+.data-toolbar label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 0 1 420px;
+  min-width: 0;
+  font-size: 13px;
+}
 
-.bc-table-wrap { overflow-x: auto; }
-.bc-table-wrap table { min-width: 640px; width: 100%; }
+.data-toolbar input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--bancro-border, #e9e6f1);
+  border-radius: 10px;
+  color: inherit;
+  font: inherit;
+  background: white;
+}
+
+.data-toolbar input:focus-visible {
+  outline: 2px solid #7547ed;
+  outline-offset: 2px;
+}
+
+.data-toolbar > span {
+  font-size: 13px;
+  color: var(--bancro-muted, #77738b);
+}
+
+.data-empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--bancro-muted, #77738b);
+}
+
+.record-data .bc-primary {
+  background: var(--bancro-brand, #7547ed);
+  color: #fff;
+}
+
+.bc-table-wrap {
+  overflow-x: auto;
+}
+
+.bc-table-wrap table {
+  min-width: 640px;
+  width: 100%;
+}
