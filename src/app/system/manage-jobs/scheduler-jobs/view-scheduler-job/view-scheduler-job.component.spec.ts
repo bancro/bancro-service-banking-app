@@ -50,7 +50,7 @@ describe('ViewSchedulerJobComponent', () => {
   it('shows the last recorded outcome without claiming an inactive job is running', () => {
     job.lastRunHistory = { jobRunStartTime: '2026-12-03 01:00', status: 'success' };
     render();
-    expect(fixture.nativeElement.textContent).toContain('2026-12-03 01:00');
+    expect(fixture.nativeElement.textContent).toContain('03 December 2026 01:00:00');
     expect(fixture.nativeElement.textContent).toContain('success');
     expect(fixture.nativeElement.querySelector('.status-badge').textContent).toContain('Inactive');
   });

@@ -48,7 +48,7 @@
     <header class="bc-panel-heading">
       <div>
         <h2>Data table directory</h2>
-        <p>{{filtered.length}} matching tables</p>
+        <p>{{filtered.length}} matching {{filtered.length === 1 ? 'table' : 'tables'}}</p>
       </div>
       <label class="bc-field"
         ><span>Search data tables</span
@@ -60,7 +60,7 @@
           placeholder="Table name or linked record"
       /></label>
     </header>
-    <div class="table-scroll">
+    <div class="table-scroll" role="region" aria-label="Custom data tables" tabindex="0">
       <table class="bc-table">
         <thead>
           <tr>
@@ -123,6 +123,9 @@
           <p>{{entityLabel(record.applicationTableName)}} · {{record.entitySubType||'All records'}}</p>
         </div>
         <div class="dt-actions">
+          <a class="bc-button bc-button-secondary" routerLink="/data-import" [queryParams]="{datatable: record.registeredTableName}">
+            <mifosx-bancro-icon icon="upload"></mifosx-bancro-icon>Import or get template
+          </a>
           <a *ngIf="has('UPDATE_DATATABLE')" class="bc-button bc-button-secondary" routerLink="edit"
             ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit fields</a
           ><button
@@ -135,7 +138,7 @@
           </button>
         </div>
       </header>
-      <div class="table-scroll">
+      <div class="table-scroll" role="region" aria-label="Custom data tables" tabindex="0">
         <table class="bc-table">
           <thead>
             <tr>
@@ -204,7 +207,7 @@
       <header class="bc-panel-heading">
         <div>
           <h2>Custom fields</h2>
-          <p>{{fields.length}} fields · System identifiers are managed automatically.</p>
+          <p>{{fields.length}} {{fields.length === 1 ? 'field' : 'fields'}} · System identifiers are managed automatically.</p>
         </div>
         <button
           type="button"
@@ -215,7 +218,7 @@
           <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Add field
         </button>
       </header>
-      <div class="table-scroll">
+      <div class="table-scroll" role="region" aria-label="Custom data tables" tabindex="0">
         <table class="bc-table">
           <thead>
             <tr>
@@ -287,7 +290,7 @@
       <p *ngIf="mode==='edit'&&payload().dropColumns?.length">
         Removing saved fields permanently removes their stored values.
       </p>
-      <div class="table-scroll">
+      <div class="table-scroll" role="region" aria-label="Custom data tables" tabindex="0">
         <table class="bc-table">
           <thead>
             <tr>

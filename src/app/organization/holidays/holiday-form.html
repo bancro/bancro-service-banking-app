@@ -51,11 +51,11 @@
       </div>
       <div>
         <dt>From</dt>
-        <dd>{{saved.fromDate}}</dd>
+        <dd>{{saved.fromDate | dateFormat}}</dd>
       </div>
       <div>
         <dt>Through</dt>
-        <dd>{{saved.toDate}}</dd>
+        <dd>{{saved.toDate | dateFormat}}</dd>
       </div>
       <div>
         <dt>Repayment handling</dt>
@@ -63,7 +63,7 @@
       </div>
       <div *ngIf="saved.reschedulingType===2">
         <dt>Rescheduled to</dt>
-        <dd>{{saved.repaymentsRescheduledTo}}</dd>
+        <dd>{{saved.repaymentsRescheduledTo | dateFormat}}</dd>
       </div>
     </dl>
     <div class="holiday-footer" *ngIf="mode==='view'">
@@ -205,7 +205,7 @@
       </div>
       <div>
         <dt>Date range</dt>
-        <dd>{{draft.fromDate}} — {{draft.toDate}}</dd>
+        <dd>{{draft.fromDate | dateFormat}} — {{draft.toDate | dateFormat}}</dd>
       </div>
       <div>
         <dt>Repayment handling</dt>
@@ -213,7 +213,7 @@
       </div>
       <div *ngIf="draft.reschedulingType===2">
         <dt>Rescheduled to</dt>
-        <dd>{{draft.repaymentsRescheduledTo}}</dd>
+        <dd>{{draft.repaymentsRescheduledTo | dateFormat}}</dd>
       </div>
       <div *ngIf="mode==='create'">
         <dt>Selected offices</dt>

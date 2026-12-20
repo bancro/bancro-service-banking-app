@@ -48,22 +48,7 @@
         <ng-container matColumnDef="isLoanOfficer">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>Loan Officer</th>
           <td mat-cell *matCellDef="let employee">
-            <div [className]="employee.isLoanOfficer === true ? 'true' : 'false'">
-              <mifosx-bancro-icon
-                *ngIf="employee.isLoanOfficer"
-                icon="check-circle"
-                size="lg"
-                matTooltip="Yes"
-                matTooltipPosition="right"
-              ></mifosx-bancro-icon>
-              <mifosx-bancro-icon
-                *ngIf="!employee.isLoanOfficer"
-                icon="times-circle"
-                size="lg"
-                matTooltip="No"
-                matTooltipPosition="right"
-              ></mifosx-bancro-icon>
-            </div>
+            {{ employee.isLoanOfficer ? "Yes" : "No" }}
           </td>
         </ng-container>
 
@@ -75,14 +60,9 @@
         <ng-container matColumnDef="isActive">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
           <td mat-cell *matCellDef="let employee">
-            <div [className]="employee.isActive === true ? 'true' : 'false'">
-              <mifosx-bancro-icon
-                matTooltip="{{ employee.isActive === true ? 'Active' : 'Inactive' }}"
-                matTooltipPosition="right"
-                icon="circle"
-                size="lg"
-              ></mifosx-bancro-icon>
-            </div>
+            <span class="employee-status" [class.employee-inactive]="!employee.isActive">{{
+              employee.isActive ? "Active" : "Inactive"
+            }}</span>
           </td>
         </ng-container>
 

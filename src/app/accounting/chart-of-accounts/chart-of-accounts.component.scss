@@ -1,117 +1,105 @@
-
-
+@import "../../../assets/styles/bancro-admin-workspace";
+:host {
+  display: block;
+  min-width: 0;
+}
+.ledger-filter {
+  padding: 0 22px 20px;
+}
+.ledger-filter .bc-admin-filter {
+  max-width: 440px;
+}
+.ledger-table-scroll {
+  overflow: auto;
+}
+.bc-table {
+  min-width: 760px;
+  width: 100%;
+}
+.ledger-status {
+  display: inline-block;
+  border-radius: 6px;
+  padding: 4px 8px;
+  background: #e8f6ef;
+  color: #146044;
+  font-size: 12px;
+}
+.ledger-disabled {
+  background: #fff0f3;
+  color: #a32847;
+}
+.ledger-empty {
+  padding: 28px;
+  text-align: center;
+  color: var(--bancro-muted);
+}
+.ledger-tree-area {
+  padding: 0 22px 22px;
+}
+.ledger-tree-actions {
+  justify-content: flex-end;
+  margin-bottom: 20px;
+}
+.ledger-tree-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
 .gl-account-tree {
-  ul,
-  li {
-    margin-top: 0;
-    margin-bottom: 0;
-    list-style-type: none;
-  }
-
-  li {
-    span {
-      cursor: pointer;
-    }
-  }
-
-  .gl-account-tree-invisible {
-    display: none;
-  }
+  min-width: 0;
+  background: transparent;
 }
-
-.container {
-  .action-button {
-    margin-left: auto;
+.ledger-node {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+}
+.ledger-toggle {
+  min-width: 34px;
+  padding: 6px;
+}
+.ledger-node-label {
+  border: 0;
+  background: transparent;
+  color: var(--bancro-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.ledger-node-label:focus-visible {
+  outline: 2px solid var(--bancro-brand);
+  outline-offset: 3px;
+}
+.ledger-children {
+  padding-left: 20px;
+}
+.ledger-detail {
+  background: #faf8ff;
+  border: 1px solid var(--bancro-border);
+  border-radius: 16px;
+  padding: 20px;
+}
+.ledger-detail dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.ledger-detail dt {
+  color: var(--bancro-muted);
+}
+.ledger-detail dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .ledger-tree-grid {
+    grid-template-columns: 1fr;
   }
-
-  .search-button {
-    min-width: 30px;
-    margin: 4px;
+  .ledger-tree-area,
+  .ledger-filter {
+    padding-left: 16px;
+    padding-right: 16px;
   }
-
-  .search-box {
-    display: flex;
-    grid-column-gap: 10px;
-    align-items: center;
-  }
-
-  .search-container {
-    display: flex;
-    align-items: center;
-    position: relative;
-
-    span {
-      position: absolute;
-      left: 10px;
-    }
-  }
-
-  .search {
-    background: #f5f7f9;
-    border: 1px solid #dfe5ec;
-    border-radius: 5px;
-    padding: 4px 16px 4px 30px;
-    max-width: 400px;
-    min-width: 180px;
-    min-height: 32px;
-  }
-}
-
-table {
-  border: none;
-
-  tr.select-row:hover {
-    cursor: pointer;
-  }
-
-  tr:nth-child(odd).td {
-    color: #0e0f0c;
-  }
-}
-
-th.mat-header-cell {
-  background-color: #f9fafb;
-  border-bottom-width: 1px;
-  border-color: #eaecf0;
-  color: #0e0f0c;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.mat-header-cell {
-  color: #0e0f0c;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-tr.mat-header-row {
-  height: 50px;
-}
-
-.content {
-  div {
-    margin: 1rem 0;
-    word-wrap: break-word;
-
-    &.header {
-      font-weight: 500;
-    }
-  }
-}
-
-/* TODO: CONFIGURE THESE CLASSES GLOBALLY */
-.enabled {
-  color: #32cd32;
-}
-
-.disabled {
-  color: #f44366;
-}
-
-.manual-entries-allowed {
-  color: #32cd32;
-}
-
-.manual-entries-not-allowed {
-  color: #f44366;
 }

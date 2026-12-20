@@ -20,7 +20,7 @@
   <section class="bc-panel">
     <header class="bc-panel-heading">
       <h2>Job details</h2>
-      <span class="status-badge" [class.success]="jobData.active">{{ jobData.active ? 'Active' : 'Inactive' }}</span>
+      <span class="status-badge" [class.success]="jobData.active">{{ jobData.active ? "Active" : "Inactive" }}</span>
     </header>
     <dl class="scheduler-details">
       <div>
@@ -33,19 +33,25 @@
       </div>
       <div>
         <dt>Next run</dt>
-        <dd>{{ jobData.nextRunTime || 'Not scheduled' }}</dd>
+        <dd>{{ jobData.nextRunTime ? (jobData.nextRunTime | datetimeFormat) : "Not scheduled" }}</dd>
       </div>
       <div>
         <dt>Currently running</dt>
-        <dd>{{ jobData.currentlyRunning ? 'Yes' : 'No' }}</dd>
+        <dd>{{ jobData.currentlyRunning ? "Yes" : "No" }}</dd>
       </div>
       <div>
         <dt>Last run</dt>
-        <dd>{{ jobData.lastRunHistory?.jobRunStartTime || 'Never run' }}</dd>
+        <dd>
+          {{
+            jobData.lastRunHistory?.jobRunStartTime
+              ? (jobData.lastRunHistory.jobRunStartTime | datetimeFormat)
+              : "Never run"
+          }}
+        </dd>
       </div>
       <div>
         <dt>Last outcome</dt>
-        <dd>{{ jobData.lastRunHistory?.status || 'Not run' }}</dd>
+        <dd>{{ jobData.lastRunHistory?.status || "Not run" }}</dd>
       </div>
     </dl>
   </section>

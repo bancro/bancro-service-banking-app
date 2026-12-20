@@ -1,35 +1,35 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, TemplateRef, ElementRef, ViewChild } from '@angular/core';
-import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormArray } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { Subject, Subscription, merge } from 'rxjs';
-import { finalize, takeUntil, timeout } from 'rxjs/operators';
-import { AuthenticationService } from 'app/core/authentication/authentication.service';
-import { AccountingService } from '../accounting.service';
-import { SettingsService } from 'app/settings/settings.service';
-import { PopoverService } from '../../configuration-wizard/popover/popover.service';
-import { ConfigurationWizardService } from '../../configuration-wizard/configuration-wizard.service';
-import { closureDate } from '../closing-entries/closure-date';
+import { Component, OnInit, OnDestroy, AfterViewInit, TemplateRef, ElementRef, ViewChild } from "@angular/core";
+import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormArray } from "@angular/forms";
+import { ActivatedRoute, Router } from "@angular/router";
+import { MatDialog, MatDialogRef } from "@angular/material/dialog";
+import { Subject, Subscription, merge } from "rxjs";
+import { finalize, takeUntil, timeout } from "rxjs/operators";
+import { AuthenticationService } from "app/core/authentication/authentication.service";
+import { AccountingService } from "../accounting.service";
+import { SettingsService } from "app/settings/settings.service";
+import { PopoverService } from "../../configuration-wizard/popover/popover.service";
+import { ConfigurationWizardService } from "../../configuration-wizard/configuration-wizard.service";
+import { closureDate } from "../closing-entries/closure-date";
 @Component({
-  selector: 'mifosx-migrate-opening-balances',
-  templateUrl: './migrate-opening-balances.component.html',
-  styleUrls: ['./migrate-opening-balances.component.scss'],
+  selector: "mifosx-migrate-opening-balances",
+  templateUrl: "./migrate-opening-balances.component.html",
+  styleUrls: ["./migrate-opening-balances.component.scss"],
 })
 export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit, OnDestroy {
   openingBalancesForm: UntypedFormGroup;
   openingBalancesData: any;
   officeData: any[] = [];
   currencyData: any[] = [];
-  maxDate = '';
+  maxDate = "";
   loading = false;
   pending = false;
   confirming = false;
   uncertain = false;
-  error = '';
-  notice = '';
+  error = "";
+  notice = "";
   loadedOffice: number | null = null;
-  loadedCurrency = '';
-  query = '';
+  loadedCurrency = "";
+  query = "";
   page = 0;
   pageSize = 10;
   private destroyed = new Subject<void>();
@@ -37,8 +37,8 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit, O
   private formChanges: Subscription;
   private dialogRef: MatDialogRef<any>;
   private wizardTimer: number;
-  @ViewChild('searchFormRef') searchFormRef: ElementRef<any>;
-  @ViewChild('templateSearchFormRef') templateSearchFormRef: TemplateRef<any>;
+  @ViewChild("searchFormRef") searchFormRef: ElementRef<any>;
+  @ViewChild("templateSearchFormRef") templateSearchFormRef: TemplateRef<any>;
   constructor(
     private fb: UntypedFormBuilder,
     private service: AccountingService,
@@ -56,7 +56,7 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit, O
       .map((a: any, i: number) => ({ a, i }))
       .filter(
         ({ a }: any) =>
-          !query || [a.glAccountName, a.glAccountCode, a.glAccountType?.value].join(' ').toLowerCase().includes(query),
+          !query || [a.glAccountName, a.glAccountCode, a.glAccountType?.value].join(" ").toLowerCase().includes(query),
       )
       .map(({ i }: any) => i);
   }
@@ -89,14 +89,14 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit, O
       this.maxDate = closureDate(this.settings.businessDate);
       this.openingBalancesForm = this.fb.group({
         officeId: [null, Validators.required],
-        currencyCode: ['', Validators.required],
+        currencyCode: ["", Validators.required],
         transactionDate: [this.maxDate, Validators.required],
         glAccountEntries: this.fb.array([]),
       });
       this.clearAccounts();
       this.formChanges = merge(
-        this.openingBalancesForm.get('officeId').valueChanges,
-        this.openingBalancesForm.get('currencyCode').valueChanges,
+        this.openingBalancesForm.get("officeId").valueChanges,
+        this.openingBalancesForm.get("currencyCode").valueChanges,
       )
         .pipe(takeUntil(this.destroyed))
         .subscribe(() => this.clearAccounts());
@@ -104,13 +104,13 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit, O
   }
   get canSave(): boolean {
     const grants = this.auth.getCredentials()?.permissions || [];
-    return grants.includes('ALL_FUNCTIONS') || grants.includes('DEFINEOPENINGBALANCE_JOURNALENTRY');
+    return grants.includes("ALL_FUNCTIONS") || grants.includes("DEFINEOPENINGBALANCE_JOURNALENTRY");
   }
   get locked(): boolean {
     return this.pending || this.confirming || this.uncertain || !!this.notice || !this.canSave;
   }
   get glAccountEntries(): UntypedFormArray {
-    return this.openingBalancesForm.get('glAccountEntries') as UntypedFormArray;
+    return this.openingBalancesForm.get("glAccountEntries") as UntypedFormArray;
   }
   get decimalPlaces(): number {
     const n = this.currencyData.find((c) => c.code === this.openingBalancesForm?.value.currencyCode)?.decimalPlaces;
@@ -125,18 +125,18 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit, O
     );
   }
   get officeName(): string {
-    return this.officeData.find((o) => o.id === this.loadedOffice)?.name || '';
+    return this.officeData.find((o) => o.id === this.loadedOffice)?.name || "";
   }
   clearAccounts(): void {
-    this.query = '';
+    this.query = "";
     this.page = 0;
     this.lookup?.unsubscribe();
     this.loading = false;
     this.glAccountEntries.clear();
     this.openingBalancesData = null;
     this.loadedOffice = null;
-    this.loadedCurrency = '';
-    this.error = '';
+    this.loadedCurrency = "";
+    this.error = "";
   }
   retrieveOpeningBalances(): void {
     if (this.locked || !this.validSelection) {
@@ -161,15 +161,15 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit, O
             return;
           }
           if (data?.officeId !== officeId || !data?.contraAccount?.id) {
-            this.error = 'The opening-balance setup is incomplete. Check the office and contra-account mapping.';
+            this.error = "The opening-balance setup is incomplete. Check the office and contra-account mapping.";
             return;
           }
           const groups = [
-            'assetAccountOpeningBalances',
-            'liabityAccountOpeningBalances',
-            'equityAccountOpeningBalances',
-            'incomeAccountOpeningBalances',
-            'expenseAccountOpeningBalances',
+            "assetAccountOpeningBalances",
+            "liabityAccountOpeningBalances",
+            "equityAccountOpeningBalances",
+            "incomeAccountOpeningBalances",
+            "expenseAccountOpeningBalances",
           ];
           const accounts: any[] = groups.reduce(
             (rows: any[], key: string) => rows.concat(Array.isArray(data[key]) ? data[key] : []),
@@ -182,7 +182,7 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit, O
             ) ||
             new Set(accounts.map((a) => a.glAccountId)).size !== accounts.length
           ) {
-            this.error = 'The account list is inconsistent. Refresh the accounting setup before continuing.';
+            this.error = "The account list is inconsistent. Refresh the accounting setup before continuing.";
             return;
           }
           this.openingBalancesData = { ...data, glAccounts: accounts };
@@ -192,35 +192,35 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit, O
             this.glAccountEntries.push(
               this.fb.group({
                 glAccountId: account.glAccountId,
-                debit: account.entryType?.id === 2 && account.amount > 0 ? String(account.amount) : '',
-                credit: account.entryType?.id === 1 && account.amount > 0 ? String(account.amount) : '',
+                debit: account.entryType?.id === 2 && account.amount > 0 ? String(account.amount) : "",
+                credit: account.entryType?.id === 1 && account.amount > 0 ? String(account.amount) : "",
               }),
             );
           }
         },
         error: () => {
           this.error =
-            'Could not retrieve opening balances. Check the office and opening-balance contra-account setup, then retry.';
+            "Could not retrieve opening balances. Check the office and opening-balance contra-account setup, then retry.";
         },
       });
   }
   units(value: any): number | null {
-    const text = String(value ?? '').trim();
+    const text = String(value ?? "").trim();
     if (!text) {
       return 0;
     }
     if (!/^\d+(?:\.\d+)?$/.test(text)) {
       return null;
     }
-    const [whole, fraction = ''] = text.split('.');
-    const trimmed = fraction.replace(/0+$/, '');
+    const [whole, fraction = ""] = text.split(".");
+    const trimmed = fraction.replace(/0+$/, "");
     if (trimmed.length > this.decimalPlaces) {
       return null;
     }
-    const n = Number(whole + trimmed.padEnd(this.decimalPlaces, '0'));
+    const n = Number(whole + trimmed.padEnd(this.decimalPlaces, "0"));
     return Number.isSafeInteger(n) && n >= 0 ? n : null;
   }
-  total(side: 'debit' | 'credit'): number | null {
+  total(side: "debit" | "credit"): number | null {
     let sum = 0;
     for (const row of this.glAccountEntries.value) {
       const n = this.units(row[side]);
@@ -231,17 +231,19 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit, O
     }
     return sum;
   }
-  totalLabel(side: 'debit' | 'credit'): string {
+  totalLabel(side: "debit" | "credit"): string {
     const n = this.total(side);
     if (n === null) {
-      return '—';
+      return "—";
     }
-    const text = String(n).padStart(this.decimalPlaces + 1, '0');
-    return this.decimalPlaces ? text.slice(0, -this.decimalPlaces) + '.' + text.slice(-this.decimalPlaces) : text;
+    const text = String(n).padStart(this.decimalPlaces + 1, "0");
+    const whole = this.decimalPlaces ? text.slice(0, -this.decimalPlaces) : text;
+    const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return this.decimalPlaces ? grouped + "." + text.slice(-this.decimalPlaces) : grouped;
   }
   get balanced(): boolean {
-    const n = this.total('debit');
-    return n !== null && n > 0 && n === this.total('credit');
+    const n = this.total("debit");
+    return n !== null && n > 0 && n === this.total("credit");
   }
   rowInvalid(i: number): boolean {
     const row = this.glAccountEntries.at(i).value;
@@ -259,7 +261,7 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit, O
       v.officeId === this.loadedOffice &&
       v.currencyCode === this.loadedCurrency &&
       !!date &&
-      date >= '2000-01-01' &&
+      date >= "2000-01-01" &&
       !!this.maxDate &&
       date <= this.maxDate &&
       this.balanced &&
@@ -274,10 +276,10 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit, O
       return;
     }
     this.openingBalancesForm.markAllAsTouched();
-    this.error = '';
+    this.error = "";
     if (!this.validDraft) {
       this.error =
-        'Review the date and account amounts. Enter one side per account and equal positive debit and credit totals.';
+        "Review the date and account amounts. Enter one side per account and equal positive debit and credit totals.";
       return;
     }
     const v = this.openingBalancesForm.value;
@@ -285,12 +287,12 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit, O
       officeId: this.loadedOffice,
       currencyCode: this.loadedCurrency,
       transactionDate: closureDate(v.transactionDate),
-      dateFormat: 'yyyy-MM-dd',
+      dateFormat: "yyyy-MM-dd",
       locale: this.settings.language.code,
     };
     for (const [side, key] of [
-      ['debit', 'debits'],
-      ['credit', 'credits'],
+      ["debit", "debits"],
+      ["credit", "credits"],
     ]) {
       payload[key] = v.glAccountEntries
         .filter((row: any) => this.units(row[side]) > 0)
@@ -298,11 +300,11 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit, O
     }
     this.confirming = true;
     this.dialogRef = this.dialog.open(template, {
-      width: '600px',
-      maxWidth: 'calc(100vw - 32px)',
-      maxHeight: '90vh',
-      ariaLabel: 'Review opening balances',
-      autoFocus: 'first-tabbable',
+      width: "600px",
+      maxWidth: "calc(100vw - 32px)",
+      maxHeight: "90vh",
+      ariaLabel: "Review opening balances",
+      autoFocus: "first-tabbable",
     });
     this.dialogRef
       .afterClosed()
@@ -328,17 +330,17 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit, O
           .subscribe({
             next: (result: any) => {
               this.notice = result?.transactionId
-                ? 'Opening balances saved.'
-                : 'Request received for processing or approval. No posting has been confirmed.';
+                ? "Opening balances saved."
+                : "Request received for processing or approval. No posting has been confirmed.";
               if (result?.transactionId) {
-                this.router.navigate(['/accounting/journal-entries/transactions/view', result.transactionId]);
+                this.router.navigate(["/accounting/journal-entries/transactions/view", result.transactionId]);
               }
             },
             error: (error: any) => {
               this.uncertain = ![400, 401, 403, 404, 409, 422].includes(error?.status);
               this.error = this.uncertain
-                ? 'The outcome is unconfirmed. Review journal entries before another request. Your amounts are retained.'
-                : 'The request was rejected. Check the accounting period, setup and access. Your amounts are retained.';
+                ? "The outcome is unconfirmed. Review journal entries before another request. Your amounts are retained."
+                : "The request was rejected. Check the accounting period, setup and access. Your amounts are retained.";
             },
           });
       });
@@ -348,14 +350,14 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit, O
   }
   cancel(): void {
     if (!this.pending && !this.confirming) {
-      this.router.navigate(['/accounting']);
+      this.router.navigate(["/accounting"]);
     }
   }
   ngAfterViewInit(): void {
     if (this.configurationWizardService.showMigrateOpeningBalances) {
       this.wizardTimer = window.setTimeout(
         () =>
-          this.popoverService.open(this.templateSearchFormRef, this.searchFormRef.nativeElement, 'bottom', true, {}),
+          this.popoverService.open(this.templateSearchFormRef, this.searchFormRef.nativeElement, "bottom", true, {}),
         200,
       );
     }
@@ -363,10 +365,10 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit, O
   nextStep(): void {
     this.configurationWizardService.showMigrateOpeningBalances = false;
     this.configurationWizardService.showClosingEntries = true;
-    this.router.navigate(['/accounting']);
+    this.router.navigate(["/accounting"]);
   }
   previousStep(): void {
-    this.router.navigate(['/accounting']);
+    this.router.navigate(["/accounting"]);
   }
   ngOnDestroy(): void {
     this.destroyed.next();

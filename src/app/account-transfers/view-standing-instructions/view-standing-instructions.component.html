@@ -1,4 +1,6 @@
-<div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column" class="container m-b-20">
+<div class="bc-page">
+<header class="bc-page-header"><div><p class="eyebrow">ACCOUNTS / STANDING INSTRUCTIONS</p><h1>Instruction details<span>.</span></h1><p>Review the source, beneficiary and recurring transfer schedule.</p></div></header>
+<div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column" class="instruction-actions m-b-20">
   <button mat-raised-button color="primary" [routerLink]="['../', 'edit']">
     <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
    {{"labels.buttons.Edit" | translate}}
@@ -8,9 +10,9 @@
   </button>
 </div>
 
-<div class="container">
+<div class="instruction-details">
 
-  <mat-card class="shadow-none">
+  <mat-card class="shadow-none bc-panel">
 
     <mat-card-content>
 
@@ -118,5 +120,7 @@
     </mat-card-content>
 
   </mat-card>
+
+</div>
 
 </div>

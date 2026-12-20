@@ -1,1 +1,14 @@
 @import "../../../assets/styles/bancro-admin-workspace";
+
+.employee-status {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #e8f6ef;
+  color: #146044;
+  font-size: 12px;
+}
+.employee-inactive {
+  background: #f0edf5;
+  color: #665c76;
+}
