@@ -1,11 +1,3 @@
-html:root mifosx-shell .mat-step-label mifosx-bancro-icon {
-  font-size: 17px;
-}
-
-.bancro-payment-dialog .payment-dialog-header .mat-dialog-title {
-  margin: 0;
-}
-
 .bancro-loan-action-dialog .mat-dialog-container {
   overflow: hidden;
 }
@@ -172,6 +164,14 @@ html:root :is(mifosx-shell, .cdk-overlay-container) {
     flex-shrink: 0;
     font-size: 17px;
   }
+}
+
+.bancro-payment-dialog .payment-dialog-header .mat-dialog-title {
+  margin: 0;
+}
+
+html:root mifosx-shell .mat-step-label mifosx-bancro-icon {
+  font-size: 17px;
 }
 
 .cdk-overlay-dark-backdrop.cdk-overlay-backdrop-showing {
@@ -438,7 +438,8 @@ html:root mifosx-shell .bc-product-tabs {
     box-shadow: none;
     border: 1px solid var(--bancro-line);
   }
-  // Nested product sections use the same rounded, icon-labelled tabs as the wizard.
+
+  /* Nested product sections use the same rounded, icon-labelled tabs as the wizard. */
   .mat-tab-label {
     min-width: 100px;
     height: 44px;

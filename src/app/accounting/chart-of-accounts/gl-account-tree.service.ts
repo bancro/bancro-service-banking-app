@@ -1,17 +1,17 @@
 /** Angular Imports */
-import { Injectable } from "@angular/core";
+import { Injectable } from '@angular/core';
 
 /** rxjs Imports */
-import { BehaviorSubject } from "rxjs";
+import { BehaviorSubject } from 'rxjs';
 
 /** Custom Components */
-import { GLAccountNode } from "./gl-account-node.model";
+import { GLAccountNode } from './gl-account-node.model';
 
 /**
  * GL Account tree service.
  */
 @Injectable({
-  providedIn: "root",
+  providedIn: 'root',
 })
 export class GlAccountTreeService {
   /** GL Account data. */
@@ -46,12 +46,12 @@ export class GlAccountTreeService {
     const glAccountTree: GLAccountNode[] = [];
 
     // Header nodes
-    glAccountTree.push(new GLAccountNode("GL ACCOUNTS"));
-    glAccountTree[0].children.push(new GLAccountNode("ASSET"));
-    glAccountTree[0].children.push(new GLAccountNode("EQUITY"));
-    glAccountTree[0].children.push(new GLAccountNode("EXPENSE"));
-    glAccountTree[0].children.push(new GLAccountNode("INCOME"));
-    glAccountTree[0].children.push(new GLAccountNode("LIABILITY"));
+    glAccountTree.push(new GLAccountNode('GL ACCOUNTS'));
+    glAccountTree[0].children.push(new GLAccountNode('ASSET'));
+    glAccountTree[0].children.push(new GLAccountNode('EQUITY'));
+    glAccountTree[0].children.push(new GLAccountNode('EXPENSE'));
+    glAccountTree[0].children.push(new GLAccountNode('INCOME'));
+    glAccountTree[0].children.push(new GLAccountNode('LIABILITY'));
 
     const glAccounts: GLAccountNode[] = [];
 
@@ -71,15 +71,15 @@ export class GlAccountTreeService {
     // and rest as children to respective parent nodes.
     for (const glAccount of glAccountData) {
       if (!glAccount.parentId) {
-        if (String(glAccount.type.value).toUpperCase() === "ASSET") {
+        if (String(glAccount.type.value).toUpperCase() === 'ASSET') {
           glAccountTree[0].children[0].children.push(glAccounts[glAccount.id]);
-        } else if (String(glAccount.type.value).toUpperCase() === "EQUITY") {
+        } else if (String(glAccount.type.value).toUpperCase() === 'EQUITY') {
           glAccountTree[0].children[1].children.push(glAccounts[glAccount.id]);
-        } else if (String(glAccount.type.value).toUpperCase() === "EXPENSE") {
+        } else if (String(glAccount.type.value).toUpperCase() === 'EXPENSE') {
           glAccountTree[0].children[2].children.push(glAccounts[glAccount.id]);
-        } else if (String(glAccount.type.value).toUpperCase() === "INCOME") {
+        } else if (String(glAccount.type.value).toUpperCase() === 'INCOME') {
           glAccountTree[0].children[3].children.push(glAccounts[glAccount.id]);
-        } else if (String(glAccount.type.value).toUpperCase() === "LIABILITY") {
+        } else if (String(glAccount.type.value).toUpperCase() === 'LIABILITY') {
           glAccountTree[0].children[4].children.push(glAccounts[glAccount.id]);
         }
       } else {

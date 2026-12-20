@@ -67,6 +67,18 @@
   }
 }
 
-.bc-header h3::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #7547ed; margin-right: 9px; vertical-align: middle; }
+.bc-header h3::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #7547ed;
+  margin-right: 9px;
+  vertical-align: middle;
+}
 
-.record-data .bc-primary { background: var(--bancro-brand, #7547ed); color: #fff; }
+.record-data .bc-primary {
+  background: var(--bancro-brand, #7547ed);
+  color: #fff;
+}

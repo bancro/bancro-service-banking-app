@@ -21,9 +21,26 @@ import { BulkImports } from './bulk-imports';
   styleUrls: ['./view-bulk-import.component.scss'],
 })
 export class ViewBulkImportComponent implements OnInit, OnDestroy {
+  get transactionKind(): string { return ({loantransactions: 'loans', savingstransactions: 'savings', fixeddeposittransactions: 'fixed', recurringdepositstransactions: 'recurring'} as any)[this.bulkImport.entityType] || ''; }
+
+  /**
+   * fetches offices and imports data from resolve
+   * @param {ActivatedRoute} route ActivatedRoute
+   * @param {FormBuilder} formBuilder FormBuilder
+   * @param {OrganizationService} organizationService OrganizationService
+   */
+  constructor(
+    private route: ActivatedRoute,
+    private formBuilder: UntypedFormBuilder,
+    private organizationService: OrganizationService,
+  ) {
+    this.bulkImport.name = this.route.snapshot.params['import-name'];
+    this.route.data.pipe(takeUntil(this.destroyed)).subscribe((data: any) => {
+      this.officeData = data.offices;
+      this.importsData = data.imports;
+    });
+  }
   impact = '';
-  get transactionKind(): string { return ({loantransactions:'loans',savingstransactions:'savings',fixeddeposittransactions:'fixed',recurringdepositstransactions:'recurring'} as any)[this.bulkImport.entityType] || ''; }
-  changeImpact(value: string): void { this.impact=value; this.template=null; this.error=''; this.success=''; }
   busy = false;
   refreshing = false;
   historyQuery = '';
@@ -63,24 +80,7 @@ export class ViewBulkImportComponent implements OnInit, OnDestroy {
   @ViewChild(MatSort, { static: true }) sort: MatSort;
   /** Imports table reference */
   @ViewChild('importsTable', { static: true }) importsTableRef: MatTable<Element>;
-
-  /**
-   * fetches offices and imports data from resolve
-   * @param {ActivatedRoute} route ActivatedRoute
-   * @param {FormBuilder} formBuilder FormBuilder
-   * @param {OrganizationService} organizationService OrganizationService
-   */
-  constructor(
-    private route: ActivatedRoute,
-    private formBuilder: UntypedFormBuilder,
-    private organizationService: OrganizationService,
-  ) {
-    this.bulkImport.name = this.route.snapshot.params['import-name'];
-    this.route.data.pipe(takeUntil(this.destroyed)).subscribe((data: any) => {
-      this.officeData = data.offices;
-      this.importsData = data.imports;
-    });
-  }
+  changeImpact(value: string): void { this.impact = value; this.template = null; this.error = ''; this.success = ''; }
 
   /**
    * Gets bulk import's properties.
@@ -290,7 +290,7 @@ export class ViewBulkImportComponent implements OnInit, OnDestroy {
     return this.bulkImportForm.value.legalForm === 'Entity' ? 'CLIENTS_ENTITY' : 'CLIENTS_PERSON';
   }
   private ready(): boolean {
-    if(this.transactionKind && this.impact !== 'POST'){this.error='Choose Post transactions to use the balance-affecting workbook.';return false;}
+    if (this.transactionKind && this.impact !== 'POST') {this.error = 'Choose Post transactions to use the balance-affecting workbook.'; return false; }
     this.bulkImportForm.markAllAsTouched();
     if (this.bulkImportForm.invalid) {
       this.error = 'Choose Person or Entity before downloading or uploading a customer template.';

@@ -1,39 +1,39 @@
 /** Angular Imports */
-import { Component, OnInit, TemplateRef, ElementRef, ViewChild, AfterViewInit } from "@angular/core";
-import { MatPaginator } from "@angular/material/paginator";
-import { MatSort } from "@angular/material/sort";
-import { MatTableDataSource } from "@angular/material/table";
-import { MatTreeNestedDataSource } from "@angular/material/tree";
-import { NestedTreeControl } from "@angular/cdk/tree";
-import { UntypedFormControl } from "@angular/forms";
-import { ActivatedRoute, Router } from "@angular/router";
+import { Component, OnInit, TemplateRef, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
+import { MatPaginator } from '@angular/material/paginator';
+import { MatSort } from '@angular/material/sort';
+import { MatTableDataSource } from '@angular/material/table';
+import { MatTreeNestedDataSource } from '@angular/material/tree';
+import { NestedTreeControl } from '@angular/cdk/tree';
+import { UntypedFormControl } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 
 /** rxjs Imports */
-import { of } from "rxjs";
+import { of } from 'rxjs';
 
 /** Custom Models */
-import { GLAccountNode } from "./gl-account-node.model";
+import { GLAccountNode } from './gl-account-node.model';
 
 /** Custom Services */
-import { GlAccountTreeService } from "./gl-account-tree.service";
-import { PopoverService } from "../../configuration-wizard/popover/popover.service";
-import { ConfigurationWizardService } from "../../configuration-wizard/configuration-wizard.service";
+import { GlAccountTreeService } from './gl-account-tree.service';
+import { PopoverService } from '../../configuration-wizard/popover/popover.service';
+import { ConfigurationWizardService } from '../../configuration-wizard/configuration-wizard.service';
 
 /**
  * Chart of accounts component.
  */
 @Component({
-  selector: "mifosx-chart-of-accounts",
-  templateUrl: "./chart-of-accounts.component.html",
-  styleUrls: ["./chart-of-accounts.component.scss"],
+  selector: 'mifosx-chart-of-accounts',
+  templateUrl: './chart-of-accounts.component.html',
+  styleUrls: ['./chart-of-accounts.component.scss'],
 })
 export class ChartOfAccountsComponent implements AfterViewInit, OnInit {
   /** Button toggle group form control for type of view. (list/tree) */
-  viewGroup = new UntypedFormControl("listView");
+  viewGroup = new UntypedFormControl('listView');
   /** GL Account data. */
   glAccountData: any;
   /** Columns to be displayed in chart of accounts table. */
-  displayedColumns: string[] = ["name", "glCode", "glAccountType", "disabled", "manualEntriesAllowed", "usedAs"];
+  displayedColumns: string[] = ['name', 'glCode', 'glAccountType', 'disabled', 'manualEntriesAllowed', 'usedAs'];
   /** Data source for chart of accounts table. */
   tableDataSource: MatTableDataSource<any>;
   /** Nested tree control for chart of accounts tree. */
@@ -49,13 +49,13 @@ export class ChartOfAccountsComponent implements AfterViewInit, OnInit {
   @ViewChild(MatSort, { static: true }) sort: MatSort;
 
   /* Reference of Tree View Button */
-  @ViewChild("buttonTreeView") buttonTreeView: ElementRef<any>;
+  @ViewChild('buttonTreeView') buttonTreeView: ElementRef<any>;
   /* Template for popover on tree view button */
-  @ViewChild("templateButtonTreeView") templateButtonTreeView: TemplateRef<any>;
+  @ViewChild('templateButtonTreeView') templateButtonTreeView: TemplateRef<any>;
   /* Reference of Accounts Table */
-  @ViewChild("accountsTable") accountsTable: ElementRef<any>;
+  @ViewChild('accountsTable') accountsTable: ElementRef<any>;
   /* Template for popover on accounts table */
-  @ViewChild("templateAccountsTable") templateAccountsTable: TemplateRef<any>;
+  @ViewChild('templateAccountsTable') templateAccountsTable: TemplateRef<any>;
 
   /**
    * Retrieves the gl accounts data from `resolve` and initializes(generates) gl accounts tree.
@@ -87,7 +87,7 @@ export class ChartOfAccountsComponent implements AfterViewInit, OnInit {
     this.tableDataSource = new MatTableDataSource(this.glAccountData);
     this.tableDataSource.filterPredicate = (account, query) =>
       [account.name, account.glCode].some((value) =>
-        String(value ?? "")
+        String(value ?? '')
           .toLowerCase()
           .includes(query),
       );
@@ -105,9 +105,9 @@ export class ChartOfAccountsComponent implements AfterViewInit, OnInit {
     this.tableDataSource.paginator = this.paginator;
     this.tableDataSource.sortingDataAccessor = (glAccount: any, property: any) => {
       switch (property) {
-        case "glAccountType":
+        case 'glAccountType':
           return glAccount.type.value;
-        case "usedAs":
+        case 'usedAs':
           return glAccount.usage.value;
         default:
           return glAccount[property];
@@ -116,13 +116,13 @@ export class ChartOfAccountsComponent implements AfterViewInit, OnInit {
     this.tableDataSource.sort = this.sort;
     if (this.configurationWizardService.showChartofAccountsPage === true) {
       setTimeout(() => {
-        this.showPopover(this.templateButtonTreeView, this.buttonTreeView.nativeElement, "bottom", true);
+        this.showPopover(this.templateButtonTreeView, this.buttonTreeView.nativeElement, 'bottom', true);
       });
     }
 
     if (this.configurationWizardService.showChartofAccountsList === true) {
       setTimeout(() => {
-        this.showPopover(this.templateAccountsTable, this.accountsTable.nativeElement, "top", true);
+        this.showPopover(this.templateAccountsTable, this.accountsTable.nativeElement, 'top', true);
       });
     }
   }
@@ -181,7 +181,7 @@ export class ChartOfAccountsComponent implements AfterViewInit, OnInit {
     this.configurationWizardService.showChartofAccountsPage = false;
     this.configurationWizardService.showChartofAccountsList = false;
     this.configurationWizardService.showChartofAccountsForm = true;
-    this.router.navigate(["/accounting/chart-of-accounts/gl-accounts/create"]);
+    this.router.navigate(['/accounting/chart-of-accounts/gl-accounts/create']);
   }
 
   /**
@@ -191,6 +191,6 @@ export class ChartOfAccountsComponent implements AfterViewInit, OnInit {
     this.configurationWizardService.showChartofAccountsPage = false;
     this.configurationWizardService.showChartofAccountsList = false;
     this.configurationWizardService.showChartofAccounts = true;
-    this.router.navigate(["/accounting"]);
+    this.router.navigate(['/accounting']);
   }
 }
