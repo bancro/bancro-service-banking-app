@@ -2,11 +2,12 @@ name: Bancro frontend compatibility
 on:
   push:
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   group: bancro-frontend-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/core-demo' }}
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -45,6 +46,14 @@ jobs:
       - run: npm run test:ci
       - if: always() && steps.dependencies.outcome == 'success'
         run: npm run build
+      - name: Retain core-demo frontend release
+        if: success() && github.ref == 'refs/heads/core-demo'
+        uses: actions/upload-artifact@v4
+        with:
+          name: core-demo-release
+          path: dist/web-app/
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -77,3 +86,25 @@ jobs:
           test "$LINT_RESULT" = success
           test "$APPLICATION_RESULT" = success
           test "$SECURITY_RESULT" = success
+  deploy-core-demo:
+    needs: [frontend, application]
+    if: github.ref == 'refs/heads/core-demo' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 15
+    concurrency:
+      group: core-demo-live
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: core-demo-release
+          path: core-demo-release
+      - name: Verify local deployment and rollback behavior
+        shell: powershell
+        run: ./scripts/Test-CoreDemoDeployment.ps1
+      - name: Publish verified frontend to core.bancro.io
+        shell: powershell
+        run: ./scripts/Deploy-CoreDemo.ps1 -Source "$env:GITHUB_WORKSPACE\core-demo-release" -Revision "$env:GITHUB_SHA"
