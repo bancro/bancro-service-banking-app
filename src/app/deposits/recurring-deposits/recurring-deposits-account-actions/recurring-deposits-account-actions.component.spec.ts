@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { RecurringDepositsAccountActionsComponent } from './recurring-deposits-account-actions.component';
 
@@ -8,9 +8,8 @@ describe('RecurringDepositsAccountActionsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ RecurringDepositsAccountActionsComponent ]
-    })
-    .compileComponents();
+      declarations: [RecurringDepositsAccountActionsComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

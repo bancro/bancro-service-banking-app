@@ -1,24 +1,27 @@
-<form
-  *ngIf="searchVisible"
-  class="workspace-search"
-  role="search"
-  aria-label="Search banking records"
-  (submit)="search(); $event.preventDefault()"
->
-  <button type="submit" aria-label="Search banking records" title="Search">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.5" />
-      <path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-    </svg>
-  </button>
-  <input
-    type="search"
-    [formControl]="query"
-    aria-label="Search customers and accounts"
-    placeholder="Search customers, accounts&hellip;"
-    autocomplete="off"
-  />
-  <select [formControl]="resource" aria-label="Search category">
-    <option *ngFor="let option of resourceOptions" [value]="option.value">{{ option.name }}</option>
-  </select>
-</form>
+@if (searchVisible) {
+  <form
+    class="workspace-search"
+    role="search"
+    aria-label="Search banking records"
+    (submit)="search(); $event.preventDefault()"
+    >
+    <button type="submit" aria-label="Search banking records" title="Search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.5" />
+        <path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+      </svg>
+    </button>
+    <input
+      type="search"
+      [formControl]="query"
+      aria-label="Search customers and accounts"
+      placeholder="Search customers, accounts&hellip;"
+      autocomplete="off"
+      />
+      <select [formControl]="resource" aria-label="Search category">
+        @for (option of resourceOptions; track option) {
+          <option [value]="option.value">{{ option.name }}</option>
+        }
+      </select>
+    </form>
+  }

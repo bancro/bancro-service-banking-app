@@ -10,7 +10,8 @@ describe('Activity Trail page rendering', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [ActivityTrailModule],
-      errorOnUnknownElements: true, errorOnUnknownProperties: true
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
     }).compileComponents();
   }));
 
@@ -18,19 +19,31 @@ describe('Activity Trail page rendering', () => {
     fixture = TestBed.createComponent(ActivityTrailComponent);
     http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
-    http.expectOne(r => r.url === '/bancro/activity/summary').flush({ total: 350, failed: 20, teller: 120, payments: 30 });
+    http
+      .expectOne((r) => r.url === '/bancro/activity/summary')
+      .flush({ total: 350, failed: 20, teller: 120, payments: 30 });
     flushPage(0);
   });
 
   afterEach(() => http.verify());
 
   function flushPage(offset: number): void {
-    const request = http.expectOne(r => r.url === '/bancro/activity');
+    const request = http.expectOne((r) => r.url === '/bancro/activity');
     expect(request.request.params.get('offset')).toBe(String(offset));
     expect(request.request.params.get('limit')).toBe('25');
-    request.flush({ totalFilteredRecords: 350,
-      pageItems: [{ id: `event-${offset}`, summary: `Activity ${offset}`, action: 'DEPOSIT',
-        category: 'TELLER', username: 'test-user', status: 'SUCCESS', created_at: [2026, 12, 4, 10, 23, 45] }]
+    request.flush({
+      totalFilteredRecords: 350,
+      pageItems: [
+        {
+          id: `event-${offset}`,
+          summary: `Activity ${offset}`,
+          action: 'DEPOSIT',
+          category: 'TELLER',
+          username: 'test-user',
+          status: 'SUCCESS',
+          created_at: [2026, 12, 4, 10, 23, 45],
+        },
+      ],
     });
     fixture.detectChanges();
   }
@@ -66,7 +79,7 @@ describe('Activity Trail page rendering', () => {
     fixture.componentInstance.refresh();
     fixture.detectChanges();
     expect(kpis.textContent).not.toContain('350');
-    http.expectOne(r => r.url === '/bancro/activity/summary').flush({}, { status: 503, statusText: 'Unavailable' });
+    http.expectOne((r) => r.url === '/bancro/activity/summary').flush({}, { status: 503, statusText: 'Unavailable' });
     flushPage(0);
     expect(fixture.nativeElement.textContent).toContain('Unable to load activity totals');
     expect(kpis.textContent).not.toContain('350');

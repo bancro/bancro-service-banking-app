@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Input, OnChanges } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 
 /**
@@ -8,11 +8,11 @@ import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms
 @Component({
   selector: 'mifosx-recurring-deposits-account-currency-step',
   templateUrl: './recurring-deposits-account-currency-step.component.html',
-  styleUrls: ['./recurring-deposits-account-currency-step.component.scss']
+  styleUrls: ['./recurring-deposits-account-currency-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class RecurringDepositsAccountCurrencyStepComponent implements OnInit, OnChanges {
-
-
   @Input() recurringDepositsAccountTemplate: any;
   @Input() recurringDepositsAccountProductTemplate: any;
 
@@ -25,22 +25,21 @@ export class RecurringDepositsAccountCurrencyStepComponent implements OnInit, On
     this.createRecurringDepositAccountCurrencyForm();
   }
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   ngOnChanges() {
     if (this.recurringDepositsAccountProductTemplate) {
       this.recurringDepositAccountCurrencyForm.patchValue({
-        'currencyCode': this.recurringDepositsAccountProductTemplate.currency.code,
-        'decimalPlaces': this.recurringDepositsAccountProductTemplate.currency.decimalPlaces
+        currencyCode: this.recurringDepositsAccountProductTemplate.currency.code,
+        decimalPlaces: this.recurringDepositsAccountProductTemplate.currency.decimalPlaces,
       });
     }
   }
 
   createRecurringDepositAccountCurrencyForm() {
     this.recurringDepositAccountCurrencyForm = this.formBuilder.group({
-      'currencyCode': [{ value: '', disabled: true }],
-      'decimalPlaces': [{ value: '', disabled: true }]
+      currencyCode: [{ value: '', disabled: true }],
+      decimalPlaces: [{ value: '', disabled: true }],
     });
   }
 
@@ -50,5 +49,4 @@ export class RecurringDepositsAccountCurrencyStepComponent implements OnInit, On
   get recurringDepositAccountCurrency() {
     return this.recurringDepositAccountCurrencyForm.value;
   }
-
 }

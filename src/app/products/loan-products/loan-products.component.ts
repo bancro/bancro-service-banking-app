@@ -1,5 +1,13 @@
 /** Angular Imports */
-import { Component, OnInit, TemplateRef, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  TemplateRef,
+  ElementRef,
+  ViewChild,
+  AfterViewInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
@@ -13,6 +21,8 @@ import { ConfigurationWizardService } from '../../configuration-wizard/configura
   selector: 'mifosx-loan-products',
   templateUrl: './loan-products.component.html',
   styleUrls: ['./loan-products.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LoanProductsComponent implements OnInit, AfterViewInit {
   loanProductsData: any;

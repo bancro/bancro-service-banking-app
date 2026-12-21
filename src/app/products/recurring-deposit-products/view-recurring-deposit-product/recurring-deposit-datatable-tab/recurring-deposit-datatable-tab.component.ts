@@ -1,11 +1,13 @@
 import { isMultiRowDatatable } from 'app/core/utils/datatable-shape';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mifosx-recurring-deposit-datatable-tab',
   templateUrl: './recurring-deposit-datatable-tab.component.html',
   styleUrls: ['./recurring-deposit-datatable-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class RecurringDepositDatatableTabComponent implements OnInit {
   entityId: string;

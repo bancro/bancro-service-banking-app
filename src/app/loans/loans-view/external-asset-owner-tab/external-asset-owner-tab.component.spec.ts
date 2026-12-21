@@ -12,9 +12,8 @@ describe('ExternalAssetOwnerTabComponent', () => {
       imports: [SharedModule],
       errorOnUnknownElements: true,
       errorOnUnknownProperties: true,
-      declarations: [ ExternalAssetOwnerTabComponent ]
-    })
-    .compileComponents();
+      declarations: [ExternalAssetOwnerTabComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {

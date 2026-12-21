@@ -1,8 +1,24 @@
-<mifosx-approve-fixed-deposits-account *ngIf="actions['Approve']"></mifosx-approve-fixed-deposits-account>
-<mifosx-reject-fixed-deposits-account *ngIf="actions['Reject']"></mifosx-reject-fixed-deposits-account>
-<mifosx-activate-fixed-deposits-account *ngIf="actions['Activate']"></mifosx-activate-fixed-deposits-account>
-<mifosx-undo-approval-fixed-deposits-account *ngIf="actions['Undo Approval']"></mifosx-undo-approval-fixed-deposits-account>
-<mifosx-withdraw-by-client-fixed-deposits-account *ngIf="actions['Withdraw By Client']"></mifosx-withdraw-by-client-fixed-deposits-account>
-<mifosx-add-charge-fixed-deposits-account *ngIf="actions['Add Charge']"></mifosx-add-charge-fixed-deposits-account>
-<mifosx-premature-close-fixed-deposits-account *ngIf="actions['Premature Close']"></mifosx-premature-close-fixed-deposits-account>
-<mifosx-close-fixed-deposits-account *ngIf="actions['Close']"></mifosx-close-fixed-deposits-account>
+@if (actions['Approve']) {
+  <mifosx-approve-fixed-deposits-account></mifosx-approve-fixed-deposits-account>
+}
+@if (actions['Reject']) {
+  <mifosx-reject-fixed-deposits-account></mifosx-reject-fixed-deposits-account>
+}
+@if (actions['Activate']) {
+  <mifosx-activate-fixed-deposits-account></mifosx-activate-fixed-deposits-account>
+}
+@if (actions['Undo Approval']) {
+  <mifosx-undo-approval-fixed-deposits-account></mifosx-undo-approval-fixed-deposits-account>
+}
+@if (actions['Withdraw By Client']) {
+  <mifosx-withdraw-by-client-fixed-deposits-account></mifosx-withdraw-by-client-fixed-deposits-account>
+}
+@if (actions['Add Charge']) {
+  <mifosx-add-charge-fixed-deposits-account></mifosx-add-charge-fixed-deposits-account>
+}
+@if (actions['Premature Close']) {
+  <mifosx-premature-close-fixed-deposits-account></mifosx-premature-close-fixed-deposits-account>
+}
+@if (actions['Close']) {
+  <mifosx-close-fixed-deposits-account></mifosx-close-fixed-deposits-account>
+}

@@ -1,20 +1,34 @@
-import { Component, Input, HostBinding } from '@angular/core';
+import { Component, Input, HostBinding, ChangeDetectionStrategy } from '@angular/core';
 
 /** Outline icons from the approved interactive reference; existing feature icons remain available. */
 @Component({
   selector: 'mifosx-bancro-icon',
-  template: `<svg *ngIf="symbol; else legacy" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <use [attr.href]="'assets/images/brand/bancro-outline.svg#i-' + symbol"></use></svg
-    ><ng-template #legacy><fa-icon [icon]="icon" aria-hidden="true"></fa-icon></ng-template>`,
+  template: `@if (symbol) {
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <use [attr.href]="'assets/images/brand/bancro-outline.svg#i-' + symbol"></use>
+    </svg>
+    } @else {
+    <fa-icon [icon]="icon" aria-hidden="true"></fa-icon>
+    }`,
   styles: [
     ':host{display:inline-flex;align-items:center;justify-content:center;width:1em;height:1em;flex-shrink:0}svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}',
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class BancroIconComponent {
   @Input() icon: any;
   @Input() size = '';
   @HostBinding('style.font-size') get iconSize(): string | null {
-    const sizes = { xs: '0.75em', sm: '0.875em', lg: '1.33em', '2x': '2em', '3x': '3em', '4x': '4em', '5x': '5em' };
+    const sizes: Record<string, string> = {
+      xs: '0.75em',
+      sm: '0.875em',
+      lg: '1.33em',
+      '2x': '2em',
+      '3x': '3em',
+      '4x': '4em',
+      '5x': '5em',
+    };
     return sizes[this.size] || null;
   }
   private readonly symbols: { [name: string]: string } = {

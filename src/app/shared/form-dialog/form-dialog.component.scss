@@ -16,15 +16,27 @@
   line-height: 1.7;
 }
 
+/*
+ * TODO(mdc-migration): The following rule targets internal classes of dialog that may no longer apply
+ * for the MDC version.
+ */
 mat-dialog-actions {
   padding-top: 18px;
 }
 
+/*
+ * TODO(mdc-migration): The following rule targets internal classes of dialog that may no longer apply
+ * for the MDC version.
+ */
 mat-dialog-actions button {
   min-height: 44px;
   border-radius: 9px;
 }
 
+/*
+ * TODO(mdc-migration): The following rule targets internal classes of dialog that may no longer apply
+ * for the MDC version.
+ */
 mat-dialog-actions mat-spinner {
   display: inline-block;
   vertical-align: middle;

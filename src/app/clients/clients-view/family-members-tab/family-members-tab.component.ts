@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -15,10 +15,11 @@ import { ClientsService } from '../../clients.service';
 @Component({
   selector: 'mifosx-family-members-tab',
   templateUrl: './family-members-tab.component.html',
-  styleUrls: ['./family-members-tab.component.scss']
+  styleUrls: ['./family-members-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FamilyMembersTabComponent {
-
   /** Client Family Members */
   clientFamilyMembers: any;
 
@@ -27,9 +28,11 @@ export class FamilyMembersTabComponent {
    * @param {ClientsService} clientsService Clients Service
    * @param {MatDialog }dialog Mat Dialog
    */
-  constructor(private route: ActivatedRoute,
-              private clientsService: ClientsService,
-              public dialog: MatDialog) {
+  constructor(
+    private route: ActivatedRoute,
+    private clientsService: ClientsService,
+    public dialog: MatDialog,
+  ) {
     this.route.data.subscribe((data: { clientFamilyMembers: any }) => {
       this.clientFamilyMembers = data.clientFamilyMembers;
     });
@@ -40,16 +43,14 @@ export class FamilyMembersTabComponent {
    */
   deleteFamilyMember(clientId: string, id: string, name: string, index: number) {
     const deleteFamilyMemberDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `Family member id:${id} name : ${name} ${index}` }
+      data: { deleteContext: `Family member id:${id} name : ${name} ${index}` },
     });
     deleteFamilyMemberDialogRef.afterClosed().subscribe((response: any) => {
       if (response.delete) {
-        this.clientsService.deleteFamilyMember(clientId, id)
-          .subscribe(() => {
-            this.clientFamilyMembers.splice(index, 1);
-          });
+        this.clientsService.deleteFamilyMember(clientId, id).subscribe(() => {
+          this.clientFamilyMembers.splice(index, 1);
+        });
       }
     });
   }
-
 }

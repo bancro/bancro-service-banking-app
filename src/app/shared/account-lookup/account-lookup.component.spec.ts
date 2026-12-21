@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { FormControl, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -10,6 +10,8 @@ import { AccountLookupService, AccountSearchPage, LookupAccount } from './accoun
 @Component({
   template:
     '<mifosx-account-lookup [formControl]="account" valueKey="accountNo" [teller]="true" (accountSelected)="selected = $event"></mifosx-account-lookup>',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 class LookupHostComponent {
   account = new FormControl('', Validators.required);
@@ -57,23 +59,32 @@ describe('Shared account lookup', () => {
     fixture.detectChanges();
   }
   it('browses all reference accounts and permits a closed reference without a balance or transaction claim', fakeAsync(() => {
-    component.referenceOnly = true; component.search('', 0, 0); tick();
+    component.referenceOnly = true;
+    component.search('', 0, 0);
+    tick();
     expect(service.search).toHaveBeenCalledWith('', 0, false, true);
     const closed = { ...account, active: false, statusLabel: 'Closed', accountType: 'Fixed deposit' };
-    response.next({ pageItems: [closed], totalFilteredRecords: 1 }); fixture.detectChanges();
-    fixture.nativeElement.querySelector('.account-result').click(); fixture.detectChanges();
+    response.next({ pageItems: [closed], totalFilteredRecords: 1 });
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('.account-result').click();
+    fixture.detectChanges();
     expect(fixture.componentInstance.account.value).toBe('000001');
     expect(fixture.nativeElement.querySelector('.selected-account').textContent).toContain('Fixed deposit');
     expect(fixture.nativeElement.querySelector('.selected-account').textContent).not.toContain('Account balance');
   }));
   it('requires a choice when an account number occurs in multiple reference account types', fakeAsync(() => {
-    component.referenceOnly = true; type('000001'); tick(300);
-    response.next({ pageItems: [account, { ...account, accountType: 'Loan' }], totalFilteredRecords: 2 }); fixture.detectChanges();
-    expect(component.selected).toBeNull(); expect(fixture.componentInstance.account.value).toBe('');
+    component.referenceOnly = true;
+    type('000001');
+    tick(300);
+    response.next({ pageItems: [account, { ...account, accountType: 'Loan' }], totalFilteredRecords: 2 });
+    fixture.detectChanges();
+    expect(component.selected).toBeNull();
+    expect(fixture.componentInstance.account.value).toBe('');
   }));
   it('does not change ordinary transaction lookup eligibility when reference mode is off', () => {
     component.select({ ...account, active: false, statusLabel: 'Closed' });
-    expect(fixture.componentInstance.account.value).toBe(''); expect(component.selected).toBeNull();
+    expect(fixture.componentInstance.account.value).toBe('');
+    expect(component.selected).toBeNull();
   });
   it('automatically fills the name only for a complete active account number, preserving leading zeros', fakeAsync(() => {
     type('000001');

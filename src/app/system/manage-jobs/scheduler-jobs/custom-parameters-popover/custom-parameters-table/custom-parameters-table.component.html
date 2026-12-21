@@ -6,25 +6,29 @@
     </button>
   </header>
   <p class="parameter-help">Leave the row empty to run this job without custom parameters.</p>
-  <div class="parameter-row" *ngFor="let row of updatedJobParameters; let i = index">
-    <label class="bc-field" [for]="'param-name-' + jobId + '-' + i"
-      >Parameter name<input
+  @for (row of updatedJobParameters; track row; let i = $index) {
+    <div class="parameter-row">
+      <label class="bc-field" [for]="'param-name-' + jobId + '-' + i"
+        >Parameter name<input
         [id]="'param-name-' + jobId + '-' + i"
         [(ngModel)]="row.parameterName"
         [disabled]="disabled"
-    /></label>
-    <label class="bc-field" [for]="'param-value-' + jobId + '-' + i"
-      >Value<input [id]="'param-value-' + jobId + '-' + i" [(ngModel)]="row.parameterValue" [disabled]="disabled"
-    /></label>
-    <button
-      class="bc-button bc-button-secondary"
-      type="button"
-      [disabled]="disabled"
-      [attr.aria-label]="'Remove parameter ' + (i + 1) + ' from ' + displayName"
-      (click)="deleteParameter(i)"
-    >
-      <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
-    </button>
-  </div>
-  <p class="bc-alert" role="alert" *ngIf="validationError">{{ validationError }}</p>
+      /></label>
+      <label class="bc-field" [for]="'param-value-' + jobId + '-' + i"
+        >Value<input [id]="'param-value-' + jobId + '-' + i" [(ngModel)]="row.parameterValue" [disabled]="disabled"
+      /></label>
+      <button
+        class="bc-button bc-button-secondary"
+        type="button"
+        [disabled]="disabled"
+        [attr.aria-label]="'Remove parameter ' + (i + 1) + ' from ' + displayName"
+        (click)="deleteParameter(i)"
+        >
+        <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
+      </button>
+    </div>
+  }
+  @if (validationError) {
+    <p class="bc-alert" role="alert">{{ validationError }}</p>
+  }
 </section>

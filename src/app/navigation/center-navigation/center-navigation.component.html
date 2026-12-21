@@ -17,13 +17,15 @@
       </mat-card-title>
       <mat-card-subtitle>
         <p>
-          {{ 'labels.inputs.Account No' | translate }}:
+          {{ "labels.inputs.Account No" | translate }}:
           <mifosx-account-number accountNo="{{ centerData.accountNo }}"></mifosx-account-number>
         </p>
-        <p *ngIf="centerData.externalId">
-          {{ 'labels.inputs.External Id' | translate }}:
+        @if (centerData.externalId) {
+        <p>
+          {{ "labels.inputs.External Id" | translate }}:
           <mifosx-external-identifier externalId="{{ centerData.externalId }}"></mifosx-external-identifier>
         </p>
+        }
       </mat-card-subtitle>
     </div>
   </mat-card-title-group>
@@ -37,7 +39,7 @@
       >
       <div fxLayout="row wrap" class="content">
         <div fxFlex="50%" class="mat-body-strong">
-          {{ 'labels.inputs.Activation Date' | translate }}
+          {{ "labels.inputs.Activation Date" | translate }}
         </div>
 
         <div fxFlex="50%">
@@ -45,105 +47,92 @@
         </div>
 
         <div fxFlex="50%" class="mat-body-strong">
-          {{ 'labels.inputs.Associated Officer' | translate }}
+          {{ "labels.inputs.Associated Officer" | translate }}
         </div>
 
         <div fxFlex="50%">
           {{ centerData.staffName }}
         </div>
 
-        <div fxFlex="50%" class="mat-body-strong" *ngIf="centerSummaryData">
-          {{ 'labels.inputs.Number of Active Clients' | translate }}
+        @if (centerSummaryData) {
+        <div fxFlex="50%" class="mat-body-strong">
+          {{ "labels.inputs.Number of Active Clients" | translate }}
         </div>
-
-        <div fxFlex="50%" *ngIf="centerSummaryData">
+        } @if (centerSummaryData) {
+        <div fxFlex="50%">
           {{ centerSummaryData.activeClients }}
         </div>
-
-        <div fxFlex="50%" class="mat-body-strong" *ngIf="centerSummaryData">
-          {{ 'labels.inputs.Number of Active Client Loans' | translate }}
+        } @if (centerSummaryData) {
+        <div fxFlex="50%" class="mat-body-strong">
+          {{ "labels.inputs.Number of Active Client Loans" | translate }}
         </div>
-
-        <div fxFlex="50%" *ngIf="centerSummaryData">
+        } @if (centerSummaryData) {
+        <div fxFlex="50%">
           {{ centerSummaryData.activeClientLoans }}
         </div>
-
-        <div fxFlex="50%" class="mat-body-strong" *ngIf="centerSummaryData">
-          {{ 'labels.inputs.Number of Active Client Borrowers' | translate }}
+        } @if (centerSummaryData) {
+        <div fxFlex="50%" class="mat-body-strong">
+          {{ "labels.inputs.Number of Active Client Borrowers" | translate }}
         </div>
-
-        <div fxFlex="50%" *ngIf="centerSummaryData">
+        } @if (centerSummaryData) {
+        <div fxFlex="50%">
           {{ centerSummaryData.activeClientBorrowers }}
         </div>
-
-        <div fxFlex="50%" class="mat-body-strong" *ngIf="centerSummaryData">
-          {{ 'labels.inputs.Number of Active Overdue Group Loans' | translate }}
+        } @if (centerSummaryData) {
+        <div fxFlex="50%" class="mat-body-strong">
+          {{ "labels.inputs.Number of Active Overdue Group Loans" | translate }}
         </div>
-
-        <div fxFlex="50%" *ngIf="centerSummaryData">
+        } @if (centerSummaryData) {
+        <div fxFlex="50%">
           {{ centerSummaryData.overdueGroupLoans }}
         </div>
-
-        <div fxFlex="50%" class="mat-body-strong" *ngIf="centerSummaryData">
-          {{ 'labels.inputs.Number of Active Overdue Client Loans' | translate }}
+        } @if (centerSummaryData) {
+        <div fxFlex="50%" class="mat-body-strong">
+          {{ "labels.inputs.Number of Active Overdue Client Loans" | translate }}
         </div>
-
-        <div fxFlex="50%" *ngIf="centerSummaryData">
+        } @if (centerSummaryData) {
+        <div fxFlex="50%">
           {{ centerSummaryData.overdueClientLoans }}
         </div>
-
-        <div
-          fxFlex="50%"
-          class="mat-body-strong"
-          *ngIf="
-            centerData.collectionMeetingCalendar && centerData.collectionMeetingCalendar.nextTenRecurringDates?.[0]
-          "
-        >
-          {{ 'labels.inputs.Next Meeting Date' | translate }}
+        } @if ( centerData.collectionMeetingCalendar && centerData.collectionMeetingCalendar.nextTenRecurringDates?.[0]
+        ) {
+        <div fxFlex="50%" class="mat-body-strong">
+          {{ "labels.inputs.Next Meeting Date" | translate }}
         </div>
-
-        <div
-          fxFlex="50%"
-          *ngIf="
-            centerData.collectionMeetingCalendar && centerData.collectionMeetingCalendar.nextTenRecurringDates?.[0]
-          "
-        >
-          {{ centerData.collectionMeetingCalendar.nextTenRecurringDates?.[0] | dateFormat }}
+        } @if ( centerData.collectionMeetingCalendar && centerData.collectionMeetingCalendar.nextTenRecurringDates?.[0]
+        ) {
+        <div fxFlex="50%">
+          {{ $safeNavigationMigration(centerData.collectionMeetingCalendar.nextTenRecurringDates?.[0]) | dateFormat }}
         </div>
-
-        <div
-          fxFlex="50%"
-          class="mat-body-strong"
-          *ngIf="centerData.collectionMeetingCalendar && centerData.collectionMeetingCalendar.humanReadable"
-        >
-          {{ 'labels.inputs.Meeting Frequency' | translate }}
+        } @if (centerData.collectionMeetingCalendar && centerData.collectionMeetingCalendar.humanReadable) {
+        <div fxFlex="50%" class="mat-body-strong">
+          {{ "labels.inputs.Meeting Frequency" | translate }}
         </div>
-
-        <div
-          fxFlex="50%"
-          *ngIf="centerData.collectionMeetingCalendar && centerData.collectionMeetingCalendar.humanReadable"
-        >
+        } @if (centerData.collectionMeetingCalendar && centerData.collectionMeetingCalendar.humanReadable) {
+        <div fxFlex="50%">
           {{ centerData.collectionMeetingCalendar.humanReadable }}
         </div>
+        }
 
         <div fxFlex="50%" class="mat-body-strong">
-          {{ 'labels.inputs.Number of Groups' | translate }}
+          {{ "labels.inputs.Number of Groups" | translate }}
         </div>
 
         <div fxFlex="50%">
-          {{ groupData ? groupData.length : '' }}
+          {{ groupData ? groupData.length : "" }}
         </div>
       </div>
     </mat-tab>
 
-    <mat-tab *ngIf="centerAccountsData && centerAccountsData.loanAccounts"
+    @if (centerAccountsData && centerAccountsData.loanAccounts) {
+    <mat-tab
       ><ng-template mat-tab-label
         ><mifosx-bancro-icon icon="money-bill-alt" aria-hidden="true"></mifosx-bancro-icon>Loan Accounts</ng-template
       >
       <mifosx-loan-account-table [loanAccountData]="centerAccountsData.loanAccounts"></mifosx-loan-account-table>
     </mat-tab>
-
-    <mat-tab *ngIf="centerAccountsData && centerAccountsData.savingsAccounts"
+    } @if (centerAccountsData && centerAccountsData.savingsAccounts) {
+    <mat-tab
       ><ng-template mat-tab-label
         ><mifosx-bancro-icon icon="piggy-bank" aria-hidden="true"></mifosx-bancro-icon>Savings Accounts</ng-template
       >
@@ -151,5 +140,6 @@
         [savingsAccountData]="centerAccountsData.savingsAccounts"
       ></mifosx-savings-account-table>
     </mat-tab>
+    }
   </mat-tab-group>
 </mat-card-content>

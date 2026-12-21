@@ -15,19 +15,20 @@
       <span>Repayments:</span>
       <span
         >{{ loanDetails.numberOfRepayments }} every {{ loanDetails.repaymentEvery }}&nbsp;{{
-          loanDetails.repaymentFrequencyType.value
+        loanDetails.repaymentFrequencyType.value
         }}
-        <span
-          *ngIf="
-            loanDetails.repaymentFrequencyType?.id == 2 &&
-            loanDetails.repaymentFrequencyNthDayType?.id > 0 &&
-            loanDetails.repaymentFrequencyDayOfWeekType?.id > 0
-          "
-        >
-          &nbsp;on&nbsp;{{ loanDetails.repaymentFrequencyNthDayType?.value }}&nbsp;{{
+        @if (
+          loanDetails.repaymentFrequencyType?.id == 2 &&
+          loanDetails.repaymentFrequencyNthDayType?.id > 0 &&
+          loanDetails.repaymentFrequencyDayOfWeekType?.id > 0
+          ) {
+          <span
+            >
+            &nbsp;on&nbsp;{{ loanDetails.repaymentFrequencyNthDayType?.value }}&nbsp;{{
             loanDetails.repaymentFrequencyDayOfWeekType?.value
-          }}
-        </span>
+            }}
+          </span>
+        }
       </span>
     </div>
 
@@ -91,11 +92,11 @@
       <span> Allow Partial Interest Calculation with same as repayment</span>
       <span>
         {{
-          loanDetails.allowPartialPeriodInterestCalculation == null
-            ? "Not provided"
-            : loanDetails.allowPartialPeriodInterestCalculation
-            ? "Yes"
-            : "No"
+        loanDetails.allowPartialPeriodInterestCalculation == null
+        ? "Not provided"
+        : loanDetails.allowPartialPeriodInterestCalculation
+        ? "Yes"
+        : "No"
         }}
       </span>
     </div>
@@ -125,27 +126,35 @@
       <span> {{ loanDetails.timeline.expectedMaturityDate | dateFormat }} </span>
     </div>
 
-    <div class="detail-item" *ngIf="loanDetails.canDefineInstallmentAmount">
-      <span> Fixed EMI amount</span>
-      <span> {{ loanDetails.fixedEmiAmount | formatNumber }} </span>
-    </div>
+    @if (loanDetails.canDefineInstallmentAmount) {
+      <div class="detail-item">
+        <span> Fixed EMI amount</span>
+        <span> {{ loanDetails.fixedEmiAmount | formatNumber }} </span>
+      </div>
+    }
 
-    <div class="detail-item" *ngIf="loanDetails.isTopup">
-      <span> Is Topup Loan?</span>
-      <span> {{ loanDetails.isTopup }} </span>
-    </div>
+    @if (loanDetails.isTopup) {
+      <div class="detail-item">
+        <span> Is Topup Loan?</span>
+        <span> {{ loanDetails.isTopup }} </span>
+      </div>
+    }
 
-    <div class="detail-item" *ngIf="loanDetails.isTopup">
-      <span> Loan closed with Topup </span>
-      <span>
-        <a href="#">{{ loanDetails.closureLoanAccountNo }}</a>
-      </span>
-    </div>
+    @if (loanDetails.isTopup) {
+      <div class="detail-item">
+        <span> Loan closed with Topup </span>
+        <span>
+          <a href="#">{{ loanDetails.closureLoanAccountNo }}</a>
+        </span>
+      </div>
+    }
 
-    <div class="detail-item" *ngIf="loanDetails.isTopup">
-      <span> Topup closure amount</span>
-      <span> {{ loanDetails.topupAmount | formatNumber }} </span>
-    </div>
+    @if (loanDetails.isTopup) {
+      <div class="detail-item">
+        <span> Topup closure amount</span>
+        <span> {{ loanDetails.topupAmount | formatNumber }} </span>
+      </div>
+    }
 
     <div class="detail-item">
       <span> Recalculate Interest based on new terms</span>
@@ -162,40 +171,51 @@
       <span> {{ loanDetails.daysInMonthType.value }} </span>
     </div>
 
-    <div class="detail-item" *ngIf="loanDetails.isInterestRecalculationEnabled">
-      <span> Interest recalculation compounding on</span>
-      <span> {{ loanDetails.interestRecalculationData.interestRecalculationCompoundingType.value }} </span>
-    </div>
+    @if (loanDetails.isInterestRecalculationEnabled) {
+      <div class="detail-item">
+        <span> Interest recalculation compounding on</span>
+        <span> {{ loanDetails.interestRecalculationData.interestRecalculationCompoundingType.value }} </span>
+      </div>
+    }
 
-    <div class="detail-item" *ngIf="loanDetails.isInterestRecalculationEnabled">
-      <span> Advance payments adjustment type</span>
-      <span> {{ loanDetails.interestRecalculationData.rescheduleStrategyType.value }} </span>
-    </div>
+    @if (loanDetails.isInterestRecalculationEnabled) {
+      <div class="detail-item">
+        <span> Advance payments adjustment type</span>
+        <span> {{ loanDetails.interestRecalculationData.rescheduleStrategyType.value }} </span>
+      </div>
+    }
 
-    <div class="detail-item" *ngIf="loanDetails.isInterestRecalculationEnabled">
-      <span> Frequency for recalculate Outstanding Principal</span>
-      <span> {{ loanDetails.interestRecalculationData.calendarData.humanReadable }} </span>
-    </div>
+    @if (loanDetails.isInterestRecalculationEnabled) {
+      <div class="detail-item">
+        <span> Frequency for recalculate Outstanding Principal</span>
+        <span> {{ loanDetails.interestRecalculationData.calendarData.humanReadable }} </span>
+      </div>
+    }
 
-    <div
-      class="detail-item"
-      *ngIf="
-        loanDetails.isInterestRecalculationEnabled &&
-        loanDetails.interestRecalculationData.interestRecalculationCompoundingType.id != 0
-      "
-    >
-      <span> Frequency for compounding</span>
-      <span> {{ loanDetails.interestRecalculationData.compoundingCalendarData.humanReadable }} </span>
-    </div>
+    @if (
+      loanDetails.isInterestRecalculationEnabled &&
+      loanDetails.interestRecalculationData.interestRecalculationCompoundingType.id != 0
+      ) {
+      <div
+        class="detail-item"
+        >
+        <span> Frequency for compounding</span>
+        <span> {{ loanDetails.interestRecalculationData.compoundingCalendarData.humanReadable }} </span>
+      </div>
+    }
 
-    <div class="detail-item" *ngIf="loanDetails.isVariableInstallmentsAllowed">
-      <span> Variable Installments Allowed</span>
-      <span> {{ loanDetails.isVariableInstallmentsAllowed }} </span>
-    </div>
+    @if (loanDetails.isVariableInstallmentsAllowed) {
+      <div class="detail-item">
+        <span> Variable Installments Allowed</span>
+        <span> {{ loanDetails.isVariableInstallmentsAllowed }} </span>
+      </div>
+    }
 
-    <div class="detail-item" *ngIf="loanDetails.isVariableInstallmentsAllowed">
-      <span> Gap between Installments:(Min</span>
-      <span> {{ loanDetails.minimumGap }}&nbsp;Days&nbsp;, Max:{{ loanDetails.maximumGap }}&nbsp;Days) </span>
-    </div>
+    @if (loanDetails.isVariableInstallmentsAllowed) {
+      <div class="detail-item">
+        <span> Gap between Installments:(Min</span>
+        <span> {{ loanDetails.minimumGap }}&nbsp;Days&nbsp;, Max:{{ loanDetails.maximumGap }}&nbsp;Days) </span>
+      </div>
+    }
   </div>
 </section>

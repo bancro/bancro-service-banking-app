@@ -7,98 +7,112 @@
     </div>
     <span class="teller-form-icon"><mifosx-bancro-icon icon="university" aria-hidden="true"></mifosx-bancro-icon></span>
   </header>
-  <div class="bc-alert" role="alert" *ngIf="saveError">{{ saveError }}</div>
-  <p *ngIf="notice" role="status">{{ notice }}</p>
+  @if (saveError) {
+    <div class="bc-alert" role="alert">{{ saveError }}</div>
+  }
+  @if (notice) {
+    <p role="status">{{ notice }}</p>
+  }
   <form [formGroup]="tellerForm" (ngSubmit)="submit()">
     <fieldset class="teller-form-grid" [disabled]="saving || uncertain || !!notice">
       <label class="bc-field" for="teller-name"
         >Teller name *<input
-          id="teller-name"
-          class="bc-input"
-          required
-          formControlName="name"
-          [attr.aria-invalid]="tellerForm.controls.name.touched && tellerForm.controls.name.invalid"
-          aria-describedby="teller-name-error"
-        /><span
+        id="teller-name"
+        class="bc-input"
+        required
+        formControlName="name"
+        [attr.aria-invalid]="tellerForm.controls.name.touched && tellerForm.controls.name.invalid"
+        aria-describedby="teller-name-error"
+        />@if (tellerForm.controls.name.touched && tellerForm.controls.name.invalid) {
+        <span
           class="field-error"
           id="teller-name-error"
-          *ngIf="tellerForm.controls.name.touched && tellerForm.controls.name.invalid"
           >Enter a teller name beginning with a letter.</span
-        ></label
-      >
-      <label class="bc-field" for="teller-office"
-        >Office
-        <select id="teller-office" class="bc-select" formControlName="officeId" aria-describedby="teller-office-help">
-          <option value="" disabled>Choose an office</option>
-          <option *ngFor="let office of officeData" [ngValue]="office.id">{{ office.name }}</option></select
-        ><small id="teller-office-help">The office stays fixed for an existing teller.</small></label
-      >
-      <label class="bc-field teller-description" for="teller-description"
-        >Description<textarea
-          id="teller-description"
-          class="bc-input"
-          rows="3"
-          formControlName="description"
-          placeholder="Add a short description of this teller"
-        ></textarea>
-      </label>
-      <label class="bc-field" for="teller-start"
-        >Start date *<input
-          id="teller-start"
-          class="bc-input"
-          type="date"
-          mifosxNativeDate
-          [nativeMin]="minDate"
-          [nativeMax]="maxDate"
-          required
-          formControlName="startDate"
-          [attr.aria-invalid]="tellerForm.controls.startDate.touched && tellerForm.controls.startDate.invalid"
-          aria-describedby="teller-start-error"
-        /><span
-          class="field-error"
-          id="teller-start-error"
-          *ngIf="tellerForm.controls.startDate.touched && tellerForm.controls.startDate.invalid"
-          >Choose a start date within the allowed range.</span
-        ></label
-      >
-      <label class="bc-field" for="teller-end"
-        >End date<input
-          id="teller-end"
-          class="bc-input"
-          type="date"
-          mifosxNativeDate
-          [nativeMin]="tellerForm.value.startDate || minDate"
-          [nativeMax]="maxDate"
-          formControlName="endDate"
-          [attr.aria-invalid]="tellerForm.controls.endDate.touched && tellerForm.controls.endDate.invalid"
-          aria-describedby="teller-end-help"
-        /><small id="teller-end-help" [class.field-error]="tellerForm.controls.endDate.invalid"
-          >Leave blank for no end date. Otherwise choose the start date or later.</small
-        ></label
-      >
-      <label class="bc-field" for="teller-status"
-        >Status *<select id="teller-status" class="bc-select" required formControlName="status">
-          <option value="" disabled>Choose a status</option>
-          <option *ngFor="let status of tellerStatusesData" [ngValue]="status.id">{{ status.value }}</option>
-        </select></label
-      >
-    </fieldset>
-    <footer class="teller-form-footer">
-      <p>Required fields are marked with an asterisk.</p>
-      <div class="bc-actions">
-        <button type="button" class="bc-button bc-button-secondary" [routerLink]="['../']" [disabled]="saving">
-          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button
-        ><button
-          type="submit"
-          class="bc-button bc-button-primary"
-          [disabled]="saving || uncertain || !!notice || tellerForm.invalid"
-          *mifosxHasPermission="'UPDATE_TELLER'"
-        >
-          <span class="bc-spinner" *ngIf="saving" aria-hidden="true"></span
-          ><mifosx-bancro-icon icon="check" *ngIf="!saving" aria-hidden="true"></mifosx-bancro-icon
-          >{{ saving ? "Saving…" : "Save teller" }}
-        </button>
-      </div>
-    </footer>
-  </form>
-</section>
+          >
+          }</label
+          >
+          <label class="bc-field" for="teller-office"
+            >Office
+            <select id="teller-office" class="bc-select" formControlName="officeId" aria-describedby="teller-office-help">
+              <option value="" disabled>Choose an office</option>
+              @for (office of officeData; track office) {
+                <option [ngValue]="office.id">{{ office.name }}</option>
+                }</select
+                ><small id="teller-office-help">The office stays fixed for an existing teller.</small></label
+                >
+                <label class="bc-field teller-description" for="teller-description"
+                  >Description<textarea
+                  id="teller-description"
+                  class="bc-input"
+                  rows="3"
+                  formControlName="description"
+                  placeholder="Add a short description of this teller"
+                ></textarea>
+              </label>
+              <label class="bc-field" for="teller-start"
+                >Start date *<input
+                id="teller-start"
+                class="bc-input"
+                type="date"
+                mifosxNativeDate
+                [nativeMin]="minDate"
+                [nativeMax]="maxDate"
+                required
+                formControlName="startDate"
+                [attr.aria-invalid]="tellerForm.controls.startDate.touched && tellerForm.controls.startDate.invalid"
+                aria-describedby="teller-start-error"
+                />@if (tellerForm.controls.startDate.touched && tellerForm.controls.startDate.invalid) {
+                <span
+                  class="field-error"
+                  id="teller-start-error"
+                  >Choose a start date within the allowed range.</span
+                  >
+                  }</label
+                  >
+                  <label class="bc-field" for="teller-end"
+                    >End date<input
+                    id="teller-end"
+                    class="bc-input"
+                    type="date"
+                    mifosxNativeDate
+                    [nativeMin]="tellerForm.value.startDate || minDate"
+                    [nativeMax]="maxDate"
+                    formControlName="endDate"
+                    [attr.aria-invalid]="tellerForm.controls.endDate.touched && tellerForm.controls.endDate.invalid"
+                    aria-describedby="teller-end-help"
+                    /><small id="teller-end-help" [class.field-error]="tellerForm.controls.endDate.invalid"
+                    >Leave blank for no end date. Otherwise choose the start date or later.</small
+                    ></label
+                    >
+                    <label class="bc-field" for="teller-status"
+                      >Status *<select id="teller-status" class="bc-select" required formControlName="status">
+                      <option value="" disabled>Choose a status</option>
+                      @for (status of tellerStatusesData; track status) {
+                        <option [ngValue]="status.id">{{ status.value }}</option>
+                      }
+                    </select></label
+                    >
+                  </fieldset>
+                  <footer class="teller-form-footer">
+                    <p>Required fields are marked with an asterisk.</p>
+                    <div class="bc-actions">
+                      <button type="button" class="bc-button bc-button-secondary" [routerLink]="['../']" [disabled]="saving">
+                        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button
+                        ><button
+                        type="submit"
+                        class="bc-button bc-button-primary"
+                        [disabled]="saving || uncertain || !!notice || tellerForm.invalid"
+                        *mifosxHasPermission="'UPDATE_TELLER'"
+                        >
+                        @if (saving) {
+                          <span class="bc-spinner" aria-hidden="true"></span
+                            >
+                            }@if (!saving) {
+                            <mifosx-bancro-icon icon="check" aria-hidden="true"></mifosx-bancro-icon
+                              >
+                              }{{ saving ? "Saving…" : "Save teller" }}
+                            </button>
+                          </div>
+                        </footer>
+                      </form>
+                    </section>

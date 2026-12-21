@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, Subject, forkJoin } from 'rxjs';
 import { finalize, takeUntil, timeout } from 'rxjs/operators';
@@ -8,12 +8,14 @@ import { formErrorMessage } from 'app/core/http/request-error-message';
 @Component({
   selector: 'mifosx-client-import',
   templateUrl: './client-import.component.html',
-  styleUrls: ['./client-import.component.scss']
+  styleUrls: ['./client-import.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ClientImportComponent implements OnInit, OnDestroy {
   constructor(
     private http: HttpClient,
-    auth: AuthenticationService
+    auth: AuthenticationService,
   ) {
     this.userId = auth.getCredentials()?.userId;
   }
@@ -22,7 +24,7 @@ export class ClientImportComponent implements OnInit, OnDestroy {
       (item) =>
         item.canCreate &&
         (!item.subtype || item.subtype === (this.legalForm === '1' ? 'Person' : 'Entity')) &&
-        item.name.toLowerCase().includes(this.filter.toLowerCase())
+        item.name.toLowerCase().includes(this.filter.toLowerCase()),
     );
   }
   get isMaker(): boolean {
@@ -70,7 +72,7 @@ export class ClientImportComponent implements OnInit, OnDestroy {
               }
               return '"' + text.replace(/"/g, '""') + '"';
             })
-            .join(',')
+            .join(','),
         )
         .join('\r\n')
     );
@@ -80,13 +82,13 @@ export class ClientImportComponent implements OnInit, OnDestroy {
       forkJoin({
         offices: this.http.get<any[]>('/offices'),
         catalog: this.http.get<any[]>(`${this.base}/catalog`),
-        batches: this.http.get<any[]>(this.base)
+        batches: this.http.get<any[]>(this.base),
       }),
       (data) => {
         this.offices = data.offices;
         this.catalog = data.catalog;
         this.batches = data.batches;
-      }
+      },
     );
   }
   ngOnDestroy(): void {
@@ -112,7 +114,7 @@ export class ClientImportComponent implements OnInit, OnDestroy {
       .pipe(
         timeout(120000),
         takeUntil(this.destroyed),
-        finalize(() => (this.busy = false))
+        finalize(() => (this.busy = false)),
       )
       .subscribe({
         next: done,
@@ -121,7 +123,7 @@ export class ClientImportComponent implements OnInit, OnDestroy {
           this.error =
             formErrorMessage(error, 'Operations / Client imports') +
             ' Your file and saved batch remain available. Refresh the batch before retrying.';
-        }
+        },
       });
   }
   download(): void {
@@ -185,7 +187,7 @@ export class ClientImportComponent implements OnInit, OnDestroy {
     }
     this.run(
       this.http.post(`${this.base}/${this.batch.id}/${action}`, { note: this.note }),
-      (result) => (this.batch = result)
+      (result) => (this.batch = result),
     );
   }
   process(): void {
@@ -226,7 +228,7 @@ export class ClientImportComponent implements OnInit, OnDestroy {
       } else {
         fields.push({
           label: key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase()),
-          value: typeof value === 'boolean' ? (value ? 'Yes' : 'No') : value
+          value: typeof value === 'boolean' ? (value ? 'Yes' : 'No') : value,
         });
       }
     });
@@ -236,11 +238,11 @@ export class ClientImportComponent implements OnInit, OnDestroy {
     const rows = this.batch
       ? [
           ['Reference', 'Source row', 'Status', 'Client ID', 'Result'],
-          ...this.batch.rows.map((r: any) => [r.import_reference, r.row_index, r.status, r.client_id, r.error || ''])
+          ...this.batch.rows.map((r: any) => [r.import_reference, r.row_index, r.status, r.client_id, r.error || '']),
         ]
       : [
           ['Sheet', 'Row', 'Field', 'Correction'],
-          ...(this.preview?.errors || []).map((e: any) => [e.sheet, e.row, e.field, e.message])
+          ...(this.preview?.errors || []).map((e: any) => [e.sheet, e.row, e.field, e.message]),
         ];
     const url = URL.createObjectURL(new Blob([ClientImportComponent.csv(rows)], { type: 'text/csv;charset=utf-8' }));
     const link = document.createElement('a');

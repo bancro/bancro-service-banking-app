@@ -27,18 +27,22 @@
     <div fxFlexFill>
       <span fxFlex="50%">Status:</span>
       <span fxFlex="50%">
-        <span *ngIf="data.guarantorData.status">
-          Active
-        </span>
-        <span *ngIf="!data.guarantorData.status">
-          Deleted
-        </span></span>
+        @if (data.guarantorData.status) {
+          <span>
+            Active
+          </span>
+        }
+        @if (!data.guarantorData.status) {
+          <span>
+            Deleted
+          </span>
+        }</span>
+      </div>
+
     </div>
 
   </div>
 
-</div>
-
-<mat-dialog-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="2%">
-  <button mat-raised-button mat-dialog-close><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>  Cancel </button>
-</mat-dialog-actions>
+  <mat-dialog-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="2%">
+    <button mat-raised-button mat-dialog-close><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>  Cancel </button>
+  </mat-dialog-actions>

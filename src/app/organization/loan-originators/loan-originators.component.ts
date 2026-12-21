@@ -1,5 +1,5 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
-import { Component, OnDestroy, OnInit, TemplateRef } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { forkJoin, Observable, Subject } from 'rxjs';
@@ -11,6 +11,8 @@ import { LoanOriginatorsService } from './loan-originators.service';
   selector: 'mifosx-loan-originators',
   templateUrl: './loan-originators.component.html',
   styleUrls: ['./loan-originators.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LoanOriginatorsComponent implements OnInit, OnDestroy {
   rows: any[] = [];

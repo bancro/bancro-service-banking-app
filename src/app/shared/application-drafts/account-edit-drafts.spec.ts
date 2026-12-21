@@ -4,19 +4,41 @@ import { EditSavingsAccountComponent } from 'app/savings/edit-savings-account/ed
 
 describe('Savings edit saved progress', () => {
   function setup() {
-    const fresh = { id: 22, clientId: 1115, status: { submittedAndPendingApproval: true }, productOptions: [{ id: 4 }] };
-    const service: any = { getSavingsAccountAndTemplate: jasmine.createSpy().and.returnValue(of(fresh)),
-      getSavingsAccountTemplate: jasmine.createSpy().and.returnValue(of({ fieldOfficerOptions: [] })) };
-    const component = new EditSavingsAccountComponent({ data: of({ savingsAccountAndTemplate: fresh }) } as any,
-      {} as any, {} as any, service, {} as any, { detectChanges: () => terms.get('currencyCode').setValue('NGN', { emitEvent: false }) } as any);
+    const fresh = {
+      id: 22,
+      clientId: 1115,
+      status: { submittedAndPendingApproval: true },
+      productOptions: [{ id: 4 }],
+    };
+    const service: any = {
+      getSavingsAccountAndTemplate: jasmine.createSpy().and.returnValue(of(fresh)),
+      getSavingsAccountTemplate: jasmine.createSpy().and.returnValue(of({ fieldOfficerOptions: [] })),
+    };
+    const component = new EditSavingsAccountComponent(
+      { data: of({ savingsAccountAndTemplate: fresh }) } as any,
+      {} as any,
+      {} as any,
+      service,
+      {} as any,
+      { detectChanges: () => terms.get('currencyCode').setValue('NGN', { emitEvent: false }) } as any,
+    );
     const details = new FormGroup({ productId: new FormControl(4), externalId: new FormControl('UNSAVED') });
-    const terms = new FormGroup({ nominalAnnualInterestRate: new FormControl(7), currencyCode: new FormControl({ value: 'NGN', disabled: true }) });
+    const terms = new FormGroup({
+      nominalAnnualInterestRate: new FormControl(7),
+      currencyCode: new FormControl({ value: 'NGN', disabled: true }),
+    });
     component.savingsAccountDetailsStep = { savingsAccountDetailsForm: details } as any;
     component.savingsAccountTermsStep = { savingsAccountTermsForm: terms } as any;
     component.savingsAccountChargesStep = { chargesDataSource: [], pristine: true } as any;
     component.draftStepper = { selectedIndex: 0, steps: { length: 4 } } as any;
-    const saved = { step: 2, state: { details: { productId: 4, externalId: 'SAVED' },
-      terms: { nominalAnnualInterestRate: 9, currencyCode: 'USD' }, charges: [{ id: 8, amount: 20 }] } };
+    const saved = {
+      step: 2,
+      state: {
+        details: { productId: 4, externalId: 'SAVED' },
+        terms: { nominalAnnualInterestRate: 9, currencyCode: 'USD' },
+        charges: [{ id: 8, amount: 20 }],
+      },
+    };
     return { component, service, fresh, details, terms, saved };
   }
   it('isolates the existing account and restores the saved step without overriding disabled fields', async () => {

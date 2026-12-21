@@ -15,12 +15,29 @@ describe('ViewReportComponent', () => {
     api = { deleteReport: jasmine.createSpy('deleteReport').and.returnValue(of({ resourceId: 91 })) };
     dialog = { open: jasmine.createSpy('open').and.returnValue({ afterClosed: () => of(undefined) }) };
     await TestBed.configureTestingModule({
-      imports: [SharedModule], declarations: [ViewReportComponent], providers: [
-        { provide: ActivatedRoute, useValue: { data: of({ report: { id: 91, reportName: '<script>test</script>',
-          reportType: 'Table', reportCategory: 'Client', coreReport: false, useReport: true } }), snapshot: { params: {} } } },
+      imports: [SharedModule],
+      declarations: [ViewReportComponent],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              report: {
+                id: 91,
+                reportName: '<script>test</script>',
+                reportType: 'Table',
+                reportCategory: 'Client',
+                coreReport: false,
+                useReport: true,
+              },
+            }),
+            snapshot: { params: {} },
+          },
+        },
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
-        { provide: SystemService, useValue: api }, { provide: MatDialog, useValue: dialog }
-      ]
+        { provide: SystemService, useValue: api },
+        { provide: MatDialog, useValue: dialog },
+      ],
     }).compileComponents();
     spyOn(TestBed.inject(Router), 'navigate').and.returnValue(Promise.resolve(true));
     fixture = TestBed.createComponent(ViewReportComponent);

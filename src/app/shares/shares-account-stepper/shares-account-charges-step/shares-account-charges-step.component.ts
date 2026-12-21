@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, OnChanges, Input } from '@angular/core';
+import { Component, OnInit, OnChanges, Input, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { UntypedFormControl } from '@angular/forms';
 
@@ -17,10 +17,11 @@ import { InputBase } from 'app/shared/form-dialog/formfield/model/input-base';
 @Component({
   selector: 'mifosx-shares-account-charges-step',
   templateUrl: './shares-account-charges-step.component.html',
-  styleUrls: ['./shares-account-charges-step.component.scss']
+  styleUrls: ['./shares-account-charges-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class SharesAccountChargesStepComponent implements OnInit, OnChanges {
-
   /** Shares Account Product Template */
   @Input() sharesAccountProductTemplate: any;
   /** Shares Account Template */
@@ -88,7 +89,7 @@ export class SharesAccountChargesStepComponent implements OnInit, OnChanges {
     const data = {
       title: 'Edit Charge',
       layout: { addButtonText: 'Confirm' },
-      formfields: formfields
+      formfields: formfields,
     };
     const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
@@ -107,7 +108,7 @@ export class SharesAccountChargesStepComponent implements OnInit, OnChanges {
    */
   deleteCharge(charge: any) {
     const deleteChargeDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `charge ${charge.name}` }
+      data: { deleteContext: `charge ${charge.name}` },
     });
     deleteChargeDialogRef.afterClosed().subscribe((response: any) => {
       if (response.delete) {
@@ -124,5 +125,4 @@ export class SharesAccountChargesStepComponent implements OnInit, OnChanges {
   get sharesAccountCharges() {
     return { charges: this.chargesDataSource };
   }
-
 }

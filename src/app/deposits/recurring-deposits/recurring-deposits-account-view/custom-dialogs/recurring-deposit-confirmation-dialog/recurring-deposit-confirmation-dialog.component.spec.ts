@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { RecurringDepositConfirmationDialogComponent } from './recurring-deposit-confirmation-dialog.component';
 
@@ -8,9 +8,8 @@ describe('RecurringDepositConfirmationDialogComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ RecurringDepositConfirmationDialogComponent ]
-    })
-    .compileComponents();
+      declarations: [RecurringDepositConfirmationDialogComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

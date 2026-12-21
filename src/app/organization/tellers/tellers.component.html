@@ -7,112 +7,120 @@
     </div>
     <a class="bc-button bc-button-primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_TELLER'"
       ><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Create teller</a
-    >
-  </header>
-  <p *ngIf="error" class="bc-alert" role="alert">{{ error }}</p>
-  <section class="bc-panel" *ngIf="!error">
-    <div class="bc-panel-heading">
-      <div>
-        <h2>Teller directory</h2>
-        <p>{{ filtered.length }} matching tellers</p>
-      </div>
-      <div class="teller-tools">
-        <label class="bc-field"
-          >Search tellers<input
-            class="bc-input"
-            type="search"
-            placeholder="Name, office or teller ID"
-            [(ngModel)]="text"
-            (ngModelChange)="page = 0"
-        /></label>
-        <label class="bc-field"
-          >Status<select class="bc-select" [(ngModel)]="status" (ngModelChange)="page = 0">
-            <option value="">All statuses</option>
-            <option value="ACTIVE">Active</option>
-            <option value="INACTIVE">Inactive</option>
-          </select></label
-        >
-        <button type="button" class="bc-button bc-button-secondary" (click)="reset()">
-          <mifosx-bancro-icon icon="refresh"></mifosx-bancro-icon>Reset
-        </button>
-      </div>
-    </div>
-    <div class="bc-table-scroll">
-      <table class="bc-table">
-        <thead>
-          <tr>
-            <th scope="col" [attr.aria-sort]="descending ? 'descending' : 'ascending'">
-              <button type="button" class="teller-sort" (click)="descending = !descending; page = 0">
-                <mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>Teller
-              </button>
-            </th>
-            <th scope="col">Office</th>
-            <th scope="col">Status</th>
-            <th scope="col">Operating dates</th>
-            <th scope="col">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let row of visibleRows">
-            <td>
-              <a [routerLink]="[row.id]"
-                ><strong>{{ row.name }}</strong></a
-              ><small>Teller {{ row.id }}</small>
-            </td>
-            <td>{{ row.officeName || "—" }}</td>
-            <td>
-              <span class="teller-status" [class.active]="row.status === 'ACTIVE'">{{ row.status | titlecase }}</span>
-            </td>
-            <td>
-              {{ row.startDate | dateFormat
-              }}<small>{{ row.endDate ? "Until " + (row.endDate | dateFormat) : "No end date" }}</small>
-            </td>
-            <td>
+      >
+    </header>
+    @if (error) {
+      <p class="bc-alert" role="alert">{{ error }}</p>
+    }
+    @if (!error) {
+      <section class="bc-panel">
+        <div class="bc-panel-heading">
+          <div>
+            <h2>Teller directory</h2>
+            <p>{{ filtered.length }} matching tellers</p>
+          </div>
+          <div class="teller-tools">
+            <label class="bc-field"
+              >Search tellers<input
+              class="bc-input"
+              type="search"
+              placeholder="Name, office or teller ID"
+              [(ngModel)]="text"
+              (ngModelChange)="page = 0"
+            /></label>
+            <label class="bc-field"
+              >Status<select class="bc-select" [(ngModel)]="status" (ngModelChange)="page = 0">
+              <option value="">All statuses</option>
+              <option value="ACTIVE">Active</option>
+              <option value="INACTIVE">Inactive</option>
+            </select></label
+            >
+            <button type="button" class="bc-button bc-button-secondary" (click)="reset()">
+              <mifosx-bancro-icon icon="refresh"></mifosx-bancro-icon>Reset
+            </button>
+          </div>
+        </div>
+        <div class="bc-table-scroll">
+          <table class="bc-table">
+            <thead>
+              <tr>
+                <th scope="col" [attr.aria-sort]="descending ? 'descending' : 'ascending'">
+                  <button type="button" class="teller-sort" (click)="descending = !descending; page = 0">
+                    <mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>Teller
+                  </button>
+                </th>
+                <th scope="col">Office</th>
+                <th scope="col">Status</th>
+                <th scope="col">Operating dates</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of visibleRows; track row) {
+                <tr>
+                  <td>
+                    <a [routerLink]="[row.id]"
+                      ><strong>{{ row.name }}</strong></a
+                      ><small>Teller {{ row.id }}</small>
+                    </td>
+                    <td>{{ row.officeName || "—" }}</td>
+                    <td>
+                      <span class="teller-status" [class.active]="row.status === 'ACTIVE'">{{ row.status | titlecase }}</span>
+                    </td>
+                    <td>
+                      {{ row.startDate | dateFormat
+                      }}<small>{{ row.endDate ? "Until " + (row.endDate | dateFormat) : "No end date" }}</small>
+                    </td>
+                    <td>
+                      <div class="teller-tools">
+                        <a class="bc-button bc-button-secondary" [routerLink]="[row.id]"
+                          ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>Details</a
+                          ><a class="bc-button bc-button-secondary" [routerLink]="[row.id, 'cashiers']"
+                          ><mifosx-bancro-icon icon="users"></mifosx-bancro-icon>Cashiers</a
+                          >
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                  @if (!filtered.length) {
+                    <tr>
+                      <td colspan="5" class="teller-empty">No tellers match your filters.</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <footer class="teller-footer">
+              <span>{{ filtered.length }} matching tellers · Page {{ page + 1 }} of {{ totalPages }}</span>
               <div class="teller-tools">
-                <a class="bc-button bc-button-secondary" [routerLink]="[row.id]"
-                  ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>Details</a
-                ><a class="bc-button bc-button-secondary" [routerLink]="[row.id, 'cashiers']"
-                  ><mifosx-bancro-icon icon="users"></mifosx-bancro-icon>Cashiers</a
-                >
-              </div>
-            </td>
-          </tr>
-          <tr *ngIf="!filtered.length">
-            <td colspan="5" class="teller-empty">No tellers match your filters.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <footer class="teller-footer">
-      <span>{{ filtered.length }} matching tellers · Page {{ page + 1 }} of {{ totalPages }}</span>
-      <div class="teller-tools">
-        <label
-          >Rows
-          <select class="bc-select" [(ngModel)]="pageSize" (ngModelChange)="page = 0">
-            <option [ngValue]="10">10</option>
-            <option [ngValue]="25">25</option>
-            <option [ngValue]="50">50</option>
-          </select></label
-        >
-        <button
-          class="bc-button bc-button-secondary"
-          type="button"
-          aria-label="Previous page"
-          [disabled]="page === 0"
-          (click)="changePage(page - 1)"
-        >
-          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>
-        </button>
-        <button
-          class="bc-button bc-button-secondary"
-          type="button"
-          aria-label="Next page"
-          [disabled]="page + 1 >= totalPages"
-          (click)="changePage(page + 1)"
-        >
-          <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
-        </button>
-      </div>
-    </footer>
-  </section>
-</div>
+                <label
+                  >Rows
+                  <select class="bc-select" [(ngModel)]="pageSize" (ngModelChange)="page = 0">
+                    <option [ngValue]="10">10</option>
+                    <option [ngValue]="25">25</option>
+                    <option [ngValue]="50">50</option>
+                  </select></label
+                  >
+                  <button
+                    class="bc-button bc-button-secondary"
+                    type="button"
+                    aria-label="Previous page"
+                    [disabled]="page === 0"
+                    (click)="changePage(page - 1)"
+                    >
+                    <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>
+                  </button>
+                  <button
+                    class="bc-button bc-button-secondary"
+                    type="button"
+                    aria-label="Next page"
+                    [disabled]="page + 1 >= totalPages"
+                    (click)="changePage(page + 1)"
+                    >
+                    <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+                  </button>
+                </div>
+              </footer>
+            </section>
+          }
+        </div>

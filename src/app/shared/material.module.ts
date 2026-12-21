@@ -3,7 +3,7 @@ import { NgModule } from '@angular/core';
 import { LayoutModule } from '@angular/cdk/layout';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { STEPPER_GLOBAL_OPTIONS } from '@angular/cdk/stepper';
-import { FlexLayoutModule } from '@angular/flex-layout';
+import { FlexLayoutModule } from '@ngbracket/ngx-layout';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatButtonModule } from '@angular/material/button';
@@ -87,15 +87,15 @@ import { MatTreeModule } from '@angular/material/tree';
   providers: [
     {
       provide: MAT_FORM_FIELD_DEFAULT_OPTIONS,
-      useValue: { appearance: 'standard' }
+      useValue: { appearance: 'outline' },
     },
     {
       provide: STEPPER_GLOBAL_OPTIONS,
       useValue: {
         showError: true,
-        displayDefaultIndicatorType: false
-      }
-    }
-  ]
+        displayDefaultIndicatorType: false,
+      },
+    },
+  ],
 })
-export class MaterialModule { }
+export class MaterialModule {}

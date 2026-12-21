@@ -1,7 +1,7 @@
 <section class="bc-workspace report-workspace">
   <header class="bc-header">
     <div><p class="bc-eyebrow">ADMINISTRATION / REPORT DEFINITIONS</p><h1>Edit report definition</h1>
-      <p class="bc-lead">Define the report, its query and the filters available to your team.</p></div>
+    <p class="bc-lead">Define the report, its query and the filters available to your team.</p></div>
     <a class="report-button secondary" [routerLink]="['../']"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</a>
   </header>
   <form [formGroup]="reportForm" (ngSubmit)="submit()">
@@ -9,19 +9,27 @@
       <div class="bc-panel-heading"><h2 id="report-details-title">Report details</h2></div>
       <div class="bc-grid">
         <div class="bc-field"><label for="report-name">Report Name *</label>
-          <input id="report-name" formControlName="reportName" required>
-          <small class="field-error" *ngIf="reportForm.get('reportName').touched && reportForm.get('reportName').invalid">Enter a report name.</small></div>
+        <input id="report-name" formControlName="reportName" required>
+        @if (reportForm.get('reportName').touched && reportForm.get('reportName').invalid) {
+          <small class="field-error">Enter a report name.</small>
+        }</div>
         <div class="bc-field"><label for="report-type">Report Type *</label>
-          <select id="report-type" formControlName="reportType" required><option value="">Choose a report type</option>
-            <option *ngFor="let option of reportData.allowedReportTypes" [value]="option">{{ option }}</option></select></div>
+        <select id="report-type" formControlName="reportType" required><option value="">Choose a report type</option>
+        @for (option of reportData.allowedReportTypes; track option) {
+          <option [value]="option">{{ option }}</option>
+        }</select></div>
         <div class="bc-field"><label for="report-subtype">Report Sub Type</label>
-          <select id="report-subtype" formControlName="reportSubType"><option value="">Not applicable</option>
-            <option *ngFor="let option of reportData.allowedReportSubTypes" [value]="option">{{ option }}</option></select></div>
+        <select id="report-subtype" formControlName="reportSubType"><option value="">Not applicable</option>
+        @for (option of reportData.allowedReportSubTypes; track option) {
+          <option [value]="option">{{ option }}</option>
+        }</select></div>
         <div class="bc-field"><label for="report-category">Report Category</label>
-          <select id="report-category" formControlName="reportCategory"><option value="">Uncategorized</option>
-            <option *ngFor="let option of reportCategoryTypeOptions" [value]="option">{{ option }}</option></select></div>
+        <select id="report-category" formControlName="reportCategory"><option value="">Uncategorized</option>
+        @for (option of reportCategoryTypeOptions; track option) {
+          <option [value]="option">{{ option }}</option>
+        }</select></div>
         <div class="bc-field bc-full"><label for="report-description">Description</label>
-          <textarea id="report-description" formControlName="description" rows="2"></textarea></div>
+        <textarea id="report-description" formControlName="description" rows="2"></textarea></div>
       </div>
       <label class="bc-checkbox"><input type="checkbox" formControlName="useReport"> Show in the report library</label>
     </section>
@@ -29,27 +37,35 @@
       <div class="bc-panel-heading"><h2 id="report-query-title">Report query</h2></div>
       <p class="bc-helper">Use the parameter names below to connect the query to its filters.</p>
       <div class="bc-field"><label for="report-sql">SQL *</label><textarea id="report-sql" class="query-input" formControlName="reportSql" rows="6" required spellcheck="false"></textarea>
-        <small class="field-error" *ngIf="reportForm.get('reportSql').touched && reportForm.get('reportSql').invalid">Enter the report query.</small></div>
+      @if (reportForm.get('reportSql').touched && reportForm.get('reportSql').invalid) {
+        <small class="field-error">Enter the report query.</small>
+      }</div>
     </section>
     <section class="bc-panel" aria-labelledby="report-parameters-title">
       <div class="bc-panel-heading parameter-heading"><div><h2 id="report-parameters-title">Report Parameters</h2>
-        <p class="bc-helper">Only add filters the report actually uses.</p></div>
-        <button class="report-button secondary" type="button" [disabled]="reportData.coreReport || saving || pendingCommandId" (click)="addReportParameter()"><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon> Add Report Parameter</button></div>
+      <p class="bc-helper">Only add filters the report actually uses.</p></div>
+      <button class="report-button secondary" type="button" [disabled]="reportData.coreReport || saving || pendingCommandId" (click)="addReportParameter()"><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon> Add Report Parameter</button></div>
       <div class="bc-table-wrap" [hidden]="!reportParametersData.length">
         <table mat-table [dataSource]="dataSource" matSort>
           <ng-container matColumnDef="parameterName"><th mat-header-cell *matHeaderCellDef mat-sort-header>Parameter</th><td mat-cell *matCellDef="let row">{{ row.parameterName }}</td></ng-container>
           <ng-container matColumnDef="parameterNamePassed"><th mat-header-cell *matHeaderCellDef>Query parameter</th><td mat-cell *matCellDef="let row">{{ row.reportParameterName || '—' }}</td></ng-container>
           <ng-container matColumnDef="actions"><th mat-header-cell *matHeaderCellDef>Actions</th><td mat-cell *matCellDef="let row"><div class="row-actions">
-            <button class="report-button icon-only" type="button" aria-label="Edit report parameter" [disabled]="reportData.coreReport || saving || pendingCommandId" (click)="editReportParameter(row)"><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon></button>
-            <button class="report-button icon-only" type="button" aria-label="Delete report parameter" [disabled]="reportData.coreReport || saving || pendingCommandId" (click)="deleteReportParameter(row)"><mifosx-bancro-icon icon="trash"></mifosx-bancro-icon></button></div></td></ng-container>
+          <button class="report-button icon-only" type="button" aria-label="Edit report parameter" [disabled]="reportData.coreReport || saving || pendingCommandId" (click)="editReportParameter(row)"><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon></button>
+          <button class="report-button icon-only" type="button" aria-label="Delete report parameter" [disabled]="reportData.coreReport || saving || pendingCommandId" (click)="deleteReportParameter(row)"><mifosx-bancro-icon icon="trash"></mifosx-bancro-icon></button></div></td></ng-container>
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr><tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
         </table>
       </div>
-      <p *ngIf="!reportParametersData.length" class="parameter-empty">No filters added. Reports without parameters can run directly.</p>
+      @if (!reportParametersData.length) {
+        <p class="parameter-empty">No filters added. Reports without parameters can run directly.</p>
+      }
       <mifosx-pagination [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons [hidden]="!reportParametersData.length"></mifosx-pagination>
     </section>
-    <p *ngIf="saveError" class="bc-notice error" role="alert">{{ saveError }}</p>
-    <p *ngIf="pendingCommandId" class="bc-notice" role="status">Submitted for independent approval. Reference {{ pendingCommandId }}.</p>
+    @if (saveError) {
+      <p class="bc-notice error" role="alert">{{ saveError }}</p>
+    }
+    @if (pendingCommandId) {
+      <p class="bc-notice" role="status">Submitted for independent approval. Reference {{ pendingCommandId }}.</p>
+    }
     <footer class="bc-actions editor-actions">
       <button class="report-button secondary" type="button" [routerLink]="['../']" [disabled]="saving"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
       <button class="report-button primary" type="submit" [disabled]="reportForm.invalid || saving || pendingCommandId" *mifosxHasPermission="'UPDATE_REPORT'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{ saving ? 'Saving…' : 'Submit' }}</button>

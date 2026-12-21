@@ -1,6 +1,5 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,8 +11,7 @@ import { SystemService } from '../../system.service';
  * Email Configuration data resolver.
  */
 @Injectable()
-export class EmailConfigurationResolver implements Resolve<Object> {
-
+export class EmailConfigurationResolver {
   /**
    * @param {SystemService} systemService System service.
    */
@@ -26,5 +24,4 @@ export class EmailConfigurationResolver implements Resolve<Object> {
   resolve(): Observable<any> {
     return this.systemService.getExternalConfiguration('SMTP');
   }
-
 }

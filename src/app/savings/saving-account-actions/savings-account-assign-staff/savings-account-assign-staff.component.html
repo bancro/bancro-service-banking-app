@@ -1,6 +1,6 @@
 <div class="container  bc-transaction-action">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
     <header class="bc-action-heading"><span class="bc-action-icon"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon></span><div><p class="eyebrow">SAVINGS / ACCOUNT ACTIONS</p><h2>Savings account assign staff</h2><p>Review the details before confirming. Required fields are marked with an asterisk.</p></div></header>
 
 
@@ -10,23 +10,25 @@
 
         <div fxLayout="column">
 
-           <mat-form-field appearance="outline"  fxFlex="48%">
+          <mat-form-field appearance="outline"  fxFlex="48%">
             <mat-label>To Savings Officer</mat-label>
             <mat-select formControlName="toSavingsOfficerId">
-              <mat-option *ngFor="let officer of fieldOfficerData" [value]="officer.id">
-                {{ officer.displayName }}
-              </mat-option>
+              @for (officer of fieldOfficerData; track officer) {
+                <mat-option [value]="officer.id">
+                  {{ officer.displayName }}
+                </mat-option>
+              }
             </mat-select>
           </mat-form-field>
 
-           <mat-form-field appearance="outline"  (click)="assignmentDatePicker.open()">
+          <mat-form-field appearance="outline"  (click)="assignmentDatePicker.open()">
             <mat-label>Assignment Date</mat-label>
             <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="assignmentDatePicker" required formControlName="assignmentDate">
             <mat-datepicker-toggle matSuffix [for]="assignmentDatePicker"></mat-datepicker-toggle>
             <mat-datepicker #assignmentDatePicker></mat-datepicker>
-            <mat-error *ngIf="savingsAssignStaffForm.controls.assignmentDate.hasError('required')">
-              Assignment Date is <strong>required</strong>
-            </mat-error>
+            @if (savingsAssignStaffForm.controls.assignmentDate.hasError('required')) {<mat-error>
+                Assignment Date is <strong>required</strong>
+              </mat-error>}
           </mat-form-field>
 
         </div>

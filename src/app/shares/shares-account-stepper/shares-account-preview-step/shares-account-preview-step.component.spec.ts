@@ -1,6 +1,6 @@
 import { SharedModule } from 'app/shared/shared.module';
 import { UntypedFormGroup, UntypedFormControl } from '@angular/forms';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SharesAccountPreviewStepComponent } from './shares-account-preview-step.component';
 

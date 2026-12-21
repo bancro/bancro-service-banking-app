@@ -16,42 +16,40 @@
     </button>
   </div>
 
-  <table
-    fxFlex="98%"
-    class="mat-elevation-z1"
-    mat-table
-    [dataSource]="marketPricePeriods.value"
-    *ngIf="marketPricePeriods.value.length"
-  >
-    <ng-container matColumnDef="fromDate">
-      <th mat-header-cell *matHeaderCellDef>From Date</th>
-      <td mat-cell *matCellDef="let marketPricePeriod">
-        {{ marketPricePeriod.fromDate | dateFormat }}
-      </td>
-    </ng-container>
-
-    <ng-container matColumnDef="shareValue">
-      <th mat-header-cell *matHeaderCellDef>Nominal/Unit Price</th>
-      <td mat-cell *matCellDef="let marketPricePeriod">
-        {{ marketPricePeriod.shareValue }}
-      </td>
-    </ng-container>
-
-    <ng-container matColumnDef="actions">
-      <th mat-header-cell *matHeaderCellDef>Actions</th>
-      <td mat-cell *matCellDef="let variation; let i = index">
-        <button mat-icon-button color="primary" aria-label="Edit market price" (click)="editMarketPricePeriod(i)">
-          <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>
-        </button>
-        <button mat-icon-button color="warn" aria-label="Remove market price" (click)="deleteMarketPricePeriod(i)">
-          <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
-        </button>
-      </td>
-    </ng-container>
-
-    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-  </table>
+  @if (marketPricePeriods.value.length) {
+    <table
+      fxFlex="98%"
+      class="mat-elevation-z1"
+      mat-table
+      [dataSource]="marketPricePeriods.value"
+      >
+      <ng-container matColumnDef="fromDate">
+        <th mat-header-cell *matHeaderCellDef>From Date</th>
+        <td mat-cell *matCellDef="let marketPricePeriod">
+          {{ marketPricePeriod.fromDate | dateFormat }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="shareValue">
+        <th mat-header-cell *matHeaderCellDef>Nominal/Unit Price</th>
+        <td mat-cell *matCellDef="let marketPricePeriod">
+          {{ marketPricePeriod.shareValue }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let variation; let i = index">
+          <button mat-icon-button color="primary" aria-label="Edit market price" (click)="editMarketPricePeriod(i)">
+            <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>
+          </button>
+          <button mat-icon-button color="warn" aria-label="Remove market price" (click)="deleteMarketPricePeriod(i)">
+            <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
+          </button>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+  }
 </div>
 
 <div fxLayout="row" class="margin-t" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="2%">

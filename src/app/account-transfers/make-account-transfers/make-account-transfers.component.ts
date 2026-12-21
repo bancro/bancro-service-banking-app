@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, AfterViewInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AbstractControl, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
@@ -20,6 +20,8 @@ import { extract } from '../../core/i18n/i18n.service';
   selector: 'mifosx-make-account-transfers',
   templateUrl: './make-account-transfers.component.html',
   styleUrls: ['./make-account-transfers.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class MakeAccountTransfersComponent implements OnInit, AfterViewInit, OnDestroy {
   loadingAccounts = false;
@@ -113,7 +115,10 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit, OnD
   createMakeAccountTransferForm() {
     this.makeAccountTransferForm = this.formBuilder.group({
       toOfficeId: ['', Validators.required],
-      toClientId: ['', [Validators.required, (control: AbstractControl) => (control.value?.id ? null : { clientSelection: true })]],
+      toClientId: [
+        '',
+        [Validators.required, (control: AbstractControl) => (control.value?.id ? null : { clientSelection: true })],
+      ],
       toAccountType: ['', Validators.required],
       toAccountId: ['', Validators.required],
       transferAmount: [

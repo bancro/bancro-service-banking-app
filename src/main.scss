@@ -1,3 +1,6 @@
+/* Sass imports intentionally preserve the approved cascade order. */
+/* stylelint-disable no-invalid-position-at-import-rule */
+
 /*
  * Entry point of global application style.
  * Component-specific style should not go here and be included directly as part of the components.

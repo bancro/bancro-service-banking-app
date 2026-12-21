@@ -1,5 +1,5 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
-import { Component, OnInit, OnDestroy, TemplateRef, ViewContainerRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, TemplateRef, ViewContainerRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { PageEvent } from '@angular/material/paginator';
@@ -12,6 +12,8 @@ import { PaymentsService } from './payments.service';
   selector: 'mifosx-payments',
   templateUrl: './payments.component.html',
   styleUrls: ['./payments.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class PaymentsComponent implements OnInit, OnDestroy {
   form: FormGroup;

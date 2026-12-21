@@ -20,19 +20,14 @@ import { TranslateModule } from '@ngx-translate/core';
  * Home and dashboard components should be declared here.
  */
 @NgModule({
-  imports: [
-    SharedModule,
-    PipesModule,
-    HomeRoutingModule,
-    TranslateModule.forRoot(),
-  ],
+  imports: [SharedModule, PipesModule, HomeRoutingModule, TranslateModule.forRoot()],
   declarations: [
     HomeComponent,
     DashboardComponent,
     AmountCollectedPieComponent,
     AmountDisbursedPieComponent,
-    ClientTrendsBarComponent
+    ClientTrendsBarComponent,
   ],
-  providers: [ ]
+  providers: [],
 })
-export class HomeModule { }
+export class HomeModule {}

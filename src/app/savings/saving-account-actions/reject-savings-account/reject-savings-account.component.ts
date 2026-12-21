@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Dates } from 'app/core/utils/dates';
@@ -14,10 +14,11 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-reject-savings-account',
   templateUrl: './reject-savings-account.component.html',
-  styleUrls: ['./reject-savings-account.component.scss']
+  styleUrls: ['./reject-savings-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class RejectSavingsAccountComponent implements OnInit {
-
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum date allowed. */
@@ -35,12 +36,14 @@ export class RejectSavingsAccountComponent implements OnInit {
    * @param {Router} router Router
    * @param {SettingsService} settingsService Setting service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private savingsService: SavingsService,
-              private dateUtils: Dates,
-              private route: ActivatedRoute,
-              private router: Router,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private savingsService: SavingsService,
+    private dateUtils: Dates,
+    private route: ActivatedRoute,
+    private router: Router,
+    private settingsService: SettingsService,
+  ) {
     this.accountId = this.route.snapshot.params['savingAccountId'];
   }
 
@@ -57,8 +60,8 @@ export class RejectSavingsAccountComponent implements OnInit {
    */
   createRejectSavingsAccountForm() {
     this.rejectSavingsAccountForm = this.formBuilder.group({
-      'rejectedOnDate': ['', Validators.required],
-      'note': ['']
+      rejectedOnDate: ['', Validators.required],
+      note: [''],
     });
   }
 
@@ -77,11 +80,10 @@ export class RejectSavingsAccountComponent implements OnInit {
     const data = {
       ...rejectSavingsAccountFormData,
       dateFormat,
-      locale
+      locale,
     };
     this.savingsService.executeSavingsAccountCommand(this.accountId, 'reject', data).subscribe(() => {
       this.router.navigate(['../../'], { relativeTo: this.route });
     });
   }
-
 }

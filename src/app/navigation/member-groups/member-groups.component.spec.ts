@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { MemberGroupsComponent } from './member-groups.component';
 
@@ -8,9 +8,8 @@ describe('MemberGroupsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ MemberGroupsComponent ]
-    })
-    .compileComponents();
+      declarations: [MemberGroupsComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

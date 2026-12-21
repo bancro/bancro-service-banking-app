@@ -1,6 +1,6 @@
 import { finalize } from 'rxjs/operators';
 /** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTableDataSource, MatTable } from '@angular/material/table';
 import { ActivatedRoute } from '@angular/router';
@@ -19,12 +19,13 @@ import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.co
 @Component({
   selector: 'mifosx-standing-instructions-tab',
   templateUrl: './standing-instructions-tab.component.html',
-  styleUrls: ['./standing-instructions-tab.component.scss']
+  styleUrls: ['./standing-instructions-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class StandingInstructionsTabComponent implements OnInit {
   deletingIds = new Set<number>();
   actionError = '';
-
 
   /** Fixed Deposits Data */
   fixedDepositsData: any;
@@ -33,15 +34,7 @@ export class StandingInstructionsTabComponent implements OnInit {
   /** Data source for instructions table. */
   dataSource = new MatTableDataSource();
   /** Columns to be displayed in instructions table. */
-  displayedColumns: string[] = [
-    'client',
-    'fromAccount',
-    'beneficiary',
-    'toAccount',
-    'amount',
-    'validity',
-    'actions'
-  ];
+  displayedColumns: string[] = ['client', 'fromAccount', 'beneficiary', 'toAccount', 'amount', 'validity', 'actions'];
 
   /** Instruction Table Reference */
   @ViewChild('instructionsTable', { static: true }) instructionTableRef: MatTable<Element>;
@@ -54,11 +47,13 @@ export class StandingInstructionsTabComponent implements OnInit {
    * @param {AccountTransfersService} accountTransfersService Accounts Transfer Service
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private route: ActivatedRoute,
-              private fixedDepositsService: FixedDepositsService,
-              private dialog: MatDialog,
-              private accountTransfersService: AccountTransfersService,
-              private settingsService: SettingsService) {
+  constructor(
+    private route: ActivatedRoute,
+    private fixedDepositsService: FixedDepositsService,
+    private dialog: MatDialog,
+    private accountTransfersService: AccountTransfersService,
+    private settingsService: SettingsService,
+  ) {
     this.route.parent.data.subscribe((data: { fixedDepositsAccountData: any }) => {
       this.fixedDepositsData = data.fixedDepositsAccountData;
     });
@@ -77,10 +72,12 @@ export class StandingInstructionsTabComponent implements OnInit {
     const accountId = this.fixedDepositsData.id;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
-    this.fixedDepositsService.getStandingInstructions(clientId, clientName, accountId, locale, dateFormat).subscribe((response: any) => {
-      this.instructionsData = response.pageItems;
-      this.dataSource.data = this.instructionsData;
-    });
+    this.fixedDepositsService
+      .getStandingInstructions(clientId, clientName, accountId, locale, dateFormat)
+      .subscribe((response: any) => {
+        this.instructionsData = response.pageItems;
+        this.dataSource.data = this.instructionsData;
+      });
   }
 
   /**
@@ -88,22 +85,25 @@ export class StandingInstructionsTabComponent implements OnInit {
    * @param {any} instructionId Instruction Id
    */
   deleteStandingInstruction(instructionId: number) {
-    if (this.deletingIds.has(instructionId)) { return; }
+    if (this.deletingIds.has(instructionId)) {
+      return;
+    }
     const deleteStandingInstructionDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `standing instruction id: ${instructionId}` }
+      data: { deleteContext: `standing instruction id: ${instructionId}` },
     });
     deleteStandingInstructionDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.delete === true && !this.deletingIds.has(instructionId)) {
         this.deletingIds.add(instructionId);
         this.actionError = '';
-        this.accountTransfersService.deleteStandingInstrucions(instructionId)
+        this.accountTransfersService
+          .deleteStandingInstrucions(instructionId)
           .pipe(finalize(() => this.deletingIds.delete(instructionId)))
           .subscribe({
             next: () => this.getStandingInstructions(),
-            error: () => this.actionError = 'The standing instruction could not be deleted. Refresh before trying again.'
+            error: () =>
+              (this.actionError = 'The standing instruction could not be deleted. Refresh before trying again.'),
           });
       }
     });
   }
-
 }

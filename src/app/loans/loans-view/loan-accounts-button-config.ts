@@ -1,20 +1,19 @@
 /** Recurring Deposits Account Buttons Configuration */
 export class LoansAccountButtonConfiguration {
-
   optionArray: {
-    name: string,
-    taskPermissionName?: string,
+    name: string;
+    taskPermissionName?: string;
   }[];
 
   optionPaymentArray: {
-    name: string,
-    taskPermissionName?: string,
+    name: string;
+    taskPermissionName?: string;
   }[];
 
   buttonsArray: {
-    name: string,
-    icon: string,
-    taskPermissionName?: string,
+    name: string;
+    icon: string;
+    taskPermissionName?: string;
   }[];
 
   constructor(status: string) {
@@ -57,7 +56,7 @@ export class LoansAccountButtonConfiguration {
             name: 'Undo Disbursal',
             icon: 'undo',
             taskPermissionName: 'DISBURSALUNDO_LOAN',
-          }
+          },
         ];
         break;
       case 'Submitted and pending approval':
@@ -114,7 +113,7 @@ export class LoansAccountButtonConfiguration {
             name: 'Credit Balance Refund',
             icon: 'coins',
             taskPermissionName: 'CREATE_CREDIT_BALANCE_REFUND',
-          }
+          },
         ];
         break;
       case 'Closed (written off)':
@@ -142,7 +141,7 @@ export class LoansAccountButtonConfiguration {
             name: 'Merchant Issued Refund',
             icon: 'coins',
             taskPermissionName: 'CREATE_MERCHANT_ISSUED_REFUND',
-          }
+          },
         ];
         break;
       default:
@@ -193,7 +192,7 @@ export class LoansAccountButtonConfiguration {
           {
             name: 'Sell Loan',
             taskPermissionName: 'SALE_LOAN',
-          }
+          },
         ];
         this.optionPaymentArray = [
           {
@@ -207,7 +206,7 @@ export class LoansAccountButtonConfiguration {
           {
             name: 'Merchant Issued Refund',
             taskPermissionName: 'CREATE_MERCHANT_ISSUED_REFUND',
-          }
+          },
         ];
         break;
       case 'Submitted and pending approval':
@@ -266,12 +265,11 @@ export class LoansAccountButtonConfiguration {
     }
   }
 
-  addOption(option: { name: string, icon?: string, taskPermissionName?: string }) {
+  addOption(option: { name: string; icon?: string; taskPermissionName?: string }) {
     this.optionArray.push(option);
   }
 
-  addButton(option: { name: string, icon: string, taskPermissionName?: string }) {
+  addButton(option: { name: string; icon: string; taskPermissionName?: string }) {
     this.buttonsArray.push(option);
   }
-
 }

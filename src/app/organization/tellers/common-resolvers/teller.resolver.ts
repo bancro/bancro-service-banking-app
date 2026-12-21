@@ -1,6 +1,6 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,8 +12,7 @@ import { OrganizationService } from 'app/organization/organization.service';
  * Teller data resolver.
  */
 @Injectable()
-export class TellerResolver implements Resolve<Object> {
-
+export class TellerResolver {
   /**
    * @param {OrganizationService} organizationService Organization service.
    */
@@ -27,5 +26,4 @@ export class TellerResolver implements Resolve<Object> {
     const tellerId = route.paramMap.get('id');
     return this.organizationService.getTeller(tellerId);
   }
-
 }

@@ -1,9 +1,11 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'mifosx-saving-product-preview-step',
   templateUrl: './saving-product-preview-step.component.html',
   styleUrls: ['./saving-product-preview-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class SavingProductPreviewStepComponent implements OnInit {
   @Input() cancelRoute: any[] = ['/products', 'saving-products'];

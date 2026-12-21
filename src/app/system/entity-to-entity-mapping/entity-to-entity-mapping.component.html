@@ -6,8 +6,12 @@
       <p>Manage the products and charges available to each office or role.</p>
     </div>
   </header>
-  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
-  <p class="mapping-notice" role="status" *ngIf="notice">{{ notice }}</p>
+  @if (error) {
+    <p class="bc-alert" role="alert">{{ error }}</p>
+  }
+  @if (notice) {
+    <p class="mapping-notice" role="status">{{ notice }}</p>
+  }
   <section class="bc-panel">
     <header class="bc-panel-heading">
       <div>
@@ -19,172 +23,197 @@
       <label class="bc-field"
         ><span>Mapping type</span
         ><select
-          class="bc-input"
-          [ngModel]="selected"
-          (ngModelChange)="choose($event)"
-          [disabled]="pending || editorOpen || confirming || uncertain || !!notice"
+        class="bc-input"
+        [ngModel]="selected"
+        (ngModelChange)="choose($event)"
+        [disabled]="pending || editorOpen || confirming || uncertain || !!notice"
         >
-          <option [ngValue]="0" disabled>Choose a mapping type</option>
-          <option *ngFor="let type of types" [ngValue]="type.id">{{ label(type.id) }}</option>
-        </select></label
+        <option [ngValue]="0" disabled>Choose a mapping type</option>
+        @for (type of types; track type) {
+          <option [ngValue]="type.id">{{ label(type.id) }}</option>
+        }
+      </select></label
       >
-      <ng-container *ngIf="selected"
-        ><label class="bc-field"
+      @if (selected) {
+        <label class="bc-field"
           ><span>{{ firstLabel }}</span
           ><select class="bc-input" [(ngModel)]="fromId" (ngModelChange)="clearResults()" [disabled]="busy">
-            <option [ngValue]="0">All</option>
-            <option *ngFor="let option of firstOptions" [ngValue]="option.id">{{ option.name }}</option>
-          </select></label
+          <option [ngValue]="0">All</option>
+          @for (option of firstOptions; track option) {
+            <option [ngValue]="option.id">{{ option.name }}</option>
+          }
+        </select></label
         >
         <label class="bc-field"
           ><span>{{ secondLabel }}</span
           ><select class="bc-input" [(ngModel)]="toId" (ngModelChange)="clearResults()" [disabled]="busy">
-            <option [ngValue]="0">All</option>
-            <option *ngFor="let option of secondOptions" [ngValue]="option.id">{{ option.name }}</option>
-          </select></label
+          <option [ngValue]="0">All</option>
+          @for (option of secondOptions; track option) {
+            <option [ngValue]="option.id">{{ option.name }}</option>
+          }
+        </select></label
         >
         <button class="bc-button bc-button-secondary" (click)="loadRows()" [disabled]="busy">
           <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Load mappings
-        </button></ng-container
-      >
+        </button>
+      }
     </div>
-    <p class="mapping-help" role="status" *ngIf="loading || reading">Loading {{ loading ? 'options' : 'mappings' }}…</p>
+    @if (loading || reading) {
+      <p class="mapping-help" role="status">Loading {{ loading ? 'options' : 'mappings' }}…</p>
+    }
   </section>
-  <section class="bc-panel" *ngIf="selected && !loading">
-    <header class="bc-panel-heading">
-      <div>
-        <h2>{{ label(selected) }}</h2>
-        <p>Matching mappings: {{ filtered.length }}</p>
-      </div>
-      <div class="mapping-actions">
-        <label class="bc-field"
-          ><span>Search mappings</span
-          ><input
+  @if (selected && !loading) {
+    <section class="bc-panel">
+      <header class="bc-panel-heading">
+        <div>
+          <h2>{{ label(selected) }}</h2>
+          <p>Matching mappings: {{ filtered.length }}</p>
+        </div>
+        <div class="mapping-actions">
+          <label class="bc-field"
+            ><span>Search mappings</span
+            ><input
             class="bc-input"
             type="search"
             [(ngModel)]="query"
             (ngModelChange)="filter()"
             placeholder="Entity name or mapping ID" /></label
-        ><button
-          *ngIf="has('CREATE_ENTITYMAPPING')"
-          class="bc-button bc-button-primary"
-          (click)="openEditor(editorDialog)"
-          [disabled]="locked || !firstOptions.length || !secondOptions.length"
-        >
-          <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Add mapping
-        </button>
-      </div>
-    </header>
-    <div class="table-scroll">
-      <table class="bc-table">
-        <thead>
-          <tr>
-            <th>{{ firstLabel }}</th>
-            <th>{{ secondLabel }}</th>
-            <th>Start date</th>
-            <th>End date</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let row of visibleRows">
-            <td>{{ row.fromEntity }}</td>
-            <td>{{ row.toEntity }}</td>
-            <td>{{ iso(row.startDate) || '—' }}</td>
-            <td>{{ iso(row.endDate) || '—' }}</td>
-            <td>
-              <div class="mapping-actions">
-                <button
-                  *ngIf="has('UPDATE_ENTITYMAPPING')"
-                  class="bc-button bc-button-secondary"
-                  (click)="openEditor(editorDialog, row)"
-                  [disabled]="locked"
-                  [attr.aria-label]="'Edit mapping ' + row.mapId"
-                >
-                  <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit</button
-                ><button
-                  *ngIf="has('DELETE_ENTITYMAPPING')"
-                  class="bc-button bc-button-secondary"
-                  (click)="remove(deleteDialog, row)"
-                  [disabled]="locked"
-                  [attr.aria-label]="'Delete mapping ' + row.mapId"
-                >
-                  <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Delete
-                </button>
-              </div>
-            </td>
-          </tr>
-          <tr *ngIf="!filtered.length && !reading">
-            <td colspan="5">No mappings match this scope.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <footer class="mapping-footer">
-      <span>Page {{ page + 1 }} of {{ pageCount }}</span>
-      <div class="mapping-actions">
-        <label
-          >Rows per page<select class="bc-input" [ngModel]="pageSize" (ngModelChange)="size($event)">
-            <option *ngFor="let value of [10, 25, 50, 100]" [ngValue]="value">{{ value }}</option>
-          </select></label
-        ><button
-          class="bc-button bc-button-secondary"
-          aria-label="Previous page"
-          (click)="move(-1)"
-          [disabled]="page === 0"
-        >
-          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
-        ><button
-          class="bc-button bc-button-secondary"
-          aria-label="Next page"
-          (click)="move(1)"
-          [disabled]="page + 1 >= pageCount"
-        >
-          <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
-        </button>
-      </div>
-    </footer>
-  </section>
+            >@if (has('CREATE_ENTITYMAPPING')) {
+            <button
+              class="bc-button bc-button-primary"
+              (click)="openEditor(editorDialog)"
+              [disabled]="locked || !firstOptions.length || !secondOptions.length"
+              >
+              <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Add mapping
+            </button>
+          }
+        </div>
+      </header>
+      <div class="table-scroll">
+        <table class="bc-table">
+          <thead>
+            <tr>
+              <th>{{ firstLabel }}</th>
+              <th>{{ secondLabel }}</th>
+              <th>Start date</th>
+              <th>End date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of visibleRows; track row) {
+              <tr>
+                <td>{{ row.fromEntity }}</td>
+                <td>{{ row.toEntity }}</td>
+                <td>{{ iso(row.startDate) || '—' }}</td>
+                <td>{{ iso(row.endDate) || '—' }}</td>
+                <td>
+                  <div class="mapping-actions">
+                    @if (has('UPDATE_ENTITYMAPPING')) {
+                      <button
+                        class="bc-button bc-button-secondary"
+                        (click)="openEditor(editorDialog, row)"
+                        [disabled]="locked"
+                        [attr.aria-label]="'Edit mapping ' + row.mapId"
+                        >
+                        <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit</button
+                        >
+                        }@if (has('DELETE_ENTITYMAPPING')) {
+                        <button
+                          class="bc-button bc-button-secondary"
+                          (click)="remove(deleteDialog, row)"
+                          [disabled]="locked"
+                          [attr.aria-label]="'Delete mapping ' + row.mapId"
+                          >
+                          <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Delete
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+              @if (!filtered.length && !reading) {
+                <tr>
+                  <td colspan="5">No mappings match this scope.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <footer class="mapping-footer">
+          <span>Page {{ page + 1 }} of {{ pageCount }}</span>
+          <div class="mapping-actions">
+            <label
+              >Rows per page<select class="bc-input" [ngModel]="pageSize" (ngModelChange)="size($event)">
+              @for (value of [10, 25, 50, 100]; track value) {
+                <option [ngValue]="value">{{ value }}</option>
+              }
+            </select></label
+            ><button
+            class="bc-button bc-button-secondary"
+            aria-label="Previous page"
+            (click)="move(-1)"
+            [disabled]="page === 0"
+            >
+            <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
+            ><button
+            class="bc-button bc-button-secondary"
+            aria-label="Next page"
+            (click)="move(1)"
+            [disabled]="page + 1 >= pageCount"
+            >
+            <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+          </button>
+        </div>
+      </footer>
+    </section>
+  }
 </section>
 <ng-template #editorDialog
   ><section class="mapping-dialog">
-    <h2>{{ editingId ? 'Edit entity mapping' : 'Add entity mapping' }}</h2>
-    <p>{{ label(selected) }}. Choose the entities and optional validity dates.</p>
-    <p class="bc-alert" role="alert" *ngIf="editorError">{{ editorError }}</p>
-    <form [formGroup]="editor" (ngSubmit)="submit()">
-      <fieldset class="mapping-fields" [disabled]="pending || uncertain || !!notice">
-        <label class="bc-field"
-          ><span>{{ firstLabel }} *</span
-          ><select class="bc-input" formControlName="fromId">
-            <option [ngValue]="null">Choose an option</option>
-            <option *ngFor="let option of firstOptions" [ngValue]="option.id">{{ option.name }}</option>
-          </select></label
-        ><label class="bc-field"
-          ><span>{{ secondLabel }} *</span
-          ><select class="bc-input" formControlName="toId">
-            <option [ngValue]="null">Choose an option</option>
-            <option *ngFor="let option of secondOptions" [ngValue]="option.id">{{ option.name }}</option>
-          </select></label
-        ><label class="bc-field"
-          ><span>Start date</span
-          ><input class="bc-input" type="date" formControlName="startDate" max="9999-12-31" /></label
-        ><label class="bc-field"
-          ><span>End date</span
-          ><input
-            class="bc-input"
-            type="date"
-            formControlName="endDate"
-            [min]="editor.value.startDate || null"
-            max="9999-12-31"
-        /></label>
-      </fieldset>
-        <p class="mapping-help">Dates are optional. If both are provided, the end date cannot be earlier.</p>
-      <footer class="mapping-footer">
-        <button type="button" class="bc-button bc-button-secondary" (click)="cancelEditor()" [disabled]="pending">
-          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
-        ><button
-          type="submit"
-          class="bc-button bc-button-primary"
+  <h2>{{ editingId ? 'Edit entity mapping' : 'Add entity mapping' }}</h2>
+  <p>{{ label(selected) }}. Choose the entities and optional validity dates.</p>
+  @if (editorError) {
+    <p class="bc-alert" role="alert">{{ editorError }}</p>
+  }
+  <form [formGroup]="editor" (ngSubmit)="submit()">
+    <fieldset class="mapping-fields" [disabled]="pending || uncertain || !!notice">
+      <label class="bc-field"
+        ><span>{{ firstLabel }} *</span
+        ><select class="bc-input" formControlName="fromId">
+        <option [ngValue]="null">Choose an option</option>
+        @for (option of firstOptions; track option) {
+          <option [ngValue]="option.id">{{ option.name }}</option>
+        }
+      </select></label
+      ><label class="bc-field"
+      ><span>{{ secondLabel }} *</span
+      ><select class="bc-input" formControlName="toId">
+      <option [ngValue]="null">Choose an option</option>
+      @for (option of secondOptions; track option) {
+        <option [ngValue]="option.id">{{ option.name }}</option>
+      }
+    </select></label
+    ><label class="bc-field"
+    ><span>Start date</span
+    ><input class="bc-input" type="date" formControlName="startDate" max="9999-12-31" /></label
+    ><label class="bc-field"
+    ><span>End date</span
+    ><input
+    class="bc-input"
+    type="date"
+    formControlName="endDate"
+    [min]="editor.value.startDate || null"
+    max="9999-12-31"
+  /></label>
+</fieldset>
+<p class="mapping-help">Dates are optional. If both are provided, the end date cannot be earlier.</p>
+<footer class="mapping-footer">
+  <button type="button" class="bc-button bc-button-secondary" (click)="cancelEditor()" [disabled]="pending">
+    <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+    ><button
+    type="submit"
+    class="bc-button bc-button-primary"
           [disabled]="
             pending ||
             uncertain ||
@@ -193,26 +222,26 @@
             !changed ||
             !has((editingId ? 'UPDATE' : 'CREATE') + '_ENTITYMAPPING')
           "
-        >
-          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Saving…' : 'Save mapping' }}
-        </button>
-      </footer>
-    </form>
-  </section></ng-template
+    >
+    <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Saving…' : 'Save mapping' }}
+  </button>
+</footer>
+</form>
+</section></ng-template
 >
 <ng-template #deleteDialog
   ><section class="mapping-dialog">
-    <h2>Delete entity mapping</h2>
-    <p>
-      Remove the mapping from <strong>{{ deleteRow?.fromEntity }}</strong> to <strong>{{ deleteRow?.toEntity }}</strong
-      >?
-    </p>
-    <footer class="mapping-footer">
-      <button class="bc-button bc-button-secondary" (click)="closeDelete(false)">
-        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+  <h2>Delete entity mapping</h2>
+  <p>
+    Remove the mapping from <strong>{{ deleteRow?.fromEntity }}</strong> to <strong>{{ deleteRow?.toEntity }}</strong
+    >?
+  </p>
+  <footer class="mapping-footer">
+    <button class="bc-button bc-button-secondary" (click)="closeDelete(false)">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
       ><button class="bc-button bc-button-primary" (click)="closeDelete(true)">
-        <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Delete mapping
-      </button>
-    </footer>
-  </section></ng-template
+      <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Delete mapping
+    </button>
+  </footer>
+</section></ng-template
 >

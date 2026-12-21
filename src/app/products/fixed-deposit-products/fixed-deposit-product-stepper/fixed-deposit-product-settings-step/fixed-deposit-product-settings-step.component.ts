@@ -1,14 +1,15 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, UntypedFormControl, Validators } from '@angular/forms';
 import { TooltipPosition } from '@angular/material/tooltip';
 
 @Component({
   selector: 'mifosx-fixed-deposit-product-settings-step',
   templateUrl: './fixed-deposit-product-settings-step.component.html',
-  styleUrls: ['./fixed-deposit-product-settings-step.component.scss']
+  styleUrls: ['./fixed-deposit-product-settings-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FixedDepositProductSettingsStepComponent implements OnInit {
-
   @Input() fixedDepositProductsTemplate: any;
 
   fixedDepositProductSettingsForm: UntypedFormGroup;
@@ -31,64 +32,73 @@ export class FixedDepositProductSettingsStepComponent implements OnInit {
 
     if (!(this.fixedDepositProductsTemplate === undefined) && this.fixedDepositProductsTemplate.id) {
       this.fixedDepositProductSettingsForm.patchValue({
-        'isMandatoryDeposit': this.fixedDepositProductsTemplate.isMandatoryDeposit,
-        'adjustAdvanceTowardsFuturePayments': this.fixedDepositProductsTemplate.adjustAdvanceTowardsFuturePayments,
-        'allowWithdrawal': this.fixedDepositProductsTemplate.allowWithdrawal,
-        'lockinPeriodFrequency': this.fixedDepositProductsTemplate.lockinPeriodFrequency,
-        'lockinPeriodFrequencyType': this.fixedDepositProductsTemplate.lockinPeriodFrequencyType ? this.fixedDepositProductsTemplate.lockinPeriodFrequencyType.id : '',
-        'minDepositTerm': this.fixedDepositProductsTemplate.minDepositTerm,
-        'minDepositTermTypeId': this.fixedDepositProductsTemplate.minDepositTermType ? this.fixedDepositProductsTemplate.minDepositTermType.id : '',
-        'inMultiplesOfDepositTerm': this.fixedDepositProductsTemplate.inMultiplesOfDepositTerm,
-        'inMultiplesOfDepositTermTypeId': this.fixedDepositProductsTemplate.inMultiplesOfDepositTermType ? this.fixedDepositProductsTemplate.inMultiplesOfDepositTerm.id : '',
-        'maxDepositTerm': this.fixedDepositProductsTemplate.maxDepositTerm,
-        'maxDepositTermTypeId': this.fixedDepositProductsTemplate.maxDepositTermType ? this.fixedDepositProductsTemplate.minDepositTermType.id : '',
-        'preClosurePenalApplicable': this.fixedDepositProductsTemplate.preClosurePenalApplicable,
-        'preClosurePenalInterest': this.fixedDepositProductsTemplate.preClosurePenalInterest,
-        'preClosurePenalInterestOnTypeId': this.fixedDepositProductsTemplate.preClosurePenalInterestOnType ? this.fixedDepositProductsTemplate.preClosurePenalInterestOnType.id : '',
-        'withHoldTax': this.fixedDepositProductsTemplate.withHoldTax,
+        isMandatoryDeposit: this.fixedDepositProductsTemplate.isMandatoryDeposit,
+        adjustAdvanceTowardsFuturePayments: this.fixedDepositProductsTemplate.adjustAdvanceTowardsFuturePayments,
+        allowWithdrawal: this.fixedDepositProductsTemplate.allowWithdrawal,
+        lockinPeriodFrequency: this.fixedDepositProductsTemplate.lockinPeriodFrequency,
+        lockinPeriodFrequencyType: this.fixedDepositProductsTemplate.lockinPeriodFrequencyType
+          ? this.fixedDepositProductsTemplate.lockinPeriodFrequencyType.id
+          : '',
+        minDepositTerm: this.fixedDepositProductsTemplate.minDepositTerm,
+        minDepositTermTypeId: this.fixedDepositProductsTemplate.minDepositTermType
+          ? this.fixedDepositProductsTemplate.minDepositTermType.id
+          : '',
+        inMultiplesOfDepositTerm: this.fixedDepositProductsTemplate.inMultiplesOfDepositTerm,
+        inMultiplesOfDepositTermTypeId: this.fixedDepositProductsTemplate.inMultiplesOfDepositTermType
+          ? this.fixedDepositProductsTemplate.inMultiplesOfDepositTerm.id
+          : '',
+        maxDepositTerm: this.fixedDepositProductsTemplate.maxDepositTerm,
+        maxDepositTermTypeId: this.fixedDepositProductsTemplate.maxDepositTermType
+          ? this.fixedDepositProductsTemplate.minDepositTermType.id
+          : '',
+        preClosurePenalApplicable: this.fixedDepositProductsTemplate.preClosurePenalApplicable,
+        preClosurePenalInterest: this.fixedDepositProductsTemplate.preClosurePenalInterest,
+        preClosurePenalInterestOnTypeId: this.fixedDepositProductsTemplate.preClosurePenalInterestOnType
+          ? this.fixedDepositProductsTemplate.preClosurePenalInterestOnType.id
+          : '',
+        withHoldTax: this.fixedDepositProductsTemplate.withHoldTax,
 
-        'allowUpfrontInterest': this.fixedDepositProductsTemplate.allowUpfrontInterest || false,
-        'allowInterestLiquidation': this.fixedDepositProductsTemplate.allowInterestLiquidation || false,
-        'allowPrincipalLiquidation': this.fixedDepositProductsTemplate.allowPrincipalLiquidation || false,
-        'allowPrincipalInterestLiquidation': this.fixedDepositProductsTemplate.allowPrincipalInterestLiquidation || false,
-        'allowPrincipalTopup': this.fixedDepositProductsTemplate.allowPrincipalTopup || false,
-        'allowInterestRateChange': this.fixedDepositProductsTemplate.allowInterestRateChange || false,
+        allowUpfrontInterest: this.fixedDepositProductsTemplate.allowUpfrontInterest || false,
+        allowInterestLiquidation: this.fixedDepositProductsTemplate.allowInterestLiquidation || false,
+        allowPrincipalLiquidation: this.fixedDepositProductsTemplate.allowPrincipalLiquidation || false,
+        allowPrincipalInterestLiquidation: this.fixedDepositProductsTemplate.allowPrincipalInterestLiquidation || false,
+        allowPrincipalTopup: this.fixedDepositProductsTemplate.allowPrincipalTopup || false,
+        allowInterestRateChange: this.fixedDepositProductsTemplate.allowInterestRateChange || false,
       });
     }
   }
 
   createFixedDepositProductSettingsForm() {
     this.fixedDepositProductSettingsForm = this.formBuilder.group({
-      'lockinPeriodFrequency': [''],
-      'lockinPeriodFrequencyType': [''],
-      'minDepositTerm': ['', Validators.required],
-      'minDepositTermTypeId': ['', Validators.required],
-      'inMultiplesOfDepositTerm': [''],
-      'inMultiplesOfDepositTermTypeId': [''],
-      'maxDepositTerm': [''],
-      'maxDepositTermTypeId': [''],
-      'preClosurePenalApplicable': [false],
-      'preClosurePenalInterest': [''],
-      'preClosurePenalInterestOnTypeId': [''],
-      'withHoldTax': [false],
-      'allowUpfrontInterest': [false],
-      'allowInterestLiquidation': [false],
-      'allowPrincipalLiquidation': [false],
-      'allowPrincipalInterestLiquidation': [false],
-      'allowPrincipalTopup': [false],
-      'allowInterestRateChange': [false]
+      lockinPeriodFrequency: [''],
+      lockinPeriodFrequencyType: [''],
+      minDepositTerm: ['', Validators.required],
+      minDepositTermTypeId: ['', Validators.required],
+      inMultiplesOfDepositTerm: [''],
+      inMultiplesOfDepositTermTypeId: [''],
+      maxDepositTerm: [''],
+      maxDepositTermTypeId: [''],
+      preClosurePenalApplicable: [false],
+      preClosurePenalInterest: [''],
+      preClosurePenalInterestOnTypeId: [''],
+      withHoldTax: [false],
+      allowUpfrontInterest: [false],
+      allowInterestLiquidation: [false],
+      allowPrincipalLiquidation: [false],
+      allowPrincipalInterestLiquidation: [false],
+      allowPrincipalTopup: [false],
+      allowInterestRateChange: [false],
     });
   }
 
   setConditionalControls() {
-    this.fixedDepositProductSettingsForm.get('withHoldTax').valueChanges
-      .subscribe((withHoldTax: any) => {
-        if (withHoldTax) {
-          this.fixedDepositProductSettingsForm.addControl('taxGroupId', new UntypedFormControl('', Validators.required));
-        } else {
-          this.fixedDepositProductSettingsForm.removeControl('taxGroupId');
-        }
-      });
+    this.fixedDepositProductSettingsForm.get('withHoldTax').valueChanges.subscribe((withHoldTax: any) => {
+      if (withHoldTax) {
+        this.fixedDepositProductSettingsForm.addControl('taxGroupId', new UntypedFormControl('', Validators.required));
+      } else {
+        this.fixedDepositProductSettingsForm.removeControl('taxGroupId');
+      }
+    });
   }
 
   get fixedDepositProductSettings() {
@@ -100,5 +110,4 @@ export class FixedDepositProductSettingsStepComponent implements OnInit {
     }
     return fixedDepositProductSettings;
   }
-
 }

@@ -1,247 +1,269 @@
-<section class="bc-page" *ngIf="openingBalancesForm">
-  <header class="bc-page-header">
-    <div>
-      <p class="eyebrow">ACCOUNTING / INITIAL SETUP</p>
-      <h1>Opening balances<span>.</span></h1>
-      <p>Retrieve an office’s accounts, enter its opening amounts and review the balanced totals.</p>
-    </div>
-    <button class="bc-button bc-button-secondary" (click)="cancel()" [disabled]="pending || confirming">
-      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Accounting
-    </button>
-  </header>
-  <p *ngIf="error" class="bc-alert" role="alert">{{ error }}</p>
-  <p *ngIf="notice" class="opening-notice" role="status">{{ notice }}</p>
-  <p *ngIf="!canSave" class="bc-alert">You do not have permission to define opening balances.</p>
-  <form [formGroup]="openingBalancesForm" (ngSubmit)="submit(confirmation)">
-    <section class="bc-panel">
-      <header class="bc-panel-heading">
-        <div>
-          <h2>Office and currency</h2>
-          <p>Changing either selection clears the retrieved accounts and draft amounts.</p>
-        </div>
-      </header>
-      <fieldset class="opening-fields" #searchFormRef [disabled]="locked">
-        <label class="bc-field"
-          ><span>Office *</span
-          ><select class="bc-input" formControlName="officeId">
-            <option [ngValue]="null">Choose an office</option>
-            <option *ngFor="let office of officeData" [ngValue]="office.id">{{ office.name }}</option>
-          </select></label
-        >
-        <label class="bc-field"
-          ><span>Currency *</span
-          ><select class="bc-input" formControlName="currencyCode">
-            <option value="">Choose a currency</option>
-            <option *ngFor="let currency of currencyData" [value]="currency.code">
-              {{ currency.displayLabel || currency.code }}
-            </option>
-          </select></label
-        >
-        <button
-          class="bc-button bc-button-primary"
-          type="button"
-          (click)="retrieveOpeningBalances()"
-          [disabled]="locked || loading || !validSelection"
-        >
-          <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>{{ loading ? 'Retrieving…' : 'Retrieve accounts' }}
-        </button>
-      </fieldset>
-    </section>
-    <p *ngIf="loading" class="opening-notice" role="status">Retrieving opening balances…</p>
-    <section class="bc-panel" *ngIf="openingBalancesData">
-      <header class="bc-panel-heading">
-        <div>
-          <h2>Balance details</h2>
-          <p>{{ officeName }} · {{ loadedCurrency }} · {{ glAccountEntries.length }} accounts</p>
-        </div>
-      </header>
-      <fieldset class="opening-fields" [disabled]="locked || loading">
-        <label class="bc-field"
-          ><span>Opening balance date *</span
-          ><input
-            type="date"
-            class="bc-input"
-            formControlName="transactionDate"
-            min="2000-01-01"
-            [max]="maxDate"
-          /><small>Business date: {{ maxDate || 'unavailable' }}</small></label
-        >
-        <div class="opening-contra">
-          <span>Opening-balance contra account</span><strong>{{ openingBalancesData.contraAccount.name }}</strong
-          ><small>{{ openingBalancesData.contraAccount.glCode }}</small>
-        </div>
-      </fieldset>
-      <div class="opening-summary" aria-live="polite">
-        <div>
-          <span>Total debits</span
-          ><strong
-            >{{ totalLabel('debit') }} <small>{{ loadedCurrency }}</small></strong
-          >
-        </div>
-        <div>
-          <span>Total credits</span
-          ><strong
-            >{{ totalLabel('credit') }} <small>{{ loadedCurrency }}</small></strong
-          >
-        </div>
-        <div [class.is-balanced]="balanced">
-          <span>Balance check</span><strong>{{ balanced ? 'Balanced' : 'Enter matching totals' }}</strong>
-        </div>
+@if (openingBalancesForm) {
+  <section class="bc-page">
+    <header class="bc-page-header">
+      <div>
+        <p class="eyebrow">ACCOUNTING / INITIAL SETUP</p>
+        <h1>Opening balances<span>.</span></h1>
+        <p>Retrieve an office’s accounts, enter its opening amounts and review the balanced totals.</p>
       </div>
-      <p class="opening-hint">
-        Enter a debit or credit for each account you need. Leave unused accounts blank. Use up to
-        {{ decimalPlaces }} decimal places.
-      </p>
-      <div class="opening-toolbar">
-        <label class="bc-field"
-          ><span>Find an account</span
-          ><input
-            type="search"
-            class="bc-input"
-            [ngModel]="query"
-            (ngModelChange)="filterAccounts($event)"
-            [ngModelOptions]="{ standalone: true }"
-            placeholder="Account name, GL code or type"
-        /></label>
-        <p>Totals include your entries on every page.</p>
-      </div>
-      <fieldset class="opening-table-fieldset" [disabled]="locked || loading">
-        <div class="table-scroll">
-          <table class="bc-table">
-            <thead>
-              <tr>
-                <th>Account / GL code</th>
-                <th>Type</th>
-                <th>Debit</th>
-                <th>Credit</th>
-              </tr>
-            </thead>
-            <tbody formArrayName="glAccountEntries">
-              <tr *ngFor="let i of visibleIndices" [formGroupName]="i">
-                <td>
-                  <strong>{{ openingBalancesData.glAccounts[i].glAccountName }}</strong
-                  ><small>{{ openingBalancesData.glAccounts[i].glAccountCode }}</small
-                  ><small *ngIf="rowInvalid(i)" class="opening-error"
-                    >Use one side only, with a valid positive amount.</small
-                  >
-                </td>
-                <td>{{ openingBalancesData.glAccounts[i].glAccountType?.value || '—' }}</td>
-                <td>
-                  <input mifosxAmount
-                    class="bc-input opening-amount"
-                    type="text"
-                    inputmode="decimal"
-                    formControlName="debit"
-                    [attr.aria-label]="'Debit for ' + openingBalancesData.glAccounts[i].glAccountName"
-                    placeholder="0.00"
-                  />
-                </td>
-                <td>
-                  <input mifosxAmount
-                    class="bc-input opening-amount"
-                    type="text"
-                    inputmode="decimal"
-                    formControlName="credit"
-                    [attr.aria-label]="'Credit for ' + openingBalancesData.glAccounts[i].glAccountName"
-                    placeholder="0.00"
-                  />
-                </td>
-              </tr>
-              <tr *ngIf="!matchingIndices.length">
-                <td colspan="4">No accounts match your search.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </fieldset>
-      <div class="opening-pager">
-        <span>{{ matchingIndices.length }} matching accounts · Page {{ page + 1 }}</span>
-        <div>
-          <label
-            >Rows per page
-            <select
-              class="bc-input"
-              [ngModel]="pageSize"
-              (ngModelChange)="changePageSize($event)"
-              [ngModelOptions]="{ standalone: true }"
-            >
-              <option [ngValue]="10">10</option>
-              <option [ngValue]="25">25</option>
-              <option [ngValue]="50">50</option>
-              <option [ngValue]="100">100</option>
-            </select></label
-          >
-          <button
-            type="button"
-            class="bc-button bc-button-secondary"
-            aria-label="Previous page"
-            (click)="movePage(-1)"
-            [disabled]="locked || page === 0"
-          >
-            <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>
-          </button>
-          <button
-            type="button"
-            class="bc-button bc-button-secondary"
-            aria-label="Next page"
-            (click)="movePage(1)"
-            [disabled]="locked || (page + 1) * pageSize >= matchingIndices.length"
-          >
-            <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
-          </button>
-        </div>
-      </div>
-      <footer class="opening-footer">
-        <button
-          class="bc-button bc-button-secondary"
-          type="button"
-          (click)="cancel()"
-          [disabled]="pending || confirming"
-        >
-          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
-        ><button class="bc-button bc-button-primary" type="submit" [disabled]="locked || loading || !validDraft">
-          <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>{{ pending ? 'Submitting…' : 'Review balances' }}
-        </button>
-      </footer>
-    </section>
-  </form>
-</section>
-<ng-template #confirmation
-  ><div class="opening-dialog">
-    <h2>Review opening balances</h2>
-    <p>{{ officeName }} · {{ loadedCurrency }} · {{ openingBalancesForm.value.transactionDate }}</p>
-    <dl>
-      <dt>Total debits</dt>
-      <dd>{{ totalLabel('debit') }}</dd>
-      <dt>Total credits</dt>
-      <dd>{{ totalLabel('credit') }}</dd>
-    </dl>
-    <p>
-      This request defines the office’s opening balances and can replace its previous opening entries. Verify the date
-      and all amounts before submitting.
-    </p>
-    <footer class="opening-footer">
-      <button class="bc-button bc-button-secondary" (click)="closeReview(false)">
-        <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Keep editing</button
-      ><button class="bc-button bc-button-primary" (click)="closeReview(true)">
-        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Confirm request
+      <button class="bc-button bc-button-secondary" (click)="cancel()" [disabled]="pending || confirming">
+        <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Accounting
       </button>
-    </footer>
-  </div></ng-template
->
-<ng-template #templateSearchFormRef let-popover="popover"
-  ><h2>Migrate opening balances</h2>
-  <p>Choose an office and currency, retrieve its accounts, then review the opening amounts.</p>
-  <div class="opening-footer">
-    <button
-      class="bc-button bc-button-secondary"
-      (click)="popover.close(); configurationWizardService.closeConfigWizard()"
-    >
-      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Close</button
-    ><button class="bc-button bc-button-secondary" (click)="popover.close(); previousStep()">
-      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Back</button
-    ><button class="bc-button bc-button-primary" (click)="popover.close(); nextStep()">
-      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>Next
-    </button>
-  </div></ng-template
->
+    </header>
+    @if (error) {
+      <p class="bc-alert" role="alert">{{ error }}</p>
+    }
+    @if (notice) {
+      <p class="opening-notice" role="status">{{ notice }}</p>
+    }
+    @if (!canSave) {
+      <p class="bc-alert">You do not have permission to define opening balances.</p>
+    }
+    <form [formGroup]="openingBalancesForm" (ngSubmit)="submit(confirmation)">
+      <section class="bc-panel">
+        <header class="bc-panel-heading">
+          <div>
+            <h2>Office and currency</h2>
+            <p>Changing either selection clears the retrieved accounts and draft amounts.</p>
+          </div>
+        </header>
+        <fieldset class="opening-fields" #searchFormRef [disabled]="locked">
+          <label class="bc-field"
+            ><span>Office *</span
+            ><select class="bc-input" formControlName="officeId">
+            <option [ngValue]="null">Choose an office</option>
+            @for (office of officeData; track office) {
+              <option [ngValue]="office.id">{{ office.name }}</option>
+            }
+          </select></label
+          >
+          <label class="bc-field"
+            ><span>Currency *</span
+            ><select class="bc-input" formControlName="currencyCode">
+            <option value="">Choose a currency</option>
+            @for (currency of currencyData; track currency) {
+              <option [value]="currency.code">
+                {{ currency.displayLabel || currency.code }}
+              </option>
+            }
+          </select></label
+          >
+          <button
+            class="bc-button bc-button-primary"
+            type="button"
+            (click)="retrieveOpeningBalances()"
+            [disabled]="locked || loading || !validSelection"
+            >
+            <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>{{ loading ? 'Retrieving…' : 'Retrieve accounts' }}
+          </button>
+        </fieldset>
+      </section>
+      @if (loading) {
+        <p class="opening-notice" role="status">Retrieving opening balances…</p>
+      }
+      @if (openingBalancesData) {
+        <section class="bc-panel">
+          <header class="bc-panel-heading">
+            <div>
+              <h2>Balance details</h2>
+              <p>{{ officeName }} · {{ loadedCurrency }} · {{ glAccountEntries.length }} accounts</p>
+            </div>
+          </header>
+          <fieldset class="opening-fields" [disabled]="locked || loading">
+            <label class="bc-field"
+              ><span>Opening balance date *</span
+              ><input
+              type="date"
+              class="bc-input"
+              formControlName="transactionDate"
+              min="2000-01-01"
+              [max]="maxDate"
+              /><small>Business date: {{ maxDate || 'unavailable' }}</small></label
+              >
+              <div class="opening-contra">
+                <span>Opening-balance contra account</span><strong>{{ openingBalancesData.contraAccount.name }}</strong
+                ><small>{{ openingBalancesData.contraAccount.glCode }}</small>
+              </div>
+            </fieldset>
+            <div class="opening-summary" aria-live="polite">
+              <div>
+                <span>Total debits</span
+                  ><strong
+                  >{{ totalLabel('debit') }} <small>{{ loadedCurrency }}</small></strong
+                  >
+                </div>
+                <div>
+                  <span>Total credits</span
+                    ><strong
+                    >{{ totalLabel('credit') }} <small>{{ loadedCurrency }}</small></strong
+                    >
+                  </div>
+                  <div [class.is-balanced]="balanced">
+                    <span>Balance check</span><strong>{{ balanced ? 'Balanced' : 'Enter matching totals' }}</strong>
+                  </div>
+                </div>
+                <p class="opening-hint">
+                  Enter a debit or credit for each account you need. Leave unused accounts blank. Use up to
+                  {{ decimalPlaces }} decimal places.
+                </p>
+                <div class="opening-toolbar">
+                  <label class="bc-field"
+                    ><span>Find an account</span
+                    ><input
+                    type="search"
+                    class="bc-input"
+                    [ngModel]="query"
+                    (ngModelChange)="filterAccounts($event)"
+                    [ngModelOptions]="{ standalone: true }"
+                    placeholder="Account name, GL code or type"
+                  /></label>
+                  <p>Totals include your entries on every page.</p>
+                </div>
+                <fieldset class="opening-table-fieldset" [disabled]="locked || loading">
+                  <div class="table-scroll">
+                    <table class="bc-table">
+                      <thead>
+                        <tr>
+                          <th>Account / GL code</th>
+                          <th>Type</th>
+                          <th>Debit</th>
+                          <th>Credit</th>
+                        </tr>
+                      </thead>
+                      <tbody formArrayName="glAccountEntries">
+                        @for (i of visibleIndices; track i) {
+                          <tr [formGroupName]="i">
+                            <td>
+                              <strong>{{ openingBalancesData.glAccounts[i].glAccountName }}</strong
+                                ><small>{{ openingBalancesData.glAccounts[i].glAccountCode }}</small
+                                >@if (rowInvalid(i)) {
+                                <small class="opening-error"
+                                  >Use one side only, with a valid positive amount.</small
+                                  >
+                                }
+                              </td>
+                              <td>{{ openingBalancesData.glAccounts[i].glAccountType?.value || '—' }}</td>
+                              <td>
+                                <input mifosxAmount
+                                  class="bc-input opening-amount"
+                                  type="text"
+                                  inputmode="decimal"
+                                  formControlName="debit"
+                                  [attr.aria-label]="'Debit for ' + openingBalancesData.glAccounts[i].glAccountName"
+                                  placeholder="0.00"
+                                  />
+                                </td>
+                                <td>
+                                  <input mifosxAmount
+                                    class="bc-input opening-amount"
+                                    type="text"
+                                    inputmode="decimal"
+                                    formControlName="credit"
+                                    [attr.aria-label]="'Credit for ' + openingBalancesData.glAccounts[i].glAccountName"
+                                    placeholder="0.00"
+                                    />
+                                  </td>
+                                </tr>
+                              }
+                              @if (!matchingIndices.length) {
+                                <tr>
+                                  <td colspan="4">No accounts match your search.</td>
+                                </tr>
+                              }
+                            </tbody>
+                          </table>
+                        </div>
+                      </fieldset>
+                      <div class="opening-pager">
+                        <span>{{ matchingIndices.length }} matching accounts · Page {{ page + 1 }}</span>
+                        <div>
+                          <label
+                            >Rows per page
+                            <select
+                              class="bc-input"
+                              [ngModel]="pageSize"
+                              (ngModelChange)="changePageSize($event)"
+                              [ngModelOptions]="{ standalone: true }"
+                              >
+                              <option [ngValue]="10">10</option>
+                              <option [ngValue]="25">25</option>
+                              <option [ngValue]="50">50</option>
+                              <option [ngValue]="100">100</option>
+                            </select></label
+                            >
+                            <button
+                              type="button"
+                              class="bc-button bc-button-secondary"
+                              aria-label="Previous page"
+                              (click)="movePage(-1)"
+                              [disabled]="locked || page === 0"
+                              >
+                              <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>
+                            </button>
+                            <button
+                              type="button"
+                              class="bc-button bc-button-secondary"
+                              aria-label="Next page"
+                              (click)="movePage(1)"
+                              [disabled]="locked || (page + 1) * pageSize >= matchingIndices.length"
+                              >
+                              <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+                            </button>
+                          </div>
+                        </div>
+                        <footer class="opening-footer">
+                          <button
+                            class="bc-button bc-button-secondary"
+                            type="button"
+                            (click)="cancel()"
+                            [disabled]="pending || confirming"
+                            >
+                            <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+                            ><button class="bc-button bc-button-primary" type="submit" [disabled]="locked || loading || !validDraft">
+                            <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>{{ pending ? 'Submitting…' : 'Review balances' }}
+                          </button>
+                        </footer>
+                      </section>
+                    }
+                  </form>
+                </section>
+              }
+              <ng-template #confirmation
+                ><div class="opening-dialog">
+                <h2>Review opening balances</h2>
+                <p>{{ officeName }} · {{ loadedCurrency }} · {{ openingBalancesForm.value.transactionDate }}</p>
+                <dl>
+                  <dt>Total debits</dt>
+                  <dd>{{ totalLabel('debit') }}</dd>
+                  <dt>Total credits</dt>
+                  <dd>{{ totalLabel('credit') }}</dd>
+                </dl>
+                <p>
+                  This request defines the office’s opening balances and can replace its previous opening entries. Verify the date
+                  and all amounts before submitting.
+                </p>
+                <footer class="opening-footer">
+                  <button class="bc-button bc-button-secondary" (click)="closeReview(false)">
+                    <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Keep editing</button
+                    ><button class="bc-button bc-button-primary" (click)="closeReview(true)">
+                    <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Confirm request
+                  </button>
+                </footer>
+              </div></ng-template
+              >
+              <ng-template #templateSearchFormRef let-popover="popover"
+                ><h2>Migrate opening balances</h2>
+                <p>Choose an office and currency, retrieve its accounts, then review the opening amounts.</p>
+                <div class="opening-footer">
+                  <button
+                    class="bc-button bc-button-secondary"
+                    (click)="popover.close(); configurationWizardService.closeConfigWizard()"
+                    >
+                    <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Close</button
+                    ><button class="bc-button bc-button-secondary" (click)="popover.close(); previousStep()">
+                    <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Back</button
+                    ><button class="bc-button bc-button-primary" (click)="popover.close(); nextStep()">
+                    <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>Next
+                  </button>
+                </div></ng-template
+                >

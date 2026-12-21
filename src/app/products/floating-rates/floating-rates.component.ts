@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
@@ -12,6 +12,8 @@ import { MatTableDataSource } from '@angular/material/table';
   selector: 'mifosx-floating-rates',
   templateUrl: './floating-rates.component.html',
   styleUrls: ['./floating-rates.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FloatingRatesComponent implements OnInit {
   /** Floating Rates data. */

@@ -10,142 +10,167 @@
     </button>
   </header>
 
-  <div
-    class="overview-notice"
-    role="status"
-    *ngIf="
-      !summaryLoading &&
-      ((canRead('CLIENT') && summary.clients === null) ||
-        (canRead('LoanTrendsByDay') && summary.loans === null) ||
-        (canRead('Demand Vs Collection') && summary.collected === null) ||
-        (canRead('Disbursal Vs Awaitingdisbursal') && summary.disbursed === null))
-    "
-  >
-    <mifosx-bancro-icon icon="exclamation-circle" aria-hidden="true"></mifosx-bancro-icon
-    ><span>Some report data is unavailable. Available figures are shown below; use Refresh to try again.</span>
-  </div>
-
-  <section class="overview-metrics" aria-label="Banking summary" [attr.aria-busy]="summaryLoading">
-    <a class="metric-tile metric-blue" [routerLink]="['/clients']" *ngIf="canRead('CLIENT')"
-      ><span class="metric-top"
-        ><span class="metric-icon"><mifosx-bancro-icon icon="users" aria-hidden="true"></mifosx-bancro-icon></span
-        ><mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon></span
-      ><span class="metric-label">Total customers</span
-      ><strong>{{
-        summaryLoading ? '...' : summary.clients === null ? 'Unavailable' : (summary.clients | number: '1.0-0')
-      }}</strong
-      ><span class="metric-footnote"
-        >Customer directory <mifosx-bancro-icon icon="chevron-right" aria-hidden="true"></mifosx-bancro-icon></span
-    ></a>
-    <a class="metric-tile metric-pink" [routerLink]="['/reports', 'Loan']" *ngIf="canRead('LoanTrendsByDay')"
-      ><span class="metric-top"
-        ><span class="metric-icon"><mifosx-bancro-icon icon="money-check" aria-hidden="true"></mifosx-bancro-icon></span
-        ><mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon></span
-      ><span class="metric-label">Loans disbursed</span
-      ><strong>{{
-        summaryLoading ? '...' : summary.loans === null ? 'Unavailable' : (summary.loans | number: '1.0-0')
-      }}</strong
-      ><span class="metric-footnote"
-        >Latest daily lending report
-        <mifosx-bancro-icon icon="chevron-right" aria-hidden="true"></mifosx-bancro-icon></span
-    ></a>
-    <a class="metric-tile metric-lime" [routerLink]="['/reports', 'Savings']" *ngIf="canRead('Demand Vs Collection')"
-      ><span class="metric-top"
-        ><span class="metric-icon"><mifosx-bancro-icon icon="coins" aria-hidden="true"></mifosx-bancro-icon></span
-        ><mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon></span
-      ><span class="metric-label">Amount collected</span
-      ><strong>{{
-        summaryLoading ? '...' : summary.collected === null ? 'Unavailable' : (summary.collected | number: '1.2-2')
-      }}</strong
-      ><span class="metric-footnote"
-        >Demand and collection report
-        <mifosx-bancro-icon icon="chevron-right" aria-hidden="true"></mifosx-bancro-icon></span
-    ></a>
-  </section>
-
-  <div class="overview-workspace">
-    <div class="overview-main" *ngIf="canRead('ClientTrendsByDay') && canRead('LoanTrendsByDay')">
-      <mifosx-client-trends-bar></mifosx-client-trends-bar>
-    </div>
-    <aside class="overview-side">
-      <section class="overview-panel action-panel" aria-labelledby="quick-actions-title">
-        <h2 id="quick-actions-title"><span class="section-dot" aria-hidden="true"></span>Quick actions</h2>
-        <div class="quick-action-grid">
-          <a class="quick-action primary" routerLink="/clients/create" *mifosxHasPermission="'CREATE_CLIENT'"
-            ><mifosx-bancro-icon icon="user-plus"></mifosx-bancro-icon><span>New customer</span></a
-          >
-          <a class="quick-action" routerLink="/payments" *mifosxHasPermission="'READ_BANCRO_PAYMENT'"
-            ><mifosx-bancro-icon icon="exchange-alt"></mifosx-bancro-icon><span>Payment request</span></a
-          >
-          <a class="quick-action" routerLink="/reconciliation" *mifosxHasPermission="'READ_BANCRO_RECONCILIATION'"
-            ><mifosx-bancro-icon icon="random"></mifosx-bancro-icon><span>Reconciliation</span></a
-          >
-          <a class="quick-action" routerLink="/activity-trail" *mifosxHasPermission="'READ_BANCRO_ACTIVITY_TRAIL'"
-            ><mifosx-bancro-icon icon="clock"></mifosx-bancro-icon><span>Activity trail</span></a
-          >
-        </div>
-        <section
-          class="operational-activity"
-          *ngIf="canReadActivity"
-          aria-labelledby="operational-title"
-          [attr.aria-busy]="activityLoading"
-        >
-          <h3 id="operational-title">Recent operational activity</h3>
-          <p class="activity-message" *ngIf="activityLoading" role="status">Loading activity…</p>
-          <div class="activity-message" *ngIf="activityError" role="status">
-            {{ activityError
-            }}<button type="button" class="bc-button bc-button-quiet" (click)="loadOperationalActivity()">
-              <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry
-            </button>
-          </div>
-          <p class="activity-message" *ngIf="!activityLoading && !activityError && !operationalActivities.length">
-            No recent activity within your access scope.
-          </p>
-          <a class="operational-row" *ngFor="let activity of operationalActivities" routerLink="/activity-trail">
-            <span class="operational-icon"
-              ><mifosx-bancro-icon
-                [icon]="activity.category === 'PAYMENTS' ? 'exchange-alt' : 'history'"
-              ></mifosx-bancro-icon
-            ></span>
-            <span class="operational-summary" [title]="activity.summary">{{ activity.summary }}</span>
-            <time [attr.datetime]="activity.created_at ? (activity.created_at | date: 'yyyy-MM-ddTHH:mm:ss') : null">{{
-              activity.created_at ? (activity.created_at | date: 'dd MMM · HH:mm') : 'Time unavailable'
-            }}</time>
-          </a>
-        </section>
-      </section>
-    </aside>
-  </div>
-  <section class="overview-secondary" aria-label="Recent pages and account charts">
-    <section class="overview-panel activity-panel" aria-labelledby="recent-activity-title">
-      <header class="panel-heading">
-        <div>
-          <p class="eyebrow">YOUR WORKSPACE</p>
-          <h2 id="recent-activity-title">Recently opened</h2>
-        </div>
-        <a
-          class="bc-button bc-button-quiet"
-          [routerLink]="['/activity-trail']"
-          *mifosxHasPermission="'READ_BANCRO_ACTIVITY_TRAIL'"
-          ><mifosx-bancro-icon icon="history" aria-hidden="true"></mifosx-bancro-icon><span>Activity trail</span></a
-        >
-      </header>
-      <div class="recent-list" *ngIf="recentActivities?.length; else noRecent">
-        <a *ngFor="let activity of recentActivities" [routerLink]="activity" [title]="activity | urlToString"
-          ><span class="recent-icon"><mifosx-bancro-icon icon="clock" aria-hidden="true"></mifosx-bancro-icon></span
-          ><span>{{ activity | urlToString }}</span
-          ><mifosx-bancro-icon icon="chevron-right" aria-hidden="true"></mifosx-bancro-icon
-        ></a>
-      </div>
-      <ng-template #noRecent
-        ><div class="empty-workspace">
-          <mifosx-bancro-icon icon="clock" aria-hidden="true"></mifosx-bancro-icon>
-          <p>Pages you open will appear here.</p>
-        </div></ng-template
+  @if (
+    !summaryLoading &&
+    ((canRead('CLIENT') && summary.clients === null) ||
+    (canRead('LoanTrendsByDay') && summary.loans === null) ||
+    (canRead('Demand Vs Collection') && summary.collected === null) ||
+    (canRead('Disbursal Vs Awaitingdisbursal') && summary.disbursed === null))
+    ) {
+    <div
+      class="overview-notice"
+      role="status"
       >
+      <mifosx-bancro-icon icon="exclamation-circle" aria-hidden="true"></mifosx-bancro-icon
+        ><span>Some report data is unavailable. Available figures are shown below; use Refresh to try again.</span>
+      </div>
+    }
+
+    <section class="overview-metrics" aria-label="Banking summary" [attr.aria-busy]="summaryLoading">
+      @if (canRead('CLIENT')) {
+        <a class="metric-tile metric-blue" [routerLink]="['/clients']"
+          ><span class="metric-top"
+          ><span class="metric-icon"><mifosx-bancro-icon icon="users" aria-hidden="true"></mifosx-bancro-icon></span
+          ><mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon></span
+          ><span class="metric-label">Total customers</span
+          ><strong>{{
+          summaryLoading ? '...' : summary.clients === null ? 'Unavailable' : (summary.clients | number: '1.0-0')
+          }}</strong
+          ><span class="metric-footnote"
+          >Customer directory <mifosx-bancro-icon icon="chevron-right" aria-hidden="true"></mifosx-bancro-icon></span
+        ></a>
+      }
+      @if (canRead('LoanTrendsByDay')) {
+        <a class="metric-tile metric-pink" [routerLink]="['/reports', 'Loan']"
+          ><span class="metric-top"
+          ><span class="metric-icon"><mifosx-bancro-icon icon="money-check" aria-hidden="true"></mifosx-bancro-icon></span
+          ><mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon></span
+          ><span class="metric-label">Loans disbursed</span
+          ><strong>{{
+          summaryLoading ? '...' : summary.loans === null ? 'Unavailable' : (summary.loans | number: '1.0-0')
+          }}</strong
+          ><span class="metric-footnote"
+          >Latest daily lending report
+          <mifosx-bancro-icon icon="chevron-right" aria-hidden="true"></mifosx-bancro-icon></span
+        ></a>
+      }
+      @if (canRead('Demand Vs Collection')) {
+        <a class="metric-tile metric-lime" [routerLink]="['/reports', 'Savings']"
+          ><span class="metric-top"
+          ><span class="metric-icon"><mifosx-bancro-icon icon="coins" aria-hidden="true"></mifosx-bancro-icon></span
+          ><mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon></span
+          ><span class="metric-label">Amount collected</span
+          ><strong>{{
+          summaryLoading ? '...' : summary.collected === null ? 'Unavailable' : (summary.collected | number: '1.2-2')
+          }}</strong
+          ><span class="metric-footnote"
+          >Demand and collection report
+          <mifosx-bancro-icon icon="chevron-right" aria-hidden="true"></mifosx-bancro-icon></span
+        ></a>
+      }
     </section>
 
-    <mifosx-amount-disbursed-pie *ngIf="canRead('Disbursal Vs Awaitingdisbursal')"></mifosx-amount-disbursed-pie
-    ><mifosx-amount-collected-pie *ngIf="canRead('Demand Vs Collection')"></mifosx-amount-collected-pie>
-  </section>
-</div>
+    <div class="overview-workspace">
+      @if (canRead('ClientTrendsByDay') && canRead('LoanTrendsByDay')) {
+        <div class="overview-main">
+          <mifosx-client-trends-bar></mifosx-client-trends-bar>
+        </div>
+      }
+      <aside class="overview-side">
+        <section class="overview-panel action-panel" aria-labelledby="quick-actions-title">
+          <h2 id="quick-actions-title"><span class="section-dot" aria-hidden="true"></span>Quick actions</h2>
+          <div class="quick-action-grid">
+            <a class="quick-action primary" routerLink="/clients/create" *mifosxHasPermission="'CREATE_CLIENT'"
+              ><mifosx-bancro-icon icon="user-plus"></mifosx-bancro-icon><span>New customer</span></a
+              >
+              <a class="quick-action" routerLink="/payments" *mifosxHasPermission="'READ_BANCRO_PAYMENT'"
+                ><mifosx-bancro-icon icon="exchange-alt"></mifosx-bancro-icon><span>Payment request</span></a
+                >
+                <a class="quick-action" routerLink="/reconciliation" *mifosxHasPermission="'READ_BANCRO_RECONCILIATION'"
+                  ><mifosx-bancro-icon icon="random"></mifosx-bancro-icon><span>Reconciliation</span></a
+                  >
+                  <a class="quick-action" routerLink="/activity-trail" *mifosxHasPermission="'READ_BANCRO_ACTIVITY_TRAIL'"
+                    ><mifosx-bancro-icon icon="clock"></mifosx-bancro-icon><span>Activity trail</span></a
+                    >
+                  </div>
+                  @if (canReadActivity) {
+                    <section
+                      class="operational-activity"
+                      aria-labelledby="operational-title"
+                      [attr.aria-busy]="activityLoading"
+                      >
+                      <h3 id="operational-title">Recent operational activity</h3>
+                      @if (activityLoading) {
+                        <p class="activity-message" role="status">Loading activity…</p>
+                      }
+                      @if (activityError) {
+                        <div class="activity-message" role="status">
+                          {{ activityError
+                          }}<button type="button" class="bc-button bc-button-quiet" (click)="loadOperationalActivity()">
+                          <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry
+                        </button>
+                      </div>
+                    }
+                    @if (!activityLoading && !activityError && !operationalActivities.length) {
+                      <p class="activity-message">
+                        No recent activity within your access scope.
+                      </p>
+                    }
+                    @for (activity of operationalActivities; track activity) {
+                      <a class="operational-row" routerLink="/activity-trail">
+                        <span class="operational-icon"
+                          ><mifosx-bancro-icon
+                          [icon]="activity.category === 'PAYMENTS' ? 'exchange-alt' : 'history'"
+                          ></mifosx-bancro-icon
+                        ></span>
+                        <span class="operational-summary" [title]="activity.summary">{{ activity.summary }}</span>
+                        <time [attr.datetime]="activity.created_at ? (activity.created_at | date: 'yyyy-MM-ddTHH:mm:ss') : null">{{
+                          activity.created_at ? (activity.created_at | date: 'dd MMM · HH:mm') : 'Time unavailable'
+                        }}</time>
+                      </a>
+                    }
+                  </section>
+                }
+              </section>
+            </aside>
+          </div>
+          <section class="overview-secondary" aria-label="Recent pages and account charts">
+            <section class="overview-panel activity-panel" aria-labelledby="recent-activity-title">
+              <header class="panel-heading">
+                <div>
+                  <p class="eyebrow">YOUR WORKSPACE</p>
+                  <h2 id="recent-activity-title">Recently opened</h2>
+                </div>
+                <a
+                  class="bc-button bc-button-quiet"
+                  [routerLink]="['/activity-trail']"
+                  *mifosxHasPermission="'READ_BANCRO_ACTIVITY_TRAIL'"
+                  ><mifosx-bancro-icon icon="history" aria-hidden="true"></mifosx-bancro-icon><span>Activity trail</span></a
+                  >
+                </header>
+                @if (recentActivities?.length) {
+                  <div class="recent-list">
+                    @for (activity of recentActivities; track activity) {
+                      <a [routerLink]="activity" [title]="activity | urlToString"
+                        ><span class="recent-icon"><mifosx-bancro-icon icon="clock" aria-hidden="true"></mifosx-bancro-icon></span
+                        ><span>{{ activity | urlToString }}</span
+                        ><mifosx-bancro-icon icon="chevron-right" aria-hidden="true"></mifosx-bancro-icon
+                      ></a>
+                    }
+                  </div>
+                } @else {
+                  <div class="empty-workspace">
+                    <mifosx-bancro-icon icon="clock" aria-hidden="true"></mifosx-bancro-icon>
+                    <p>Pages you open will appear here.</p>
+                  </div>
+                }
+              </section>
+
+              @if (canRead('Disbursal Vs Awaitingdisbursal')) {
+                <mifosx-amount-disbursed-pie></mifosx-amount-disbursed-pie
+                  >
+                  }@if (canRead('Demand Vs Collection')) {
+                  <mifosx-amount-collected-pie></mifosx-amount-collected-pie>
+                }
+              </section>
+            </div>

@@ -89,9 +89,15 @@ describe('Tax-group effective-date review', () => {
   it('shows end dates and retains the recorded date when reopening an association', () => {
     const ended = new Date(2026, 11, 3);
     const dialog = { open: jasmine.createSpy().and.returnValue({ afterClosed: () => EMPTY }) };
-    const c = new EditTaxGroupComponent(new UntypedFormBuilder(), {} as any,
+    const c = new EditTaxGroupComponent(
+      new UntypedFormBuilder(),
+      {} as any,
       { data: of({ taxGroup: { name: 'WHT', taxComponents: [], taxAssociations: [] } }) } as any,
-      {} as any, {} as any, dialog as any, {} as any);
+      {} as any,
+      {} as any,
+      dialog as any,
+      {} as any,
+    );
     c.ngOnInit();
     c.editTaxGroup({ taxComponentId: 12, startDate: new Date(2026, 11, 1), endDate: ended, isNew: false }, 0);
     const fields = dialog.open.calls.mostRecent().args[1].data.formfields;

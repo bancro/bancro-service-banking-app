@@ -9,10 +9,14 @@
       ><mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Organization</a
     >
   </header>
-  <p *ngIf="!canRead" class="bc-alert" role="alert">Sign in to view investor transfers.</p>
-  <p *ngIf="error" class="bc-alert" role="alert">{{ error }}</p>
-  <p *ngIf="notice" class="investor-notice" role="status">{{ notice }}</p>
-  <form *ngIf="canRead" class="bc-panel" (ngSubmit)="search()">
+  @if (!canRead) {
+  <p class="bc-alert" role="alert">Sign in to view investor transfers.</p>
+  } @if (error) {
+  <p class="bc-alert" role="alert">{{ error }}</p>
+  } @if (notice) {
+  <p class="investor-notice" role="status">{{ notice }}</p>
+  } @if (canRead) {
+  <form class="bc-panel" (ngSubmit)="search()">
     <div class="bc-panel-heading">
       <div>
         <h2>Transfer filters</h2>
@@ -45,7 +49,9 @@
         >Effective end on or before<input class="bc-input" type="date" name="effectiveTo" [(ngModel)]="effectiveTo"
       /></label>
     </fieldset>
-    <p *ngIf="!valid" class="investor-hint" role="alert">Enter valid dates with each start on or before its end.</p>
+    @if (!valid) {
+    <p class="investor-hint" role="alert">Enter valid dates with each start on or before its end.</p>
+    }
     <div class="investor-footer">
       <span>Search covers all matching transfer records.</span>
       <div class="investor-actions">
@@ -61,15 +67,19 @@
           class="bc-button bc-button-primary"
           [disabled]="!valid || loading || saving || reviewing"
         >
-          <mifosx-bancro-icon icon="search"></mifosx-bancro-icon>{{ loading ? 'Searching…' : 'Search transfers' }}
+          <mifosx-bancro-icon icon="search"></mifosx-bancro-icon>{{ loading ? "Searching…" : "Search transfers" }}
         </button>
       </div>
     </div>
   </form>
-  <p *ngIf="stale" class="investor-notice" role="status">Filters changed. Search again to update these results.</p>
-  <p *ngIf="loading" role="status">Loading investor transfers…</p>
-  <p *ngIf="saving" role="status">Sending cancellation request…</p>
-  <section *ngIf="searched && canRead" class="bc-panel">
+  } @if (stale) {
+  <p class="investor-notice" role="status">Filters changed. Search again to update these results.</p>
+  } @if (loading) {
+  <p role="status">Loading investor transfers…</p>
+  } @if (saving) {
+  <p role="status">Sending cancellation request…</p>
+  } @if (searched && canRead) {
+  <section class="bc-panel">
     <div class="bc-panel-heading">
       <div>
         <h2>Transfer history</h2>
@@ -90,16 +100,17 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of rows">
+          @for (row of rows; track row) {
+          <tr>
             <td>
-              <strong>{{ row.owner?.externalId || '—' }}</strong
-              ><small>{{ row.transferExternalId || 'Transfer ' + row.transferId }}</small>
+              <strong>{{ row.owner?.externalId || "—" }}</strong
+              ><small>{{ row.transferExternalId || "Transfer " + row.transferId }}</small>
             </td>
-            <td>{{ row.loan?.externalId || 'Loan ' + row.loan?.id }}</td>
+            <td>{{ row.loan?.externalId || "Loan " + row.loan?.id }}</td>
             <td>{{ row.settlementDate | dateFormat }}</td>
             <td>
               {{ row.effectiveFrom | dateFormat
-              }}<small>{{ row.effectiveTo === '9999-12-31' ? 'Open ended' : (row.effectiveTo | dateFormat) }}</small>
+              }}<small>{{ row.effectiveTo === "9999-12-31" ? "Open ended" : (row.effectiveTo | dateFormat) }}</small>
             </td>
             <td>
               <span class="investor-status" [class.pending]="row.status === 'PENDING'">{{
@@ -107,7 +118,7 @@
               }}</span>
             </td>
             <td class="investor-number">
-              {{ row.details?.totalOutstanding == null ? '—' : (row.details.totalOutstanding | number: '1.2-2') }}
+              {{ row.details?.totalOutstanding == null ? "—" : (row.details.totalOutstanding | number: "1.2-2") }}
             </td>
             <td>
               <div class="investor-actions">
@@ -118,8 +129,8 @@
                   (click)="showDetails(row, details)"
                 >
                   <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>View</button
-                ><button
-                  *ngIf="canCancel && row.status === 'PENDING'"
+                >@if (canCancel && row.status === 'PENDING') {
+                <button
                   type="button"
                   class="bc-button bc-button-secondary"
                   [disabled]="!canCancelRow(row) || reviewing"
@@ -128,12 +139,15 @@
                 >
                   <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel transfer
                 </button>
+                }
               </div>
             </td>
           </tr>
-          <tr *ngIf="!rows.length">
+          } @if (!rows.length) {
+          <tr>
             <td colspan="7" class="investor-empty">No investor transfers match these filters.</td>
           </tr>
+          }
         </tbody>
       </table>
     </div>
@@ -172,37 +186,50 @@
       </div>
     </div>
   </section>
+  }
 </div>
 <ng-template #details let-dialogRef="dialogRef"
   ><div class="investor-dialog">
     <h2>Transfer details</h2>
     <p>
-      {{ selected?.owner?.externalId || 'Asset owner' }} · {{ selected?.transferExternalId || selected?.transferId }}
+      {{ selected?.owner?.externalId || "Asset owner" }} · {{ selected?.transferExternalId || selected?.transferId }}
     </p>
     <dl>
       <dt>Status</dt>
-      <dd>{{ selected?.status | titlecase }} {{ selected?.subStatus | titlecase }}</dd>
+      <dd>
+        {{ $safeNavigationMigration(selected?.status) | titlecase }}
+        {{ $safeNavigationMigration(selected?.subStatus) | titlecase }}
+      </dd>
       <dt>Loan reference</dt>
-      <dd>{{ selected?.loan?.externalId || selected?.loan?.id || '—' }}</dd>
+      <dd>{{ selected?.loan?.externalId || selected?.loan?.id || "—" }}</dd>
       <dt>Settlement date</dt>
-      <dd>{{ selected?.settlementDate | dateFormat }}</dd>
+      <dd>{{ $safeNavigationMigration(selected?.settlementDate) | dateFormat }}</dd>
       <dt>Effective start</dt>
-      <dd>{{ selected?.effectiveFrom | dateFormat }}</dd>
+      <dd>{{ $safeNavigationMigration(selected?.effectiveFrom) | dateFormat }}</dd>
       <dt>Effective end</dt>
-      <dd>{{ selected?.effectiveTo === '9999-12-31' ? 'Open ended' : (selected?.effectiveTo | dateFormat) }}</dd>
+      <dd>
+        {{
+          selected?.effectiveTo === "9999-12-31"
+            ? "Open ended"
+            : ($safeNavigationMigration(selected?.effectiveTo) | dateFormat)
+        }}
+      </dd>
       <dt>Purchase price ratio</dt>
-      <dd>{{ selected?.purchasePriceRatio ?? '—' }}</dd>
+      <dd>{{ selected?.purchasePriceRatio ?? "—" }}</dd>
     </dl>
     <h3>Balance breakdown</h3>
-    <p *ngIf="!selected?.details">No balance details were recorded for this transfer.</p>
-    <dl *ngIf="selected?.details">
-      <ng-container *ngFor="let field of amountFields"
-        ><dt>{{ field.label }}</dt>
-        <dd class="investor-number">
-          {{ selected.details[field.key] == null ? '—' : (selected.details[field.key] | number: '1.2-2') }}
-        </dd></ng-container
-      >
+    @if (!selected?.details) {
+    <p>No balance details were recorded for this transfer.</p>
+    } @if (selected?.details) {
+    <dl>
+      @for (field of amountFields; track field) {
+      <dt>{{ field.label }}</dt>
+      <dd class="investor-number">
+        {{ selected.details[field.key] == null ? "—" : (selected.details[field.key] | number: "1.2-2") }}
+      </dd>
+      }
     </dl>
+    }
     <div class="investor-footer">
       <button type="button" class="bc-button bc-button-secondary" (click)="dialogRef.close()">
         <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Close
@@ -216,13 +243,13 @@
     <p>Review the selected transfer before requesting cancellation.</p>
     <dl>
       <dt>Asset owner</dt>
-      <dd>{{ selected?.owner?.externalId || '—' }}</dd>
+      <dd>{{ selected?.owner?.externalId || "—" }}</dd>
       <dt>Transfer reference</dt>
       <dd>{{ selected?.transferExternalId || selected?.transferId }}</dd>
       <dt>Settlement date</dt>
-      <dd>{{ selected?.settlementDate | dateFormat }}</dd>
+      <dd>{{ $safeNavigationMigration(selected?.settlementDate) | dateFormat }}</dd>
       <dt>Status</dt>
-      <dd>{{ selected?.status | titlecase }}</dd>
+      <dd>{{ $safeNavigationMigration(selected?.status) | titlecase }}</dd>
     </dl>
     <p>This requests cancellation of the pending asset transfer. Approval may be required.</p>
     <div class="investor-footer">

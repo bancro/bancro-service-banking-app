@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Input, OnChanges } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -20,10 +20,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-recurring-deposits-account-charges-step',
   templateUrl: './recurring-deposits-account-charges-step.component.html',
-  styleUrls: ['./recurring-deposits-account-charges-step.component.scss']
+  styleUrls: ['./recurring-deposits-account-charges-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class RecurringDepositsAccountChargesStepComponent implements OnInit, OnChanges {
-
   @Input() recurringDepositsAccountTemplate: any;
   @Input() recurringDepositsAccountProductTemplate: any;
   @Input() currencyCode: UntypedFormControl;
@@ -34,21 +35,32 @@ export class RecurringDepositsAccountChargesStepComponent implements OnInit, OnC
   /** Charges Data Source */
   chargesDataSource: {}[] = [];
   /** Charges table columns */
-  displayedColumns: string[] = ['name', 'chargeCalculationType', 'amount', 'chargeTimeType', 'date', 'repaymentsEvery', 'action'];
+  displayedColumns: string[] = [
+    'name',
+    'chargeCalculationType',
+    'amount',
+    'chargeTimeType',
+    'date',
+    'repaymentsEvery',
+    'action',
+  ];
   /** Component is pristine if there has been no changes by user interaction */
   pristine = true;
   /** For Edit Recurring Deposits Account Form */
   isChargesPatched = false;
 
-  constructor(public dialog: MatDialog,
+  constructor(
+    public dialog: MatDialog,
     private dateUtils: Dates,
-    private settingsService: SettingsService, ) {
-  }
+    private settingsService: SettingsService,
+  ) {}
 
   ngOnInit() {
     this.currencyCode.valueChanges.subscribe(() => {
       if (!this.isChargesPatched && this.recurringDepositsAccountTemplate.charges) {
-        this.chargesDataSource = this.recurringDepositsAccountTemplate.charges.map((charge: any) => ({ ...charge, id: charge.chargeId })) || [];
+        this.chargesDataSource =
+          this.recurringDepositsAccountTemplate.charges.map((charge: any) => ({ ...charge, id: charge.chargeId })) ||
+          [];
         this.isChargesPatched = true;
       } else {
         this.chargesDataSource = [];
@@ -61,7 +73,6 @@ export class RecurringDepositsAccountChargesStepComponent implements OnInit, OnC
       this.chargeData = this.recurringDepositsAccountProductTemplate.chargeOptions;
     }
   }
-
 
   /**
    * Add a charge
@@ -83,13 +94,13 @@ export class RecurringDepositsAccountChargesStepComponent implements OnInit, OnC
         label: 'Amount',
         value: charge.amount,
         type: 'number',
-        required: false
+        required: false,
       }),
     ];
     const data = {
       title: 'Edit Charge Amount',
       layout: { addButtonText: 'Confirm' },
-      formfields: formfields
+      formfields: formfields,
     };
     const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
@@ -113,13 +124,13 @@ export class RecurringDepositsAccountChargesStepComponent implements OnInit, OnC
         label: 'Date',
         value: charge.dueDate || charge.feeOnMonthDay || '',
         type: 'datetime-local',
-        required: false
+        required: false,
       }),
     ];
     const data = {
       title: 'Edit Charge Date',
       layout: { addButtonText: 'Confirm' },
-      formfields: formfields
+      formfields: formfields,
     };
     const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
@@ -154,13 +165,13 @@ export class RecurringDepositsAccountChargesStepComponent implements OnInit, OnC
         label: 'Fee Interval',
         value: charge.feeInterval,
         type: 'text',
-        required: false
+        required: false,
       }),
     ];
     const data = {
       title: 'Edit Charge Fee Interval',
       layout: { addButtonText: 'Confirm' },
-      formfields: formfields
+      formfields: formfields,
     };
     const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
@@ -179,7 +190,7 @@ export class RecurringDepositsAccountChargesStepComponent implements OnInit, OnC
    */
   deleteCharge(charge: any) {
     const deleteChargeDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `charge ${charge.name}` }
+      data: { deleteContext: `charge ${charge.name}` },
     });
     deleteChargeDialogRef.afterClosed().subscribe((response: any) => {
       if (response.delete) {
@@ -195,8 +206,7 @@ export class RecurringDepositsAccountChargesStepComponent implements OnInit, OnC
    */
   get recurringDepositAccountCharges() {
     return {
-      charges: this.chargesDataSource
+      charges: this.chargesDataSource,
     };
   }
-
 }

@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ManageReportsComponent } from './manage-reports.component';
 import { SharedModule } from 'app/shared/shared.module';
@@ -13,13 +13,18 @@ describe('ManageReportsComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [SharedModule],
-      declarations: [ ManageReportsComponent ],
+      declarations: [ManageReportsComponent],
       providers: [
-        { provide: ActivatedRoute, useValue: { data: of({ reports: [{ id: 91, reportName: 'Synthetic report', reportType: 'Table' }] }), snapshot: { params: {} } } },
-        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } }
-      ]
-    })
-    .compileComponents();
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({ reports: [{ id: 91, reportName: 'Synthetic report', reportType: 'Table' }] }),
+            snapshot: { params: {} },
+          },
+        },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
+      ],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

@@ -1,5 +1,5 @@
 import { SharedModule } from 'app/shared/shared.module';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ManageSurveysComponent } from './manage-surveys.component';
 
@@ -12,9 +12,8 @@ describe('SurveysComponent', () => {
       imports: [SharedModule],
       errorOnUnknownElements: true,
       errorOnUnknownProperties: true,
-      declarations: [ ManageSurveysComponent ]
-    })
-    .compileComponents();
+      declarations: [ManageSurveysComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

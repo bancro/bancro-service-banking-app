@@ -11,10 +11,8 @@ import { HasPermissionDirective } from './has-permission/has-permission.directiv
  *  All custom directives should be declared and exported here.
  */
 @NgModule({
-  imports: [
-    CommonModule
-  ],
+  imports: [CommonModule],
   declarations: [HasPermissionDirective],
-  exports: [HasPermissionDirective]
+  exports: [HasPermissionDirective],
 })
-export class DirectivesModule { }
+export class DirectivesModule {}

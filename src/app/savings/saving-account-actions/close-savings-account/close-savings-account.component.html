@@ -1,6 +1,6 @@
 <div class="container  bc-transaction-action">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
     <header class="bc-action-heading"><span class="bc-action-icon"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon></span><div><p class="eyebrow">SAVINGS / ACCOUNT ACTIONS</p><h2>Close</h2><p>Review the details before confirming. Required fields are marked with an asterisk.</p></div></header>
 
 
@@ -10,14 +10,14 @@
 
         <div fxLayout="column">
 
-           <mat-form-field appearance="outline"  (click)="closedOnDatePicker.open()">
+          <mat-form-field appearance="outline"  (click)="closedOnDatePicker.open()">
             <mat-label>Closed On Date</mat-label>
             <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="closedOnDatePicker" required formControlName="closedOnDate">
             <mat-datepicker-toggle matSuffix [for]="closedOnDatePicker"></mat-datepicker-toggle>
             <mat-datepicker #closedOnDatePicker></mat-datepicker>
-            <mat-error *ngIf="closeSavingsAccountForm.controls.closedOnDate.hasError('required')">
-              Closed On Date is <strong>required</strong>
-            </mat-error>
+            @if (closeSavingsAccountForm.controls.closedOnDate.hasError('required')) {<mat-error>
+                Closed On Date is <strong>required</strong>
+              </mat-error>}
           </mat-form-field>
 
           <mat-checkbox class="m-b-25 m-t-15" formControlName="withdrawBalance">
@@ -28,61 +28,70 @@
             Is Interest Posting required on closure date?
           </mat-checkbox>
 
-          <div *ngIf="closeSavingsAccountForm.controls['withdrawBalance'].value" fxLayout="column">
-
-             <mat-form-field appearance="outline"  class="m-t-20" *ngIf="closeSavingsAccountForm.controls['amount']">
-              <mat-label>Transaction Amount</mat-label>
-              <input mifosxAmount type="number" required matInput formControlName="amount"/>
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  *ngIf="closeSavingsAccountForm.controls['paymentTypeId']">
-              <mat-label>Payment Type</mat-label>
-              <mat-select formControlName="paymentTypeId">
-                <mat-option *ngFor="let paymentType of paymentTypeOptions"
-                  [value]="paymentType.id">
-                  {{ paymentType.name }}
-                </mat-option>
-              </mat-select>
-            </mat-form-field>
-
-            <div fxFlexFill>
-              <span fxFlex="75%" class="expandcollapsebutton m-l-10 m-t-40" (click)="addPaymentDetails()">
-                <mat-slide-toggle>
-                  <div [className]="showPaymentDetails ? 'enabled' : 'disabled'">
-                    <span class="m-l-10">Show Payment Details</span>
-                  </div>
-                </mat-slide-toggle>
-              </span>
+          @if (closeSavingsAccountForm.controls['withdrawBalance'].value) {
+            <div fxLayout="column">
+              @if (closeSavingsAccountForm.controls['amount']) {
+                <mat-form-field appearance="outline"  class="m-t-20">
+                  <mat-label>Transaction Amount</mat-label>
+                  <input mifosxAmount type="number" required matInput formControlName="amount"/>
+                </mat-form-field>
+              }
+              @if (closeSavingsAccountForm.controls['paymentTypeId']) {
+                <mat-form-field appearance="outline" >
+                  <mat-label>Payment Type</mat-label>
+                  <mat-select formControlName="paymentTypeId">
+                    @for (paymentType of paymentTypeOptions; track paymentType) {
+                      <mat-option
+                        [value]="paymentType.id">
+                        {{ paymentType.name }}
+                      </mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              }
+              <div fxFlexFill>
+                <span fxFlex="75%" class="expandcollapsebutton m-l-10 m-t-40" (click)="addPaymentDetails()">
+                  <mat-slide-toggle>
+                    <div [className]="showPaymentDetails ? 'enabled' : 'disabled'">
+                      <span class="m-l-10">Show Payment Details</span>
+                    </div>
+                  </mat-slide-toggle>
+                </span>
+              </div>
+              @if (closeSavingsAccountForm.controls['accountNumber']) {
+                <mat-form-field appearance="outline" >
+                  <mat-label>Account Number</mat-label>
+                  <input type="number" formControlName="accountNumber" matInput />
+                </mat-form-field>
+              }
+              @if (closeSavingsAccountForm.controls['checkNumber']) {
+                <mat-form-field appearance="outline" >
+                  <mat-label>Cheque</mat-label>
+                  <input type="number" formControlName="checkNumber" matInput />
+                </mat-form-field>
+              }
+              @if (closeSavingsAccountForm.controls['routingCode']) {
+                <mat-form-field appearance="outline" >
+                  <mat-label>Routing Code</mat-label>
+                  <input formControlName="routingCode" matInput />
+                </mat-form-field>
+              }
+              @if (closeSavingsAccountForm.controls['receiptNumber']) {
+                <mat-form-field appearance="outline" >
+                  <mat-label>Receipt Number</mat-label>
+                  <input formControlName="receiptNumber" matInput />
+                </mat-form-field>
+              }
+              @if (closeSavingsAccountForm.controls['bankNumber']) {
+                <mat-form-field appearance="outline" >
+                  <mat-label>Bank</mat-label>
+                  <input formControlName="bankNumber" matInput />
+                </mat-form-field>
+              }
             </div>
+          }
 
-             <mat-form-field appearance="outline"  *ngIf="closeSavingsAccountForm.controls['accountNumber']">
-              <mat-label>Account Number</mat-label>
-              <input type="number" formControlName="accountNumber" matInput />
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  *ngIf="closeSavingsAccountForm.controls['checkNumber']">
-              <mat-label>Cheque</mat-label>
-              <input type="number" formControlName="checkNumber" matInput />
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  *ngIf="closeSavingsAccountForm.controls['routingCode']">
-              <mat-label>Routing Code</mat-label>
-              <input formControlName="routingCode" matInput />
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  *ngIf="closeSavingsAccountForm.controls['receiptNumber']">
-              <mat-label>Receipt Number</mat-label>
-              <input formControlName="receiptNumber" matInput />
-            </mat-form-field>
-
-             <mat-form-field appearance="outline"  *ngIf="closeSavingsAccountForm.controls['bankNumber']">
-              <mat-label>Bank</mat-label>
-              <input formControlName="bankNumber" matInput />
-            </mat-form-field>
-
-          </div>
-
-           <mat-form-field appearance="outline" >
+          <mat-form-field appearance="outline" >
             <mat-label>Note</mat-label>
             <textarea matInput formControlName="note" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
           </mat-form-field>

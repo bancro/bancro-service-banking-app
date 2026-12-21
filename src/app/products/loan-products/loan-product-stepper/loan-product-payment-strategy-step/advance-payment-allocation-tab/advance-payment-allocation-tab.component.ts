@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import {
   AdvancedPaymentAllocation,
   AdvancedPaymentStrategy,
@@ -16,6 +16,8 @@ import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.co
   selector: 'mifosx-advance-payment-allocation-tab',
   templateUrl: './advance-payment-allocation-tab.component.html',
   styleUrls: ['./advance-payment-allocation-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class AdvancePaymentAllocationTabComponent implements OnInit {
   @Input() advancedPaymentAllocation: AdvancedPaymentAllocation;

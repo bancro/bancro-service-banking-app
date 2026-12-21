@@ -41,12 +41,10 @@ describe('Entity mapping workflow', () => {
       deleteMapping: jasmine.createSpy().and.returnValue(write),
     };
     dialog = {
-      open: jasmine
-        .createSpy()
-        .and.returnValue({
-          afterClosed: () => close,
-          close: jasmine.createSpy().and.callFake(() => close.next(false)),
-        }),
+      open: jasmine.createSpy().and.returnValue({
+        afterClosed: () => close,
+        close: jasmine.createSpy().and.callFake(() => close.next(false)),
+      }),
     };
     c = new EntityToEntityMappingComponent({ data: route } as any, service, new UntypedFormBuilder(), dialog, {
       getCredentials: () => ({ permissions: grants }),

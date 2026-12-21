@@ -1,6 +1,6 @@
 <div class="container">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
 
     <form [formGroup]="editGroupForm">
 
@@ -8,47 +8,51 @@
 
         <div fxLayout="column">
 
-           <mat-form-field appearance="outline" >
+          <mat-form-field appearance="outline" >
             <mat-label>Name</mat-label>
             <input matInput required formControlName="name">
-            <mat-error *ngIf="editGroupForm.controls.name.hasError('required')">
-              Group Name is <strong>required</strong>
-            </mat-error>
-            <mat-error *ngIf="editGroupForm.controls.name.hasError('pattern')">
-              Group Name <strong>cannot</strong> begin with a special character or number
-            </mat-error>
+            @if (editGroupForm.controls.name.hasError('required')) {<mat-error>
+                Group Name is <strong>required</strong>
+              </mat-error>}
+            @if (editGroupForm.controls.name.hasError('pattern')) {<mat-error>
+                Group Name <strong>cannot</strong> begin with a special character or number
+              </mat-error>}
           </mat-form-field>
 
-           <mat-form-field appearance="outline" >
+          <mat-form-field appearance="outline" >
             <mat-label>Staff</mat-label>
             <mat-select formControlName="staffId">
-              <mat-option *ngFor="let staff of staffData" [value]="staff.id">
-              {{ staff.displayName }}
-              </mat-option>
+              @for (staff of staffData; track staff) {
+                <mat-option [value]="staff.id">
+                  {{ staff.displayName }}
+                </mat-option>
+              }
             </mat-select>
           </mat-form-field>
 
-           <mat-form-field appearance="outline"  (click)="submittedOnDatePicker.open()">
+          <mat-form-field appearance="outline"  (click)="submittedOnDatePicker.open()">
             <mat-label>Submitted on</mat-label>
             <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="submittedOnDatePicker" required formControlName="submittedOnDate">
             <mat-datepicker-toggle matSuffix [for]="submittedOnDatePicker"></mat-datepicker-toggle>
             <mat-datepicker #submittedOnDatePicker></mat-datepicker>
-            <mat-error *ngIf="editGroupForm.controls.submittedOnDate.hasError('required')">
-              Submission Date is <strong>required</strong>
-            </mat-error>
+            @if (editGroupForm.controls.submittedOnDate.hasError('required')) {<mat-error>
+                Submission Date is <strong>required</strong>
+              </mat-error>}
           </mat-form-field>
 
-           <mat-form-field appearance="outline"  *ngIf="this.editGroupForm.contains('activationDate')" (click)="activationDatePicker.open()">
-            <mat-label>Activation Date</mat-label>
-            <input matInput [min]="editGroupForm.value.submittedOnDate" [max]="maxDate" [matDatepicker]="activationDatePicker" required formControlName="activationDate">
-            <mat-datepicker-toggle matSuffix [for]="activationDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #activationDatePicker></mat-datepicker>
-            <mat-error *ngIf="editGroupForm.controls.activationDate.hasError('required')">
-              Activation Date is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
+          @if (this.editGroupForm.contains('activationDate')) {
+            <mat-form-field appearance="outline"  (click)="activationDatePicker.open()">
+              <mat-label>Activation Date</mat-label>
+              <input matInput [min]="editGroupForm.value.submittedOnDate" [max]="maxDate" [matDatepicker]="activationDatePicker" required formControlName="activationDate">
+              <mat-datepicker-toggle matSuffix [for]="activationDatePicker"></mat-datepicker-toggle>
+              <mat-datepicker #activationDatePicker></mat-datepicker>
+              @if (editGroupForm.controls.activationDate.hasError('required')) {<mat-error>
+                  Activation Date is <strong>required</strong>
+                </mat-error>}
+            </mat-form-field>
+          }
 
-           <mat-form-field appearance="outline" >
+          <mat-form-field appearance="outline" >
             <mat-label>External id</mat-label>
             <input matInput formControlName="externalId">
           </mat-form-field>

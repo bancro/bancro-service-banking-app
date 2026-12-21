@@ -27,11 +27,11 @@ RUN npm cache clear --force
 RUN npm config set fetch-retry-maxtimeout 120000
 RUN npm config set registry $NPM_REGISTRY_URL --location=global
 
-RUN npm install --location=global @angular/cli@14.2.12
+ENV PUPPETEER_SKIP_DOWNLOAD=true
 
-RUN npm install -f
+RUN npm ci
 
-RUN ng build --output-path=/dist $BUILD_ENVIRONMENT_OPTIONS
+RUN node ./node_modules/@angular/cli/bin/ng.js build --output-path=/dist $BUILD_ENVIRONMENT_OPTIONS
 
 ###############
 ### STAGE 2: Serve app with nginx ###

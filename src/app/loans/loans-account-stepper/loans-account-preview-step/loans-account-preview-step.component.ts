@@ -1,5 +1,14 @@
 /** Angular Imports */
-import { Component, OnInit, OnChanges, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnChanges,
+  Input,
+  Output,
+  EventEmitter,
+  OnDestroy,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Subscription } from 'rxjs';
 import { LoansService } from '../../loans.service';
 import { SettingsService } from '../../../settings/settings.service';
@@ -11,6 +20,8 @@ import { SettingsService } from '../../../settings/settings.service';
   selector: 'mifosx-loans-account-preview-step',
   templateUrl: './loans-account-preview-step.component.html',
   styleUrls: ['./loans-account-preview-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LoansAccountPreviewStepComponent implements OnInit, OnChanges, OnDestroy {
   @Input() submissionDisabled = false;
@@ -42,8 +53,14 @@ export class LoansAccountPreviewStepComponent implements OnInit, OnChanges, OnDe
       ...(this.loansAccountTemplate?.transactionProcessingStrategyOptions || []),
     ];
     const selected = options.find((option: any) => option.code === code);
-    return selected?.name || (this.loansAccountProductTemplate?.transactionProcessingStrategyCode === code
-      ? this.loansAccountProductTemplate?.transactionProcessingStrategyName : '') || code || 'Not selected';
+    return (
+      selected?.name ||
+      (this.loansAccountProductTemplate?.transactionProcessingStrategyCode === code
+        ? this.loansAccountProductTemplate?.transactionProcessingStrategyName
+        : '') ||
+      code ||
+      'Not selected'
+    );
   }
 
   get previewInterestRate(): number | null {

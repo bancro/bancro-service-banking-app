@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 /**
@@ -9,6 +9,8 @@ import { ActivatedRoute } from '@angular/router';
   selector: 'mifosx-view-office',
   templateUrl: './view-office.component.html',
   styleUrls: ['./view-office.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewOfficeComponent {
   /** Office datatables data */

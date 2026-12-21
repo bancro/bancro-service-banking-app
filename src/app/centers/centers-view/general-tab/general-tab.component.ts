@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 /**
@@ -8,10 +8,11 @@ import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'mifosx-general-tab',
   templateUrl: './general-tab.component.html',
-  styleUrls: ['./general-tab.component.scss']
+  styleUrls: ['./general-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class GeneralTabComponent implements OnInit {
-
   /** Savings Account Table Columns */
   savingsAccountColumns: string[] = ['Account No', 'Products', 'Balance', 'Actions'];
   /** Groups Table Columns */
@@ -30,11 +31,7 @@ export class GeneralTabComponent implements OnInit {
    * @param {ActivatedRoute} route Activated Route.
    */
   constructor(private route: ActivatedRoute) {
-    this.route.data.subscribe((data: {
-      centerSummaryData: any,
-      centerViewData: any,
-      savingsAccountData: any
-    }) => {
+    this.route.data.subscribe((data: { centerSummaryData: any; centerViewData: any; savingsAccountData: any }) => {
       this.centerSummaryData = data.centerSummaryData[0];
       this.centerViewData = data.centerViewData;
       this.savingsAccountData = data.savingsAccountData.savingsAccounts;
@@ -42,9 +39,7 @@ export class GeneralTabComponent implements OnInit {
     });
   }
 
-  ngOnInit() {
-  }
-
+  ngOnInit() {}
 
   /**
    * Stops the propagation to view pages.
@@ -53,5 +48,4 @@ export class GeneralTabComponent implements OnInit {
   routeEdit($event: MouseEvent) {
     $event.stopPropagation();
   }
-
 }

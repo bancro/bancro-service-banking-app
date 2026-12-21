@@ -4,7 +4,7 @@
     <div class="mat-typography">
       <mat-card-title>
         <h2>
-          {{ clientData.displayName }} 
+          {{ clientData.displayName }}
           <span [className]="clientData.status.code | statusLookup">
             <mifosx-bancro-icon matTooltip="{{ clientData.status.value }}" matTooltipPosition="right" icon="circle" size="lg"></mifosx-bancro-icon>
           </span>
@@ -16,7 +16,7 @@
         </p>
       </mat-card-subtitle>
     </div>
-  </mat-card-title-group>      
+  </mat-card-title-group>
 </mat-card-header>
 
 <mat-card-content>
@@ -24,92 +24,128 @@
   <mat-tab-group>
 
     <mat-tab><ng-template mat-tab-label><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>Details</ng-template>
-      <div fxLayout="row wrap" class="content">
+    <div fxLayout="row wrap" class="content">
 
-        <div fxFlex="50%" class="mat-body-strong" *ngIf="clientData.firstName">
+      @if (clientData.firstName) {
+        <div fxFlex="50%" class="mat-body-strong">
           {{"labels.inputs.First Name"  |translate}}
         </div>
+      }
 
-        <div fxFlex="50%" *ngIf="clientData.firstName">
+      @if (clientData.firstName) {
+        <div fxFlex="50%">
           {{ clientData.firstName }}
         </div>
+      }
 
-        <div fxFlex="50%" class="mat-body-strong" *ngIf="clientData.middleName">
+      @if (clientData.middleName) {
+        <div fxFlex="50%" class="mat-body-strong">
           {{"labels.inputs.Middle Name"  |translate}}
         </div>
+      }
 
-        <div fxFlex="50%" *ngIf="clientData.middleName">
+      @if (clientData.middleName) {
+        <div fxFlex="50%">
           {{ clientData.middleName }}
         </div>
+      }
 
-        <div fxFlex="50%" class="mat-body-strong" *ngIf="clientData.lastName">
+      @if (clientData.lastName) {
+        <div fxFlex="50%" class="mat-body-strong">
           {{"labels.inputs.Last Name"  |translate}}
         </div>
+      }
 
-        <div fxFlex="50%" *ngIf="clientData.lastName">
+      @if (clientData.lastName) {
+        <div fxFlex="50%">
           {{ clientData.lastName }}
         </div>
-        
-        <div fxFlex="50%" class="mat-body-strong" *ngIf="clientData.dateOfBirth">
+      }
+
+      @if (clientData.dateOfBirth) {
+        <div fxFlex="50%" class="mat-body-strong">
           {{"labels.inputs.Date of Birth"  |translate}}
         </div>
+      }
 
-        <div fxFlex="50%" *ngIf="clientData.dateOfBirth">
+      @if (clientData.dateOfBirth) {
+        <div fxFlex="50%">
           {{ clientData.dateOfBirth  | dateFormat }}
         </div>
+      }
 
-        <div fxFlex="50%" class="mat-body-strong" *ngIf="clientData.mobileNo">
+      @if (clientData.mobileNo) {
+        <div fxFlex="50%" class="mat-body-strong">
           {{"labels.inputs.Mobile Number"  |translate}}
         </div>
+      }
 
-        <div fxFlex="50%" *ngIf="clientData.mobileNo">
+      @if (clientData.mobileNo) {
+        <div fxFlex="50%">
           {{ clientData.mobileNo }}
         </div>
+      }
 
-        <div fxFlex="50%" class="mat-body-strong">
-          {{"labels.inputs.Activation Date"  |translate}}
-        </div>
-
-        <div fxFlex="50%">
-          {{ clientData.activationDate  | dateFormat }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong" *ngIf="clientData.officeName">
-          {{"labels.inputs.Associated Office"  |translate}}
-        </div>
-
-        <div fxFlex="50%" *ngIf="clientData.officeName">
-          {{ clientData.officeName }}
-        </div>
-
-        <div fxFlex="50%" class="mat-body-strong" *ngIf="clientData.staffName">
-          {{"labels.inputs.Associated Staff"  |translate}}
-        </div>
-
-        <div fxFlex="50%" *ngIf="clientData.staffName">
-          {{ clientData.staffName }}
-        </div>
-
+      <div fxFlex="50%" class="mat-body-strong">
+        {{"labels.inputs.Activation Date"  |translate}}
       </div>
 
-    </mat-tab>
+      <div fxFlex="50%">
+        {{ clientData.activationDate  | dateFormat }}
+      </div>
 
-    <mat-tab *ngIf="clientAccountsData && clientAccountsData.loanAccounts"><ng-template mat-tab-label><mifosx-bancro-icon icon="money-bill-alt" aria-hidden="true"></mifosx-bancro-icon>Loan Accounts</ng-template>
-      <mifosx-loan-account-table [loanAccountData]="clientAccountsData.loanAccounts"></mifosx-loan-account-table>
-    </mat-tab>
+      @if (clientData.officeName) {
+        <div fxFlex="50%" class="mat-body-strong">
+          {{"labels.inputs.Associated Office"  |translate}}
+        </div>
+      }
 
-    <mat-tab *ngIf="clientAccountsData && clientAccountsData.savingsAccounts"><ng-template mat-tab-label><mifosx-bancro-icon icon="piggy-bank" aria-hidden="true"></mifosx-bancro-icon>Savings Accounts</ng-template>
-      <mifosx-savings-account-table [savingsAccountData]="clientAccountsData.savingsAccounts"></mifosx-savings-account-table>
-    </mat-tab>
+      @if (clientData.officeName) {
+        <div fxFlex="50%">
+          {{ clientData.officeName }}
+        </div>
+      }
 
-    <mat-tab *ngIf="clientAccountsData && clientAccountsData.shareAccounts"><ng-template mat-tab-label><mifosx-bancro-icon icon="chart-bar" aria-hidden="true"></mifosx-bancro-icon>Share Accounts</ng-template>
-      <mifosx-share-account-table [shareAccountData]="clientAccountsData.shareAccounts"></mifosx-share-account-table>
-    </mat-tab>
+      @if (clientData.staffName) {
+        <div fxFlex="50%" class="mat-body-strong">
+          {{"labels.inputs.Associated Staff"  |translate}}
+        </div>
+      }
 
-    <mat-tab *ngIf="clientData.groups && clientData.groups.length !== 0"><ng-template mat-tab-label><mifosx-bancro-icon icon="users" aria-hidden="true"></mifosx-bancro-icon>Group Members</ng-template>
-      <mifosx-member-groups [memberGroupData]="clientData.groups"></mifosx-member-groups>
-    </mat-tab>
+      @if (clientData.staffName) {
+        <div fxFlex="50%">
+          {{ clientData.staffName }}
+        </div>
+      }
 
-  </mat-tab-group>
+    </div>
+
+  </mat-tab>
+
+  @if (clientAccountsData && clientAccountsData.loanAccounts) {
+    <mat-tab><ng-template mat-tab-label><mifosx-bancro-icon icon="money-bill-alt" aria-hidden="true"></mifosx-bancro-icon>Loan Accounts</ng-template>
+    <mifosx-loan-account-table [loanAccountData]="clientAccountsData.loanAccounts"></mifosx-loan-account-table>
+  </mat-tab>
+}
+
+@if (clientAccountsData && clientAccountsData.savingsAccounts) {
+  <mat-tab><ng-template mat-tab-label><mifosx-bancro-icon icon="piggy-bank" aria-hidden="true"></mifosx-bancro-icon>Savings Accounts</ng-template>
+  <mifosx-savings-account-table [savingsAccountData]="clientAccountsData.savingsAccounts"></mifosx-savings-account-table>
+</mat-tab>
+}
+
+@if (clientAccountsData && clientAccountsData.shareAccounts) {
+  <mat-tab><ng-template mat-tab-label><mifosx-bancro-icon icon="chart-bar" aria-hidden="true"></mifosx-bancro-icon>Share Accounts</ng-template>
+  <mifosx-share-account-table [shareAccountData]="clientAccountsData.shareAccounts"></mifosx-share-account-table>
+</mat-tab>
+}
+
+@if (clientData.groups && clientData.groups.length !== 0) {
+  <mat-tab><ng-template mat-tab-label><mifosx-bancro-icon icon="users" aria-hidden="true"></mifosx-bancro-icon>Group Members</ng-template>
+  <mifosx-member-groups [memberGroupData]="clientData.groups"></mifosx-member-groups>
+</mat-tab>
+}
+
+</mat-tab-group>
 
 </mat-card-content>

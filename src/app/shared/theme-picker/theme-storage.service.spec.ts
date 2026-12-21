@@ -5,7 +5,7 @@ import { ThemeStorageService } from './theme-storage.service';
 describe('ThemeStorageService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [ThemeStorageService]
+      providers: [ThemeStorageService],
     });
   });
 

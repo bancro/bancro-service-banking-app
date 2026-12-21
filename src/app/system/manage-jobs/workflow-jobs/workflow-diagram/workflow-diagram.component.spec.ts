@@ -13,9 +13,8 @@ describe('WorkflowDiagramComponent', () => {
       imports: [SharedModule, NgxGraphModule],
       errorOnUnknownElements: true,
       errorOnUnknownProperties: true,
-      declarations: [ WorkflowDiagramComponent ]
-    })
-    .compileComponents();
+      declarations: [WorkflowDiagramComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {

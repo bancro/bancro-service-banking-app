@@ -1,12 +1,14 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'mifosx-settings-svg',
   templateUrl: './settings.component.svg',
-  styleUrls: ['./settings.component.css']
+  styleUrls: ['./settings.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class SettingsSvgComponent {
-   fillColor = '#454745';
+  fillColor = '#454745';
 
   changeColor() {
     const r = Math.floor(Math.random() * 256);

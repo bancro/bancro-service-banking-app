@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ClientsService } from 'app/clients/clients.service';
 
@@ -9,10 +9,11 @@ import { ClientsService } from 'app/clients/clients.service';
 @Component({
   selector: 'mifosx-view-charge',
   templateUrl: './view-charge.component.html',
-  styleUrls: ['./view-charge.component.scss']
+  styleUrls: ['./view-charge.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewChargeComponent implements OnInit {
-
   /** Charge Data. */
   chargeData: any;
   /** Mat Table Column defs. */
@@ -23,23 +24,23 @@ export class ViewChargeComponent implements OnInit {
    * @param {ActivatedRoute} route Activated Route.
    * @param {Router} router Router for navigation.
    */
-  constructor(private route: ActivatedRoute,
-              private router: Router,
-              private clientService: ClientsService) {
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private clientService: ClientsService,
+  ) {
     this.route.data.subscribe((data: { clientChargeData: any }) => {
       this.chargeData = data.clientChargeData;
     });
-   }
-
-  ngOnInit() {
-
   }
+
+  ngOnInit() {}
 
   /**
    * Waive Charge.
    */
   waiveCharge() {
-    const waiveChargeObj = { clientId: this.chargeData.clientId, resourceType: this.chargeData.id};
+    const waiveChargeObj = { clientId: this.chargeData.clientId, resourceType: this.chargeData.id };
     this.clientService.waiveClientCharge(waiveChargeObj).subscribe(() => {
       this.getChargeData();
     });
@@ -49,7 +50,7 @@ export class ViewChargeComponent implements OnInit {
    * Undo Transaction.
    */
   undoTransaction(transactionId: any) {
-    const transactionData = { clientId: this.chargeData.clientId.toString(), transactionId: transactionId};
+    const transactionData = { clientId: this.chargeData.clientId.toString(), transactionId: transactionId };
     this.clientService.undoTransaction(transactionData).subscribe(() => {
       this.getChargeData();
     });
@@ -72,5 +73,4 @@ export class ViewChargeComponent implements OnInit {
       this.router.navigate(['../../clients', this.chargeData.clientId, 'general']);
     });
   }
-
 }

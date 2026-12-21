@@ -22,7 +22,7 @@
 
       [disabled]="loading || saving || !allowed('READ_CONFIGURATION')"
 
-    >
+      >
 
       <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon> Reload saved settings
 
@@ -30,220 +30,133 @@
 
   </header>
 
-  <p *ngIf="!allowed('READ_CONFIGURATION')" role="alert">You do not have permission to view app configuration.</p>
+  @if (!allowed('READ_CONFIGURATION')) {
+    <p role="alert">You do not have permission to view app configuration.</p>
+  }
 
-  <p *ngIf="loading" role="status">Loading configuration…</p>
+  @if (loading) {
+    <p role="status">Loading configuration…</p>
+  }
 
-  <p *ngIf="error" class="feedback error" role="alert">{{ error }}</p>
+  @if (error) {
+    <p class="feedback error" role="alert">{{ error }}</p>
+  }
 
-  <p *ngIf="notice" class="feedback" role="status">{{ notice }}</p>
+  @if (notice) {
+    <p class="feedback" role="status">{{ notice }}</p>
+  }
 
-  <form *ngIf="profile && allowed('READ_CONFIGURATION')" #configForm="ngForm" (ngSubmit)="save(configForm.valid)">
-
-    <div class="configuration-layout">
-
-      <section class="bc-panel">
-
-        <div class="bc-panel-heading">
-
-          <div>
-
-            <h2>Organisation profile</h2>
-
-            <p>Required fields are marked with an asterisk.</p>
-
+  @if (profile && allowed('READ_CONFIGURATION')) {
+    <form #configForm="ngForm" (ngSubmit)="save(configForm.valid)">
+      <div class="configuration-layout">
+        <section class="bc-panel">
+          <div class="bc-panel-heading">
+            <div>
+              <h2>Organisation profile</h2>
+              <p>Required fields are marked with an asterisk.</p>
+            </div>
           </div>
-
-        </div>
-
-        <fieldset [disabled]="saving || loading || !allowed('UPDATE_CONFIGURATION')">
-
-          <label class="wide"
-
-            >Organisation name *<input
-
+          <fieldset [disabled]="saving || loading || !allowed('UPDATE_CONFIGURATION')">
+            <label class="wide"
+              >Organisation name *<input
               name="organisationName"
-
               [(ngModel)]="profile.organisationName"
-
               required
-
               maxlength="200"
-
-          /></label>
-
-          <label class="wide"
-
-            >Short introduction<textarea
-
+            /></label>
+            <label class="wide"
+              >Short introduction<textarea
               name="summary"
-
               [(ngModel)]="profile.summary"
-
               maxlength="300"
-
               rows="2"
-
-            ></textarea
-
-            ><small>A brief welcome for your customers.</small></label
-
-          >
-
-          <label class="wide"
-
-            >About your organisation<textarea
-
-              name="description"
-
-              [(ngModel)]="profile.description"
-
-              maxlength="2000"
-
-              rows="4"
-
-            ></textarea>
-
-          </label>
-
-          <label
-
-            >Preferred language<select name="language" [(ngModel)]="profile.language" required>
-
+              ></textarea
+              ><small>A brief welcome for your customers.</small></label
+              >
+              <label class="wide"
+                >About your organisation<textarea
+                name="description"
+                [(ngModel)]="profile.description"
+                maxlength="2000"
+                rows="4"
+              ></textarea>
+            </label>
+            <label
+              >Preferred language<select name="language" [(ngModel)]="profile.language" required>
               <option value="en">English</option>
-
               <option value="fr">French</option>
-
               <option value="es">Spanish</option>
-
             </select></label
-
-          >
-
-          <label
-
-            >Date format<select name="dateFormat" [(ngModel)]="profile.dateFormat" required>
-
+            >
+            <label
+              >Date format<select name="dateFormat" [(ngModel)]="profile.dateFormat" required>
               <option value="dd MMMM yyyy">06 December 2026</option>
-
               <option value="dd/MM/yyyy">06/12/2026</option>
-
               <option value="yyyy-MM-dd">2026-12-06</option>
-
             </select></label
-
-          >
-
-          <label
-
-            >Contact email<input name="email" type="email" email [(ngModel)]="profile.email" maxlength="200"
-
-          /></label>
-
-          <label
-
-            >Contact phone<input
-
+            >
+            <label
+              >Contact email<input name="email" type="email" email [(ngModel)]="profile.email" maxlength="200"
+            /></label>
+            <label
+              >Contact phone<input
               name="phone"
-
               type="tel"
-
               [(ngModel)]="profile.phone"
-
               pattern="[+0-9() .\-]{5,40}"
-
               maxlength="40"
-
-          /></label>
-
-          <label class="wide"
-
-            >Website<input
-
+            /></label>
+            <label class="wide"
+              >Website<input
               name="website"
-
               type="url"
-
               [(ngModel)]="profile.website"
-
               pattern="https://[^\s]+"
-
               maxlength="200"
-
               placeholder="https://example.com"
-
-            /><small>Use your organisation’s HTTPS website address.</small></label
-
-          >
-
-        </fieldset>
-
-      </section>
-
-      <aside class="bc-panel profile-preview">
-
-        <div class="bc-panel-heading"><h2>Profile preview</h2></div>
-
-        <div class="preview-body">
-
-          <span class="preview-icon"><mifosx-bancro-icon icon="university"></mifosx-bancro-icon></span>
-
-          <h3>{{ profile.organisationName || 'Your organisation' }}</h3>
-
-          <p>{{ profile.summary || 'Your welcome message will appear here.' }}</p>
-
-          <p class="description">{{ profile.description }}</p>
-
-          <div class="contact-line" *ngIf="profile.email">
-
-            <mifosx-bancro-icon icon="envelope"></mifosx-bancro-icon><span>{{ profile.email }}</span>
-
-          </div>
-
-          <div class="contact-line" *ngIf="profile.phone">
-
-            <mifosx-bancro-icon icon="phone"></mifosx-bancro-icon><span>{{ profile.phone }}</span>
-
-          </div>
-
-          <div class="contact-line" *ngIf="profile.website">
-
-            <mifosx-bancro-icon icon="globe"></mifosx-bancro-icon><span>{{ profile.website }}</span>
-
-          </div>
-
+              /><small>Use your organisation’s HTTPS website address.</small></label
+              >
+            </fieldset>
+          </section>
+          <aside class="bc-panel profile-preview">
+            <div class="bc-panel-heading"><h2>Profile preview</h2></div>
+            <div class="preview-body">
+              <span class="preview-icon"><mifosx-bancro-icon icon="university"></mifosx-bancro-icon></span>
+              <h3>{{ profile.organisationName || 'Your organisation' }}</h3>
+              <p>{{ profile.summary || 'Your welcome message will appear here.' }}</p>
+              <p class="description">{{ profile.description }}</p>
+              @if (profile.email) {
+                <div class="contact-line">
+                  <mifosx-bancro-icon icon="envelope"></mifosx-bancro-icon><span>{{ profile.email }}</span>
+                </div>
+              }
+              @if (profile.phone) {
+                <div class="contact-line">
+                  <mifosx-bancro-icon icon="phone"></mifosx-bancro-icon><span>{{ profile.phone }}</span>
+                </div>
+              }
+              @if (profile.website) {
+                <div class="contact-line">
+                  <mifosx-bancro-icon icon="globe"></mifosx-bancro-icon><span>{{ profile.website }}</span>
+                </div>
+              }
+            </div>
+            <p class="scope-note">Profile preview only. Customer-app branding and publishing are not connected yet.</p>
+          </aside>
         </div>
+        <footer class="configuration-actions">
+          <span>{{ dirty ? 'Unsaved changes' : 'All changes saved' }}</span
+            ><button type="button" class="bc-button bc-button-secondary" (click)="cancel()" [disabled]="!dirty || saving || loading">
+            <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Discard changes</button
+            ><button
+            type="submit"
+            class="bc-button bc-button-primary"
+            [disabled]="!configForm.valid || !dirty || saving || loading || conflict || !allowed('UPDATE_CONFIGURATION')"
+            >
+            <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{ saving ? 'Saving…' : 'Save profile' }}
+          </button>
+        </footer>
+      </form>
+    }
 
-        <p class="scope-note">Profile preview only. Customer-app branding and publishing are not connected yet.</p>
-
-      </aside>
-
-    </div>
-
-    <footer class="configuration-actions">
-
-      <span>{{ dirty ? 'Unsaved changes' : 'All changes saved' }}</span
-
-      ><button type="button" class="bc-button bc-button-secondary" (click)="cancel()" [disabled]="!dirty || saving || loading">
-
-        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Discard changes</button
-
-      ><button
-
-        type="submit"
-
-        class="bc-button bc-button-primary"
-
-        [disabled]="!configForm.valid || !dirty || saving || loading || conflict || !allowed('UPDATE_CONFIGURATION')"
-
-      >
-
-        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{ saving ? 'Saving…' : 'Save profile' }}
-
-      </button>
-
-    </footer>
-
-  </form>
-
-</div>
+  </div>

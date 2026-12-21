@@ -1,5 +1,5 @@
 import { SharedModule } from 'app/shared/shared.module';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { OrganizationComponent } from './organization.component';
 
@@ -12,9 +12,8 @@ describe('OrganizationComponent', () => {
       imports: [SharedModule],
       errorOnUnknownElements: true,
       errorOnUnknownProperties: true,
-      declarations: [ OrganizationComponent ]
-    })
-    .compileComponents();
+      declarations: [OrganizationComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

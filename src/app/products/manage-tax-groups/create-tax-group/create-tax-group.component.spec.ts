@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CreateTaxGroupComponent } from './create-tax-group.component';
 
@@ -8,9 +8,8 @@ describe('CreateTaxGroupComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ CreateTaxGroupComponent ]
-    })
-    .compileComponents();
+      declarations: [CreateTaxGroupComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

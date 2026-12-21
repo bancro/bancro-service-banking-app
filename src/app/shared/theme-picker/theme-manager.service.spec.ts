@@ -5,7 +5,7 @@ import { ThemeManagerService } from './theme-manager.service';
 describe('ThemeManagerService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [ThemeManagerService]
+      providers: [ThemeManagerService],
     });
   });
 

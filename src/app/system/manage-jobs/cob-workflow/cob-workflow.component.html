@@ -9,33 +9,38 @@
       <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh status
     </button>
   </header>
-  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+  @if (error) {
+    <p class="bc-alert" role="alert">{{ error }}</p>
+  }
   <section class="bc-panel processing-status">
     <header class="bc-panel-heading">
       <div>
         <h2>Catch-up status</h2>
         <p>
           {{
-            loading
-              ? 'Checking processing status…'
-              : statusKnown
-              ? isCatchUpRunning
-                ? 'Processing is running.'
-                : 'No catch-up process is running.'
-              : 'Processing status is unavailable.'
+          loading
+          ? 'Checking processing status…'
+          : statusKnown
+          ? isCatchUpRunning
+          ? 'Processing is running.'
+          : 'No catch-up process is running.'
+          : 'Processing status is unavailable.'
           }}
         </p>
       </div>
       <span class="status-label">{{ statusKnown ? (isCatchUpRunning ? 'Running' : 'Inactive') : 'Unavailable' }}</span>
     </header>
-    <div class="configuration-footer" *ngIf="statusKnown && !isCatchUpRunning">
-      <button class="bc-button bc-button-primary" [disabled]="loading || starting" (click)="runCatchUp()">
-        <mifosx-bancro-icon icon="play"></mifosx-bancro-icon>{{ starting ? 'Starting…' : 'Run catch-up' }}
-      </button>
-    </div>
+    @if (statusKnown && !isCatchUpRunning) {
+      <div class="configuration-footer">
+        <button class="bc-button bc-button-primary" [disabled]="loading || starting" (click)="runCatchUp()">
+          <mifosx-bancro-icon icon="play"></mifosx-bancro-icon>{{ starting ? 'Starting…' : 'Run catch-up' }}
+        </button>
+      </div>
+    }
   </section>
-  <mifosx-loan-locked
-    *ngIf="statusKnown"
-    [canProcess]="!isCatchUpRunning && !loading && !starting"
-  ></mifosx-loan-locked>
+  @if (statusKnown) {
+    <mifosx-loan-locked
+      [canProcess]="!isCatchUpRunning && !loading && !starting"
+    ></mifosx-loan-locked>
+  }
 </section>

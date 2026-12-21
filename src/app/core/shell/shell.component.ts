@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, ChangeDetectorRef, OnDestroy } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { Router } from '@angular/router';
 
@@ -17,6 +17,8 @@ import { ProgressBarService } from '../progress-bar/progress-bar.service';
   selector: 'mifosx-shell',
   templateUrl: './shell.component.html',
   styleUrls: ['./shell.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ShellComponent implements OnInit, OnDestroy {
   /** Subscription to breakpoint observer for handset. */

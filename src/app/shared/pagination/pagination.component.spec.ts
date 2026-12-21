@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MatPaginator } from '@angular/material/paginator';
@@ -14,6 +14,8 @@ import { PaginationComponent } from './pagination.component';
       <tr mat-row *matRowDef="let row; columns: ['id']"></tr>
     </table>
     <mifosx-pagination [pageSize]="10" [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons></mifosx-pagination>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 class PagedTableHostComponent implements AfterViewInit {
   rows = new MatTableDataSource(Array.from({ length: 136 }, (_, id) => ({ id })));
@@ -95,17 +97,17 @@ describe('Native pagination', () => {
     await host.whenStable();
     host.detectChanges();
     expect(host.componentInstance.paginator instanceof PaginationComponent).toBe(true);
-    expect(host.nativeElement.querySelectorAll('tr.mat-row').length).toBe(10);
+    expect(host.nativeElement.querySelectorAll('tr.mat-mdc-row').length).toBe(10);
     (host.nativeElement.querySelector('.mat-paginator-navigation-next') as HTMLButtonElement).click();
     host.detectChanges();
     await host.whenStable();
     host.detectChanges();
-    expect(host.nativeElement.querySelector('tr.mat-row').textContent.trim()).toBe('10');
+    expect(host.nativeElement.querySelector('tr.mat-mdc-row').textContent.trim()).toBe('10');
     (host.nativeElement.querySelector('.mat-paginator-navigation-last') as HTMLButtonElement).click();
     host.detectChanges();
     await host.whenStable();
     host.detectChanges();
-    expect(host.nativeElement.querySelectorAll('tr.mat-row').length).toBe(6);
+    expect(host.nativeElement.querySelectorAll('tr.mat-mdc-row').length).toBe(6);
     host.destroy();
   });
 });

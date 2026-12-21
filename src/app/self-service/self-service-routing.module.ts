@@ -40,10 +40,26 @@ const routes: Routes = [
       component: SelfServiceComponent,
       data: { title: extract('Self Service'), breadcrumb: 'Self Service', addBreadcrumbLink: false },
       children: [
-        {path: 'payment-policies', component: PaymentPoliciesComponent, data: {title: extract('Mobile payment policies'), breadcrumb: 'Mobile payment policies'}},
-        {path: 'scheduled-payments', component: ScheduledPaymentsComponent, data: {title: extract('Scheduled payments'), breadcrumb: 'Scheduled payments'}},
-        { path: 'customer-tiers', component: CustomerTiersComponent, data: {title: extract('Customer tiers'), breadcrumb: 'Customer tiers'} },
-        { path: 'customer-kyc', component: CustomerKycComponent, data: {title: extract('Customer KYC'), breadcrumb: 'Customer KYC'} },
+        {
+          path: 'payment-policies',
+          component: PaymentPoliciesComponent,
+          data: { title: extract('Mobile payment policies'), breadcrumb: 'Mobile payment policies' },
+        },
+        {
+          path: 'scheduled-payments',
+          component: ScheduledPaymentsComponent,
+          data: { title: extract('Scheduled payments'), breadcrumb: 'Scheduled payments' },
+        },
+        {
+          path: 'customer-tiers',
+          component: CustomerTiersComponent,
+          data: { title: extract('Customer tiers'), breadcrumb: 'Customer tiers' },
+        },
+        {
+          path: 'customer-kyc',
+          component: CustomerKycComponent,
+          data: { title: extract('Customer KYC'), breadcrumb: 'Customer KYC' },
+        },
         {
           path: 'users',
           data: { title: extract('Self Service Users'), breadcrumb: 'Users' },

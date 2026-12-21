@@ -1,15 +1,23 @@
 <h1 mat-dialog-title>Delete Client Signature</h1>
 
-<div *ngIf="signatureId" mat-dialog-content>
-  <p>Are you sure you want to delete this clients signature ?</p>
-</div>
+@if (signatureId) {
+  <div mat-dialog-content>
+    <p>Are you sure you want to delete this clients signature ?</p>
+  </div>
+}
 
-<div *ngIf="!signatureId" mat-dialog-content>
-  <p>Client Signature is not provided.</p>
-</div>
+@if (!signatureId) {
+  <div mat-dialog-content>
+    <p>Client Signature is not provided.</p>
+  </div>
+}
 
 <mat-dialog-actions align="end">
   <button mat-raised-button mat-dialog-close><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-  <button mat-raised-button *ngIf="signatureId" color="warn" [mat-dialog-close]="{ delete: true, id: signatureId }"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Confirm</button>
-  <button mat-raised-button *ngIf="!signatureId" color="primary" [mat-dialog-close]="{ upload: true }"><mifosx-bancro-icon icon="upload"></mifosx-bancro-icon> Upload</button>
+  @if (signatureId) {
+    <button mat-raised-button color="warn" [mat-dialog-close]="{ delete: true, id: signatureId }"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Confirm</button>
+  }
+  @if (!signatureId) {
+    <button mat-raised-button color="primary" [mat-dialog-close]="{ upload: true }"><mifosx-bancro-icon icon="upload"></mifosx-bancro-icon> Upload</button>
+  }
 </mat-dialog-actions>

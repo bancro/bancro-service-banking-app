@@ -1,5 +1,5 @@
 /** Angular Imports. */
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Dates } from 'app/core/utils/dates';
@@ -14,10 +14,11 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-write-off-page',
   templateUrl: './write-off-page.component.html',
-  styleUrls: ['./write-off-page.component.scss']
+  styleUrls: ['./write-off-page.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class WriteOffPageComponent implements OnInit {
-
   @Input() dataObject: any;
 
   /** Minimum Date allowed. */
@@ -37,12 +38,14 @@ export class WriteOffPageComponent implements OnInit {
    * @param {Router} router Router.
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private route: ActivatedRoute,
-              private loanService: LoansService,
-              private dateUtils: Dates,
-              private router: Router,
-              private settingsService: SettingsService) { }
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private route: ActivatedRoute,
+    private loanService: LoansService,
+    private dateUtils: Dates,
+    private router: Router,
+    private settingsService: SettingsService,
+  ) {}
 
   ngOnInit() {
     this.maxDate = this.settingsService.businessDate;
@@ -54,9 +57,9 @@ export class WriteOffPageComponent implements OnInit {
    */
   setWriteOffForm() {
     this.writeOffForm = this.formBuilder.group({
-      'transactionDate': [this.dataObject.date && new Date(this.dataObject.date), Validators.required],
-      'amount': [{value: this.dataObject.amount, disabled: true}],
-      'note': ['']
+      transactionDate: [this.dataObject.date && new Date(this.dataObject.date), Validators.required],
+      amount: [{ value: this.dataObject.amount, disabled: true }],
+      note: [''],
     });
   }
 
@@ -64,7 +67,10 @@ export class WriteOffPageComponent implements OnInit {
    * Submits write off form.
    */
   submit() {
-    if (this.writeOffForm.invalid) { this.writeOffForm.markAllAsTouched(); return; }
+    if (this.writeOffForm.invalid) {
+      this.writeOffForm.markAllAsTouched();
+      return;
+    }
     const writeOffFormData = { ...this.writeOffForm.value };
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -75,13 +81,12 @@ export class WriteOffPageComponent implements OnInit {
     const data = {
       ...writeOffFormData,
       dateFormat,
-      locale
+      locale,
     };
     const loanId = this.route.snapshot.params['loanId'];
     delete data.amount;
     this.loanService.submitLoanActionButton(loanId, data, 'writeoff').subscribe((response: any) => {
-      this.router.navigate(['../../general'], {relativeTo: this.route});
+      this.router.navigate(['../../general'], { relativeTo: this.route });
     });
   }
-
 }

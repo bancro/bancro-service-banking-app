@@ -1,6 +1,5 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,19 +11,17 @@ import { SystemService } from '../system.service';
  * Entity to entity mapping data resolver.
  */
 @Injectable()
-export class EntityToEntityMappingResolver implements Resolve<Object> {
+export class EntityToEntityMappingResolver {
+  /**
+   * @param {SystemService} systemService System service.
+   */
+  constructor(private systemService: SystemService) {}
 
-    /**
-     * @param {SystemService} systemService System service.
-     */
-    constructor(private systemService: SystemService) { }
-
-    /**
-     * Returns the Mapping data.
-     * @returns {Observable<any>}
-     */
-    resolve(): Observable<any> {
-        return this.systemService.getEntityMappings();
-    }
-
+  /**
+   * Returns the Mapping data.
+   * @returns {Observable<any>}
+   */
+  resolve(): Observable<any> {
+    return this.systemService.getEntityMappings();
+  }
 }

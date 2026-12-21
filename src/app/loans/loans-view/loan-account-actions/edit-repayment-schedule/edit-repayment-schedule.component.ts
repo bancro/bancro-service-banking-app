@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Dates } from 'app/core/utils/dates';
@@ -13,10 +13,11 @@ import { SelectBase } from 'app/shared/form-dialog/formfield/model/select-base';
 @Component({
   selector: 'mifosx-edit-repayment-schedule',
   templateUrl: './edit-repayment-schedule.component.html',
-  styleUrls: ['./edit-repayment-schedule.component.scss']
+  styleUrls: ['./edit-repayment-schedule.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EditRepaymentScheduleComponent implements OnInit {
-
   /** Loan ID. */
   loanId: string;
   /** Indicates If the Schedule has been changed */
@@ -24,7 +25,7 @@ export class EditRepaymentScheduleComponent implements OnInit {
   /** Indicates If the Schedule has been validated */
   wasValidated = false;
   /** Stores the Repayment Schedule data */
-  repaymentScheduleDetails: any[] = [];
+  repaymentScheduleDetails: { periods: any[] } = { periods: [] };
   /** Stores the Installments changed */
   repaymentScheduleChanges: any = {};
 
@@ -36,12 +37,14 @@ export class EditRepaymentScheduleComponent implements OnInit {
    * @param {Dates} dateUtils Dates Utils.
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private loansService: LoansService,
+  constructor(
+    private loansService: LoansService,
     private router: Router,
     private route: ActivatedRoute,
     private dialog: MatDialog,
     private dateUtils: Dates,
-    private settingsService: SettingsService) {
+    private settingsService: SettingsService,
+  ) {
     this.loanId = this.route.snapshot.params['loanId'];
     this.getRepaymentSchedule();
   }
@@ -60,7 +63,10 @@ export class EditRepaymentScheduleComponent implements OnInit {
     const periods: any = [];
     this.repaymentScheduleDetails['periods'].forEach((period: any) => {
       if (period.period) {
-        periods.push({idx: period.period, dueDate: this.dateUtils.formatDate(period.dueDate, this.settingsService.dateFormat) });
+        periods.push({
+          idx: period.period,
+          dueDate: this.dateUtils.formatDate(period.dueDate, this.settingsService.dateFormat),
+        });
       }
     });
     const formfields: FormfieldBase[] = [
@@ -69,26 +75,26 @@ export class EditRepaymentScheduleComponent implements OnInit {
         label: 'From Date',
         value: '',
         options: { label: 'dueDate', value: 'idx', data: periods },
-        required: true
+        required: true,
       }),
       new SelectBase({
         controlName: 'toPeriod',
         label: 'To Date',
         value: '',
         options: { label: 'dueDate', value: 'idx', data: periods },
-        required: true
+        required: true,
       }),
       new InputBase({
         controlName: 'amount',
         label: 'Installment Amount',
         value: '',
         type: 'number',
-        required: true
+        required: true,
       }),
     ];
     const data = {
       title: 'Pattern Update',
-      formfields: formfields
+      formfields: formfields,
     };
     const addDialogRef = this.dialog.open(FormDialogComponent, { data });
     addDialogRef.afterClosed().subscribe((response: any) => {
@@ -102,7 +108,7 @@ export class EditRepaymentScheduleComponent implements OnInit {
           if (period.period && fromPeriod <= period.period && toPeriod >= period.period) {
             if (period.totalDueForPeriod !== amount) {
               period.totalDueForPeriod = amount;
-              this.repaymentScheduleChanges[dueDate] = {dueDate: dueDate, installmentAmount: amount};
+              this.repaymentScheduleChanges[dueDate] = { dueDate: dueDate, installmentAmount: amount };
               this.wasChanged = true;
               period['changed'] = true;
             }
@@ -116,34 +122,43 @@ export class EditRepaymentScheduleComponent implements OnInit {
 
   reset(): void {
     const recoverScheduleDialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      data: { heading: 'Recover Original Schedule', dialogContext: 'Are you sure you want recover the Original Schedule'}
+      data: {
+        heading: 'Recover Original Schedule',
+        dialogContext: 'Are you sure you want recover the Original Schedule',
+      },
     });
     recoverScheduleDialogRef.afterClosed().subscribe((responseConfirmation: any) => {
       if (responseConfirmation.confirm) {
-        this.loansService.applyCommandLoanScheduleVariations(this.loanId, 'deleteVariations', {}).subscribe((response: any) => {
-          this.getRepaymentSchedule();
-          this.wasChanged = false;
-          this.wasValidated = false;
-        });
+        this.loansService
+          .applyCommandLoanScheduleVariations(this.loanId, 'deleteVariations', {})
+          .subscribe((response: any) => {
+            this.getRepaymentSchedule();
+            this.wasChanged = false;
+            this.wasValidated = false;
+          });
       }
     });
   }
 
   validate(): void {
-    this.loansService.applyCommandLoanScheduleVariations(this.loanId, 'calculateLoanSchedule', this.getPayload()).subscribe((response: any) => {
-      this.repaymentScheduleDetails['periods'] = [];
-      response['periods'].forEach((period: any) => {
-        period['changed'] = true;
-        this.repaymentScheduleDetails['periods'].push(period);
-        this.wasValidated = true;
+    this.loansService
+      .applyCommandLoanScheduleVariations(this.loanId, 'calculateLoanSchedule', this.getPayload())
+      .subscribe((response: any) => {
+        this.repaymentScheduleDetails['periods'] = [];
+        response['periods'].forEach((period: any) => {
+          period['changed'] = true;
+          this.repaymentScheduleDetails['periods'].push(period);
+          this.wasValidated = true;
+        });
       });
-    });
   }
 
   submit(): void {
-    this.loansService.applyCommandLoanScheduleVariations(this.loanId, 'addVariations', this.getPayload()).subscribe((response: any) => {
-      this.router.navigate(['../../repayment-schedule'], { relativeTo: this.route });
-    });
+    this.loansService
+      .applyCommandLoanScheduleVariations(this.loanId, 'addVariations', this.getPayload())
+      .subscribe((response: any) => {
+        this.router.navigate(['../../repayment-schedule'], { relativeTo: this.route });
+      });
   }
 
   private getPayload(): any {
@@ -155,11 +170,10 @@ export class EditRepaymentScheduleComponent implements OnInit {
     const locale = this.settingsService.language.code;
     return {
       exceptions: {
-        modifiedinstallments
+        modifiedinstallments,
       },
       dateFormat,
-      locale
+      locale,
     };
   }
-
 }

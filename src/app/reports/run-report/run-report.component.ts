@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { finalize, timeout } from 'rxjs/operators';
 import { ActivatedRoute } from '@angular/router';
@@ -23,6 +23,8 @@ import { ProgressBarService } from 'app/core/progress-bar/progress-bar.service';
   selector: 'mifosx-run-report',
   templateUrl: './run-report.component.html',
   styleUrls: ['./run-report.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class RunReportComponent implements OnInit, OnDestroy {
   /** Minimum date allowed. */
@@ -288,7 +290,7 @@ export class RunReportComponent implements OnInit, OnDestroy {
               : value;
           break;
         case 'select':
-          formattedResponse[newKey] = value['id'];
+          formattedResponse[newKey] = (value as { id: string | number }).id;
           break;
         case 'date':
           if (this.isTableReport()) {

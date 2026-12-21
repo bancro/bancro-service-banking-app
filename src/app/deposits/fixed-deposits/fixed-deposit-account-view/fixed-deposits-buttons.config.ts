@@ -219,7 +219,8 @@ export class FixedDepositsButtonsConfiguration {
         e.accountingStatus === 'POSTED' &&
         (e.isReversible === true || e.reversible === true) &&
         e.eventStatus !== 'REVERSED' &&
-        e.eventType !== 'changeInterestRate' && e.eventType !== 'changeTerm' &&
+        e.eventType !== 'changeInterestRate' &&
+        e.eventType !== 'changeTerm' &&
         [true, 1].includes(e.requiresAccountingPosting) &&
         [false, 0].includes(e.hasNativeMovements) &&
         e.nativeSyncStatus !== 'POSTED',

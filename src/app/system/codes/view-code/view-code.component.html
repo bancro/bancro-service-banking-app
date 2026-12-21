@@ -8,169 +8,188 @@
     <div class="bc-actions">
       <a class="bc-button bc-button-secondary" routerLink="/system/codes"
         ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Codes directory</a
-      ><a
-        class="bc-button bc-button-secondary"
-        *ngIf="!codeData.systemDefined && can('UPDATE_CODE')"
-        [routerLink]="['edit']"
-        ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit code</a
-      ><button
-        class="bc-button bc-button-secondary"
-        *ngIf="!codeData.systemDefined && can('DELETE_CODE')"
-        (click)="askDelete()"
-        [disabled]="pending || loading"
-      >
-        <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Delete code
-      </button>
-    </div>
-  </header>
-  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
-  <p class="code-notice" role="status" *ngIf="notice">{{ notice }}</p>
-  <section class="bc-panel">
-    <header class="bc-panel-heading">
-      <div>
-        <h2>Available values</h2>
-        <p>{{ codeData.systemDefined ? 'System-defined code' : 'Custom code' }} · {{ values.length }} values</p>
-      </div>
-      <div class="bc-actions">
-        <button class="bc-button bc-button-secondary" (click)="reloadValues()" [disabled]="loading || pending">
-          <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh</button
-        ><button
-          class="bc-button bc-button-primary"
-          *ngIf="can('CREATE_CODEVALUE')"
-          (click)="openValue()"
-          [disabled]="loading || pending"
-        >
-          <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Add value
-        </button>
+        >@if (!codeData.systemDefined && can('UPDATE_CODE')) {
+        <a
+          class="bc-button bc-button-secondary"
+          [routerLink]="['edit']"
+          ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit code</a
+          >
+          }@if (!codeData.systemDefined && can('DELETE_CODE')) {
+          <button
+            class="bc-button bc-button-secondary"
+            (click)="askDelete()"
+            [disabled]="pending || loading"
+            >
+            <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Delete code
+          </button>
+        }
       </div>
     </header>
-    <div class="code-filters">
-      <label class="bc-field"
-        ><span>Search values</span
-        ><input
+    @if (error) {
+      <p class="bc-alert" role="alert">{{ error }}</p>
+    }
+    @if (notice) {
+      <p class="code-notice" role="status">{{ notice }}</p>
+    }
+    <section class="bc-panel">
+      <header class="bc-panel-heading">
+        <div>
+          <h2>Available values</h2>
+          <p>{{ codeData.systemDefined ? 'System-defined code' : 'Custom code' }} · {{ values.length }} values</p>
+        </div>
+        <div class="bc-actions">
+          <button class="bc-button bc-button-secondary" (click)="reloadValues()" [disabled]="loading || pending">
+            <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh</button
+            >@if (can('CREATE_CODEVALUE')) {
+            <button
+              class="bc-button bc-button-primary"
+              (click)="openValue()"
+              [disabled]="loading || pending"
+              >
+              <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Add value
+            </button>
+          }
+        </div>
+      </header>
+      <div class="code-filters">
+        <label class="bc-field"
+          ><span>Search values</span
+          ><input
           class="bc-input"
           type="search"
           [(ngModel)]="search"
           (ngModelChange)="page = 0"
           placeholder="Name or description"
-      /></label>
-    </div>
-    <div class="bc-table-scroll">
-      <table class="bc-table">
-        <thead>
-          <tr>
-            <th scope="col">Name / description</th>
-            <th scope="col">Position</th>
-            <th scope="col">Status</th>
-            <th scope="col">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let value of visible">
-            <td>
-              <strong>{{ value.name }}</strong
-              ><small>{{ value.description || 'No description' }}</small>
-            </td>
-            <td>{{ value.position }}</td>
-            <td>
-              <span class="status-label" [class.active]="value.active">{{ value.active ? 'Active' : 'Inactive' }}</span>
-            </td>
-            <td>
-              <div class="bc-actions">
-                <button
-                  class="bc-button bc-button-secondary"
-                  *ngIf="can('UPDATE_CODEVALUE')"
-                  (click)="openValue(value)"
-                  [disabled]="pending || loading"
-                  [attr.aria-label]="'Edit value ' + value.name"
-                >
-                  <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit</button
+        /></label>
+      </div>
+      <div class="bc-table-scroll">
+        <table class="bc-table">
+          <thead>
+            <tr>
+              <th scope="col">Name / description</th>
+              <th scope="col">Position</th>
+              <th scope="col">Status</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (value of visible; track value) {
+              <tr>
+                <td>
+                  <strong>{{ value.name }}</strong
+                    ><small>{{ value.description || 'No description' }}</small>
+                  </td>
+                  <td>{{ value.position }}</td>
+                  <td>
+                    <span class="status-label" [class.active]="value.active">{{ value.active ? 'Active' : 'Inactive' }}</span>
+                  </td>
+                  <td>
+                    <div class="bc-actions">
+                      @if (can('UPDATE_CODEVALUE')) {
+                        <button
+                          class="bc-button bc-button-secondary"
+                          (click)="openValue(value)"
+                          [disabled]="pending || loading"
+                          [attr.aria-label]="'Edit value ' + value.name"
+                          >
+                          <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit</button
+                          >
+                          }@if (can('DELETE_CODEVALUE')) {
+                          <button
+                            class="bc-button bc-button-secondary"
+                            (click)="askDelete(value)"
+                            [disabled]="pending || loading"
+                            [attr.aria-label]="'Delete value ' + value.name"
+                            >
+                            <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Delete
+                          </button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+                @if (!visible.length) {
+                  <tr>
+                    <td colspan="4" class="code-empty">
+                      {{ loading ? 'Loading values…' : 'No matching values. Add a value or change your search.' }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <footer class="code-footer">
+            <span>{{ filtered.length ? page * pageSize + 1 : 0 }}–{{ lastVisible }} of {{ filtered.length }} values</span>
+            <div class="bc-actions">
+              <button class="bc-button bc-button-secondary" (click)="changePage(-1)" [disabled]="page === 0">
+                <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Previous</button
                 ><button
-                  class="bc-button bc-button-secondary"
-                  *ngIf="can('DELETE_CODEVALUE')"
-                  (click)="askDelete(value)"
-                  [disabled]="pending || loading"
-                  [attr.aria-label]="'Delete value ' + value.name"
+                class="bc-button bc-button-secondary"
+                (click)="changePage(1)"
+                [disabled]="lastVisible >= filtered.length"
                 >
-                  <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Delete
+                <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>Next
+              </button>
+            </div>
+          </footer>
+        </section>
+      </section>
+      <ng-template #valueDialog
+        ><form class="code-dialog" [formGroup]="form" (ngSubmit)="saveValue()">
+        <h2 id="code-value-title">{{ editingValue ? 'Edit value' : 'Add value' }}</h2>
+        <p>Set the label, order and availability for {{ codeData.name }}.</p>
+        @if (dialogError) {
+          <p class="bc-alert" role="alert">{{ dialogError }}</p>
+        }
+        <fieldset [disabled]="pending">
+          <label class="bc-field"
+            ><span>Name *</span><input class="bc-input" formControlName="name" maxlength="100" />@if (invalid('name')) {
+            <small
+              class="code-error"
+              >Enter a name of up to 100 characters.</small
+              >
+              }</label
+              ><label class="bc-field"
+              ><span>Description</span
+              ><textarea class="bc-input" formControlName="description" rows="3" maxlength="500"></textarea></label
+              ><label class="bc-field"
+              ><span>Position *</span><input class="bc-input" type="number" formControlName="position" step="1" />@if (invalid('position')) {
+              <small
+                class="code-error"
+                >Enter a whole number within the supported range.</small
+                >
+                }</label
+                ><label class="code-check"><input type="checkbox" formControlName="isActive" />Active</label>
+              </fieldset>
+              <div class="bc-actions">
+                <button class="bc-button bc-button-secondary" type="button" (click)="closeDialog()" [disabled]="pending">
+                  <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+                  ><button
+                  class="bc-button bc-button-primary"
+                  type="submit"
+                  [disabled]="pending || form.invalid || (editingValue && !form.dirty)"
+                  >
+                  <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Saving…' : 'Save value' }}
                 </button>
               </div>
-            </td>
-          </tr>
-          <tr *ngIf="!visible.length">
-            <td colspan="4" class="code-empty">
-              {{ loading ? 'Loading values…' : 'No matching values. Add a value or change your search.' }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <footer class="code-footer">
-      <span>{{ filtered.length ? page * pageSize + 1 : 0 }}–{{ lastVisible }} of {{ filtered.length }} values</span>
-      <div class="bc-actions">
-        <button class="bc-button bc-button-secondary" (click)="changePage(-1)" [disabled]="page === 0">
-          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Previous</button
-        ><button
-          class="bc-button bc-button-secondary"
-          (click)="changePage(1)"
-          [disabled]="lastVisible >= filtered.length"
-        >
-          <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>Next
-        </button>
-      </div>
-    </footer>
-  </section>
-</section>
-<ng-template #valueDialog
-  ><form class="code-dialog" [formGroup]="form" (ngSubmit)="saveValue()">
-    <h2 id="code-value-title">{{ editingValue ? 'Edit value' : 'Add value' }}</h2>
-    <p>Set the label, order and availability for {{ codeData.name }}.</p>
-    <p class="bc-alert" role="alert" *ngIf="dialogError">{{ dialogError }}</p>
-    <fieldset [disabled]="pending">
-      <label class="bc-field"
-        ><span>Name *</span><input class="bc-input" formControlName="name" maxlength="100" /><small
-          class="code-error"
-          *ngIf="invalid('name')"
-          >Enter a name of up to 100 characters.</small
-        ></label
-      ><label class="bc-field"
-        ><span>Description</span
-        ><textarea class="bc-input" formControlName="description" rows="3" maxlength="500"></textarea></label
-      ><label class="bc-field"
-        ><span>Position *</span><input class="bc-input" type="number" formControlName="position" step="1" /><small
-          class="code-error"
-          *ngIf="invalid('position')"
-          >Enter a whole number within the supported range.</small
-        ></label
-      ><label class="code-check"><input type="checkbox" formControlName="isActive" />Active</label>
-    </fieldset>
-    <div class="bc-actions">
-      <button class="bc-button bc-button-secondary" type="button" (click)="closeDialog()" [disabled]="pending">
-        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
-      ><button
-        class="bc-button bc-button-primary"
-        type="submit"
-        [disabled]="pending || form.invalid || (editingValue && !form.dirty)"
-      >
-        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Saving…' : 'Save value' }}
-      </button>
-    </div>
-  </form></ng-template
->
-<ng-template #deleteDialog
-  ><section class="code-dialog">
-    <h2 id="code-delete-title">Delete {{ deleteTarget ? 'value' : 'code' }}</h2>
-    <p>
-      Delete <strong>{{ deleteTarget?.name || codeData.name }}</strong
-      >? Values already in use may not be deleted.
-    </p>
-    <p class="bc-alert" role="alert" *ngIf="dialogError">{{ dialogError }}</p>
-    <div class="bc-actions">
-      <button class="bc-button bc-button-secondary" (click)="closeDialog()" [disabled]="pending">
-        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
-      ><button class="bc-button bc-button-primary" (click)="confirmDelete()" [disabled]="pending">
-        <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>{{ pending ? 'Deleting…' : 'Confirm deletion' }}
-      </button>
-    </div>
-  </section></ng-template
->
+            </form></ng-template
+            >
+            <ng-template #deleteDialog
+              ><section class="code-dialog">
+              <h2 id="code-delete-title">Delete {{ deleteTarget ? 'value' : 'code' }}</h2>
+              <p>
+                Delete <strong>{{ deleteTarget?.name || codeData.name }}</strong
+                >? Values already in use may not be deleted.
+              </p>
+              @if (dialogError) {
+                <p class="bc-alert" role="alert">{{ dialogError }}</p>
+              }
+              <div class="bc-actions">
+                <button class="bc-button bc-button-secondary" (click)="closeDialog()" [disabled]="pending">
+                  <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+                  ><button class="bc-button bc-button-primary" (click)="confirmDelete()" [disabled]="pending">
+                  <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>{{ pending ? 'Deleting…' : 'Confirm deletion' }}
+                </button>
+              </div>
+            </section></ng-template
+            >

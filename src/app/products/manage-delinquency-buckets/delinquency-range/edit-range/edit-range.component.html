@@ -7,55 +7,59 @@
     </div>
     <a class="bc-button bc-button-secondary" [routerLink]="['../']"
       ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</a
-    >
-  </header>
-  <div class="bc-config-container">
-    <mat-card class="shadow-none bc-config-card">
-      <form [formGroup]="delinquencyRangeForm" (ngSubmit)="submit()">
-        <mat-card-content>
-          <div *ngIf="saveError" class="bc-form-error" role="alert">{{ saveError }}</div>
+      >
+    </header>
+    <div class="bc-config-container">
+      <mat-card appearance="outlined" class="shadow-none bc-config-card">
+        <form [formGroup]="delinquencyRangeForm" (ngSubmit)="submit()">
+          <mat-card-content>
+            @if (saveError) {
+              <div class="bc-form-error" role="alert">{{ saveError }}</div>
+            }
 
-          <div class="bc-config-fields">
-            <mat-form-field appearance="outline">
-              <mat-label>Classification</mat-label>
-              <input matInput required formControlName="classification" />
-              <mat-error *ngIf="delinquencyRangeForm.controls.classification.hasError('required')">
-                Classification is <strong>required</strong>
-              </mat-error>
-            </mat-form-field>
+            <div class="bc-config-fields">
+              <mat-form-field appearance="outline">
+                <mat-label>Classification</mat-label>
+                <input matInput required formControlName="classification" />
+                @if (delinquencyRangeForm.controls.classification.hasError('required')) {<mat-error>
+                    Classification is <strong>required</strong>
+                  </mat-error>}
+              </mat-form-field>
 
-            <mat-form-field appearance="outline">
-              <mat-label>Days From</mat-label>
-              <input matInput type="number" required formControlName="minimumAgeDays" />
-              <mat-error *ngIf="delinquencyRangeForm.controls.minimumAgeDays.hasError('required')">
-                Days From is <strong>required</strong>
-              </mat-error>
-            </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Days From</mat-label>
+                <input matInput type="number" required formControlName="minimumAgeDays" />
+                @if (delinquencyRangeForm.controls.minimumAgeDays.hasError('required')) {<mat-error>
+                    Days From is <strong>required</strong>
+                  </mat-error>}
+              </mat-form-field>
 
-            <mat-form-field appearance="outline">
-              <mat-label>Days Till</mat-label>
-              <input matInput type="number" formControlName="maximumAgeDays" />
-              <mat-hint>Leave blank for an open-ended range.</mat-hint>
-            </mat-form-field>
-          </div>
-        </mat-card-content>
+              <mat-form-field appearance="outline">
+                <mat-label>Days Till</mat-label>
+                <input matInput type="number" formControlName="maximumAgeDays" />
+                <mat-hint>Leave blank for an open-ended range.</mat-hint>
+              </mat-form-field>
+            </div>
+          </mat-card-content>
 
-        <p *ngIf="delinquencyRangeForm.hasError('rangeOrder')" class="bc-form-error" role="alert">
-          Days till must be at least days from.
-        </p>
-        <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="end" fxLayoutGap="12px">
-          <button type="button" class="bc-button bc-button-secondary" [routerLink]="['../']">
-            <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel
-          </button>
-          <button
-            class="bc-button bc-button-primary"
-            [disabled]="!delinquencyRangeForm.valid || saving"
-            *mifosxHasPermission="'UPDATE_DELINQUENCY_RANGE'"
-          >
-            <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{ saving ? 'Saving...' : 'Save changes' }}
-          </button>
-        </mat-card-actions>
-      </form>
-    </mat-card>
-  </div>
-</section>
+          @if (delinquencyRangeForm.hasError('rangeOrder')) {
+            <p class="bc-form-error" role="alert">
+              Days till must be at least days from.
+            </p>
+          }
+          <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="end" fxLayoutGap="12px">
+            <button type="button" class="bc-button bc-button-secondary" [routerLink]="['../']">
+              <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel
+            </button>
+            <button
+              class="bc-button bc-button-primary"
+              [disabled]="!delinquencyRangeForm.valid || saving"
+              *mifosxHasPermission="'UPDATE_DELINQUENCY_RANGE'"
+              >
+              <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{ saving ? 'Saving...' : 'Save changes' }}
+            </button>
+          </mat-card-actions>
+        </form>
+      </mat-card>
+    </div>
+  </section>

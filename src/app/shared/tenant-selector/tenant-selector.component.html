@@ -1,11 +1,13 @@
- <mat-form-field appearance="outline"  fxFlexAlign="center" id="tenant-selector">
+<mat-form-field appearance="outline"  fxFlexAlign="center" id="tenant-selector">
   <span matPrefix class="m-r-10">
     <mifosx-bancro-icon icon="building" size="lg"></mifosx-bancro-icon>
   </span>
   <mat-label>{{ 'labels.inputs.Tenant' | translate }}</mat-label>
   <mat-select [disabled]="!allowSelection()" [formControl]="tenantSelector" (selectionChange)="setTenantIdentifier()" class="tenantselector">
-    <mat-option *ngFor="let tenant of tenants" [value]="tenant">
-      {{ tenant }}
-    </mat-option>
+    @for (tenant of tenants; track tenant) {
+      <mat-option [value]="tenant">
+        {{ tenant }}
+      </mat-option>
+    }
   </mat-select>
 </mat-form-field>

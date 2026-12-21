@@ -1,16 +1,16 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-  name: 'statusLookup'
+  name: 'statusLookup',
+  standalone: false,
 })
 export class StatusLookupPipe implements PipeTransform {
-
   transform(status: string): string {
-    const cssClassNameLookup = {
-      'true': 'status-active',
-      'false': 'status-deleted',
-      'Active': 'status-active',
-      'Block': 'status-block',
+    const cssClassNameLookup: Record<string, string> = {
+      true: 'status-active',
+      false: 'status-deleted',
+      Active: 'status-active',
+      Block: 'status-block',
       'charges.StatusType.active.true': 'status-active',
       'loanStatusType.submitted.and.pending.approval': 'status-pending',
       'loanStatusType.approved': 'status-approved',
@@ -45,7 +45,7 @@ export class StatusLookupPipe implements PipeTransform {
       'smsCampaignStatus.active': 'status-active',
       'smsCampaignStatus.pending': 'status-pending',
       'smsCampaignStatus.closed': 'status-closed',
-      'purchasedSharesStatusType.applied': 'status-pending'
+      'purchasedSharesStatusType.applied': 'status-pending',
     };
     return cssClassNameLookup[status];
   }

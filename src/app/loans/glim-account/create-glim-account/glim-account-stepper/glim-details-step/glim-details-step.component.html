@@ -3,9 +3,11 @@
     <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>Product Name</mat-label>
       <mat-select formControlName="productId" required>
-        <mat-option *ngFor="let product of productData" [value]="product.id">
-          {{ product.name }}
-        </mat-option>
+        @for (product of productData; track product) {
+          <mat-option [value]="product.id">
+            {{ product.name }}
+          </mat-option>
+        }
       </mat-select>
       <mat-error> Product Name is <strong>required</strong> </mat-error>
     </mat-form-field>
@@ -13,18 +15,22 @@
     <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>Loan officer</mat-label>
       <mat-select formControlName="loanOfficerId">
-        <mat-option *ngFor="let loanOfficer of loanOfficerOptions" [value]="loanOfficer.id">
-          {{ loanOfficer.displayName }}
-        </mat-option>
+        @for (loanOfficer of loanOfficerOptions; track loanOfficer) {
+          <mat-option [value]="loanOfficer.id">
+            {{ loanOfficer.displayName }}
+          </mat-option>
+        }
       </mat-select>
     </mat-form-field>
 
     <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>Fund</mat-label>
       <mat-select formControlName="fundId">
-        <mat-option *ngFor="let fund of fundOptions" [value]="fund.id">
-          {{ fund.name }}
-        </mat-option>
+        @for (fund of fundOptions; track fund) {
+          <mat-option [value]="fund.id">
+            {{ fund.name }}
+          </mat-option>
+        }
       </mat-select>
     </mat-form-field>
 
@@ -37,56 +43,57 @@
         [matDatepicker]="submitPicker"
         required
         formControlName="submittedOnDate"
-      />
-      <mat-datepicker-toggle matSuffix [for]="submitPicker"></mat-datepicker-toggle>
-      <mat-datepicker #submitPicker></mat-datepicker>
-      <mat-error *ngIf="loansAccountDetailsForm.controls.submittedOnDate?.hasError('required')">
-        Submitted on is <strong>required</strong>
-      </mat-error>
-    </mat-form-field>
+        />
+        <mat-datepicker-toggle matSuffix [for]="submitPicker"></mat-datepicker-toggle>
+        <mat-datepicker #submitPicker></mat-datepicker>
+        @if (loansAccountDetailsForm.controls.submittedOnDate?.hasError('required')) {<mat-error>
+            Submitted on is <strong>required</strong>
+          </mat-error>}
+      </mat-form-field>
 
-    <mat-form-field appearance="outline" fxFlex="48%" (click)="disbursementPicker.open()">
-      <mat-label>Disbursement on</mat-label>
-      <input
-        matInput
-        [min]="loansAccountDetailsForm.value.submittedOnDate"
-        [max]="maxDate"
-        [matDatepicker]="disbursementPicker"
-        required
-        formControlName="expectedDisbursementDate"
-      />
-      <mat-datepicker-toggle matSuffix [for]="disbursementPicker"></mat-datepicker-toggle>
-      <mat-datepicker #disbursementPicker></mat-datepicker>
-      <mat-error *ngIf="loansAccountDetailsForm.controls.submittedOnDate?.hasError('required')">
-        Disbursement on is <strong>required</strong>
-      </mat-error>
-    </mat-form-field>
+      <mat-form-field appearance="outline" fxFlex="48%" (click)="disbursementPicker.open()">
+        <mat-label>Disbursement on</mat-label>
+        <input
+          matInput
+          [min]="loansAccountDetailsForm.value.submittedOnDate"
+          [max]="maxDate"
+          [matDatepicker]="disbursementPicker"
+          required
+          formControlName="expectedDisbursementDate"
+          />
+          <mat-datepicker-toggle matSuffix [for]="disbursementPicker"></mat-datepicker-toggle>
+          <mat-datepicker #disbursementPicker></mat-datepicker>
+          @if (loansAccountDetailsForm.controls.submittedOnDate?.hasError('required')) {<mat-error>
+              Disbursement on is <strong>required</strong>
+            </mat-error>}
+        </mat-form-field>
 
-    <mat-divider fxFlex="98%"></mat-divider>
+        <mat-divider fxFlex="98%"></mat-divider>
 
-    <h3 class="mat-h3" fxFlexFill>Savings Linkage</h3>
+        <h3 class="mat-h3" fxFlexFill>Savings Linkage</h3>
 
-    <div fxFlex="48%" class="bc-account-field">
-      <mifosx-account-select formControlName="linkAccountId" label="Link savings">
-        <mifosx-account-option
-          *ngFor="let savingaccount of gsimData"
-          [value]="savingaccount.id"
-          [code]="savingaccount.accountNumber"
-        >
-          {{ savingaccount.accountNumber }}
-        </mifosx-account-option>
-      </mifosx-account-select>
-    </div>
-  </div>
+        <div fxFlex="48%" class="bc-account-field">
+          <mifosx-account-select formControlName="linkAccountId" label="Link savings">
+            @for (savingaccount of gsimData; track savingaccount) {
+              <mifosx-account-option
+                [value]="savingaccount.id"
+                [code]="savingaccount.accountNumber"
+                >
+                {{ savingaccount.accountNumber }}
+              </mifosx-account-option>
+            }
+          </mifosx-account-select>
+        </div>
+      </div>
 
-  <div fxLayout="row" class="margin-t" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="2%">
-    <button mat-raised-button matStepperPrevious disabled>
-      <mifosx-bancro-icon icon="arrow-left" class="m-r-10"></mifosx-bancro-icon>
-      Previous
-    </button>
-    <button mat-raised-button matStepperNext>
-      Next
-      <mifosx-bancro-icon icon="arrow-right" class="m-l-10"></mifosx-bancro-icon>
-    </button>
-  </div>
-</form>
+      <div fxLayout="row" class="margin-t" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="2%">
+        <button mat-raised-button matStepperPrevious disabled>
+          <mifosx-bancro-icon icon="arrow-left" class="m-r-10"></mifosx-bancro-icon>
+          Previous
+        </button>
+        <button mat-raised-button matStepperNext>
+          Next
+          <mifosx-bancro-icon icon="arrow-right" class="m-l-10"></mifosx-bancro-icon>
+        </button>
+      </div>
+    </form>

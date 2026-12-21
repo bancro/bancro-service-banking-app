@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -10,7 +10,9 @@ import { Router, ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'mifosx-search-page',
   templateUrl: './search-page.component.html',
-  styleUrls: ['./search-page.component.scss']
+  styleUrls: ['./search-page.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class SearchPageComponent {
   /** Flags if number of search results exceed 200 */
@@ -18,7 +20,15 @@ export class SearchPageComponent {
   /** Datasource for loans disbursal table */
   dataSource: MatTableDataSource<any>;
   /** Displayed Columns for serach results */
-  displayedColumns: string[] = ['entityType', 'entityName', 'entityAccount', 'externalId', 'parentType', 'parentName', 'details'];
+  displayedColumns: string[] = [
+    'entityType',
+    'entityName',
+    'entityAccount',
+    'externalId',
+    'parentType',
+    'parentName',
+    'details',
+  ];
   /** Paginator for the table */
   private paginator: MatPaginator;
   @ViewChild(MatPaginator) set resultPaginator(value: MatPaginator) {
@@ -34,12 +44,14 @@ export class SearchPageComponent {
    * @param {ActivatedRoute} route Activated Route
    * @param {Router} router Router
    */
-  constructor(private route: ActivatedRoute,
-              private router: Router) {
-    this.route.data.subscribe(( data: { searchResults: any }) => {
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+  ) {
+    this.route.data.subscribe((data: { searchResults: any }) => {
       this.dataSource = new MatTableDataSource(data.searchResults);
       this.dataSource.paginator = this.paginator;
-      this.hasResults = (data.searchResults.length > 0);
+      this.hasResults = data.searchResults.length > 0;
       this.overload = data.searchResults.length > 200 ? true : false;
       if (this.overload) {
         this.dataSource = new MatTableDataSource(data.searchResults.slice(0, 200));
@@ -80,5 +92,4 @@ export class SearchPageComponent {
         break;
     }
   }
-
 }

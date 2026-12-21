@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ClientAddressStepComponent } from './client-address-step.component';
 
@@ -8,9 +8,8 @@ describe('ClientAddressStepComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ClientAddressStepComponent ]
-    })
-    .compileComponents();
+      declarations: [ClientAddressStepComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

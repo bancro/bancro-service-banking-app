@@ -1,5 +1,5 @@
 /** Angular Imports. */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Dates } from 'app/core/utils/dates';
@@ -8,17 +8,17 @@ import { Dates } from 'app/core/utils/dates';
 import { ProductsService } from 'app/products/products.service';
 import { SettingsService } from 'app/settings/settings.service';
 
-
 /**
  * Create Dividend component.
  */
 @Component({
   selector: 'mifosx-create-dividend',
   templateUrl: './create-dividend.component.html',
-  styleUrls: ['./create-dividend.component.scss']
+  styleUrls: ['./create-dividend.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreateDividendComponent implements OnInit {
-
   /** Create Dividend Form. */
   createDividendForm: UntypedFormGroup;
   /** Share Product data. */
@@ -37,12 +37,14 @@ export class CreateDividendComponent implements OnInit {
    * @param {Router} router Router.
    * @param {SettingsService} settingsService Settings Service.
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private route: ActivatedRoute,
-              private dateUtils: Dates,
-              private productService: ProductsService,
-              private router: Router,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private route: ActivatedRoute,
+    private dateUtils: Dates,
+    private productService: ProductsService,
+    private router: Router,
+    private settingsService: SettingsService,
+  ) {
     this.route.data.subscribe((data: { shareProduct: any }) => {
       this.shareProductData = data.shareProduct;
     });
@@ -58,9 +60,9 @@ export class CreateDividendComponent implements OnInit {
    */
   setDividendForm() {
     this.createDividendForm = this.formBuilder.group({
-      'dividendPeriodStartDate': ['', Validators.required],
-      'dividendPeriodEndDate': ['', Validators.required],
-      'dividendAmount': ['', Validators.required]
+      dividendPeriodStartDate: ['', Validators.required],
+      dividendPeriodEndDate: ['', Validators.required],
+      dividendAmount: ['', Validators.required],
     });
   }
 
@@ -82,11 +84,10 @@ export class CreateDividendComponent implements OnInit {
     const data = {
       ...createDividendFormData,
       dateFormat,
-      locale
+      locale,
     };
     this.productService.createDividend(this.shareProductData.id, data).subscribe((response: any) => {
       this.router.navigate(['../'], { relativeTo: this.route });
     });
   }
-
 }

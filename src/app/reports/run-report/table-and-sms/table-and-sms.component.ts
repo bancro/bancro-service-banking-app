@@ -1,6 +1,6 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
 /** Angular Imports */
-import { Component, Input, ViewChild, OnChanges, OnDestroy } from '@angular/core';
+import { Component, Input, ViewChild, OnChanges, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
 import { DecimalPipe, NumberSymbol, getLocaleNumberSymbol } from '@angular/common';
@@ -24,10 +24,11 @@ import { ProgressBarService } from 'app/core/progress-bar/progress-bar.service';
 @Component({
   selector: 'mifosx-table-and-sms',
   templateUrl: './table-and-sms.component.html',
-  styleUrls: ['./table-and-sms.component.scss']
+  styleUrls: ['./table-and-sms.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class TableAndSmsComponent implements OnChanges, OnDestroy {
-
   /** Run Report Data */
   @Input() dataObject: any;
 
@@ -53,10 +54,12 @@ export class TableAndSmsComponent implements OnChanges, OnDestroy {
    * @param {ReportsService} reportsService Reports Service
    * @param {DecimalPipe} decimalPipe Decimal Pipe
    */
-  constructor(private reportsService: ReportsService,
-          public dialog: MatDialog,
-          private decimalPipe: DecimalPipe,
-          private progressBarService: ProgressBarService) { }
+  constructor(
+    private reportsService: ReportsService,
+    public dialog: MatDialog,
+    private decimalPipe: DecimalPipe,
+    private progressBarService: ProgressBarService,
+  ) {}
 
   /**
    * Fetches run report data post changes in run report form.
@@ -68,18 +71,24 @@ export class TableAndSmsComponent implements OnChanges, OnDestroy {
     this.getRunReportData();
   }
 
-  ngOnDestroy() { this.request?.unsubscribe(); }
+  ngOnDestroy() {
+    this.request?.unsubscribe();
+  }
 
   getRunReportData() {
     this.request?.unsubscribe();
     this.errorMessage = '';
     this.hideOutput = true;
     this.toBeExportedToRepo = !!this.dataObject.formData.exportS3;
-    this.request = this.reportsService.getRunReportData(this.dataObject.report.name, this.dataObject.formData)
-      .pipe(timeout(15000), finalize(() => {
-        this.hideOutput = false;
-        this.progressBarService.decrease();
-      }))
+    this.request = this.reportsService
+      .getRunReportData(this.dataObject.report.name, this.dataObject.formData)
+      .pipe(
+        timeout(15000),
+        finalize(() => {
+          this.hideOutput = false;
+          this.progressBarService.decrease();
+        }),
+      )
       .subscribe({
         next: (res: any) => {
           if (!this.toBeExportedToRepo) {
@@ -95,10 +104,11 @@ export class TableAndSmsComponent implements OnChanges, OnDestroy {
           }
         },
         error: (error: any) => {
-          this.errorMessage = error?.name === 'TimeoutError'
-            ? 'The report timed out. Please narrow the filters and try again.'
-            : formErrorMessage(error, 'Reports / Preview', 'GET');
-        }
+          this.errorMessage =
+            error?.name === 'TimeoutError'
+              ? 'The report timed out. Please narrow the filters and try again.'
+              : formErrorMessage(error, 'Reports / Preview', 'GET');
+        },
       });
   }
 
@@ -118,11 +128,11 @@ export class TableAndSmsComponent implements OnChanges, OnDestroy {
    */
   exportFile() {
     const delimiterOptions: any[] = [
-      {name: 'Comma (,)', char: ','},
-      {name: 'Colon (:)', char: ':'},
-      {name: 'SemiColon (;)', char: ';'},
-      {name: 'Pipe (|)', char: '|'},
-      {name: 'Space ( )', char: ' '},
+      { name: 'Comma (,)', char: ',' },
+      { name: 'Colon (:)', char: ':' },
+      { name: 'SemiColon (;)', char: ';' },
+      { name: 'Pipe (|)', char: '|' },
+      { name: 'Space ( )', char: ' ' },
     ];
     const fileName = `${this.dataObject.report.name}.csv`;
     const formfields: FormfieldBase[] = [
@@ -132,7 +142,7 @@ export class TableAndSmsComponent implements OnChanges, OnDestroy {
         value: environment.defaultCharDelimiter,
         options: { label: 'name', value: 'char', data: delimiterOptions },
         required: true,
-        order: 1
+        order: 1,
       }),
       new InputBase({
         controlName: 'fileName',
@@ -140,13 +150,13 @@ export class TableAndSmsComponent implements OnChanges, OnDestroy {
         value: fileName,
         type: 'text',
         required: true,
-        order: 2
-      })
+        order: 2,
+      }),
     ];
     const data = {
       title: 'Export data to File',
       layout: { addButtonText: 'Export to File' },
-      formfields: formfields
+      formfields: formfields,
     };
     const exportDialogRef = this.dialog.open(FormDialogComponent, { data });
     exportDialogRef.afterClosed().subscribe((response: { data: any }) => {
@@ -189,5 +199,4 @@ export class TableAndSmsComponent implements OnChanges, OnDestroy {
   isDecimal(index: number) {
     return this.columnTypes[index] === 'DECIMAL';
   }
-
 }

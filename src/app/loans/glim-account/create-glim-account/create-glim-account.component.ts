@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, inject } from '@angular/core';
+import { ChangeDetectorRef, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatStepper } from '@angular/material/stepper';
 import { MatTableDataSource } from '@angular/material/table';
 import { GroupsService } from 'app/groups/groups.service';
@@ -8,7 +8,7 @@ import {
   firstDraftValue,
   requireCurrentProduct,
   restoreApplicationForm,
-  DraftRestoreError
+  DraftRestoreError,
 } from 'app/shared/application-drafts/application-draft-forms';
 import { formErrorMessage } from 'app/core/http/request-error-message';
 import { Component, OnInit, ViewChild } from '@angular/core';
@@ -24,7 +24,9 @@ import { GlimTermsStepComponent } from './glim-account-stepper/glim-terms-step/g
 @Component({
   selector: 'mifosx-create-glim-account',
   templateUrl: './create-glim-account.component.html',
-  styleUrls: ['./create-glim-account.component.scss']
+  styleUrls: ['./create-glim-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreateGlimAccountComponent implements OnInit {
   @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
@@ -75,10 +77,10 @@ export class CreateGlimAccountComponent implements OnInit {
           id: m.id,
           selected: !!m.selected,
           principal: m.principal ?? null,
-          loanPurposeId: m.loanPurposeId ?? null
-        }))
-      }
-    }
+          loanPurposeId: m.loanPurposeId ?? null,
+        })),
+      },
+    },
   })
   restoreDraft = async (saved: any) => {
     const state = saved.state;
@@ -91,7 +93,11 @@ export class CreateGlimAccountComponent implements OnInit {
     requireCurrentProduct(this.loansAccountTemplate.productOptions, state.details.productId);
     const product: any = state.details.productId
       ? await firstDraftValue(
-          this.loansService.getLoansAccountTemplateResource(String(this.draftScope.entityId), true, state.details.productId)
+          this.loansService.getLoansAccountTemplateResource(
+            String(this.draftScope.entityId),
+            true,
+            state.details.productId,
+          ),
         )
       : null;
     members.forEach((member: any) => {
@@ -130,7 +136,7 @@ export class CreateGlimAccountComponent implements OnInit {
     private loansService: LoansService,
     private settingsService: SettingsService,
     public dialog: MatDialog,
-    private dateUtils: Dates
+    private dateUtils: Dates,
   ) {
     this.route.data.subscribe((data: { loansAccountTemplate: any; gsimData: any; groupsData: any }) => {
       this.loansAccountTemplate = data.loansAccountTemplate;
@@ -165,7 +171,7 @@ export class CreateGlimAccountComponent implements OnInit {
     return {
       ...this.loansAccountDetailsStep.loansAccountDetails,
       ...this.loansAccountTermsStep.loansAccountTerms,
-      ...this.loansAccountChargesStep.loansAccountCharges
+      ...this.loansAccountChargesStep.loansAccountCharges,
     };
   }
 
@@ -187,7 +193,7 @@ export class CreateGlimAccountComponent implements OnInit {
       ...this.loansAccount,
       charges: this.loansAccount.charges.map((charge: any) => ({
         chargeId: charge.id,
-        amount: charge.amount
+        amount: charge.amount,
       })),
       clientId: client.id,
       totalLoan: this.totalLoan,
@@ -201,7 +207,7 @@ export class CreateGlimAccountComponent implements OnInit {
       submittedOnDate: this.dateUtils.formatDate(this.loansAccount.submittedOnDate, dateFormat),
       dateFormat,
       // monthDayFormat,
-      locale
+      locale,
     };
     data.groupId = this.loansAccountTemplate.group.id;
     for (const field of ['repaymentsStartingFromDate', 'interestChargedFromDate']) {
@@ -231,8 +237,8 @@ export class CreateGlimAccountComponent implements OnInit {
           ...this.setData(memberSelected[index]),
           applicationId,
           lastApplication: index === memberSelected.length - 1,
-          ...(index === 0 ? { isParentAccount: true } : {})
-        })
+          ...(index === 0 ? { isParentAccount: true } : {}),
+        }),
       });
     }
     return requestData;
@@ -260,7 +266,8 @@ export class CreateGlimAccountComponent implements OnInit {
       !members.length ||
       members.some((m: any) => !Number.isFinite(Number(m.principal)) || Number(m.principal) <= 0)
     ) {
-      this.submitError = 'Group application: complete required fields and select active members with a positive principal each.';
+      this.submitError =
+        'Group application: complete required fields and select active members with a positive principal each.';
       return;
     }
     this.submitting = true;
@@ -278,7 +285,7 @@ export class CreateGlimAccountComponent implements OnInit {
         response.some((r: any) => !Number.isInteger(r.statusCode) || r.statusCode < 200 || r.statusCode >= 300)
       ) {
         throw new DraftRestoreError(
-          'Group loan submission was rejected. Review member details and the accounting setup; your draft is kept.'
+          'Group loan submission was rejected. Review member details and the accounting setup; your draft is kept.',
         );
       }
       this.submitted = true;

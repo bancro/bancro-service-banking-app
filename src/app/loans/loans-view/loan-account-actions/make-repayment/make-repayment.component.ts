@@ -1,7 +1,7 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
 import { Subject, Subscription } from 'rxjs';
 import { finalize, takeUntil } from 'rxjs/operators';
-import { Component, OnInit, Input, OnDestroy, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, OnDestroy, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LoansService } from 'app/loans/loans.service';
@@ -13,6 +13,8 @@ import { RepaymentFundingService } from './repayment-funding.service';
   selector: 'mifosx-make-repayment',
   templateUrl: './make-repayment.component.html',
   styleUrls: ['./make-repayment.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class MakeRepaymentComponent implements OnInit, OnDestroy {
   @Input() dataObject: any;

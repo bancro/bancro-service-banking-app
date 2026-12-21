@@ -1,5 +1,5 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { defer, Subject, Subscription } from 'rxjs';
@@ -12,6 +12,8 @@ import { confirmPasswordValidator } from 'app/login/reset-password/confirm-passw
   selector: 'mifosx-create-user',
   templateUrl: './create-user.component.html',
   styleUrls: ['./create-user.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreateUserComponent implements OnDestroy {
   form: UntypedFormGroup;

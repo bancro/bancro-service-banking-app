@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { DraftRestoreError, firstDraftValue } from 'app/shared/application-drafts/application-draft-forms';
 import { ApplicationDraftsService, ApplicationDraftScope } from './application-drafts.service';
 import { draftState } from 'app/clients/create-client/onboarding-drafts.service';
@@ -6,7 +6,9 @@ import { draftState } from 'app/clients/create-client/onboarding-drafts.service'
 @Component({
   selector: 'mifosx-application-drafts',
   templateUrl: './application-drafts.component.html',
-  styleUrls: ['./application-drafts.component.scss']
+  styleUrls: ['./application-drafts.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ApplicationDraftsComponent implements OnInit, OnDestroy {
   @Input() scope: ApplicationDraftScope;
@@ -120,13 +122,14 @@ export class ApplicationDraftsComponent implements OnInit, OnDestroy {
           title: this.title.trim(),
           revision: this.revision,
           step: snapshot.step,
-          state: draftState(snapshot.state)
-        })
+          state: draftState(snapshot.state),
+        }),
       );
       if (!this.destroyed) {
         this.id = result.id;
         this.revision = result.revision;
-        this.notice = 'Progress saved. You can sign out and resume here. No account or product has been created or changed.';
+        this.notice =
+          'Progress saved. You can sign out and resume here. No account or product has been created or changed.';
       }
     } catch (error) {
       this.failure(error, 'Saving your application');
@@ -173,7 +176,8 @@ export class ApplicationDraftsComponent implements OnInit, OnDestroy {
         this.id = saved.id;
         this.revision = saved.revision;
         this.title = saved.title;
-        this.notice = 'Progress restored. Review current product options and any validation messages before submitting.';
+        this.notice =
+          'Progress restored. Review current product options and any validation messages before submitting.';
       }
       this.candidate = null;
     } catch (error) {

@@ -1,5 +1,5 @@
 import { SharedModule } from 'app/shared/shared.module';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { UndoApprovalComponent } from './undo-approval.component';
 
@@ -12,9 +12,8 @@ describe('UndoApprovalComponent', () => {
       imports: [SharedModule],
       errorOnUnknownElements: true,
       errorOnUnknownProperties: true,
-      declarations: [ UndoApprovalComponent ]
-    })
-    .compileComponents();
+      declarations: [UndoApprovalComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

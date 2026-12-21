@@ -125,7 +125,9 @@ describe('Loan overview balances and lifecycle', () => {
     expect(cards[3].textContent).toContain('₦12.00');
     expect(page.querySelectorAll('tbody tr').length).toBe(5);
     expect(page.querySelector('.total-row').textContent).toContain('₦937.00');
-    expect(Array.from(page.querySelectorAll('mifosx-bancro-icon')).every((icon) => !!icon.querySelector('svg use'))).toBe(true);
+    expect(
+      Array.from(page.querySelectorAll('mifosx-bancro-icon')).every((icon) => !!icon.querySelector('svg use')),
+    ).toBe(true);
   });
   it('formats repayments as a count and shows expected and actual dates', () => {
     const text = fixture.nativeElement.querySelector('.performance-bar').textContent;

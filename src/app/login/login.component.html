@@ -2,38 +2,42 @@
   <section class="access-main" aria-label="Bancro secure access">
     <header class="access-brand">
       <img src="assets/images/brand/bancro-wordmark.svg" alt="Bancro" /><span
-        ><mifosx-bancro-icon icon="lock" aria-hidden="true"></mifosx-bancro-icon> Secure access</span
+      ><mifosx-bancro-icon icon="lock" aria-hidden="true"></mifosx-bancro-icon> Secure access</span
       >
     </header>
     <div class="access-form">
-      <mifosx-login-form *ngIf="!resetPassword" [awaitingToken]="twoFactorAuthenticationRequired"></mifosx-login-form
-      ><mifosx-reset-password *ngIf="resetPassword"></mifosx-reset-password>
-    </div>
-    <footer class="access-footer">
-      <mifosx-bancro-icon icon="lock" aria-hidden="true"></mifosx-bancro-icon><span>Your banking workspace. Powered By AppQuest Solutions.</span>
-    </footer>
-  </section>
-  <aside class="access-story" aria-label="Connected banking">
-    <p class="story-eyebrow">A CLEARER WAY TO BANK</p>
-    <h2>Every customer.<br />Every operation.<br /><span>Connected.</span></h2>
-    <p class="story-description">One workspace for the people, payments and everyday decisions behind your bank.</p>
-    <div class="story-stack" aria-hidden="true">
-      <div class="story-card story-blue">
-        <span><mifosx-bancro-icon icon="users"></mifosx-bancro-icon></span>
-        <div><strong>Customer banking</strong><small>A complete customer view</small></div>
-        <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>
+      @if (!resetPassword) {
+        <mifosx-login-form [awaitingToken]="twoFactorAuthenticationRequired"></mifosx-login-form
+          >
+          }@if (resetPassword) {
+          <mifosx-reset-password></mifosx-reset-password>
+        }
       </div>
-      <div class="story-card story-pink">
-        <span><mifosx-bancro-icon icon="money-check"></mifosx-bancro-icon></span>
-        <div><strong>Payments &amp; settlement</strong><small>Every movement, easier to follow</small></div>
-        <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>
+      <footer class="access-footer">
+        <mifosx-bancro-icon icon="lock" aria-hidden="true"></mifosx-bancro-icon><span>Your banking workspace. Powered By AppQuest Solutions.</span>
+      </footer>
+    </section>
+    <aside class="access-story" aria-label="Connected banking">
+      <p class="story-eyebrow">A CLEARER WAY TO BANK</p>
+      <h2>Every customer.<br />Every operation.<br /><span>Connected.</span></h2>
+      <p class="story-description">One workspace for the people, payments and everyday decisions behind your bank.</p>
+      <div class="story-stack" aria-hidden="true">
+        <div class="story-card story-blue">
+          <span><mifosx-bancro-icon icon="users"></mifosx-bancro-icon></span>
+          <div><strong>Customer banking</strong><small>A complete customer view</small></div>
+          <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>
+        </div>
+        <div class="story-card story-pink">
+          <span><mifosx-bancro-icon icon="money-check"></mifosx-bancro-icon></span>
+          <div><strong>Payments &amp; settlement</strong><small>Every movement, easier to follow</small></div>
+          <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>
+        </div>
+        <div class="story-card story-lime">
+          <span><mifosx-bancro-icon icon="university"></mifosx-bancro-icon></span>
+          <div><strong>Branch operations</strong><small>Your day, working together</small></div>
+          <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>
+        </div>
       </div>
-      <div class="story-card story-lime">
-        <span><mifosx-bancro-icon icon="university"></mifosx-bancro-icon></span>
-        <div><strong>Branch operations</strong><small>Your day, working together</small></div>
-        <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>
-      </div>
-    </div>
-    <img class="story-mark" src="assets/images/brand/bancro-mark.svg" alt="" />
-  </aside>
-</div>
+      <img class="story-mark" src="assets/images/brand/bancro-mark.svg" alt="" />
+    </aside>
+  </div>

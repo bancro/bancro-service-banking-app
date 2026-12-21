@@ -6,11 +6,11 @@ import {
   DraftRestoreError,
   firstDraftValue,
   requireCurrentProduct,
-  restoreApplicationForm
+  restoreApplicationForm,
 } from 'app/shared/application-drafts/application-draft-forms';
 import { FixedDepositAccountInterestRateChartStepComponent } from '../fixed-deposit-account-stepper/fixed-deposit-account-interest-rate-chart-step/fixed-deposit-account-interest-rate-chart-step.component';
 /** Angular Imports */
-import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 /** Custom Services */
@@ -31,7 +31,9 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-edit-fixed-deposit-account',
   templateUrl: './edit-fixed-deposit-account.component.html',
-  styleUrls: ['./edit-fixed-deposit-account.component.scss']
+  styleUrls: ['./edit-fixed-deposit-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EditFixedDepositAccountComponent {
   @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
@@ -48,7 +50,8 @@ export class EditFixedDepositAccountComponent {
   @ViewChild(FixedDepositAccountCurrencyStepComponent, { static: true })
   fixedDepositAccountCurrencyStep: FixedDepositAccountCurrencyStepComponent;
   /** Fixed Deposits Account Terms Step */
-  @ViewChild(FixedDepositAccountTermsStepComponent, { static: true }) fixedDepositAccountTermsStep: FixedDepositAccountTermsStepComponent;
+  @ViewChild(FixedDepositAccountTermsStepComponent, { static: true })
+  fixedDepositAccountTermsStep: FixedDepositAccountTermsStepComponent;
   /** Fixed Deposits Account Settings Step */
   @ViewChild(FixedDepositAccountSettingsStepComponent, { static: true })
   fixedDepositAccountSettingsStep: FixedDepositAccountSettingsStepComponent;
@@ -68,23 +71,27 @@ export class EditFixedDepositAccountComponent {
         values: this.fixedDepositAccountTermsForm.getRawValue(),
         currency: this.fixedDepositAccountCurrencyForm.getRawValue(),
         settings: this.fixedDepositAccountSettingsForm.getRawValue(),
-        customRate: this.fixedDepositAccountCustomRateForm.getRawValue()
+        customRate: this.fixedDepositAccountCustomRateForm.getRawValue(),
       },
       charges: this.fixedDepositAccountChargesStep.chargesDataSource,
       collateral: [],
       disbursements: [],
-      datatables: {}
-    }
+      datatables: {},
+    },
   })
   restoreDraft = async (saved: any) => {
-    const fresh: any = await firstDraftValue(this.fixedDepositsService.getFixedDepositsAccountAndTemplate(this.draftScope.entityId));
+    const fresh: any = await firstDraftValue(
+      this.fixedDepositsService.getFixedDepositsAccountAndTemplate(this.draftScope.entityId),
+    );
     if (Number(fresh.status?.id) !== 100) {
       throw new DraftRestoreError('Fixed deposit: this application is no longer pending. Refresh before editing.');
     }
     const state = saved.state;
     requireCurrentProduct(fresh.productOptions, state.details.productId);
     const product: any = state.details.productId
-      ? await firstDraftValue(this.fixedDepositsService.getFixedDepositsAccountTemplate(String(fresh.clientId), state.details.productId))
+      ? await firstDraftValue(
+          this.fixedDepositsService.getFixedDepositsAccountTemplate(String(fresh.clientId), state.details.productId),
+        )
       : null;
     const accounts = await this.fixedDepositsAccountDetailsStep.draftFundingAccounts(product, state.details);
     this.fixedDepositsAccountAndTemplate = fresh;
@@ -127,7 +134,7 @@ export class EditFixedDepositAccountComponent {
     private dateUtils: Dates,
     private fixedDepositsService: FixedDepositsService,
     private settingsService: SettingsService,
-    private changeDetector: ChangeDetectorRef
+    private changeDetector: ChangeDetectorRef,
   ) {
     this.route.data.subscribe((data: { fixedDepositsAccountAndTemplate: any }) => {
       this.fixedDepositsAccountAndTemplate = data.fixedDepositsAccountAndTemplate;
@@ -185,7 +192,7 @@ export class EditFixedDepositAccountComponent {
       ...this.fixedDepositsAccountDetailsStep.fixedDepositAccountDetails,
       ...this.fixedDepositAccountTermsStep.fixedDepositAccountTerms,
       ...this.fixedDepositAccountSettingsStep.fixedDepositAccountSettings,
-      ...this.fixedDepositAccountChargesStep.fixedDepositAccountCharges
+      ...this.fixedDepositAccountChargesStep.fixedDepositAccountCharges,
     };
   }
 
@@ -220,14 +227,15 @@ export class EditFixedDepositAccountComponent {
         chargeId: charge.id,
         amount: charge.amount,
         dueDate: charge.dueDate && this.dateUtils.formatDate(charge.dueDate, dateFormat),
-        feeOnMonthDay: charge.feeOnMonthDay && this.dateUtils.formatDate([2000].concat(charge.feeOnMonthDay), monthDayFormat),
-        feeInterval: charge.feeInterval
+        feeOnMonthDay:
+          charge.feeOnMonthDay && this.dateUtils.formatDate([2000].concat(charge.feeOnMonthDay), monthDayFormat),
+        feeInterval: charge.feeInterval,
       })),
       submittedOnDate: this.dateUtils.formatDate(this.fixedDepositAccount.submittedOnDate, dateFormat),
       charts: [{ chartSlabs: this.fixedDepositsAccountProductTemplate.accountChart.chartSlabs }],
       dateFormat,
       monthDayFormat,
-      locale
+      locale,
     };
     this.isSubmitting = true;
     this.fixedDepositsService

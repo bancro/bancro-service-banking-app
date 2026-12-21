@@ -10,195 +10,204 @@
       routerLink="/checker-inbox-and-tasks/journal-approvals"
       *mifosxHasPermission="'CREATE_JOURNALENTRY_CHECKER'"
       ><mifosx-bancro-icon icon="check-circle"></mifosx-bancro-icon>Pending journal approvals</a
-    >
-    <a class="bc-button bc-button-primary" routerLink="create" *mifosxHasPermission="'CREATE_JOURNALENTRY'"
-      ><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Create journal entry</a
-    >
-  </header>
-  <section class="bc-panel">
-    <header class="bc-panel-heading">
-      <div>
-        <h2>Search journal entries</h2>
-        <p>Apply the filters to search all matching ledger records.</p>
-      </div>
-    </header>
-    <form [formGroup]="form" (ngSubmit)="search()">
-      <div class="journal-filters">
-        <label class="bc-field"
-          ><span>Office</span
-          ><select class="bc-select" formControlName="officeId">
-            <option value="">All offices</option>
-            <option *ngFor="let office of offices" [ngValue]="office.id">{{ office.name }}</option>
-          </select></label
+      >
+      <a class="bc-button bc-button-primary" routerLink="create" *mifosxHasPermission="'CREATE_JOURNALENTRY'"
+        ><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Create journal entry</a
         >
-        <mifosx-gl-account-select
-          label="GL account"
-          placeholder="All accounts — search by code or name"
-          [accounts]="accounts"
-          formControlName="glAccountId"
-        ></mifosx-gl-account-select>
-        <label class="bc-field"
-          ><span>Entry origin</span
-          ><select class="bc-select" formControlName="entryOrigin">
-            <option value="">All entries</option>
-            <option value="manual">Manual entries</option>
-            <option value="system">System entries</option>
-          </select></label
-        >
-        <label class="bc-field"
-          ><span>Transaction ID</span><input class="bc-input" formControlName="transactionId"
-        /></label>
-        <label class="bc-field"
-          ><span>Transaction date from</span
-          ><input class="bc-input" type="date" formControlName="fromDate" min="2000-01-01" [max]="maxDate" /></label
-        ><label class="bc-field"
-          ><span>Transaction date to</span
-          ><input class="bc-input" type="date" formControlName="toDate" min="2000-01-01" [max]="maxDate" /></label
-        ><label class="bc-field"
-          ><span>Submitted from</span
-          ><input
-            class="bc-input"
-            type="date"
-            formControlName="submittedOnDateFrom"
-            min="2000-01-01"
-            [max]="maxSubmittedDate" /></label
-        ><label class="bc-field"
-          ><span>Submitted to</span
-          ><input
-            class="bc-input"
-            type="date"
-            formControlName="submittedOnDateTo"
-            min="2000-01-01"
-            [max]="maxSubmittedDate"
-        /></label>
-      </div>
-      <footer class="journal-filter-footer">
-        <button type="button" class="bc-button bc-button-secondary" (click)="reset()">
-          <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Reset</button
-        ><button class="bc-button bc-button-primary" type="submit" [disabled]="loading">
-          <mifosx-bancro-icon icon="search"></mifosx-bancro-icon>{{ loading ? "Searching…" : "Search" }}
-        </button>
-      </footer>
-    </form>
-  </section>
-  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
-  <section class="bc-panel" [attr.aria-busy]="loading">
-    <header class="bc-panel-heading">
-      <div>
-        <h2>Ledger postings</h2>
-        <p>{{ total }} matching records across all pages</p>
-      </div>
-    </header>
-    <div class="journal-table-scroll">
-      <table class="bc-table">
-        <thead>
-          <tr>
-            <th>
-              <button class="journal-sort" type="button" (click)="sort('id')" [disabled]="loading">
-                Entry / transaction<mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>
-              </button>
-            </th>
-            <th>
-              <button class="journal-sort" type="button" (click)="sort('transactionDate')" [disabled]="loading">
-                Transaction date<mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>
-              </button>
-            </th>
-            <th>Office</th>
-            <th>
-              <button class="journal-sort" type="button" (click)="sort('glAccountCode')" [disabled]="loading">
-                GL account<mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>
-              </button>
-            </th>
-            <th>Submitted / user</th>
-            <th>Currency</th>
-            <th>
-              <button class="journal-sort" type="button" (click)="sort('amount')" [disabled]="loading">
-                Debit<mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>
-              </button>
-            </th>
-            <th>
-              <button class="journal-sort" type="button" (click)="sort('amount')" [disabled]="loading">
-                Credit<mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>
-              </button>
-            </th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let row of rows">
-            <td>
-              <strong>#{{ row.id }}</strong
-              ><small>{{ row.transactionId }}</small>
-            </td>
-            <td>{{ date(row.transactionDate) || "—" }}</td>
-            <td>{{ row.officeName }}</td>
-            <td>
-              <strong>{{ row.glAccountCode }} · {{ row.glAccountName }}</strong
-              ><small>{{ row.glAccountType?.value }} · {{ row.manualEntry ? "Manual" : "System" }}</small>
-            </td>
-            <td>
-              {{ row.submittedOnDate | datetimeFormat }}<small>{{ row.createdByUserName || "—" }}</small>
-            </td>
-            <td>{{ row.currency?.code }}</td>
-            <td class="journal-amount">{{ row.entryType?.value === "DEBIT" ? (row.amount | formatNumber) : "—" }}</td>
-            <td class="journal-amount">{{ row.entryType?.value === "CREDIT" ? (row.amount | formatNumber) : "—" }}</td>
-            <td>
-              <a
-                *ngIf="row.transactionId"
-                class="bc-button bc-button-secondary"
-                [routerLink]="['transactions/view', row.transactionId]"
-                [attr.aria-label]="'View transaction ' + row.transactionId"
-                ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon
-              ></a>
-            </td>
-          </tr>
-          <tr *ngIf="!rows.length">
-            <td colspan="9" class="journal-empty">
-              {{
-                loading
-                  ? "Loading journal entries…"
-                  : error
-                  ? "Results unavailable."
-                  : "No journal entries match these filters."
-              }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <footer class="journal-footer">
-      <span>{{ start }}–{{ end }} of {{ total }} entries</span>
-      <div class="bc-actions">
-        <label
-          >Rows per page
-          <select
-            class="bc-select"
-            aria-label="Rows per page"
-            [value]="pageSize"
-            [disabled]="loading"
-            (change)="changePageSize($event.target.value)"
-          >
-            <option>10</option>
-            <option>25</option>
-            <option>50</option>
-            <option>100</option>
-          </select></label
-        ><button
-          class="bc-button bc-button-secondary"
-          aria-label="Previous page"
-          [disabled]="loading || page === 0"
-          (click)="previous()"
-        >
-          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
-        ><button
-          class="bc-button bc-button-secondary"
-          aria-label="Next page"
-          [disabled]="loading || end >= total"
-          (click)="next()"
-        >
-          <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
-        </button>
-      </div>
-    </footer>
-  </section>
-</section>
+      </header>
+      <section class="bc-panel">
+        <header class="bc-panel-heading">
+          <div>
+            <h2>Search journal entries</h2>
+            <p>Apply the filters to search all matching ledger records.</p>
+          </div>
+        </header>
+        <form [formGroup]="form" (ngSubmit)="search()">
+          <div class="journal-filters">
+            <label class="bc-field"
+              ><span>Office</span
+              ><select class="bc-select" formControlName="officeId">
+              <option value="">All offices</option>
+              @for (office of offices; track office) {
+                <option [ngValue]="office.id">{{ office.name }}</option>
+              }
+            </select></label
+            >
+            <mifosx-gl-account-select
+              label="GL account"
+              placeholder="All accounts — search by code or name"
+              [accounts]="accounts"
+              formControlName="glAccountId"
+            ></mifosx-gl-account-select>
+            <label class="bc-field"
+              ><span>Entry origin</span
+              ><select class="bc-select" formControlName="entryOrigin">
+              <option value="">All entries</option>
+              <option value="manual">Manual entries</option>
+              <option value="system">System entries</option>
+            </select></label
+            >
+            <label class="bc-field"
+              ><span>Transaction ID</span><input class="bc-input" formControlName="transactionId"
+            /></label>
+            <label class="bc-field"
+              ><span>Transaction date from</span
+              ><input class="bc-input" type="date" formControlName="fromDate" min="2000-01-01" [max]="maxDate" /></label
+              ><label class="bc-field"
+              ><span>Transaction date to</span
+              ><input class="bc-input" type="date" formControlName="toDate" min="2000-01-01" [max]="maxDate" /></label
+              ><label class="bc-field"
+              ><span>Submitted from</span
+              ><input
+              class="bc-input"
+              type="date"
+              formControlName="submittedOnDateFrom"
+              min="2000-01-01"
+              [max]="maxSubmittedDate" /></label
+              ><label class="bc-field"
+              ><span>Submitted to</span
+              ><input
+              class="bc-input"
+              type="date"
+              formControlName="submittedOnDateTo"
+              min="2000-01-01"
+              [max]="maxSubmittedDate"
+            /></label>
+          </div>
+          <footer class="journal-filter-footer">
+            <button type="button" class="bc-button bc-button-secondary" (click)="reset()">
+              <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Reset</button
+              ><button class="bc-button bc-button-primary" type="submit" [disabled]="loading">
+              <mifosx-bancro-icon icon="search"></mifosx-bancro-icon>{{ loading ? "Searching…" : "Search" }}
+            </button>
+          </footer>
+        </form>
+      </section>
+      @if (error) {
+        <p class="bc-alert" role="alert">{{ error }}</p>
+      }
+      <section class="bc-panel" [attr.aria-busy]="loading">
+        <header class="bc-panel-heading">
+          <div>
+            <h2>Ledger postings</h2>
+            <p>{{ total }} matching records across all pages</p>
+          </div>
+        </header>
+        <div class="journal-table-scroll">
+          <table class="bc-table">
+            <thead>
+              <tr>
+                <th>
+                  <button class="journal-sort" type="button" (click)="sort('id')" [disabled]="loading">
+                    Entry / transaction<mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>
+                  </button>
+                </th>
+                <th>
+                  <button class="journal-sort" type="button" (click)="sort('transactionDate')" [disabled]="loading">
+                    Transaction date<mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>
+                  </button>
+                </th>
+                <th>Office</th>
+                <th>
+                  <button class="journal-sort" type="button" (click)="sort('glAccountCode')" [disabled]="loading">
+                    GL account<mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>
+                  </button>
+                </th>
+                <th>Submitted / user</th>
+                <th>Currency</th>
+                <th>
+                  <button class="journal-sort" type="button" (click)="sort('amount')" [disabled]="loading">
+                    Debit<mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>
+                  </button>
+                </th>
+                <th>
+                  <button class="journal-sort" type="button" (click)="sort('amount')" [disabled]="loading">
+                    Credit<mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>
+                  </button>
+                </th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rows; track row) {
+                <tr>
+                  <td>
+                    <strong>#{{ row.id }}</strong
+                      ><small>{{ row.transactionId }}</small>
+                    </td>
+                    <td>{{ date(row.transactionDate) || "—" }}</td>
+                    <td>{{ row.officeName }}</td>
+                    <td>
+                      <strong>{{ row.glAccountCode }} · {{ row.glAccountName }}</strong
+                        ><small>{{ row.glAccountType?.value }} · {{ row.manualEntry ? "Manual" : "System" }}</small>
+                      </td>
+                      <td>
+                        {{ row.submittedOnDate | datetimeFormat }}<small>{{ row.createdByUserName || "—" }}</small>
+                      </td>
+                      <td>{{ row.currency?.code }}</td>
+                      <td class="journal-amount">{{ row.entryType?.value === "DEBIT" ? (row.amount | formatNumber) : "—" }}</td>
+                      <td class="journal-amount">{{ row.entryType?.value === "CREDIT" ? (row.amount | formatNumber) : "—" }}</td>
+                      <td>
+                        @if (row.transactionId) {
+                          <a
+                            class="bc-button bc-button-secondary"
+                            [routerLink]="['transactions/view', row.transactionId]"
+                            [attr.aria-label]="'View transaction ' + row.transactionId"
+                            ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon
+                          ></a>
+                        }
+                      </td>
+                    </tr>
+                  }
+                  @if (!rows.length) {
+                    <tr>
+                      <td colspan="9" class="journal-empty">
+                        {{
+                        loading
+                        ? "Loading journal entries…"
+                        : error
+                        ? "Results unavailable."
+                        : "No journal entries match these filters."
+                        }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <footer class="journal-footer">
+              <span>{{ start }}–{{ end }} of {{ total }} entries</span>
+              <div class="bc-actions">
+                <label
+                  >Rows per page
+                  <select
+                    class="bc-select"
+                    aria-label="Rows per page"
+                    [value]="pageSize"
+                    [disabled]="loading"
+                    (change)="changePageSize($event.target.value)"
+                    >
+                    <option>10</option>
+                    <option>25</option>
+                    <option>50</option>
+                    <option>100</option>
+                  </select></label
+                  ><button
+                  class="bc-button bc-button-secondary"
+                  aria-label="Previous page"
+                  [disabled]="loading || page === 0"
+                  (click)="previous()"
+                  >
+                  <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
+                  ><button
+                  class="bc-button bc-button-secondary"
+                  aria-label="Next page"
+                  [disabled]="loading || end >= total"
+                  (click)="next()"
+                  >
+                  <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+                </button>
+              </div>
+            </footer>
+          </section>
+        </section>

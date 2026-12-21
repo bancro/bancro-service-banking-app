@@ -1,6 +1,6 @@
 import { readRecentPages } from '../../utils/recent-pages';
 /** Angular Imports */
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -23,6 +23,8 @@ import { frequentActivities } from './frequent-activities';
   selector: 'mifosx-sidenav',
   templateUrl: './sidenav.component.html',
   styleUrls: ['./sidenav.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class SidenavComponent implements OnInit, OnDestroy {
   /** True if sidenav is in collapsed state. */

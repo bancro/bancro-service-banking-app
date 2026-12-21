@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ViewTemplateComponent } from './view-template.component';
 
@@ -8,9 +8,8 @@ describe('ViewTemplateComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ViewTemplateComponent ]
-    })
-    .compileComponents();
+      declarations: [ViewTemplateComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

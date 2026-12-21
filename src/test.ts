@@ -3,12 +3,12 @@
  * This file is required by karma.conf.js and loads recursively all the .spec and framework files.
  */
 
-import 'zone.js/dist/zone-testing';
+import 'zone.js/testing';
 import { getTestBed, TestBed } from '@angular/core/testing';
 import { CdkStepper } from '@angular/cdk/stepper';
-import { EventEmitter, QueryList } from '@angular/core';
+import { EventEmitter, QueryList, provideZoneChangeDetection } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { FormsModule, ReactiveFormsModule, FormBuilder, UntypedFormBuilder } from '@angular/forms';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -22,39 +22,56 @@ import { AccountsFilterPipe } from './app/pipes/accounts-filter.pipe';
 import { AuthenticationService } from './app/core/authentication/authentication.service';
 import { AuthenticationInterceptor } from './app/core/authentication/authentication.interceptor';
 import { ProgressBarService } from './app/core/progress-bar/progress-bar.service';
-import {
-  BrowserDynamicTestingModule,
-  platformBrowserDynamicTesting
-} from '@angular/platform-browser-dynamic/testing';
-
-declare const require: any;
+import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@angular/platform-browser-dynamic/testing';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 
 // First, initialize the Angular testing environment.
-getTestBed().initTestEnvironment(
-  BrowserDynamicTestingModule,
-  platformBrowserDynamicTesting()
-);
+getTestBed().initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting());
 // Supply the application's normal framework dependencies to isolated component fixtures.
 // Individual suites can override providers/data; templates and lifecycle hooks still execute.
 beforeEach(() => {
   TestBed.configureTestingModule({
-    imports: [FormsModule, ReactiveFormsModule, HttpClientTestingModule, RouterTestingModule,
-      NoopAnimationsModule, MaterialModule, IconsModule, PipesModule, TranslateModule.forRoot()],
-    providers: [DatePipe, DecimalPipe, FormBuilder, UntypedFormBuilder, AccountsFilterPipe,
-      AuthenticationService, AuthenticationInterceptor, ProgressBarService,
-      { provide: CdkStepper, useFactory: () => ({
-        next: jasmine.createSpy('stepper.next'), previous: jasmine.createSpy('stepper.previous'),
-        selectedIndex: 0, steps: new QueryList(), selectionChange: new EventEmitter()
-      }) },
+    imports: [
+      FormsModule,
+      ReactiveFormsModule,
+      RouterTestingModule,
+      NoopAnimationsModule,
+      MaterialModule,
+      IconsModule,
+      PipesModule,
+      TranslateModule.forRoot(),
+    ],
+    providers: [
+      provideZoneChangeDetection(),
+      DatePipe,
+      DecimalPipe,
+      FormBuilder,
+      UntypedFormBuilder,
+      AccountsFilterPipe,
+      AuthenticationService,
+      AuthenticationInterceptor,
+      ProgressBarService,
+      {
+        provide: CdkStepper,
+        useFactory: () => ({
+          next: jasmine.createSpy('stepper.next'),
+          previous: jasmine.createSpy('stepper.previous'),
+          selectedIndex: 0,
+          steps: new QueryList(),
+          selectionChange: new EventEmitter(),
+        }),
+      },
       { provide: MAT_DIALOG_DATA, useFactory: () => ({}) },
-      { provide: MatDialogRef, useFactory: () => ({
-        close: jasmine.createSpy('dialog.close'), updateSize: jasmine.createSpy('dialog.updateSize'),
-        afterClosed: () => of(undefined)
-      }) }]
+      {
+        provide: MatDialogRef,
+        useFactory: () => ({
+          close: jasmine.createSpy('dialog.close'),
+          updateSize: jasmine.createSpy('dialog.updateSize'),
+          afterClosed: () => of(undefined),
+        }),
+      },
+      provideHttpClient(withXhr(), withInterceptorsFromDi()),
+      provideHttpClientTesting(),
+    ],
   });
 });
-
-// Then we find all the tests.
-const context = require.context('./', true, /\.spec\.ts$/);
-// And load the modules.
-context.keys().map(context);

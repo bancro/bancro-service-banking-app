@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -14,10 +14,11 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-undo-client-rejection',
   templateUrl: './undo-client-rejection.component.html',
-  styleUrls: ['./undo-client-rejection.component.scss']
+  styleUrls: ['./undo-client-rejection.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class UndoClientRejectionComponent implements OnInit {
-
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum date allowed. */
@@ -34,12 +35,14 @@ export class UndoClientRejectionComponent implements OnInit {
    * @param {ActivatedRoute} route Activated Route
    * @param {Router} router Router
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private clientsService: ClientsService,
-              private dateUtils: Dates,
-              private route: ActivatedRoute,
-              private router: Router,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private clientsService: ClientsService,
+    private dateUtils: Dates,
+    private route: ActivatedRoute,
+    private router: Router,
+    private settingsService: SettingsService,
+  ) {
     this.clientId = this.route.parent.snapshot.params['clientId'];
   }
 
@@ -56,7 +59,7 @@ export class UndoClientRejectionComponent implements OnInit {
    */
   createUndoClientRejectionForm() {
     this.undoClientRejectionForm = this.formBuilder.group({
-      'reopenedDate': ['', Validators.required]
+      reopenedDate: ['', Validators.required],
     });
   }
 
@@ -75,11 +78,10 @@ export class UndoClientRejectionComponent implements OnInit {
     const data = {
       ...undoClientRejectionFormData,
       dateFormat,
-      locale
+      locale,
     };
     this.clientsService.executeClientCommand(this.clientId, 'undoRejection', data).subscribe(() => {
       this.router.navigate(['../../'], { relativeTo: this.route });
     });
   }
-
 }

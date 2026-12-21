@@ -1,4 +1,4 @@
-import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { confirmPasswordValidator } from 'app/login/reset-password/confirm-password.validator';
@@ -6,6 +6,8 @@ import { confirmPasswordValidator } from 'app/login/reset-password/confirm-passw
   selector: 'mifosx-change-password-dialog',
   templateUrl: './change-password-dialog.component.html',
   styleUrls: ['./change-password-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ChangePasswordDialogComponent implements OnInit, OnDestroy {
   changePasswordForm: UntypedFormGroup;

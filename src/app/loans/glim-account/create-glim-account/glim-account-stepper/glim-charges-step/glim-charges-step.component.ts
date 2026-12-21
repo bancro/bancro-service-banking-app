@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnChanges } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTableDataSource } from '@angular/material/table';
@@ -11,10 +11,11 @@ import { InputBase } from 'app/shared/form-dialog/formfield/model/input-base';
 @Component({
   selector: 'mifosx-glim-charges-step',
   templateUrl: './glim-charges-step.component.html',
-  styleUrls: ['./glim-charges-step.component.scss']
+  styleUrls: ['./glim-charges-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class GlimChargesStepComponent implements OnInit, OnChanges {
-
   /** Savings Account Product Template */
   @Input() loansAccountProductTemplate: any;
   /** Savings Account Template */
@@ -33,7 +34,15 @@ export class GlimChargesStepComponent implements OnInit, OnChanges {
   /** For Edit Savings Account Form */
   isChargesPatched = false;
   /** Display columns for charges table */
-  displayedColumns: string[] = ['name', 'chargeCalculationType', 'amount', 'chargeTimeType', 'date', 'repaymentsEvery', 'action'];
+  displayedColumns: string[] = [
+    'name',
+    'chargeCalculationType',
+    'amount',
+    'chargeTimeType',
+    'date',
+    'repaymentsEvery',
+    'action',
+  ];
   /** Table Data Source */
   dataSource: any;
   /** Check for select all the Clients List */
@@ -46,18 +55,20 @@ export class GlimChargesStepComponent implements OnInit, OnChanges {
   /**
    * @param {MatDialog} dialog Mat Dialog
    */
-  constructor(public dialog: MatDialog,
-              private dateUtils: Dates) {}
+  constructor(
+    public dialog: MatDialog,
+    private dateUtils: Dates,
+  ) {}
 
-   ngOnInit() {
+  ngOnInit() {
     this.dataSource = new MatTableDataSource<any>(this.activeClientMembers);
-   }
+  }
 
-   ngOnChanges() {
+  ngOnChanges() {
     if (this.loansAccountProductTemplate) {
       this.chargeData = this.loansAccountProductTemplate.chargeOptions;
     }
-   }
+  }
 
   /**
    * Adds the charge to charges table
@@ -80,13 +91,13 @@ export class GlimChargesStepComponent implements OnInit, OnChanges {
         label: 'Amount',
         value: charge.amount,
         type: 'number',
-        required: false
+        required: false,
       }),
     ];
     const data = {
       title: 'Edit Charge Amount',
       layout: { addButtonText: 'Confirm' },
-      formfields: formfields
+      formfields: formfields,
     };
     const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
@@ -110,13 +121,13 @@ export class GlimChargesStepComponent implements OnInit, OnChanges {
         label: 'Date',
         value: charge.dueDate || charge.feeOnMonthDay || '',
         type: 'datetime-local',
-        required: false
+        required: false,
       }),
     ];
     const data = {
       title: 'Edit Charge Date',
       layout: { addButtonText: 'Confirm' },
-      formfields: formfields
+      formfields: formfields,
     };
     const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
@@ -127,11 +138,11 @@ export class GlimChargesStepComponent implements OnInit, OnChanges {
         switch (charge.chargeTimeType.value) {
           case 'Specified due date':
           case 'Weekly Fee':
-          newCharge = { ...charge, dueDate: date };
-          break;
+            newCharge = { ...charge, dueDate: date };
+            break;
           case 'Annual Fee':
-          newCharge = { ...charge, feeOnMonthDay: date };
-          break;
+            newCharge = { ...charge, feeOnMonthDay: date };
+            break;
         }
         this.chargesDataSource.splice(this.chargesDataSource.indexOf(charge), 1, newCharge);
         this.chargesDataSource = this.chargesDataSource.concat([]);
@@ -151,13 +162,13 @@ export class GlimChargesStepComponent implements OnInit, OnChanges {
         label: 'Fee Interval',
         value: charge.feeInterval,
         type: 'text',
-        required: false
+        required: false,
       }),
     ];
     const data = {
       title: 'Edit Charge Fee Interval',
       layout: { addButtonText: 'Confirm' },
-      formfields: formfields
+      formfields: formfields,
     };
     const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
@@ -188,7 +199,7 @@ export class GlimChargesStepComponent implements OnInit, OnChanges {
   }
 
   get selectedClientMembers() {
-    return { selectedMembers: this.activeClientMembers.filter( (item: any) => item.selected ) };
+    return { selectedMembers: this.activeClientMembers.filter((item: any) => item.selected) };
   }
 
   /** Toggle all checks */
@@ -201,7 +212,7 @@ export class GlimChargesStepComponent implements OnInit, OnChanges {
   /** Check if all the checks are selected */
   toggleSelect() {
     const len = this.activeClientMembers.length;
-    this.selectAllItems = len === 0 ? false : this.activeClientMembers.filter( (item: any) => item.selected ).length === len;
+    this.selectAllItems =
+      len === 0 ? false : this.activeClientMembers.filter((item: any) => item.selected).length === len;
   }
-
 }

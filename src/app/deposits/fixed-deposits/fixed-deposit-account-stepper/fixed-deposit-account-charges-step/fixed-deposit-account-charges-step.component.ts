@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Input, OnChanges } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -19,10 +19,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-fixed-deposit-account-charges-step',
   templateUrl: './fixed-deposit-account-charges-step.component.html',
-  styleUrls: ['./fixed-deposit-account-charges-step.component.scss']
+  styleUrls: ['./fixed-deposit-account-charges-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FixedDepositAccountChargesStepComponent implements OnInit, OnChanges {
-
   /** Fixed deposits account template */
   @Input() fixedDepositsAccountTemplate: any;
   /** Fixed deposits account and product template */
@@ -37,7 +38,15 @@ export class FixedDepositAccountChargesStepComponent implements OnInit, OnChange
   /** Charges Data Source */
   chargesDataSource: {}[] = [];
   /** Charges table columns */
-  displayedColumns: string[] = ['name', 'chargeCalculationType', 'amount', 'chargeTimeType', 'date', 'repaymentsEvery', 'action'];
+  displayedColumns: string[] = [
+    'name',
+    'chargeCalculationType',
+    'amount',
+    'chargeTimeType',
+    'date',
+    'repaymentsEvery',
+    'action',
+  ];
   /** For Edit Fixed Deposits Account Form */
   isChargesPatched = false;
   /** Component is pristine if there has been no changes by user interaction */
@@ -48,14 +57,17 @@ export class FixedDepositAccountChargesStepComponent implements OnInit, OnChange
    * @param {Dates} dateUtils Date Utils
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(public dialog: MatDialog,
-              private dateUtils: Dates,
-              private settingsService: SettingsService) { }
+  constructor(
+    public dialog: MatDialog,
+    private dateUtils: Dates,
+    private settingsService: SettingsService,
+  ) {}
 
   ngOnInit() {
     this.currencyCode.valueChanges.subscribe(() => {
       if (!this.isChargesPatched && this.fixedDepositsAccountTemplate.charges) {
-        this.chargesDataSource = this.fixedDepositsAccountTemplate.charges.map((charge: any) => ({...charge, id: charge.chargeId})) || [];
+        this.chargesDataSource =
+          this.fixedDepositsAccountTemplate.charges.map((charge: any) => ({ ...charge, id: charge.chargeId })) || [];
         this.isChargesPatched = true;
       } else {
         this.chargesDataSource = [];
@@ -67,7 +79,7 @@ export class FixedDepositAccountChargesStepComponent implements OnInit, OnChange
     if (this.fixedDepositsAccountProductTemplate) {
       this.chargeData = this.fixedDepositsAccountProductTemplate.chargeOptions;
     }
-   }
+  }
 
   /**
    * Add a charge
@@ -89,13 +101,13 @@ export class FixedDepositAccountChargesStepComponent implements OnInit, OnChange
         label: 'Amount',
         value: charge.amount,
         type: 'number',
-        required: false
+        required: false,
       }),
     ];
     const data = {
       title: 'Edit Charge Amount',
       layout: { addButtonText: 'Confirm' },
-      formfields: formfields
+      formfields: formfields,
     };
     const editChargeAmountDialogRef = this.dialog.open(FormDialogComponent, { data });
     editChargeAmountDialogRef.afterClosed().subscribe((response: any) => {
@@ -119,13 +131,13 @@ export class FixedDepositAccountChargesStepComponent implements OnInit, OnChange
         label: 'Date',
         value: charge.dueDate || charge.feeOnMonthDay || '',
         type: 'datetime-local',
-        required: false
+        required: false,
       }),
     ];
     const data = {
       title: 'Edit Charge Date',
       layout: { addButtonText: 'Confirm' },
-      formfields: formfields
+      formfields: formfields,
     };
     const editChargeDateDialogRef = this.dialog.open(FormDialogComponent, { data });
     editChargeDateDialogRef.afterClosed().subscribe((response: any) => {
@@ -160,13 +172,13 @@ export class FixedDepositAccountChargesStepComponent implements OnInit, OnChange
         label: 'Fee Interval',
         value: charge.feeInterval,
         type: 'text',
-        required: false
+        required: false,
       }),
     ];
     const data = {
       title: 'Edit Charge Fee Interval',
       layout: { addButtonText: 'Confirm' },
-      formfields: formfields
+      formfields: formfields,
     };
     const editChargeFeeIntervalDialogRef = this.dialog.open(FormDialogComponent, { data });
     editChargeFeeIntervalDialogRef.afterClosed().subscribe((response: any) => {
@@ -195,5 +207,4 @@ export class FixedDepositAccountChargesStepComponent implements OnInit, OnChange
   get fixedDepositAccountCharges() {
     return { charges: this.chargesDataSource };
   }
-
 }

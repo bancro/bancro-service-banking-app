@@ -15,14 +15,13 @@ import { ChartData } from './common-models/chart-data.model';
  * Reports service.
  */
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ReportsService {
-
   /**
    * @param {HttpClient} http Http Client to send requests.
    */
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
   /**
    * @returns {Observable<any>} Reports data
@@ -58,9 +57,7 @@ export class ReportsService {
    * @returns {Observable<any>} Mix Report
    */
   getMixReport(dates: any): Observable<any> {
-    const httpParams = new HttpParams()
-      .set('startDate', dates.startDate)
-      .set('endDate', dates.endDate);
+    const httpParams = new HttpParams().set('startDate', dates.startDate).set('endDate', dates.endDate);
     return this.http.get('/mixreport', { params: httpParams, responseType: 'text' });
   }
 
@@ -69,11 +66,10 @@ export class ReportsService {
    * @returns {Observable<ReportParameter[]>}
    */
   getReportParams(reportName: string): Observable<ReportParameter[]> {
-    const httpParams = new HttpParams()
-      .set('R_reportListing', reportName)
-      .set('parameterType', 'true');
-    return this.http.get(`/runreports/FullParameterList`, {params: httpParams})
-           .pipe(map((response: any) => response.data.map((entry: any) => new ReportParameter(entry.row)) ));
+    const httpParams = new HttpParams().set('R_reportListing', reportName).set('parameterType', 'true');
+    return this.http
+      .get(`/runreports/FullParameterList`, { params: httpParams })
+      .pipe(map((response: any) => response.data.map((entry: any) => new ReportParameter(entry.row))));
   }
 
   /**
@@ -82,14 +78,16 @@ export class ReportsService {
    */
   getSelectOptions(inputString: string, dependencies: Record<string, any> = {}): Observable<SelectOption[]> {
     let httpParams = new HttpParams().set('parameterType', 'true');
-    Object.entries(dependencies).forEach(([key, value]) => httpParams = httpParams.set(key, String(value)));
-    return this.http.get(`/runreports/${encodeURIComponent(inputString)}`, {params: httpParams})
-        .pipe(map((response: any) => {
-          const codeIndex = (response.columnHeaders || []).findIndex((column: any) => column.columnName === 'glCode');
-          return response.data.map((entry: any) => new SelectOption(entry.row, codeIndex < 0 ? undefined : entry.row[codeIndex]));
-        }));
+    Object.entries(dependencies).forEach(([key, value]) => (httpParams = httpParams.set(key, String(value))));
+    return this.http.get(`/runreports/${encodeURIComponent(inputString)}`, { params: httpParams }).pipe(
+      map((response: any) => {
+        const codeIndex = (response.columnHeaders || []).findIndex((column: any) => column.columnName === 'glCode');
+        return response.data.map(
+          (entry: any) => new SelectOption(entry.row, codeIndex < 0 ? undefined : entry.row[codeIndex]),
+        );
+      }),
+    );
   }
-
 
   /**
    * Run Report Data for Table and SMS.
@@ -102,7 +100,7 @@ export class ReportsService {
     for (const [key, value] of Object.entries(formData)) {
       httpParams = httpParams.set(key, value);
     }
-    return this.http.get(`/runreports/${encodeURIComponent(reportName)}`, {params: httpParams});
+    return this.http.get(`/runreports/${encodeURIComponent(reportName)}`, { params: httpParams });
   }
 
   getPagedReportData(reportName: string, formData: object, offset: number, limit: number): Observable<any> {
@@ -132,9 +130,8 @@ export class ReportsService {
     for (const [key, value] of Object.entries(formData)) {
       httpParams = httpParams.set(key, value);
     }
-    return this.http.get(`/runreports/${reportName}`, {params: httpParams})
-    .pipe(map((response: any) => new ChartData(response)));
+    return this.http
+      .get(`/runreports/${reportName}`, { params: httpParams })
+      .pipe(map((response: any) => new ChartData(response)));
   }
-
-
 }

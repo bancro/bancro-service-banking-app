@@ -1,5 +1,13 @@
 /** Angular Imports */
-import { Component, OnInit, TemplateRef, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  TemplateRef,
+  ElementRef,
+  ViewChild,
+  AfterViewInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
@@ -28,6 +36,8 @@ import { CustomParametersPopoverComponent } from './custom-parameters-popover/cu
   selector: 'mifosx-manage-scheduler-jobs',
   templateUrl: './manage-scheduler-jobs.component.html',
   styleUrls: ['./manage-scheduler-jobs.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ManageSchedulerJobsComponent implements OnInit, AfterViewInit {
   /** Jobs data. */

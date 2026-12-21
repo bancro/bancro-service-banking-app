@@ -9,13 +9,22 @@ import { CreateRuleComponent } from './create-rule.component';
 describe('Sheet findings: rendered tag accounting rule', () => {
   it('enables Save after switching fixed credit to valid tags', async () => {
     await TestBed.configureTestingModule({
-      imports: [SharedModule], declarations: [CreateRuleComponent],
+      imports: [SharedModule],
+      declarations: [CreateRuleComponent],
       providers: [
-        { provide: ActivatedRoute, useValue: { data: of({ accountingRulesTemplate: {
-          allowedOffices: [{ id: 1, name: 'Head Office' }],
-          allowedAccounts: [{ id: 7, glCode: 'EXP0039', name: 'Expense' }],
-          allowedDebitTagOptions: [], allowedCreditTagOptions: [{ id: 4, name: 'Bank Accounts' }],
-        } }) } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              accountingRulesTemplate: {
+                allowedOffices: [{ id: 1, name: 'Head Office' }],
+                allowedAccounts: [{ id: 7, glCode: 'EXP0039', name: 'Expense' }],
+                allowedDebitTagOptions: [],
+                allowedCreditTagOptions: [{ id: 4, name: 'Bank Accounts' }],
+              },
+            }),
+          },
+        },
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
         { provide: AccountingService, useValue: {} },
       ],
@@ -30,8 +39,11 @@ describe('Sheet findings: rendered tag accounting rule', () => {
     tag.click();
     f.detectChanges();
     expect(c.accountingRuleForm.get('creditTags').value).toEqual([4]);
-    expect(c.accountingRuleForm.valid).withContext(JSON.stringify(
-      Object.entries(c.accountingRuleForm.controls).map(([key, value]) => [key, value.errors]))).toBe(true);
+    expect(c.accountingRuleForm.valid)
+      .withContext(
+        JSON.stringify(Object.entries(c.accountingRuleForm.controls).map(([key, value]) => [key, value.errors])),
+      )
+      .toBe(true);
     expect(f.nativeElement.querySelector('button[type=submit]').disabled).toBe(false);
     c.accountingRuleForm.get('creditRuleType').setValue('fixedAccount');
     f.detectChanges();

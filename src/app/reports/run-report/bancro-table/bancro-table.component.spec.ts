@@ -11,14 +11,18 @@ describe('BancroReportTableComponent export recovery', () => {
 
   beforeEach(waitForAsync(() => {
     reports = {
-      getPagedReportData: jasmine.createSpy('getPagedReportData').and.returnValue(of({
-        data: [{ row: ['Sample customer'] }], totalFilteredRecords: 350,
-        columnHeaders: [{ columnName: 'Name', columnDisplayType: 'VARCHAR' }]
-      })),
-      exportReport: jasmine.createSpy('exportReport').and.returnValue(throwError({ status: 500 }))
+      getPagedReportData: jasmine.createSpy('getPagedReportData').and.returnValue(
+        of({
+          data: [{ row: ['Sample customer'] }],
+          totalFilteredRecords: 350,
+          columnHeaders: [{ columnName: 'Name', columnDisplayType: 'VARCHAR' }],
+        }),
+      ),
+      exportReport: jasmine.createSpy('exportReport').and.returnValue(throwError({ status: 500 })),
     };
     TestBed.configureTestingModule({
-      imports: [SharedModule], providers: [{ provide: ReportsService, useValue: reports }]
+      imports: [SharedModule],
+      providers: [{ provide: ReportsService, useValue: reports }],
     }).compileComponents();
   }));
 
@@ -67,5 +71,4 @@ describe('BancroReportTableComponent export recovery', () => {
     expect(component.displayValue(0, 1)).toBe('0');
     expect(component.displayValue(1000, 2)).toBe('1,000.00');
   });
-
 });

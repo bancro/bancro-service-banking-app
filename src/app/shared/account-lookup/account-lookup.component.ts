@@ -1,5 +1,15 @@
-import { Component,
-  ChangeDetectorRef, Input, Output, EventEmitter, OnDestroy, forwardRef, ViewChild, ElementRef } from '@angular/core';
+import {
+  Component,
+  ChangeDetectorRef,
+  Input,
+  Output,
+  EventEmitter,
+  OnDestroy,
+  forwardRef,
+  ViewChild,
+  ElementRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Subscription, timer } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
@@ -11,6 +21,8 @@ let nextLookupId = 0;
   templateUrl: './account-lookup.component.html',
   styleUrls: ['./account-lookup.component.scss'],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AccountLookupComponent), multi: true }],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class AccountLookupComponent implements ControlValueAccessor, OnDestroy {
   @Input() label = 'Customer account';
@@ -40,7 +52,10 @@ export class AccountLookupComponent implements ControlValueAccessor, OnDestroy {
   private changed: (value: number | string) => void = () => {};
   touched: () => void = () => {};
 
-  constructor(private service: AccountLookupService, private changeDetector: ChangeDetectorRef) {}
+  constructor(
+    private service: AccountLookupService,
+    private changeDetector: ChangeDetectorRef,
+  ) {}
 
   search(value: string, offset: number = 0, delay: number = 300): void {
     if (this.disabled || this.locked) {
@@ -62,14 +77,22 @@ export class AccountLookupComponent implements ControlValueAccessor, OnDestroy {
       return;
     }
     this.request = timer(delay)
-      .pipe(switchMap(() => this.referenceOnly ? this.service.search(query, offset, false, true) : this.service.search(query, offset, this.teller)))
+      .pipe(
+        switchMap(() =>
+          this.referenceOnly
+            ? this.service.search(query, offset, false, true)
+            : this.service.search(query, offset, this.teller),
+        ),
+      )
       .subscribe({
         next: (page) => {
           this.loading = false;
           this.results = page.pageItems || [];
           this.total = page.totalFilteredRecords;
           // Only a complete account number is unambiguous. Names and client IDs always require a choice.
-          const matches = this.results.filter((account) => account.accountNo === query && (this.referenceOnly || account.active));
+          const matches = this.results.filter(
+            (account) => account.accountNo === query && (this.referenceOnly || account.active),
+          );
           const exact = matches.length === 1 && (!this.referenceOnly || this.total === 1) ? matches[0] : null;
           if (offset === 0 && exact) {
             this.select(exact);

@@ -1,6 +1,6 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,12 +12,11 @@ import { SavingsService } from '../savings.service';
  * Savings Account Charge data resolver.
  */
 @Injectable()
-export class SavingsAccountChargeResolver implements Resolve<Object> {
-
+export class SavingsAccountChargeResolver {
   /**
    * @param {SavingsService} SavingsService Savings service.
    */
-  constructor(private savingsService: SavingsService) { }
+  constructor(private savingsService: SavingsService) {}
 
   /**
    * Returns the Savings Account Charge data.
@@ -29,5 +28,4 @@ export class SavingsAccountChargeResolver implements Resolve<Object> {
     const chargeId = route.paramMap.get('id');
     return this.savingsService.getSavingsAccountCharge(savingAccountId, chargeId);
   }
-
 }

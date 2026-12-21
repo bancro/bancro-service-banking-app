@@ -60,19 +60,13 @@ import { CreateSelfServiceUserComponent } from './clients-view/client-actions/cr
 import { AddClientCollateralComponent } from './clients-view/client-actions/add-client-collateral/add-client-collateral.component';
 import { ClientDatatableStepComponent } from './client-stepper/client-datatable-step/client-datatable-step.component';
 
-
 /**
  * Clients Module
  *
  * All components related to Clients should be declared here.
  */
 @NgModule({
-  imports: [
-    SharedModule,
-    ClientsRoutingModule,
-    PipesModule,
-    DirectivesModule
-  ],
+  imports: [SharedModule, ClientsRoutingModule, PipesModule, DirectivesModule],
   declarations: [
     ClientsComponent,
     ClientsViewComponent,
@@ -124,9 +118,8 @@ import { ClientDatatableStepComponent } from './client-stepper/client-datatable-
     CaptureImageDialogComponent,
     CreateSelfServiceUserComponent,
     AddClientCollateralComponent,
-    ClientDatatableStepComponent
+    ClientDatatableStepComponent,
   ],
-  providers: [ ]
-
+  providers: [],
 })
-export class ClientsModule { }
+export class ClientsModule {}

@@ -1,7 +1,7 @@
 <div class="bc-page">
   <header class="bc-page-header">
     <div><p class="eyebrow">CUSTOMERS / ACCOUNTS</p><h1>New recurring deposit application.</h1>
-      <p>Set the terms, review the details, or save your progress and return later.</p></div>
+    <p>Set the terms, review the details, or save your progress and return later.</p></div>
     <a class="bc-button bc-button-secondary" [routerLink]="['/clients', draftScope.entityId]">
       <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back to customer
     </a>
@@ -97,17 +97,16 @@
 
     </mat-step>
 
-    <mat-step state="preview" *ngIf="recurringDepositAccountFormValid" completed>
-
-      <ng-template matStepLabel><span class="bc-step-number">07</span> <mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon>Preview</ng-template>
-
-      <mifosx-recurring-deposits-account-preview-step
-        [recurringDepositsAccountTemplate]="recurringDepositsAccountTemplate"
-        [recurringDepositsAccountProductTemplate]="recurringDepositsAccountProductTemplate"
-        [recurringDepositAccountData]="recurringDepositAccountData" [submissionDisabled]="isSubmitting || isSubmitted || draftPanel?.busy || !!draftPanel?.candidate" (submit)="submit()">
-      </mifosx-recurring-deposits-account-preview-step>
-
-    </mat-step>
+    @if (recurringDepositAccountFormValid) {
+      <mat-step state="preview" completed>
+        <ng-template matStepLabel><span class="bc-step-number">07</span> <mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon>Preview</ng-template>
+        <mifosx-recurring-deposits-account-preview-step
+          [recurringDepositsAccountTemplate]="recurringDepositsAccountTemplate"
+          [recurringDepositsAccountProductTemplate]="recurringDepositsAccountProductTemplate"
+          [recurringDepositAccountData]="recurringDepositAccountData" [submissionDisabled]="isSubmitting || isSubmitted || draftPanel?.busy || !!draftPanel?.candidate" (submit)="submit()">
+        </mifosx-recurring-deposits-account-preview-step>
+      </mat-step>
+    }
 
   </mat-horizontal-stepper>
 

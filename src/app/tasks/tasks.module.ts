@@ -19,12 +19,7 @@ import { ViewCheckerInboxComponent } from './view-checker-inbox/view-checker-inb
  * Tasks Module
  */
 @NgModule({
-  imports: [
-    SharedModule,
-    TasksRoutingModule,
-    DirectivesModule,
-    PipesModule
-  ],
+  imports: [SharedModule, TasksRoutingModule, DirectivesModule, PipesModule],
   declarations: [
     CheckerInboxAndTasksComponent,
     CheckerInboxComponent,
@@ -32,8 +27,8 @@ import { ViewCheckerInboxComponent } from './view-checker-inbox/view-checker-inb
     LoanApprovalComponent,
     LoanDisbursalComponent,
     RescheduleLoanComponent,
-    ViewCheckerInboxComponent
+    ViewCheckerInboxComponent,
   ],
-  providers: [ ]
+  providers: [],
 })
-export class TasksModule { }
+export class TasksModule {}

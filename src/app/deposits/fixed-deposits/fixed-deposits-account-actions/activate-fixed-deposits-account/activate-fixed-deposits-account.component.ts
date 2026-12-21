@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Dates } from 'app/core/utils/dates';
@@ -14,10 +14,11 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-activate-fixed-deposits-account',
   templateUrl: './activate-fixed-deposits-account.component.html',
-  styleUrls: ['./activate-fixed-deposits-account.component.scss']
+  styleUrls: ['./activate-fixed-deposits-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ActivateFixedDepositsAccountComponent implements OnInit {
-
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum date allowed. */
@@ -38,12 +39,14 @@ export class ActivateFixedDepositsAccountComponent implements OnInit {
    * @param {Router} router Router
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private fixedDepositsService: FixedDepositsService,
-              private dateUtils: Dates,
-              private route: ActivatedRoute,
-              private router: Router,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private fixedDepositsService: FixedDepositsService,
+    private dateUtils: Dates,
+    private route: ActivatedRoute,
+    private router: Router,
+    private settingsService: SettingsService,
+  ) {
     this.accountId = this.route.parent.snapshot.params['fixedDepositAccountId'];
     this.fixedDepositsAccountData = this.resolveRouteData('fixedDepositsAccountData');
   }
@@ -61,7 +64,7 @@ export class ActivateFixedDepositsAccountComponent implements OnInit {
    */
   createActivateFixedDepositsAccountForm() {
     this.activateFixedDepositsAccountForm = this.formBuilder.group({
-      'activatedOnDate': ['', Validators.required]
+      activatedOnDate: ['', Validators.required],
     });
   }
 
@@ -82,16 +85,16 @@ export class ActivateFixedDepositsAccountComponent implements OnInit {
       ...activateFixedDepositsAccountFormData,
       dateFormat,
       locale,
-      ...(linkedAccountId ? { fundingSavingsAccountId: linkedAccountId, linkAccountId: linkedAccountId } : {})
+      ...(linkedAccountId ? { fundingSavingsAccountId: linkedAccountId, linkAccountId: linkedAccountId } : {}),
     };
     this.fixedDepositsService.executeFixedDepositsAccountCommand(this.accountId, 'activate', data).subscribe(() => {
       this.router.navigate(['../../'], { relativeTo: this.route });
     });
   }
 
-
   private resolveLinkedFundingAccountId(): any {
-    const linkedAccount = this.fixedDepositsAccountData?.linkedAccount || this.fixedDepositsAccountData?.transferToSavingsAccount;
+    const linkedAccount =
+      this.fixedDepositsAccountData?.linkedAccount || this.fixedDepositsAccountData?.transferToSavingsAccount;
     return linkedAccount?.id || linkedAccount?.accountId || linkedAccount?.savingsAccountId || null;
   }
 
@@ -105,5 +108,4 @@ export class ActivateFixedDepositsAccountComponent implements OnInit {
     }
     return null;
   }
-
 }

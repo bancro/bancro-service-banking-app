@@ -1,17 +1,18 @@
 <div class="container">
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
     <form [formGroup]="clientSavingsAccountForm" (ngSubmit)="submit()">
       <mat-card-content>
         <div fxLayout="column">
           <div fxFlex="48%" class="bc-account-field">
             <mifosx-account-select formControlName="savingsAccountId" label="Default Savings Account">
-              <mifosx-account-option
-                *ngFor="let account of savingsAccounts"
-                [value]="account.id"
-                [code]="account.accountNo"
-              >
-                {{ account.accountNo }}
-              </mifosx-account-option>
+              @for (account of savingsAccounts; track account) {
+                <mifosx-account-option
+                  [value]="account.id"
+                  [code]="account.accountNo"
+                  >
+                  {{ account.accountNo }}
+                </mifosx-account-option>
+              }
             </mifosx-account-select>
           </div>
         </div>

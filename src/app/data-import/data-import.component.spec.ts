@@ -20,10 +20,17 @@ describe('DataImportComponent', () => {
       errorOnUnknownProperties: true,
       providers: [
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
-        { provide: HttpClient, useValue: { skipErrorHandler() { return this; }, get: () => of([]) } }
-      ]
-    })
-    .compileComponents();
+        {
+          provide: HttpClient,
+          useValue: {
+            skipErrorHandler() {
+              return this;
+            },
+            get: () => of([]),
+          },
+        },
+      ],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(DataImportComponent);
     component = fixture.componentInstance;

@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Alert } from 'app/core/alert/alert.model';
 import { AlertService } from 'app/core/alert/alert.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
@@ -20,6 +20,8 @@ import { takeUntil } from 'rxjs/operators';
   selector: 'mifosx-footer',
   templateUrl: './footer.component.html',
   styleUrls: ['./footer.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FooterComponent implements OnInit, OnDestroy {
   /** Mifos X version. */
@@ -133,25 +135,28 @@ export class FooterComponent implements OnInit, OnDestroy {
     this.systemService
       .getBusinessDates()
       .pipe(takeUntil(this.destroyed))
-      .subscribe({ next: (rows: any[]) => {
-        const data = rows.find((row) => row.type === SettingsService.businessDateType);
-        this.businessDateNeedsSetup = !data?.date;
-        this.isBusinessDateDefined = false;
-        this.businessDate = null;
-        if (!data?.date) {
-          return;
-        }
-        this.businessDate = Array.isArray(data.date)
-          ? new Date(data.date[0], data.date[1] - 1, data.date[2])
-          : new Date(data.date);
-        this.settingsService.setBusinessDate(
-          this.dateUtils.formatDate(this.businessDate, SettingsService.businessDateFormat),
-        );
-        this.isBusinessDateDefined = true;
-      }, error: () => {
-        this.isBusinessDateDefined = false;
-        this.businessDate = null;
-      } });
+      .subscribe({
+        next: (rows: any[]) => {
+          const data = rows.find((row) => row.type === SettingsService.businessDateType);
+          this.businessDateNeedsSetup = !data?.date;
+          this.isBusinessDateDefined = false;
+          this.businessDate = null;
+          if (!data?.date) {
+            return;
+          }
+          this.businessDate = Array.isArray(data.date)
+            ? new Date(data.date[0], data.date[1] - 1, data.date[2])
+            : new Date(data.date);
+          this.settingsService.setBusinessDate(
+            this.dateUtils.formatDate(this.businessDate, SettingsService.businessDateFormat),
+          );
+          this.isBusinessDateDefined = true;
+        },
+        error: () => {
+          this.isBusinessDateDefined = false;
+          this.businessDate = null;
+        },
+      });
   }
 
   private canRead(resource: string): boolean {

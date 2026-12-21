@@ -5,192 +5,223 @@
       <h1 id="signatory-title">Your consent matters.</h1>
       <p class="bc-lead">Review the withdrawal, upload your evidence, and make your own decision.</p>
     </div>
-    <button
-      *ngIf="stage === 'review'"
-      mat-stroked-button
-      class="bc-secondary"
-      type="button"
-      (click)="signOut()"
-      [disabled]="busy"
-    >
-      <mifosx-bancro-icon icon="sign-out-alt"></mifosx-bancro-icon>
-      Sign out
-    </button>
+    @if (stage === 'review') {
+      <button
+        mat-stroked-button
+        class="bc-secondary"
+        type="button"
+        (click)="signOut()"
+        [disabled]="busy"
+        >
+        <mifosx-bancro-icon icon="sign-out-alt"></mifosx-bancro-icon>
+        Sign out
+      </button>
+    }
   </header>
-  <div class="bc-notice error" *ngIf="error" role="alert">{{ error }}</div>
-  <div class="bc-notice" *ngIf="message" role="status">{{ message }}</div>
-  <section class="bc-panel signatory-login" *ngIf="stage === 'login'">
-    <h2>Sign in as a signatory</h2>
-    <p class="bc-lead">Use your own self-service login. Your co-signatory must sign in separately.</p>
-    <form (ngSubmit)="signIn()" #login="ngForm">
-      <div class="bc-field">
-        <label for="signatory-user">Username</label
-        ><input
-          id="signatory-user"
-          name="username"
-          [(ngModel)]="username"
-          required
-          autocomplete="username"
-          [disabled]="busy"
-        />
-      </div>
-      <div class="bc-field">
-        <label for="signatory-password">Password</label
-        ><input
-          id="signatory-password"
-          type="password"
-          name="password"
-          [(ngModel)]="password"
-          required
-          autocomplete="current-password"
-          [disabled]="busy"
-        />
-      </div>
-      <div class="bc-actions">
-        <button mat-flat-button class="bc-primary" type="submit" [disabled]="busy || login.invalid">
-          <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>
-          {{ busy ? 'Checking your login...' : 'Continue securely' }}
-        </button>
-      </div>
-      <p class="bc-helper">
-        You will verify with your authenticator before the request is shown. Your sign-in is kept separate from the bank
-        operator's session.
-      </p>
-    </form>
-  </section>
-  <mifosx-two-factor-authentication *ngIf="stage === 'mfa'" (cancel)="signOut()"></mifosx-two-factor-authentication>
-  <div class="bc-actions" *ngIf="stage === 'review' && !request">
-    <button mat-stroked-button type="button" (click)="refresh()" [disabled]="busy">
-      <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon> Try loading request again
-    </button>
-  </div>
-  <div class="bc-loading" *ngIf="busy" role="status">
-    <mat-spinner [diameter]="22"></mat-spinner>Checking your request...
-  </div>
-  <section class="bc-panel" *ngIf="stage === 'review' && request">
-    <div class="bc-header">
-      <div>
-        <p class="bc-eyebrow">WITHDRAWAL REVIEW</p>
-        <h2>Account {{ request.accountNo }}</h2>
-      </div>
-      <span class="bc-status" [attr.data-status]="request.status">{{ label(request.status) | titlecase }}</span>
-    </div>
-    <div class="bc-summary">
-      <div>
-        <span>Withdrawal amount</span
-        ><strong>{{ request.currency_code }} {{ request.amount | number: '1.2-6' }}</strong>
-      </div>
-      <div>
-        <span>Withdrawal fee</span><strong>{{ request.currency_code }} {{ request.fee | number: '1.2-6' }}</strong>
-      </div>
-      <div>
-        <span>Total debit</span
-        ><strong>{{ request.currency_code }} {{ +request.amount + +request.fee | number: '1.2-6' }}</strong>
-      </div>
-      <div>
-        <span>Business date</span><strong>{{ request.transaction_date }}</strong>
-      </div>
-    </div>
-    <p class="bc-lead">{{ request.narration }}</p>
-    <p class="bc-helper">
-      Request expires {{ request.expires_at | date: 'medium' }}. Changes to the amount, fee, or business date require a
-      fresh request.
-    </p>
-    <div class="bc-grid signatory-evidence">
-      <article class="bc-signatory" *ngFor="let signatory of request.signatories">
-        <h3>{{ signatory.name }}<span *ngIf="signatory.userId === request.currentSignatoryUserId"> (you)</span></h3>
-        <span class="bc-status" [attr.data-status]="signatory.decision">{{
-          label(signatory.decision) | titlecase
-        }}</span>
-        <p>{{ signatory.evidenceName ? 'Evidence uploaded' : 'Evidence required' }}</p>
-        <p class="bc-helper" *ngIf="signatory.evidenceName">{{ signatory.evidenceName }}</p>
-        <button
-          mat-stroked-button
-          class="bc-secondary"
-          *ngIf="signatory.evidenceName"
-          type="button"
-          (click)="download(signatory)"
-          [disabled]="busy"
-        >
-          <mifosx-bancro-icon icon="download"></mifosx-bancro-icon>
-          Download evidence
-        </button>
-      </article>
-    </div>
-    <section class="signatory-upload" *ngIf="pending && own && !own.evidenceName">
-      <h3>Upload your signed evidence</h3>
-      <p class="bc-lead">
-        Attach your signed withdrawal instruction or other evidence required by the bank. Your co-signatory must upload
-        their own document using their login.
-      </p>
-      <div class="bc-field">
-        <label for="signatory-file">Your evidence document</label
-        ><input
-          id="signatory-file"
-          #evidence
-          type="file"
-          accept="application/pdf,image/png,image/jpeg"
-          (change)="upload(evidence)"
-          [disabled]="busy"
-        /><small class="bc-helper"
-          >PDF, PNG or JPEG, up to 5 MB. Evidence cannot be replaced after upload. Ask the bank to cancel and recreate
-          the request if a document is wrong.</small
-        >
-      </div>
-    </section>
-    <p class="bc-notice" *ngIf="pending && !ready">
-      {{
-        request.consent_version &gt;= 2
-          ? 'Upload your own signed evidence before approving.'
-          : 'Both signatories must upload evidence before either person can approve this legacy request.'
-      }}
-    </p>
-    <ng-container *ngIf="pending"
-      ><label class="bc-checkbox" *ngIf="own?.decision !== 'APPROVED'"
-        ><input type="checkbox" [(ngModel)]="confirmed" [disabled]="busy || !ready" />I have reviewed the amount, fee,
-        business date and {{ request.consent_version &gt;= 2 ? 'my signed evidence' : 'both evidence documents' }}, and I
-        authorise this withdrawal.</label
-      >
-      <div class="bc-actions">
-        <button
-          *ngIf="own?.decision !== 'APPROVED'"
-          mat-flat-button
-          class="bc-primary"
-          type="button"
-          (click)="decide(true)"
-          [disabled]="busy || !ready || !confirmed"
-        >
-          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Approve this withdrawal</button
-        ><button mat-stroked-button class="bc-secondary" type="button" (click)="refresh()" [disabled]="busy">
-          <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>
-          Refresh co-signatory status
-        </button>
-      </div>
-      <div class="bc-field">
-        <label for="signatory-reason">Reject or withdraw your consent</label
-        ><textarea
-          id="signatory-reason"
-          [(ngModel)]="reason"
-          maxlength="500"
-          [disabled]="busy"
-          placeholder="Tell the bank why this withdrawal must not proceed"
-        ></textarea>
-      </div>
-      <div class="bc-actions">
-        <button
-          mat-stroked-button
-          class="bc-danger"
-          type="button"
-          (click)="decide(false)"
-          [disabled]="busy || !reason.trim()"
-        >
-          <mifosx-bancro-icon icon="ban"></mifosx-bancro-icon>
-          Reject withdrawal
-        </button>
-      </div>
-    </ng-container>
-    <p class="bc-notice" *ngIf="request.status === 'EXECUTED'">
-      The bank has executed this withdrawal. Transaction reference: {{ request.transaction_id }}.
-    </p>
-  </section>
-</main>
+  @if (error) {
+    <div class="bc-notice error" role="alert">{{ error }}</div>
+  }
+  @if (message) {
+    <div class="bc-notice" role="status">{{ message }}</div>
+  }
+  @if (stage === 'login') {
+    <section class="bc-panel signatory-login">
+      <h2>Sign in as a signatory</h2>
+      <p class="bc-lead">Use your own self-service login. Your co-signatory must sign in separately.</p>
+      <form (ngSubmit)="signIn()" #login="ngForm">
+        <div class="bc-field">
+          <label for="signatory-user">Username</label
+            ><input
+            id="signatory-user"
+            name="username"
+            [(ngModel)]="username"
+            required
+            autocomplete="username"
+            [disabled]="busy"
+            />
+          </div>
+          <div class="bc-field">
+            <label for="signatory-password">Password</label
+              ><input
+              id="signatory-password"
+              type="password"
+              name="password"
+              [(ngModel)]="password"
+              required
+              autocomplete="current-password"
+              [disabled]="busy"
+              />
+            </div>
+            <div class="bc-actions">
+              <button mat-flat-button class="bc-primary" type="submit" [disabled]="busy || login.invalid">
+                <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>
+                {{ busy ? 'Checking your login...' : 'Continue securely' }}
+              </button>
+            </div>
+            <p class="bc-helper">
+              You will verify with your authenticator before the request is shown. Your sign-in is kept separate from the bank
+              operator's session.
+            </p>
+          </form>
+        </section>
+      }
+      @if (stage === 'mfa') {
+        <mifosx-two-factor-authentication (cancel)="signOut()"></mifosx-two-factor-authentication>
+      }
+      @if (stage === 'review' && !request) {
+        <div class="bc-actions">
+          <button mat-stroked-button type="button" (click)="refresh()" [disabled]="busy">
+            <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon> Try loading request again
+          </button>
+        </div>
+      }
+      @if (busy) {
+        <div class="bc-loading" role="status">
+          <mat-spinner [diameter]="22"></mat-spinner>Checking your request...
+        </div>
+      }
+      @if (stage === 'review' && request) {
+        <section class="bc-panel">
+          <div class="bc-header">
+            <div>
+              <p class="bc-eyebrow">WITHDRAWAL REVIEW</p>
+              <h2>Account {{ request.accountNo }}</h2>
+            </div>
+            <span class="bc-status" [attr.data-status]="request.status">{{ label(request.status) | titlecase }}</span>
+          </div>
+          <div class="bc-summary">
+            <div>
+              <span>Withdrawal amount</span
+                ><strong>{{ request.currency_code }} {{ request.amount | number: '1.2-6' }}</strong>
+              </div>
+              <div>
+                <span>Withdrawal fee</span><strong>{{ request.currency_code }} {{ request.fee | number: '1.2-6' }}</strong>
+              </div>
+              <div>
+                <span>Total debit</span
+                  ><strong>{{ request.currency_code }} {{ +request.amount + +request.fee | number: '1.2-6' }}</strong>
+                </div>
+                <div>
+                  <span>Business date</span><strong>{{ request.transaction_date }}</strong>
+                </div>
+              </div>
+              <p class="bc-lead">{{ request.narration }}</p>
+              <p class="bc-helper">
+                Request expires {{ request.expires_at | date: 'medium' }}. Changes to the amount, fee, or business date require a
+                fresh request.
+              </p>
+              <div class="bc-grid signatory-evidence">
+                @for (signatory of request.signatories; track signatory) {
+                  <article class="bc-signatory">
+                    <h3>{{ signatory.name }}@if (signatory.userId === request.currentSignatoryUserId) {
+                      <span> (you)</span>
+                    }</h3>
+                    <span class="bc-status" [attr.data-status]="signatory.decision">{{
+                      label(signatory.decision) | titlecase
+                    }}</span>
+                    <p>{{ signatory.evidenceName ? 'Evidence uploaded' : 'Evidence required' }}</p>
+                    @if (signatory.evidenceName) {
+                      <p class="bc-helper">{{ signatory.evidenceName }}</p>
+                    }
+                    @if (signatory.evidenceName) {
+                      <button
+                        mat-stroked-button
+                        class="bc-secondary"
+                        type="button"
+                        (click)="download(signatory)"
+                        [disabled]="busy"
+                        >
+                        <mifosx-bancro-icon icon="download"></mifosx-bancro-icon>
+                        Download evidence
+                      </button>
+                    }
+                  </article>
+                }
+              </div>
+              @if (pending && own && !own.evidenceName) {
+                <section class="signatory-upload">
+                  <h3>Upload your signed evidence</h3>
+                  <p class="bc-lead">
+                    Attach your signed withdrawal instruction or other evidence required by the bank. Your co-signatory must upload
+                    their own document using their login.
+                  </p>
+                  <div class="bc-field">
+                    <label for="signatory-file">Your evidence document</label
+                      ><input
+                      id="signatory-file"
+                      #evidence
+                      type="file"
+                      accept="application/pdf,image/png,image/jpeg"
+                      (change)="upload(evidence)"
+                      [disabled]="busy"
+                      /><small class="bc-helper"
+                      >PDF, PNG or JPEG, up to 5 MB. Evidence cannot be replaced after upload. Ask the bank to cancel and recreate
+                      the request if a document is wrong.</small
+                      >
+                    </div>
+                  </section>
+                }
+                @if (pending && !ready) {
+                  <p class="bc-notice">
+                    {{
+                    request.consent_version &gt;= 2
+                    ? 'Upload your own signed evidence before approving.'
+                    : 'Both signatories must upload evidence before either person can approve this legacy request.'
+                    }}
+                  </p>
+                }
+                @if (pending) {
+                  @if (own?.decision !== 'APPROVED') {
+                    <label class="bc-checkbox"
+                      ><input type="checkbox" [(ngModel)]="confirmed" [disabled]="busy || !ready" />I have reviewed the amount, fee,
+                      business date and {{ request.consent_version &gt;= 2 ? 'my signed evidence' : 'both evidence documents' }}, and I
+                      authorise this withdrawal.</label
+                      >
+                    }
+                    <div class="bc-actions">
+                      @if (own?.decision !== 'APPROVED') {
+                        <button
+                          mat-flat-button
+                          class="bc-primary"
+                          type="button"
+                          (click)="decide(true)"
+                          [disabled]="busy || !ready || !confirmed"
+                          >
+                          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Approve this withdrawal</button
+                          >
+                          }<button mat-stroked-button class="bc-secondary" type="button" (click)="refresh()" [disabled]="busy">
+                          <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>
+                          Refresh co-signatory status
+                        </button>
+                      </div>
+                      <div class="bc-field">
+                        <label for="signatory-reason">Reject or withdraw your consent</label
+                          ><textarea
+                          id="signatory-reason"
+                          [(ngModel)]="reason"
+                          maxlength="500"
+                          [disabled]="busy"
+                          placeholder="Tell the bank why this withdrawal must not proceed"
+                        ></textarea>
+                      </div>
+                      <div class="bc-actions">
+                        <button
+                          mat-stroked-button
+                          class="bc-danger"
+                          type="button"
+                          (click)="decide(false)"
+                          [disabled]="busy || !reason.trim()"
+                          >
+                          <mifosx-bancro-icon icon="ban"></mifosx-bancro-icon>
+                          Reject withdrawal
+                        </button>
+                      </div>
+                    }
+                    @if (request.status === 'EXECUTED') {
+                      <p class="bc-notice">
+                        The bank has executed this withdrawal. Transaction reference: {{ request.transaction_id }}.
+                      </p>
+                    }
+                  </section>
+                }
+              </main>

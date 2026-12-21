@@ -1,15 +1,16 @@
 /** Angular Imports */
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
 @Component({
   selector: 'mifosx-view-transaction',
   templateUrl: './view-transaction.component.html',
-  styleUrls: ['./view-transaction.component.scss']
+  styleUrls: ['./view-transaction.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewTransactionComponent {
-
   /** Transaction data. */
   transactionData: any;
 
@@ -21,11 +22,13 @@ export class ViewTransactionComponent {
    * @param {Router} router Router for navigation.
    * @param {MatDialog} dialog Dialog reference.
    */
-  constructor(private route: ActivatedRoute,
-              public dialog: MatDialog) {
-            this.route.data.subscribe((data: { transactionDatatables: any}) => {
-                  this.accountId = this.route.snapshot.params['savingAccountId'];
-                  this.entityDatatables = data.transactionDatatables;
-                });
+  constructor(
+    private route: ActivatedRoute,
+    public dialog: MatDialog,
+  ) {
+    this.route.data.subscribe((data: { transactionDatatables: any }) => {
+      this.accountId = this.route.snapshot.params['savingAccountId'];
+      this.entityDatatables = data.transactionDatatables;
+    });
   }
 }

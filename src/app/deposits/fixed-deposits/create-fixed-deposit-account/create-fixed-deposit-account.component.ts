@@ -2,10 +2,14 @@ import { ApplicationDraftsComponent } from 'app/shared/application-drafts/applic
 import { finalize } from 'rxjs/operators';
 import { MatStepper } from '@angular/material/stepper';
 import { ApplicationDraftScope } from 'app/shared/application-drafts/application-drafts.service';
-import { firstDraftValue, requireCurrentProduct, restoreApplicationForm } from 'app/shared/application-drafts/application-draft-forms';
+import {
+  firstDraftValue,
+  requireCurrentProduct,
+  restoreApplicationForm,
+} from 'app/shared/application-drafts/application-draft-forms';
 import { formErrorMessage } from 'app/core/http/request-error-message';
 /** Angular Imports */
-import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 /** Custom Services */
@@ -28,7 +32,9 @@ import { FixedDepositAccountInterestRateChartStepComponent } from '../fixed-depo
 @Component({
   selector: 'mifosx-create-fixed-deposit-account',
   templateUrl: './create-fixed-deposit-account.component.html',
-  styleUrls: ['./create-fixed-deposit-account.component.scss']
+  styleUrls: ['./create-fixed-deposit-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreateFixedDepositAccountComponent {
   @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
@@ -65,20 +71,23 @@ export class CreateFixedDepositAccountComponent {
         values: this.fixedDepositAccountTermsForm.getRawValue(),
         currency: this.fixedDepositAccountCurrencyForm.getRawValue(),
         settings: this.fixedDepositAccountSettingsForm.getRawValue(),
-        customRate: this.fixedDepositAccountCustomRateForm.getRawValue()
+        customRate: this.fixedDepositAccountCustomRateForm.getRawValue(),
       },
       charges: this.fixedDepositAccountChargesStep.chargesDataSource,
       collateral: [],
       disbursements: [],
-      datatables: {}
-    }
+      datatables: {},
+    },
   })
   restoreDraft = async (saved: any) => {
     const state = saved.state;
     requireCurrentProduct(this.fixedDepositsAccountDetailsStep.productData, state.details.productId);
     const product: any = state.details.productId
       ? await firstDraftValue(
-          this.fixedDepositsService.getFixedDepositsAccountTemplate(String(this.draftScope.entityId), state.details.productId)
+          this.fixedDepositsService.getFixedDepositsAccountTemplate(
+            String(this.draftScope.entityId),
+            state.details.productId,
+          ),
         )
       : null;
     const accounts = await this.fixedDepositsAccountDetailsStep.draftFundingAccounts(product, state.details);
@@ -100,7 +109,11 @@ export class CreateFixedDepositAccountComponent {
     this.draftStepper.selectedIndex = product ? Math.min(saved.step, this.draftStepper.steps.length - 1) : 0;
   }
   get draftScope(): ApplicationDraftScope {
-    return { workflow: 'fixed-deposit', context: 'client', entityId: Number(this.fixedDepositsAccountTemplate.clientId) };
+    return {
+      workflow: 'fixed-deposit',
+      context: 'client',
+      entityId: Number(this.fixedDepositsAccountTemplate.clientId),
+    };
   }
 
   constructor(
@@ -110,7 +123,7 @@ export class CreateFixedDepositAccountComponent {
     private fixedDepositsService: FixedDepositsService,
     private settingsService: SettingsService,
     private snackBar: MatSnackBar,
-    private changeDetector: ChangeDetectorRef
+    private changeDetector: ChangeDetectorRef,
   ) {
     this.route.data.subscribe((data: { fixedDepositsAccountTemplate: any }) => {
       this.fixedDepositsAccountTemplate = data.fixedDepositsAccountTemplate;
@@ -150,7 +163,7 @@ export class CreateFixedDepositAccountComponent {
       ...this.fixedDepositsAccountDetailsStep.fixedDepositAccountDetails,
       ...this.fixedDepositAccountTermsStep.fixedDepositAccountTerms,
       ...this.fixedDepositAccountSettingsStep.fixedDepositAccountSettings,
-      ...this.fixedDepositAccountChargesStep.fixedDepositAccountCharges
+      ...this.fixedDepositAccountChargesStep.fixedDepositAccountCharges,
     };
   }
   private finishDraftSubmission(response: any, navigate: () => void) {
@@ -168,12 +181,12 @@ export class CreateFixedDepositAccountComponent {
 
   // Method to replace annual interest rate with a variable
   replaceAnnualInterestRateWithVariable(data: any[], customRate: number) {
-    return data.map(item => ({
+    return data.map((item) => ({
       ...item,
       chartSlabs: item.chartSlabs.map((slab: any) => ({
         ...slab,
-        annualInterestRate: customRate // Replace the annualInterestRate with customRate
-      }))
+        annualInterestRate: customRate, // Replace the annualInterestRate with customRate
+      })),
     }));
   }
 
@@ -198,14 +211,17 @@ export class CreateFixedDepositAccountComponent {
         chargeId: charge.id,
         amount: charge.amount,
         dueDate: charge.dueDate && this.dateUtils.formatDate(charge.dueDate, dateFormat),
-        feeOnMonthDay: charge.feeOnMonthDay && this.dateUtils.formatDate([2000].concat(charge.feeOnMonthDay), monthDayFormat),
-        feeInterval: charge.feeInterval
+        feeOnMonthDay:
+          charge.feeOnMonthDay && this.dateUtils.formatDate([2000].concat(charge.feeOnMonthDay), monthDayFormat),
+        feeInterval: charge.feeInterval,
       })),
       submittedOnDate: this.dateUtils.formatDate(this.fixedDepositAccount.submittedOnDate, dateFormat),
-      charts: customInterestRate ? this.replaceAnnualInterestRateWithVariable(chartsData, customInterestRate) : chartsData,
+      charts: customInterestRate
+        ? this.replaceAnnualInterestRateWithVariable(chartsData, customInterestRate)
+        : chartsData,
       dateFormat,
       monthDayFormat,
-      locale
+      locale,
     };
 
     const createPayload = this.withCustomInterestRate(fixedDepositAccount, customInterestRate);
@@ -222,7 +238,7 @@ export class CreateFixedDepositAccountComponent {
       ...fixedDepositAccount,
       customInterestRate: parsedCustomRate,
       nominalAnnualInterestRate: parsedCustomRate,
-      isCustom: true
+      isCustom: true,
     };
   }
 
@@ -235,16 +251,21 @@ export class CreateFixedDepositAccountComponent {
       error: (fallbackError: any) => {
         this.isSubmitting = false;
         this.snackBar.open(this.resolveCreateErrorMessage(fallbackError), 'Close', { duration: 10000 });
-      }
+      },
     });
   }
 
   private navigateToCreatedAccount(response: any) {
-    const resourceId = response?.data?.data?.resourceId || response?.data?.resourceId || response?.resourceId || response?.savingsId;
+    const resourceId =
+      response?.data?.data?.resourceId || response?.data?.resourceId || response?.resourceId || response?.savingsId;
     if (!resourceId) {
-      this.snackBar.open('Fixed deposit account was created but the response did not include the account id.', 'Close', {
-        duration: 8000
-      });
+      this.snackBar.open(
+        'Fixed deposit account was created but the response did not include the account id.',
+        'Close',
+        {
+          duration: 8000,
+        },
+      );
       return;
     }
     this.router.navigate(['../', resourceId], { relativeTo: this.route });

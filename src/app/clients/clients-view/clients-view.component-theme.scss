@@ -1,7 +1,8 @@
+@use "sass:map";
 @use "@angular/material" as mat;
 
 @mixin clients-view-component-theme($theme) {
-  $primary: map-get($theme, primary);
+  $primary: map.get($theme, primary);
 
   mifosx-clients-view {
     .client-card {

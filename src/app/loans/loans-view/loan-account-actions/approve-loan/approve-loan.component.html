@@ -7,110 +7,123 @@
     </div>
     <a class="bc-button bc-button-secondary" [routerLink]="['../../general']"
       ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Back to loan</a
-    >
-  </header>
-  <section class="approval-context" aria-label="Loan to approve">
-    <mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon>
-    <div>
-      <strong>{{ associationData?.loanProductName || 'Loan application' }}</strong
-      ><span>{{ associationData?.clientName || associationData?.group?.name || 'Loan ' + loanId }}</span>
-    </div>
-    <div>
-      <span>Account number</span><strong>{{ associationData?.accountNo || '—' }}</strong>
-    </div>
-    <div>
-      <span>Requested principal</span
-      ><strong
-        >{{ associationData?.principal != null ? (associationData.principal | number: '1.2-2') : '—' }}
-        {{ currencyCode }}</strong
       >
-    </div>
-  </section>
-  <p class="bc-alert" *ngIf="error" role="alert">{{ error }}</p>
-  <p class="bc-alert" *ngIf="notice" role="status">{{ notice }}</p>
-  <p class="bc-alert" *ngIf="!canApprove" role="status">You do not have permission to approve this loan.</p>
-  <form [formGroup]="approveLoanForm" (ngSubmit)="submit()" class="bc-panel" [attr.aria-busy]="saving || loading">
-    <header class="bc-panel-heading">
-      <div>
-        <h2>Approval details</h2>
-        <p>Approval confirms the application. It does not disburse funds.</p>
-      </div>
     </header>
-    <fieldset [disabled]="saving || loading || uncertain || !canApprove" class="approval-fields">
-      <label class="bc-field"
-        ><span>Approved on *</span
-        ><input
-          class="bc-input"
-          type="date"
-          mifosxNativeDate
-          formControlName="approvedOnDate"
-          [nativeMin]="minDate"
-          [nativeMax]="maxDate"
-          required
-        /><small
-          *ngIf="approveLoanForm.controls.approvedOnDate.touched && approveLoanForm.controls.approvedOnDate.invalid"
-          class="field-error"
-          >Enter a valid approval date within the application/business dates.</small
-        ></label
-      >
-      <label class="bc-field"
-        ><span>Expected disbursement</span
-        ><input
-          class="bc-input"
-          type="date"
-          mifosxNativeDate
-          formControlName="expectedDisbursementDate"
-          [nativeMin]="approveLoanForm.value.approvedOnDate"
-        /><small
-          *ngIf="
-            approveLoanForm.controls.expectedDisbursementDate.touched &&
-            approveLoanForm.controls.expectedDisbursementDate.invalid
-          "
-          class="field-error"
-          >Disbursement cannot precede approval.</small
-        ></label
-      >
-      <label class="bc-field"
-        ><span
-          >Approved amount * <span *ngIf="currencyCode">({{ currencyCode }})</span></span
-        ><input mifosxAmount
-          class="bc-input"
-          type="number"
-          inputmode="decimal"
-          formControlName="approvedLoanAmount"
-          step="any"
-          required
-        /><small
-          *ngIf="
-            approveLoanForm.controls.approvedLoanAmount.invalid && approveLoanForm.controls.approvedLoanAmount.touched
-          "
-          class="field-error"
-          >Enter a positive approved amount.</small
-        ><small *ngIf="approveLoanForm.controls.approvedLoanAmount.valid"
-          >{{ approveLoanForm.value.approvedLoanAmount | number: '1.2-2' }} {{ currencyCode }}</small
-        ></label
-      >
-      <label class="bc-field approval-note"
-        ><span>Approval note</span
-        ><textarea
-          class="bc-input"
-          rows="3"
-          formControlName="note"
-          placeholder="Add any supporting approval notes"
-        ></textarea>
-      </label>
-    </fieldset>
-    <footer class="approval-footer">
-      <button type="button" class="bc-button bc-button-secondary" [disabled]="saving" [routerLink]="['../../general']">
-        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>{{ uncertain ? 'Review loan status' : 'Cancel' }}
-      </button>
-      <button
-        type="submit"
-        class="bc-button bc-button-primary"
-        [disabled]="approveLoanForm.invalid || saving || loading || uncertain || !canApprove"
-      >
-        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ saving ? 'Approving…' : 'Approve loan' }}
-      </button>
-    </footer>
-  </form>
-</section>
+    <section class="approval-context" aria-label="Loan to approve">
+      <mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon>
+      <div>
+        <strong>{{ associationData?.loanProductName || 'Loan application' }}</strong
+          ><span>{{ associationData?.clientName || associationData?.group?.name || 'Loan ' + loanId }}</span>
+        </div>
+        <div>
+          <span>Account number</span><strong>{{ associationData?.accountNo || '—' }}</strong>
+        </div>
+        <div>
+          <span>Requested principal</span
+            ><strong
+            >{{ associationData?.principal != null ? (associationData.principal | number: '1.2-2') : '—' }}
+            {{ currencyCode }}</strong
+            >
+          </div>
+        </section>
+        @if (error) {
+          <p class="bc-alert" role="alert">{{ error }}</p>
+        }
+        @if (notice) {
+          <p class="bc-alert" role="status">{{ notice }}</p>
+        }
+        @if (!canApprove) {
+          <p class="bc-alert" role="status">You do not have permission to approve this loan.</p>
+        }
+        <form [formGroup]="approveLoanForm" (ngSubmit)="submit()" class="bc-panel" [attr.aria-busy]="saving || loading">
+          <header class="bc-panel-heading">
+            <div>
+              <h2>Approval details</h2>
+              <p>Approval confirms the application. It does not disburse funds.</p>
+            </div>
+          </header>
+          <fieldset [disabled]="saving || loading || uncertain || !canApprove" class="approval-fields">
+            <label class="bc-field"
+              ><span>Approved on *</span
+              ><input
+              class="bc-input"
+              type="date"
+              mifosxNativeDate
+              formControlName="approvedOnDate"
+              [nativeMin]="minDate"
+              [nativeMax]="maxDate"
+              required
+              />@if (approveLoanForm.controls.approvedOnDate.touched && approveLoanForm.controls.approvedOnDate.invalid) {
+              <small
+                class="field-error"
+                >Enter a valid approval date within the application/business dates.</small
+                >
+                }</label
+                >
+                <label class="bc-field"
+                  ><span>Expected disbursement</span
+                  ><input
+                  class="bc-input"
+                  type="date"
+                  mifosxNativeDate
+                  formControlName="expectedDisbursementDate"
+                  [nativeMin]="approveLoanForm.value.approvedOnDate"
+                  />@if (
+                  approveLoanForm.controls.expectedDisbursementDate.touched &&
+                  approveLoanForm.controls.expectedDisbursementDate.invalid
+                  ) {
+                  <small
+                    class="field-error"
+                    >Disbursement cannot precede approval.</small
+                    >
+                    }</label
+                    >
+                    <label class="bc-field"
+                      ><span
+                      >Approved amount * @if (currencyCode) {
+                      <span>({{ currencyCode }})</span>
+                      }</span
+                      ><input mifosxAmount
+                      class="bc-input"
+                      type="number"
+                      inputmode="decimal"
+                      formControlName="approvedLoanAmount"
+                      step="any"
+                      required
+                      />@if (
+                      approveLoanForm.controls.approvedLoanAmount.invalid && approveLoanForm.controls.approvedLoanAmount.touched
+                      ) {
+                      <small
+                        class="field-error"
+                        >Enter a positive approved amount.</small
+                        >
+                        }@if (approveLoanForm.controls.approvedLoanAmount.valid) {
+                        <small
+                          >{{ approveLoanForm.value.approvedLoanAmount | number: '1.2-2' }} {{ currencyCode }}</small
+                          >
+                          }</label
+                          >
+                          <label class="bc-field approval-note"
+                            ><span>Approval note</span
+                            ><textarea
+                            class="bc-input"
+                            rows="3"
+                            formControlName="note"
+                            placeholder="Add any supporting approval notes"
+                          ></textarea>
+                        </label>
+                      </fieldset>
+                      <footer class="approval-footer">
+                        <button type="button" class="bc-button bc-button-secondary" [disabled]="saving" [routerLink]="['../../general']">
+                          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>{{ uncertain ? 'Review loan status' : 'Cancel' }}
+                        </button>
+                        <button
+                          type="submit"
+                          class="bc-button bc-button-primary"
+                          [disabled]="approveLoanForm.invalid || saving || loading || uncertain || !canApprove"
+                          >
+                          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ saving ? 'Approving…' : 'Approve loan' }}
+                        </button>
+                      </footer>
+                    </form>
+                  </section>

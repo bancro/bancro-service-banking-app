@@ -1,6 +1,6 @@
 <div class="container  bc-transaction-action">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
     <header class="bc-action-heading"><span class="bc-action-icon"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon></span><div><p class="eyebrow">LOANS / ACCOUNT ACTIONS</p><h2>Assign loan officer</h2><p>Review the details before confirming. Required fields are marked with an asterisk.</p></div></header>
 
 
@@ -10,41 +10,43 @@
 
         <div fxLayout="column">
 
-           <mat-form-field appearance="outline" >
+          <mat-form-field appearance="outline" >
             <mat-label> To Loan Officer</mat-label>
             <mat-select required formControlName="toLoanOfficerId">
-              <mat-option *ngFor="let loanOfficer of loanOfficers" [value]="loanOfficer.id">
-                {{ loanOfficer.displayName }}
-              </mat-option>
+              @for (loanOfficer of loanOfficers; track loanOfficer) {
+                <mat-option [value]="loanOfficer.id">
+                  {{ loanOfficer.displayName }}
+                </mat-option>
+              }
             </mat-select>
-            <mat-error *ngIf="assignOfficerForm.controls.toLoanOfficerId.hasError('required')">
-              Loan Officer is <strong>required</strong>
-            </mat-error>
+            @if (assignOfficerForm.controls.toLoanOfficerId.hasError('required')) {<mat-error>
+                Loan Officer is <strong>required</strong>
+              </mat-error>}
           </mat-form-field>
 
-           <mat-form-field appearance="outline"  (click)="assignOnDatePicker.open()">
+          <mat-form-field appearance="outline"  (click)="assignOnDatePicker.open()">
             <mat-label>Assignment Date</mat-label>
             <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="assignOnDatePicker" required
               formControlName="assignmentDate">
-            <mat-datepicker-toggle matSuffix [for]="assignOnDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #assignOnDatePicker></mat-datepicker>
-            <mat-error *ngIf="assignOfficerForm.controls.assignmentDate.hasError('required')">
-              Assignment Date <strong>is required</strong>
-            </mat-error>
-          </mat-form-field>
+              <mat-datepicker-toggle matSuffix [for]="assignOnDatePicker"></mat-datepicker-toggle>
+              <mat-datepicker #assignOnDatePicker></mat-datepicker>
+              @if (assignOfficerForm.controls.assignmentDate.hasError('required')) {<mat-error>
+                  Assignment Date <strong>is required</strong>
+                </mat-error>}
+            </mat-form-field>
 
-        </div>
+          </div>
 
-        <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-          <button type="button" mat-flat-button [routerLink]="['../../general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-          <button mat-flat-button color="primary" [disabled]="!assignOfficerForm.valid"
-            *mifosxHasPermission="'BULKREASSIGN_LOAN'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
-        </mat-card-actions>
+          <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
+            <button type="button" mat-flat-button [routerLink]="['../../general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+            <button mat-flat-button color="primary" [disabled]="!assignOfficerForm.valid"
+              *mifosxHasPermission="'BULKREASSIGN_LOAN'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
+            </mat-card-actions>
 
-      </mat-card-content>
+          </mat-card-content>
 
-    </form>
+        </form>
 
-  </mat-card>
+      </mat-card>
 
-</div>
+    </div>

@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Dates } from 'app/core/utils/dates';
@@ -14,10 +14,11 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-activate-savings-account',
   templateUrl: './activate-savings-account.component.html',
-  styleUrls: ['./activate-savings-account.component.scss']
+  styleUrls: ['./activate-savings-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ActivateSavingsAccountComponent implements OnInit {
-
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum date allowed. */
@@ -35,12 +36,14 @@ export class ActivateSavingsAccountComponent implements OnInit {
    * @param {Router} router Router
    * @param {SettingsService} settingsService Setting service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private savingsService: SavingsService,
-              private dateUtils: Dates,
-              private route: ActivatedRoute,
-              private router: Router,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private savingsService: SavingsService,
+    private dateUtils: Dates,
+    private route: ActivatedRoute,
+    private router: Router,
+    private settingsService: SettingsService,
+  ) {
     this.accountId = this.route.snapshot.params['savingAccountId'];
   }
 
@@ -57,7 +60,7 @@ export class ActivateSavingsAccountComponent implements OnInit {
    */
   createActivateSavingsAccountForm() {
     this.activateSavingsAccountForm = this.formBuilder.group({
-      'activatedOnDate': ['', Validators.required]
+      activatedOnDate: ['', Validators.required],
     });
   }
 
@@ -76,11 +79,10 @@ export class ActivateSavingsAccountComponent implements OnInit {
     const data = {
       ...activateSavingsAccountFormData,
       dateFormat,
-      locale
+      locale,
     };
     this.savingsService.executeSavingsAccountCommand(this.accountId, 'activate', data).subscribe(() => {
       this.router.navigate(['../../transactions'], { relativeTo: this.route });
     });
   }
-
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormBuilder, Validators } from '@angular/forms';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -18,6 +18,8 @@ interface DocumentType {
   selector: 'mifosx-document-types',
   templateUrl: './document-types.component.html',
   styleUrls: ['./document-types.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class DocumentTypesComponent implements OnInit {
   @ViewChild('editor') editor: TemplateRef<unknown>;

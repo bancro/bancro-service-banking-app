@@ -1,4 +1,12 @@
-import { Component, TemplateRef, ElementRef, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
+import {
+  Component,
+  TemplateRef,
+  ElementRef,
+  ViewChild,
+  AfterViewInit,
+  OnDestroy,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { UntypedFormBuilder } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -14,6 +22,8 @@ import { NextStepDialogComponent } from '../../configuration-wizard/next-step-di
   selector: 'mifosx-create-journal-entry',
   templateUrl: './create-journal-entry.component.html',
   styleUrls: ['./create-journal-entry.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreateJournalEntryComponent extends JournalPostingFormDirective implements AfterViewInit, OnDestroy {
   @ViewChild('createJournalFormRef') createJournalFormRef: ElementRef<any>;

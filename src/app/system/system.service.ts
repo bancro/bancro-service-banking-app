@@ -11,7 +11,7 @@ import { RunJobWithParamPayloadType } from './manage-jobs/scheduler-jobs/custom-
  * System service.
  */
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class SystemService {
   emptyPayload: any = {};
@@ -19,7 +19,7 @@ export class SystemService {
   /**
    * @param {HttpClient} http Http Client to send requests.
    */
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
   /**
    * @returns {Observable<any>} Data tables.
@@ -129,7 +129,7 @@ export class SystemService {
    */
   enableRole(roleId: string): Observable<any> {
     const httpParams = new HttpParams().set('command', 'enable');
-    return this.http.post(`/roles/${roleId}`, {} , { params: httpParams });
+    return this.http.post(`/roles/${roleId}`, {}, { params: httpParams });
   }
 
   /**
@@ -241,7 +241,6 @@ export class SystemService {
     return this.http.put(`/surveys/${surveyId}`, survey);
   }
 
-
   /**
    * @returns {Observable<any>} Fetches Jobs.
    */
@@ -281,7 +280,9 @@ export class SystemService {
    * @returns {Observable<any>} Fetches Steps.
    */
   getAvailablesJobSteps(jobCategory: String): Observable<any> {
-    return this.http.get(`/jobs/${jobCategory}/available-steps`, { context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) });
+    return this.http.get(`/jobs/${jobCategory}/available-steps`, {
+      context: new HttpContext().set(BANCRO_INLINE_ERRORS, true),
+    });
   }
 
   /**
@@ -313,7 +314,7 @@ export class SystemService {
    * @param {any} Job Job to be updated.
    * @returns {Observable<any>}
    */
-   updateScheduler(jobId: string, job: any): Observable<any> {
+  updateScheduler(jobId: string, job: any): Observable<any> {
     return this.http.put(`/jobs/${jobId}`, job);
   }
 
@@ -321,7 +322,7 @@ export class SystemService {
    * @param {string} jobId Job Id on which jobs to run
    * @returns {Observable<any>}
    */
-   runSelectedJob(jobId: string): Promise<any> {
+  runSelectedJob(jobId: string): Promise<any> {
     return this.http.post(`/jobs/${jobId}?command=executeJob`, this.emptyPayload).toPromise();
   }
 
@@ -392,7 +393,7 @@ export class SystemService {
   /**
    * @returns {Observable<any>} Business Date data using a type BUSINESS_DATE / COB_DATE.
    */
-   getBusinessDate(dateType: string): Observable<any> {
+  getBusinessDate(dateType: string): Observable<any> {
     return this.http.get(`/businessdate/${dateType}`);
   }
 
@@ -400,7 +401,7 @@ export class SystemService {
    * @param {any} dateData Business Date data to be updated.
    * @returns {Observable<any>}
    */
-   updateBusinessDate(dateData: any): Observable<any> {
+  updateBusinessDate(dateData: any): Observable<any> {
     return this.http.post(`/businessdate`, dateData);
   }
 
@@ -423,7 +424,7 @@ export class SystemService {
    * @param {string} configurationId Configuration ID of configuration.
    * @returns {Observable<any>} Configuration.
    */
-   getConfigurationByName(configurationName: string): Observable<any> {
+  getConfigurationByName(configurationName: string): Observable<any> {
     return this.http.get(`/configurations/name/${configurationName}`);
   }
 
@@ -496,7 +497,10 @@ export class SystemService {
    * @param {any} accountNumberPreferenceChanges Changes in Account Number Preference.
    * @returns {Observable<any>}
    */
-  updateAccountNumberPreference(accountNumberPreferenceId: string, accountNumberPreferenceChanges: any): Observable<any> {
+  updateAccountNumberPreference(
+    accountNumberPreferenceId: string,
+    accountNumberPreferenceChanges: any,
+  ): Observable<any> {
     return this.http.put(`/accountnumberformats/${accountNumberPreferenceId}`, accountNumberPreferenceChanges);
   }
 
@@ -611,7 +615,6 @@ export class SystemService {
     return this.http.get(`/entitytoentitymapping/${mapId}`);
   }
 
-
   /**
    * Creates a new mapping
    * @param {any} mapType Map id to be created.
@@ -672,9 +675,8 @@ export class SystemService {
    * @returns {Observable<any>}
    */
   getMakerCheckerPermissions(): Observable<any> {
-    const httpParams = new HttpParams()
-                      .set('makerCheckerable', 'true');
-    return this.http.get('/permissions', {params: httpParams});
+    const httpParams = new HttpParams().set('makerCheckerable', 'true');
+    return this.http.get('/permissions', { params: httpParams });
   }
 
   /**
@@ -682,8 +684,7 @@ export class SystemService {
    * @returns {Observable<any>}
    */
   updateMakerCheckerPermission(data: any): Observable<any> {
-    const httpParams = new HttpParams()
-                      .set('makerCheckerable', 'true');
+    const httpParams = new HttpParams().set('makerCheckerable', 'true');
     return this.http.put('/permissions', data, { params: httpParams });
   }
 
@@ -697,7 +698,7 @@ export class SystemService {
   /**
    * @returns {Observable<any>}
    */
-   putExternalEventConfiguration(payload: any): Observable<any> {
+  putExternalEventConfiguration(payload: any): Observable<any> {
     return this.http.put('/externalevents/configuration', payload);
   }
 
@@ -709,27 +710,38 @@ export class SystemService {
 
   getEntityDatatable(entityId: string, datatableName: string) {
     const httpParams = new HttpParams().set('genericResultSet', 'true');
-    return this.http.get(`/datatables/${encodeURIComponent(datatableName)}/${encodeURIComponent(entityId)}`, { params: httpParams });
+    return this.http.get(`/datatables/${encodeURIComponent(datatableName)}/${encodeURIComponent(entityId)}`, {
+      params: httpParams,
+    });
   }
 
   addEntityDatatableEntry(entityId: string, datatableName: string, data: any) {
     const httpParams = new HttpParams().set('genericResultSet', 'true');
-    return this.http.post(`/datatables/${encodeURIComponent(datatableName)}/${encodeURIComponent(entityId)}`, data, { params: httpParams });
+    return this.http.post(`/datatables/${encodeURIComponent(datatableName)}/${encodeURIComponent(entityId)}`, data, {
+      params: httpParams,
+    });
   }
 
   editEntityDatatableEntry(entityId: string, datatableName: string, data: any) {
     const httpParams = new HttpParams().set('genericResultSet', 'true');
-    return this.http.put(`/datatables/${encodeURIComponent(datatableName)}/${encodeURIComponent(entityId)}`, data, { params: httpParams });
+    return this.http.put(`/datatables/${encodeURIComponent(datatableName)}/${encodeURIComponent(entityId)}`, data, {
+      params: httpParams,
+    });
   }
 
   deleteDatatableContent(entityId: string, datatableName: string) {
     const httpParams = new HttpParams().set('genericResultSet', 'true');
-    return this.http.delete(`/datatables/${encodeURIComponent(datatableName)}/${encodeURIComponent(entityId)}`, { params: httpParams });
+    return this.http.delete(`/datatables/${encodeURIComponent(datatableName)}/${encodeURIComponent(entityId)}`, {
+      params: httpParams,
+    });
   }
 
   deleteDatatableEntry(entityId: string, rowId: string, datatableName: string) {
     const httpParams = new HttpParams().set('genericResultSet', 'true');
-    return this.http.delete(`/datatables/${encodeURIComponent(datatableName)}/${encodeURIComponent(entityId)}/${rowId}`, { params: httpParams });
+    return this.http.delete(
+      `/datatables/${encodeURIComponent(datatableName)}/${encodeURIComponent(entityId)}/${rowId}`,
+      { params: httpParams },
+    );
   }
 
   getCOBCatchUpStatus() {
@@ -741,10 +753,23 @@ export class SystemService {
     return this.http.post(`/loans/catch-up`, emptyData);
   }
 
-  saveDataCollection(entityId: string, table: string, values: any, editing: boolean, retryKey: string, rowId?: string): import('rxjs').Observable<any> {
-    const url = '/datatables/' + encodeURIComponent(table) + '/' + encodeURIComponent(entityId)
-      + (rowId ? '/' + encodeURIComponent(rowId) : '');
-    const options = {headers: {'Idempotency-Key': retryKey}};
-    return editing ? this.http.skipErrorHandler().put(url, values, options) : this.http.skipErrorHandler().post(url, values, options);
+  saveDataCollection(
+    entityId: string,
+    table: string,
+    values: any,
+    editing: boolean,
+    retryKey: string,
+    rowId?: string,
+  ): import('rxjs').Observable<any> {
+    const url =
+      '/datatables/' +
+      encodeURIComponent(table) +
+      '/' +
+      encodeURIComponent(entityId) +
+      (rowId ? '/' + encodeURIComponent(rowId) : '');
+    const options = { headers: { 'Idempotency-Key': retryKey } };
+    return editing
+      ? this.http.skipErrorHandler().put(url, values, options)
+      : this.http.skipErrorHandler().post(url, values, options);
   }
 }

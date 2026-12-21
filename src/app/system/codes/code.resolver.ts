@@ -1,6 +1,6 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,8 +12,7 @@ import { SystemService } from '../system.service';
  * Code data resolver.
  */
 @Injectable()
-export class CodeResolver implements Resolve<Object> {
-
+export class CodeResolver {
   /**
    * @param {SystemService} systemService System service.
    */
@@ -27,5 +26,4 @@ export class CodeResolver implements Resolve<Object> {
     const id = route.paramMap.get('id');
     return this.systemService.getCode(id);
   }
-
 }

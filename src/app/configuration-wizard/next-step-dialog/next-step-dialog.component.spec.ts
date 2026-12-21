@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { NextStepDialogComponent } from './next-step-dialog.component';
 
@@ -8,9 +8,8 @@ describe('NextStepDialogComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ NextStepDialogComponent ]
-    })
-    .compileComponents();
+      declarations: [NextStepDialogComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

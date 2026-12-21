@@ -1,4 +1,4 @@
-import { Component, NgZone } from '@angular/core';
+import { Component, NgZone, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -6,7 +6,11 @@ import { AuthenticationService } from '../../authentication/authentication.servi
 import { SharedModule } from '../../../shared/shared.module';
 import { SidenavComponent } from './sidenav.component';
 
-@Component({ template: '' })
+@Component({
+  template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
+})
 class NavigationTargetComponent {}
 
 describe('Native grouped sidebar navigation', () => {
@@ -138,7 +142,7 @@ describe('Native grouped sidebar navigation', () => {
     fixture.destroy();
     spyOn(TestBed.inject(AuthenticationService), 'getCredentials').and.returnValue({
       username: 'savings-checker',
-      permissions: ['READ_SAVINGSACCOUNT', 'CREATE_SAVINGSACCOUNT_CHECKER']
+      permissions: ['READ_SAVINGSACCOUNT', 'CREATE_SAVINGSACCOUNT_CHECKER'],
     } as any);
     fixture = TestBed.createComponent(SidenavComponent);
     fixture.detectChanges();

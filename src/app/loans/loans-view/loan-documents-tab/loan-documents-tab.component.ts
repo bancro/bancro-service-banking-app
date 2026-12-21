@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 /** Custom Services */
@@ -13,10 +13,11 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-loan-documents-tab',
   templateUrl: './loan-documents-tab.component.html',
-  styleUrls: ['./loan-documents-tab.component.scss']
+  styleUrls: ['./loan-documents-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LoanDocumentsTabComponent implements OnInit {
-
   /** Stores the resolved loan documents data */
   entityDocuments: any;
   /** Loan account Id */
@@ -27,23 +28,36 @@ export class LoanDocumentsTabComponent implements OnInit {
    * Retrieves the loans data from `resolve`.
    * @param {ActivatedRoute} route Activated Route.
    */
-  constructor(private route: ActivatedRoute,
+  constructor(
+    private route: ActivatedRoute,
     private loansService: LoansService,
-    private settingsService: SettingsService) {
-      this.entityId = this.route.parent.snapshot.params['loanId'];
+    private settingsService: SettingsService,
+  ) {
+    this.entityId = this.route.parent.snapshot.params['loanId'];
 
-      this.route.data.subscribe((data: { loanDocuments: any }) => {
-        this.getLoanDocumentsData(data.loanDocuments);
-      });
+    this.route.data.subscribe((data: { loanDocuments: any }) => {
+      this.getLoanDocumentsData(data.loanDocuments);
+    });
   }
 
-  ngOnInit() { }
+  ngOnInit() {}
 
   getLoanDocumentsData(data: any) {
     data.forEach((ele: any) => {
-      ele.docUrl = this.settingsService.serverUrl + '/loans/' + ele.parentEntityId + '/documents/' + ele.id + '/attachment?tenantIdentifier=' + environment.fineractPlatformTenantId;
+      ele.docUrl =
+        this.settingsService.serverUrl +
+        '/loans/' +
+        ele.parentEntityId +
+        '/documents/' +
+        ele.id +
+        '/attachment?tenantIdentifier=' +
+        environment.fineractPlatformTenantId;
       if (ele.fileName) {
-        if (ele.fileName.toLowerCase().indexOf('.jpg') !== -1 || ele.fileName.toLowerCase().indexOf('.jpeg') !== -1 || ele.fileName.toLowerCase().indexOf('.png') !== -1) {
+        if (
+          ele.fileName.toLowerCase().indexOf('.jpg') !== -1 ||
+          ele.fileName.toLowerCase().indexOf('.jpeg') !== -1 ||
+          ele.fileName.toLowerCase().indexOf('.png') !== -1
+        ) {
           ele.fileIsImage = true;
         }
       }
@@ -57,7 +71,7 @@ export class LoanDocumentsTabComponent implements OnInit {
   }
 
   downloadDocument(documentId: string) {
-    this.loansService.downloadLoanDocument(this.entityId, documentId).subscribe(res => {
+    this.loansService.downloadLoanDocument(this.entityId, documentId).subscribe((res) => {
       const url = window.URL.createObjectURL(res);
       window.open(url);
     });
@@ -70,5 +84,4 @@ export class LoanDocumentsTabComponent implements OnInit {
   deleteDocument(documentId: any) {
     return this.loansService.deleteLoanDocument(this.entityId, documentId);
   }
-
 }

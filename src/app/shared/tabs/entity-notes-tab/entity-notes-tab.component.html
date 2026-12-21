@@ -1,12 +1,22 @@
 <section class="tab-container mat-typography bc-account-tab">
-<header class="bc-tab-heading"><div><h2>Notes</h2><p>Record useful context and review the account history.</p></div></header>
-<p *ngIf="error" class="bc-tab-feedback bc-tab-error" role="alert">{{error}}</p><form [hidden]="!can('CREATE')" class="bc-note-composer" #formRef="ngForm" [formGroup]="noteForm" (ngSubmit)="addNote()">
-  <label for="account-note">New note</label><textarea id="account-note" formControlName="note" rows="3" placeholder="Write a note for this account"></textarea>
-  <div class="bc-note-footer"><span>Notes are visible to staff with access to this record.</span><button type="submit" class="bc-tab-button" [disabled]="saving || !noteForm.valid || !noteForm.value.note?.trim()"><mifosx-bancro-icon icon="plus" aria-hidden="true"></mifosx-bancro-icon>Add note</button></div>
-</form>
-<div class="bc-tab-empty" *ngIf="!entityNotes?.length" role="status"><mifosx-bancro-icon icon="folder-open" aria-hidden="true"></mifosx-bancro-icon><h3>No notes yet</h3><p>Add a note to keep important context with this record.</p></div>
-<ul class="bc-notes-list"><li *ngFor="let entityNote of entityNotes; let i=index;">
-  <div class="bc-note-symbol"><mifosx-bancro-icon icon="sticky-note" aria-hidden="true"></mifosx-bancro-icon></div>
-  <div class="bc-note-content"><p>{{entityNote.note}}</p><span>{{entityNote.createdByUsername}} · {{entityNote.createdOn | dateFormat}}</span></div>
-  <div class="bc-tab-actions"><button type="button" *ngIf="can('UPDATE')" mat-icon-button aria-label="Edit note" matTooltip="Edit note" (click)="editNote(entityNote.id, entityNote.note, i)"><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon></button><button type="button" *ngIf="can('DELETE')" mat-icon-button aria-label="Delete note" matTooltip="Delete note" (click)="deleteNote(entityNote.id, i)"><mifosx-bancro-icon icon="trash"></mifosx-bancro-icon></button></div>
-</li></ul></section>
+  <header class="bc-tab-heading"><div><h2>Notes</h2><p>Record useful context and review the account history.</p></div></header>
+  @if (error) {
+    <p class="bc-tab-feedback bc-tab-error" role="alert">{{error}}</p>
+    }<form [hidden]="!can('CREATE')" class="bc-note-composer" #formRef="ngForm" [formGroup]="noteForm" (ngSubmit)="addNote()">
+    <label for="account-note">New note</label><textarea id="account-note" formControlName="note" rows="3" placeholder="Write a note for this account"></textarea>
+    <div class="bc-note-footer"><span>Notes are visible to staff with access to this record.</span><button type="submit" class="bc-tab-button" [disabled]="saving || !noteForm.valid || !noteForm.value.note?.trim()"><mifosx-bancro-icon icon="plus" aria-hidden="true"></mifosx-bancro-icon>Add note</button></div>
+  </form>
+  @if (!entityNotes?.length) {
+    <div class="bc-tab-empty" role="status"><mifosx-bancro-icon icon="folder-open" aria-hidden="true"></mifosx-bancro-icon><h3>No notes yet</h3><p>Add a note to keep important context with this record.</p></div>
+  }
+  <ul class="bc-notes-list">@for (entityNote of entityNotes; track entityNote; let i = $index) {
+    <li>
+      <div class="bc-note-symbol"><mifosx-bancro-icon icon="sticky-note" aria-hidden="true"></mifosx-bancro-icon></div>
+      <div class="bc-note-content"><p>{{entityNote.note}}</p><span>{{entityNote.createdByUsername}} · {{entityNote.createdOn | dateFormat}}</span></div>
+      <div class="bc-tab-actions">@if (can('UPDATE')) {
+        <button type="button" mat-icon-button aria-label="Edit note" matTooltip="Edit note" (click)="editNote(entityNote.id, entityNote.note, i)"><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon></button>
+        }@if (can('DELETE')) {
+        <button type="button" mat-icon-button aria-label="Delete note" matTooltip="Delete note" (click)="deleteNote(entityNote.id, i)"><mifosx-bancro-icon icon="trash"></mifosx-bancro-icon></button>
+      }</div>
+    </li>
+  }</ul></section>

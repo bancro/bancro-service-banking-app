@@ -12,10 +12,12 @@
     <span>{{ shareProduct.shortName }}</span>
   </div>
 
-  <div class="bc-product-review-row" fxFlexFill *ngIf="shareProduct.description">
-    <span>Description:</span>
-    <span>{{ shareProduct.description }}</span>
-  </div>
+  @if (shareProduct.description) {
+    <div class="bc-product-review-row" fxFlexFill>
+      <span>Description:</span>
+      <span>{{ shareProduct.description }}</span>
+    </div>
+  }
 
   <h3 class="mat-h3" fxFlexFill>Currency</h3>
 
@@ -68,102 +70,100 @@
     <span>Shares per Client:</span>
     <span>{{
       shareProduct.nominalShares +
-        ' (Min: ' +
-        (shareProduct.minimumShares ? shareProduct.minimumShares : shareProduct.nominalShares) +
-        ', Max: ' +
-        (shareProduct.maximumShares ? shareProduct.maximumShares : shareProduct.nominalShares) +
-        ')'
+      ' (Min: ' +
+      (shareProduct.minimumShares ? shareProduct.minimumShares : shareProduct.nominalShares) +
+      ', Max: ' +
+      (shareProduct.maximumShares ? shareProduct.maximumShares : shareProduct.nominalShares) +
+      ')'
     }}</span>
   </div>
 
-  <div class="bc-product-review-row" fxFlexFill *ngIf="shareProduct.minimumActivePeriodForDividends">
-    <span>Minimum Active Period:</span>
-    <span>{{
-      shareProduct.minimumActivePeriodForDividends +
+  @if (shareProduct.minimumActivePeriodForDividends) {
+    <div class="bc-product-review-row" fxFlexFill>
+      <span>Minimum Active Period:</span>
+      <span>{{
+        shareProduct.minimumActivePeriodForDividends +
         ' ' +
         (shareProduct.minimumactiveperiodFrequencyType
-          | find: shareProductsTemplate.minimumActivePeriodFrequencyTypeOptions : 'id' : 'value')
-    }}</span>
-  </div>
+        | find: shareProductsTemplate.minimumActivePeriodFrequencyTypeOptions : 'id' : 'value')
+      }}</span>
+    </div>
+  }
 
-  <div class="bc-product-review-row" fxFlexFill *ngIf="shareProduct.lockinPeriodFrequency">
-    <span>Lock-in Period:</span>
-    <span>{{
-      shareProduct.lockinPeriodFrequency +
+  @if (shareProduct.lockinPeriodFrequency) {
+    <div class="bc-product-review-row" fxFlexFill>
+      <span>Lock-in Period:</span>
+      <span>{{
+        shareProduct.lockinPeriodFrequency +
         ' ' +
         (shareProduct.lockinPeriodFrequencyType
-          | find: shareProductsTemplate.lockinPeriodFrequencyTypeOptions : 'id' : 'value')
-    }}</span>
-  </div>
+        | find: shareProductsTemplate.lockinPeriodFrequencyTypeOptions : 'id' : 'value')
+      }}</span>
+    </div>
+  }
 
   <div class="bc-product-review-row" fxFlexFill>
     <span>Allow dividends for inactive clients:</span>
     <span>{{ shareProduct.allowDividendCalculationForInactiveClients ? 'Yes' : 'No' }}</span>
   </div>
 
-  <div fxFlexFill *ngIf="shareProduct.marketPricePeriods.length" fxLayout="row wrap" fxLayout.lt-md="column">
-    <h3 class="mat-h3" fxFlexFill>Market Price Periods</h3>
+  @if (shareProduct.marketPricePeriods.length) {
+    <div fxFlexFill fxLayout="row wrap" fxLayout.lt-md="column">
+      <h3 class="mat-h3" fxFlexFill>Market Price Periods</h3>
+      <mat-divider fxFlexFill></mat-divider>
+      <table fxFlexFill class="mat-elevation-z1" mat-table [dataSource]="shareProduct.marketPricePeriods">
+        <ng-container matColumnDef="fromDate">
+          <th mat-header-cell *matHeaderCellDef>From Date</th>
+          <td mat-cell *matCellDef="let marketPricePeriod">
+            {{ marketPricePeriod.fromDate | dateFormat }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="shareValue">
+          <th mat-header-cell *matHeaderCellDef>Nominal/Unit Price</th>
+          <td mat-cell *matCellDef="let marketPricePeriod">
+            {{ marketPricePeriod.shareValue }}
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="marketPriceDisplayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: marketPriceDisplayedColumns"></tr>
+      </table>
+    </div>
+  }
 
-    <mat-divider fxFlexFill></mat-divider>
-
-    <table fxFlexFill class="mat-elevation-z1" mat-table [dataSource]="shareProduct.marketPricePeriods">
-      <ng-container matColumnDef="fromDate">
-        <th mat-header-cell *matHeaderCellDef>From Date</th>
-        <td mat-cell *matCellDef="let marketPricePeriod">
-          {{ marketPricePeriod.fromDate | dateFormat }}
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="shareValue">
-        <th mat-header-cell *matHeaderCellDef>Nominal/Unit Price</th>
-        <td mat-cell *matCellDef="let marketPricePeriod">
-          {{ marketPricePeriod.shareValue }}
-        </td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="marketPriceDisplayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: marketPriceDisplayedColumns"></tr>
-    </table>
-  </div>
-
-  <div fxFlexFill *ngIf="shareProduct.chargesSelected.length" fxLayout="row wrap" fxLayout.lt-md="column">
-    <h3 class="mat-h3" fxFlexFill>Charges</h3>
-
-    <mat-divider fxFlexFill></mat-divider>
-
-    <table fxFlexFill class="mat-elevation-z1" mat-table [dataSource]="shareProduct.chargesSelected">
-      <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef>Name</th>
-        <td mat-cell *matCellDef="let charge">
-          {{ charge.name + ', ' + charge.currency.code }}
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="chargeCalculationType">
-        <th mat-header-cell *matHeaderCellDef>Type</th>
-        <td mat-cell *matCellDef="let charge">
-          {{ charge.chargeCalculationType.value }}
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="amount">
-        <th mat-header-cell *matHeaderCellDef>Amount</th>
-        <td mat-cell *matCellDef="let charge">
-          {{ charge.amount | formatNumber }}
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="chargeTimeType">
-        <th mat-header-cell *matHeaderCellDef>Collected On</th>
-        <td mat-cell *matCellDef="let charge">
-          {{ charge.chargeTimeType.value }}
-        </td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="chargesDisplayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: chargesDisplayedColumns"></tr>
-    </table>
-  </div>
+  @if (shareProduct.chargesSelected.length) {
+    <div fxFlexFill fxLayout="row wrap" fxLayout.lt-md="column">
+      <h3 class="mat-h3" fxFlexFill>Charges</h3>
+      <mat-divider fxFlexFill></mat-divider>
+      <table fxFlexFill class="mat-elevation-z1" mat-table [dataSource]="shareProduct.chargesSelected">
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Name</th>
+          <td mat-cell *matCellDef="let charge">
+            {{ charge.name + ', ' + charge.currency.code }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="chargeCalculationType">
+          <th mat-header-cell *matHeaderCellDef>Type</th>
+          <td mat-cell *matCellDef="let charge">
+            {{ charge.chargeCalculationType.value }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="amount">
+          <th mat-header-cell *matHeaderCellDef>Amount</th>
+          <td mat-cell *matCellDef="let charge">
+            {{ charge.amount | formatNumber }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="chargeTimeType">
+          <th mat-header-cell *matHeaderCellDef>Collected On</th>
+          <td mat-cell *matCellDef="let charge">
+            {{ charge.chargeTimeType.value }}
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="chargesDisplayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: chargesDisplayedColumns"></tr>
+      </table>
+    </div>
+  }
 
   <h3 class="mat-h3" fxFlexFill>Accounting</h3>
 
@@ -174,47 +174,42 @@
     <span>{{ accountingRuleData[shareProduct.accountingRule - 1] }}</span>
   </div>
 
-  <div fxFlexFill *ngIf="shareProduct.accountingRule === 2" fxLayout="row wrap" fxLayout.lt-md="column">
-    <h4 fxFlexFill class="mat-h4">Assets</h4>
-
-    <div class="bc-product-review-row" fxFlexFill>
-      <span>Share reference:</span>
-      <span>{{
-        shareProduct.shareReferenceId
+  @if (shareProduct.accountingRule === 2) {
+    <div fxFlexFill fxLayout="row wrap" fxLayout.lt-md="column">
+      <h4 fxFlexFill class="mat-h4">Assets</h4>
+      <div class="bc-product-review-row" fxFlexFill>
+        <span>Share reference:</span>
+        <span>{{
+          shareProduct.shareReferenceId
           | find: shareProductsTemplate.accountingMappingOptions.assetAccountOptions : 'id' : 'name'
-      }}</span>
-    </div>
-
-    <h4 fxFlexFill class="mat-h4">Liabilities</h4>
-
-    <div class="bc-product-review-row" fxFlexFill>
-      <span>Share suspense control:</span>
-      <span>{{
-        shareProduct.shareSuspenseId
+        }}</span>
+      </div>
+      <h4 fxFlexFill class="mat-h4">Liabilities</h4>
+      <div class="bc-product-review-row" fxFlexFill>
+        <span>Share suspense control:</span>
+        <span>{{
+          shareProduct.shareSuspenseId
           | find: shareProductsTemplate.accountingMappingOptions.liabilityAccountOptions : 'id' : 'name'
-      }}</span>
-    </div>
-
-    <h4 fxFlexFill class="mat-h4">Share Equity</h4>
-
-    <div class="bc-product-review-row" fxFlexFill>
-      <span>Equity:</span>
-      <span>{{
-        shareProduct.shareEquityId
+        }}</span>
+      </div>
+      <h4 fxFlexFill class="mat-h4">Share Equity</h4>
+      <div class="bc-product-review-row" fxFlexFill>
+        <span>Equity:</span>
+        <span>{{
+          shareProduct.shareEquityId
           | find: shareProductsTemplate.accountingMappingOptions.equityAccountOptions : 'id' : 'name'
-      }}</span>
-    </div>
-
-    <h4 fxFlexFill class="mat-h4">Income</h4>
-
-    <div class="bc-product-review-row" fxFlexFill>
-      <span>Income from fees:</span>
-      <span>{{
-        shareProduct.incomeFromFeeAccountId
+        }}</span>
+      </div>
+      <h4 fxFlexFill class="mat-h4">Income</h4>
+      <div class="bc-product-review-row" fxFlexFill>
+        <span>Income from fees:</span>
+        <span>{{
+          shareProduct.incomeFromFeeAccountId
           | find: shareProductsTemplate.accountingMappingOptions.incomeAccountOptions : 'id' : 'name'
-      }}</span>
+        }}</span>
+      </div>
     </div>
-  </div>
+  }
 </div>
 
 <div fxLayout="row" class="margin-t" fxLayout.xs="column" fxLayoutAlign="end" fxLayoutGap="2%">
@@ -233,7 +228,7 @@
     [disabled]="saving"
     [attr.aria-busy]="saving"
     *mifosxHasPermission="taskPermission"
-  >
+    >
     <mifosx-bancro-icon [icon]="taskPermission?.startsWith('UPDATE_') ? 'check' : 'plus'"></mifosx-bancro-icon>
     {{ saving ? 'Saving product...' : taskPermission?.startsWith('UPDATE_') ? 'Save changes' : 'Create product' }}
   </button>

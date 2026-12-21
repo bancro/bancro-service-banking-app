@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTableDataSource, MatTable } from '@angular/material/table';
@@ -24,10 +24,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-view-campaign',
   templateUrl: './view-campaign.component.html',
-  styleUrls: ['./view-campaign.component.scss']
+  styleUrls: ['./view-campaign.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewCampaignComponent implements OnInit {
-
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum date allowed. */
@@ -50,24 +51,24 @@ export class ViewCampaignComponent implements OnInit {
   smsTabs: any[] = [
     {
       label: 'Pending SMS',
-      status: 100
+      status: 100,
     },
     {
       label: 'Waiting for Delivery Report',
-      status: 150
+      status: 150,
     },
     {
       label: 'Sent SMS',
-      status: 200
+      status: 200,
     },
     {
       label: 'Delivered SMS',
-      status: 300
+      status: 300,
     },
     {
       label: 'Failed SMS',
-      status: 400
-    }
+      status: 400,
+    },
   ];
 
   /**
@@ -80,13 +81,15 @@ export class ViewCampaignComponent implements OnInit {
    * @param {OrganizationService} organizationService Organization Service
    * @param {SettingsService} settingsService Setting Service
    */
-  constructor(private router: Router,
-              private route: ActivatedRoute,
-              public dialog: MatDialog,
-              private formBuilder: UntypedFormBuilder,
-              private dateUtils: Dates,
-              private organizationService: OrganizationService,
-              private settingsService: SettingsService) {
+  constructor(
+    private router: Router,
+    private route: ActivatedRoute,
+    public dialog: MatDialog,
+    private formBuilder: UntypedFormBuilder,
+    private dateUtils: Dates,
+    private organizationService: OrganizationService,
+    private settingsService: SettingsService,
+  ) {
     this.route.data.subscribe((data: { smsCampaign: any }) => {
       this.smsCampaignData = data.smsCampaign;
     });
@@ -102,8 +105,8 @@ export class ViewCampaignComponent implements OnInit {
    */
   createSMSForm() {
     this.smsForm = this.formBuilder.group({
-      'fromDate': [''],
-      'toDate': [''],
+      fromDate: [''],
+      toDate: [''],
     });
   }
 
@@ -132,13 +135,13 @@ export class ViewCampaignComponent implements OnInit {
         label: 'Closure Date',
         value: '',
         type: 'date',
-        required: true
-      })
+        required: true,
+      }),
     ];
     const data = {
       title: 'Close SMS Campaign',
       layout: { addButtonText: 'Confirm' },
-      formfields: formfields
+      formfields: formfields,
     };
     const closeCampaignDialogRef = this.dialog.open(FormDialogComponent, { data });
     closeCampaignDialogRef.afterClosed().subscribe((response: any) => {
@@ -148,11 +151,13 @@ export class ViewCampaignComponent implements OnInit {
         const dataObject = {
           closureDate: this.dateUtils.formatDate(response.data.value.closureDate, dateFormat),
           dateFormat,
-          locale
+          locale,
         };
-        this.organizationService.executeSmsCampaignCommand(this.smsCampaignData.id, dataObject,  'close').subscribe(() => {
-          this.reload();
-        });
+        this.organizationService
+          .executeSmsCampaignCommand(this.smsCampaignData.id, dataObject, 'close')
+          .subscribe(() => {
+            this.reload();
+          });
       }
     });
   }
@@ -167,13 +172,13 @@ export class ViewCampaignComponent implements OnInit {
         label: 'Activation Date',
         value: '',
         type: 'date',
-        required: true
-      })
+        required: true,
+      }),
     ];
     const data = {
       title: 'Activate SMS Campaign',
       layout: { addButtonText: 'Confirm' },
-      formfields: formfields
+      formfields: formfields,
     };
     const activateCampaignDialogRef = this.dialog.open(FormDialogComponent, { data });
     activateCampaignDialogRef.afterClosed().subscribe((response: any) => {
@@ -183,11 +188,13 @@ export class ViewCampaignComponent implements OnInit {
         const dataObject = {
           activationDate: this.dateUtils.formatDate(response.data.value.activationDate, dateFormat),
           dateFormat,
-          locale
+          locale,
         };
-        this.organizationService.executeSmsCampaignCommand(this.smsCampaignData.id, dataObject,  'activate').subscribe(() => {
-          this.reload();
-        });
+        this.organizationService
+          .executeSmsCampaignCommand(this.smsCampaignData.id, dataObject, 'activate')
+          .subscribe(() => {
+            this.reload();
+          });
       }
     });
   }
@@ -202,13 +209,13 @@ export class ViewCampaignComponent implements OnInit {
         label: 'Reactivation Date',
         value: '',
         type: 'date',
-        required: true
-      })
+        required: true,
+      }),
     ];
     const data = {
       title: 'Reactivate SMS Campaign',
       layout: { addButtonText: 'Confirm' },
-      formfields: formfields
+      formfields: formfields,
     };
     const reactivateCampaignDialogRef = this.dialog.open(FormDialogComponent, { data });
     reactivateCampaignDialogRef.afterClosed().subscribe((response: any) => {
@@ -218,11 +225,13 @@ export class ViewCampaignComponent implements OnInit {
         const dataObject = {
           activationDate: this.dateUtils.formatDate(response.data.value.activationDate, dateFormat),
           dateFormat,
-          locale
+          locale,
         };
-        this.organizationService.executeSmsCampaignCommand(this.smsCampaignData.id, dataObject,  'reactivate').subscribe(() => {
-          this.reload();
-        });
+        this.organizationService
+          .executeSmsCampaignCommand(this.smsCampaignData.id, dataObject, 'reactivate')
+          .subscribe(() => {
+            this.reload();
+          });
       }
     });
   }
@@ -232,7 +241,7 @@ export class ViewCampaignComponent implements OnInit {
    */
   deleteCampaign() {
     const deleteSmsCampaignDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `sms campaing with id: ${this.smsCampaignData.id}` }
+      data: { deleteContext: `sms campaing with id: ${this.smsCampaignData.id}` },
     });
     deleteSmsCampaignDialogRef.afterClosed().subscribe((response: any) => {
       if (response.delete) {
@@ -249,7 +258,8 @@ export class ViewCampaignComponent implements OnInit {
    */
   private reload() {
     const url: string = this.router.url;
-    this.router.navigateByUrl(`/organization/sms-campaigns`, {skipLocationChange: true})
+    this.router
+      .navigateByUrl(`/organization/sms-campaigns`, { skipLocationChange: true })
       .then(() => this.router.navigate([url]));
   }
 
@@ -273,12 +283,11 @@ export class ViewCampaignComponent implements OnInit {
       id: this.smsCampaignData.id,
       status: this.status,
       dateFormat,
-      locale
+      locale,
     };
     this.organizationService.getMessagebyStatus(data).subscribe((response: any) => {
       this.dataSource.data = response.pageItems;
       this.messageTableRef.renderRows();
     });
   }
-
 }

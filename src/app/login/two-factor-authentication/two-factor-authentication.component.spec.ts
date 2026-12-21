@@ -12,13 +12,12 @@ describe('TwoFactorAuthenticationComponent', () => {
     authentication = {
       getPendingUsername: () => 'test-user',
       getMfaStatus: () => of({ mfaConfigured: true, mfaEnabled: true, mfaSetupRequired: false, mfaRequired: true }),
-      completeMfaSetup: jasmine.createSpy('completeMfaSetup').and.returnValue(true)
+      completeMfaSetup: jasmine.createSpy('completeMfaSetup').and.returnValue(true),
     };
     TestBed.configureTestingModule({
-      declarations: [ TwoFactorAuthenticationComponent ],
-      providers: [{ provide: AuthenticationService, useValue: authentication }]
-    })
-    .compileComponents();
+      declarations: [TwoFactorAuthenticationComponent],
+      providers: [{ provide: AuthenticationService, useValue: authentication }],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -64,8 +63,12 @@ describe('TwoFactorAuthenticationComponent', () => {
   });
 
   it('uses the approved neutral card and violet emblem for authenticator verification', () => {
-    expect(getComputedStyle(fixture.nativeElement.querySelector('.mfa-card')).backgroundColor).toBe('rgb(255, 255, 255)');
-    expect(getComputedStyle(fixture.nativeElement.querySelector('.mfa-emblem')).backgroundColor).toBe('rgb(117, 73, 232)');
+    expect(getComputedStyle(fixture.nativeElement.querySelector('.mfa-card')).backgroundColor).toBe(
+      'rgb(255, 255, 255)',
+    );
+    expect(getComputedStyle(fixture.nativeElement.querySelector('.mfa-emblem')).backgroundColor).toBe(
+      'rgb(117, 73, 232)',
+    );
     const verify: HTMLButtonElement = fixture.nativeElement.querySelector('button[type="submit"]');
     expect(verify.disabled).toBe(true);
     expect(verify.querySelector('mifosx-bancro-icon svg use')).toBeTruthy();
@@ -84,7 +87,7 @@ describe('TwoFactorAuthenticationComponent', () => {
       fixture.detectChanges();
       const buttons: HTMLButtonElement[] = Array.from(fixture.nativeElement.querySelectorAll('.mfa-card button'));
       expect(buttons.length).toBeGreaterThan(1);
-      buttons.forEach(button => {
+      buttons.forEach((button) => {
         expect(button.textContent.trim()).toBeTruthy();
         expect(button.querySelector('mifosx-bancro-icon svg use, svg')).toBeTruthy();
       });

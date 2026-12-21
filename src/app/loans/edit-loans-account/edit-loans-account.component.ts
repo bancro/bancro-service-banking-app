@@ -6,10 +6,10 @@ import {
   DraftRestoreError,
   firstDraftValue,
   requireCurrentProduct,
-  restoreApplicationForm
+  restoreApplicationForm,
 } from 'app/shared/application-drafts/application-draft-forms';
 import { ClientsService } from 'app/clients/clients.service';
-import { ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LoansService } from '../loans.service';
 import { LoansAccountDetailsStepComponent } from '../loans-account-stepper/loans-account-details-step/loans-account-details-step.component';
@@ -26,7 +26,9 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-edit-loans-account',
   templateUrl: './edit-loans-account.component.html',
-  styleUrls: ['./edit-loans-account.component.scss']
+  styleUrls: ['./edit-loans-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EditLoansAccountComponent implements OnInit {
   @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
@@ -34,9 +36,11 @@ export class EditLoansAccountComponent implements OnInit {
   isSubmitting = false;
   isSubmitted = false;
 
-  @ViewChild(LoansAccountDetailsStepComponent, { static: true }) loansAccountDetailsStep: LoansAccountDetailsStepComponent;
+  @ViewChild(LoansAccountDetailsStepComponent, { static: true })
+  loansAccountDetailsStep: LoansAccountDetailsStepComponent;
   @ViewChild(LoansAccountTermsStepComponent, { static: true }) loansAccountTermsStep: LoansAccountTermsStepComponent;
-  @ViewChild(LoansAccountChargesStepComponent, { static: true }) loansAccountChargesStep: LoansAccountChargesStepComponent;
+  @ViewChild(LoansAccountChargesStepComponent, { static: true })
+  loansAccountChargesStep: LoansAccountChargesStepComponent;
 
   loansAccountAndTemplate: any;
   /** Loans Account Product Template */
@@ -55,8 +59,8 @@ export class EditLoansAccountComponent implements OnInit {
       charges: this.loansAccountChargesStep.chargesDataSource,
       collateral: this.loansAccountTermsStep.collateralDataSource,
       disbursements: this.loansAccountTermsStep.disbursementDataSource,
-      datatables: {}
-    }
+      datatables: {},
+    },
   })
   restoreDraft = async (saved: any) => {
     const fresh = await firstDraftValue(this.loansService.getLoansAccountAndTemplateResource(this.loanId));
@@ -69,12 +73,20 @@ export class EditLoansAccountComponent implements OnInit {
       this.loansService.getLoansAccountTemplateResource(
         fresh.clientId || fresh.group?.id || fresh.groupId,
         !fresh.clientId,
-        state.details.productId
-      )
+        state.details.productId,
+      ),
     );
-    const collateral: any = fresh.clientId ? await firstDraftValue(this.clientService.getCollateralTemplate(fresh.clientId)) : [];
-    if (state.collateral.some((item: any) => !collateral.some((option: any) => option.collateralId === item.type?.collateralId))) {
-      throw new DraftRestoreError('Collateral: a saved item is no longer available. Review the customer collateral before resuming.');
+    const collateral: any = fresh.clientId
+      ? await firstDraftValue(this.clientService.getCollateralTemplate(fresh.clientId))
+      : [];
+    if (
+      state.collateral.some(
+        (item: any) => !collateral.some((option: any) => option.collateralId === item.type?.collateralId),
+      )
+    ) {
+      throw new DraftRestoreError(
+        'Collateral: a saved item is no longer available. Review the customer collateral before resuming.',
+      );
     }
     const linkedId = state.details.linkAccountId;
     if (linkedId && !product.accountLinkingOptions?.some((account: any) => Number(account.id) === Number(linkedId))) {
@@ -100,15 +112,16 @@ export class EditLoansAccountComponent implements OnInit {
     const terms = this.loansAccountTermsStep;
     terms.collateralDataSource = state.collateral.map((item: any) => ({
       ...item,
-      type: collateral.find((option: any) => option.collateralId === item.type.collateralId)
+      type: collateral.find((option: any) => option.collateralId === item.type.collateralId),
     }));
     terms.totalCollateralValue = terms.collateralDataSource.reduce(
       (sum: number, item: any) => sum + (item.type.pctToBase * item.type.basePrice * item.value) / 100,
-      0
+      0,
     );
     terms.disbursementDataSource = state.disbursements;
     terms.totalMultiDisbursed = state.disbursements.reduce((sum: number, item: any) => sum + Number(item.principal), 0);
-    terms.isMultiDisbursedCompleted = terms.totalMultiDisbursed === Number(this.loansAccountTermsForm.get('principalAmount').value);
+    terms.isMultiDisbursedCompleted =
+      terms.totalMultiDisbursed === Number(this.loansAccountTermsForm.get('principalAmount').value);
     terms.pristine = false;
     this.changeDetector.detectChanges();
     this.draftStepper.selectedIndex = Math.min(saved.step, this.draftStepper.steps.length - 1);
@@ -132,7 +145,7 @@ export class EditLoansAccountComponent implements OnInit {
     private loansService: LoansService,
     private settingsService: SettingsService,
     private clientService: ClientsService,
-    private changeDetector: ChangeDetectorRef
+    private changeDetector: ChangeDetectorRef,
   ) {
     this.route.data.subscribe((data: { loansAccountAndTemplate: any }) => {
       this.loansAccountAndTemplate = data.loansAccountAndTemplate;
@@ -169,7 +182,7 @@ export class EditLoansAccountComponent implements OnInit {
       ...this.loansAccountTermsStep.loansAccountTerms,
       ...this.loansAccountChargesStep.loansAccountCharges,
       ...this.loansAccountTermsStep.loanCollateral,
-      ...this.loansAccountTermsStep.disbursementData
+      ...this.loansAccountTermsStep.disbursementData,
     };
   }
 
@@ -183,9 +196,11 @@ export class EditLoansAccountComponent implements OnInit {
     this.loansAccountProductTemplate = $event;
     this.currencyCode = this.loansAccountProductTemplate.currency.code;
     if (this.loansAccountProductTemplate.loanProductId) {
-      this.loansService.getLoansCollateralTemplateResource(this.loansAccountProductTemplate.loanProductId).subscribe((response: any) => {
-        this.collateralOptions = response.loanCollateralOptions;
-      });
+      this.loansService
+        .getLoansCollateralTemplateResource(this.loansAccountProductTemplate.loanProductId)
+        .subscribe((response: any) => {
+          this.collateralOptions = response.loanCollateralOptions;
+        });
     }
   }
 
@@ -211,16 +226,16 @@ export class EditLoansAccountComponent implements OnInit {
       charges: this.loansAccount.charges.map((charge: any) => ({
         chargeId: charge.id,
         amount: charge.amount,
-        dueDate: charge.dueDate && this.dateUtils.formatDate(charge.dueDate, dateFormat)
+        dueDate: charge.dueDate && this.dateUtils.formatDate(charge.dueDate, dateFormat),
       })),
       collateral: this.loansAccount.collateral.map((collateralEle: any) => ({
         type: collateralEle.type,
         value: collateralEle.value,
-        description: collateralEle.description
+        description: collateralEle.description,
       })),
       disbursementData: this.loansAccount.disbursementData.map((item: any) => ({
         expectedDisbursementDate: this.dateUtils.formatDate(item.expectedDisbursementDate, dateFormat),
-        principal: item.principal
+        principal: item.principal,
       })),
       interestChargedFromDate: this.dateUtils.formatDate(this.loansAccount.interestChargedFromDate, dateFormat),
       repaymentsStartingFromDate: this.dateUtils.formatDate(this.loansAccount.repaymentsStartingFromDate, dateFormat),
@@ -228,7 +243,7 @@ export class EditLoansAccountComponent implements OnInit {
       expectedDisbursementDate: this.dateUtils.formatDate(this.loansAccount.expectedDisbursementDate, dateFormat),
       dateFormat,
       locale,
-      loanType
+      loanType,
     };
     delete loansAccountData.isValid;
     if (loansAccountData.syncRepaymentsWithMeeting) {
@@ -239,7 +254,7 @@ export class EditLoansAccountComponent implements OnInit {
     if (loansAccountData.recalculationRestFrequencyDate) {
       loansAccountData.recalculationRestFrequencyDate = this.dateUtils.formatDate(
         this.loansAccount.recalculationRestFrequencyDate,
-        dateFormat
+        dateFormat,
       );
     }
 

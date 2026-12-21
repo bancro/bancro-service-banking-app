@@ -1,11 +1,13 @@
 <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
 
-   <mat-form-field appearance="outline"  fxFlex="48%">
+  <mat-form-field appearance="outline"  fxFlex="48%">
     <mat-label>Charge</mat-label>
     <mat-select #charge>
-      <mat-option *ngFor="let charge of chargeData" [value]="charge">
-        {{ charge.name }}
-      </mat-option>
+      @for (charge of chargeData; track charge) {
+        <mat-option [value]="charge">
+          {{ charge.name }}
+        </mat-option>
+      }
     </mat-select>
   </mat-form-field>
 
@@ -53,22 +55,30 @@
     <ng-container matColumnDef="date">
       <th mat-header-cell *matHeaderCellDef> Date </th>
       <td mat-cell *matCellDef="let charge">
-        <span
-          *ngIf="charge.chargeTimeType.value === 'Specified due date' || charge.chargeTimeType.value === 'Weekly Fee'">
-          {{(charge.dueDate | dateFormat) || 'Unassigned'}}
-        </span>
-        <span *ngIf="charge.chargeTimeType.value === 'Monthly Fee' || charge.chargeTimeType.value === 'Annual Fee'">
-          {{(charge.feeOnMonthDay | dateFormat) || 'Unassigned'}}
-        </span>
-        <span
-          *ngIf="!(charge.chargeTimeType.value === 'Monthly Fee' || charge.chargeTimeType.value === 'Annual Fee'
-                      || charge.chargeTimeType.value === 'Specified due date' || charge.chargeTimeType.value === 'Weekly Fee')">
-          N/A
-        </span>
-        <button mat-icon-button color="primary" *ngIf="charge.chargeTimeType.value === 'Weekly Fee' || charge.chargeTimeType.value === 'Annual Fee'
-              || charge.chargeTimeType.value === 'Specified due date'" (click)="editChargeDate(charge)">
-          <mifosx-bancro-icon icon="pen"></mifosx-bancro-icon>
-        </button>
+        @if (charge.chargeTimeType.value === 'Specified due date' || charge.chargeTimeType.value === 'Weekly Fee') {
+          <span
+            >
+            {{(charge.dueDate | dateFormat) || 'Unassigned'}}
+          </span>
+        }
+        @if (charge.chargeTimeType.value === 'Monthly Fee' || charge.chargeTimeType.value === 'Annual Fee') {
+          <span>
+            {{(charge.feeOnMonthDay | dateFormat) || 'Unassigned'}}
+          </span>
+        }
+        @if (!(charge.chargeTimeType.value === 'Monthly Fee' || charge.chargeTimeType.value === 'Annual Fee'
+          || charge.chargeTimeType.value === 'Specified due date' || charge.chargeTimeType.value === 'Weekly Fee')) {
+          <span
+            >
+            N/A
+          </span>
+        }
+        @if (charge.chargeTimeType.value === 'Weekly Fee' || charge.chargeTimeType.value === 'Annual Fee'
+          || charge.chargeTimeType.value === 'Specified due date') {
+          <button mat-icon-button color="primary" (click)="editChargeDate(charge)">
+            <mifosx-bancro-icon icon="pen"></mifosx-bancro-icon>
+          </button>
+        }
       </td>
     </ng-container>
 
@@ -127,7 +137,9 @@
     Next
     <mifosx-bancro-icon icon="arrow-right" class="m-l-10"></mifosx-bancro-icon>
   </button>
-  <button mat-raised-button *ngIf="loanId" [routerLink]="['../', 'general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
+  @if (loanId) {
+    <button mat-raised-button [routerLink]="['../', 'general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
     Cancel
   </button>
+}
 </div>

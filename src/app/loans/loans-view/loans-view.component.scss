@@ -116,6 +116,10 @@ h1 {
   font-size: 12px;
 }
 
+/*
+ * TODO(mdc-migration): The following rule targets internal classes of tabs that may no longer apply
+ * for the MDC version.
+ */
 .navigation-tabs a.mat-tab-label-active {
   color: var(--bancro-brand);
   font-weight: 700;
@@ -126,7 +130,7 @@ h1 {
   padding: 24px;
 }
 
-.mat-menu-item > mifosx-bancro-icon {
+.mat-mdc-menu-item > mifosx-bancro-icon {
   margin-right: 12px;
   color: var(--bancro-brand);
 }

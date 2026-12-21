@@ -1,5 +1,5 @@
 import { closureDate } from '../closure-date';
-import { Component, OnDestroy, TemplateRef, ViewChild } from '@angular/core';
+import { Component, OnDestroy, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Subject, Subscription } from 'rxjs';
@@ -10,6 +10,8 @@ import { AccountingService } from '../../accounting.service';
   selector: 'mifosx-view-closure',
   templateUrl: './view-closure.component.html',
   styleUrls: ['./view-closure.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewClosureComponent implements OnDestroy {
   glAccountClosure: any = {};

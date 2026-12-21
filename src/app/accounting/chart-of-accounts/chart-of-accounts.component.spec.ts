@@ -1,5 +1,5 @@
 import { SharedModule } from 'app/shared/shared.module';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ChartOfAccountsComponent } from './chart-of-accounts.component';
 
@@ -12,9 +12,8 @@ describe('ChartOfAccountsComponent', () => {
       imports: [SharedModule],
       errorOnUnknownElements: true,
       errorOnUnknownProperties: true,
-      declarations: [ ChartOfAccountsComponent ]
-    })
-    .compileComponents();
+      declarations: [ChartOfAccountsComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

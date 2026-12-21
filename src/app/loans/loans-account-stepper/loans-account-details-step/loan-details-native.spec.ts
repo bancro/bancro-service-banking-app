@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -16,6 +16,8 @@ import { LoansAccountDetailsStepComponent } from './loans-account-details-step.c
 @Component({
   template:
     '<mat-horizontal-stepper><mat-step><mifosx-loans-account-details-step [loansAccountTemplate]="template"></mifosx-loans-account-details-step></mat-step><mat-step>Terms page</mat-step></mat-horizontal-stepper>',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 class LoanDetailsHostComponent {
   template = { clientId: 1115, productOptions: [{ id: 9, name: 'Synthetic loan' }] };

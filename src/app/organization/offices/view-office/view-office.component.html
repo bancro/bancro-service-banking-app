@@ -2,14 +2,14 @@
   <nav class="office-section-tabs" aria-label="Office sections">
     <a [routerLink]="['./general']" routerLinkActive="active"
       ><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon>General</a
-    ><ng-container *ngFor="let table of officeDatatables"
-      ><a
+      >@for (table of officeDatatables; track table) {
+      <a
         *mifosxHasPermission="'READ_' + table.registeredTableName"
         [routerLink]="['./datatables', table.registeredTableName]"
         routerLinkActive="active"
         ><mifosx-bancro-icon icon="table"></mifosx-bancro-icon>{{ table.registeredTableName }}</a
-      ></ng-container
-    >
-  </nav>
-  <router-outlet></router-outlet>
-</div>
+        >
+      }
+    </nav>
+    <router-outlet></router-outlet>
+  </div>

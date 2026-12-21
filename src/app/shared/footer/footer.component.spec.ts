@@ -18,7 +18,9 @@ describe('Footer business-date request lifecycle', () => {
     alerts = new Subject();
     system = {
       getConfigurationByName: jasmine.createSpy('configuration').and.returnValue(configuration),
-      getBusinessDates: jasmine.createSpy('businessDates').and.returnValue(of([{ type: 'BUSINESS_DATE', date: '2026-12-05' }])),
+      getBusinessDates: jasmine
+        .createSpy('businessDates')
+        .and.returnValue(of([{ type: 'BUSINESS_DATE', date: '2026-12-05' }])),
     };
     settings = {
       server: 'localhost',
@@ -86,7 +88,7 @@ describe('Footer business-date request lifecycle', () => {
   });
   it('reads array dates correctly and clears the setup notice after configuration', () => {
     component.businessDateNeedsSetup = true;
-    system.getBusinessDates.and.returnValue(of([{type: 'BUSINESS_DATE', date: [2026, 12, 5]}]));
+    system.getBusinessDates.and.returnValue(of([{ type: 'BUSINESS_DATE', date: [2026, 12, 5] }]));
     component.setBusinessDate();
     expect(component.businessDate.getMonth()).toBe(11);
     expect(component.businessDateNeedsSetup).toBe(false);

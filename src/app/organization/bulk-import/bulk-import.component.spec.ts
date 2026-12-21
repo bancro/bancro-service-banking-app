@@ -1,5 +1,5 @@
 import { SharedModule } from 'app/shared/shared.module';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { BulkImportComponent } from './bulk-import.component';
 
@@ -12,9 +12,8 @@ describe('BulkImportComponent', () => {
       imports: [SharedModule],
       errorOnUnknownElements: true,
       errorOnUnknownProperties: true,
-      declarations: [ BulkImportComponent ]
-    })
-    .compileComponents();
+      declarations: [BulkImportComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

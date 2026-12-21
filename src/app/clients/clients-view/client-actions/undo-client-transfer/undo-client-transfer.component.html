@@ -1,20 +1,22 @@
 <div class="container">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
 
     <form [formGroup]="undoClientTransferForm" (ngSubmit)="submit()">
 
       <mat-card-content fxLayout="column">
-        <p *ngIf="actionError" role="alert">{{ actionError }}</p>
+        @if (actionError) {
+          <p role="alert">{{ actionError }}</p>
+        }
 
-         <mat-form-field appearance="outline"  (click)="transferDatePicker.open()">
+        <mat-form-field appearance="outline"  (click)="transferDatePicker.open()">
           <mat-label>Transfer Date</mat-label>
           <input matInput [matDatepicker]="transferDatePicker" required formControlName="transferDate">
           <mat-datepicker-toggle matSuffix [for]="transferDatePicker"></mat-datepicker-toggle>
           <mat-datepicker #transferDatePicker></mat-datepicker>
         </mat-form-field>
 
-         <mat-form-field appearance="outline"  fxFlex>
+        <mat-form-field appearance="outline"  fxFlex>
           <mat-label>Note</mat-label>
           <textarea matInput formControlName="note" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
         </mat-form-field>

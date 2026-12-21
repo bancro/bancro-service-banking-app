@@ -2,49 +2,53 @@
 
   <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
 
-     <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Product Name</mat-label>
       <mat-select formControlName="productId" required>
-        <mat-option *ngFor="let product of productData" [value]="product.id">
-          {{ product.name }}
-        </mat-option>
+        @for (product of productData; track product) {
+          <mat-option [value]="product.id">
+            {{ product.name }}
+          </mat-option>
+        }
       </mat-select>
       <mat-error>
         Product Name is <strong>required</strong>
       </mat-error>
     </mat-form-field>
 
-     <mat-form-field appearance="outline"  fxFlex="48%" (click)="submittedOnDatePicker.open()">
+    <mat-form-field appearance="outline"  fxFlex="48%" (click)="submittedOnDatePicker.open()">
       <mat-label>Submitted On</mat-label>
       <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="submittedOnDatePicker"
         formControlName="submittedOnDate" required>
-      <mat-datepicker-toggle matSuffix [for]="submittedOnDatePicker"></mat-datepicker-toggle>
-      <mat-datepicker #submittedOnDatePicker></mat-datepicker>
-      <mat-error>
-        Submission Date is <strong>required</strong>
-      </mat-error>
-    </mat-form-field>
+        <mat-datepicker-toggle matSuffix [for]="submittedOnDatePicker"></mat-datepicker-toggle>
+        <mat-datepicker #submittedOnDatePicker></mat-datepicker>
+        <mat-error>
+          Submission Date is <strong>required</strong>
+        </mat-error>
+      </mat-form-field>
 
-     <mat-form-field appearance="outline"  fxFlex="48%">
-      <mat-label>Field Officer</mat-label>
-      <mat-select formControlName="fieldOfficerId">
-        <mat-option *ngFor="let officer of fieldOfficerData" [value]="officer.id">
-          {{ officer.displayName }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
+      <mat-form-field appearance="outline"  fxFlex="48%">
+        <mat-label>Field Officer</mat-label>
+        <mat-select formControlName="fieldOfficerId">
+          @for (officer of fieldOfficerData; track officer) {
+            <mat-option [value]="officer.id">
+              {{ officer.displayName }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
 
-  </div>
+    </div>
 
-  <div fxLayout="row" class="margin-t" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="2%">
-    <button mat-raised-button matStepperPrevious disabled>
-      <mifosx-bancro-icon icon="arrow-left" class="m-r-10"></mifosx-bancro-icon>
-      Previous
-    </button>
-    <button mat-raised-button matStepperNext>
-      Next
-      <mifosx-bancro-icon icon="arrow-right" class="m-l-10"></mifosx-bancro-icon>
-    </button>
-  </div>
+    <div fxLayout="row" class="margin-t" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="2%">
+      <button mat-raised-button matStepperPrevious disabled>
+        <mifosx-bancro-icon icon="arrow-left" class="m-r-10"></mifosx-bancro-icon>
+        Previous
+      </button>
+      <button mat-raised-button matStepperNext>
+        Next
+        <mifosx-bancro-icon icon="arrow-right" class="m-l-10"></mifosx-bancro-icon>
+      </button>
+    </div>
 
-</form>
+  </form>

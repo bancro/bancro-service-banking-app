@@ -1,6 +1,6 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, Resolve } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,8 +12,7 @@ import { ProductsService } from '../../products.service';
  * Delinquency Bucket Component data resolver.
  */
 @Injectable()
-export class DelinquencyBucketComponentsResolver implements Resolve<Object> {
-
+export class DelinquencyBucketComponentsResolver {
   /**
    * @param {ProductsService} productsService Products service.
    */
@@ -23,7 +22,7 @@ export class DelinquencyBucketComponentsResolver implements Resolve<Object> {
    * Returns the delinquency buckets data.
    * @returns {Observable<any>}
    */
-   resolve(route: ActivatedRouteSnapshot): Observable<any> {
+  resolve(route: ActivatedRouteSnapshot): Observable<any> {
     const delinquentcyBucketId = route.paramMap.get('bucketId');
     if (delinquentcyBucketId === null) {
       return this.productsService.getDelinquencyBuckets();
@@ -31,5 +30,4 @@ export class DelinquencyBucketComponentsResolver implements Resolve<Object> {
       return this.productsService.getDelinquencyBucket(delinquentcyBucketId);
     }
   }
-
 }

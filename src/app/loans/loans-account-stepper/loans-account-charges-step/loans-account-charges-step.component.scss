@@ -49,7 +49,7 @@ table {
   }
 }
 
-th.mat-header-cell {
+th.mat-mdc-header-cell {
   background-color: #f9fafb;
   border-bottom-width: 1px;
   border-color: #eaecf0;
@@ -58,18 +58,18 @@ th.mat-header-cell {
   font-weight: 500;
 }
 
-.mat-header-cell {
+.mat-mdc-header-cell {
   color: #0e0f0c;
   font-size: 12px;
   font-weight: 500;
 }
 
-tr.mat-header-row {
+tr.mat-mdc-header-row {
   height: 50px;
 }
 
 .mat-elevation-z1 {
-  margin: 1em 0 1.5em 0;
+  margin: 1em 0 1.5em;
 }
 
 .margin-t {
@@ -86,7 +86,7 @@ h3 {
 }
 
 mat-divider {
-  margin: 1em 0 1em 0;
+  margin: 1em 0;
 }
 
 .margin-v {
@@ -94,7 +94,7 @@ mat-divider {
 }
 
 .margin-b {
-  margin: 0 0 1em 0;
+  margin: 0 0 1em;
 }
 
 .tableName {

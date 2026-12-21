@@ -156,7 +156,10 @@ describe('Native report parameters', () => {
     const component = fixture.componentInstance;
     const param = component.paramData[0];
     param.label = 'GL account';
-    param.selectOptions = [{ id: 42, name: '00420 · Synthetic ledger' }, { id: 43, name: '00421 · Other ledger' }];
+    param.selectOptions = [
+      { id: 42, name: '00420 · Synthetic ledger' },
+      { id: 43, name: '00421 · Other ledger' },
+    ];
     component.reportForm.get(param.name).setValue('');
     fixture.detectChanges();
     await fixture.whenStable();

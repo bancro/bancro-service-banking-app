@@ -2,28 +2,28 @@
 
   <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
 
-     <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Product Name </mat-label>
       <input matInput formControlName="name" matTooltip="The product name is a unique identifier for the lending product." required>
-      <mat-error *ngIf="recurringDepositProductDetailsForm.controls.name.hasError('required')">
-        Product Name is <strong>required</strong>
-      </mat-error>
+      @if (recurringDepositProductDetailsForm.controls.name.hasError('required')) {<mat-error>
+          Product Name is <strong>required</strong>
+        </mat-error>}
     </mat-form-field>
 
-     <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Short Name</mat-label>
       <input matInput formControlName="shortName" maxlength="4"  matTooltip="The short name is a unique identifier for the lending product." required>
-      <mat-error *ngIf="recurringDepositProductDetailsForm.controls.shortName.hasError('required')">
-        Short Name is <strong>required</strong>
-      </mat-error>
+      @if (recurringDepositProductDetailsForm.controls.shortName.hasError('required')) {<mat-error>
+          Short Name is <strong>required</strong>
+        </mat-error>}
     </mat-form-field>
 
-     <mat-form-field appearance="outline"  fxFlex="98%">
+    <mat-form-field appearance="outline"  fxFlex="98%">
       <mat-label>Description</mat-label>
       <textarea matInput formControlName="description" matTooltip="The description is used to provide additional information regarding the purpose and characteristics of the recurring deposit product."  cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
-      <mat-error *ngIf="recurringDepositProductDetailsForm.controls.description.hasError('required')">
-        Description is <strong>required</strong>
-      </mat-error>
+      @if (recurringDepositProductDetailsForm.controls.description.hasError('required')) {<mat-error>
+          Description is <strong>required</strong>
+        </mat-error>}
     </mat-form-field>
 
   </div>

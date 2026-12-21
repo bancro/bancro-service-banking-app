@@ -19,17 +19,13 @@ import { TranslateModule } from '@ngx-translate/core';
  * All components related to user authentication should be declared here.
  */
 @NgModule({
-  imports: [
-    SharedModule,
-    LoginRoutingModule,
-    TranslateModule.forRoot()
-  ],
+  imports: [SharedModule, LoginRoutingModule, TranslateModule.forRoot()],
   declarations: [
     JointSignatoryComponent,
     LoginComponent,
     LoginFormComponent,
     ResetPasswordComponent,
-    TwoFactorAuthenticationComponent
-  ]
+    TwoFactorAuthenticationComponent,
+  ],
 })
-export class LoginModule { }
+export class LoginModule {}

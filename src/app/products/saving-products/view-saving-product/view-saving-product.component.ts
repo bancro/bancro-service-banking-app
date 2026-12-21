@@ -1,10 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mifosx-view-saving-product',
   templateUrl: './view-saving-product.component.html',
   styleUrls: ['./view-saving-product.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewSavingProductComponent implements OnInit {
   savingProductDatatables: any = [];

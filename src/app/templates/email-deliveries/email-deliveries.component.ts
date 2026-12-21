@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Subject, Subscription } from 'rxjs';
@@ -10,6 +10,8 @@ import { BANCRO_INLINE_ERRORS } from 'app/core/http/inline-error-context';
   selector: 'mifosx-email-deliveries',
   templateUrl: './email-deliveries.component.html',
   styleUrls: ['./email-deliveries.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EmailDeliveriesComponent implements OnInit, OnDestroy {
   rows: any[] = [];

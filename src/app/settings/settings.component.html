@@ -8,69 +8,75 @@
     <span class="settings-saved" role="status"
       ><mifosx-bancro-icon [icon]="saveError ? 'info' : 'check-circle'"></mifosx-bancro-icon
       >{{ saveError || (saved ? 'Preferences saved' : 'Changes save automatically') }}</span
-    >
-  </header>
-  <div class="settings-layout">
-    <section class="bc-panel">
-      <div class="bc-panel-heading">
-        <div>
-          <h2>Display preferences</h2>
-          <p>These preferences are saved in this browser.</p>
+      >
+    </header>
+    <div class="settings-layout">
+      <section class="bc-panel">
+        <div class="bc-panel-heading">
+          <div>
+            <h2>Display preferences</h2>
+            <p>These preferences are saved in this browser.</p>
+          </div>
         </div>
-      </div>
-      <div class="settings-fields">
-        <label
-          >Language<select [formControl]="language" [compareWith]="compareOptions">
-            <option *ngFor="let item of languages" [ngValue]="item">{{ item.name }}</option>
+        <div class="settings-fields">
+          <label
+            >Language<select [formControl]="language" [compareWith]="compareOptions">
+            @for (item of languages; track item) {
+              <option [ngValue]="item">{{ item.name }}</option>
+            }
           </select></label
-        >
-        <label
-          >Date format<select [formControl]="dateFormat">
-            <option *ngFor="let format of dateFormats" [value]="format">{{ format }}</option>
+          >
+          <label
+            >Date format<select [formControl]="dateFormat">
+            @for (format of dateFormats; track format) {
+              <option [value]="format">{{ format }}</option>
+            }
           </select></label
-        >
-        <label
-          >Decimal places<select [formControl]="decimalsToDisplay">
-            <option *ngFor="let decimal of decimals" [value]="decimal">{{ decimal }}</option></select
-          ><small>Changes how amounts are displayed; stored values stay the same.</small></label
-        >
-      </div>
-    </section>
-    <section class="bc-panel">
-      <div class="bc-panel-heading"><h2>Preview</h2></div>
-      <div class="settings-preview">
-        <span class="preview-icon"><mifosx-bancro-icon icon="calendar"></mifosx-bancro-icon></span>
-        <div>
-          <span>Date</span><strong>{{ previewDate | date: dateFormat.value }}</strong>
-        </div>
-      </div>
-      <div class="settings-preview">
-        <span class="preview-icon"><mifosx-bancro-icon icon="coins"></mifosx-bancro-icon></span>
-        <div>
-          <span>Example amount</span
-          ><strong>{{ 12500.5 | number: '1.' + decimalsToDisplay.value + '-' + decimalsToDisplay.value }}</strong>
-        </div>
-      </div>
-      <p class="settings-note">Open or refresh a page to apply your updated display preferences.</p>
-    </section>
-    <section class="bc-panel settings-appearance">
-      <div class="bc-panel-heading">
-        <div>
-          <h2>Workspace appearance</h2>
-          <p>One consistent design across Bancro.</p>
-        </div>
-      </div>
-      <div class="appearance-details">
-        <div>
-          <span class="theme-swatch"></span>
-          <div><strong>Bancro light</strong><span>Purple accents · soft backgrounds · outline icons</span></div>
-        </div>
-        <div>
-          <span class="font-sample">Aa</span>
-          <div><strong>Inter</strong><span>Workspace font</span></div>
-        </div>
-        <span class="settings-brand">Powered by AppQuest Solutions</span>
-      </div>
-    </section>
-  </div>
-</section>
+          >
+          <label
+            >Decimal places<select [formControl]="decimalsToDisplay">
+            @for (decimal of decimals; track decimal) {
+              <option [value]="decimal">{{ decimal }}</option>
+              }</select
+              ><small>Changes how amounts are displayed; stored values stay the same.</small></label
+              >
+            </div>
+          </section>
+          <section class="bc-panel">
+            <div class="bc-panel-heading"><h2>Preview</h2></div>
+            <div class="settings-preview">
+              <span class="preview-icon"><mifosx-bancro-icon icon="calendar"></mifosx-bancro-icon></span>
+              <div>
+                <span>Date</span><strong>{{ previewDate | date: dateFormat.value }}</strong>
+              </div>
+            </div>
+            <div class="settings-preview">
+              <span class="preview-icon"><mifosx-bancro-icon icon="coins"></mifosx-bancro-icon></span>
+              <div>
+                <span>Example amount</span
+                  ><strong>{{ 12500.5 | number: '1.' + decimalsToDisplay.value + '-' + decimalsToDisplay.value }}</strong>
+                </div>
+              </div>
+              <p class="settings-note">Open or refresh a page to apply your updated display preferences.</p>
+            </section>
+            <section class="bc-panel settings-appearance">
+              <div class="bc-panel-heading">
+                <div>
+                  <h2>Workspace appearance</h2>
+                  <p>One consistent design across Bancro.</p>
+                </div>
+              </div>
+              <div class="appearance-details">
+                <div>
+                  <span class="theme-swatch"></span>
+                  <div><strong>Bancro light</strong><span>Purple accents · soft backgrounds · outline icons</span></div>
+                </div>
+                <div>
+                  <span class="font-sample">Aa</span>
+                  <div><strong>Inter</strong><span>Workspace font</span></div>
+                </div>
+                <span class="settings-brand">Powered by AppQuest Solutions</span>
+              </div>
+            </section>
+          </div>
+        </section>

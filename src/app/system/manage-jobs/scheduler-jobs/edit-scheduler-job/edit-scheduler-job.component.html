@@ -13,40 +13,49 @@
         <p>Required fields are marked *. Changes apply when saved.</p>
       </div>
     </header>
-    <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
-    <p class="bc-alert" *ngIf="!canEdit">You have read-only access to this job.</p>
+    @if (error) {
+      <p class="bc-alert" role="alert">{{ error }}</p>
+    }
+    @if (!canEdit) {
+      <p class="bc-alert">You have read-only access to this job.</p>
+    }
     <fieldset class="scheduler-fields" [disabled]="saving || !canEdit">
       <label class="bc-field" for="scheduler-name"
         >Job name *<input id="scheduler-name" formControlName="displayName" required />
-        <span class="field-error" *ngIf="jobForm.controls.displayName.touched && jobForm.controls.displayName.invalid"
-          >Enter a job name.</span
-        ></label
-      >
-      <label class="bc-field" for="scheduler-cron"
-        >Cron expression *<input
-          id="scheduler-cron"
-          formControlName="cronExpression"
-          required
-          aria-describedby="cron-help"
-        />
-        <span id="cron-help">Seconds, minutes, hours, day, month, weekday and optional year.</span>
-        <span
-          class="field-error"
-          *ngIf="jobForm.controls.cronExpression.touched && jobForm.controls.cronExpression.invalid"
-          >Enter a six- or seven-field schedule.</span
-        ></label
-      >
-      <label class="scheduler-check"
-        ><input type="checkbox" formControlName="active" />Enable this job's schedule</label
-      >
-    </fieldset>
-    <footer class="scheduler-footer">
-      <a *ngIf="!saving" class="bc-button bc-button-secondary" [routerLink]="['../']"
-        ><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</a
-      >
-      <button type="submit" class="bc-button bc-button-primary" [disabled]="saving || jobForm.invalid || !canEdit">
-        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ saving ? 'Saving…' : 'Save changes' }}
-      </button>
-    </footer>
-  </form>
-</section>
+        @if (jobForm.controls.displayName.touched && jobForm.controls.displayName.invalid) {
+          <span class="field-error"
+            >Enter a job name.</span
+            >
+            }</label
+            >
+            <label class="bc-field" for="scheduler-cron"
+              >Cron expression *<input
+              id="scheduler-cron"
+              formControlName="cronExpression"
+              required
+              aria-describedby="cron-help"
+              />
+              <span id="cron-help">Seconds, minutes, hours, day, month, weekday and optional year.</span>
+              @if (jobForm.controls.cronExpression.touched && jobForm.controls.cronExpression.invalid) {
+                <span
+                  class="field-error"
+                  >Enter a six- or seven-field schedule.</span
+                  >
+                  }</label
+                  >
+                  <label class="scheduler-check"
+                    ><input type="checkbox" formControlName="active" />Enable this job's schedule</label
+                    >
+                  </fieldset>
+                  <footer class="scheduler-footer">
+                    @if (!saving) {
+                      <a class="bc-button bc-button-secondary" [routerLink]="['../']"
+                        ><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</a
+                        >
+                      }
+                      <button type="submit" class="bc-button bc-button-primary" [disabled]="saving || jobForm.invalid || !canEdit">
+                        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ saving ? 'Saving…' : 'Save changes' }}
+                      </button>
+                    </footer>
+                  </form>
+                </section>

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Dates } from 'app/core/utils/dates';
@@ -10,37 +10,41 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-savings-transaction-general-tab',
   templateUrl: './savings-transaction-general-tab.component.html',
-  styleUrls: ['./savings-transaction-general-tab.component.scss']
+  styleUrls: ['./savings-transaction-general-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class SavingsTransactionGeneralTabComponent implements OnInit {
-
   accountId: string;
   transactionId: string;
   transactionData: any;
 
-  constructor(private savingsService: SavingsService,
+  constructor(
+    private savingsService: SavingsService,
     private route: ActivatedRoute,
     private dateUtils: Dates,
     private router: Router,
     public dialog: MatDialog,
-    private settingsService: SettingsService) {
-      this.route.data.subscribe((data: { savingsAccountTransaction: any }) => {
-        this.accountId = this.route.parent.snapshot.params['savingAccountId'];
-        this.transactionData = data.savingsAccountTransaction;
-      });
-    }
-
-  ngOnInit(): void {
+    private settingsService: SettingsService,
+  ) {
+    this.route.data.subscribe((data: { savingsAccountTransaction: any }) => {
+      this.accountId = this.route.parent.snapshot.params['savingAccountId'];
+      this.transactionData = data.savingsAccountTransaction;
+    });
   }
+
+  ngOnInit(): void {}
 
   releaseAmount(): void {
     const releaseAmountDialogRef = this.dialog.open(ReleaseAmountDialogComponent);
     releaseAmountDialogRef.afterClosed().subscribe((response: any) => {
       if (response.confirm) {
         const data = {};
-        this.savingsService.executeSavingsAccountTransactionsCommand(this.accountId, 'releaseAmount', data, this.transactionData.id).subscribe(() => {
-          this.router.navigate(['../..'], { relativeTo: this.route });
-        });
+        this.savingsService
+          .executeSavingsAccountTransactionsCommand(this.accountId, 'releaseAmount', data, this.transactionData.id)
+          .subscribe(() => {
+            this.router.navigate(['../..'], { relativeTo: this.route });
+          });
       }
     });
   }
@@ -50,23 +54,29 @@ export class SavingsTransactionGeneralTabComponent implements OnInit {
   }
 
   undoTransaction(): void {
-    if (this.coordinatedMovement || this.transactionData.reversed) { return; }
+    if (this.coordinatedMovement || this.transactionData.reversed) {
+      return;
+    }
     const undoTransactionAccountDialogRef = this.dialog.open(UndoTransactionDialogComponent);
     undoTransactionAccountDialogRef.afterClosed().subscribe((response: any) => {
       if (response.confirm) {
         const locale = this.settingsService.language.code;
         const dateFormat = this.settingsService.dateFormat;
         const data = {
-          transactionDate: this.dateUtils.formatDate(this.transactionData.date && new Date(this.transactionData.date), dateFormat),
+          transactionDate: this.dateUtils.formatDate(
+            this.transactionData.date && new Date(this.transactionData.date),
+            dateFormat,
+          ),
           transactionAmount: 0,
           dateFormat,
-          locale
+          locale,
         };
-        this.savingsService.executeSavingsAccountTransactionsCommand(this.accountId, 'undo', data, this.transactionData.id).subscribe(() => {
-          this.router.navigate(['../'], { relativeTo: this.route });
-        });
+        this.savingsService
+          .executeSavingsAccountTransactionsCommand(this.accountId, 'undo', data, this.transactionData.id)
+          .subscribe(() => {
+            this.router.navigate(['../'], { relativeTo: this.route });
+          });
       }
     });
   }
-
 }

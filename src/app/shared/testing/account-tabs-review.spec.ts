@@ -18,8 +18,8 @@ describe('Account tab review safeguards', () => {
       providers: [
         { provide: MatDialog, useValue: dialog },
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } },
-        { provide: SettingsService, useValue: { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy', decimals: 2 } }
-      ]
+        { provide: SettingsService, useValue: { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy', decimals: 2 } },
+      ],
     }).compileComponents();
   });
 
@@ -108,7 +108,7 @@ describe('Account tab review safeguards', () => {
     c.entityType = 'loans';
     c.callbackUpload = jasmine.createSpy().and.returnValue(of({ resourceId: 9 }));
     dialog.open.and.returnValue({
-      afterClosed: () => of({ fileName: 'Evidence', description: 'Synthetic', file: new File(['test'], 'test.txt') })
+      afterClosed: () => of({ fileName: 'Evidence', description: 'Synthetic', file: new File(['test'], 'test.txt') }),
     });
     fixture.detectChanges();
     c.uploadDocument();

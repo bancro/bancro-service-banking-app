@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Output, Input, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, Input, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, Validators, UntypedFormBuilder, UntypedFormControl } from '@angular/forms';
 
 /** Custom Services */
@@ -15,10 +15,11 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-edit-sms-campaign-step',
   templateUrl: './edit-sms-campaign-step.component.html',
-  styleUrls: ['./edit-sms-campaign-step.component.scss']
+  styleUrls: ['./edit-sms-campaign-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EditSmsCampaignStepComponent implements OnInit {
-
   /** SMS Campaign Template */
   @Input() smsCampaignTemplate: any;
   /** SMS Campaign */
@@ -49,9 +50,11 @@ export class EditSmsCampaignStepComponent implements OnInit {
    * @param {ReportsService} reportService Reports Service
    * @param {SettingsService} settingsService Settings Service.
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private reportService: ReportsService,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private reportService: ReportsService,
+    private settingsService: SettingsService,
+  ) {
     this.createSMSCampaignDetailsForm();
   }
 
@@ -60,11 +63,11 @@ export class EditSmsCampaignStepComponent implements OnInit {
    */
   createSMSCampaignDetailsForm() {
     this.smsCampaignDetailsForm = this.formBuilder.group({
-      'campaignName': ['', Validators.required],
-      'providerId': [null],
-      'triggerType': ['', Validators.required],
-      'runReportId': ['', Validators.required],
-      'isNotification': [false]
+      campaignName: ['', Validators.required],
+      providerId: [null],
+      triggerType: ['', Validators.required],
+      runReportId: ['', Validators.required],
+      isNotification: [false],
     });
   }
 
@@ -100,15 +103,17 @@ export class EditSmsCampaignStepComponent implements OnInit {
    */
   setControlValues() {
     this.smsCampaignDetailsForm.patchValue({
-      'campaignName': this.smsCampaign.campaignName,
-      'providerId': this.smsCampaign.providerId,
-      'triggerType': this.smsCampaign.triggerType.id,
-      'runReportId': this.smsCampaign.runReportId,
-      'isNotification': this.smsCampaign.isNotification
+      campaignName: this.smsCampaign.campaignName,
+      providerId: this.smsCampaign.providerId,
+      triggerType: this.smsCampaign.triggerType.id,
+      runReportId: this.smsCampaign.runReportId,
+      isNotification: this.smsCampaign.isNotification,
     });
     if (this.smsCampaign.triggerType.value === 'Schedule') {
-      this.smsCampaignDetailsForm.addControl('recurrenceStartDate', new UntypedFormControl(new Date(this.smsCampaign.recurrenceStartDate)));
+      this.smsCampaignDetailsForm.addControl(
+        'recurrenceStartDate',
+        new UntypedFormControl(new Date(this.smsCampaign.recurrenceStartDate)),
+      );
     }
   }
-
 }

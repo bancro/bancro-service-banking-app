@@ -1,6 +1,6 @@
 import { SharedModule } from 'app/shared/shared.module';
 import { UntypedFormControl } from '@angular/forms';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FixedDepositAccountChargesStepComponent } from './fixed-deposit-account-charges-step.component';
 

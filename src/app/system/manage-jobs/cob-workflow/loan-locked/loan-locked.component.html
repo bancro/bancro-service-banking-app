@@ -8,109 +8,124 @@
       <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
     </button>
   </header>
-  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
-  <p class="configuration-notice" role="status" *ngIf="notice">{{ notice }}</p>
+  @if (error) {
+    <p class="bc-alert" role="alert">{{ error }}</p>
+  }
+  @if (notice) {
+    <p class="configuration-notice" role="status">{{ notice }}</p>
+  }
   <div class="loan-controls">
     <label class="bc-field"
       ><span>Filter this page by loan ID or error</span
       ><input
-        type="search"
-        [value]="filter"
-        (input)="applyFilter($event.target.value)"
-        [disabled]="loading || pending" /></label
-    ><button
-      class="bc-button bc-button-primary"
-      *ngIf="canExecute"
-      [disabled]="!canSelect || !selected.size"
-      (click)="runInlineCOB()"
-    >
-      <mifosx-bancro-icon icon="play"></mifosx-bancro-icon>{{ pending ? 'Confirming…' : 'Start inline processing' }}
-    </button>
+      type="search"
+      [value]="filter"
+      (input)="applyFilter($event.target.value)"
+      [disabled]="loading || pending" /></label
+      >@if (canExecute) {
+      <button
+        class="bc-button bc-button-primary"
+        [disabled]="!canSelect || !selected.size"
+        (click)="runInlineCOB()"
+        >
+        <mifosx-bancro-icon icon="play"></mifosx-bancro-icon>{{ pending ? 'Confirming…' : 'Start inline processing' }}
+      </button>
+    }
   </div>
   <div class="bc-table-scroll">
     <table class="bc-table">
       <thead>
         <tr>
-          <th *ngIf="canExecute">
-            <input
-              type="checkbox"
-              aria-label="Select all visible loans on this page"
-              [checked]="allSelected"
-              [indeterminate]="selected.size > 0 && !allSelected"
-              [disabled]="!canSelect || !visibleLoans.length"
-              (change)="masterToggle()"
-            />
-          </th>
-          <th>Loan ID</th>
-          <th>Locked on</th>
-          <th>Lock owner</th>
-          <th>Error</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let loan of visibleLoans">
-          <td *ngIf="canExecute">
-            <input
-              type="checkbox"
-              [attr.aria-label]="'Select loan ' + loan.loanId"
-              [checked]="selected.has(loan.loanId)"
-              [disabled]="!canSelect"
-              (change)="toggle(loan)"
-            />
-          </td>
-          <td>{{ loan.loanId }}</td>
-          <td>{{ loan.lockPlacedOn ? (loan.lockPlacedOn | datetimeFormat) : '—' }}</td>
-          <td>{{ loan.lockOwner }}</td>
-          <td class="loan-error">{{ loan.error || '—' }}</td>
-          <td>
-            <div class="loan-actions">
-              <button
-                class="bc-button bc-button-secondary"
-                (click)="showDetails(loan)"
-                [attr.aria-label]="'Error details for loan ' + loan.loanId"
-              >
-                <mifosx-bancro-icon icon="info"></mifosx-bancro-icon></button
-              ><button
-                class="bc-button bc-button-secondary"
-                [disabled]="opening"
-                (click)="viewLoanAccount(loan)"
-                [attr.aria-label]="'Open loan ' + loan.loanId"
-              >
-                <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>
-              </button>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="configuration-empty" *ngIf="loading" role="status">Loading locked loans…</p>
-  <p class="configuration-empty" *ngIf="!loading && !error && !visibleLoans.length">
-    {{ filter ? 'No loans on this page match your filter.' : 'No locked loans on this page.' }}
-  </p>
-  <footer class="loan-paging">
-    <span>{{ visibleLoans.length }} shown on page {{ currentPage + 1 }} · {{ selected.size }} selected</span
-    ><label
-      >Rows per page
-      <select [value]="pageSize" [disabled]="loading || pending" (change)="changePageSize($event.target.value)">
-        <option [value]="10">10</option>
-        <option [value]="25">25</option>
-        <option [value]="50">50</option>
-        <option [value]="100">100</option>
-      </select></label
-    ><button
-      class="bc-button bc-button-secondary"
-      [disabled]="loading || pending || currentPage === 0"
-      (click)="getLoansLocked(currentPage - 1)"
-    >
-      <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Previous</button
-    ><button
-      class="bc-button bc-button-secondary"
-      [disabled]="loading || pending || !hasNextPage"
-      (click)="getLoansLocked(currentPage + 1)"
-    >
-      Next<mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
-    </button>
-  </footer>
-</section>
+          @if (canExecute) {
+            <th>
+              <input
+                type="checkbox"
+                aria-label="Select all visible loans on this page"
+                [checked]="allSelected"
+                [indeterminate]="selected.size > 0 && !allSelected"
+                [disabled]="!canSelect || !visibleLoans.length"
+                (change)="masterToggle()"
+                />
+              </th>
+            }
+            <th>Loan ID</th>
+            <th>Locked on</th>
+            <th>Lock owner</th>
+            <th>Error</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (loan of visibleLoans; track loan) {
+            <tr>
+              @if (canExecute) {
+                <td>
+                  <input
+                    type="checkbox"
+                    [attr.aria-label]="'Select loan ' + loan.loanId"
+                    [checked]="selected.has(loan.loanId)"
+                    [disabled]="!canSelect"
+                    (change)="toggle(loan)"
+                    />
+                  </td>
+                }
+                <td>{{ loan.loanId }}</td>
+                <td>{{ loan.lockPlacedOn ? (loan.lockPlacedOn | datetimeFormat) : '—' }}</td>
+                <td>{{ loan.lockOwner }}</td>
+                <td class="loan-error">{{ loan.error || '—' }}</td>
+                <td>
+                  <div class="loan-actions">
+                    <button
+                      class="bc-button bc-button-secondary"
+                      (click)="showDetails(loan)"
+                      [attr.aria-label]="'Error details for loan ' + loan.loanId"
+                      >
+                      <mifosx-bancro-icon icon="info"></mifosx-bancro-icon></button
+                      ><button
+                      class="bc-button bc-button-secondary"
+                      [disabled]="opening"
+                      (click)="viewLoanAccount(loan)"
+                      [attr.aria-label]="'Open loan ' + loan.loanId"
+                      >
+                      <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (loading) {
+        <p class="configuration-empty" role="status">Loading locked loans…</p>
+      }
+      @if (!loading && !error && !visibleLoans.length) {
+        <p class="configuration-empty">
+          {{ filter ? 'No loans on this page match your filter.' : 'No locked loans on this page.' }}
+        </p>
+      }
+      <footer class="loan-paging">
+        <span>{{ visibleLoans.length }} shown on page {{ currentPage + 1 }} · {{ selected.size }} selected</span
+          ><label
+          >Rows per page
+          <select [value]="pageSize" [disabled]="loading || pending" (change)="changePageSize($event.target.value)">
+            <option [value]="10">10</option>
+            <option [value]="25">25</option>
+            <option [value]="50">50</option>
+            <option [value]="100">100</option>
+          </select></label
+          ><button
+          class="bc-button bc-button-secondary"
+          [disabled]="loading || pending || currentPage === 0"
+          (click)="getLoansLocked(currentPage - 1)"
+          >
+          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Previous</button
+          ><button
+          class="bc-button bc-button-secondary"
+          [disabled]="loading || pending || !hasNextPage"
+          (click)="getLoansLocked(currentPage + 1)"
+          >
+          Next<mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+        </button>
+      </footer>
+    </section>

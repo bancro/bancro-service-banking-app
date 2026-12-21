@@ -1,14 +1,15 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { TooltipPosition } from '@angular/material/tooltip';
 
 @Component({
   selector: 'mifosx-saving-product-details-step',
   templateUrl: './saving-product-details-step.component.html',
-  styleUrls: ['./saving-product-details-step.component.scss']
+  styleUrls: ['./saving-product-details-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class SavingProductDetailsStepComponent implements OnInit {
-
   @Input() savingProductsTemplate: any;
 
   savingProductDetailsForm: UntypedFormGroup;
@@ -20,23 +21,22 @@ export class SavingProductDetailsStepComponent implements OnInit {
   ngOnInit() {
     if (this.savingProductsTemplate) {
       this.savingProductDetailsForm.patchValue({
-        'name': this.savingProductsTemplate.name,
-        'shortName': this.savingProductsTemplate.shortName,
-        'description': this.savingProductsTemplate.description
+        name: this.savingProductsTemplate.name,
+        shortName: this.savingProductsTemplate.shortName,
+        description: this.savingProductsTemplate.description,
       });
     }
   }
 
   createSavingProductDetailsForm() {
     this.savingProductDetailsForm = this.formBuilder.group({
-      'name': ['', Validators.required],
-      'shortName': ['', Validators.required],
-      'description': ['']
+      name: ['', Validators.required],
+      shortName: ['', Validators.required],
+      description: [''],
     });
   }
 
   get savingProductDetails() {
     return this.savingProductDetailsForm.value;
   }
-
 }

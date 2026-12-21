@@ -13,13 +13,7 @@ import { NotificationsPageComponent } from './notifications-page/notifications-p
  * Notifications Module
  */
 @NgModule({
-  declarations: [
-    NotificationsPageComponent
-  ],
-  imports: [
-    SharedModule,
-    PipesModule,
-    NotificationsRoutingModule
-  ]
+  declarations: [NotificationsPageComponent],
+  imports: [SharedModule, PipesModule, NotificationsRoutingModule],
 })
-export class NotificationsModule { }
+export class NotificationsModule {}

@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -14,10 +14,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-deposit-recurring-deposits-account',
   templateUrl: './deposit-recurring-deposits-account.component.html',
-  styleUrls: ['./deposit-recurring-deposits-account.component.scss']
+  styleUrls: ['./deposit-recurring-deposits-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class DepositRecurringDepositsAccountComponent implements OnInit {
-
   /** Transactions Amount */
   transactionAmount: any;
   /** Outstanding Charge Amount */
@@ -49,12 +50,15 @@ export class DepositRecurringDepositsAccountComponent implements OnInit {
     private router: Router,
     private dateUtils: Dates,
     private recurringDepositsService: RecurringDepositsService,
-    private settingsService: SettingsService
+    private settingsService: SettingsService,
   ) {
     this.route.data.subscribe((data: { recurringDepositsAccountActionData: any }) => {
       this.transactionAmount = data.recurringDepositsAccountActionData.amount;
       this.paymentTypes = data.recurringDepositsAccountActionData.paymentTypeOptions;
-      if (data.recurringDepositsAccountActionData.outstandingChargeAmount && data.recurringDepositsAccountActionData.outstandingChargeAmount > 0) {
+      if (
+        data.recurringDepositsAccountActionData.outstandingChargeAmount &&
+        data.recurringDepositsAccountActionData.outstandingChargeAmount > 0
+      ) {
         this.outstandingChargeAmount = data.recurringDepositsAccountActionData.outstandingChargeAmount;
         this.transactionAmount = this.transactionAmount + this.outstandingChargeAmount;
       }
@@ -72,15 +76,15 @@ export class DepositRecurringDepositsAccountComponent implements OnInit {
    */
   createdepositRecurringDepositForm() {
     this.depositRecurringDepositForm = this.formBuilder.group({
-      'transactionDate': [new Date(), Validators.required],
-      'transactionAmount': [this.transactionAmount, Validators.required],
-      'paymentTypeId': ['', Validators.required],
-      'accountNumber': '',
-      'chequeNumber': '',
-      'routingCode': '',
-      'receiptNumber': '',
-      'bankNumber': '',
-      'note': ''
+      transactionDate: [new Date(), Validators.required],
+      transactionAmount: [this.transactionAmount, Validators.required],
+      paymentTypeId: ['', Validators.required],
+      accountNumber: '',
+      chequeNumber: '',
+      routingCode: '',
+      receiptNumber: '',
+      bankNumber: '',
+      note: '',
     });
   }
 
@@ -88,7 +92,7 @@ export class DepositRecurringDepositsAccountComponent implements OnInit {
    * Toggles the display of payment details
    */
   toggleDisplay() {
-    this.showPaymentDetails = !(this.showPaymentDetails);
+    this.showPaymentDetails = !this.showPaymentDetails;
   }
 
   /**
@@ -105,11 +109,12 @@ export class DepositRecurringDepositsAccountComponent implements OnInit {
     const data = {
       ...depositRecurringDepositFormData,
       dateFormat,
-      locale
+      locale,
     };
-    this.recurringDepositsService.executeRecurringDepositsAccountCommand(this.accountId, 'deposit', data).subscribe(() => {
-      this.router.navigate(['../../'], { relativeTo: this.route });
-    });
+    this.recurringDepositsService
+      .executeRecurringDepositsAccountCommand(this.accountId, 'deposit', data)
+      .subscribe(() => {
+        this.router.navigate(['../../'], { relativeTo: this.route });
+      });
   }
-
 }

@@ -3,46 +3,50 @@
     <mat-form-field appearance="outline">
       <mat-label>Collateral Type</mat-label>
       <mat-select required formControlName="collateralTypeId">
-        <mat-option *ngFor="let collateral of dataObject.allowedCollateralTypes" [value]="collateral.id">
-          {{ collateral.name }}</mat-option
+        @for (collateral of dataObject.allowedCollateralTypes; track collateral) {
+          <mat-option [value]="collateral.id">
+            {{ collateral.name }}</mat-option
+            >
+          }
+        </mat-select>
+        @if (collateralForm.controls.collateralTypeId.hasError('required')) {<mat-error>
+            Collateral type <strong>required</strong>
+          </mat-error>}
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Value</mat-label>
+        <input matInput required formControlName="value" />
+        @if (collateralForm.controls.value.hasError('required')) {<mat-error>
+            Value is <strong>required</strong>
+          </mat-error>}
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Description</mat-label>
+        <textarea matInput formControlName="description" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
+      </mat-form-field>
+    </div>
+
+    @if (submitError) {
+      <p class="bancro-action-error" role="alert">{{ submitError }}</p>
+    }
+    <div class="bancro-action-footer">
+      <button
+        type="button"
+        class="bc-button bc-button-secondary"
+        [disabled]="isSubmitting"
+        [routerLink]="['../../loan-collateral']"
         >
-      </mat-select>
-      <mat-error *ngIf="collateralForm.controls.collateralTypeId.hasError('required')">
-        Collateral type <strong>required</strong>
-      </mat-error>
-    </mat-form-field>
-
-    <mat-form-field appearance="outline">
-      <mat-label>Value</mat-label>
-      <input matInput required formControlName="value" />
-      <mat-error *ngIf="collateralForm.controls.value.hasError('required')">
-        Value is <strong>required</strong>
-      </mat-error>
-    </mat-form-field>
-
-    <mat-form-field appearance="outline">
-      <mat-label>Description</mat-label>
-      <textarea matInput formControlName="description" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
-    </mat-form-field>
-  </div>
-
-  <p *ngIf="submitError" class="bancro-action-error" role="alert">{{ submitError }}</p>
-  <div class="bancro-action-footer">
-    <button
-      type="button"
-      class="bc-button bc-button-secondary"
-      [disabled]="isSubmitting"
-      [routerLink]="['../../loan-collateral']"
-    >
-      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel
-    </button>
-    <button
-      type="submit"
-      class="bc-button bc-button-primary"
-      [disabled]="isSubmitting || collateralForm.invalid"
-      *mifosxHasPermission="'CREATE_COLLATERAL'"
-    >
-      <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ isSubmitting ? 'Saving…' : 'Submit' }}
-    </button>
-  </div>
-</form>
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel
+      </button>
+      <button
+        type="submit"
+        class="bc-button bc-button-primary"
+        [disabled]="isSubmitting || collateralForm.invalid"
+        *mifosxHasPermission="'CREATE_COLLATERAL'"
+        >
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ isSubmitting ? 'Saving…' : 'Submit' }}
+      </button>
+    </div>
+  </form>

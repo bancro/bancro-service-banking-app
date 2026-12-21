@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SimpleChange } from '@angular/core';
 
 import { LoansAccountTermsStepComponent } from './loans-account-terms-step.component';
@@ -9,9 +9,8 @@ describe('LoansAccountTermsStepComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ LoansAccountTermsStepComponent ]
-    })
-    .compileComponents();
+      declarations: [LoansAccountTermsStepComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

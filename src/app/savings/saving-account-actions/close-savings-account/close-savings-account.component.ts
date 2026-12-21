@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Dates } from 'app/core/utils/dates';
@@ -14,10 +14,11 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-close-savings-account',
   templateUrl: './close-savings-account.component.html',
-  styleUrls: ['./close-savings-account.component.scss']
+  styleUrls: ['./close-savings-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CloseSavingsAccountComponent implements OnInit {
-
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum date allowed. */
@@ -41,12 +42,14 @@ export class CloseSavingsAccountComponent implements OnInit {
    * @param {Router} router Router
    * @param {SettingsService} settingsService Setting service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private savingsService: SavingsService,
-              private dateUtils: Dates,
-              private route: ActivatedRoute,
-              private router: Router,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private savingsService: SavingsService,
+    private dateUtils: Dates,
+    private route: ActivatedRoute,
+    private router: Router,
+    private settingsService: SettingsService,
+  ) {
     this.route.data.subscribe((data: { savingsAccountActionData: any }) => {
       this.paymentTypeOptions = data.savingsAccountActionData[0].paymentTypeOptions;
       this.transactionAmount = data.savingsAccountActionData[1].summary.accountBalance;
@@ -68,10 +71,10 @@ export class CloseSavingsAccountComponent implements OnInit {
    */
   createCloseSavingsAccountForm() {
     this.closeSavingsAccountForm = this.formBuilder.group({
-      'closedOnDate': ['', Validators.required],
-      'withdrawBalance': [false],
-      'postInterestValidationOnClosure': [false],
-      'note': ['']
+      closedOnDate: ['', Validators.required],
+      withdrawBalance: [false],
+      postInterestValidationOnClosure: [false],
+      note: [''],
     });
   }
 
@@ -81,7 +84,10 @@ export class CloseSavingsAccountComponent implements OnInit {
   buildDependencies() {
     this.closeSavingsAccountForm.get('withdrawBalance').valueChanges.subscribe((value: boolean) => {
       if (value) {
-        this.closeSavingsAccountForm.addControl('amount', new UntypedFormControl({value: this.transactionAmount, disabled: true}));
+        this.closeSavingsAccountForm.addControl(
+          'amount',
+          new UntypedFormControl({ value: this.transactionAmount, disabled: true }),
+        );
         this.closeSavingsAccountForm.addControl('paymentTypeId', new UntypedFormControl(''));
       } else {
         this.closeSavingsAccountForm.removeControl('amount');
@@ -125,11 +131,10 @@ export class CloseSavingsAccountComponent implements OnInit {
     const data = {
       ...closeSavingsAccountFormData,
       dateFormat,
-      locale
+      locale,
     };
     this.savingsService.executeSavingsAccountCommand(this.accountId, 'close', data).subscribe(() => {
       this.router.navigate(['../../transactions'], { relativeTo: this.route });
     });
   }
-
 }

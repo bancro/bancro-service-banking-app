@@ -27,14 +27,12 @@ describe('Customer record dialogs', () => {
       })),
     };
     service = {
-      getClientChargesPage: jasmine
-        .createSpy()
-        .and.returnValue(
-          of({
-            pageItems: [{ id: 4, name: 'Fee', amount: 20, amountPaid: 5, amountWaived: 0, amountOutstanding: 15 }],
-            totalFilteredRecords: 31,
-          }),
-        ),
+      getClientChargesPage: jasmine.createSpy().and.returnValue(
+        of({
+          pageItems: [{ id: 4, name: 'Fee', amount: 20, amountPaid: 5, amountWaived: 0, amountOutstanding: 15 }],
+          totalFilteredRecords: 31,
+        }),
+      ),
     };
     TestBed.configureTestingModule({
       imports: [SharedModule],
@@ -99,7 +97,7 @@ describe('Customer record dialogs', () => {
   });
   it('keeps each account type routed to the correct existing account screen', () => {
     render();
-    const routes = {
+    const routes: Record<string, string> = {
       savings: 'savings-accounts',
       fixed: 'fixed-deposits-accounts',
       recurring: 'recurringdeposits',
@@ -115,10 +113,13 @@ describe('Customer record dialogs', () => {
     data.kind = 'fixed';
     render();
     expect(fixture.componentInstance.recordLink({ id: 8 })).toEqual([
-      '/clients', '17', 'fixed-deposits-accounts', 8, 'interest-rate-chart'
+      '/clients',
+      '17',
+      'fixed-deposits-accounts',
+      8,
+      'interest-rate-chart',
     ]);
     const link: HTMLAnchorElement = fixture.nativeElement.querySelector('tbody a');
     expect(link.getAttribute('href')).toContain('/fixed-deposits-accounts/1/interest-rate-chart');
   });
-
 });

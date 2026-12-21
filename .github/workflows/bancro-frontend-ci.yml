@@ -18,6 +18,7 @@ jobs:
       - id: dependencies
         run: npm ci
       - run: npm run lint:ts
+      - run: npm run lint:angular
       - if: always() && steps.dependencies.outcome == 'success'
         run: npm run lint:styles
       - if: always() && steps.dependencies.outcome == 'success'
@@ -36,9 +37,11 @@ jobs:
       - run: npm run test:data-forms
       - name: Check patched dependency compatibility
         run: |
-          node scripts/check-multipart-security.cjs
-          node scripts/check-critical-dependencies.cjs
+          node scripts/check-spreadsheet-compatibility.cjs
+          node scripts/check-middleware-compatibility.cjs
           node scripts/check-stream-dependencies.cjs
+          node scripts/check-tooling-compatibility.cjs
+          node scripts/check-docs-compatibility.cjs
       - run: npm run test:ci
       - if: always() && steps.dependencies.outcome == 'success'
         run: npm run build

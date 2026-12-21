@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -16,10 +16,11 @@ import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.co
 @Component({
   selector: 'mifosx-centers-view',
   templateUrl: './centers-view.component.html',
-  styleUrls: ['./centers-view.component.scss']
+  styleUrls: ['./centers-view.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CentersViewComponent implements OnInit {
-
   /** Stores Center View Data */
   centerViewData: any;
   /** Center datatable */
@@ -31,23 +32,24 @@ export class CentersViewComponent implements OnInit {
    * Retrieves the data for center
    * @param route route Activated Route.
    */
-  constructor(private route: ActivatedRoute,
-              private router: Router,
-              public dialog: MatDialog,
-              public centersService: CentersService) {
-      this.route.data.subscribe((data: {
-        centerViewData: any,
-        centerDatatables: any
-      }) => {
-        this.centerViewData = data.centerViewData;
-        this.centerDatatables = data.centerDatatables;
-      });
-    }
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    public dialog: MatDialog,
+    public centersService: CentersService,
+  ) {
+    this.route.data.subscribe((data: { centerViewData: any; centerDatatables: any }) => {
+      this.centerViewData = data.centerViewData;
+      this.centerDatatables = data.centerDatatables;
+    });
+  }
 
   ngOnInit() {
     if (this.centerViewData.collectionMeetingCalendar) {
       this.meetingData = true;
-    } else { this.meetingData = false; }
+    } else {
+      this.meetingData = false;
+    }
   }
 
   /**
@@ -56,7 +58,7 @@ export class CentersViewComponent implements OnInit {
   get editMeeting() {
     if (this.centerViewData.collectionMeetingCalendar) {
       const entityType = this.centerViewData.collectionMeetingCalendar.entityType.value;
-      if (entityType === 'CENTERS' && this.centerViewData.hierarchy === '.' + this.centerViewData.id + '.' ) {
+      if (entityType === 'CENTERS' && this.centerViewData.hierarchy === '.' + this.centerViewData.id + '.') {
         return true;
       }
     }
@@ -98,11 +100,12 @@ export class CentersViewComponent implements OnInit {
    */
   private centersUnassignStaff() {
     const unAssignStaffDialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      data: { heading: 'Unassign Staff', dialogContext: 'Are you sure you want Unassign Staff' }
+      data: { heading: 'Unassign Staff', dialogContext: 'Are you sure you want Unassign Staff' },
     });
     unAssignStaffDialogRef.afterClosed().subscribe((response: { confirm: any }) => {
       if (response.confirm) {
-        this.centersService.executeGroupActionCommand(this.centerViewData.id, 'unassignStaff', { staffId: this.centerViewData.staffId })
+        this.centersService
+          .executeGroupActionCommand(this.centerViewData.id, 'unassignStaff', { staffId: this.centerViewData.staffId })
           .subscribe(() => {
             this.reload();
           });
@@ -115,7 +118,7 @@ export class CentersViewComponent implements OnInit {
    */
   private deleteCenter() {
     const deleteGroupDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `center with id: ${this.centerViewData.id}` }
+      data: { deleteContext: `center with id: ${this.centerViewData.id}` },
     });
     deleteGroupDialogRef.afterClosed().subscribe((response: any) => {
       if (response.delete) {
@@ -132,8 +135,6 @@ export class CentersViewComponent implements OnInit {
    */
   reload() {
     const url: string = this.router.url;
-    this.router.navigateByUrl(`/centers`, {skipLocationChange: true})
-      .then(() => this.router.navigate([url]));
+    this.router.navigateByUrl(`/centers`, { skipLocationChange: true }).then(() => this.router.navigate([url]));
   }
-
 }

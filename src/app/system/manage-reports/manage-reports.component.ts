@@ -1,5 +1,13 @@
 /** Angular Imports */
-import { Component, OnInit, TemplateRef, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  TemplateRef,
+  ElementRef,
+  ViewChild,
+  AfterViewInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
@@ -20,6 +28,8 @@ import { CompletionDialogComponent } from '../../configuration-wizard/completion
   selector: 'mifosx-manage-reports',
   templateUrl: './manage-reports.component.html',
   styleUrls: ['./manage-reports.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ManageReportsComponent implements OnInit, AfterViewInit {
   /** Reports Data. */

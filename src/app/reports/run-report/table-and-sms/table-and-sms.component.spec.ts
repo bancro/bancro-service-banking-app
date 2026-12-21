@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TableAndSmsComponent } from './table-and-sms.component';
 
@@ -8,9 +8,8 @@ describe('TableAndSmsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ TableAndSmsComponent ]
-    })
-    .compileComponents();
+      declarations: [TableAndSmsComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

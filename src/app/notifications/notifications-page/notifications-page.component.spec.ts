@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { NotificationsPageComponent } from './notifications-page.component';
 
@@ -8,9 +8,8 @@ describe('NotificationsPageComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ NotificationsPageComponent ]
-    })
-    .compileComponents();
+      declarations: [NotificationsPageComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

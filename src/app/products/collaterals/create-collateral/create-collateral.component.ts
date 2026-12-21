@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, FormControl, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 
@@ -14,10 +14,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-create-collateral',
   templateUrl: './create-collateral.component.html',
-  styleUrls: ['./create-collateral.component.scss']
+  styleUrls: ['./create-collateral.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreateCollateralComponent implements OnInit {
-
   /** Collateral form */
   collateralForm: UntypedFormGroup;
   /** Charges Template data */
@@ -31,15 +32,17 @@ export class CreateCollateralComponent implements OnInit {
    * @param {Router} router Router for navigation.
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private productsService: ProductsService,
-              private route:  ActivatedRoute,
-              private router: Router,
-              private settingsService: SettingsService) {
-                this.route.data.subscribe((data: { collateralTemplate: any }) => {
-                  this.collateralTemplateData = data.collateralTemplate;
-                });
-               }
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private productsService: ProductsService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private settingsService: SettingsService,
+  ) {
+    this.route.data.subscribe((data: { collateralTemplate: any }) => {
+      this.collateralTemplateData = data.collateralTemplate;
+    });
+  }
 
   /**
    * Create and sets Collateral Form
@@ -53,12 +56,12 @@ export class CreateCollateralComponent implements OnInit {
    */
   createCollateralForm() {
     this.collateralForm = this.formBuilder.group({
-      'name': ['', Validators.required],
-      'unitType': ['', Validators.required],
-      'basePrice': ['', Validators.required],
-      'pctToBase': ['', Validators.required],
-      'currency': ['', Validators.required],
-      'quality': ['', Validators.required]
+      name: ['', Validators.required],
+      unitType: ['', Validators.required],
+      basePrice: ['', Validators.required],
+      pctToBase: ['', Validators.required],
+      currency: ['', Validators.required],
+      quality: ['', Validators.required],
     });
   }
 
@@ -70,13 +73,10 @@ export class CreateCollateralComponent implements OnInit {
     const locale = this.settingsService.language.code;
     const data = {
       ...collateralFormData,
-      locale
+      locale,
     };
     this.productsService.createCollateral(data).subscribe((response: any) => {
       this.router.navigate(['../'], { relativeTo: this.route });
     });
   }
-
-
-
 }

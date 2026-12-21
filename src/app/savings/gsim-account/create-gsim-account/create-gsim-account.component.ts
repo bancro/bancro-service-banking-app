@@ -1,10 +1,15 @@
-import { ChangeDetectorRef, inject } from '@angular/core';
+import { ChangeDetectorRef, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatStepper } from '@angular/material/stepper';
 import { MatTableDataSource } from '@angular/material/table';
 import { GroupsService } from 'app/groups/groups.service';
 import { ApplicationDraftsComponent } from 'app/shared/application-drafts/application-drafts.component';
 import { ApplicationDraftScope } from 'app/shared/application-drafts/application-drafts.service';
-import { firstDraftValue, requireCurrentProduct, restoreApplicationForm, DraftRestoreError } from 'app/shared/application-drafts/application-draft-forms';
+import {
+  firstDraftValue,
+  requireCurrentProduct,
+  restoreApplicationForm,
+  DraftRestoreError,
+} from 'app/shared/application-drafts/application-draft-forms';
 import { formErrorMessage } from 'app/core/http/request-error-message';
 /** Angular Imports */
 import { Component, OnInit, ViewChild } from '@angular/core';
@@ -26,9 +31,10 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-create-gsim-account',
   templateUrl: './create-gsim-account.component.html',
-  styleUrls: ['./create-gsim-account.component.scss']
+  styleUrls: ['./create-gsim-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
-
 export class CreateGsimAccountComponent implements OnInit {
   @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
   @ViewChild(MatStepper) draftStepper: MatStepper;
@@ -37,7 +43,6 @@ export class CreateGsimAccountComponent implements OnInit {
   submitting = false;
   submitted = false;
   submitError = '';
-
 
   /** Savings Account Template */
   savingsAccountTemplate: any;
@@ -49,27 +54,56 @@ export class CreateGsimAccountComponent implements OnInit {
   selectedMembers: any;
 
   /** Savings Account Details Step */
-  @ViewChild(SavingsAccountDetailsStepComponent, { static: true }) savingsAccountDetailsStep: SavingsAccountDetailsStepComponent;
+  @ViewChild(SavingsAccountDetailsStepComponent, { static: true })
+  savingsAccountDetailsStep: SavingsAccountDetailsStepComponent;
   /** Savings Account Terms Step */
-  @ViewChild(SavingsAccountTermsStepComponent, { static: true }) savingsAccountTermsStep: SavingsAccountTermsStepComponent;
+  @ViewChild(SavingsAccountTermsStepComponent, { static: true })
+  savingsAccountTermsStep: SavingsAccountTermsStepComponent;
   /** Savings Account Charges Step */
-  @ViewChild(SavingsAccountChargesStepComponent, { static: true }) savingsAccountChargesStep: SavingsAccountChargesStepComponent;
-  captureDraft = (): {step: number; state: any} => ({ step: this.draftStepper.selectedIndex, state: {
-    details: this.savingsAccountDetailsForm.getRawValue(), terms: this.savingsAccountTermsForm.getRawValue(),
-    charges: this.savingsAccountChargesStep.chargesDataSource, collateral: [], disbursements: [],
-    datatables: { members: (this.activeClientMembers || []).map((m: any) => ({id: m.id, selected: !!m.selected, principal: m.principal ?? null, loanPurposeId: m.loanPurposeId ?? null})) }
-  } })
+  @ViewChild(SavingsAccountChargesStepComponent, { static: true })
+  savingsAccountChargesStep: SavingsAccountChargesStepComponent;
+  captureDraft = (): { step: number; state: any } => ({
+    step: this.draftStepper.selectedIndex,
+    state: {
+      details: this.savingsAccountDetailsForm.getRawValue(),
+      terms: this.savingsAccountTermsForm.getRawValue(),
+      charges: this.savingsAccountChargesStep.chargesDataSource,
+      collateral: [],
+      disbursements: [],
+      datatables: {
+        members: (this.activeClientMembers || []).map((m: any) => ({
+          id: m.id,
+          selected: !!m.selected,
+          principal: m.principal ?? null,
+          loanPurposeId: m.loanPurposeId ?? null,
+        })),
+      },
+    },
+  })
   restoreDraft = async (saved: any) => {
     const state = saved.state;
     const group: any = await firstDraftValue(this.groupsService.getGroupData(String(this.draftScope.entityId)));
-    const members = (group.activeClientMembers || []).map((m: any) => ({...m}));
+    const members = (group.activeClientMembers || []).map((m: any) => ({ ...m }));
     const selected = state.datatables.members || [];
     if (selected.some((m: any) => m.selected && !members.some((current: any) => current.id === m.id))) {
       throw new DraftRestoreError('Group members: a saved member is no longer active in this group.');
     }
     requireCurrentProduct(this.savingsAccountTemplate.productOptions, state.details.productId);
-    const product: any = state.details.productId ? await firstDraftValue(this.savingsService.getSavingsAccountTemplate(String(this.draftScope.entityId), state.details.productId, true)) : null;
-    members.forEach((member: any) => { const savedMember = selected.find((m: any) => m.id === member.id); if (savedMember) { Object.assign(member, savedMember); } });
+    const product: any = state.details.productId
+      ? await firstDraftValue(
+          this.savingsService.getSavingsAccountTemplate(
+            String(this.draftScope.entityId),
+            state.details.productId,
+            true,
+          ),
+        )
+      : null;
+    members.forEach((member: any) => {
+      const savedMember = selected.find((m: any) => m.id === member.id);
+      if (savedMember) {
+        Object.assign(member, savedMember);
+      }
+    });
     this.dataSource = members;
     this.savingsAccountProductTemplate = product;
     this.savingsAccountDetailsStep.fieldOfficerData = product?.fieldOfficerOptions || [];
@@ -84,7 +118,9 @@ export class CreateGsimAccountComponent implements OnInit {
     this.changeDetector.detectChanges();
     this.draftStepper.selectedIndex = Math.min(saved.step, this.draftStepper.steps.length - 1);
   }
-  get draftScope(): ApplicationDraftScope { return {workflow: 'gsim', context: 'group', entityId: Number(this.savingsAccountTemplate.groupId)}; }
+  get draftScope(): ApplicationDraftScope {
+    return { workflow: 'gsim', context: 'group', entityId: Number(this.savingsAccountTemplate.groupId) };
+  }
 
   /**
    * Fetches savings account template from `resolve`
@@ -94,13 +130,14 @@ export class CreateGsimAccountComponent implements OnInit {
    * @param {SavingsService} savingsService Savings Service
    * @param {SettingsService} settingsService Settings Service
    */
-   constructor(private route: ActivatedRoute,
-              private router: Router,
-              private dateUtils: Dates,
-              private savingsService: SavingsService,
-              private settingsService: SettingsService
-              ) {
-      this.route.data.subscribe((data: { savingsAccountTemplate: any, groupsData: any }) => {
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private dateUtils: Dates,
+    private savingsService: SavingsService,
+    private settingsService: SettingsService,
+  ) {
+    this.route.data.subscribe((data: { savingsAccountTemplate: any; groupsData: any }) => {
       this.savingsAccountTemplate = data.savingsAccountTemplate;
       this.dataSource = data.groupsData.activeClientMembers;
     });
@@ -123,7 +160,7 @@ export class CreateGsimAccountComponent implements OnInit {
   /**
    * Retrieves savings account terms form.
    */
-   get activeClientMembers() {
+  get activeClientMembers() {
     return this.dataSource;
   }
 
@@ -131,10 +168,7 @@ export class CreateGsimAccountComponent implements OnInit {
    * Checks validity of overall savings account form.
    */
   get savingsAccountFormValid() {
-    return (
-      this.savingsAccountDetailsForm.valid &&
-      this.savingsAccountTermsForm.valid
-    );
+    return this.savingsAccountDetailsForm.valid && this.savingsAccountTermsForm.valid;
   }
 
   /**
@@ -145,18 +179,17 @@ export class CreateGsimAccountComponent implements OnInit {
     return {
       ...this.savingsAccountDetailsStep.savingsAccountDetails,
       ...this.savingsAccountTermsStep.savingsAccountTerms,
-      ...this.savingsAccountChargesStep.savingsAccountCharges
+      ...this.savingsAccountChargesStep.savingsAccountCharges,
     };
   }
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   /**
    * Sets savings account product template.
    * @param {any} $event API response
    */
-   setTemplate($event: any) {
+  setTemplate($event: any) {
     this.savingsAccountProductTemplate = $event;
   }
 
@@ -177,12 +210,11 @@ export class CreateGsimAccountComponent implements OnInit {
       submittedOnDate: this.dateUtils.formatDate(this.savingsAccount.submittedOnDate, dateFormat),
       dateFormat,
       monthDayFormat,
-      locale
+      locale,
     };
     data.groupId = this.savingsAccountTemplate.groupId;
 
     return data;
-
   }
 
   /** Request Body Data */
@@ -192,9 +224,12 @@ export class CreateGsimAccountComponent implements OnInit {
     const applicationId = crypto.getRandomValues(new Uint32Array(1))[0] + 1;
     const memberSelected = this.savingsAccountChargesStep.selectedClientMembers.selectedMembers;
     for (let index = 0; index < memberSelected.length; index++) {
-      requestData.push(
-        { ...this.setData(memberSelected[index]), applicationId, lastApplication: index === memberSelected.length - 1, ...(index === 0 ? {isParentAccount: true} : {}) },
-      );
+      requestData.push({
+        ...this.setData(memberSelected[index]),
+        applicationId,
+        lastApplication: index === memberSelected.length - 1,
+        ...(index === 0 ? { isParentAccount: true } : {}),
+      });
     }
     return requestData;
   }
@@ -203,7 +238,9 @@ export class CreateGsimAccountComponent implements OnInit {
    * Creates a new GSIM account.
    */
   async submit() {
-    if (this.submitting || this.submitted || this.draftPanel?.busy || this.draftPanel?.candidate) { return; }
+    if (this.submitting || this.submitted || this.draftPanel?.busy || this.draftPanel?.candidate) {
+      return;
+    }
     const members = this.savingsAccountChargesStep.selectedClientMembers.selectedMembers;
     if (!this.savingsAccountFormValid || !members.length) {
       this.submitError = 'Group application: complete required fields and select active members.';
@@ -220,11 +257,21 @@ export class CreateGsimAccountComponent implements OnInit {
       const response: any = await firstDraftValue(this.savingsService.createGsimAcccount({ clientArray: data }));
 
       this.submitted = true;
-      const navigate = () => { this.router.navigate(['/groups', this.draftScope.entityId]); };
-      if (this.draftPanel) { await this.draftPanel.finishSubmission(navigate); } else { navigate(); }
+      const navigate = () => {
+        this.router.navigate(['/groups', this.draftScope.entityId]);
+      };
+      if (this.draftPanel) {
+        await this.draftPanel.finishSubmission(navigate);
+      } else {
+        navigate();
+      }
     } catch (error) {
-      this.submitError = error instanceof DraftRestoreError ? error.message : formErrorMessage(error, 'Group application / Submit') + ' Your entries and draft are kept.';
-    } finally { this.submitting = false; }
+      this.submitError =
+        error instanceof DraftRestoreError
+          ? error.message
+          : formErrorMessage(error, 'Group application / Submit') + ' Your entries and draft are kept.';
+    } finally {
+      this.submitting = false;
+    }
   }
-
 }

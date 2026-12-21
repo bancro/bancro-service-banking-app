@@ -1,14 +1,16 @@
 <section class="bc-workspace report-workspace">
   <header class="bc-header"><div><p class="bc-eyebrow">ADMINISTRATION / REPORT DEFINITIONS</p><h1>{{ reportData.reportName }}</h1><p class="bc-lead">Report configuration and library visibility.</p></div>
-    <div class="row-actions"><a class="report-button secondary" [routerLink]="['../']"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</a>
-      <a class="report-button primary" [routerLink]="['edit']" *mifosxHasPermission="'UPDATE_REPORT'"><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon> Edit</a>
-      <ng-container *ngIf="!reportData.coreReport"><button class="report-button secondary" type="button" (click)="delete()" *mifosxHasPermission="'DELETE_REPORT'"><mifosx-bancro-icon icon="trash"></mifosx-bancro-icon> Delete</button></ng-container></div>
-  </header>
-  <section class="bc-panel"><div class="bc-panel-heading"><h2>Report details</h2></div>
-    <dl class="bc-grid"><div class="bc-field"><dt>Report Type</dt><dd>{{ reportData.reportType }}</dd></div>
-      <div class="bc-field"><dt>Report Sub Type</dt><dd>{{ reportData.reportSubType || 'Not applicable' }}</dd></div>
-      <div class="bc-field"><dt>Report Category</dt><dd>{{ reportData.reportCategory || 'Uncategorized' }}</dd></div>
-      <div class="bc-field"><dt>Core Report</dt><dd>{{ reportData.coreReport ? 'Yes' : 'No' }}</dd></div>
-      <div class="bc-field"><dt>Shown in report library</dt><dd>{{ reportData.useReport ? 'Yes' : 'No' }}</dd></div></dl>
-  </section>
+  <div class="row-actions"><a class="report-button secondary" [routerLink]="['../']"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</a>
+  <a class="report-button primary" [routerLink]="['edit']" *mifosxHasPermission="'UPDATE_REPORT'"><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon> Edit</a>
+  @if (!reportData.coreReport) {
+    <button class="report-button secondary" type="button" (click)="delete()" *mifosxHasPermission="'DELETE_REPORT'"><mifosx-bancro-icon icon="trash"></mifosx-bancro-icon> Delete</button>
+  }</div>
+</header>
+<section class="bc-panel"><div class="bc-panel-heading"><h2>Report details</h2></div>
+<dl class="bc-grid"><div class="bc-field"><dt>Report Type</dt><dd>{{ reportData.reportType }}</dd></div>
+<div class="bc-field"><dt>Report Sub Type</dt><dd>{{ reportData.reportSubType || 'Not applicable' }}</dd></div>
+<div class="bc-field"><dt>Report Category</dt><dd>{{ reportData.reportCategory || 'Uncategorized' }}</dd></div>
+<div class="bc-field"><dt>Core Report</dt><dd>{{ reportData.coreReport ? 'Yes' : 'No' }}</dd></div>
+<div class="bc-field"><dt>Shown in report library</dt><dd>{{ reportData.useReport ? 'Yes' : 'No' }}</dd></div></dl>
+</section>
 </section>

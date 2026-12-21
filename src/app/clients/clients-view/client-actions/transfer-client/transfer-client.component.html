@@ -1,6 +1,6 @@
 <div class="container">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
 
     <form [formGroup]="transferClientForm" (ngSubmit)="submit()">
 
@@ -8,29 +8,31 @@
 
         <div fxLayout="column">
 
-           <mat-form-field appearance="outline" >
+          <mat-form-field appearance="outline" >
             <mat-label>Office</mat-label>
             <mat-select required formControlName="destinationOfficeId">
-              <mat-option *ngFor="let office of officeData" [value]="office.id">
-                {{ office.name }}
-              </mat-option>
+              @for (office of officeData; track office) {
+                <mat-option [value]="office.id">
+                  {{ office.name }}
+                </mat-option>
+              }
             </mat-select>
-            <mat-error *ngIf="transferClientForm.controls.destinationOfficeId.hasError('required')">
-              Office is <strong>required</strong>
-            </mat-error>
+            @if (transferClientForm.controls.destinationOfficeId.hasError('required')) {<mat-error>
+                Office is <strong>required</strong>
+              </mat-error>}
           </mat-form-field>
 
-           <mat-form-field appearance="outline"  (click)="transferDatePicker.open()">
+          <mat-form-field appearance="outline"  (click)="transferDatePicker.open()">
             <mat-label>Transfer Date</mat-label>
             <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="transferDatePicker" required formControlName="transferDate">
             <mat-datepicker-toggle matSuffix [for]="transferDatePicker"></mat-datepicker-toggle>
             <mat-datepicker #transferDatePicker></mat-datepicker>
-            <mat-error *ngIf="transferClientForm.controls.transferDate.hasError('required')">
-              Transfer Date is <strong>required</strong>
-            </mat-error>
+            @if (transferClientForm.controls.transferDate.hasError('required')) {<mat-error>
+                Transfer Date is <strong>required</strong>
+              </mat-error>}
           </mat-form-field>
 
-           <mat-form-field appearance="outline" >
+          <mat-form-field appearance="outline" >
             <mat-label>Note</mat-label>
             <textarea matInput formControlName="note" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
           </mat-form-field>

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, TemplateRef, ViewChild } from '@angular/core';
+import { Component, OnDestroy, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Subject, Subscription } from 'rxjs';
@@ -9,6 +9,8 @@ import { AccountingService } from '../../accounting.service';
   selector: 'mifosx-view-gl-account',
   templateUrl: './view-gl-account.component.html',
   styleUrls: ['./view-gl-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewGlAccountComponent implements OnDestroy {
   glAccount: any = {};

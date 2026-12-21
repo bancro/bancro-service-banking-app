@@ -8,87 +8,110 @@
     <div class="bc-actions">
       <a class="bc-button bc-button-secondary" routerLink="/templates"
         ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Template library</a
-      ><a *ngIf="templateData && can('UPDATE') && !pending" class="bc-button bc-button-primary" [routerLink]="['edit']"
-        ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit template</a
-      ><button
-        *ngIf="templateData && can('DELETE')"
-        type="button"
-        class="bc-button bc-button-secondary"
-        (click)="delete()"
-        [disabled]="pending || confirming"
-      >
-        <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>{{ pending ? "Deleting…" : "Delete" }}
-      </button>
-    </div>
-  </header>
-  <p *ngIf="error" class="bc-alert" role="alert">{{ error }}</p>
-  <div *ngIf="loading" class="bc-panel bc-state" role="status">Loading template…</div>
-  <div *ngIf="!loading && !templateData" class="bc-panel bc-state">
-    <button type="button" class="bc-button bc-button-secondary" (click)="load()">
-      <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Try again
-    </button>
-  </div>
-  <section *ngIf="templateData" class="bc-panel">
-    <header class="bc-panel-heading">
-      <div>
-        <h2>Template preview</h2>
-        <p>Placeholders are replaced with the recipient and action details when the message is sent.</p>
+        >@if (templateData && can('UPDATE') && !pending) {
+        <a class="bc-button bc-button-primary" [routerLink]="['edit']"
+          ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit template</a
+          >
+          }@if (templateData && can('DELETE')) {
+          <button
+            type="button"
+            class="bc-button bc-button-secondary"
+            (click)="delete()"
+            [disabled]="pending || confirming"
+            >
+            <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>{{ pending ? "Deleting…" : "Delete" }}
+          </button>
+        }
       </div>
     </header>
-    <dl class="template-meta">
-      <div>
-        <dt>Used for</dt>
-        <dd>
-          {{
-            templateData.entity === "client"
+    @if (error) {
+      <p class="bc-alert" role="alert">{{ error }}</p>
+    }
+    @if (loading) {
+      <div class="bc-panel bc-state" role="status">Loading template…</div>
+    }
+    @if (!loading && !templateData) {
+      <div class="bc-panel bc-state">
+        <button type="button" class="bc-button bc-button-secondary" (click)="load()">
+          <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Try again
+        </button>
+      </div>
+    }
+    @if (templateData) {
+      <section class="bc-panel">
+        <header class="bc-panel-heading">
+          <div>
+            <h2>Template preview</h2>
+            <p>Placeholders are replaced with the recipient and action details when the message is sent.</p>
+          </div>
+        </header>
+        <dl class="template-meta">
+          <div>
+            <dt>Used for</dt>
+            <dd>
+              {{
+              templateData.entity === "client"
               ? "Customers"
               : templateData.entity === "loan"
               ? "Loans"
               : templateData.entity === "user"
               ? "Users"
               : templateData.entity
-          }}
-        </dd>
-      </div>
-      <div>
-        <dt>Format</dt>
-        <dd>{{ templateData.type }}</dd>
-      </div>
-      <div>
-        <dt>Template reference</dt>
-        <dd>{{ templateData.id }}</dd>
-      </div>
-    </dl>
-    <div class="template-content preview-stage">
-      <mifosx-email-preview *ngIf="templateData.type === 'Email'" [html]="templateData.text"></mifosx-email-preview>
-      <article *ngIf="templateData.type !== 'Email'" class="template-paper">
-        <pre *ngIf="templateData.type === 'SMS'">{{ templateData.text }}</pre>
-        <div *ngIf="templateData.type !== 'SMS'" [innerHTML]="templateData.text"></div>
-      </article>
-    </div>
-    <details class="template-content">
-      <summary>Data mappings · {{ templateData.mappers?.length || 0 }}</summary>
-      <div class="table-scroll">
-        <table class="bc-table">
-          <thead>
-            <tr>
-              <th>Order</th>
-              <th>Key</th>
-              <th>Data source</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let mapper of templateData.mappers; let i = index">
-              <td>{{ i + 1 }}</td>
-              <td>{{ mapper.mapperkey }}</td>
-              <td>{{ mapper.mappervalue }}</td>
-            </tr>
-            <tr *ngIf="!templateData.mappers?.length">
-              <td colspan="3">This template uses static content.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </details>
+              }}
+            </dd>
+          </div>
+          <div>
+            <dt>Format</dt>
+            <dd>{{ templateData.type }}</dd>
+          </div>
+          <div>
+            <dt>Template reference</dt>
+            <dd>{{ templateData.id }}</dd>
+          </div>
+        </dl>
+        <div class="template-content preview-stage">
+          @if (templateData.type === 'Email') {
+            <mifosx-email-preview [html]="templateData.text"></mifosx-email-preview>
+          }
+          @if (templateData.type !== 'Email') {
+            <article class="template-paper">
+              @if (templateData.type === 'SMS') {
+                <pre>{{ templateData.text }}</pre>
+              }
+              @if (templateData.type !== 'SMS') {
+                <div [innerHTML]="templateData.text"></div>
+              }
+            </article>
+          }
+        </div>
+        <details class="template-content">
+          <summary>Data mappings · {{ templateData.mappers?.length || 0 }}</summary>
+          <div class="table-scroll">
+            <table class="bc-table">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Key</th>
+                  <th>Data source</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (mapper of templateData.mappers; track mapper; let i = $index) {
+                  <tr>
+                    <td>{{ i + 1 }}</td>
+                    <td>{{ mapper.mapperkey }}</td>
+                    <td>{{ mapper.mappervalue }}</td>
+                  </tr>
+                }
+                @if (!templateData.mappers?.length) {
+                  <tr>
+                    <td colspan="3">This template uses static content.</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+    }
   </section>
-</section>

@@ -1,7 +1,7 @@
 import { SharedModule } from 'app/shared/shared.module';
-import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
+import { RichTextEditorComponent } from '../rich-text-editor.component';
 import { TemplateEditorComponent } from 'app/templates/template-editor.component';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EditTemplateComponent } from './edit-template.component';
 
@@ -11,12 +11,11 @@ describe('EditTemplateComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [SharedModule, CKEditorModule],
+      imports: [SharedModule, RichTextEditorComponent],
       errorOnUnknownElements: true,
       errorOnUnknownProperties: true,
-      declarations: [EditTemplateComponent, TemplateEditorComponent]
-    })
-    .compileComponents();
+      declarations: [EditTemplateComponent, TemplateEditorComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

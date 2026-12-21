@@ -36,7 +36,7 @@ describe('Customer KYC review', () => {
       status: 'VALIDATED',
       validUntil: '2027-12-19',
       evidenceReference: 'synthetic-review',
-      reviewNote: 'Synthetic KYC reviewed'
+      reviewNote: 'Synthetic KYC reviewed',
     });
     expect(component.decision.revision).toBe(1);
     expect(component.notice).toContain('recorded');

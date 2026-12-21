@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -14,10 +14,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-close-shares-account',
   templateUrl: './close-shares-account.component.html',
-  styleUrls: ['./close-shares-account.component.scss']
+  styleUrls: ['./close-shares-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CloseSharesAccountComponent implements OnInit {
-
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum date allowed. */
@@ -35,12 +36,14 @@ export class CloseSharesAccountComponent implements OnInit {
    * @param {Router} router Router
    * @param {SettingsService} settingsService Settings Service.
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private sharesService: SharesService,
-              private dateUtils: Dates,
-              private route: ActivatedRoute,
-              private router: Router,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private sharesService: SharesService,
+    private dateUtils: Dates,
+    private route: ActivatedRoute,
+    private router: Router,
+    private settingsService: SettingsService,
+  ) {
     this.accountId = this.route.parent.snapshot.params['shareAccountId'];
   }
 
@@ -57,8 +60,8 @@ export class CloseSharesAccountComponent implements OnInit {
    */
   createCloseSharesAccountForm() {
     this.closeSharesAccountForm = this.formBuilder.group({
-      'closedDate': ['', Validators.required],
-      'note': ['']
+      closedDate: ['', Validators.required],
+      note: [''],
     });
   }
 
@@ -77,11 +80,10 @@ export class CloseSharesAccountComponent implements OnInit {
     const data = {
       ...closeSharesAccountFormData,
       dateFormat,
-      locale
+      locale,
     };
     this.sharesService.executeSharesAccountCommand(this.accountId, 'close', data).subscribe(() => {
       this.router.navigate(['../../'], { relativeTo: this.route });
     });
   }
-
 }

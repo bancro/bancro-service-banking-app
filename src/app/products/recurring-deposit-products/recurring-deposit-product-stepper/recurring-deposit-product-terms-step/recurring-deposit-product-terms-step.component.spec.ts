@@ -21,7 +21,7 @@ describe('RecurringDepositProductTermsStepComponent', () => {
       interestPostingPeriodTypeOptions: [{ id: 4, value: 'Monthly' }],
       interestCalculationTypeOptions: [{ id: 1, value: 'Daily Balance' }],
       interestCalculationDaysInYearTypeOptions: [{ id: 365, value: '365 Days' }],
-      nominalAnnualInterestRate: 5
+      nominalAnnualInterestRate: 5,
     };
     fixture.detectChanges();
   });

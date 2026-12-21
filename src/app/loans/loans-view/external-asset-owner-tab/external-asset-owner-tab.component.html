@@ -1,85 +1,95 @@
-<p *ngIf="actionError" role="alert">{{ actionError }}</p>
+@if (actionError) {
+  <p role="alert">{{ actionError }}</p>
+}
 <div class="tab-container mat-typography bc-account-tab">
   <div class="bc-tab-heading">
 
     <div><h2>External asset owner</h2><p>Review ownership transfers and the actions available for this loan.</p></div>
 
-    <div class="bc-tab-actions" *ngIf="canBeSold()" >
-      <button mat-raised-button class="f-right" color="primary" (click)="saleLoan()" *mifosxHasPermission="'SALE_LOAN'">
-        <mifosx-bancro-icon icon="exchange-alt" class="m-r-10"></mifosx-bancro-icon>Sell Loan
-      </button>
-    </div>
+    @if (canBeSold()) {
+      <div class="bc-tab-actions" >
+        <button mat-raised-button class="f-right" color="primary" (click)="saleLoan()" *mifosxHasPermission="'SALE_LOAN'">
+          <mifosx-bancro-icon icon="exchange-alt" class="m-r-10"></mifosx-bancro-icon>Sell Loan
+        </button>
+      </div>
+    }
 
-    <div class="bc-tab-actions" *ngIf="canBeCancelled()" >
-      <button mat-raised-button class="f-right" color="warn" (click)="cancelSaleLoan()" [disabled]="cancelling" *mifosxHasPermission="'CANCEL_ASSET_OWNER_TRANSACTION'">
-        <mifosx-bancro-icon icon="trash" class="m-r-10"></mifosx-bancro-icon>Cancel Sell Loan
-      </button>
-    </div>
+    @if (canBeCancelled()) {
+      <div class="bc-tab-actions" >
+        <button mat-raised-button class="f-right" color="warn" (click)="cancelSaleLoan()" [disabled]="cancelling" *mifosxHasPermission="'CANCEL_ASSET_OWNER_TRANSACTION'">
+          <mifosx-bancro-icon icon="trash" class="m-r-10"></mifosx-bancro-icon>Cancel Sell Loan
+        </button>
+      </div>
+    }
 
-    <div class="bc-tab-actions" *ngIf="canBeBuyed()" >
-      <button mat-raised-button class="f-right" color="primary" (click)="buyBackLoan()" *mifosxHasPermission="'SALE_LOAN'">
-        <mifosx-bancro-icon icon="exchange-alt" class="m-r-10"></mifosx-bancro-icon>Buy Back Loan
-      </button>
-    </div>
+    @if (canBeBuyed()) {
+      <div class="bc-tab-actions" >
+        <button mat-raised-button class="f-right" color="primary" (click)="buyBackLoan()" *mifosxHasPermission="'SALE_LOAN'">
+          <mifosx-bancro-icon icon="exchange-alt" class="m-r-10"></mifosx-bancro-icon>Buy Back Loan
+        </button>
+      </div>
+    }
   </div>
 
-<mifosx-external-asset-transfer *ngIf="existActiveTransfer" [transferData]="activeTransferData"></mifosx-external-asset-transfer>
-<div class="bc-tab-empty" *ngIf="!loanTransfersData.length && !existActiveTransfer" role="status"><mifosx-bancro-icon icon="folder-open" aria-hidden="true"></mifosx-bancro-icon><h3>No ownership transfers</h3><p>This loan has no recorded external ownership transfer. Eligible sale actions appear above.</p></div><div class="bc-tab-table-scroll">
-  <table mat-table mat-sort [dataSource]="loanTransfersData" *ngIf="loanTransfersData.length>0">
-    <caption *ngIf="historyTotal > loanTransfersData.length">Showing the latest {{ loanTransfersData.length }} of {{ historyTotal }} transfer-history records.</caption>
-
-    <ng-container matColumnDef="status">
-      <th mat-header-cell *matHeaderCellDef> Status </th>
-      <td mat-cell *matCellDef="let item">
-        <div [ngClass]="itemStatus(item.status)">
-          <mifosx-bancro-icon icon="stop"></mifosx-bancro-icon>
-          <span class="m-l-10 status">
-            {{ itemCurrentStatus(item) | translate }}
-          </span>
-        </div>
-      </td>
-    </ng-container>
-
-    <ng-container matColumnDef="effectiveFrom">
-      <th mat-header-cell *matHeaderCellDef> Effective From </th>
-      <td mat-cell *matCellDef="let item"> {{ item.effectiveFrom | dateFormat }}</td>
-    </ng-container>
-
-    <ng-container matColumnDef="ownerExternalId">
-      <th mat-header-cell *matHeaderCellDef> Owner External Id </th>
-      <td mat-cell *matCellDef="let item">
-        <mifosx-external-identifier externalId="{{item.owner.externalId}}"></mifosx-external-identifier>
-      </td>
-    </ng-container>
-
-    <ng-container matColumnDef="transferExternalId">
-      <th mat-header-cell *matHeaderCellDef> Transfer External Id </th>
-      <td mat-cell *matCellDef="let item">
-        <mifosx-external-identifier externalId="{{item.transferExternalId}}"></mifosx-external-identifier>
-      </td>
-    </ng-container>
-
-    <ng-container matColumnDef="settlementDate">
-      <th mat-header-cell *matHeaderCellDef> Settlement Date </th>
-      <td mat-cell *matCellDef="let item"> {{ item.settlementDate | dateFormat }}</td>
-    </ng-container>
-
-    <ng-container matColumnDef="purchasePriceRatio">
-      <th mat-header-cell *matHeaderCellDef> Purchase Price Ratio </th>
-      <td mat-cell *matCellDef="let item"> {{ item.purchasePriceRatio | number }}</td>
-    </ng-container>
-
-    <ng-container matColumnDef="actions">
-      <th mat-header-cell class="center" *matHeaderCellDef> Actions </th>
-      <td mat-cell *matCellDef="let item" class="center td-min-space">
-        <button class="account-action-button" *ngIf="!isPendingOrCanceled(item)" mat-raised-button color="primary" matTooltip="View Journal Entries" aria-label="View journal entries"
-          matTooltipPosition="left" (click)="routeJournalEntry($event)" [routerLink]="['/', 'journal-entry', 'view-transfer', item.transferId]">
-          <mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon>
-        </button>
-      </td>
-    </ng-container>
-
-    <tr mat-header-row *matHeaderRowDef="loanTransferColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: loanTransferColumns;"></tr>
-  </table></div>
-</div>
+  @if (existActiveTransfer) {
+    <mifosx-external-asset-transfer [transferData]="activeTransferData"></mifosx-external-asset-transfer>
+  }
+  @if (!loanTransfersData.length && !existActiveTransfer) {
+    <div class="bc-tab-empty" role="status"><mifosx-bancro-icon icon="folder-open" aria-hidden="true"></mifosx-bancro-icon><h3>No ownership transfers</h3><p>This loan has no recorded external ownership transfer. Eligible sale actions appear above.</p></div>
+    }<div class="bc-tab-table-scroll">
+    @if (loanTransfersData.length>0) {
+      <table mat-table mat-sort [dataSource]="loanTransfersData">
+        @if (historyTotal > loanTransfersData.length) {
+          <caption>Showing the latest {{ loanTransfersData.length }} of {{ historyTotal }} transfer-history records.</caption>
+        }
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef> Status </th>
+          <td mat-cell *matCellDef="let item">
+            <div [ngClass]="itemStatus(item.status)">
+              <mifosx-bancro-icon icon="stop"></mifosx-bancro-icon>
+              <span class="m-l-10 status">
+                {{ itemCurrentStatus(item) | translate }}
+              </span>
+            </div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="effectiveFrom">
+          <th mat-header-cell *matHeaderCellDef> Effective From </th>
+          <td mat-cell *matCellDef="let item"> {{ item.effectiveFrom | dateFormat }}</td>
+        </ng-container>
+        <ng-container matColumnDef="ownerExternalId">
+          <th mat-header-cell *matHeaderCellDef> Owner External Id </th>
+          <td mat-cell *matCellDef="let item">
+            <mifosx-external-identifier externalId="{{item.owner.externalId}}"></mifosx-external-identifier>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="transferExternalId">
+          <th mat-header-cell *matHeaderCellDef> Transfer External Id </th>
+          <td mat-cell *matCellDef="let item">
+            <mifosx-external-identifier externalId="{{item.transferExternalId}}"></mifosx-external-identifier>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="settlementDate">
+          <th mat-header-cell *matHeaderCellDef> Settlement Date </th>
+          <td mat-cell *matCellDef="let item"> {{ item.settlementDate | dateFormat }}</td>
+        </ng-container>
+        <ng-container matColumnDef="purchasePriceRatio">
+          <th mat-header-cell *matHeaderCellDef> Purchase Price Ratio </th>
+          <td mat-cell *matCellDef="let item"> {{ item.purchasePriceRatio | number }}</td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell class="center" *matHeaderCellDef> Actions </th>
+          <td mat-cell *matCellDef="let item" class="center td-min-space">
+            @if (!isPendingOrCanceled(item)) {
+              <button class="account-action-button" mat-raised-button color="primary" matTooltip="View Journal Entries" aria-label="View journal entries"
+                matTooltipPosition="left" (click)="routeJournalEntry($event)" [routerLink]="['/', 'journal-entry', 'view-transfer', item.transferId]">
+                <mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon>
+              </button>
+            }
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="loanTransferColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: loanTransferColumns;"></tr>
+      </table>
+    }</div>
+  </div>

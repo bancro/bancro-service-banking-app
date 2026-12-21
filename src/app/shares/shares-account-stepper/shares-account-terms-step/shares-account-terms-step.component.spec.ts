@@ -8,9 +8,11 @@ describe('Share application terms presentation', () => {
   let fixture: ComponentFixture<SharesAccountTermsStepComponent>;
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SharedModule], declarations: [SharesAccountTermsStepComponent],
+      imports: [SharedModule],
+      declarations: [SharesAccountTermsStepComponent],
       providers: [{ provide: SettingsService, useValue: { businessDate: new Date(2026, 11, 4) } }],
-      errorOnUnknownElements: true, errorOnUnknownProperties: true,
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
     }).compileComponents();
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('en-US', require('../../../../assets/translations/en-US.json'));

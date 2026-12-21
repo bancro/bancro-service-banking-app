@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
@@ -8,6 +8,8 @@ import { PaymentTypesWorkspaceDirective } from '../payment-types-workspace.direc
   selector: 'mifosx-create-payment-type',
   templateUrl: '../payment-types-workspace.html',
   styleUrls: ['../_payment-types-workspace.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreatePaymentTypeComponent extends PaymentTypesWorkspaceDirective {
   mode: 'list' | 'create' | 'edit' = 'create';

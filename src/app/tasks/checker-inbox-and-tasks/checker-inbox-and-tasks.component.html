@@ -13,18 +13,19 @@
         routerLink="/checker-inbox-and-tasks/journal-approvals"
         routerLinkActive="active"
         *mifosxHasPermission="'CREATE_JOURNALENTRY_CHECKER'"
-      >
+        >
         <mifosx-bancro-icon icon="check-circle" aria-hidden="true"></mifosx-bancro-icon>Journal approvals
       </a>
-      <a
-        [routerLink]="['./checker-inbox']"
-        routerLinkActive
-        #checkerInbox="routerLinkActive"
-        [class.active]="checkerInbox.isActive"
-        *ngIf="canReview"
-        ><mifosx-bancro-icon icon="check-circle" aria-hidden="true"></mifosx-bancro-icon>
-        Checker Inbox
-      </a>
+      @if (canReview) {
+        <a
+          [routerLink]="['./checker-inbox']"
+          routerLinkActive
+          #checkerInbox="routerLinkActive"
+          [class.active]="checkerInbox.isActive"
+          ><mifosx-bancro-icon icon="check-circle" aria-hidden="true"></mifosx-bancro-icon>
+          Checker Inbox
+        </a>
+      }
       <a
         [routerLink]="['./client-approval']"
         routerLinkActive

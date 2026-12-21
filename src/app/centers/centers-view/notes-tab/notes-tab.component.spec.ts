@@ -4,7 +4,7 @@ import { AuthenticationService } from 'app/core/authentication/authentication.se
 import { SettingsService } from 'app/settings/settings.service';
 import { MatDialog } from '@angular/material/dialog';
 import { of } from 'rxjs';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { NotesTabComponent } from './notes-tab.component';
 

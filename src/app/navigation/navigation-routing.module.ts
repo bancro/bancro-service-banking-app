@@ -22,10 +22,10 @@ const routes: Routes = [
       component: NavigationComponent,
       data: { title: extract('Navigation'), breadcrumb: 'Navigation' },
       resolve: {
-        offices: OfficesResolver
-      }
-    }
-  ])
+        offices: OfficesResolver,
+      },
+    },
+  ]),
 ];
 
 /**
@@ -36,8 +36,6 @@ const routes: Routes = [
 @NgModule({
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
-  providers: [
-    OfficesResolver
-  ]
+  providers: [OfficesResolver],
 })
-export class NavigationRoutingModule { }
+export class NavigationRoutingModule {}

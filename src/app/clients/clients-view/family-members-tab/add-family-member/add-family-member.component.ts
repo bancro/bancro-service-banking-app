@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 
@@ -14,10 +14,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-add-family-member',
   templateUrl: './add-family-member.component.html',
-  styleUrls: ['./add-family-member.component.scss']
+  styleUrls: ['./add-family-member.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class AddFamilyMemberComponent implements OnInit {
-
   /** Maximum Due Date allowed. */
   maxDate = new Date();
   /** Minimum age allowed is 0. */
@@ -37,17 +38,18 @@ export class AddFamilyMemberComponent implements OnInit {
    * @param {ClientsService} clientsService Clients Service
    * @param {SettingsService} settingsService Setting service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private dateUtils: Dates,
-              private router: Router,
-              private route: ActivatedRoute,
-              private clientsService: ClientsService,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private dateUtils: Dates,
+    private router: Router,
+    private route: ActivatedRoute,
+    private clientsService: ClientsService,
+    private settingsService: SettingsService,
+  ) {
     this.route.data.subscribe((data: { clientTemplate: any }) => {
       this.addFamilyMemberTemplate = data.clientTemplate.familyMemberOptions;
     });
     this.clientId = this.route.parent.parent.snapshot.params['clientId'];
-
   }
 
   ngOnInit() {
@@ -60,17 +62,17 @@ export class AddFamilyMemberComponent implements OnInit {
    */
   createAddFamilyMemberForm() {
     this.addFamilyMemberForm = this.formBuilder.group({
-      'firstName': ['', Validators.required],
-      'middleName': [''],
-      'lastName': ['', Validators.required],
-      'qualification': [''],
-      'age': ['', Validators.required],
-      'isDependent': [''],
-      'relationshipId': ['', Validators.required],
-      'genderId': ['', Validators.required],
-      'professionId': [''],
-      'maritalStatusId': [''],
-      'dateOfBirth': ['', Validators.required]
+      firstName: ['', Validators.required],
+      middleName: [''],
+      lastName: ['', Validators.required],
+      qualification: [''],
+      age: ['', Validators.required],
+      isDependent: [''],
+      relationshipId: ['', Validators.required],
+      genderId: ['', Validators.required],
+      professionId: [''],
+      maritalStatusId: [''],
+      dateOfBirth: ['', Validators.required],
     });
   }
 
@@ -88,11 +90,10 @@ export class AddFamilyMemberComponent implements OnInit {
     const data = {
       ...addFamilyMemberFormData,
       dateFormat,
-      locale
+      locale,
     };
-    this.clientsService.addFamilyMember(this.clientId, data).subscribe(res => {
+    this.clientsService.addFamilyMember(this.clientId, data).subscribe((res) => {
       this.router.navigate(['../'], { relativeTo: this.route });
     });
   }
-
 }

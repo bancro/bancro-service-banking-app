@@ -1,6 +1,8 @@
 <label class="language-selector"
   ><span>{{ "labels.inputs.Language" | translate }}</span
   ><select aria-label="Language" [formControl]="languageSelector" (change)="setLanguage()">
-    <option *ngFor="let language of languages" [value]="language">{{ "languages." + language | translate }}</option>
-  </select></label
+  @for (language of languages; track language) {
+    <option [value]="language">{{ "languages." + language | translate }}</option>
+  }
+</select></label
 >

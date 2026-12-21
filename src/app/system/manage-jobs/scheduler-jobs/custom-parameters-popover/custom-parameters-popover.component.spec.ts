@@ -34,7 +34,11 @@ describe('Scheduler custom execution', () => {
       [1, 2].map((id) => ({
         jobId: id,
         validationError: '',
-        getTableData: () => ({ jobId: String(id), displayName: id === 1 ? 'One' : 'Two', jobParameters: [] }),
+        getTableData: (): { jobId: string; displayName: string; jobParameters: unknown[] } => ({
+          jobId: String(id),
+          displayName: id === 1 ? 'One' : 'Two',
+          jobParameters: [],
+        }),
       })) as any,
     );
   });

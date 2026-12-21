@@ -8,15 +8,19 @@
   </button>
 </header>
 <mat-dialog-content>
-  <p class="records-state" *ngIf="loading" role="status">Loading charges…</p>
-  <div class="records-state" *ngIf="error" role="alert">
+  @if (loading) {
+  <p class="records-state" role="status">Loading charges…</p>
+  } @if (error) {
+  <div class="records-state" role="alert">
     <p>{{ error }}</p>
     <button type="button" class="bc-button bc-button-secondary" (click)="load()">
       <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry
     </button>
   </div>
-  <div class="records-grid" *ngIf="!loading && !error" tabindex="0" [attr.aria-label]="data.title">
-    <table class="bc-table" *ngIf="data.kind === 'charges'; else accounts">
+  } @if (!loading && !error) {
+  <div class="records-grid" tabindex="0" [attr.aria-label]="data.title">
+    @if (data.kind === 'charges') {
+    <table class="bc-table">
       <thead>
         <tr>
           <th>Name</th>
@@ -29,7 +33,8 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let row of records">
+        @for (row of records; track row) {
+        <tr>
           <td>{{ row.name }}</td>
           <td>{{ row.dueDate | dateFormat }}</td>
           <td class="amount">{{ row.amount | formatNumber }}</td>
@@ -46,64 +51,69 @@
             ></a>
           </td>
         </tr>
+        }
       </tbody>
     </table>
-    <ng-template #accounts>
-      <table class="bc-table">
-        <thead>
-          <tr>
-            <th>Account number</th>
-            <th>Product</th>
-            <th>Status</th>
-            <ng-container *ngIf="data.kind === 'loan'"
-              ><th class="amount">Original loan</th>
-              <th class="amount">Loan balance</th>
-              <th class="amount">Amount paid</th>
-              <th>Type</th></ng-container
-            ><ng-container *ngIf="data.kind === 'shares'"
-              ><th class="amount">Approved shares</th>
-              <th class="amount">Pending shares</th></ng-container
-            >
-            <th>Closed date</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let row of records">
-            <td>{{ row.accountNo }}</td>
-            <td>{{ row.productName }}</td>
-            <td>
-              <span class="bc-status-chip" [ngClass]="row.status?.code | statusLookup">{{
-                row.status?.value || 'Closed'
-              }}</span>
-            </td>
-            <ng-container *ngIf="data.kind === 'loan'"
-              ><td class="amount">{{ row.originalLoan == null ? '—' : (row.originalLoan | formatNumber) }}</td>
-              <td class="amount">{{ row.loanBalance == null ? '—' : (row.loanBalance | formatNumber) }}</td>
-              <td class="amount">{{ row.amountPaid == null ? '—' : (row.amountPaid | formatNumber) }}</td>
-              <td>{{ row.loanType?.value || '—' }}</td></ng-container
-            ><ng-container *ngIf="data.kind === 'shares'"
-              ><td class="amount">{{ row.totalApprovedShares | number }}</td>
-              <td class="amount">{{ row.totalPendingForApprovalShares | number }}</td></ng-container
-            >
-            <td>{{ row.timeline?.closedOnDate ? (row.timeline.closedOnDate | dateFormat) : '—' }}</td>
-            <td>
-              <a
-                class="bc-grid-action"
-                [routerLink]="recordLink(row)"
-                (click)="dialogRef.close()"
-                [attr.aria-label]="'Open account ' + row.accountNo"
-                ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon
-              ></a>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </ng-template>
-    <p class="records-state" *ngIf="!records.length">
-      {{ data.kind === 'charges' ? 'No charges found for this customer.' : 'No closed accounts in this category.' }}
+    } @else {
+    <table class="bc-table">
+      <thead>
+        <tr>
+          <th>Account number</th>
+          <th>Product</th>
+          <th>Status</th>
+          @if (data.kind === 'loan') {
+          <th class="amount">Original loan</th>
+          <th class="amount">Loan balance</th>
+          <th class="amount">Amount paid</th>
+          <th>Type</th>
+          }@if (data.kind === 'shares') {
+          <th class="amount">Approved shares</th>
+          <th class="amount">Pending shares</th>
+          }
+          <th>Closed date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of records; track row) {
+        <tr>
+          <td>{{ row.accountNo }}</td>
+          <td>{{ row.productName }}</td>
+          <td>
+            <span class="bc-status-chip" [ngClass]="$safeNavigationMigration(row.status?.code) | statusLookup">{{
+              row.status?.value || "Closed"
+            }}</span>
+          </td>
+          @if (data.kind === 'loan') {
+          <td class="amount">{{ row.originalLoan == null ? "—" : (row.originalLoan | formatNumber) }}</td>
+          <td class="amount">{{ row.loanBalance == null ? "—" : (row.loanBalance | formatNumber) }}</td>
+          <td class="amount">{{ row.amountPaid == null ? "—" : (row.amountPaid | formatNumber) }}</td>
+          <td>{{ row.loanType?.value || "—" }}</td>
+          }@if (data.kind === 'shares') {
+          <td class="amount">{{ row.totalApprovedShares | number }}</td>
+          <td class="amount">{{ row.totalPendingForApprovalShares | number }}</td>
+          }
+          <td>{{ row.timeline?.closedOnDate ? (row.timeline.closedOnDate | dateFormat) : "—" }}</td>
+          <td>
+            <a
+              class="bc-grid-action"
+              [routerLink]="recordLink(row)"
+              (click)="dialogRef.close()"
+              [attr.aria-label]="'Open account ' + row.accountNo"
+              ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon
+            ></a>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+    } @if (!records.length) {
+    <p class="records-state">
+      {{ data.kind === "charges" ? "No charges found for this customer." : "No closed accounts in this category." }}
     </p>
+    }
   </div>
+  }
 </mat-dialog-content>
 <mifosx-pagination
   [length]="total"

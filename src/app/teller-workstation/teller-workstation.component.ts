@@ -1,5 +1,5 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
-import { Component, OnInit, OnDestroy, TemplateRef, ViewContainerRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, TemplateRef, ViewContainerRef, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Subject, Subscription } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -11,6 +11,8 @@ import { AuthenticationService } from '../core/authentication/authentication.ser
   selector: 'mifosx-teller-workstation',
   templateUrl: './teller-workstation.component.html',
   styleUrls: ['./teller-workstation.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class TellerWorkstationComponent implements OnInit, OnDestroy {
   private destroyed = new Subject<void>();

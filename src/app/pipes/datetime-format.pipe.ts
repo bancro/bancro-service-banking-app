@@ -1,14 +1,13 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { SettingsService } from 'app/settings/settings.service';
-import * as moment from 'moment';
+import moment from 'moment';
 
 @Pipe({
-  name: 'datetimeFormat'
+  name: 'datetimeFormat',
+  standalone: false,
 })
 export class DatetimeFormatPipe implements PipeTransform {
-
-  constructor(private settingsService: SettingsService) {
-  }
+  constructor(private settingsService: SettingsService) {}
 
   transform(value: any, datetimeFormat?: string): any {
     const defaultDateFormat = (this.settingsService.dateFormat || 'dd MMMM YYYY').replace('dd', 'DD');

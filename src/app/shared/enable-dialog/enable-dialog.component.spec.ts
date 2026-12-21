@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EnableDialogComponent } from './enable-dialog.component';
 
@@ -8,9 +8,8 @@ describe('EnableDialogComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ EnableDialogComponent ]
-    })
-    .compileComponents();
+      declarations: [EnableDialogComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

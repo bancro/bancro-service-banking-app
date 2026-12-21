@@ -1,5 +1,5 @@
 // Exercise the CommonJS entry used by the documentation tooling.
-const DOMPurify: typeof import('dompurify') = require('dompurify');
+const DOMPurify: typeof import('dompurify').default = require('dompurify');
 
 describe('Patched documentation sanitizer', () => {
   it('removes executable attributes and script elements while retaining document content', () => {
@@ -11,7 +11,7 @@ describe('Patched documentation sanitizer', () => {
 
   it('retains diagram SVG while removing script URLs', () => {
     const clean = DOMPurify.sanitize(
-      '<svg><text>Diagram</text><a href="javascript:alert(1)"><text>Link</text></a></svg>'
+      '<svg><text>Diagram</text><a href="javascript:alert(1)"><text>Link</text></a></svg>',
     );
     expect(clean).toContain('<svg>');
     expect(clean).toContain('Diagram');

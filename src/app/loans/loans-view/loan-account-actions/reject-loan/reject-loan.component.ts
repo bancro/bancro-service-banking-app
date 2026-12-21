@@ -1,5 +1,5 @@
 /** Angular Imports. */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 
@@ -14,10 +14,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-reject-loan',
   templateUrl: './reject-loan.component.html',
-  styleUrls: ['./reject-loan.component.scss']
+  styleUrls: ['./reject-loan.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class RejectLoanComponent implements OnInit {
-
   /** Loan Id. */
   loanId: any;
   /** Reject Loan form. */
@@ -34,12 +35,14 @@ export class RejectLoanComponent implements OnInit {
    * @param route Activated Route.
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private router: Router,
-              private route: ActivatedRoute,
-              private loanService: LoansService,
-              private dateUtils: Dates,
-              private settingsService: SettingsService ) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private router: Router,
+    private route: ActivatedRoute,
+    private loanService: LoansService,
+    private dateUtils: Dates,
+    private settingsService: SettingsService,
+  ) {
     this.loanId = this.route.snapshot.params['loanId'];
   }
 
@@ -53,8 +56,8 @@ export class RejectLoanComponent implements OnInit {
    */
   setRejectLoanForm() {
     this.rejectLoanForm = this.formBuilder.group({
-      'rejectedOnDate': [new Date(), Validators.required],
-      'note': ['']
+      rejectedOnDate: [new Date(), Validators.required],
+      note: [''],
     });
   }
 
@@ -72,11 +75,10 @@ export class RejectLoanComponent implements OnInit {
     const data = {
       ...rejectLoanFormData,
       dateFormat,
-      locale
+      locale,
     };
     this.loanService.loanActionButtons(this.loanId, 'reject', data).subscribe((response: any) => {
       this.router.navigate(['../../general'], { relativeTo: this.route });
     });
   }
-
 }

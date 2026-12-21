@@ -1,6 +1,6 @@
 <div class="container">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
 
     <form [formGroup]="clientAssignStaffForm" (ngSubmit)="submit()">
 
@@ -8,16 +8,18 @@
 
         <div fxLayout="column">
 
-           <mat-form-field appearance="outline"  fxFlex="48%">
+          <mat-form-field appearance="outline"  fxFlex="48%">
             <mat-label>Staff</mat-label>
             <mat-select formControlName="staffId">
-              <mat-option *ngFor="let staff of staffData" [value]="staff.id">
-                {{ staff.displayName }}
-              </mat-option>
+              @for (staff of staffData; track staff) {
+                <mat-option [value]="staff.id">
+                  {{ staff.displayName }}
+                </mat-option>
+              }
             </mat-select>
-            <mat-error *ngIf="clientAssignStaffForm.controls.staffId.hasError('required')">
-              Staff is <strong>required</strong>
-            </mat-error>
+            @if (clientAssignStaffForm.controls.staffId.hasError('required')) {<mat-error>
+                Staff is <strong>required</strong>
+              </mat-error>}
           </mat-form-field>
 
         </div>

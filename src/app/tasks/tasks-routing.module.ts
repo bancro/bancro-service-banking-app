@@ -38,7 +38,7 @@ const routes: Routes = [
           path: 'journal-approvals',
           component: CheckerInboxComponent,
           data: { title: extract('Pending journal approvals'), journalApprovals: true },
-          resolve: { makerCheckerResource: GetMakerCheckers, makerCheckerTemplate: MakerCheckerTemplate }
+          resolve: { makerCheckerResource: GetMakerCheckers, makerCheckerTemplate: MakerCheckerTemplate },
         },
         {
           path: 'checker-inbox',
@@ -46,16 +46,16 @@ const routes: Routes = [
           data: { title: extract('Checker Inbox') },
           resolve: {
             makerCheckerResource: GetMakerCheckers,
-            makerCheckerTemplate: MakerCheckerTemplate
-          }
+            makerCheckerTemplate: MakerCheckerTemplate,
+          },
         },
         {
           path: 'client-approval',
           component: ClientApprovalComponent,
           data: { title: extract('Client Approval') },
           resolve: {
-            groupedClientData: GetGroupedClientsData
-          }
+            groupedClientData: GetGroupedClientsData,
+          },
         },
         {
           path: 'loan-approval',
@@ -63,26 +63,26 @@ const routes: Routes = [
           data: { title: extract('Laon Approval') },
           resolve: {
             officesData: GetOffices,
-            loansData: GetLoans
-          }
+            loansData: GetLoans,
+          },
         },
         {
           path: 'loan-disbursal',
           component: LoanDisbursalComponent,
           data: { title: extract('Loan Disbursal') },
           resolve: {
-            loansData: GetLoans
-          }
+            loansData: GetLoans,
+          },
         },
         {
           path: 'reschedule-loan',
           component: RescheduleLoanComponent,
           data: { title: extract('Reschedule Loan') },
           resolve: {
-            recheduleLoansData: GetRescheduleLoans
-          }
-        }
-      ]
+            recheduleLoansData: GetRescheduleLoans,
+          },
+        },
+      ],
     },
     {
       path: 'checker-inbox-and-tasks/checker-inbox',
@@ -92,12 +92,12 @@ const routes: Routes = [
           component: ViewCheckerInboxComponent,
           data: { title: extract('Review request'), routeParamBreadcrumb: 'id' },
           resolve: {
-            checkerInboxDetail: GetCheckerInboxDetailResolver
-          }
-        }
-      ]
-    }
-  ])
+            checkerInboxDetail: GetCheckerInboxDetailResolver,
+          },
+        },
+      ],
+    },
+  ]),
 ];
 
 @NgModule({
@@ -110,7 +110,7 @@ const routes: Routes = [
     GetLoans,
     GetRescheduleLoans,
     MakerCheckerTemplate,
-    GetCheckerInboxDetailResolver
-  ]
+    GetCheckerInboxDetailResolver,
+  ],
 })
 export class TasksRoutingModule {}

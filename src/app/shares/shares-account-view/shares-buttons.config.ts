@@ -1,15 +1,14 @@
 /** Shares Account Buttons Configuration */
 export class SharesButtonsConfiguration {
-
   optionArray: {
-    name: string,
-    taskPermissionName: string,
+    name: string;
+    taskPermissionName: string;
   }[];
 
   buttonsArray: {
-    name: string,
-    icon: string,
-    taskPermissionName: string,
+    name: string;
+    icon: string;
+    taskPermissionName: string;
   }[];
 
   constructor(status: string) {
@@ -32,23 +31,23 @@ export class SharesButtonsConfiguration {
           {
             name: 'Apply Additional Shares',
             icon: 'fa fa-arrow-right',
-            taskPermissionName: 'APPLYADDITIONAL_SHAREACCOUNT'
+            taskPermissionName: 'APPLYADDITIONAL_SHAREACCOUNT',
           },
           {
             name: 'Approve Additional Shares',
             icon: 'fa fa-arrow-right',
-            taskPermissionName: 'APPROVEADDITIONAL_SHAREACCOUNT'
+            taskPermissionName: 'APPROVEADDITIONAL_SHAREACCOUNT',
           },
           {
             name: 'Reject Additional Shares',
             icon: 'fa fa-arrow-left',
-            taskPermissionName: 'REJECTADDITIONAL_SHAREACCOUNT'
+            taskPermissionName: 'REJECTADDITIONAL_SHAREACCOUNT',
           },
           {
             name: 'Redeem Shares',
             icon: 'fa fa-arrow-left',
-            taskPermissionName: 'WITHDRAW_SAVINGSACCOUNT'
-          }
+            taskPermissionName: 'WITHDRAW_SAVINGSACCOUNT',
+          },
         ];
         break;
       case 'Submitted and pending approval':
@@ -56,13 +55,13 @@ export class SharesButtonsConfiguration {
           {
             name: 'Modify Application',
             icon: 'fa fa-pencil ',
-            taskPermissionName: 'UPDATE_SHAREACCOUNT'
+            taskPermissionName: 'UPDATE_SHAREACCOUNT',
           },
           {
             name: 'Approve',
             icon: 'fa fa-check',
-            taskPermissionName: 'APPROVE_SHAREACCOUNT'
-          }
+            taskPermissionName: 'APPROVE_SHAREACCOUNT',
+          },
         ];
         break;
       case 'Approved':
@@ -70,13 +69,13 @@ export class SharesButtonsConfiguration {
           {
             name: 'Undo Approval',
             icon: 'fa fa-undo',
-            taskPermissionName: 'APPROVALUNDO_SHAREACCOUNT'
+            taskPermissionName: 'APPROVALUNDO_SHAREACCOUNT',
           },
           {
             name: 'Activate',
             icon: 'fa fa-check',
-            taskPermissionName: 'ACTIVATE_SHAREACCOUNT'
-          }
+            taskPermissionName: 'ACTIVATE_SHAREACCOUNT',
+          },
         ];
         break;
       default:
@@ -86,24 +85,24 @@ export class SharesButtonsConfiguration {
 
   setOptions(status: string) {
     switch (status) {
-        case 'Active':
+      case 'Active':
         this.optionArray = [
           {
             name: 'Close',
-            taskPermissionName: 'CLOSE_SHAREACCOUNT'
-          }
+            taskPermissionName: 'CLOSE_SHAREACCOUNT',
+          },
         ];
         break;
       case 'Submitted and pending approval':
         this.optionArray = [
           {
             name: 'Reject',
-            taskPermissionName: 'REJECT_SHAREACCOUNT'
+            taskPermissionName: 'REJECT_SHAREACCOUNT',
           },
           {
             name: 'Delete',
-            taskPermissionName: 'DELETE_SHAREACCOUNT'
-          }
+            taskPermissionName: 'DELETE_SHAREACCOUNT',
+          },
         ];
         break;
       case 'Approved':
@@ -112,14 +111,13 @@ export class SharesButtonsConfiguration {
     }
   }
 
-  addOption(option: {name: string, taskPermissionName: string}) {
+  addOption(option: { name: string; taskPermissionName: string }) {
     this.optionArray.push(option);
   }
 
   removeButton(name: string) {
-    const buttonNames = this.buttonsArray.map(entry => entry.name);
+    const buttonNames = this.buttonsArray.map((entry) => entry.name);
     const index = buttonNames.indexOf(name);
     this.buttonsArray.splice(index, 1);
   }
-
 }

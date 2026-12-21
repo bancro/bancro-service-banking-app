@@ -1,4 +1,4 @@
-import { ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { MatStepper } from '@angular/material/stepper';
 import { ApplicationDraftsComponent } from 'app/shared/application-drafts/application-drafts.component';
 import { ApplicationDraftScope } from 'app/shared/application-drafts/application-drafts.service';
@@ -27,7 +27,9 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-create-fixed-deposit-product',
   templateUrl: './create-fixed-deposit-product.component.html',
-  styleUrls: ['./create-fixed-deposit-product.component.scss']
+  styleUrls: ['./create-fixed-deposit-product.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreateFixedDepositProductComponent implements OnInit {
   @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
@@ -36,7 +38,7 @@ export class CreateFixedDepositProductComponent implements OnInit {
 
   readonly orientation$ = inject(BreakpointObserver)
     .observe('(max-width: 767px)')
-    .pipe(map(state => (state.matches ? ('vertical' as const) : ('horizontal' as const))));
+    .pipe(map((state) => (state.matches ? ('vertical' as const) : ('horizontal' as const))));
   saving = false;
   saveError = '';
 
@@ -78,7 +80,7 @@ export class CreateFixedDepositProductComponent implements OnInit {
       this.fixedDepositProductSettingsStep,
       this.fixedDepositProductInterestRateChartStep,
       this.fixedDepositProductChargesStep,
-      this.fixedDepositProductAccountingStep
+      this.fixedDepositProductAccountingStep,
     ];
   }
 
@@ -93,7 +95,7 @@ export class CreateFixedDepositProductComponent implements OnInit {
     private route: ActivatedRoute,
     private productsService: ProductsService,
     private router: Router,
-    private settingsService: SettingsService
+    private settingsService: SettingsService,
   ) {
     this.route.data.subscribe((data: { fixedDepositProductsTemplate: any }) => {
       this.fixedDepositProductsTemplate = data.fixedDepositProductsTemplate;
@@ -145,7 +147,7 @@ export class CreateFixedDepositProductComponent implements OnInit {
       ...this.fixedDepositProductSettingsStep.fixedDepositProductSettings,
       ...this.fixedDepositProductInterestRateChartStep.fixedDepositProductInterestRateChart,
       ...this.fixedDepositProductChargesStep.fixedDepositProductCharges,
-      ...this.fixedDepositProductAccountingStep.fixedDepositProductAccounting
+      ...this.fixedDepositProductAccountingStep.fixedDepositProductAccounting,
     };
   }
 
@@ -157,7 +159,7 @@ export class CreateFixedDepositProductComponent implements OnInit {
         const fixedDepositProduct = {
           ...this.fixedDepositProduct,
           charges: this.fixedDepositProduct.charges.map((charge: any) => ({ id: charge.id })),
-          locale: this.settingsService.language.code // locale required for depositAmount
+          locale: this.settingsService.language.code, // locale required for depositAmount
         };
         delete fixedDepositProduct.advancedAccountingRules;
 
@@ -165,7 +167,7 @@ export class CreateFixedDepositProductComponent implements OnInit {
       },
       (response: any) => {
         this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
-      }
+      },
     );
   }
 }

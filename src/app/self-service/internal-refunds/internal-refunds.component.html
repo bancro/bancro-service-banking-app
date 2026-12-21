@@ -1,16 +1,40 @@
 <section class="bc-page">
-<header class="bc-page-header"><div><span class="eyebrow">Self service / Independent review</span><h1>Transfer refunds<span>.</span></h1><p>Return a complete internal transfer and its original fee through the core ledger.</p></div></header>
-<p class="bc-feedback error" role="alert" *ngIf="error">{{ error }}</p><p class="bc-feedback" role="status" *ngIf="notice">{{ notice }}</p>
-<section class="bc-panel" *ngIf="canPropose"><div class="bc-panel-heading"><div><h2>Request a refund</h2><p>Use the digital transfer reference. A different authorized member of staff must decide.</p></div></div>
-<form class="refund-form" (ngSubmit)="propose()"><label>Digital transfer reference<input name="transfer" [(ngModel)]="transferId" maxlength="36" [disabled]="pending" required /></label>
-<label>Reason for refund<textarea name="proposalReason" [(ngModel)]="proposalReason" maxlength="500" [disabled]="pending" required></textarea></label>
-<button type="submit" class="bc-button bc-button-primary" [disabled]="pending || loading || uncertain || !transferId.trim() || !valid(proposalReason)"><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Request independent review</button></form></section>
-<section class="bc-panel"><div class="bc-panel-heading"><div><h2>Refund requests</h2><p>Only transfers within your office access are shown.</p></div><div class="task-filters"><label>Status<select [(ngModel)]="status" (ngModelChange)="load(true)" [disabled]="loading || pending"><option value="PENDING">Awaiting review</option><option value="REFUNDED">Refunded</option><option value="REJECTED">Rejected</option><option value="ALL">All statuses</option></select></label><button class="bc-button bc-button-secondary" (click)="load()" [disabled]="loading || pending"><mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh</button></div></div>
-<div class="table-scroll"><table class="bc-table"><thead><tr><th>Transfer / requested</th><th>Principal</th><th>Original fee</th><th>Status</th><th>Action</th></tr></thead><tbody><tr *ngFor="let row of rows"><td>{{ row.transfer_id }}<small class="record-secondary">{{ row.created_at | date:'dd MMM yyyy, HH:mm' }}</small></td><td>{{ row.currency }} {{ row.amount | number:'1.2-6' }}</td><td>{{ row.currency }} {{ row.fee | number:'1.2-6' }}</td><td><span class="task-badge">{{ row.state }}</span></td><td><button class="bc-button bc-button-secondary" (click)="review(row.id)" [disabled]="loading || pending"><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>Review</button></td></tr><tr *ngIf="!rows.length"><td colspan="5">{{ loading ? 'Loading requests…' : error ? 'Requests unavailable.' : 'No matching refund requests.' }}</td></tr></tbody></table></div>
+  <header class="bc-page-header"><div><span class="eyebrow">Self service / Independent review</span><h1>Transfer refunds<span>.</span></h1><p>Return a complete internal transfer and its original fee through the core ledger.</p></div></header>
+  @if (error) {
+    <p class="bc-feedback error" role="alert">{{ error }}</p>
+    }@if (notice) {
+    <p class="bc-feedback" role="status">{{ notice }}</p>
+  }
+  @if (canPropose) {
+    <section class="bc-panel"><div class="bc-panel-heading"><div><h2>Request a refund</h2><p>Use the digital transfer reference. A different authorized member of staff must decide.</p></div></div>
+    <form class="refund-form" (ngSubmit)="propose()"><label>Digital transfer reference<input name="transfer" [(ngModel)]="transferId" maxlength="36" [disabled]="pending" required /></label>
+    <label>Reason for refund<textarea name="proposalReason" [(ngModel)]="proposalReason" maxlength="500" [disabled]="pending" required></textarea></label>
+    <button type="submit" class="bc-button bc-button-primary" [disabled]="pending || loading || uncertain || !transferId.trim() || !valid(proposalReason)"><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Request independent review</button></form></section>
+  }
+  <section class="bc-panel"><div class="bc-panel-heading"><div><h2>Refund requests</h2><p>Only transfers within your office access are shown.</p></div><div class="task-filters"><label>Status<select [(ngModel)]="status" (ngModelChange)="load(true)" [disabled]="loading || pending"><option value="PENDING">Awaiting review</option><option value="REFUNDED">Refunded</option><option value="REJECTED">Rejected</option><option value="ALL">All statuses</option></select></label><button class="bc-button bc-button-secondary" (click)="load()" [disabled]="loading || pending"><mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh</button></div></div>
+  <div class="table-scroll"><table class="bc-table"><thead><tr><th>Transfer / requested</th><th>Principal</th><th>Original fee</th><th>Status</th><th>Action</th></tr></thead><tbody>@for (row of rows; track row) {
+  <tr><td>{{ row.transfer_id }}<small class="record-secondary">{{ row.created_at | date:'dd MMM yyyy, HH:mm' }}</small></td><td>{{ row.currency }} {{ row.amount | number:'1.2-6' }}</td><td>{{ row.currency }} {{ row.fee | number:'1.2-6' }}</td><td><span class="task-badge">{{ row.state }}</span></td><td><button class="bc-button bc-button-secondary" (click)="review(row.id)" [disabled]="loading || pending"><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>Review</button></td></tr>
+  }@if (!rows.length) {
+  <tr><td colspan="5">{{ loading ? 'Loading requests…' : error ? 'Requests unavailable.' : 'No matching refund requests.' }}</td></tr>
+}</tbody></table></div>
 <footer class="task-footer"><span>{{ first }}–{{ last }} of {{ total }}</span><div><button class="bc-button bc-button-quiet" aria-label="Previous page" (click)="move(-1)" [disabled]="loading || pending || page === 0"><mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button><button class="bc-button bc-button-quiet" aria-label="Next page" (click)="move(1)" [disabled]="loading || pending || last >= total"><mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon></button></div></footer></section>
-<section class="bc-panel" *ngIf="selected"><div class="bc-panel-heading"><div><h2>Review refund</h2><p>{{ selected.id }} · {{ selected.state }}</p></div><button class="bc-button bc-button-secondary" (click)="review(selected.id)" [disabled]="loading || pending"><mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh request</button></div>
-<div class="refund-form"><p><strong>Requested reason:</strong> {{ selected.reason }}</p><p *ngIf="selected.amount != null">Principal: {{ selected.currency }} {{ selected.amount | number:'1.2-6' }} · Original fee: {{ selected.currency }} {{ selected.fee | number:'1.2-6' }}</p><p *ngIf="selected.sourceAccountId">Source account #{{ selected.sourceAccountId }} · Destination account #{{ selected.destinationAccountId }}</p>
+@if (selected) {
+  <section class="bc-panel"><div class="bc-panel-heading"><div><h2>Review refund</h2><p>{{ selected.id }} · {{ selected.state }}</p></div><button class="bc-button bc-button-secondary" (click)="review(selected.id)" [disabled]="loading || pending"><mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh request</button></div>
+  <div class="refund-form"><p><strong>Requested reason:</strong> {{ selected.reason }}</p>@if (selected.amount != null) {
+  <p>Principal: {{ selected.currency }} {{ selected.amount | number:'1.2-6' }} · Original fee: {{ selected.currency }} {{ selected.fee | number:'1.2-6' }}</p>
+  }@if (selected.sourceAccountId) {
+  <p>Source account #{{ selected.sourceAccountId }} · Destination account #{{ selected.destinationAccountId }}</p>
+}
 <p class="bc-feedback">Approval reverses the complete original transfer and its fee. Available funds, account access and the original posting are rechecked. Both ledger legs must succeed together.</p>
-<p *ngIf="selected.decision_reason">Decision reason: {{ selected.decision_reason }}</p><p *ngIf="selected.state === 'PENDING' && !canDecide">An independent authorized checker must review this request. Refresh after an uncertain response.</p>
-<label *ngIf="canDecide">Decision reason<textarea [(ngModel)]="reason" maxlength="500" [disabled]="pending"></textarea></label>
-<div class="bc-form-actions" *ngIf="canDecide"><button class="bc-button bc-button-secondary" (click)="decide('reject')" [disabled]="pending || loading || !valid(reason)"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Reject refund</button><button class="bc-button bc-button-primary" (click)="decide('approve')" [disabled]="pending || loading || !valid(reason)"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Approve full refund</button></div></div></section></section>
+@if (selected.decision_reason) {
+  <p>Decision reason: {{ selected.decision_reason }}</p>
+  }@if (selected.state === 'PENDING' && !canDecide) {
+  <p>An independent authorized checker must review this request. Refresh after an uncertain response.</p>
+}
+@if (canDecide) {
+  <label>Decision reason<textarea [(ngModel)]="reason" maxlength="500" [disabled]="pending"></textarea></label>
+}
+@if (canDecide) {
+  <div class="bc-form-actions"><button class="bc-button bc-button-secondary" (click)="decide('reject')" [disabled]="pending || loading || !valid(reason)"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Reject refund</button><button class="bc-button bc-button-primary" (click)="decide('approve')" [disabled]="pending || loading || !valid(reason)"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Approve full refund</button></div>
+}</div></section>
+}</section>

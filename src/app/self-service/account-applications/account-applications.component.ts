@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Subject, Subscription } from 'rxjs';
@@ -9,7 +9,9 @@ import { BANCRO_INLINE_ERRORS } from 'app/core/http/inline-error-context';
 @Component({
   selector: 'mifosx-account-applications',
   templateUrl: './account-applications.component.html',
-  styleUrls: ['../task-management/task-management.component.scss', './account-applications.component.scss']
+  styleUrls: ['../task-management/task-management.component.scss', './account-applications.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class AccountApplicationsComponent implements OnInit, OnDestroy {
   @ViewChild('reviewDialog') reviewDialog: TemplateRef<any>;
@@ -20,7 +22,7 @@ export class AccountApplicationsComponent implements OnInit, OnDestroy {
     { code: 'FIXEDDEPOSITACCOUNT', label: 'Fixed deposits' },
     { code: 'RECURRINGDEPOSITACCOUNT', label: 'Recurring deposits' },
     { code: 'SHAREACCOUNT', label: 'Share subscriptions' },
-    { code: 'ACCOUNTTRANSFER', label: 'Queued transfers & contributions' }
+    { code: 'ACCOUNTTRANSFER', label: 'Queued transfers & contributions' },
   ];
   readonly labels: Record<string, string> = {
     transferPurpose: 'Purpose',
@@ -71,7 +73,7 @@ export class AccountApplicationsComponent implements OnInit, OnDestroy {
     depositPeriodFrequencyId: 'Deposit period',
     linkedAccountId: 'Linked account ID',
     dateFormat: 'Date format',
-    locale: 'Locale'
+    locale: 'Locale',
   };
   type = 'SAVINGSACCOUNT';
   search = '';
@@ -94,7 +96,7 @@ export class AccountApplicationsComponent implements OnInit, OnDestroy {
   constructor(
     private http: HttpClient,
     private auth: AuthenticationService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
   ) {}
 
   get allowedTypes() {
@@ -103,7 +105,7 @@ export class AccountApplicationsComponent implements OnInit, OnDestroy {
       (item) =>
         permissions.includes('ALL_FUNCTIONS') ||
         permissions.includes('ALL_FUNCTIONS_READ') ||
-        permissions.includes('READ_' + item.code)
+        permissions.includes('READ_' + item.code),
     );
   }
   get canRead(): boolean {
@@ -117,7 +119,7 @@ export class AccountApplicationsComponent implements OnInit, OnDestroy {
   }
   get changeKeys(): string[] {
     return Object.keys(this.selected?.changes || {}).filter(
-      (key) => !!this.labels[key] && !['dateFormat', 'locale'].includes(key)
+      (key) => !!this.labels[key] && !['dateFormat', 'locale'].includes(key),
     );
   }
   isContribution(row: any): boolean {
@@ -125,9 +127,24 @@ export class AccountApplicationsComponent implements OnInit, OnDestroy {
   }
   displayChange(key: string): string {
     const value = this.selected?.changes?.[key];
-    if (key === 'transferPurpose') { return value === 'RECURRING_CONTRIBUTION' ? 'Recurring-deposit contribution' : 'Internal transfer'; }
-    if (['recurringFrequencyType', 'interestRateFrequencyType', 'repaymentFrequencyType', 'depositPeriodFrequencyId'].includes(key)) {
-      const periods: Record<string, string> = { '0': 'Days', '1': 'Weeks', '2': 'Months', '3': 'Years', '4': 'Whole loan term' };
+    if (key === 'transferPurpose') {
+      return value === 'RECURRING_CONTRIBUTION' ? 'Recurring-deposit contribution' : 'Internal transfer';
+    }
+    if (
+      [
+        'recurringFrequencyType',
+        'interestRateFrequencyType',
+        'repaymentFrequencyType',
+        'depositPeriodFrequencyId',
+      ].includes(key)
+    ) {
+      const periods: Record<string, string> = {
+        '0': 'Days',
+        '1': 'Weeks',
+        '2': 'Months',
+        '3': 'Years',
+        '4': 'Whole loan term',
+      };
       return periods[String(value)] || 'Period unavailable';
     }
     return value == null ? '—' : String(value);
@@ -138,7 +155,9 @@ export class AccountApplicationsComponent implements OnInit, OnDestroy {
       this.canRead &&
       this.selected?.canDecide &&
       !!this.selected?.digitalApplicationId &&
-      ['SAVINGSACCOUNT', 'LOAN', 'FIXEDDEPOSITACCOUNT', 'RECURRINGDEPOSITACCOUNT', 'SHAREACCOUNT'].includes(this.selected.entity) &&
+      ['SAVINGSACCOUNT', 'LOAN', 'FIXEDDEPOSITACCOUNT', 'RECURRINGDEPOSITACCOUNT', 'SHAREACCOUNT'].includes(
+        this.selected.entity,
+      ) &&
       (permissions.includes('ALL_FUNCTIONS') || permissions.includes('CREATE_' + this.selected.entity + '_CHECKER'))
     );
   }
@@ -187,7 +206,7 @@ export class AccountApplicationsComponent implements OnInit, OnDestroy {
         error: () => {
           this.loading = false;
           this.error = 'Account applications could not be loaded. Refresh to retry.';
-        }
+        },
       });
   }
   move(delta: number) {
@@ -210,7 +229,7 @@ export class AccountApplicationsComponent implements OnInit, OnDestroy {
       maxHeight: 'calc(100vh - 32px)',
       panelClass: 'bancro-form-dialog',
       autoFocus: 'dialog',
-      disableClose: true
+      disableClose: true,
     });
   }
   close() {
@@ -235,7 +254,7 @@ export class AccountApplicationsComponent implements OnInit, OnDestroy {
       .post(
         this.endpoint + '/' + this.selected.id,
         {},
-        { params, context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) }
+        { params, context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) },
       )
       .pipe(timeout(60000), takeUntil(this.destroyed))
       .subscribe({
@@ -255,7 +274,7 @@ export class AccountApplicationsComponent implements OnInit, OnDestroy {
           this.pending = false;
           this.decisionError =
             'Decision could not be confirmed. Close and refresh before retrying; the request may have changed.';
-        }
+        },
       });
   }
   requestCorrection() {
@@ -265,16 +284,24 @@ export class AccountApplicationsComponent implements OnInit, OnDestroy {
     }
     this.pending = true;
     const productTypes: Record<string, string> = {
-      LOAN: 'LOAN', FIXEDDEPOSITACCOUNT: 'FIXED_DEPOSIT', RECURRINGDEPOSITACCOUNT: 'RECURRING_DEPOSIT', SHAREACCOUNT: 'SHARES'
+      LOAN: 'LOAN',
+      FIXEDDEPOSITACCOUNT: 'FIXED_DEPOSIT',
+      RECURRINGDEPOSITACCOUNT: 'RECURRING_DEPOSIT',
+      SHAREACCOUNT: 'SHARES',
     };
-    const correctionUrl = this.selected.entity === 'SAVINGSACCOUNT'
-      ? '/bancro/digital-banking/savings-applications/' + this.selected.digitalApplicationId + '/correction'
-      : '/bancro/digital-banking/product-applications/' + productTypes[this.selected.entity] + '/' + this.selected.digitalApplicationId + '/correction';
+    const correctionUrl =
+      this.selected.entity === 'SAVINGSACCOUNT'
+        ? '/bancro/digital-banking/savings-applications/' + this.selected.digitalApplicationId + '/correction'
+        : '/bancro/digital-banking/product-applications/' +
+          productTypes[this.selected.entity] +
+          '/' +
+          this.selected.digitalApplicationId +
+          '/correction';
     this.http
       .post(
         correctionUrl,
         { revision: this.selected.digitalApplicationRevision, note },
-        { context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) }
+        { context: new HttpContext().set(BANCRO_INLINE_ERRORS, true) },
       )
       .pipe(timeout(60000), takeUntil(this.destroyed))
       .subscribe({
@@ -289,7 +316,7 @@ export class AccountApplicationsComponent implements OnInit, OnDestroy {
           this.pending = false;
           this.decisionError =
             'Correction could not be confirmed. Your reason is preserved. Close and refresh before retrying.';
-        }
+        },
       });
   }
   ngOnDestroy() {

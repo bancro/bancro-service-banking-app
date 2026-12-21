@@ -1,6 +1,6 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable, of } from 'rxjs';
@@ -13,14 +13,15 @@ import { SettingsService } from 'app/settings/settings.service';
  * Savings Transaction Reciept resolver.
  */
 @Injectable()
-export class SavingsTransactionRecieptResolver implements Resolve<Object> {
-
+export class SavingsTransactionRecieptResolver {
   /**
    * @param {ReportsService} reportsService Reports service.
    * @param {SettingsService} settingsService Settings Service.
    */
-  constructor(private reportsService: ReportsService,
-              private settingsService: SettingsService) { }
+  constructor(
+    private reportsService: ReportsService,
+    private settingsService: SettingsService,
+  ) {}
 
   /**
    * Returns the Savings Transaction Reciept
@@ -29,9 +30,8 @@ export class SavingsTransactionRecieptResolver implements Resolve<Object> {
    */
   resolve(route: ActivatedRouteSnapshot): Observable<any> {
     return of({
-      report: {name: 'Savings Transaction Receipt'},
-      formData: {R_transactionid: route.paramMap.get('id')}
+      report: { name: 'Savings Transaction Receipt' },
+      formData: { R_transactionid: route.paramMap.get('id') },
     });
   }
-
 }

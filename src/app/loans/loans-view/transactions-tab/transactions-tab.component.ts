@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UntypedFormControl } from '@angular/forms';
@@ -14,7 +14,9 @@ import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/conf
 @Component({
   selector: 'mifosx-transactions-tab',
   templateUrl: './transactions-tab.component.html',
-  styleUrls: ['./transactions-tab.component.scss']
+  styleUrls: ['./transactions-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class TransactionsTabComponent implements OnInit, OnDestroy {
   private routeSubscription: Subscription;
@@ -28,7 +30,20 @@ export class TransactionsTabComponent implements OnInit, OnDestroy {
   /** Stores the status of the loan account */
   status: string;
   /** Columns to be displayed in original schedule table. */
-  displayedColumns: string[] = ['id', 'office', 'externalId', 'date', 'transactionType', 'amount', 'principal', 'interest', 'fee', 'penalties', 'loanBalance', 'actions'];
+  displayedColumns: string[] = [
+    'id',
+    'office',
+    'externalId',
+    'date',
+    'transactionType',
+    'amount',
+    'principal',
+    'interest',
+    'fee',
+    'penalties',
+    'loanBalance',
+    'actions',
+  ];
 
   dataSource: MatTableDataSource<any>;
   @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
@@ -38,16 +53,20 @@ export class TransactionsTabComponent implements OnInit, OnDestroy {
    * Retrieves the loans with associations data from `resolve`.
    * @param {ActivatedRoute} route Activated Route.
    */
-  constructor(private route: ActivatedRoute,
+  constructor(
+    private route: ActivatedRoute,
     private dateUtils: Dates,
     private router: Router,
     private dialog: MatDialog,
     private loansService: LoansService,
-    private settingsService: SettingsService) {
+    private settingsService: SettingsService,
+  ) {
     this.routeSubscription = this.route.parent.parent.data.subscribe((data: { loanDetailsData: any }) => {
       this.transactions = data.loanDetailsData.transactions || [];
       this.status = data.loanDetailsData.status.value;
-      if (this.dataSource) { this.setLoanTransactions(this.transactions); }
+      if (this.dataSource) {
+        this.setLoanTransactions(this.transactions);
+      }
     });
   }
 
@@ -58,7 +77,8 @@ export class TransactionsTabComponent implements OnInit, OnDestroy {
 
   setLoanTransactions(transactions: any) {
     this.transactions = (transactions || []).map((element: any) => ({
-      ...element, date: this.dateUtils.parseDate(element.date)
+      ...element,
+      date: this.dateUtils.parseDate(element.date),
     }));
     this.tempTransaction = this.transactions.filter((element: any) => !this.isAccrual(element.type));
     this.dataSource = new MatTableDataSource(this.transactions);
@@ -75,8 +95,13 @@ export class TransactionsTabComponent implements OnInit, OnDestroy {
    * Checks Status of the loan account
    */
   checkStatus() {
-    if (this.status === 'Active' || this.status === 'Closed (obligations met)' || this.status === 'Overpaid' ||
-      this.status === 'Closed (rescheduled)' || this.status === 'Closed (written off)') {
+    if (
+      this.status === 'Active' ||
+      this.status === 'Closed (obligations met)' ||
+      this.status === 'Overpaid' ||
+      this.status === 'Closed (rescheduled)' ||
+      this.status === 'Closed (written off)'
+    ) {
       return true;
     }
     return false;
@@ -125,7 +150,7 @@ export class TransactionsTabComponent implements OnInit, OnDestroy {
     if (transaction.manuallyReversed) {
       return false;
     }
-    return ([27].includes(transaction.type.id));
+    return [27].includes(transaction.type.id);
   }
 
   loanTransactionColor(transaction: any): string {
@@ -176,12 +201,15 @@ export class TransactionsTabComponent implements OnInit, OnDestroy {
         transactionDate: this.dateUtils.formatDate(operationDate && new Date(operationDate), dateFormat),
         transactionAmount: 0,
         dateFormat,
-        locale
+        locale,
       };
     }
 
     const undoTransactionAccountDialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      data: { heading: 'Undo Transaction', dialogContext: `Are you sure you want undo the transaction type ${transaction.type.value} with id ${transaction.id}` }
+      data: {
+        heading: 'Undo Transaction',
+        dialogContext: `Are you sure you want undo the transaction type ${transaction.type.value} with id ${transaction.id}`,
+      },
     });
     undoTransactionAccountDialogRef.afterClosed().subscribe((response: { confirm: any }) => {
       if (response?.confirm) {
@@ -189,31 +217,34 @@ export class TransactionsTabComponent implements OnInit, OnDestroy {
         if (this.isChargeOff(transaction.type)) {
           transactionId = null;
         }
-        this.loansService.executeLoansAccountTransactionsCommand(loanId, command, payload, transactionId).subscribe((responseCmd: any) => {
-          transaction.manuallyReversed = true;
-          this.reload();
-        });
+        this.loansService
+          .executeLoansAccountTransactionsCommand(loanId, command, payload, transactionId)
+          .subscribe((responseCmd: any) => {
+            transaction.manuallyReversed = true;
+            this.reload();
+          });
       }
     });
   }
 
-  private isAccrual(transactionType: any): boolean  {
-    return (transactionType.accrual || transactionType.code === 'loanTransactionType.overdueCharge');
+  private isAccrual(transactionType: any): boolean {
+    return transactionType.accrual || transactionType.code === 'loanTransactionType.overdueCharge';
   }
 
-  private isChargeOff(transactionType: any): boolean  {
-    return (transactionType.chargeoff || transactionType.code === 'loanTransactionType.chargeOff');
+  private isChargeOff(transactionType: any): boolean {
+    return transactionType.chargeoff || transactionType.code === 'loanTransactionType.chargeOff';
   }
 
-  private isDownPayment(transactionType: any): boolean  {
-    return (transactionType.downPayment || transactionType.code === 'loanTransactionType.downPayment');
+  private isDownPayment(transactionType: any): boolean {
+    return transactionType.downPayment || transactionType.code === 'loanTransactionType.downPayment';
   }
 
   private reload() {
     const clientId = this.route.parent.parent.snapshot.params['clientId'];
     const loanId = this.route.parent.parent.snapshot.params['loanId'];
     const url: string = this.router.url;
-    this.router.navigateByUrl(`/clients/${clientId}/loans-accounts`, { skipLocationChange: true })
+    this.router
+      .navigateByUrl(`/clients/${clientId}/loans-accounts`, { skipLocationChange: true })
       .then(() => this.router.navigate([url]));
   }
 }

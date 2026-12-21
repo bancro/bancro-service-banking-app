@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, ViewChild, OnInit } from '@angular/core';
+import { Component, ViewChild, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
@@ -9,6 +9,8 @@ import { ActivatedRoute } from '@angular/router';
   selector: 'mifosx-collaterals',
   templateUrl: './collaterals.component.html',
   styleUrls: ['./collaterals.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CollateralsComponent implements OnInit {
   /** Collateral Data */

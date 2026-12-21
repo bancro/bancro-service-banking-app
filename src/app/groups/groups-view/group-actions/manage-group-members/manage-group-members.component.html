@@ -1,18 +1,20 @@
-<mat-card class="container">
+<mat-card appearance="outlined" class="container">
 
   <mat-card-content fxLayout="row" >
 
-    <mat-card fxFlex class="client-card" fxLayout="column" fxLayoutGap="2%">
+    <mat-card appearance="outlined" fxFlex class="client-card" fxLayout="column" fxLayoutGap="2%">
 
-       <mat-form-field appearance="outline"  fxFlex="30%">
+      <mat-form-field appearance="outline"  fxFlex="30%">
         <mat-label>Add Clients</mat-label>
         <input matInput [formControl]="clientChoice" [matAutocomplete]="clientsAutocomplete">
       </mat-form-field>
 
       <mat-autocomplete autoActiveFirstOption #clientsAutocomplete="matAutocomplete" [displayWith]="displayClient">
-        <mat-option *ngFor="let client of clientsData" [value]="client">
-          {{ client.displayName }}
-        </mat-option>
+        @for (client of clientsData; track client) {
+          <mat-option [value]="client">
+            {{ client.displayName }}
+          </mat-option>
+        }
       </mat-autocomplete>
 
       <div class="mat-table">
@@ -38,20 +40,22 @@
 
     </mat-card>
 
-    <mat-card fxFlex="50%">
+    <mat-card appearance="outlined" fxFlex="50%">
 
       <h3 matSubheader>Client Members</h3>
 
-      <mat-nav-list *ngIf="clientMembers?.length">
-        <div mat-list-item *ngFor="let client of clientMembers index as i">
-          <span matLine class="p-t-10">{{client.displayName}}</span>
-          <div fxFlex></div>
-          <button mat-icon-button color="warn" (click)="removeClient(i, client)" matTooltip="Remove Client from Group"
-            matTooltipPosition="left">
-            <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
-          </button>
-        </div>
-      </mat-nav-list>
+      @if (clientMembers?.length) {
+        <mat-nav-list>
+          <div mat-list-item *ngFor="let client of clientMembers index as i">
+            <span matLine class="p-t-10">{{client.displayName}}</span>
+            <div fxFlex></div>
+            <button mat-icon-button color="warn" (click)="removeClient(i, client)" matTooltip="Remove Client from Group"
+              matTooltipPosition="left">
+              <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
+            </button>
+          </div>
+        </mat-nav-list>
+      }
 
     </mat-card>
 

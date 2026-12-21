@@ -1,6 +1,6 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable, of } from 'rxjs';
@@ -12,12 +12,11 @@ import { ReportsService } from 'app/reports/reports.service';
  * Loans Transaction Reciept resolver.
  */
 @Injectable()
-export class LoansTransactionRecieptResolver implements Resolve<Object> {
-
+export class LoansTransactionRecieptResolver {
   /**
    * @param {ReportsService} reportsService Reports service.
    */
-  constructor(private reportsService: ReportsService) { }
+  constructor(private reportsService: ReportsService) {}
 
   /**
    * Returns the Loans Transaction Reciept
@@ -26,9 +25,8 @@ export class LoansTransactionRecieptResolver implements Resolve<Object> {
    */
   resolve(route: ActivatedRouteSnapshot): Observable<any> {
     return of({
-      report: {name: 'Loan Transaction Receipt'},
-      formData: {R_transactionid: route.paramMap.get('id')}
+      report: { name: 'Loan Transaction Receipt' },
+      formData: { R_transactionid: route.paramMap.get('id') },
     });
   }
-
 }

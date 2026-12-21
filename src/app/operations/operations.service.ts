@@ -30,7 +30,11 @@ export class OperationsService {
   importNibssInstitutions(institutions: any[]): Observable<any> {
     return this.http.post('/bancro/payments/institutions/import', { institutions });
   }
-  recordNibssCertification(caseCode: string, status: 'PASSED' | 'FAILED' | 'PENDING', evidenceNote: string = ''): Observable<any> {
+  recordNibssCertification(
+    caseCode: string,
+    status: 'PASSED' | 'FAILED' | 'PENDING',
+    evidenceNote: string = '',
+  ): Observable<any> {
     return this.http.post(`/bancro/payments/nibss/certification/${caseCode}/result`, { status, evidenceNote });
   }
   npsStatus(): Observable<any> {
@@ -48,7 +52,11 @@ export class OperationsService {
   npsCertification(): Observable<any> {
     return this.http.get('/bancro/payments/nps/certification');
   }
-  recordNpsCertification(caseCode: string, status: 'PASSED' | 'FAILED' | 'PENDING', evidenceNote: string = ''): Observable<any> {
+  recordNpsCertification(
+    caseCode: string,
+    status: 'PASSED' | 'FAILED' | 'PENDING',
+    evidenceNote: string = '',
+  ): Observable<any> {
     return this.http.post(`/bancro/payments/nps/certification/${caseCode}/result`, { status, evidenceNote });
   }
   npsParticipants(): Observable<any> {
@@ -155,7 +163,9 @@ export class OperationsService {
     return this.http.post(`${this.financialControlsBase}/profiles`, payload);
   }
   accountingChanges(status: string = 'PENDING'): Observable<any> {
-    return this.http.get(`${this.financialControlsBase}/accounting/changes`, { params: new HttpParams().set('status', status) });
+    return this.http.get(`${this.financialControlsBase}/accounting/changes`, {
+      params: new HttpParams().set('status', status),
+    });
   }
   requestAccountingChange(payload: any): Observable<any> {
     return this.http.post(`${this.financialControlsBase}/accounting/changes`, payload);
@@ -164,7 +174,9 @@ export class OperationsService {
     return this.http.post(`${this.financialControlsBase}/accounting/changes/${id}/decision`, { action, note });
   }
   feeJournals(limit: number = 100): Observable<any> {
-    return this.http.get(`${this.financialControlsBase}/fee-journals`, { params: new HttpParams().set('limit', String(limit)) });
+    return this.http.get(`${this.financialControlsBase}/fee-journals`, {
+      params: new HttpParams().set('limit', String(limit)),
+    });
   }
   postFeeJournal(payload: any): Observable<any> {
     return this.http.post(`${this.financialControlsBase}/fee-journals`, payload);
@@ -173,7 +185,9 @@ export class OperationsService {
     return this.http.post(`${this.financialControlsBase}/fee-journals/${id}/reverse`, { note });
   }
   varianceOverrides(status: string = 'PENDING'): Observable<any> {
-    return this.http.get(`${this.financialControlsBase}/variance-overrides`, { params: new HttpParams().set('status', status) });
+    return this.http.get(`${this.financialControlsBase}/variance-overrides`, {
+      params: new HttpParams().set('status', status),
+    });
   }
   requestVarianceOverride(payload: any): Observable<any> {
     return this.http.post(`${this.financialControlsBase}/variance-overrides`, payload);
@@ -203,7 +217,11 @@ export class OperationsService {
   posCertification(): Observable<any> {
     return this.http.get('/bancro/pos/certification');
   }
-  recordPosCertification(caseCode: string, status: 'PASSED' | 'FAILED' | 'PENDING', evidenceNote: string = ''): Observable<any> {
+  recordPosCertification(
+    caseCode: string,
+    status: 'PASSED' | 'FAILED' | 'PENDING',
+    evidenceNote: string = '',
+  ): Observable<any> {
     return this.http.post(`/bancro/pos/certification/${caseCode}/result`, { status, evidenceNote });
   }
   posAuthorize(payload: any, idempotencyKey: string): Observable<any> {
@@ -273,12 +291,18 @@ export class OperationsService {
     return this.http.post(`${this.cardsBase}/lifecycle/${id}/decision`, { action, note });
   }
   cardProcessorExchanges(limit: number = 50): Observable<any> {
-    return this.http.get(`${this.cardsBase}/processor-exchanges`, { params: new HttpParams().set('limit', String(limit)) });
+    return this.http.get(`${this.cardsBase}/processor-exchanges`, {
+      params: new HttpParams().set('limit', String(limit)),
+    });
   }
   cardTransactions(limit: number = 100): Observable<any> {
     return this.http.get(`${this.cardsBase}/transactions`, { params: new HttpParams().set('limit', String(limit)) });
   }
-  cardReconciliationPreview(businessDate: string = '', processorCode: string = '', scheme: string = ''): Observable<any> {
+  cardReconciliationPreview(
+    businessDate: string = '',
+    processorCode: string = '',
+    scheme: string = '',
+  ): Observable<any> {
     let params = new HttpParams();
     if (businessDate) {
       params = params.set('businessDate', businessDate);
@@ -291,7 +315,11 @@ export class OperationsService {
     }
     return this.http.get(`${this.cardsBase}/reconciliation/preview`, { params });
   }
-  createCardReconciliationBatch(businessDate: string = '', processorCode: string = '', scheme: string = ''): Observable<any> {
+  createCardReconciliationBatch(
+    businessDate: string = '',
+    processorCode: string = '',
+    scheme: string = '',
+  ): Observable<any> {
     let params = new HttpParams();
     if (businessDate) {
       params = params.set('businessDate', businessDate);
@@ -305,12 +333,18 @@ export class OperationsService {
     return this.http.post(`${this.cardsBase}/reconciliation/batches`, {}, { params });
   }
   cardReconciliationBatches(limit: number = 100): Observable<any> {
-    return this.http.get(`${this.cardsBase}/reconciliation/batches`, { params: new HttpParams().set('limit', String(limit)) });
+    return this.http.get(`${this.cardsBase}/reconciliation/batches`, {
+      params: new HttpParams().set('limit', String(limit)),
+    });
   }
   cardCertification(): Observable<any> {
     return this.http.get(`${this.cardsBase}/certification`);
   }
-  recordCardCertification(caseCode: string, status: 'PASSED' | 'FAILED' | 'PENDING', evidenceNote: string = ''): Observable<any> {
+  recordCardCertification(
+    caseCode: string,
+    status: 'PASSED' | 'FAILED' | 'PENDING',
+    evidenceNote: string = '',
+  ): Observable<any> {
     return this.http.post(`${this.cardsBase}/certification/${caseCode}/result`, { status, evidenceNote });
   }
   keyCeremonies(): Observable<any> {

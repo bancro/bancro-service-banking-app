@@ -1,11 +1,13 @@
 import { isMultiRowDatatable } from 'app/core/utils/datatable-shape';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mifosx-saving-product-datatable-tab',
   templateUrl: './saving-product-datatable-tab.component.html',
   styleUrls: ['./saving-product-datatable-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class SavingProductDatatableTabComponent implements OnInit {
   entityId: string;

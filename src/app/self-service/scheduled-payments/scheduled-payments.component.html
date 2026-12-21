@@ -1,17 +1,41 @@
 <section class="bc-page">
-<header class="bc-page-header"><div><span class="bc-eyebrow">Self service / Payment operations</span><h1>Scheduled payments.</h1><p>Monitor customer-authorised NIP schedules and their payment outcomes.</p></div><button class="bc-button bc-button-secondary" type="button" (click)="load()" [disabled]="loading||!canRead">Refresh schedules</button></header>
-<p *ngIf="!canRead" role="alert">You need payment-read permission to view schedules.</p>
-<p *ngIf="error" role="alert" class="bc-feedback">{{error}}</p>
-<div class="schedule-notice"><span class="schedule-dot"></span><div><strong>Customer consent. Automatic execution.</strong><p>Customers confirm schedules with their PIN and fresh MFA. This view is read-only; individual payments do not wait for staff approval.</p></div></div>
-<section *ngIf="canRead" class="bc-panel"><header class="bc-panel-heading"><h2>Payment schedules</h2><span>{{total | number}} {{total === 1 ? 'schedule' : 'schedules'}} in your office scope</span></header>
-<p *ngIf="loading" role="status">Loading schedules...</p>
-<div class="schedule-table"><table><thead><tr><th>Schedule reference</th><th>Source account ID</th><th>Status</th><th>Next due Â· Lagos</th><th>Action</th></tr></thead><tbody><tr *ngFor="let row of rows"><td class="reference">{{row.id}}</td><td>{{row.source_id}}</td><td><span class="schedule-status">{{label(row.state)}}</span></td><td>{{row.state==='COMPLETED'||row.state==='CANCELLED'?'â€”':(row.next_due_at | date:'dd MMM yyyy Â· HH:mm':'+0100')}}</td><td><button class="bc-button bc-button-secondary" type="button" (click)="select(row)">View details</button></td></tr><tr *ngIf="!loading&&!rows.length"><td colspan="5">No schedules found in your office scope.</td></tr></tbody></table></div>
-<footer class="schedule-pages"><span>{{total ? offset+1 : 0}}â€“{{offset+rows.length}} of {{total}}</span><div><button class="bc-button bc-button-secondary" type="button" (click)="page(-1)" [disabled]="loading||offset===0">Previous</button><button class="bc-button bc-button-secondary" type="button" (click)="page(1)" [disabled]="loading||offset+limit>=total">Next</button></div></footer></section>
-<p *ngIf="detailLoading" role="status">Loading schedule details...</p>
-<section *ngIf="detail" class="bc-panel"><header class="bc-panel-heading"><div><h2>{{detail.instruction.confirmedName}}</h2><p>{{detail.instruction.bankCode}} Â· {{detail.instruction.accountNumber}}</p></div><span class="schedule-status">{{label(detail.state)}}</span></header>
-<div class="schedule-summary"><div><span>Payment amount</span><strong>NGN {{detail.instruction.amount | number:'1.2-2'}}</strong></div><div><span>Maximum fee</span><strong>NGN {{detail.instruction.maximumFee | number:'1.2-2'}}</strong></div><div><span>Authorised debit ceiling</span><strong>NGN {{detail.instruction.maximumTotal | number:'1.2-2'}}</strong></div><div><span>Frequency Â· Lagos time</span><strong>{{label(detail.instruction.frequency)}} Â· {{detail.instruction.time}}</strong></div></div>
-<p *ngIf="detail.state==='REVIEW_REQUIRED'" class="bc-feedback">Execution paused for customer review. Check account eligibility, available balance, beneficiary and authorised fee limits. Staff cannot expand the customer's consent.</p>
-<p *ngIf="detail.state==='PENDING_OUTCOME'" class="bc-feedback">The payment outcome is being checked. Do not initiate a replacement payment while it remains uncertain.</p>
-<h2>Payment history</h2><p class="muted">Latest 50 occurrences. An uncertain outcome is checked again without resending the payment.</p>
-<div class="schedule-table"><table><thead><tr><th>Due Â· Lagos</th><th>Outcome</th><th>Payment reference</th><th>Provider reference</th></tr></thead><tbody><tr *ngFor="let item of detail.history"><td>{{item.due_at | date:'dd MMM yyyy Â· HH:mm':'+0100'}}</td><td><span class="schedule-status">{{label(item.payment_status||item.state)}}</span></td><td>{{item.transaction_reference||'â€”'}}</td><td>{{item.provider_reference||'â€”'}}</td></tr><tr *ngIf="!detail.history?.length"><td colspan="4">No payments have been attempted.</td></tr></tbody></table></div>
-</section></section>
+  <header class="bc-page-header"><div><span class="bc-eyebrow">Self service / Payment operations</span><h1>Scheduled payments.</h1><p>Monitor customer-authorised NIP schedules and their payment outcomes.</p></div><button class="bc-button bc-button-secondary" type="button" (click)="load()" [disabled]="loading||!canRead">Refresh schedules</button></header>
+  @if (!canRead) {
+    <p role="alert">You need payment-read permission to view schedules.</p>
+  }
+  @if (error) {
+    <p role="alert" class="bc-feedback">{{error}}</p>
+  }
+  <div class="schedule-notice"><span class="schedule-dot"></span><div><strong>Customer consent. Automatic execution.</strong><p>Customers confirm schedules with their PIN and fresh MFA. This view is read-only; individual payments do not wait for staff approval.</p></div></div>
+  @if (canRead) {
+    <section class="bc-panel"><header class="bc-panel-heading"><h2>Payment schedules</h2><span>{{total | number}} {{total === 1 ? 'schedule' : 'schedules'}} in your office scope</span></header>
+    @if (loading) {
+      <p role="status">Loading schedules...</p>
+    }
+    <div class="schedule-table"><table><thead><tr><th>Schedule reference</th><th>Source account ID</th><th>Status</th><th>Next due Â· Lagos</th><th>Action</th></tr></thead><tbody>@for (row of rows; track row) {
+    <tr><td class="reference">{{row.id}}</td><td>{{row.source_id}}</td><td><span class="schedule-status">{{label(row.state)}}</span></td><td>{{row.state==='COMPLETED'||row.state==='CANCELLED'?'â€”':(row.next_due_at | date:'dd MMM yyyy Â· HH:mm':'+0100')}}</td><td><button class="bc-button bc-button-secondary" type="button" (click)="select(row)">View details</button></td></tr>
+    }@if (!loading&&!rows.length) {
+    <tr><td colspan="5">No schedules found in your office scope.</td></tr>
+  }</tbody></table></div>
+  <footer class="schedule-pages"><span>{{total ? offset+1 : 0}}â€“{{offset+rows.length}} of {{total}}</span><div><button class="bc-button bc-button-secondary" type="button" (click)="page(-1)" [disabled]="loading||offset===0">Previous</button><button class="bc-button bc-button-secondary" type="button" (click)="page(1)" [disabled]="loading||offset+limit>=total">Next</button></div></footer></section>
+}
+@if (detailLoading) {
+  <p role="status">Loading schedule details...</p>
+}
+@if (detail) {
+  <section class="bc-panel"><header class="bc-panel-heading"><div><h2>{{detail.instruction.confirmedName}}</h2><p>{{detail.instruction.bankCode}} Â· {{detail.instruction.accountNumber}}</p></div><span class="schedule-status">{{label(detail.state)}}</span></header>
+  <div class="schedule-summary"><div><span>Payment amount</span><strong>NGN {{detail.instruction.amount | number:'1.2-2'}}</strong></div><div><span>Maximum fee</span><strong>NGN {{detail.instruction.maximumFee | number:'1.2-2'}}</strong></div><div><span>Authorised debit ceiling</span><strong>NGN {{detail.instruction.maximumTotal | number:'1.2-2'}}</strong></div><div><span>Frequency Â· Lagos time</span><strong>{{label(detail.instruction.frequency)}} Â· {{detail.instruction.time}}</strong></div></div>
+  @if (detail.state==='REVIEW_REQUIRED') {
+    <p class="bc-feedback">Execution paused for customer review. Check account eligibility, available balance, beneficiary and authorised fee limits. Staff cannot expand the customer's consent.</p>
+  }
+  @if (detail.state==='PENDING_OUTCOME') {
+    <p class="bc-feedback">The payment outcome is being checked. Do not initiate a replacement payment while it remains uncertain.</p>
+  }
+  <h2>Payment history</h2><p class="muted">Latest 50 occurrences. An uncertain outcome is checked again without resending the payment.</p>
+  <div class="schedule-table"><table><thead><tr><th>Due Â· Lagos</th><th>Outcome</th><th>Payment reference</th><th>Provider reference</th></tr></thead><tbody>@for (item of detail.history; track item) {
+  <tr><td>{{item.due_at | date:'dd MMM yyyy Â· HH:mm':'+0100'}}</td><td><span class="schedule-status">{{label(item.payment_status||item.state)}}</span></td><td>{{item.transaction_reference||'â€”'}}</td><td>{{item.provider_reference||'â€”'}}</td></tr>
+  }@if (!detail.history?.length) {
+  <tr><td colspan="4">No payments have been attempted.</td></tr>
+}</tbody></table></div>
+</section>
+}</section>

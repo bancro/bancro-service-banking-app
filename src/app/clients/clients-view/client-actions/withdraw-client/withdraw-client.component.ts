@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -14,10 +14,11 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-withdraw-client',
   templateUrl: './withdraw-client.component.html',
-  styleUrls: ['./withdraw-client.component.scss']
+  styleUrls: ['./withdraw-client.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class WithdrawClientComponent implements OnInit {
-
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum date allowed. */
@@ -37,12 +38,14 @@ export class WithdrawClientComponent implements OnInit {
    * @param {Router} router Router
    * @param {SettingsService} settingsService Setting service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private clientsService: ClientsService,
-              private dateUtils: Dates,
-              private route: ActivatedRoute,
-              private router: Router,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private clientsService: ClientsService,
+    private dateUtils: Dates,
+    private route: ActivatedRoute,
+    private router: Router,
+    private settingsService: SettingsService,
+  ) {
     this.route.data.subscribe((data: { clientActionData: any }) => {
       this.withdrawalData = data.clientActionData.narrations;
     });
@@ -59,8 +62,8 @@ export class WithdrawClientComponent implements OnInit {
    */
   createWithdrawClientForm() {
     this.withdrawClientForm = this.formBuilder.group({
-      'withdrawalDate': ['', Validators.required],
-      'withdrawalReasonId': ['', Validators.required]
+      withdrawalDate: ['', Validators.required],
+      withdrawalReasonId: ['', Validators.required],
     });
   }
 
@@ -78,11 +81,10 @@ export class WithdrawClientComponent implements OnInit {
     const data = {
       ...withdrawClientFormData,
       dateFormat,
-      locale
+      locale,
     };
     this.clientsService.executeClientCommand(this.clientId, 'withdraw', data).subscribe(() => {
       this.router.navigate(['../../'], { relativeTo: this.route });
     });
   }
-
 }

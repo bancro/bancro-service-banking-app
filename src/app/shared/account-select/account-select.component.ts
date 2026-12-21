@@ -9,6 +9,7 @@ import {
   OnDestroy,
   Output,
   QueryList,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import {
   AbstractControl,
@@ -26,6 +27,8 @@ import { Subscription } from 'rxjs';
   selector: 'mifosx-account-option',
   template: '<ng-content></ng-content>',
   styles: [':host { display: none; }'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class AccountOptionComponent {
   @Input() value: any;
@@ -46,6 +49,8 @@ let nextAccountSelect = 0;
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AccountSelectComponent), multi: true },
     { provide: NG_VALIDATORS, useExisting: forwardRef(() => AccountSelectComponent), multi: true },
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class AccountSelectComponent implements ControlValueAccessor, Validator, AfterContentInit, OnDestroy {
   @ContentChildren(AccountOptionComponent, { descendants: true }) choices: QueryList<AccountOptionComponent>;
@@ -164,8 +169,12 @@ export class AccountSelectComponent implements ControlValueAccessor, Validator, 
     }
     event.preventDefault();
     const input = event.target as HTMLInputElement;
-    this.search(input.value.slice(0, input.selectionStart) + event.clipboardData.getData('text') +
-      input.value.slice(input.selectionEnd), true);
+    this.search(
+      input.value.slice(0, input.selectionStart) +
+        event.clipboardData.getData('text') +
+        input.value.slice(input.selectionEnd),
+      true,
+    );
   }
   search(text: string, pasted: boolean = false): void {
     if (this.blocked) {
@@ -248,7 +257,9 @@ export class AccountSelectComponent implements ControlValueAccessor, Validator, 
       );
     } else if (event.key === 'Enter' && this.open) {
       event.preventDefault();
-      const exact = this.filtered.filter((candidate) => !candidate.disabled && String(candidate.code) === this.query.trim());
+      const exact = this.filtered.filter(
+        (candidate) => !candidate.disabled && String(candidate.code) === this.query.trim(),
+      );
       const option = this.filtered[this.activeIndex] || (exact.length === 1 ? exact[0] : null);
       if (option) {
         this.select(option);

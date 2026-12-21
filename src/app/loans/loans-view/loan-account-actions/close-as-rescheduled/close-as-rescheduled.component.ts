@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { LoansService } from 'app/loans/loans.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -10,10 +10,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-close-as-rescheduled',
   templateUrl: './close-as-rescheduled.component.html',
-  styleUrls: ['./close-as-rescheduled.component.scss']
+  styleUrls: ['./close-as-rescheduled.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CloseAsRescheduledComponent implements OnInit {
-
   @Input() dataObject: any;
 
   /** Close form. */
@@ -32,14 +33,16 @@ export class CloseAsRescheduledComponent implements OnInit {
    * @param {Router} router Router for navigation.
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
+  constructor(
+    private formBuilder: UntypedFormBuilder,
     private loanService: LoansService,
     private route: ActivatedRoute,
     private router: Router,
     private dateUtils: Dates,
-    private settingsService: SettingsService) {
-      this.loanId = this.route.snapshot.params['loanId'];
-    }
+    private settingsService: SettingsService,
+  ) {
+    this.loanId = this.route.snapshot.params['loanId'];
+  }
 
   /**
    * Creates the close form.
@@ -54,8 +57,8 @@ export class CloseAsRescheduledComponent implements OnInit {
    */
   createCloseForm() {
     this.closeLoanForm = this.formBuilder.group({
-      'transactionDate': [new Date(this.dataObject.date) || new Date(), Validators.required],
-      'note': []
+      transactionDate: [new Date(this.dataObject.date) || new Date(), Validators.required],
+      note: [],
     });
   }
 
@@ -64,7 +67,10 @@ export class CloseAsRescheduledComponent implements OnInit {
    * if successful redirects to view created close.
    */
   submit() {
-    if (this.closeLoanForm.invalid) { this.closeLoanForm.markAllAsTouched(); return; }
+    if (this.closeLoanForm.invalid) {
+      this.closeLoanForm.markAllAsTouched();
+      return;
+    }
     const closeLoanFormData = { ...this.closeLoanForm.value };
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -75,11 +81,10 @@ export class CloseAsRescheduledComponent implements OnInit {
     const data = {
       ...closeLoanFormData,
       dateFormat,
-      locale
+      locale,
     };
-    this.loanService.submitLoanActionButton(this.loanId, data, 'close-rescheduled')
-      .subscribe((response: any) => {
-        this.router.navigate(['../../general'], { relativeTo: this.route });
+    this.loanService.submitLoanActionButton(this.loanId, data, 'close-rescheduled').subscribe((response: any) => {
+      this.router.navigate(['../../general'], { relativeTo: this.route });
     });
   }
 }

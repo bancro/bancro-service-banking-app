@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { CommonModule } from '@angular/common';
 import { OverlayModule, OverlayContainer } from '@angular/cdk/overlay';
@@ -16,16 +16,19 @@ import { AccountSelectComponent, AccountOptionComponent } from './account-select
       [formControl]="control"
       (selectionChange)="events.push($event.value)"
     >
+      @for (account of accounts; track account) {
       <mifosx-account-option
-        *ngFor="let account of accounts"
         [value]="objects ? account : account.id"
         [code]="account.code"
         [disabled]="account.disabled"
       >
         {{ account.code }} · {{ account.name }} · {{ account.currency }}
       </mifosx-account-option>
+      }
     </mifosx-account-select>
   </fieldset>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 class HostComponent {
   control = new FormControl(null);

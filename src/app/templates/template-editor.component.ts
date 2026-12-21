@@ -1,9 +1,9 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, UntypedFormArray, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, Subscription } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import * as ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+import { RichTextEditorComponent } from './rich-text-editor.component';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { TemplatesService } from './templates.service';
@@ -13,27 +13,12 @@ import { clientParameterLabels, loanParameterLabels, repaymentParameterLabels } 
   selector: 'mifosx-template-editor',
   templateUrl: './template-editor.component.html',
   styleUrls: ['./_template-workspace.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class TemplateEditorComponent implements OnInit, OnDestroy {
   @Input() mode: 'create' | 'edit' = 'create';
-  @ViewChild('ckEditor') ckEditor: any;
-  Editor = ClassicEditor;
-  editorConfig = {
-    toolbar: [
-      'heading',
-      '|',
-      'bold',
-      'italic',
-      'link',
-      'bulletedList',
-      'numberedList',
-      '|',
-      'insertTable',
-      'blockQuote',
-      'undo',
-      'redo',
-    ],
-  };
+  @ViewChild('documentEditor') documentEditor: RichTextEditorComponent;
   form: UntypedFormGroup;
   options: any = { entities: [], types: [] };
   templateId = '';
@@ -194,12 +179,9 @@ export class TemplateEditorComponent implements OnInit, OnDestroy {
     if (this.pending || !this.canSave) {
       return;
     }
-    const editor = this.ckEditor?.editorInstance;
+    const editor = this.documentEditor;
     if (editor && !this.isSms) {
-      editor.model.change((writer: any) =>
-        writer.insertText(label, editor.model.document.selection.getFirstPosition()),
-      );
-      this.form.get('text').setValue(editor.getData());
+      editor.insertText(label);
     } else {
       this.form.get('text').setValue((this.form.get('text').value || '') + label);
     }

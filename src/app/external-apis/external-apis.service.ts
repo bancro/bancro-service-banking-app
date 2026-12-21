@@ -14,7 +14,6 @@ import { of } from 'rxjs'; // to handle errors gracefully
   providedIn: 'root',
 })
 export class ExternalApisService {
-
   /**
    * @param {HttpClient} http Http Client to send requests.
    */
@@ -71,7 +70,6 @@ export class ExternalApisService {
       )
       .subscribe();
   }
-
 
   /**
    * Import data by uploading a file (binary).

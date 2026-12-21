@@ -6,8 +6,12 @@
       <p>Connect a financial activity to an eligible general-ledger account.</p>
     </div>
   </header>
-  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
-  <p class="mapping-notice" role="status" *ngIf="notice">{{ notice }}</p>
+  @if (error) {
+    <p class="bc-alert" role="alert">{{ error }}</p>
+  }
+  @if (notice) {
+    <p class="mapping-notice" role="status">{{ notice }}</p>
+  }
   <section class="bc-panel">
     <header class="bc-panel-heading">
       <div>
@@ -20,30 +24,36 @@
         <label class="bc-field"
           ><span>Financial activity *</span
           ><select class="bc-select" formControlName="financialActivityId">
-            <option [ngValue]="null">Choose an activity</option>
-            <option *ngFor="let activity of financialActivityData" [ngValue]="activity.id">
+          <option [ngValue]="null">Choose an activity</option>
+          @for (activity of financialActivityData; track activity) {
+            <option [ngValue]="activity.id">
               {{ label(activity.name) }}
             </option>
-          </select></label
+          }
+        </select></label
         >
         <div class="bc-field">
           <span>GL account *</span
-          ><mifosx-account-select formControlName="glAccountId" label="GL account" [showLabel]="false">
+            ><mifosx-account-select formControlName="glAccountId" label="GL account" [showLabel]="false">
             <mifosx-account-option [value]="null">Choose a compatible account</mifosx-account-option>
-            <mifosx-account-option *ngFor="let account of glAccountData" [value]="account.id" [code]="account.glCode">
-              {{ account.glCode }} · {{ account.name }}
-            </mifosx-account-option></mifosx-account-select
-          ><small *ngIf="financialActivityMappingForm.value.financialActivityId && !glAccountData.length"
-            >No compatible accounts are available for this activity.</small
-          >
-        </div>
-      </fieldset>
-      <footer class="mapping-footer">
-        <button type="button" class="bc-button bc-button-secondary" [disabled]="pending" (click)="cancel()">
-          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
-        ><button
-          type="submit"
-          class="bc-button bc-button-primary"
+            @for (account of glAccountData; track account) {
+              <mifosx-account-option [value]="account.id" [code]="account.glCode">
+                {{ account.glCode }} · {{ account.name }}
+              </mifosx-account-option>
+              }</mifosx-account-select
+              >@if (financialActivityMappingForm.value.financialActivityId && !glAccountData.length) {
+              <small
+                >No compatible accounts are available for this activity.</small
+                >
+              }
+            </div>
+          </fieldset>
+          <footer class="mapping-footer">
+            <button type="button" class="bc-button bc-button-secondary" [disabled]="pending" (click)="cancel()">
+              <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+              ><button
+              type="submit"
+              class="bc-button bc-button-primary"
           [disabled]="
             pending ||
             !!notice ||
@@ -51,10 +61,10 @@
             financialActivityMappingForm.invalid ||
             !financialActivityMappingForm.dirty
           "
-        >
-          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Saving…' : 'Save mapping' }}
-        </button>
-      </footer>
-    </form>
-  </section>
-</section>
+              >
+              <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Saving…' : 'Save mapping' }}
+            </button>
+          </footer>
+        </form>
+      </section>
+    </section>

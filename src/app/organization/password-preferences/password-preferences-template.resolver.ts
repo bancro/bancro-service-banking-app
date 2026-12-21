@@ -1,6 +1,5 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,8 +11,7 @@ import { OrganizationService } from '../organization.service';
  * Password Preferences Template data resolver.
  */
 @Injectable()
-export class PasswordPreferencesTemplateResolver implements Resolve<Object> {
-
+export class PasswordPreferencesTemplateResolver {
   /**
    * @param {OrganizationService} organizationService Organization service.
    */
@@ -26,5 +24,4 @@ export class PasswordPreferencesTemplateResolver implements Resolve<Object> {
   resolve(): Observable<any> {
     return this.organizationService.getPasswordPreferencesTemplate();
   }
-
 }

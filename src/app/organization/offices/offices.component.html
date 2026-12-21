@@ -12,7 +12,7 @@
         [class.bc-button-primary]="viewGroup.value === 'listView'"
         [attr.aria-pressed]="viewGroup.value === 'listView'"
         (click)="viewGroup.setValue('listView')"
-      >
+        >
         <mifosx-bancro-icon icon="list"></mifosx-bancro-icon>List view
       </button>
       <button
@@ -21,7 +21,7 @@
         [class.bc-button-primary]="viewGroup.value === 'treeView'"
         [attr.aria-pressed]="viewGroup.value === 'treeView'"
         (click)="viewGroup.setValue('treeView')"
-      >
+        >
         <mifosx-bancro-icon icon="sitemap"></mifosx-bancro-icon>Hierarchy view
       </button>
 
@@ -38,7 +38,7 @@
           color="primary"
           *mifosxHasPermission="'CREATE_OFFICE'"
           [routerLink]="['/organization', 'bulk-import', 'Offices']"
-        >
+          >
           <mifosx-bancro-icon icon="upload" class="m-r-10"></mifosx-bancro-icon>
           Import Offices
         </button>
@@ -113,7 +113,7 @@
 
   <div fxLayout="row" fxLayoutGap="4%" fxLayout.lt-md="column">
     <div fxFlex>
-      <mat-card class="shadow-none">
+      <mat-card appearance="outlined" class="shadow-none">
         <mat-card-content>
           <mat-tree [dataSource]="nestedTreeDataSource" [treeControl]="nestedTreeControl" class="office-tree">
             <mat-tree-node *matTreeNodeDef="let node" matTreeNodeToggle>
@@ -148,174 +148,178 @@
       </mat-card>
     </div>
 
-    <div fxFlex="48%" *ngIf="office">
-      <mat-card class="shadow-none">
-        <mat-card-content>
-          <div fxLayout="row">
-            <mat-card-title>
-              {{ office.name }}
-            </mat-card-title>
-
-            <div fxFlex fxLayoutAlign="end">
-              <button mat-icon-button (click)="closeOffice()">
-                <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
-              </button>
-            </div>
-          </div>
-
-          <mat-tab-group>
-            <mat-tab
-              ><ng-template mat-tab-label
-                ><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>General</ng-template
-              >
-              <div fxLayout="row wrap" class="content">
-                <div fxFlex="50%" class="mat-body-strong" *ngIf="office.parentId">
-                  {{ "Parent Office" | translate }}
-                </div>
-
-                <div fxFlex="50%" *ngIf="office.parentId">
-                  {{ office.parentName }}
-                </div>
-
-                <div fxFlex="50%" class="mat-body-strong">
-                  {{ " Opened On" | translate }}
-                </div>
-
-                <div fxFlex="50%">
-                  {{ office.openingDate | date }}
-                </div>
-
-                <div fxFlex="50%" class="mat-body-strong" *ngIf="office.externalId">
-                  {{ "External Id" | translate }}
-                </div>
-
-                <div fxFlex="50%" *ngIf="office.externalId">
-                  <mifosx-external-identifier externalId="{{ office.externalId }}"></mifosx-external-identifier>
-                </div>
+    @if (office) {
+      <div fxFlex="48%">
+        <mat-card appearance="outlined" class="shadow-none">
+          <mat-card-content>
+            <div fxLayout="row">
+              <mat-card-title>
+                {{ office.name }}
+              </mat-card-title>
+              <div fxFlex fxLayoutAlign="end">
+                <button mat-icon-button (click)="closeOffice()">
+                  <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
+                </button>
               </div>
-            </mat-tab>
-
-            <mat-tab *ngFor="let dataTable of dataTablesData"
-              ><ng-template mat-tab-label
-                ><mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon
-                >{{ dataTable.registeredTableName }}</ng-template
-              ></mat-tab
-            >
-          </mat-tab-group>
-        </mat-card-content>
-      </mat-card>
+            </div>
+            <mat-tab-group>
+              <mat-tab
+                ><ng-template mat-tab-label
+                ><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>General</ng-template
+                >
+                <div fxLayout="row wrap" class="content">
+                  @if (office.parentId) {
+                    <div fxFlex="50%" class="mat-body-strong">
+                      {{ "Parent Office" | translate }}
+                    </div>
+                  }
+                  @if (office.parentId) {
+                    <div fxFlex="50%">
+                      {{ office.parentName }}
+                    </div>
+                  }
+                  <div fxFlex="50%" class="mat-body-strong">
+                    {{ " Opened On" | translate }}
+                  </div>
+                  <div fxFlex="50%">
+                    {{ office.openingDate | date }}
+                  </div>
+                  @if (office.externalId) {
+                    <div fxFlex="50%" class="mat-body-strong">
+                      {{ "External Id" | translate }}
+                    </div>
+                  }
+                  @if (office.externalId) {
+                    <div fxFlex="50%">
+                      <mifosx-external-identifier externalId="{{ office.externalId }}"></mifosx-external-identifier>
+                    </div>
+                  }
+                </div>
+              </mat-tab>
+              @for (dataTable of dataTablesData; track dataTable) {
+                <mat-tab
+                  ><ng-template mat-tab-label
+                  ><mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon
+                  >{{ dataTable.registeredTableName }}</ng-template
+                  ></mat-tab
+                  >
+                }
+              </mat-tab-group>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      }
     </div>
   </div>
-</div>
 
-<ng-template #templateButtonTreeView let-popover="popover">
-  <h2>Tree View</h2>
-  <p class="mw300">
-    This will launch an alternative view which allows you to view the office hierarchy for your organization.
-  </p>
-  <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
-      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
-    </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); previousStep()">
-      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
-    </button>
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="popover.close(); showPopover(templateButtonCreateOffice, buttonCreateOffice, 'bottom', true)"
-    >
-      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
-    </button>
-  </div>
-</ng-template>
+  <ng-template #templateButtonTreeView let-popover="popover">
+    <h2>Tree View</h2>
+    <p class="mw300">
+      This will launch an alternative view which allows you to view the office hierarchy for your organization.
+    </p>
+    <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
+      <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
+      </button>
+      <button mat-raised-button color="primary" (click)="popover.close(); previousStep()">
+        <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+      </button>
+      <button
+        mat-raised-button
+        color="primary"
+        (click)="popover.close(); showPopover(templateButtonCreateOffice, buttonCreateOffice, 'bottom', true)"
+        >
+        <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+      </button>
+    </div>
+  </ng-template>
 
-<ng-template #templateButtonCreateOffice let-popover="popover">
-  <h2>Create Office</h2>
-  <p class="mw300">This option allows you to create new offices in your organization.</p>
-  <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
-      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
-    </button>
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="popover.close(); showPopover(templateButtonTreeView, buttonTreeView, 'bottom', true)"
-    >
-      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
-    </button>
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="popover.close(); showPopover(templateButtonImportOffices, buttonImportOffices, 'bottom', true)"
-    >
-      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
-    </button>
-  </div>
-</ng-template>
+  <ng-template #templateButtonCreateOffice let-popover="popover">
+    <h2>Create Office</h2>
+    <p class="mw300">This option allows you to create new offices in your organization.</p>
+    <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
+      <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
+      </button>
+      <button
+        mat-raised-button
+        color="primary"
+        (click)="popover.close(); showPopover(templateButtonTreeView, buttonTreeView, 'bottom', true)"
+        >
+        <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+      </button>
+      <button
+        mat-raised-button
+        color="primary"
+        (click)="popover.close(); showPopover(templateButtonImportOffices, buttonImportOffices, 'bottom', true)"
+        >
+        <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+      </button>
+    </div>
+  </ng-template>
 
-<ng-template #templateButtonImportOffices let-popover="popover">
-  <h2>Import Offices</h2>
-  <p class="mw300">This will launch the Bulk import/Offices page.</p>
-  <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
-      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
-    </button>
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="popover.close(); showPopover(templateButtonCreateOffice, buttonCreateOffice, 'bottom', true)"
-    >
-      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
-    </button>
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="popover.close(); showPopover(templateFilter, filter, 'bottom', true)"
-    >
-      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
-    </button>
-  </div>
-</ng-template>
+  <ng-template #templateButtonImportOffices let-popover="popover">
+    <h2>Import Offices</h2>
+    <p class="mw300">This will launch the Bulk import/Offices page.</p>
+    <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
+      <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
+      </button>
+      <button
+        mat-raised-button
+        color="primary"
+        (click)="popover.close(); showPopover(templateButtonCreateOffice, buttonCreateOffice, 'bottom', true)"
+        >
+        <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+      </button>
+      <button
+        mat-raised-button
+        color="primary"
+        (click)="popover.close(); showPopover(templateFilter, filter, 'bottom', true)"
+        >
+        <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+      </button>
+    </div>
+  </ng-template>
 
-<ng-template #templateFilter let-popover="popover">
-  <h4>Search bar to filter offices.</h4>
-  <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
-      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
-    </button>
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="popover.close(); showPopover(templateButtonImportOffices, buttonImportOffices, 'bottom', true)"
-    >
-      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
-    </button>
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="popover.close(); showPopover(templateTableOffices, tableOffices, 'top', true)"
-    >
-      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
-    </button>
-  </div>
-</ng-template>
+  <ng-template #templateFilter let-popover="popover">
+    <h4>Search bar to filter offices.</h4>
+    <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
+      <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
+      </button>
+      <button
+        mat-raised-button
+        color="primary"
+        (click)="popover.close(); showPopover(templateButtonImportOffices, buttonImportOffices, 'bottom', true)"
+        >
+        <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+      </button>
+      <button
+        mat-raised-button
+        color="primary"
+        (click)="popover.close(); showPopover(templateTableOffices, tableOffices, 'top', true)"
+        >
+        <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+      </button>
+    </div>
+  </ng-template>
 
-<ng-template #templateTableOffices let-popover="popover">
-  <h4>List of offices in the organization.</h4>
-  <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
-      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
-    </button>
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="popover.close(); showPopover(templateFilter, filter, 'bottom', true)"
-    >
-      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
-    </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); nextStep()">
-      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
-    </button>
-  </div>
-</ng-template>
+  <ng-template #templateTableOffices let-popover="popover">
+    <h4>List of offices in the organization.</h4>
+    <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
+      <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
+      </button>
+      <button
+        mat-raised-button
+        color="primary"
+        (click)="popover.close(); showPopover(templateFilter, filter, 'bottom', true)"
+        >
+        <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+      </button>
+      <button mat-raised-button color="primary" (click)="popover.close(); nextStep()">
+        <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+      </button>
+    </div>
+  </ng-template>

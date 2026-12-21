@@ -1,13 +1,17 @@
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ActivityTrailService, activityDate } from './activity-trail.service';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 
 describe('ActivityTrailService', () => {
   let service: ActivityTrailService;
   let http: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [HttpClientTestingModule] });
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()],
+    });
     service = TestBed.inject(ActivityTrailService);
     http = TestBed.inject(HttpTestingController);
   });
@@ -16,8 +20,8 @@ describe('ActivityTrailService', () => {
 
   it('normalizes native MySQL date-time arrays before they reach Angular date pipes', () => {
     let result: any;
-    service.searchPage().subscribe(page => result = page);
-    const request = http.expectOne(r => r.url === '/bancro/activity');
+    service.searchPage().subscribe((page) => (result = page));
+    const request = http.expectOne((r) => r.url === '/bancro/activity');
     request.flush({ totalFilteredRecords: 1, pageItems: [{ id: 'event', created_at: [2026, 12, 4, 10, 23, 45] }] });
     const date: Date = result.pageItems[0].created_at;
     expect(date instanceof Date).toBe(true);
@@ -38,10 +42,24 @@ describe('ActivityTrailService', () => {
 
   it('requests server paging and retains all filter and permission-scope inputs', () => {
     let result: any;
-    service.searchPage({ category: 'TELLER', action: 'DEPOSIT', status: 'SUCCESS', mine: true,
-      userId: 42, username: 'checker', transactionReference: 'ref', entityType: 'ACCOUNT', entityId: '9' }, 100, 50)
-      .subscribe(page => result = page);
-    const request = http.expectOne(r => r.url === '/bancro/activity');
+    service
+      .searchPage(
+        {
+          category: 'TELLER',
+          action: 'DEPOSIT',
+          status: 'SUCCESS',
+          mine: true,
+          userId: 42,
+          username: 'checker',
+          transactionReference: 'ref',
+          entityType: 'ACCOUNT',
+          entityId: '9',
+        },
+        100,
+        50,
+      )
+      .subscribe((page) => (result = page));
+    const request = http.expectOne((r) => r.url === '/bancro/activity');
     expect(request.request.params.get('paged')).toBe('true');
     expect(request.request.params.get('offset')).toBe('100');
     expect(request.request.params.get('limit')).toBe('50');
@@ -55,8 +73,10 @@ describe('ActivityTrailService', () => {
 
   it('requests all-date totals with the same applied activity filters', () => {
     let totals: any;
-    service.summary({ category: 'TELLER', status: 'FAILED', mine: true, username: 'maker' }).subscribe(x => totals = x);
-    const request = http.expectOne(r => r.url === '/bancro/activity/summary');
+    service
+      .summary({ category: 'TELLER', status: 'FAILED', mine: true, username: 'maker' })
+      .subscribe((x) => (totals = x));
+    const request = http.expectOne((r) => r.url === '/bancro/activity/summary');
     expect(request.request.method).toBe('GET');
     expect(request.request.params.get('filtered')).toBe('true');
     expect(request.request.params.get('category')).toBe('TELLER');
@@ -68,23 +88,37 @@ describe('ActivityTrailService', () => {
   });
 
   it('does not turn a missing, malformed or legacy summary into zero activity', () => {
-    for (const payload of [{ today: 0 }, {}, null, { total: -1, failed: 0, teller: 0, payments: 0 },
-      { total: 1.5, failed: 0, teller: 0, payments: 0 }]) {
+    for (const payload of [
+      { today: 0 },
+      {},
+      null,
+      { total: -1, failed: 0, teller: 0, payments: 0 },
+      { total: 1.5, failed: 0, teller: 0, payments: 0 },
+    ]) {
       let error: any;
-      service.summary().subscribe({ next: () => fail('Invalid totals were accepted'), error: e => error = e });
-      http.expectOne(r => r.url === '/bancro/activity/summary').flush(payload);
+      service.summary().subscribe({ next: () => fail('Invalid totals were accepted'), error: (e) => (error = e) });
+      http.expectOne((r) => r.url === '/bancro/activity/summary').flush(payload);
       expect(error).toBeTruthy();
     }
   });
 
   it('sends the complete activity filter set', () => {
-    service.search({
-      category: 'TELLER', action: 'COMMAND_APPROVED', status: 'SUCCESS',
-      transactionReference: 'BNC-1', entityType: 'TELLER_COMMAND', entityId: 'abc',
-      username: 'checker', userId: 42, mine: true, limit: 999
-    }).subscribe();
+    service
+      .search({
+        category: 'TELLER',
+        action: 'COMMAND_APPROVED',
+        status: 'SUCCESS',
+        transactionReference: 'BNC-1',
+        entityType: 'TELLER_COMMAND',
+        entityId: 'abc',
+        username: 'checker',
+        userId: 42,
+        mine: true,
+        limit: 999,
+      })
+      .subscribe();
 
-    const request = http.expectOne(r => r.url === '/bancro/activity');
+    const request = http.expectOne((r) => r.url === '/bancro/activity');
     expect(request.request.params.get('category')).toBe('TELLER');
     expect(request.request.params.get('action')).toBe('COMMAND_APPROVED');
     expect(request.request.params.get('status')).toBe('SUCCESS');

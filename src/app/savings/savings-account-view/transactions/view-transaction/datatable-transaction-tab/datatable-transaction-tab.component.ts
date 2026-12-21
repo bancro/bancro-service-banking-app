@@ -1,11 +1,13 @@
 import { isMultiRowDatatable } from 'app/core/utils/datatable-shape';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mifosx-datatable-transaction-tab',
   templateUrl: './datatable-transaction-tab.component.html',
   styleUrls: ['./datatable-transaction-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class DatatableTransactionTabComponent {
   /** Transaction Id */

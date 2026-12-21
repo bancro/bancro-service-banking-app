@@ -20,9 +20,9 @@ describe('Internal refund review', () => {
         permissions: [
           'READ_ACCOUNTTRANSFER',
           'UNDOTRANSACTION_SAVINGSACCOUNT',
-          'UNDOTRANSACTION_SAVINGSACCOUNT_CHECKER'
-        ]
-      })
+          'UNDOTRANSACTION_SAVINGSACCOUNT_CHECKER',
+        ],
+      }),
     };
     c = new InternalRefundsComponent(http, auth);
   });
@@ -86,8 +86,8 @@ describe('Internal refund review', () => {
       imports: [SelfServiceModule, RouterTestingModule, NoopAnimationsModule],
       providers: [
         { provide: HttpClient, useValue: http },
-        { provide: AuthenticationService, useValue: auth }
-      ]
+        { provide: AuthenticationService, useValue: auth },
+      ],
     }).compileComponents();
     const fixture = TestBed.createComponent(InternalRefundsComponent);
     fixture.detectChanges();

@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 
 /** Custom Components */
 import { LoanAccountTableComponent } from '../loan-account-table/loan-account-table.component';
@@ -10,10 +10,11 @@ import { MemberGroupsComponent } from '../member-groups/member-groups.component'
 @Component({
   selector: 'mifosx-client-navigation',
   templateUrl: './client-navigation.component.html',
-  styleUrls: ['./client-navigation.component.scss']
+  styleUrls: ['./client-navigation.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ClientNavigationComponent implements OnInit {
-
   @ViewChild(LoanAccountTableComponent) loanAccountTableComponent: LoanAccountTableComponent;
   @ViewChild(SavingsAccountTableComponent) savingsAccountTableComponent: SavingsAccountTableComponent;
   @ViewChild(ShareAccountTableComponent) shareAccountTableComponent: ShareAccountTableComponent;
@@ -22,9 +23,7 @@ export class ClientNavigationComponent implements OnInit {
   @Input() clientData: any;
   @Input() clientAccountsData: any;
 
-  constructor() { }
+  constructor() {}
 
-  ngOnInit() {
-  }
-
+  ngOnInit() {}
 }

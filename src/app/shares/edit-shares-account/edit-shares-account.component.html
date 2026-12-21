@@ -31,7 +31,7 @@
       <mifosx-shares-account-details-step
         [sharesAccountTemplate]="sharesAccountAndTemplate"
         (sharesAccountProductTemplate)="setTemplate($event)"
-      >
+        >
       </mifosx-shares-account-details-step>
 
     </mat-step>
@@ -55,25 +55,24 @@
         [sharesAccountProductTemplate]="sharesAccountProductTemplate"
         [sharesAccountTemplate]="sharesAccountAndTemplate"
         [currencyCode]="sharesAccountTermsForm.get('currencyCode')"
-      >
+        >
       </mifosx-shares-account-charges-step>
 
     </mat-step>
 
-    <mat-step *ngIf="sharesAccountFormValidAndNotPristine" completed>
-
-      <ng-template matStepLabel><mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon>{{ 'labels.inputs.PREVIEW'  |translate}}</ng-template>
-
-      <mifosx-shares-account-preview-step
-        [sharesAccountProductTemplate]="sharesAccountProductTemplate"
-        [sharesAccountTemplate]="sharesAccountAndTemplate"
-        [sharesAccountTermsForm]="sharesAccountTermsForm"
-        [sharesAccount]="sharesAccount"
-        (submit)="submit()"
-      >
-      </mifosx-shares-account-preview-step>
-
-    </mat-step>
+    @if (sharesAccountFormValidAndNotPristine) {
+      <mat-step completed>
+        <ng-template matStepLabel><mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon>{{ 'labels.inputs.PREVIEW'  |translate}}</ng-template>
+        <mifosx-shares-account-preview-step
+          [sharesAccountProductTemplate]="sharesAccountProductTemplate"
+          [sharesAccountTemplate]="sharesAccountAndTemplate"
+          [sharesAccountTermsForm]="sharesAccountTermsForm"
+          [sharesAccount]="sharesAccount"
+          (submit)="submit()"
+          >
+        </mifosx-shares-account-preview-step>
+      </mat-step>
+    }
 
   </mat-horizontal-stepper>
 

@@ -1,21 +1,41 @@
 <section class="bc-panel">
-<header class="bc-panel-heading"><div><h2>Historical transactions only</h2><p>Archive customer transaction history without posting money movements.</p></div></header>
-<div class="import-card-body">
-<p class="import-guidance">These records do not change balances, general ledger entries, loan repayments, interest or statements of posted transactions. They remain in the separate historical archive below. Importing an opening balance requires the normal posting workflow.</p>
-<button class="bc-button bc-button-secondary" (click)="template()" [disabled]="busy"><mifosx-bancro-icon icon="download"></mifosx-bancro-icon>Download history CSV template</button>
-<p>Use the existing account number, original source reference, date (YYYY-MM-DD), DEBIT or CREDIT, positive amount, currency and description. Maximum 500 rows, 5 MB. References must be unique per account.</p>
-<div class="history-upload"><label for="history-file">Completed history CSV</label><input id="history-file" type="file" accept=".csv" (change)="choose($event)" [disabled]="busy">
-<button class="bc-button bc-button-primary" (click)="validate()" [disabled]="busy || !file">Preview history</button></div>
-<section *ngIf="preview"><h3>{{preview.valid ? 'Ready to archive' : 'Correct these rows'}}</h3>
-<p *ngFor="let issue of preview.errors" class="import-error">Row {{issue.row}}: {{issue.message}}</p>
-<div class="table-scroll"><table><thead><tr><th>Account</th><th>Reference</th><th>Date</th><th>Direction</th><th>Amount</th><th>Currency</th><th>Result</th></tr></thead><tbody><tr *ngFor="let row of preview.rows"><td>{{row.accountNumber}}</td><td>{{row.reference}}</td><td>{{row.date}}</td><td>{{row.direction}}</td><td>{{row.amount | number:'1.2-6'}}</td><td>{{row.currency}}</td><td>{{row.duplicate ? 'Already archived; skip' : 'New historical record'}}</td></tr></tbody></table></div>
-<mat-checkbox *ngIf="preview.valid" [(ngModel)]="confirmed" [disabled]="busy">I confirm these are history-only records and must not affect balances or accounting.</mat-checkbox>
-<div class="file-actions"><button class="bc-button bc-button-primary" (click)="save()" [disabled]="busy || !preview.valid || !confirmed">Save historical records</button></div></section>
-<p class="import-error" role="alert" *ngIf="error">{{error}}</p><p class="import-success" role="status" *ngIf="success">{{success}}</p>
-<mat-progress-bar *ngIf="busy" mode="indeterminate"></mat-progress-bar>
+  <header class="bc-panel-heading"><div><h2>Historical transactions only</h2><p>Archive customer transaction history without posting money movements.</p></div></header>
+  <div class="import-card-body">
+    <p class="import-guidance">These records do not change balances, general ledger entries, loan repayments, interest or statements of posted transactions. They remain in the separate historical archive below. Importing an opening balance requires the normal posting workflow.</p>
+    <button class="bc-button bc-button-secondary" (click)="template()" [disabled]="busy"><mifosx-bancro-icon icon="download"></mifosx-bancro-icon>Download history CSV template</button>
+    <p>Use the existing account number, original source reference, date (YYYY-MM-DD), DEBIT or CREDIT, positive amount, currency and description. Maximum 500 rows, 5 MB. References must be unique per account.</p>
+    <div class="history-upload"><label for="history-file">Completed history CSV</label><input id="history-file" type="file" accept=".csv" (change)="choose($event)" [disabled]="busy">
+    <button class="bc-button bc-button-primary" (click)="validate()" [disabled]="busy || !file">Preview history</button></div>
+    @if (preview) {
+      <section><h3>{{preview.valid ? 'Ready to archive' : 'Correct these rows'}}</h3>
+      @for (issue of preview.errors; track issue) {
+        <p class="import-error">Row {{issue.row}}: {{issue.message}}</p>
+      }
+      <div class="table-scroll"><table><thead><tr><th>Account</th><th>Reference</th><th>Date</th><th>Direction</th><th>Amount</th><th>Currency</th><th>Result</th></tr></thead><tbody>@for (row of preview.rows; track row) {
+      <tr><td>{{row.accountNumber}}</td><td>{{row.reference}}</td><td>{{row.date}}</td><td>{{row.direction}}</td><td>{{row.amount | number:'1.2-6'}}</td><td>{{row.currency}}</td><td>{{row.duplicate ? 'Already archived; skip' : 'New historical record'}}</td></tr>
+    }</tbody></table></div>
+    @if (preview.valid) {
+      <mat-checkbox [(ngModel)]="confirmed" [disabled]="busy">I confirm these are history-only records and must not affect balances or accounting.</mat-checkbox>
+    }
+    <div class="file-actions"><button class="bc-button bc-button-primary" (click)="save()" [disabled]="busy || !preview.valid || !confirmed">Save historical records</button></div></section>
+  }
+  @if (error) {
+    <p class="import-error" role="alert">{{error}}</p>
+    }@if (success) {
+    <p class="import-success" role="status">{{success}}</p>
+  }
+  @if (busy) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
 </div></section>
 <section class="bc-panel"><header class="bc-panel-heading"><h2>Historical archive by account</h2></header><div class="import-card-body">
 <mat-form-field appearance="outline"><mat-label>Account number</mat-label><input matInput [(ngModel)]="accountNumber" (keyup.enter)="load()"></mat-form-field><button class="bc-button bc-button-secondary" (click)="load()" [disabled]="busy || !accountNumber.trim()">View history</button>
-<p *ngIf="searched && !records.length">No archived transactions for this account.</p>
-<div class="table-scroll" *ngIf="records.length"><table><thead><tr><th>Reference</th><th>Date</th><th>Direction</th><th>Amount</th><th>Currency</th><th>Description</th></tr></thead><tbody><tr *ngFor="let row of records"><td>{{row.source_reference}}</td><td>{{row.transaction_date}}</td><td>{{row.direction}}</td><td>{{row.amount | number:'1.2-6'}}</td><td>{{row.currency}}</td><td>{{row.description}}</td></tr></tbody></table></div>
+@if (searched && !records.length) {
+  <p>No archived transactions for this account.</p>
+}
+@if (records.length) {
+  <div class="table-scroll"><table><thead><tr><th>Reference</th><th>Date</th><th>Direction</th><th>Amount</th><th>Currency</th><th>Description</th></tr></thead><tbody>@for (row of records; track row) {
+  <tr><td>{{row.source_reference}}</td><td>{{row.transaction_date}}</td><td>{{row.direction}}</td><td>{{row.amount | number:'1.2-6'}}</td><td>{{row.currency}}</td><td>{{row.description}}</td></tr>
+}</tbody></table></div>
+}
 </div></section>

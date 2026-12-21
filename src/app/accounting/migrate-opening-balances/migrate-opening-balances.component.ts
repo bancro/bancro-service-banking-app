@@ -1,4 +1,13 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, TemplateRef, ElementRef, ViewChild } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  AfterViewInit,
+  TemplateRef,
+  ElementRef,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormArray } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -14,6 +23,8 @@ import { closureDate } from '../closing-entries/closure-date';
   selector: 'mifosx-migrate-opening-balances',
   templateUrl: './migrate-opening-balances.component.html',
   styleUrls: ['./migrate-opening-balances.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit, OnDestroy {
   openingBalancesForm: UntypedFormGroup;

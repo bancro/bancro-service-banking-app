@@ -1,6 +1,6 @@
 <div class="container  bc-transaction-action">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
     <header class="bc-action-heading"><span class="bc-action-icon"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon></span><div><p class="eyebrow">LOANS / ACCOUNT ACTIONS</p><h2>Reject loan</h2><p>Review the details before confirming. Required fields are marked with an asterisk.</p></div></header>
 
 
@@ -10,34 +10,34 @@
 
         <div fxLayout="column">
 
-           <mat-form-field appearance="outline"  (click)="rejectedDatePicker.open()">
+          <mat-form-field appearance="outline"  (click)="rejectedDatePicker.open()">
             <mat-label>Rejected On</mat-label>
             <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="rejectedDatePicker" required
               formControlName="rejectedOnDate">
-            <mat-datepicker-toggle matSuffix [for]="rejectedDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #rejectedDatePicker></mat-datepicker>
-            <mat-error *ngIf="rejectLoanForm.controls.rejectedOnDate.hasError('required')">
-              Rejected Date <strong>is required</strong>
-            </mat-error>
-          </mat-form-field>
+              <mat-datepicker-toggle matSuffix [for]="rejectedDatePicker"></mat-datepicker-toggle>
+              <mat-datepicker #rejectedDatePicker></mat-datepicker>
+              @if (rejectLoanForm.controls.rejectedOnDate.hasError('required')) {<mat-error>
+                  Rejected Date <strong>is required</strong>
+                </mat-error>}
+            </mat-form-field>
 
-           <mat-form-field appearance="outline" >
-            <mat-label>Note</mat-label>
-            <textarea matInput formControlName="note" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
-          </mat-form-field>
+            <mat-form-field appearance="outline" >
+              <mat-label>Note</mat-label>
+              <textarea matInput formControlName="note" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
+            </mat-form-field>
 
-        </div>
+          </div>
 
-        <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-          <button type="button" mat-flat-button [routerLink]="['../../general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-          <button mat-flat-button color="primary" [disabled]="!rejectLoanForm.valid"
-            *mifosxHasPermission="'REJECT_LOAN'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
-        </mat-card-actions>
+          <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
+            <button type="button" mat-flat-button [routerLink]="['../../general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+            <button mat-flat-button color="primary" [disabled]="!rejectLoanForm.valid"
+              *mifosxHasPermission="'REJECT_LOAN'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
+            </mat-card-actions>
 
-      </mat-card-content>
+          </mat-card-content>
 
-    </form>
+        </form>
 
-  </mat-card>
+      </mat-card>
 
-</div>
+    </div>

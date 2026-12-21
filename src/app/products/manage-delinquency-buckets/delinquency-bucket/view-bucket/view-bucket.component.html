@@ -7,58 +7,58 @@
     </div>
     <a class="bc-button bc-button-secondary" [routerLink]="['../']"
       ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</a
-    >
-  </header>
-  <div class="bc-config-container m-b-20" fxLayout="row" fxLayout.lt-md="column" fxLayoutAlign="end" fxLayoutGap="2%">
-    <button
-      class="bc-button bc-button-primary"
-      [routerLink]="['edit']"
-      *mifosxHasPermission="'UPDATE_DELINQUENCY_BUCKET'"
-    >
-      <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
-      Edit
-    </button>
-    <button
-      class="bc-button bc-button-danger"
-      (click)="deleteDelinquencyBucket()"
-      *mifosxHasPermission="'DELETE_DELINQUENCY_BUCKET'"
-    >
-      <mifosx-bancro-icon icon="trash" class="m-r-10"></mifosx-bancro-icon>
-      Delete
-    </button>
-  </div>
+      >
+    </header>
+    <div class="bc-config-container m-b-20" fxLayout="row" fxLayout.lt-md="column" fxLayoutAlign="end" fxLayoutGap="2%">
+      <button
+        class="bc-button bc-button-primary"
+        [routerLink]="['edit']"
+        *mifosxHasPermission="'UPDATE_DELINQUENCY_BUCKET'"
+        >
+        <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
+        Edit
+      </button>
+      <button
+        class="bc-button bc-button-danger"
+        (click)="deleteDelinquencyBucket()"
+        *mifosxHasPermission="'DELETE_DELINQUENCY_BUCKET'"
+        >
+        <mifosx-bancro-icon icon="trash" class="m-r-10"></mifosx-bancro-icon>
+        Delete
+      </button>
+    </div>
 
-  <div class="bc-config-container">
-    <mat-card class="shadow-none bc-config-card">
-      <mat-card-content>
-        <div fxLayout="row wrap" class="content">
-          <div fxFlex="50%" class="mat-body-strong">Name</div>
+    <div class="bc-config-container">
+      <mat-card appearance="outlined" class="shadow-none bc-config-card">
+        <mat-card-content>
+          <div fxLayout="row wrap" class="content">
+            <div fxFlex="50%" class="mat-body-strong">Name</div>
 
-          <div fxFlex="50%">
-            {{ delinquencyBucketData.name }}
+            <div fxFlex="50%">
+              {{ delinquencyBucketData.name }}
+            </div>
+
+            <div fxFlex="50%" class="mat-body-strong">Classification Name</div>
+
+            <div fxFlex="25%" class="mat-body-strong">Days From</div>
+
+            <div fxFlex="25%" class="mat-body-strong">Days Till</div>
           </div>
 
-          <div fxFlex="50%" class="mat-body-strong">Classification Name</div>
-
-          <div fxFlex="25%" class="mat-body-strong">Days From</div>
-
-          <div fxFlex="25%" class="mat-body-strong">Days Till</div>
-        </div>
-
-        <div fxLayout="row wrap" class="content" *ngFor="let range of delinquencyBucketData.ranges">
-          <div fxFlex="50%">
-            {{ range.classification }}
-          </div>
-
-          <div fxFlex="25%">
-            {{ range.minimumAgeDays }}
-          </div>
-
-          <div fxFlex="25%">
-            {{ range.maximumAgeDays }}
-          </div>
-        </div>
-      </mat-card-content>
-    </mat-card>
-  </div>
-</section>
+          @for (range of delinquencyBucketData.ranges; track range) {
+            <div fxLayout="row wrap" class="content">
+              <div fxFlex="50%">
+                {{ range.classification }}
+              </div>
+              <div fxFlex="25%">
+                {{ range.minimumAgeDays }}
+              </div>
+              <div fxFlex="25%">
+                {{ range.maximumAgeDays }}
+              </div>
+            </div>
+          }
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </section>

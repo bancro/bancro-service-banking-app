@@ -1,6 +1,6 @@
 <div class="container  bc-transaction-action">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
     <header class="bc-action-heading"><span class="bc-action-icon"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon></span><div><p class="eyebrow">LOANS / ACCOUNT ACTIONS</p><h2>Write off</h2><p>Review the details before confirming. Required fields are marked with an asterisk.</p></div></header>
 
 
@@ -10,39 +10,39 @@
 
         <div fxLayout="column">
 
-           <mat-form-field appearance="outline"  (click)="writeOffDatePicker.open()">
+          <mat-form-field appearance="outline"  (click)="writeOffDatePicker.open()">
             <mat-label>Write off on</mat-label>
             <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="writeOffDatePicker" required
               formControlName="transactionDate">
-            <mat-datepicker-toggle matSuffix [for]="writeOffDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #writeOffDatePicker></mat-datepicker>
-            <mat-error *ngIf="writeOffForm.controls.transactionDate.hasError('required')">
-              Write Off Date <strong>is required</strong>
-            </mat-error>
-          </mat-form-field>
+              <mat-datepicker-toggle matSuffix [for]="writeOffDatePicker"></mat-datepicker-toggle>
+              <mat-datepicker #writeOffDatePicker></mat-datepicker>
+              @if (writeOffForm.controls.transactionDate.hasError('required')) {<mat-error>
+                  Write Off Date <strong>is required</strong>
+                </mat-error>}
+            </mat-form-field>
 
-           <mat-form-field appearance="outline" >
-            <mat-label>Amount</mat-label>
-            <input mifosxAmount matInput formControlName="amount">
-          </mat-form-field>
+            <mat-form-field appearance="outline" >
+              <mat-label>Amount</mat-label>
+              <input mifosxAmount matInput formControlName="amount">
+            </mat-form-field>
 
-           <mat-form-field appearance="outline" >
-            <mat-label>Note</mat-label>
-            <textarea matInput formControlName="note" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
-          </mat-form-field>
+            <mat-form-field appearance="outline" >
+              <mat-label>Note</mat-label>
+              <textarea matInput formControlName="note" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
+            </mat-form-field>
 
-        </div>
+          </div>
 
-      </form>
+        </form>
 
-      <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-flat-button [routerLink]="['../../general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-        <button mat-flat-button color="primary" (click)="submit()"
-          *mifosxHasPermission="'WRITEOFF_LOAN'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
-      </mat-card-actions>
+        <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
+          <button type="button" mat-flat-button [routerLink]="['../../general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+          <button mat-flat-button color="primary" (click)="submit()"
+            *mifosxHasPermission="'WRITEOFF_LOAN'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
+          </mat-card-actions>
 
-    </mat-card-content>
+        </mat-card-content>
 
-  </mat-card>
+      </mat-card>
 
-</div>
+    </div>

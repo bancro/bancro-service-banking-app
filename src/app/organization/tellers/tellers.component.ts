@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -6,6 +6,8 @@ import { takeUntil } from 'rxjs/operators';
   selector: 'mifosx-tellers',
   templateUrl: './tellers.component.html',
   styleUrls: ['./tellers.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class TellersComponent implements OnInit, OnDestroy {
   rows: any[] = [];

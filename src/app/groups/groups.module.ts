@@ -36,12 +36,7 @@ import { GroupTransferClientsComponent } from './groups-view/group-actions/group
  * All components related to Groups should be declared here.
  */
 @NgModule({
-  imports: [
-    SharedModule,
-    PipesModule,
-    DirectivesModule,
-    GroupsRoutingModule
-  ],
+  imports: [SharedModule, PipesModule, DirectivesModule, GroupsRoutingModule],
   declarations: [
     GroupsComponent,
     GroupsViewComponent,
@@ -63,8 +58,8 @@ import { GroupTransferClientsComponent } from './groups-view/group-actions/group
     ManageGroupMembersComponent,
     EditGroupMeetingComponent,
     EditGroupMeetingScheduleComponent,
-    GroupTransferClientsComponent
+    GroupTransferClientsComponent,
   ],
-  providers: [ ]
+  providers: [],
 })
-export class GroupsModule { }
+export class GroupsModule {}

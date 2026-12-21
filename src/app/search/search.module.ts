@@ -14,10 +14,6 @@ import { PipesModule } from 'app/pipes/pipes.module';
  */
 @NgModule({
   declarations: [SearchPageComponent],
-  imports: [
-    SharedModule,
-    PipesModule,
-    SearchRoutingModule
-  ]
+  imports: [SharedModule, PipesModule, SearchRoutingModule],
 })
-export class SearchModule { }
+export class SearchModule {}

@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
@@ -10,10 +10,11 @@ import { AccountsFilterPipe } from '../../pipes/accounts-filter.pipe';
 @Component({
   selector: 'mifosx-share-account-table',
   templateUrl: './share-account-table.component.html',
-  styleUrls: ['./share-account-table.component.scss']
+  styleUrls: ['./share-account-table.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ShareAccountTableComponent implements OnInit {
-
   /** Columns to be displayed in the share accounts table. */
   displayedColumns: string[] = ['accountNo', 'productName', 'totalApprovedShares', 'Status'];
   /** Show closed share accounts */
@@ -31,7 +32,12 @@ export class ShareAccountTableComponent implements OnInit {
   /** Share Account Setter */
   @Input() set shareAccountData(data: any) {
     this.accountData = data;
-    const filteredAccountData = this.accountsFilterPipe.transform(data, 'share', this.showClosed ? 'closed' : 'open', 'isShare');
+    const filteredAccountData = this.accountsFilterPipe.transform(
+      data,
+      'share',
+      this.showClosed ? 'closed' : 'open',
+      'isShare',
+    );
     this.dataSource = new MatTableDataSource(filteredAccountData);
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
@@ -40,7 +46,7 @@ export class ShareAccountTableComponent implements OnInit {
   /**
    * @param {AccountsFilterPipe} accountsFilterPipe Accounts Filter Pipe.
    */
-  constructor(private accountsFilterPipe: AccountsFilterPipe) { }
+  constructor(private accountsFilterPipe: AccountsFilterPipe) {}
 
   /**
    * Filters data in users table based on passed value.
@@ -50,18 +56,21 @@ export class ShareAccountTableComponent implements OnInit {
     this.dataSource.filter = filterValue.trim().toLowerCase();
   }
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   /**
    * Toggles the share status
    */
   toggleClosed() {
     this.showClosed = !this.showClosed;
-    const filteredAccountData = this.accountsFilterPipe.transform(this.accountData, 'share', this.showClosed ? 'closed' : 'open', 'isShare');
+    const filteredAccountData = this.accountsFilterPipe.transform(
+      this.accountData,
+      'share',
+      this.showClosed ? 'closed' : 'open',
+      'isShare',
+    );
     this.dataSource = new MatTableDataSource(filteredAccountData);
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
   }
-
 }

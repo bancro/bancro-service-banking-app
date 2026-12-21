@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { CommonModule } from '@angular/common';
 import { OverlayModule, OverlayContainer } from '@angular/cdk/overlay';
@@ -10,6 +10,8 @@ import { GlAccountSelectComponent } from './gl-account-select.component';
 @Component({
   template:
     '<mifosx-gl-account-select label="Debit account" [required]="true" [accounts]="accounts" [locked]="locked" [formControl]="control"></mifosx-gl-account-select>',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 class HostComponent {
   control = new FormControl(null, Validators.required);

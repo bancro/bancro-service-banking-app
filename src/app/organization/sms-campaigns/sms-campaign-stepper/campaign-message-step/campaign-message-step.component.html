@@ -1,6 +1,6 @@
 <div fxLayout="column">
 
-   <mat-form-field appearance="outline"  fxFlex="98%">
+  <mat-form-field appearance="outline"  fxFlex="98%">
     <mat-label>Campaign Message</mat-label>
     <textarea matInput [formControl]="message"></textarea>
   </mat-form-field>
@@ -8,10 +8,12 @@
   <h3 fxFlex="98%" class="mat-h3">Template Parameters</h3>
 
   <div fxLayout="row wrap" fxLayout.xs="column" fxLayoutAlign="center">
-    <button mat-stroked-button color="primary" class="parameter"
-      *ngFor="let label of parameterLabels" (click)="addText(label)"><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon> 
-      {{ label }}
-    </button>
+    @for (label of parameterLabels; track label) {
+      <button mat-stroked-button color="primary" class="parameter"
+        (click)="addText(label)"><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>
+        {{ label }}
+      </button>
+    }
   </div>
 
   <div fxLayout="row" class="margin-t" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="2%">

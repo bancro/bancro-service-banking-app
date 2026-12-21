@@ -1,5 +1,5 @@
 <div class="container bc-transaction-action">
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
     <header class="bc-action-heading"><span class="bc-action-icon"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon></span><div><p class="eyebrow">FIXED DEPOSITS / ACCOUNT ACTIONS</p><h2>Close</h2><p>Review the details before confirming. Required fields are marked with an asterisk.</p></div></header>
 
     <form [formGroup]="closeOnMaturityAccountForm" (ngSubmit)="submit()">
@@ -14,71 +14,78 @@
               [matDatepicker]="closedOnDatePicker"
               required
               formControlName="closedOnDate"
-            />
-            <mat-datepicker-toggle matSuffix [for]="closedOnDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #closedOnDatePicker></mat-datepicker>
-            <mat-error *ngIf="closeOnMaturityAccountForm.controls.closedOnDate.hasError('required')">
-              Closed On Date is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
+              />
+              <mat-datepicker-toggle matSuffix [for]="closedOnDatePicker"></mat-datepicker-toggle>
+              <mat-datepicker #closedOnDatePicker></mat-datepicker>
+              @if (closeOnMaturityAccountForm.controls.closedOnDate.hasError('required')) {<mat-error>
+                  Closed On Date is <strong>required</strong>
+                </mat-error>}
+            </mat-form-field>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Maturity Amount</mat-label>
-            <input mifosxAmount type="number" matInput formControlName="maturityAmount" />
-          </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Maturity Amount</mat-label>
+              <input mifosxAmount type="number" matInput formControlName="maturityAmount" />
+            </mat-form-field>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Action</mat-label>
-            <mat-select required formControlName="onAccountClosureId">
-              <mat-option *ngFor="let closureOption of onAccountClosureOptions" [value]="closureOption.id">
-                {{ closureOption.value }}
-              </mat-option>
-            </mat-select>
-            <mat-error *ngIf="closeOnMaturityAccountForm.controls.onAccountClosureId.hasError('required')">
-              Account action is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Action</mat-label>
+              <mat-select required formControlName="onAccountClosureId">
+                @for (closureOption of onAccountClosureOptions; track closureOption) {
+                  <mat-option [value]="closureOption.id">
+                    {{ closureOption.value }}
+                  </mat-option>
+                }
+              </mat-select>
+              @if (closeOnMaturityAccountForm.controls.onAccountClosureId.hasError('required')) {<mat-error>
+                  Account action is <strong>required</strong>
+                </mat-error>}
+            </mat-form-field>
 
-          <div *ngIf="closeOnMaturityAccountForm.contains('toSavingsAccountId')" class="bc-account-field">
-            <mifosx-account-select
-              [required]="closeOnMaturityAccountForm.value.onAccountClosureId === 200"
-              formControlName="toSavingsAccountId"
+            @if (closeOnMaturityAccountForm.contains('toSavingsAccountId')) {
+              <div class="bc-account-field">
+                <mifosx-account-select
+                  [required]="closeOnMaturityAccountForm.value.onAccountClosureId === 200"
+                  formControlName="toSavingsAccountId"
               label="{{
                 closeOnMaturityAccountForm.value.onAccountClosureId === 400
                   ? 'Interest payout account'
                   : 'Transfer to savings'
               }}"
-            >
-              <mifosx-account-option
-                *ngFor="let account of savingsAccountsData"
-                [value]="account.id"
-                [code]="account.accountNo"
-              >
-                {{ account.accountNo }}
-              </mifosx-account-option>
-            </mifosx-account-select>
+                  >
+                  @for (account of savingsAccountsData; track account) {
+                    <mifosx-account-option
+                      [value]="account.id"
+                      [code]="account.accountNo"
+                      >
+                      {{ account.accountNo }}
+                    </mifosx-account-option>
+                  }
+                </mifosx-account-select>
+              </div>
+            }
+
+            @if (closeOnMaturityAccountForm.contains('transferDescription')) {
+              <mat-form-field appearance="outline">
+                <mat-label>Transfer Description</mat-label>
+                <input matInput formControlName="transferDescription" />
+              </mat-form-field>
+            }
+
+            <mat-form-field appearance="outline">
+              <mat-label>Note</mat-label>
+              <textarea matInput formControlName="note" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
+            </mat-form-field>
           </div>
+        </mat-card-content>
 
-          <mat-form-field appearance="outline" *ngIf="closeOnMaturityAccountForm.contains('transferDescription')">
-            <mat-label>Transfer Description</mat-label>
-            <input matInput formControlName="transferDescription" />
-          </mat-form-field>
-
-          <mat-form-field appearance="outline">
-            <mat-label>Note</mat-label>
-            <textarea matInput formControlName="note" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
-          </mat-form-field>
-        </div>
-      </mat-card-content>
-
-      <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-flat-button [routerLink]="['../../']">
-          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel
-        </button>
-        <button mat-flat-button color="warn" [disabled]="!closeOnMaturityAccountForm.valid">
-          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Confirm
-        </button>
-      </mat-card-actions>
-    </form>
-  </mat-card>
-</div>
+        <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
+          <button type="button" mat-flat-button [routerLink]="['../../']">
+            <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel
+          </button>
+          <button mat-flat-button color="warn" [disabled]="!closeOnMaturityAccountForm.valid">
+            <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Confirm
+          </button>
+        </mat-card-actions>
+      </form>
+    </mat-card>
+  </div>

@@ -18,20 +18,24 @@ const routes: Routes = [
       children: [
         {
           path: 'individual-collection-sheet',
-          data: { title: extract('Individual Collection Sheet'), breadcrumb: 'Individual Collection Sheet', routeParamBreadcrumb: false },
+          data: {
+            title: extract('Individual Collection Sheet'),
+            breadcrumb: 'Individual Collection Sheet',
+            routeParamBreadcrumb: false,
+          },
           component: IndividualCollectionSheetComponent,
           resolve: {
-            officesData: OfficesResolver
-          }
+            officesData: OfficesResolver,
+          },
         },
-      ]
-    }
-  ])
+      ],
+    },
+  ]),
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
   providers: [],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class CollectionsRoutingModule { }
+export class CollectionsRoutingModule {}

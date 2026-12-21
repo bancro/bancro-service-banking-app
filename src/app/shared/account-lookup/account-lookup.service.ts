@@ -25,10 +25,22 @@ export interface AccountSearchPage {
 @Injectable({ providedIn: 'root' })
 export class AccountLookupService {
   constructor(private http: HttpClient) {}
-  search(query: string, offset: number, teller: boolean, referenceOnly: boolean = false): Observable<AccountSearchPage> {
-    return this.http.get<AccountSearchPage>(referenceOnly ? '/bancro/accounts/references' : teller ? '/bancro/teller/accounts/search' : '/bancro/accounts/search', {
-      params: new HttpParams().set('query', query).set('offset', offset.toString()).set('limit', '5'),
-      context: new HttpContext().set(BANCRO_INLINE_ERRORS, true),
-    });
+  search(
+    query: string,
+    offset: number,
+    teller: boolean,
+    referenceOnly: boolean = false,
+  ): Observable<AccountSearchPage> {
+    return this.http.get<AccountSearchPage>(
+      referenceOnly
+        ? '/bancro/accounts/references'
+        : teller
+        ? '/bancro/teller/accounts/search'
+        : '/bancro/accounts/search',
+      {
+        params: new HttpParams().set('query', query).set('offset', offset.toString()).set('limit', '5'),
+        context: new HttpContext().set(BANCRO_INLINE_ERRORS, true),
+      },
+    );
   }
 }

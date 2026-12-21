@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ViewFixedDepositProductComponent } from './view-fixed-deposit-product.component';
 
@@ -8,9 +8,8 @@ describe('ViewFixedDepositProductComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ViewFixedDepositProductComponent ]
-    })
-    .compileComponents();
+      declarations: [ViewFixedDepositProductComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

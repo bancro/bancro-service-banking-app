@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
@@ -11,10 +11,11 @@ import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'mifosx-charges-overview',
   templateUrl: './charges-overview.component.html',
-  styleUrls: ['./charges-overview.component.scss']
+  styleUrls: ['./charges-overview.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ChargesOverviewComponent implements OnInit {
-
   /** Columns to be displayed in charge overview table. */
   displayedColumns: string[] = ['name', 'dueAsOf', 'due', 'paid', 'waived', 'outstanding'];
   /** Data source for charge overview table. */
@@ -30,10 +31,12 @@ export class ChargesOverviewComponent implements OnInit {
    * @param {ActivatedRoute} route Activated Route.
    * @param {MatDialog} dialog Dialog reference.
    */
-  constructor(private route: ActivatedRoute,
-              public dialog: MatDialog) {
-      this.route.data.subscribe((data: { clientChargesData: any }) => {
-        this.chargeOverviewData = data.clientChargesData;
+  constructor(
+    private route: ActivatedRoute,
+    public dialog: MatDialog,
+  ) {
+    this.route.data.subscribe((data: { clientChargesData: any }) => {
+      this.chargeOverviewData = data.clientChargesData;
     });
   }
 
@@ -48,5 +51,4 @@ export class ChargesOverviewComponent implements OnInit {
     this.dataSource = new MatTableDataSource(this.chargeOverviewData.pageItems);
     this.dataSource.paginator = this.paginator;
   }
-
 }

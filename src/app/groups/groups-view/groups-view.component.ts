@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -16,10 +16,11 @@ import { GroupsService } from '../groups.service';
 @Component({
   selector: 'mifosx-groups-view',
   templateUrl: './groups-view.component.html',
-  styleUrls: ['./groups-view.component.scss']
+  styleUrls: ['./groups-view.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class GroupsViewComponent {
-
   /** Group view data */
   groupViewData: any;
   /** Group datatables data */
@@ -32,11 +33,13 @@ export class GroupsViewComponent {
    * @param {Router} router Router
    * @param {MatDialog} dialog Dialog
    */
-  constructor(private route: ActivatedRoute,
-              private groupsService: GroupsService,
-              private router: Router,
-              public dialog: MatDialog) {
-    this.route.data.subscribe((data: { groupViewData: any, groupDatatables: any }) => {
+  constructor(
+    private route: ActivatedRoute,
+    private groupsService: GroupsService,
+    private router: Router,
+    public dialog: MatDialog,
+  ) {
+    this.route.data.subscribe((data: { groupViewData: any; groupDatatables: any }) => {
       this.groupViewData = data.groupViewData;
       this.groupDatatables = data.groupDatatables;
     });
@@ -79,7 +82,7 @@ export class GroupsViewComponent {
   get editMeeting() {
     if (this.groupViewData.collectionMeetingCalendar) {
       const entityType = this.groupViewData.collectionMeetingCalendar.entityType.value;
-      if (entityType === 'GROUPS' && this.groupViewData.hierarchy === '.' + this.groupViewData.id + '.' ) {
+      if (entityType === 'GROUPS' && this.groupViewData.hierarchy === '.' + this.groupViewData.id + '.') {
         return true;
       }
     }
@@ -92,8 +95,7 @@ export class GroupsViewComponent {
    */
   reload() {
     const url: string = this.router.url;
-    this.router.navigateByUrl(`/groups`, {skipLocationChange: true})
-      .then(() => this.router.navigate([url]));
+    this.router.navigateByUrl(`/groups`, { skipLocationChange: true }).then(() => this.router.navigate([url]));
   }
 
   /**
@@ -103,7 +105,8 @@ export class GroupsViewComponent {
     const unAssignStaffDialogRef = this.dialog.open(UnassignStaffDialogComponent);
     unAssignStaffDialogRef.afterClosed().subscribe((response: { confirm: any }) => {
       if (response.confirm) {
-        this.groupsService.executeGroupCommand(this.groupViewData.id, 'unassignStaff', { staffId: this.groupViewData.staffId })
+        this.groupsService
+          .executeGroupCommand(this.groupViewData.id, 'unassignStaff', { staffId: this.groupViewData.staffId })
           .subscribe(() => {
             this.reload();
           });
@@ -116,7 +119,7 @@ export class GroupsViewComponent {
    */
   private deleteGroup() {
     const deleteGroupDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `group with id: ${this.groupViewData.id}` }
+      data: { deleteContext: `group with id: ${this.groupViewData.id}` },
     });
     deleteGroupDialogRef.afterClosed().subscribe((response: any) => {
       if (response.delete) {
@@ -126,5 +129,4 @@ export class GroupsViewComponent {
       }
     });
   }
-
 }

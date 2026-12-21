@@ -6,10 +6,10 @@ import {
   DraftRestoreError,
   firstDraftValue,
   requireCurrentProduct,
-  restoreApplicationForm
+  restoreApplicationForm,
 } from 'app/shared/application-drafts/application-draft-forms';
 /** Angular Imports */
-import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 
 /** Custom Components */
@@ -28,7 +28,9 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-create-shares-account',
   templateUrl: './create-shares-account.component.html',
-  styleUrls: ['./create-shares-account.component.scss']
+  styleUrls: ['./create-shares-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreateSharesAccountComponent {
   @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
@@ -43,32 +45,39 @@ export class CreateSharesAccountComponent {
   sharesAccountProductTemplate: any;
 
   /** Shares Account Details Step */
-  @ViewChild(SharesAccountDetailsStepComponent, { static: true }) sharesAccountDetailsStep: SharesAccountDetailsStepComponent;
+  @ViewChild(SharesAccountDetailsStepComponent, { static: true })
+  sharesAccountDetailsStep: SharesAccountDetailsStepComponent;
   /** Shares Account Terms Step */
   @ViewChild(SharesAccountTermsStepComponent, { static: true }) sharesAccountTermsStep: SharesAccountTermsStepComponent;
   /** Shares Account Charges Step */
-  @ViewChild(SharesAccountChargesStepComponent, { static: true }) sharesAccountChargesStep: SharesAccountChargesStepComponent;
+  @ViewChild(SharesAccountChargesStepComponent, { static: true })
+  sharesAccountChargesStep: SharesAccountChargesStepComponent;
   captureDraft = (): { step: number; state: any } => ({
     step: this.draftStepper.selectedIndex,
     state: {
       details: this.sharesAccountDetailsForm.getRawValue(),
       terms: {
-        values: this.sharesAccountTermsForm.getRawValue()
+        values: this.sharesAccountTermsForm.getRawValue(),
       },
       charges: this.sharesAccountChargesStep.chargesDataSource,
       collateral: [],
       disbursements: [],
-      datatables: {}
-    }
+      datatables: {},
+    },
   })
   restoreDraft = async (saved: any) => {
     const state = saved.state;
     requireCurrentProduct(this.sharesAccountDetailsStep.productData, state.details.productId);
     const product: any = state.details.productId
-      ? await firstDraftValue(this.sharesService.getSharesAccountTemplate(String(this.draftScope.entityId), state.details.productId))
+      ? await firstDraftValue(
+          this.sharesService.getSharesAccountTemplate(String(this.draftScope.entityId), state.details.productId),
+        )
       : null;
     const savingsId = state.terms.values?.savingsAccountId;
-    if (savingsId && !product?.clientSavingsAccounts?.some((account: any) => Number(account.id) === Number(savingsId))) {
+    if (
+      savingsId &&
+      !product?.clientSavingsAccounts?.some((account: any) => Number(account.id) === Number(savingsId))
+    ) {
       throw new DraftRestoreError('Savings account: the saved account is no longer eligible for this share product.');
     }
 
@@ -101,7 +110,7 @@ export class CreateSharesAccountComponent {
     private dateUtils: Dates,
     private sharesService: SharesService,
     private settingsService: SettingsService,
-    private changeDetector: ChangeDetectorRef
+    private changeDetector: ChangeDetectorRef,
   ) {
     this.route.data.subscribe((data: { sharesAccountTemplate: any }) => {
       this.sharesAccountTemplate = data.sharesAccountTemplate;
@@ -136,7 +145,7 @@ export class CreateSharesAccountComponent {
     return {
       ...this.sharesAccountDetailsStep.sharesAccountDetails,
       ...this.sharesAccountTermsStep.sharesAccountTerms,
-      ...this.sharesAccountChargesStep.sharesAccountCharges
+      ...this.sharesAccountChargesStep.sharesAccountCharges,
     };
   }
   private finishDraftSubmission(response: any, navigate: () => void) {
@@ -178,7 +187,7 @@ export class CreateSharesAccountComponent {
       submittedDate: this.dateUtils.formatDate(this.sharesAccount.submittedDate, dateFormat),
       unitPrice: this.sharesAccountTermsForm.get('unitPrice').value,
       dateFormat,
-      locale
+      locale,
     };
     this.isSubmitting = true;
     this.sharesService
@@ -186,10 +195,12 @@ export class CreateSharesAccountComponent {
       .pipe(
         finalize(() => {
           this.isSubmitting = false;
-        })
+        }),
       )
       .subscribe((response: any) => {
-        this.finishDraftSubmission(response, () => this.router.navigate(['../', response.resourceId], { relativeTo: this.route }));
+        this.finishDraftSubmission(response, () =>
+          this.router.navigate(['../', response.resourceId], { relativeTo: this.route }),
+        );
       });
   }
 }

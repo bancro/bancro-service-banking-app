@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PageEvent } from '@angular/material/paginator';
 import { combineLatest, Subscription } from 'rxjs';
@@ -7,6 +7,8 @@ import { combineLatest, Subscription } from 'rxjs';
   selector: 'mifosx-reports',
   templateUrl: './reports.component.html',
   styleUrls: ['./reports.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ReportsComponent implements OnInit, OnDestroy {
   reports: any[] = [];

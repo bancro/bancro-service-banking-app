@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnChanges, Input } from '@angular/core';
+import { Component, OnChanges, Input, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder } from '@angular/forms';
 
 /**
@@ -8,10 +8,11 @@ import { UntypedFormGroup, UntypedFormBuilder } from '@angular/forms';
 @Component({
   selector: 'mifosx-fixed-deposit-account-currency-step',
   templateUrl: './fixed-deposit-account-currency-step.component.html',
-  styleUrls: ['./fixed-deposit-account-currency-step.component.scss']
+  styleUrls: ['./fixed-deposit-account-currency-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FixedDepositAccountCurrencyStepComponent implements OnChanges {
-
   /** Fixed deposits account template */
   @Input() fixedDepositsAccountTemplate: any;
   /** Fixed deposits account and product template */
@@ -32,9 +33,9 @@ export class FixedDepositAccountCurrencyStepComponent implements OnChanges {
   ngOnChanges() {
     if (this.fixedDepositsAccountProductTemplate) {
       this.fixedDepositAccountCurrencyForm.patchValue({
-        'currencyCode': this.fixedDepositsAccountProductTemplate.currency.code,
-        'decimalPlaces': this.fixedDepositsAccountProductTemplate.currency.decimalPlaces,
-        'currencyMultiple': this.fixedDepositsAccountProductTemplate.currency.inMultiplesOf
+        currencyCode: this.fixedDepositsAccountProductTemplate.currency.code,
+        decimalPlaces: this.fixedDepositsAccountProductTemplate.currency.decimalPlaces,
+        currencyMultiple: this.fixedDepositsAccountProductTemplate.currency.inMultiplesOf,
       });
     }
   }
@@ -44,10 +45,9 @@ export class FixedDepositAccountCurrencyStepComponent implements OnChanges {
    */
   createFixedDepositAccountCurrencyForm() {
     this.fixedDepositAccountCurrencyForm = this.formBuilder.group({
-      'currencyCode': [{ value: '', disabled: true}],
-      'decimalPlaces': [{ value: '', disabled: true }],
-      'currencyMultiple': [{ value: '', disabled: true }]
+      currencyCode: [{ value: '', disabled: true }],
+      decimalPlaces: [{ value: '', disabled: true }],
+      currencyMultiple: [{ value: '', disabled: true }],
     });
   }
-
 }

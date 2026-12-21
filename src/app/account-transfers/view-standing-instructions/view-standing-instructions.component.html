@@ -1,18 +1,18 @@
 <div class="bc-page">
-<header class="bc-page-header"><div><p class="eyebrow">ACCOUNTS / STANDING INSTRUCTIONS</p><h1>Instruction details<span>.</span></h1><p>Review the source, beneficiary and recurring transfer schedule.</p></div></header>
-<div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column" class="instruction-actions m-b-20">
-  <button mat-raised-button color="primary" [routerLink]="['../', 'edit']">
-    <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
-   {{"labels.buttons.Edit" | translate}}
-  </button>
-  <button mat-raised-button color="primary" [routerLink]="['../', 'list-account-transactions']" *mifosxHasPermission="'READ_ACCOUNTTRANSFER'"><mifosx-bancro-icon icon="exchange-alt"></mifosx-bancro-icon>
+  <header class="bc-page-header"><div><p class="eyebrow">ACCOUNTS / STANDING INSTRUCTIONS</p><h1>Instruction details<span>.</span></h1><p>Review the source, beneficiary and recurring transfer schedule.</p></div></header>
+  <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column" class="instruction-actions m-b-20">
+    <button mat-raised-button color="primary" [routerLink]="['../', 'edit']">
+      <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
+      {{"labels.buttons.Edit" | translate}}
+    </button>
+    <button mat-raised-button color="primary" [routerLink]="['../', 'list-account-transactions']" *mifosxHasPermission="'READ_ACCOUNTTRANSFER'"><mifosx-bancro-icon icon="exchange-alt"></mifosx-bancro-icon>
     {{ "labels.buttons.View Transactions History" | translate}}
   </button>
 </div>
 
 <div class="instruction-details">
 
-  <mat-card class="shadow-none bc-panel">
+  <mat-card appearance="outlined" class="shadow-none bc-panel">
 
     <mat-card-content>
 
@@ -55,8 +55,12 @@
         <div fxFlexFill>
           <span fxFlex="40%">{{"labels.inputs.Destination"| translate}}:</span>
           <span fxFlex="60%">
-            <span *ngIf="allowclientedit"> {{ "labels.inputs.Within Bank"| translate}} </span>
-            <span *ngIf="!allowclientedit"> {{ "labels.inputs.Own Account"| translate}} </span>
+            @if (allowclientedit) {
+              <span> {{ "labels.inputs.Within Bank"| translate}} </span>
+            }
+            @if (!allowclientedit) {
+              <span> {{ "labels.inputs.Own Account"| translate}} </span>
+            }
           </span>
         </div>
 

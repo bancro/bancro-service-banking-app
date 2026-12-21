@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -14,10 +14,11 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-activate-client',
   templateUrl: './activate-client.component.html',
-  styleUrls: ['./activate-client.component.scss']
+  styleUrls: ['./activate-client.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ActivateClientComponent implements OnInit {
-
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum date allowed. */
@@ -35,12 +36,14 @@ export class ActivateClientComponent implements OnInit {
    * @param {Router} router Router
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private clientsService: ClientsService,
-              private dateUtils: Dates,
-              private route: ActivatedRoute,
-              private router: Router,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private clientsService: ClientsService,
+    private dateUtils: Dates,
+    private route: ActivatedRoute,
+    private router: Router,
+    private settingsService: SettingsService,
+  ) {
     this.clientId = this.route.parent.snapshot.params['clientId'];
   }
 
@@ -57,7 +60,7 @@ export class ActivateClientComponent implements OnInit {
    */
   createActivateClientForm() {
     this.activateClientForm = this.formBuilder.group({
-      'activationDate': ['', Validators.required]
+      activationDate: ['', Validators.required],
     });
   }
 
@@ -76,11 +79,10 @@ export class ActivateClientComponent implements OnInit {
     const data = {
       ...activateClientFormData,
       dateFormat,
-      locale
+      locale,
     };
     this.clientsService.executeClientCommand(this.clientId, 'activate', data).subscribe(() => {
       this.router.navigate(['../../'], { relativeTo: this.route });
     });
   }
-
 }

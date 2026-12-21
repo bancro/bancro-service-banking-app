@@ -1,10 +1,16 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 
-@Component({ selector: 'mifosx-users', templateUrl: './users.component.html', styleUrls: ['./users.component.scss'] })
+@Component({
+  selector: 'mifosx-users',
+  templateUrl: './users.component.html',
+  styleUrls: ['./users.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
+})
 export class UsersComponent implements OnInit {
   displayedColumns = ['name', 'username', 'email', 'officeName', 'staffName', 'open'];
   dataSource = new MatTableDataSource<any>([]);

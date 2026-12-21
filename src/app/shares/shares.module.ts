@@ -35,12 +35,7 @@ import { RejectShareDialogComponent } from './shares-account-actions/reject-shar
  * All components related to Shares functions should be declared here.
  */
 @NgModule({
-  imports: [
-    SharedModule,
-    PipesModule,
-    DirectivesModule,
-    SharesRoutingModule
-  ],
+  imports: [SharedModule, PipesModule, DirectivesModule, SharesRoutingModule],
   declarations: [
     SharesAccountViewComponent,
     TransactionsTabComponent,
@@ -63,8 +58,8 @@ import { RejectShareDialogComponent } from './shares-account-actions/reject-shar
     ApproveSharesComponent,
     ApproveShareDialogComponent,
     RejectSharesComponent,
-    RejectShareDialogComponent
+    RejectShareDialogComponent,
   ],
-  providers: [ ]
+  providers: [],
 })
-export class SharesModule { }
+export class SharesModule {}

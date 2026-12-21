@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { SettingsService } from 'app/settings/settings.service';
 
@@ -17,6 +17,8 @@ import { catchError, switchMap, takeUntil, tap } from 'rxjs/operators';
   selector: 'mifosx-fixed-deposit-account-details-step',
   templateUrl: './fixed-deposit-account-details-step.component.html',
   styleUrls: ['./fixed-deposit-account-details-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FixedDepositAccountDetailsStepComponent implements OnInit, OnDestroy {
   /** Fixed Deposits Account Template */
@@ -153,13 +155,24 @@ export class FixedDepositAccountDetailsStepComponent implements OnInit, OnDestro
 
   /** Validate a saved funding choice before replacing any current form values. */
   async draftFundingAccounts(product: any, saved: any): Promise<any[]> {
-    const response: any = await firstDraftValue(this.clientsService.getClientAccountData(this.fixedDepositsAccountTemplate.clientId));
-    const accounts = (response.savingsAccounts || []).filter((account: any) =>
-      account.status?.active && account.depositType?.id === 100);
-    if (saved.fundingSavingsAccountId && (!product || !accounts.some((account: any) =>
-      Number(account.id) === Number(saved.fundingSavingsAccountId) &&
-      this.resolveCurrencyCode(account) === this.resolveCurrencyCode(product)))) {
-      throw new DraftRestoreError('Funding account: the saved account is no longer active or does not match the product currency.');
+    const response: any = await firstDraftValue(
+      this.clientsService.getClientAccountData(this.fixedDepositsAccountTemplate.clientId),
+    );
+    const accounts = (response.savingsAccounts || []).filter(
+      (account: any) => account.status?.active && account.depositType?.id === 100,
+    );
+    if (
+      saved.fundingSavingsAccountId &&
+      (!product ||
+        !accounts.some(
+          (account: any) =>
+            Number(account.id) === Number(saved.fundingSavingsAccountId) &&
+            this.resolveCurrencyCode(account) === this.resolveCurrencyCode(product),
+        ))
+    ) {
+      throw new DraftRestoreError(
+        'Funding account: the saved account is no longer active or does not match the product currency.',
+      );
     }
     return accounts;
   }

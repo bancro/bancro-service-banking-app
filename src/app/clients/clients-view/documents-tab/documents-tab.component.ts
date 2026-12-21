@@ -1,5 +1,5 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
-import { Component, OnInit, OnDestroy, TemplateRef, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { ActivatedRoute } from '@angular/router';
@@ -13,6 +13,8 @@ import { DeleteDialogComponent } from '../../../shared/delete-dialog/delete-dial
   selector: 'mifosx-documents-tab',
   templateUrl: './documents-tab.component.html',
   styleUrls: ['./documents-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class DocumentsTabComponent implements OnInit, OnDestroy {
   @ViewChild('uploadEditor') uploadEditor: TemplateRef<unknown>;
@@ -191,7 +193,8 @@ export class DocumentsTabComponent implements OnInit, OnDestroy {
         this.busy = false;
         this.dialogRef.disableClose = false;
         this.uncertain = !error.status || error.status >= 500;
-        this.uploadError = formErrorMessage(error, 'Customers / Documents / Save document') + ' Your file and entries are retained.';
+        this.uploadError =
+          formErrorMessage(error, 'Customers / Documents / Save document') + ' Your file and entries are retained.';
       },
     });
   }

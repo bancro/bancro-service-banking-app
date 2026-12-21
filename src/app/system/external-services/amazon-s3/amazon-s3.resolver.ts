@@ -1,6 +1,5 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,8 +11,7 @@ import { SystemService } from '../../system.service';
  * Amazon S3 Configuration data resolver.
  */
 @Injectable()
-export class AmazonS3ConfigurationResolver implements Resolve<Object> {
-
+export class AmazonS3ConfigurationResolver {
   /**
    * @param {SystemService} systemService System service.
    */
@@ -26,5 +24,4 @@ export class AmazonS3ConfigurationResolver implements Resolve<Object> {
   resolve(): Observable<any> {
     return this.systemService.getExternalConfiguration('S3');
   }
-
 }

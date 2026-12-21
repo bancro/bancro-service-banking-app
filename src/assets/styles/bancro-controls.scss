@@ -107,7 +107,7 @@
   flex: 0 0 18px;
   width: 18px;
   height: 18px;
-  border: 2px solid currentColor;
+  border: 2px solid currentcolor;
   border-right-color: transparent;
   border-radius: 50%;
   box-sizing: border-box;
@@ -138,18 +138,18 @@
   color: #fff;
 }
 
-.bancro-loan-action-menu.mat-menu-panel {
+.bancro-loan-action-menu.mat-mdc-menu-panel {
   min-width: 250px;
   max-width: min(320px, calc(100vw - 32px));
   border: 1px solid var(--bancro-line);
   border-radius: 14px;
 }
 
-.bancro-loan-action-menu .mat-menu-content {
+.bancro-loan-action-menu .mat-mdc-menu-content {
   padding: 8px;
 }
 
-.bancro-loan-action-menu .mat-menu-item {
+.bancro-loan-action-menu .mat-mdc-menu-item {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -159,7 +159,7 @@
   font-size: 13px;
 }
 
-.bancro-loan-action-menu .mat-menu-item fa-icon {
+.bancro-loan-action-menu .mat-mdc-menu-item fa-icon {
   display: inline-flex;
   justify-content: center;
   flex: 0 0 24px;
@@ -169,7 +169,7 @@
   font-size: 15px;
 }
 
-.bancro-loan-action-menu .mat-menu-item:hover,
+.bancro-loan-action-menu .mat-mdc-menu-item:hover,
 .bancro-loan-action-menu .mat-menu-item:focus {
   background: var(--bancro-brand-soft);
 }

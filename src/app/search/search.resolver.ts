@@ -1,6 +1,6 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,8 +12,7 @@ import { SearchService } from './search.service';
  * Search Results data resolver.
  */
 @Injectable()
-export class SearchResolver implements Resolve<Object> {
-
+export class SearchResolver {
   /**
    * @param {SearchService} searchService Notifications service.
    */
@@ -29,5 +28,4 @@ export class SearchResolver implements Resolve<Object> {
     const resource = route.queryParams['resource'];
     return this.searchService.getSearchResults(query, resource);
   }
-
 }

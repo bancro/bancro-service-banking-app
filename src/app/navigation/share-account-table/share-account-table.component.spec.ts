@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ShareAccountTableComponent } from './share-account-table.component';
 
@@ -8,9 +8,8 @@ describe('ShareAccountTableComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ShareAccountTableComponent ]
-    })
-    .compileComponents();
+      declarations: [ShareAccountTableComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

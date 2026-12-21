@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AmountInputDirective } from './amount-input.directive';
@@ -9,6 +9,8 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 @Component({
   template:
     '<mat-form-field><input matInput mifosxAmount type="number" [formControl]="amount" required></mat-form-field>',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 class MaterialHostComponent {
   amount = new FormControl(1234567.89, [Validators.required, Validators.min(0)]);
@@ -47,6 +49,8 @@ describe('Grouped monetary input in existing form fields', () => {
 @Component({
   template:
     '<input type="number" mifosxAmount [formControl]="amount"><input type="text" mifosxAmount [formControl]="textAmount"><input type="number" [formControl]="accountId">',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 class HostComponent {
   amount = new FormControl(0, [Validators.required, Validators.min(0)]);

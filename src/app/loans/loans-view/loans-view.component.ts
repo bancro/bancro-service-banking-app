@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
@@ -18,10 +18,11 @@ import { LoanStatus } from '../models/loan-status.model';
 @Component({
   selector: 'mifosx-loans-view',
   templateUrl: './loans-view.component.html',
-  styleUrls: ['./loans-view.component.scss']
+  styleUrls: ['./loans-view.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LoansViewComponent implements OnInit {
-
   /** Loan Details Data */
   loanDetailsData: any;
   /** Loan Datatables */
@@ -46,16 +47,21 @@ export class LoansViewComponent implements OnInit {
   recovering = false;
   actionError = '';
 
-  constructor(private route: ActivatedRoute,
-              private router: Router,
-              public loansService: LoansService,
-              public dialog: MatDialog, private snackBar: MatSnackBar) {
-    this.route.data.subscribe((data: { loanDetailsData: any, loanDatatables: any, loanArrearsDelinquencyConfig: any}) => {
-      this.loanDetailsData = data.loanDetailsData;
-      this.loanDatatables = data.loanDatatables;
-      this.loanDisplayArrearsDelinquency = data.loanArrearsDelinquencyConfig.value || 0;
-      this.loanStatus = this.loanDetailsData.status;
-    });
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    public loansService: LoansService,
+    public dialog: MatDialog,
+    private snackBar: MatSnackBar,
+  ) {
+    this.route.data.subscribe(
+      (data: { loanDetailsData: any; loanDatatables: any; loanArrearsDelinquencyConfig: any }) => {
+        this.loanDetailsData = data.loanDetailsData;
+        this.loanDatatables = data.loanDatatables;
+        this.loanDisplayArrearsDelinquency = data.loanArrearsDelinquencyConfig.value || 0;
+        this.loanStatus = this.loanDetailsData.status;
+      },
+    );
     this.loanId = this.route.snapshot.params['loanId'];
     this.clientId = this.loanDetailsData.clientId;
   }
@@ -87,49 +93,45 @@ export class LoansViewComponent implements OnInit {
     this.buttonConfig = new LoansAccountButtonConfiguration(this.status);
 
     if (this.status === 'Submitted and pending approval') {
-
       this.buttonConfig.addOption({
-        name: (this.loanDetailsData.loanOfficerName ? 'Change Loan Officer' : 'Assign Loan Officer'),
+        name: this.loanDetailsData.loanOfficerName ? 'Change Loan Officer' : 'Assign Loan Officer',
         icon: 'user-tie',
-        taskPermissionName: 'DISBURSE_LOAN'
+        taskPermissionName: 'DISBURSE_LOAN',
       });
 
       if (this.loanDetailsData.isVariableInstallmentsAllowed) {
         this.buttonConfig.addOption({
           name: 'Edit Repayment Schedule',
           icon: 'edit',
-          taskPermissionName: 'ADJUST_REPAYMENT_SCHEDULE'
+          taskPermissionName: 'ADJUST_REPAYMENT_SCHEDULE',
         });
       }
-
     } else if (this.status === 'Approved') {
-
       this.buttonConfig.addButton({
-        name: (this.loanDetailsData.loanOfficerName ? 'Change Loan Officer' : 'Assign Loan Officer'),
+        name: this.loanDetailsData.loanOfficerName ? 'Change Loan Officer' : 'Assign Loan Officer',
         icon: 'user-tie',
-        taskPermissionName: 'DISBURSE_LOAN'
+        taskPermissionName: 'DISBURSE_LOAN',
       });
-
     } else if (this.status === 'Active') {
       if (this.loanDetailsData.canDisburse || this.loanDetailsData.multiDisburseLoan) {
         this.buttonConfig.addButton({
           name: 'Disburse',
           icon: 'arrow-right',
-          taskPermissionName: 'DISBURSE_LOAN'
+          taskPermissionName: 'DISBURSE_LOAN',
         });
       }
       if (this.loanDetailsData.canDisburse) {
         this.buttonConfig.addButton({
           name: 'Disburse to Savings',
           icon: 'piggy-bank',
-          taskPermissionName: 'DISBURSETOSAVINGS_LOAN'
+          taskPermissionName: 'DISBURSETOSAVINGS_LOAN',
         });
       }
       if (this.loanDetailsData.multiDisburseLoan && this.disburseTransactionNo > 1) {
         this.buttonConfig.addButton({
           name: 'Undo Last Disbursal',
           icon: 'undo',
-          taskPermissionName: 'DISBURSALLASTUNDO_LOAN'
+          taskPermissionName: 'DISBURSALLASTUNDO_LOAN',
         });
       }
       // loan officer not assigned to loan, below logic
@@ -138,7 +140,7 @@ export class LoansViewComponent implements OnInit {
         this.buttonConfig.addButton({
           name: 'Assign Loan Officer',
           icon: 'user-tie',
-          taskPermissionName: 'UPDATELOANOFFICER_LOAN'
+          taskPermissionName: 'UPDATELOANOFFICER_LOAN',
         });
       }
 
@@ -146,7 +148,7 @@ export class LoansViewComponent implements OnInit {
         this.buttonConfig.addButton({
           name: 'Prepay Loan',
           icon: 'coins',
-          taskPermissionName: 'REPAYMENT_LOAN'
+          taskPermissionName: 'REPAYMENT_LOAN',
         });
       }
 
@@ -155,10 +157,9 @@ export class LoansViewComponent implements OnInit {
         this.buttonConfig.addButton({
           name: 'Charge-Off',
           icon: 'coins',
-          taskPermissionName: 'CHARGEOFF_LOAN'
+          taskPermissionName: 'CHARGEOFF_LOAN',
         });
       }
-
     }
   }
 
@@ -171,11 +172,14 @@ export class LoansViewComponent implements OnInit {
         this.deleteLoanAccount();
         break;
       case 'Modify Application':
-        this.router.navigate(['edit-loans-account'], { relativeTo: this.route});
+        this.router.navigate(['edit-loans-account'], { relativeTo: this.route });
         break;
       case 'Transfer Funds':
         const queryParams: any = { loanId: this.loanId, accountType: 'fromloans' };
-        this.router.navigate(['transfer-funds/make-account-transfer'], { relativeTo: this.route, queryParams: queryParams });
+        this.router.navigate(['transfer-funds/make-account-transfer'], {
+          relativeTo: this.route,
+          queryParams: queryParams,
+        });
         break;
       default:
         this.router.navigate(['actions', button], { relativeTo: this.route });
@@ -187,9 +191,15 @@ export class LoansViewComponent implements OnInit {
    * Recover from guarantor action
    */
   private recoverFromGuarantor() {
-    if (this.recovering) { return; }
+    if (this.recovering) {
+      return;
+    }
     const recoverFromGuarantorDialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      data: { heading: 'Recover from Guarantor', dialogContext: 'Are you sure you want recover from Guarantor', type: 'Mild' }
+      data: {
+        heading: 'Recover from Guarantor',
+        dialogContext: 'Are you sure you want recover from Guarantor',
+        type: 'Mild',
+      },
     });
     recoverFromGuarantorDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.confirm && !this.recovering) {
@@ -198,13 +208,20 @@ export class LoansViewComponent implements OnInit {
         this.loansService.loanActionButtons(this.loanId, 'recoverGuarantees').subscribe({
           next: (result: any) => {
             this.recovering = false;
-            this.snackBar.open(result?.resourceId && !result?.rollbackTransaction ? 'Guarantor recovery completed. Review the loan transactions.' : 'Guarantor recovery submitted for approval.', 'Close', { duration: 6000 });
+            this.snackBar.open(
+              result?.resourceId && !result?.rollbackTransaction
+                ? 'Guarantor recovery completed. Review the loan transactions.'
+                : 'Guarantor recovery submitted for approval.',
+              'Close',
+              { duration: 6000 },
+            );
             this.reload();
           },
           error: () => {
             this.recovering = false;
-            this.actionError = 'Loans / Recover from guarantor: Recovery could not be completed. Check the loan status, outstanding balance and available guarantor funds before trying again.';
-          }
+            this.actionError =
+              'Loans / Recover from guarantor: Recovery could not be completed. Check the loan status, outstanding balance and available guarantor funds before trying again.';
+          },
         });
       }
     });
@@ -222,7 +239,7 @@ export class LoansViewComponent implements OnInit {
    */
   private deleteLoanAccount() {
     const deleteGuarantorDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `with loan id: ${this.loanId}` }
+      data: { deleteContext: `with loan id: ${this.loanId}` },
     });
     deleteGuarantorDialogRef.afterClosed().subscribe((response: any) => {
       if (response.delete) {
@@ -240,8 +257,8 @@ export class LoansViewComponent implements OnInit {
   private reload() {
     const clientId = this.clientId;
     const url: string = this.router.url;
-    this.router.navigateByUrl(`/clients/${clientId}/loans-accounts`, { skipLocationChange: true })
+    this.router
+      .navigateByUrl(`/clients/${clientId}/loans-accounts`, { skipLocationChange: true })
       .then(() => this.router.navigate([url]));
   }
-
 }

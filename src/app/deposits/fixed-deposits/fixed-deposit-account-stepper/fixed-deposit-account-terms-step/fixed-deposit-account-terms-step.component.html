@@ -9,77 +9,93 @@
         [max]="maxDepositAmount"
         step="any"
         required
-      />
-      <small *ngIf="minDepositAmount !== null">Minimum: {{ minDepositAmount | number: '1.2-2' }}</small>
-      <small *ngIf="maxDepositAmount !== null">Maximum: {{ maxDepositAmount | number: '1.2-2' }}</small>
-      <small
-        class="fd-error"
-        *ngIf="
+        />
+        @if (minDepositAmount !== null) {
+          <small>Minimum: {{ minDepositAmount | number: '1.2-2' }}</small>
+        }
+        @if (maxDepositAmount !== null) {
+          <small>Maximum: {{ maxDepositAmount | number: '1.2-2' }}</small>
+        }
+        @if (
           fixedDepositAccountTermsForm.get('depositAmount').touched &&
           fixedDepositAccountTermsForm.get('depositAmount').invalid
-        "
-        >Enter a positive amount within the product limits.</small
-      >
-    </label>
-    <label
-      >Deposit period *
-      <input type="number" min="1" step="1" formControlName="depositPeriod" required />
-      <small
-        class="fd-error"
-        *ngIf="
+          ) {
+          <small
+            class="fd-error"
+            >Enter a positive amount within the product limits.</small
+            >
+        }
+      </label>
+      <label
+        >Deposit period *
+        <input type="number" min="1" step="1" formControlName="depositPeriod" required />
+        @if (
           fixedDepositAccountTermsForm.get('depositPeriod').touched &&
           fixedDepositAccountTermsForm.get('depositPeriod').invalid
-        "
-        >Enter a whole number of at least 1.</small
-      >
-    </label>
-    <label
-      >Period unit *
-      <select formControlName="depositPeriodFrequencyId" required>
-        <option value="">Choose a period unit</option>
-        <option *ngFor="let option of periodFrequencyTypeData" [ngValue]="option.id">{{ option.value }}</option>
-      </select>
-    </label>
-    <label
-      >Interest compounding period *<select formControlName="interestCompoundingPeriodType" required>
-        <option value="">Choose an option</option>
-        <option *ngFor="let option of interestCompoundingPeriodTypeData" [ngValue]="option.id">
-          {{ option.value }}
-        </option>
-      </select></label
-    >
-    <label
-      >Interest posting period *<select formControlName="interestPostingPeriodType" required>
-        <option value="">Choose an option</option>
-        <option *ngFor="let option of interestPostingPeriodTypeData" [ngValue]="option.id">{{ option.value }}</option>
-      </select></label
-    >
-    <label
-      >Interest calculation *<select formControlName="interestCalculationType" required>
-        <option value="">Choose an option</option>
-        <option *ngFor="let option of interestCalculationTypeData" [ngValue]="option.id">{{ option.value }}</option>
-      </select></label
-    >
-    <label
-      >Days in year *<select formControlName="interestCalculationDaysInYearType" required>
-        <option value="">Choose an option</option>
-        <option *ngFor="let option of interestCalculationDaysInYearTypeData" [ngValue]="option.id">
-          {{ option.value }}
-        </option>
-      </select></label
-    >
-  </div>
-  <div class="fd-form-actions">
-    <button type="button" class="fd-button" matStepperPrevious>
-      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Previous
-    </button>
-    <button
-      type="button"
-      class="fd-button fd-button-primary"
-      matStepperNext
-      [disabled]="fixedDepositAccountTermsForm.invalid"
-    >
-      Next<mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>
-    </button>
-  </div>
-</form>
+          ) {
+          <small
+            class="fd-error"
+            >Enter a whole number of at least 1.</small
+            >
+          }
+        </label>
+        <label
+          >Period unit *
+          <select formControlName="depositPeriodFrequencyId" required>
+            <option value="">Choose a period unit</option>
+            @for (option of periodFrequencyTypeData; track option) {
+              <option [ngValue]="option.id">{{ option.value }}</option>
+            }
+          </select>
+        </label>
+        <label
+          >Interest compounding period *<select formControlName="interestCompoundingPeriodType" required>
+          <option value="">Choose an option</option>
+          @for (option of interestCompoundingPeriodTypeData; track option) {
+            <option [ngValue]="option.id">
+              {{ option.value }}
+            </option>
+          }
+        </select></label
+        >
+        <label
+          >Interest posting period *<select formControlName="interestPostingPeriodType" required>
+          <option value="">Choose an option</option>
+          @for (option of interestPostingPeriodTypeData; track option) {
+            <option [ngValue]="option.id">{{ option.value }}</option>
+          }
+        </select></label
+        >
+        <label
+          >Interest calculation *<select formControlName="interestCalculationType" required>
+          <option value="">Choose an option</option>
+          @for (option of interestCalculationTypeData; track option) {
+            <option [ngValue]="option.id">{{ option.value }}</option>
+          }
+        </select></label
+        >
+        <label
+          >Days in year *<select formControlName="interestCalculationDaysInYearType" required>
+          <option value="">Choose an option</option>
+          @for (option of interestCalculationDaysInYearTypeData; track option) {
+            <option [ngValue]="option.id">
+              {{ option.value }}
+            </option>
+          }
+        </select></label
+        >
+      </div>
+      <div class="fd-form-actions">
+        <button type="button" class="fd-button" matStepperPrevious>
+          <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Previous
+        </button>
+        <button
+          type="button"
+          class="fd-button fd-button-primary"
+          matStepperNext
+          [disabled]="fixedDepositAccountTermsForm.invalid"
+          >
+          Next<mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>
+        </button>
+      </div>
+    </form>

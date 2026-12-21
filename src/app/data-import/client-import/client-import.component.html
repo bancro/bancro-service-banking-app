@@ -7,256 +7,302 @@
     </div>
     <a class="bc-button bc-button-secondary" routerLink="/data-import"
       ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>All imports</a
-    >
-  </header>
-  <ol class="steps" aria-label="Import workflow">
-    <li><b>1</b>Build template</li>
-    <li><b>2</b>Validate workbook</li>
-    <li><b>3</b>Independent approval</li>
-    <li><b>4</b>Process and reconcile</li>
-  </ol>
-  <p class="notice">
-    New customers remain pending. This workflow does not activate customers or move money. Each client and its custom
-    forms are saved together.
-  </p>
-  <p class="error" role="alert" *ngIf="error">{{ error }}</p>
-  <p class="success" role="status" *ngIf="success">{{ success }}</p>
-  <p role="status" *ngIf="busy">Working… Your saved progress is retained.</p>
-  <div class="setup-grid">
-    <section class="panel">
-      <h2><span class="dot"></span>Build your template</h2>
-      <div class="fields">
-        <label
-          >Office<select [(ngModel)]="officeId" [disabled]="busy">
+      >
+    </header>
+    <ol class="steps" aria-label="Import workflow">
+      <li><b>1</b>Build template</li>
+      <li><b>2</b>Validate workbook</li>
+      <li><b>3</b>Independent approval</li>
+      <li><b>4</b>Process and reconcile</li>
+    </ol>
+    <p class="notice">
+      New customers remain pending. This workflow does not activate customers or move money. Each client and its custom
+      forms are saved together.
+    </p>
+    @if (error) {
+      <p class="error" role="alert">{{ error }}</p>
+    }
+    @if (success) {
+      <p class="success" role="status">{{ success }}</p>
+    }
+    @if (busy) {
+      <p role="status">Working… Your saved progress is retained.</p>
+    }
+    <div class="setup-grid">
+      <section class="panel">
+        <h2><span class="dot"></span>Build your template</h2>
+        <div class="fields">
+          <label
+            >Office<select [(ngModel)]="officeId" [disabled]="busy">
             <option value="">Choose an office</option>
-            <option *ngFor="let office of offices" [value]="office.id">{{ office.name }}</option>
+            @for (office of offices; track office) {
+              <option [value]="office.id">{{ office.name }}</option>
+            }
           </select></label
-        ><label
+          ><label
           >Customer type<select [(ngModel)]="legalForm" (ngModelChange)="typeChanged()" [disabled]="busy">
-            <option value="1">Individual</option>
-            <option value="2">Company / entity</option>
-          </select></label
+          <option value="1">Individual</option>
+          <option value="2">Company / entity</option>
+        </select></label
         >
       </div>
       <label class="search-label"
         >Search custom forms<input
-          [(ngModel)]="filter"
-          placeholder="Find a configured client datatable"
-          [disabled]="busy"
+        [(ngModel)]="filter"
+        placeholder="Find a configured client datatable"
+        [disabled]="busy"
       /></label>
       <div class="form-options">
-        <label *ngFor="let form of forms"
-          ><input
+        @for (form of forms; track form) {
+          <label
+            ><input
             type="checkbox"
             [checked]="selected.includes(form.name)"
             (change)="toggle(form.name, $any($event.target).checked)"
             [disabled]="busy || (!selected.includes(form.name) && selected.length >= 20)"
-          /><span
+            /><span
             >{{ form.name }}<small>{{ form.subtype || "All customer types" }}</small></span
-          ></label
-        >
-        <p *ngIf="!forms.length">No matching custom forms available to your role.</p>
-      </div>
-      <p class="muted">
-        {{ selected.length }} forms selected · Required fields and configured choices are included in the workbook.
-      </p>
-      <button class="bc-button bc-button-primary" (click)="download()" [disabled]="busy || !officeId">
-        <mifosx-bancro-icon icon="download"></mifosx-bancro-icon>Download template
-      </button>
-    </section>
-    <section class="panel">
-      <h2><span class="dot"></span>Validate before importing</h2>
-      <p>
-        Use the same import reference across the Clients sheet and its custom-form sheets. Existing customers are linked
-        by client number.
-      </p>
-      <label class="upload-box"
-        ><mifosx-bancro-icon icon="upload"></mifosx-bancro-icon
-        ><strong>{{ file?.name || "Choose a completed workbook" }}</strong
-        ><span>XLSX · Up to 500 clients · Maximum 5 MB</span
-        ><input type="file" accept=".xlsx" (change)="choose($event)" [disabled]="busy"
-      /></label>
-      <p class="muted">
-        Validation checks the current form configuration. No client records are written until a different checker
-        approves and processes the batch.
-      </p>
-      <div class="actions">
-        <button class="bc-button bc-button-secondary" (click)="validate()" [disabled]="busy || !file">
-          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Validate workbook</button
-        ><button class="bc-button bc-button-primary" (click)="save()" [disabled]="busy || !preview?.valid">
-          <mifosx-bancro-icon icon="save"></mifosx-bancro-icon>Save batch
+            ></label
+            >
+          }
+          @if (!forms.length) {
+            <p>No matching custom forms available to your role.</p>
+          }
+        </div>
+        <p class="muted">
+          {{ selected.length }} forms selected · Required fields and configured choices are included in the workbook.
+        </p>
+        <button class="bc-button bc-button-primary" (click)="download()" [disabled]="busy || !officeId">
+          <mifosx-bancro-icon icon="download"></mifosx-bancro-icon>Download template
         </button>
-      </div>
-    </section>
-  </div>
-  <section class="panel" *ngIf="preview">
-    <h2><span class="dot"></span>Validation results</h2>
-    <p>
-      {{ preview.totalClients }} clients · {{ preview.newClients }} new · {{ preview.existingClients }} existing ·
-      {{ preview.errors.length }} issues
-    </p>
-    <p class="success" *ngIf="preview.valid">
-      Workbook validation passed. Save the batch to review and request approval.
-    </p>
-    <div class="table-scroll" *ngIf="preview.errors.length">
-      <table>
-        <thead>
-          <tr>
-            <th>Sheet</th>
-            <th>Row</th>
-            <th>Field</th>
-            <th>Correction</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let issue of preview.errors">
-            <td>{{ issue.sheet }}</td>
-            <td>{{ issue.row }}</td>
-            <td>{{ issue.field }}</td>
-            <td>{{ issue.message }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-  <section class="panel" *ngIf="batch">
-    <div class="panel-heading">
-      <h2><span class="dot"></span>Review batch</h2>
-      <span class="badge">{{ batch.status }}</span>
-    </div>
-    <p class="muted">{{ batch.id }} · {{ completed }} completed · {{ pending }} pending</p>
-    <p *ngIf="batch.note">Review note: {{ batch.note }}</p>
-    <div class="table-scroll">
-      <table>
-        <thead>
-          <tr>
-            <th>Reference</th>
-            <th>Customer / details</th>
-            <th>Status</th>
-            <th>Client ID</th>
-            <th>Result</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let row of batch.rows">
-            <td>{{ row.import_reference }}</td>
-            <td>
-              <details>
-                <summary>
-                  {{ customerName(row) }}
-                  · Review values
-                </summary>
-                <dl class="review-fields">
-                  <ng-container *ngFor="let field of reviewFields(row.payload)"
-                    ><dt>{{ field.label }}</dt>
-                    <dd>{{ field.value }}</dd></ng-container
-                  >
-                </dl>
-                <section class="custom-entry" *ngFor="let entry of row.payload.datatables; let index = index">
-                  <strong>{{ entry.registeredTableName }} · Entry {{ index + 1 }}</strong>
-                  <dl class="review-fields">
-                    <ng-container *ngFor="let field of reviewFields(entry.data)"
-                      ><dt>{{ field.label }}</dt>
-                      <dd>{{ field.value }}</dd></ng-container
-                    >
-                  </dl>
-                </section>
-                <section class="custom-entry" *ngFor="let address of row.payload.address; let index = index">
-                  <strong>Address {{ index + 1 }}</strong>
-                  <dl class="review-fields">
-                    <ng-container *ngFor="let field of reviewFields(address)"><dt>{{ field.label }}</dt><dd>{{ field.value }}</dd></ng-container>
-                  </dl>
-                </section>
-              </details>
-            </td>
-            <td>{{ row.status }}</td>
-            <td>{{ row.client_id || "—" }}</td>
-            <td>{{ row.error || "—" }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="review-controls">
-      <button class="bc-button bc-button-secondary" (click)="exportResults()">
-        <mifosx-bancro-icon icon="download"></mifosx-bancro-icon>Download results
-      </button>
-      <button
-        *ngIf="batch.status === 'DRAFT' && isMaker"
-        class="bc-button bc-button-primary"
-        (click)="action('submit')"
-        [disabled]="busy"
-      >
-        <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>Submit for approval</button
-      ><ng-container *ngIf="batch.status === 'PENDING_APPROVAL' && !isMaker"
-        ><label>Review note<textarea [(ngModel)]="note" maxlength="1000" [disabled]="busy"></textarea></label>
+      </section>
+      <section class="panel">
+        <h2><span class="dot"></span>Validate before importing</h2>
+        <p>
+          Use the same import reference across the Clients sheet and its custom-form sheets. Existing customers are linked
+          by client number.
+        </p>
+        <label class="upload-box"
+          ><mifosx-bancro-icon icon="upload"></mifosx-bancro-icon
+          ><strong>{{ file?.name || "Choose a completed workbook" }}</strong
+          ><span>XLSX · Up to 500 clients · Maximum 5 MB</span
+          ><input type="file" accept=".xlsx" (change)="choose($event)" [disabled]="busy"
+        /></label>
+        <p class="muted">
+          Validation checks the current form configuration. No client records are written until a different checker
+          approves and processes the batch.
+        </p>
         <div class="actions">
-          <button class="bc-button bc-button-secondary" (click)="action('reject')" [disabled]="busy || !note.trim()">
-            <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Reject batch</button
-          ><button class="bc-button bc-button-primary" (click)="action('approve')" [disabled]="busy">
-            <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Approve reviewed batch
+          <button class="bc-button bc-button-secondary" (click)="validate()" [disabled]="busy || !file">
+            <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Validate workbook</button
+            ><button class="bc-button bc-button-primary" (click)="save()" [disabled]="busy || !preview?.valid">
+            <mifosx-bancro-icon icon="save"></mifosx-bancro-icon>Save batch
           </button>
-        </div></ng-container
-      >
-      <p class="notice" *ngIf="batch.status === 'PENDING_APPROVAL' && isMaker">
-        Another authorised checker must review this batch. You cannot approve your own import.
-      </p>
-      <button
-        class="bc-button bc-button-primary"
-        *ngIf="isChecker && pending && ['APPROVED', 'PROCESSING', 'PARTIAL'].includes(batch.status)"
-        (click)="process()"
-        [disabled]="busy || processing"
-      >
-        <mifosx-bancro-icon icon="play"></mifosx-bancro-icon>Process approved batch
-      </button>
-      <button *ngIf="processing" class="bc-button bc-button-secondary" (click)="pause()">
-        <mifosx-bancro-icon icon="pause"></mifosx-bancro-icon>Pause after this group
-      </button>
-      <p class="muted" *ngIf="processing">
-        Processing 10 clients at a time. Keep this page open to continue automatically; saved results can be resumed
-        after reconnecting.
-      </p>
-      <p class="muted" *ngIf="batch.status === 'PARTIAL'">
-        Completed rows are retained. Correct only failed clients in a new workbook and obtain a new approval.
-      </p>
+        </div>
+      </section>
     </div>
-  </section>
-  <section class="panel">
-    <div class="panel-heading">
-      <h2><span class="dot"></span>Saved batches and approvals</h2>
-      <button class="bc-button bc-button-secondary" (click)="refresh()" [disabled]="busy">
-        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
-      </button>
-    </div>
-    <div class="table-scroll">
-      <table>
-        <thead>
-          <tr>
-            <th>Batch</th>
-            <th>Office</th>
-            <th>Created</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let item of batches">
-            <td>{{ item.id }}</td>
-            <td>{{ item.office_id }}</td>
-            <td>{{ item.created_at | date: "medium" }}</td>
-            <td>
-              <span class="badge">{{ item.status }}</span>
-            </td>
-            <td>
-              <button class="bc-button bc-button-quiet" (click)="open(item.id)" [disabled]="busy">
-                <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>Review
+    @if (preview) {
+      <section class="panel">
+        <h2><span class="dot"></span>Validation results</h2>
+        <p>
+          {{ preview.totalClients }} clients · {{ preview.newClients }} new · {{ preview.existingClients }} existing ·
+          {{ preview.errors.length }} issues
+        </p>
+        @if (preview.valid) {
+          <p class="success">
+            Workbook validation passed. Save the batch to review and request approval.
+          </p>
+        }
+        @if (preview.errors.length) {
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Sheet</th>
+                  <th>Row</th>
+                  <th>Field</th>
+                  <th>Correction</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (issue of preview.errors; track issue) {
+                  <tr>
+                    <td>{{ issue.sheet }}</td>
+                    <td>{{ issue.row }}</td>
+                    <td>{{ issue.field }}</td>
+                    <td>{{ issue.message }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+    @if (batch) {
+      <section class="panel">
+        <div class="panel-heading">
+          <h2><span class="dot"></span>Review batch</h2>
+          <span class="badge">{{ batch.status }}</span>
+        </div>
+        <p class="muted">{{ batch.id }} · {{ completed }} completed · {{ pending }} pending</p>
+        @if (batch.note) {
+          <p>Review note: {{ batch.note }}</p>
+        }
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Reference</th>
+                <th>Customer / details</th>
+                <th>Status</th>
+                <th>Client ID</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of batch.rows; track row) {
+                <tr>
+                  <td>{{ row.import_reference }}</td>
+                  <td>
+                    <details>
+                      <summary>
+                        {{ customerName(row) }}
+                        · Review values
+                      </summary>
+                      <dl class="review-fields">
+                        @for (field of reviewFields(row.payload); track field) {
+                          <dt>{{ field.label }}</dt>
+                          <dd>{{ field.value }}</dd>
+                        }
+                      </dl>
+                      @for (entry of row.payload.datatables; track entry; let index = $index) {
+                        <section class="custom-entry">
+                          <strong>{{ entry.registeredTableName }} · Entry {{ index + 1 }}</strong>
+                          <dl class="review-fields">
+                            @for (field of reviewFields(entry.data); track field) {
+                              <dt>{{ field.label }}</dt>
+                              <dd>{{ field.value }}</dd>
+                            }
+                          </dl>
+                        </section>
+                      }
+                      @for (address of row.payload.address; track address; let index = $index) {
+                        <section class="custom-entry">
+                          <strong>Address {{ index + 1 }}</strong>
+                          <dl class="review-fields">
+                            @for (field of reviewFields(address); track field) {
+                              <dt>{{ field.label }}</dt><dd>{{ field.value }}</dd>
+                            }
+                          </dl>
+                        </section>
+                      }
+                    </details>
+                  </td>
+                  <td>{{ row.status }}</td>
+                  <td>{{ row.client_id || "—" }}</td>
+                  <td>{{ row.error || "—" }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="review-controls">
+          <button class="bc-button bc-button-secondary" (click)="exportResults()">
+            <mifosx-bancro-icon icon="download"></mifosx-bancro-icon>Download results
+          </button>
+          @if (batch.status === 'DRAFT' && isMaker) {
+            <button
+              class="bc-button bc-button-primary"
+              (click)="action('submit')"
+              [disabled]="busy"
+              >
+              <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>Submit for approval</button
+              >
+              }@if (batch.status === 'PENDING_APPROVAL' && !isMaker) {
+              <label>Review note<textarea [(ngModel)]="note" maxlength="1000" [disabled]="busy"></textarea></label>
+              <div class="actions">
+                <button class="bc-button bc-button-secondary" (click)="action('reject')" [disabled]="busy || !note.trim()">
+                  <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Reject batch</button
+                  ><button class="bc-button bc-button-primary" (click)="action('approve')" [disabled]="busy">
+                  <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Approve reviewed batch
+                </button>
+              </div>
+            }
+            @if (batch.status === 'PENDING_APPROVAL' && isMaker) {
+              <p class="notice">
+                Another authorised checker must review this batch. You cannot approve your own import.
+              </p>
+            }
+            @if (isChecker && pending && ['APPROVED', 'PROCESSING', 'PARTIAL'].includes(batch.status)) {
+              <button
+                class="bc-button bc-button-primary"
+                (click)="process()"
+                [disabled]="busy || processing"
+                >
+                <mifosx-bancro-icon icon="play"></mifosx-bancro-icon>Process approved batch
               </button>
-            </td>
-          </tr>
-          <tr *ngIf="!batches.length">
-            <td colspan="5">No saved batches in your permitted scope.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-</section>
+            }
+            @if (processing) {
+              <button class="bc-button bc-button-secondary" (click)="pause()">
+                <mifosx-bancro-icon icon="pause"></mifosx-bancro-icon>Pause after this group
+              </button>
+            }
+            @if (processing) {
+              <p class="muted">
+                Processing 10 clients at a time. Keep this page open to continue automatically; saved results can be resumed
+                after reconnecting.
+              </p>
+            }
+            @if (batch.status === 'PARTIAL') {
+              <p class="muted">
+                Completed rows are retained. Correct only failed clients in a new workbook and obtain a new approval.
+              </p>
+            }
+          </div>
+        </section>
+      }
+      <section class="panel">
+        <div class="panel-heading">
+          <h2><span class="dot"></span>Saved batches and approvals</h2>
+          <button class="bc-button bc-button-secondary" (click)="refresh()" [disabled]="busy">
+            <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
+          </button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Batch</th>
+                <th>Office</th>
+                <th>Created</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of batches; track item) {
+                <tr>
+                  <td>{{ item.id }}</td>
+                  <td>{{ item.office_id }}</td>
+                  <td>{{ item.created_at | date: "medium" }}</td>
+                  <td>
+                    <span class="badge">{{ item.status }}</span>
+                  </td>
+                  <td>
+                    <button class="bc-button bc-button-quiet" (click)="open(item.id)" [disabled]="busy">
+                      <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>Review
+                    </button>
+                  </td>
+                </tr>
+              }
+              @if (!batches.length) {
+                <tr>
+                  <td colspan="5">No saved batches in your permitted scope.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>

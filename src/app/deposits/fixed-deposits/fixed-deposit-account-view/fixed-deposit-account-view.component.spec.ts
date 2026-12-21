@@ -37,14 +37,14 @@ describe('Fixed-deposit account overview', () => {
       interestCompoundingPeriodType: { value: 'Monthly' },
       interestPostingPeriodType: { value: 'Monthly' },
       interestCalculationType: { value: 'Daily balance' },
-      interestCalculationDaysInYearType: { value: '365 days' }
+      interestCalculationDaysInYearType: { value: '365 days' },
     };
     service = {
       getBancroDetails: jasmine
         .createSpy()
         .and.returnValue(of({ currentPrincipalBalance: 1100, principalBalance: 1100, originalDepositAmount: 1000 })),
       executeBancroCommand: jasmine.createSpy(),
-      deleteFixedDepositsAccount: jasmine.createSpy()
+      deleteFixedDepositsAccount: jasmine.createSpy(),
     };
     closed = new Subject();
     dialog = { open: jasmine.createSpy().and.returnValue({ afterClosed: () => closed }) };
@@ -58,8 +58,8 @@ describe('Fixed-deposit account overview', () => {
         { provide: MatDialog, useValue: dialog },
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } },
         { provide: SettingsService, useValue: { language: { code: 'en' }, decimals: 2, dateFormat: 'dd MMMM yyyy' } },
-        { provide: MatSnackBar, useValue: { open: jasmine.createSpy() } }
-      ]
+        { provide: MatSnackBar, useValue: { open: jasmine.createSpy() } },
+      ],
     }).compileComponents();
   });
   it('uses the schedule effective-from date instead of a legacy event date', () => {
@@ -67,8 +67,8 @@ describe('Fixed-deposit account overview', () => {
     expect(
       fixture.componentInstance.resolveRateEffectiveDateText({
         effectiveFromDate: '2026-12-15',
-        effectiveDate: '2026-12-13'
-      })
+        effectiveDate: '2026-12-13',
+      }),
     ).toBe('2026-12-15');
   });
   it('does not substitute record creation time for an unknown effective date', () => {
@@ -85,8 +85,8 @@ describe('Fixed-deposit account overview', () => {
         interestAmountAtMaturity: 69616.44,
         remainingAvailableInterest: 0,
         availableInterestAmount: 0,
-        netMaturityAmount: 1050000
-      })
+        netMaturityAmount: 1050000,
+      }),
     );
     render();
     expect(fixture.componentInstance.displayInterestAmountAtMaturity).toBe(0);
@@ -98,21 +98,25 @@ describe('Fixed-deposit account overview', () => {
     render();
     const c = fixture.componentInstance;
     expect(
-      c.savingsEventStatus({ accountingStatus: 'NOT_REQUIRED', nativeSyncStatus: 'PENDING', hasNativeMovements: false })
+      c.savingsEventStatus({
+        accountingStatus: 'NOT_REQUIRED',
+        nativeSyncStatus: 'PENDING',
+        hasNativeMovements: false,
+      }),
     ).toBe('No savings movement required');
     expect(
-      c.savingsEventStatus({ accountingStatus: 'PENDING', nativeSyncStatus: 'FAILED', hasNativeMovements: true })
+      c.savingsEventStatus({ accountingStatus: 'PENDING', nativeSyncStatus: 'FAILED', hasNativeMovements: true }),
     ).toBe('FAILED');
     expect(
-      c.savingsEventStatus({ accountingStatus: 'NOT_REQUIRED', nativeSyncStatus: 'PENDING', hasNativeMovements: 1 })
+      c.savingsEventStatus({ accountingStatus: 'NOT_REQUIRED', nativeSyncStatus: 'PENDING', hasNativeMovements: 1 }),
     ).toBe('PENDING');
   });
   it('keeps menu buttons focused across updates and opens the selected settlement dialog', async () => {
     service.getBancroDetails.and.returnValue(
       of({
         capabilities: { allowPrincipalLiquidation: true },
-        commandAvailability: { liquidatePrincipal: { available: true } }
-      })
+        commandAvailability: { liquidatePrincipal: { available: true } },
+      }),
     );
     render();
     fixture.nativeElement.querySelector('.fd-primary').click();
@@ -121,7 +125,7 @@ describe('Fixed-deposit account overview', () => {
     const overlay = TestBed.inject(OverlayContainer).getContainerElement();
     const findAction = () =>
       Array.from(overlay.querySelectorAll<HTMLButtonElement>('button')).find(
-        (button) => button.textContent.trim() === 'Liquidate Principal'
+        (button) => button.textContent.trim() === 'Liquidate Principal',
       );
     const action = findAction();
     expect(action).toBeTruthy();
@@ -137,7 +141,7 @@ describe('Fixed-deposit account overview', () => {
     const config = new FixedDepositsButtonsConfiguration('Active');
     config.applyBancroCapabilities({
       upfrontInterestAlreadyTriggered: true,
-      commandAvailability: { liquidatePrincipalAndInterest: { available: true, reason: null } }
+      commandAvailability: { liquidatePrincipalAndInterest: { available: true, reason: null } },
     });
     const action = config.options.find((option) => option.name === 'Liquidate Principal + Interest');
     expect(action.disabled).toBe(false);
@@ -150,12 +154,12 @@ describe('Fixed-deposit account overview', () => {
       { name: 'Top Up Principal', disabled: true, message: 'Requires an active deposit.' },
       { name: 'Download Deal Certificate' },
       { name: 'Liquidate Interest', disabled: true, message: 'Requires an active deposit.' },
-      { name: 'Pay Upfront Interest', disabled: true, message: 'Interest already settled.' }
+      { name: 'Pay Upfront Interest', disabled: true, message: 'Interest already settled.' },
     ];
     expect(c.actionGroups.map((group) => group.message)).toEqual([
       '',
       'Requires an active deposit.',
-      'Interest already settled.'
+      'Interest already settled.',
     ]);
     expect(c.actionGroups[1].options.map((option) => option.name)).toEqual(['Top Up Principal', 'Liquidate Interest']);
     c.doAction('Top Up Principal');
@@ -173,7 +177,7 @@ describe('Fixed-deposit account overview', () => {
       hasNativeMovements: false,
       amount: 100,
       accountingErrorMessage: 'Synthetic mapping failure',
-      effectiveDate: [2026, 12, 2]
+      effectiveDate: [2026, 12, 2],
     };
     service.getBancroDetails.and.returnValue(of({ events: [event] }));
     render();
@@ -181,7 +185,7 @@ describe('Fixed-deposit account overview', () => {
     expect(fixture.nativeElement.querySelector('.event-history').textContent).toContain('NGN');
     fixture.componentInstance.recoverEvent(event, true);
     expect(dialog.open.calls.mostRecent().args[1].data).toEqual(
-      jasmine.objectContaining({ command: 'reverseBancroEvent', eventId: 12, title: 'Cancel unposted event' })
+      jasmine.objectContaining({ command: 'reverseBancroEvent', eventId: 12, title: 'Cancel unposted event' }),
     );
     expect(service.executeBancroCommand).not.toHaveBeenCalled();
   });
@@ -194,7 +198,7 @@ describe('Fixed-deposit account overview', () => {
       accountingStatus: 'FAILED',
       requiresAccountingPosting: true,
       hasNativeMovements: false,
-      nativeSyncStatus: 'FAILED'
+      nativeSyncStatus: 'FAILED',
     };
     expect(c.canCancelEvent(event)).toBe(true);
     for (const change of [
@@ -204,7 +208,7 @@ describe('Fixed-deposit account overview', () => {
       { eventStatus: 'REVERSED' },
       { eventType: 'changeInterestRate' },
       { requiresAccountingPosting: undefined as boolean },
-      { hasNativeMovements: undefined as boolean }
+      { hasNativeMovements: undefined as boolean },
     ]) {
       expect(c.canCancelEvent({ ...event, ...change })).toBe(false);
     }
@@ -219,7 +223,7 @@ describe('Fixed-deposit account overview', () => {
       eventStatus: 'ACTIVE',
       accountingStatus: 'POSTED',
       nativeSyncStatus: 'POSTED',
-      hasNativeMovements: true
+      hasNativeMovements: true,
     };
     const older = { ...event, id: 19 };
     service.getBancroDetails.and.returnValue(of({ events: [event, older] }));
@@ -229,7 +233,7 @@ describe('Fixed-deposit account overview', () => {
     expect(c.canReviewReversal(older)).toBe(false);
     c.reviewReversal(event);
     expect(dialog.open.calls.mostRecent().args[1].data).toEqual(
-      jasmine.objectContaining({ title: 'Reverse posted movement', eventId: 20, postedReversal: true })
+      jasmine.objectContaining({ title: 'Reverse posted movement', eventId: 20, postedReversal: true }),
     );
     expect(service.executeBancroCommand).not.toHaveBeenCalled();
     model.status.value = 'Prematurely Closed';
@@ -247,10 +251,10 @@ describe('Fixed-deposit account overview', () => {
             eventType: 'topupPrincipal',
             requiresAccountingPosting: true,
             hasNativeMovements: false,
-            accountingReference: 'BFD-12'
-          }
-        ]
-      })
+            accountingReference: 'BFD-12',
+          },
+        ],
+      }),
     );
     render();
     expect(fixture.nativeElement.querySelector('.event-actions').textContent.trim()).toBe('');
@@ -264,9 +268,9 @@ describe('Fixed-deposit account overview', () => {
           isReversible: true,
           requiresAccountingPosting: true,
           hasNativeMovements: true,
-          nativeSyncStatus: 'POSTED'
-        }
-      ]
+          nativeSyncStatus: 'POSTED',
+        },
+      ],
     });
     expect(config.options.some((option) => option.name === 'Reverse Bancro Event')).toBe(false);
   });
@@ -290,10 +294,10 @@ describe('Fixed-deposit account overview', () => {
             eventStatus: 'REVERSED',
             accountingStatus: 'REVERSED',
             accountingErrorMessage: 'Old inactive payout error',
-            accountingLastResult: 'Reversed without journal entries. Cancelled by request.'
-          }
-        ]
-      })
+            accountingLastResult: 'Reversed without journal entries. Cancelled by request.',
+          },
+        ],
+      }),
     );
     render();
     const outcome = fixture.nativeElement.querySelector('.event-outcome').textContent;
@@ -316,7 +320,7 @@ describe('Fixed-deposit account overview', () => {
         active: false,
         rejected: status === 'Rejected',
         submittedAndPendingApproval: status === 'Submitted and pending approval',
-        prematureClosed: status === 'Premature Closed'
+        prematureClosed: status === 'Premature Closed',
       };
       render();
       expect(fixture.nativeElement.querySelector('.fd-status').textContent).toBe(status);

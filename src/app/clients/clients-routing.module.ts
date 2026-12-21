@@ -52,226 +52,236 @@ import { ClientDataAndTemplateResolver } from './common-resolvers/client-and-tem
 import { ClientCollateralResolver } from './common-resolvers/client-collateral.resolver';
 
 const routes: Routes = [
-  Route.withShell([{
-    path: 'clients',
-    data: { title: extract('Clients'), breadcrumb: 'Clients', routeParamBreadcrumb: false },
-    children: [
-      {
-        path: '',
-        component: ClientsComponent
-      },
-      {
-        path: 'create',
-        data: { title: extract('Create Client'), breadcrumb: 'Create Client', routeParamBreadcrumb: false },
-        component: CreateClientComponent,
-        resolve: {
-          clientAddressFieldConfig: ClientAddressFieldConfigurationResolver,
-          clientTemplate: ClientTemplateResolver
-        }
-      },
-      {
-        path: ':clientId',
-        component: ClientsViewComponent,
-        data: { title: extract('Clients View'), routeParamBreadcrumb: 'clientId' },
-        resolve: {
-          clientViewData: ClientViewResolver,
-          clientTemplateData: ClientTemplateResolver,
-          clientDatatables: ClientDatatablesResolver
+  Route.withShell([
+    {
+      path: 'clients',
+      data: { title: extract('Clients'), breadcrumb: 'Clients', routeParamBreadcrumb: false },
+      children: [
+        {
+          path: '',
+          component: ClientsComponent,
         },
-        children: [
-          {
-            path: '',
-            redirectTo: 'general',
-            pathMatch: 'full'
+        {
+          path: 'create',
+          data: { title: extract('Create Client'), breadcrumb: 'Create Client', routeParamBreadcrumb: false },
+          component: CreateClientComponent,
+          resolve: {
+            clientAddressFieldConfig: ClientAddressFieldConfigurationResolver,
+            clientTemplate: ClientTemplateResolver,
           },
-          {
-            path: 'general',
-            component: GeneralTabComponent,
-            data: { title: extract('General'), breadcrumb: 'General', routeParamBreadcrumb: false },
-            resolve: {
-              clientAccountsData: ClientAccountsResolver,
-              clientChargesData: ClientChargesResolver,
-              clientCollateralData: ClientCollateralResolver
-            }
+        },
+        {
+          path: ':clientId',
+          component: ClientsViewComponent,
+          data: { title: extract('Clients View'), routeParamBreadcrumb: 'clientId' },
+          resolve: {
+            clientViewData: ClientViewResolver,
+            clientTemplateData: ClientTemplateResolver,
+            clientDatatables: ClientDatatablesResolver,
           },
-          {
-            path: 'address',
-            component: AddressTabComponent,
-            data: { title: extract('Address'), breadcrumb: 'Address', routeParamBreadcrumb: false },
-            resolve: {
-              clientAddressFieldConfig: ClientAddressFieldConfigurationResolver,
-              clientAddressTemplateData: ClientAddressTemplateResolver,
-              clientAddressData: ClientAddressResolver
-            }
-          },
-          { path: 'kyc-parties', component: KycPartiesComponent, data: { title: 'Parties and KYC' } },
-          {
-            path: 'family-members',
-            data: { title: extract('Family Members'), breadcrumb: 'Family Members', routeParamBreadcrumb: false },
-            children: [
-              {
-                path: '',
-                component: FamilyMembersTabComponent,
-                resolve: {
-                  clientFamilyMembers: ClientFamilyMembersResolver
-                }
+          children: [
+            {
+              path: '',
+              redirectTo: 'general',
+              pathMatch: 'full',
+            },
+            {
+              path: 'general',
+              component: GeneralTabComponent,
+              data: { title: extract('General'), breadcrumb: 'General', routeParamBreadcrumb: false },
+              resolve: {
+                clientAccountsData: ClientAccountsResolver,
+                clientChargesData: ClientChargesResolver,
+                clientCollateralData: ClientCollateralResolver,
               },
-              {
-                path: 'add',
-                component: AddFamilyMemberComponent,
-                data: { title: extract('Add'), breadcrumb: 'Add', routeParamBreadcrumb: false },
-                resolve: {
-                  clientTemplate: ClientTemplateResolver
-                }
+            },
+            {
+              path: 'address',
+              component: AddressTabComponent,
+              data: { title: extract('Address'), breadcrumb: 'Address', routeParamBreadcrumb: false },
+              resolve: {
+                clientAddressFieldConfig: ClientAddressFieldConfigurationResolver,
+                clientAddressTemplateData: ClientAddressTemplateResolver,
+                clientAddressData: ClientAddressResolver,
               },
-              {
-                path: ':familyMemberId',
-                children: [{
-                  path: 'edit',
-                  component: EditFamilyMemberComponent,
-                  data: { title: extract('Family Member View'), routeParamBreadcrumb: 'familyMemberId' },
+            },
+            { path: 'kyc-parties', component: KycPartiesComponent, data: { title: 'Parties and KYC' } },
+            {
+              path: 'family-members',
+              data: { title: extract('Family Members'), breadcrumb: 'Family Members', routeParamBreadcrumb: false },
+              children: [
+                {
+                  path: '',
+                  component: FamilyMembersTabComponent,
+                  resolve: {
+                    clientFamilyMembers: ClientFamilyMembersResolver,
+                  },
+                },
+                {
+                  path: 'add',
+                  component: AddFamilyMemberComponent,
+                  data: { title: extract('Add'), breadcrumb: 'Add', routeParamBreadcrumb: false },
                   resolve: {
                     clientTemplate: ClientTemplateResolver,
-                    editFamilyMember: ClientFamilyMemberResolver
-                  }
-                }]
-              }
-            ]
-          },
-          {
-            path: 'identities',
-            component: IdentitiesTabComponent,
-            data: { title: extract('Identities'), breadcrumb: 'Identities', routeParamBreadcrumb: false },
-            resolve: {
-              clientIdentities: ClientIdentitiesResolver,
-              clientIdentifierTemplate: ClientIdentifierTemplateResolver
-            }
-          },
-          {
-            path: 'documents',
-            component: DocumentsTabComponent,
-            data: { title: extract('Documents'), breadcrumb: 'Documents', routeParamBreadcrumb: false },
-            resolve: {
-              clientDocuments: ClientDocumentsResolver
-            }
-          },
-          {
-            path: 'notes',
-            component: NotesTabComponent,
-            data: { title: extract('Notes'), breadcrumb: 'Notes', routeParamBreadcrumb: false },
-            resolve: {
-              clientNotes: ClientNotesResolver
-            }
-          },
-          {
-            path: 'datatables',
-            children: [{
-              path: ':datatableName',
-              component: DatatableTabComponent,
-              data: { title: extract('Data Table View'), routeParamBreadcrumb: 'datatableName' },
-              resolve: {
-                clientDatatable: ClientDatatableResolver
-              }
-            }]
-          }
-        ]
-      },
-    ]
-  },
-  {
-    path: 'clients',
-    data: { title: extract('Clients'), breadcrumb: 'Clients', routeParamBreadcrumb: false },
-    children: [
-      {
-        path: ':clientId',
-        data: { title: extract('Clients View'), routeParamBreadcrumb: 'clientId' },
-        resolve: {
-          clientViewData: ClientViewResolver
-        },
-        children: [
-          {
-            path: 'edit',
-            data: { title: extract('Edit Client'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
-            component: EditClientComponent,
-            resolve: {
-              clientDataAndTemplate: ClientDataAndTemplateResolver
-            }
-          },
-          {
-            path: 'actions/:name',
-            data: { title: extract('Client Actions'), routeParamBreadcrumb: 'name' },
-            component: ClientActionsComponent,
-            resolve: {
-              clientActionData: ClientActionsResolver
-            }
-          },
-          {
-            path: 'charges',
-            children: [
-              {
-                path: 'overview',
-                data: { title: extract('Charges Overview'), breadcrumb: 'Charges Overview' },
-                component: ChargesOverviewComponent,
-                resolve: {
-                  clientChargesData: ClientChargeOverviewResolver
-                }
-              },
-              {
-                path: ':chargeId',
-                data: { title: extract('Charges'), routeParamBreadcrumb: 'chargeId' },
-                children: [
-                  {
-                    path: '',
-                    component: ViewChargeComponent,
-                    resolve: {
-                      clientChargeData: ClientChargeViewResolver
-                    }
                   },
-                  {
-                    path: 'pay',
-                    data: { title: extract('Pay Charge'), routeParamBreadcrumb: false },
-                    component: ClientPayChargesComponent,
-                    resolve: {
-                      transactionData: ClientTransactionPayResolver
-                    }
-                  }
-                ]
-              }
-            ]
+                },
+                {
+                  path: ':familyMemberId',
+                  children: [
+                    {
+                      path: 'edit',
+                      component: EditFamilyMemberComponent,
+                      data: { title: extract('Family Member View'), routeParamBreadcrumb: 'familyMemberId' },
+                      resolve: {
+                        clientTemplate: ClientTemplateResolver,
+                        editFamilyMember: ClientFamilyMemberResolver,
+                      },
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              path: 'identities',
+              component: IdentitiesTabComponent,
+              data: { title: extract('Identities'), breadcrumb: 'Identities', routeParamBreadcrumb: false },
+              resolve: {
+                clientIdentities: ClientIdentitiesResolver,
+                clientIdentifierTemplate: ClientIdentifierTemplateResolver,
+              },
+            },
+            {
+              path: 'documents',
+              component: DocumentsTabComponent,
+              data: { title: extract('Documents'), breadcrumb: 'Documents', routeParamBreadcrumb: false },
+              resolve: {
+                clientDocuments: ClientDocumentsResolver,
+              },
+            },
+            {
+              path: 'notes',
+              component: NotesTabComponent,
+              data: { title: extract('Notes'), breadcrumb: 'Notes', routeParamBreadcrumb: false },
+              resolve: {
+                clientNotes: ClientNotesResolver,
+              },
+            },
+            {
+              path: 'datatables',
+              children: [
+                {
+                  path: ':datatableName',
+                  component: DatatableTabComponent,
+                  data: { title: extract('Data Table View'), routeParamBreadcrumb: 'datatableName' },
+                  resolve: {
+                    clientDatatable: ClientDatatableResolver,
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      path: 'clients',
+      data: { title: extract('Clients'), breadcrumb: 'Clients', routeParamBreadcrumb: false },
+      children: [
+        {
+          path: ':clientId',
+          data: { title: extract('Clients View'), routeParamBreadcrumb: 'clientId' },
+          resolve: {
+            clientViewData: ClientViewResolver,
           },
-          {
-            path: 'loans-accounts',
-            loadChildren: () => import('../loans/loans.module').then(m => m.LoansModule)
-          },
-          {
-            path: 'client-collateral',
-            loadChildren: () => import('../collaterals/collaterals.module').then(m => m.CollateralsModule)
-          },
-          {
-            path: 'fixed-deposits-accounts',
-            loadChildren: () => import('../deposits/fixed-deposits/fixed-deposits.module').then(m => m.FixedDepositsModule)
-          },
-          {
-            path: 'savings-accounts',
-            loadChildren: () => import('../savings/savings.module').then(m => m.SavingsModule)
-          },
-          {
-            path: 'recurringdeposits',
-            loadChildren: () => import('../deposits/recurring-deposits/recurring-deposits.module').then(m => m.RecurringDepositsModule)
-          },
-          {
-            path: 'shares-accounts',
-            loadChildren: () => import('../shares/shares.module').then(m => m.SharesModule)
-          },
-          {
-            path: 'standing-instructions',
-            loadChildren: () => import('../account-transfers/account-transfers.module').then(m => m.AccountTransfersModule)
-          }
-        ]
-      }
-    ]
-  }
-  ])
+          children: [
+            {
+              path: 'edit',
+              data: { title: extract('Edit Client'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
+              component: EditClientComponent,
+              resolve: {
+                clientDataAndTemplate: ClientDataAndTemplateResolver,
+              },
+            },
+            {
+              path: 'actions/:name',
+              data: { title: extract('Client Actions'), routeParamBreadcrumb: 'name' },
+              component: ClientActionsComponent,
+              resolve: {
+                clientActionData: ClientActionsResolver,
+              },
+            },
+            {
+              path: 'charges',
+              children: [
+                {
+                  path: 'overview',
+                  data: { title: extract('Charges Overview'), breadcrumb: 'Charges Overview' },
+                  component: ChargesOverviewComponent,
+                  resolve: {
+                    clientChargesData: ClientChargeOverviewResolver,
+                  },
+                },
+                {
+                  path: ':chargeId',
+                  data: { title: extract('Charges'), routeParamBreadcrumb: 'chargeId' },
+                  children: [
+                    {
+                      path: '',
+                      component: ViewChargeComponent,
+                      resolve: {
+                        clientChargeData: ClientChargeViewResolver,
+                      },
+                    },
+                    {
+                      path: 'pay',
+                      data: { title: extract('Pay Charge'), routeParamBreadcrumb: false },
+                      component: ClientPayChargesComponent,
+                      resolve: {
+                        transactionData: ClientTransactionPayResolver,
+                      },
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              path: 'loans-accounts',
+              loadChildren: () => import('../loans/loans.module').then((m) => m.LoansModule),
+            },
+            {
+              path: 'client-collateral',
+              loadChildren: () => import('../collaterals/collaterals.module').then((m) => m.CollateralsModule),
+            },
+            {
+              path: 'fixed-deposits-accounts',
+              loadChildren: () =>
+                import('../deposits/fixed-deposits/fixed-deposits.module').then((m) => m.FixedDepositsModule),
+            },
+            {
+              path: 'savings-accounts',
+              loadChildren: () => import('../savings/savings.module').then((m) => m.SavingsModule),
+            },
+            {
+              path: 'recurringdeposits',
+              loadChildren: () =>
+                import('../deposits/recurring-deposits/recurring-deposits.module').then(
+                  (m) => m.RecurringDepositsModule,
+                ),
+            },
+            {
+              path: 'shares-accounts',
+              loadChildren: () => import('../shares/shares.module').then((m) => m.SharesModule),
+            },
+            {
+              path: 'standing-instructions',
+              loadChildren: () =>
+                import('../account-transfers/account-transfers.module').then((m) => m.AccountTransfersModule),
+            },
+          ],
+        },
+      ],
+    },
+  ]),
 ];
 
 @NgModule({
@@ -299,7 +309,7 @@ const routes: Routes = [
     ClientChargeViewResolver,
     ClientTransactionPayResolver,
     ClientDataAndTemplateResolver,
-    ClientCollateralResolver
-  ]
+    ClientCollateralResolver,
+  ],
 })
-export class ClientsRoutingModule { }
+export class ClientsRoutingModule {}

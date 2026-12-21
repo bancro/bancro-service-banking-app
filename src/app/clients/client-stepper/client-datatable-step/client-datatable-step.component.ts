@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
 import { Datatables } from 'app/core/utils/datatables';
 import { SettingsService } from 'app/settings/settings.service';
@@ -6,7 +6,9 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-client-datatable-step',
   templateUrl: './client-datatable-step.component.html',
-  styleUrls: ['./client-datatable-step.component.scss']
+  styleUrls: ['./client-datatable-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ClientDatatableStepComponent implements OnInit {
   /** Input Fields Data */
@@ -16,9 +18,11 @@ export class ClientDatatableStepComponent implements OnInit {
 
   datatableInputs: any = [];
 
-  constructor(private formBuilder: UntypedFormBuilder,
+  constructor(
+    private formBuilder: UntypedFormBuilder,
     private settingsService: SettingsService,
-    private datatableService: Datatables) { }
+    private datatableService: Datatables,
+  ) {}
 
   ngOnInit(): void {
     this.datatableInputs = this.datatableService.filterSystemColumns(this.datatableData.columnHeaderData);
@@ -70,13 +74,13 @@ export class ClientDatatableStepComponent implements OnInit {
     const dateFormat = this.settingsService.dateFormat;
     const datatableDataValues = this.datatableForm.value;
 
-    const data = this.datatableService.buildPayload(this.datatableInputs, datatableDataValues, dateFormat,
-      { locale: this.settingsService.language.code });
+    const data = this.datatableService.buildPayload(this.datatableInputs, datatableDataValues, dateFormat, {
+      locale: this.settingsService.language.code,
+    });
 
     return {
       registeredTableName: this.datatableData.registeredTableName,
-      data: data
+      data: data,
     };
   }
-
 }

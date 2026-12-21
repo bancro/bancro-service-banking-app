@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import {
   AdvancedPaymentAllocation,
   AdvancedPaymentStrategy,
@@ -16,6 +16,8 @@ import { MatTabGroup } from '@angular/material/tabs';
   selector: 'mifosx-loan-product-payment-strategy-step',
   templateUrl: './loan-product-payment-strategy-step.component.html',
   styleUrls: ['./loan-product-payment-strategy-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LoanProductPaymentStrategyStepComponent implements OnInit {
   @Input() advancedPaymentAllocations: AdvancedPaymentAllocation[] = [];

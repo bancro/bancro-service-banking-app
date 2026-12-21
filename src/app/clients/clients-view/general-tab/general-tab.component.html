@@ -3,42 +3,50 @@
     <h3 id="performance-title">
       <mifosx-bancro-icon icon="chart-line" aria-hidden="true"></mifosx-bancro-icon>Performance history
     </h3>
-    <p *ngIf="summaryLoading" class="summary-state" role="status">
-      <span class="bc-spinner" aria-hidden="true"></span>Loading performance figures…
-    </p>
-    <div *ngIf="summaryError" class="summary-error" role="alert">
-      <p>{{ summaryError }}</p>
-      <button type="button" class="bc-button bc-button-secondary" *ngIf="summaryRetryAllowed" (click)="loadSummary()">
-        <mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon>Retry summary
-      </button>
-    </div>
-    <div class="summary-grid" *ngIf="clientSummary">
-      <article class="summary-metric">
-        <mifosx-bancro-icon icon="history" aria-hidden="true"></mifosx-bancro-icon>
-        <h4>Loan cycles</h4>
-        <strong>{{ clientSummary.loanCycle | number }}</strong>
-      </article>
-      <article class="summary-metric">
-        <mifosx-bancro-icon icon="money-bill-alt" aria-hidden="true"></mifosx-bancro-icon>
-        <h4>Active loans</h4>
-        <strong>{{ clientSummary.activeLoans | number }}</strong>
-      </article>
-      <article class="summary-metric">
-        <mifosx-bancro-icon icon="coins" aria-hidden="true"></mifosx-bancro-icon>
-        <h4>Last active loan amount</h4>
-        <strong>{{ clientSummary.lastLoanAmount | formatNumber }}</strong>
-      </article>
-      <article class="summary-metric">
-        <mifosx-bancro-icon icon="piggy-bank" aria-hidden="true"></mifosx-bancro-icon>
-        <h4>Active savings accounts</h4>
-        <strong>{{ clientSummary.activeSavings | number }}</strong>
-      </article>
-      <article class="summary-metric">
-        <mifosx-bancro-icon icon="university" aria-hidden="true"></mifosx-bancro-icon>
-        <h4>Total active savings</h4>
-        <strong>{{ clientSummary.totalSavings | formatNumber }}</strong>
-      </article>
-    </div>
+    @if (summaryLoading) {
+      <p class="summary-state" role="status">
+        <span class="bc-spinner" aria-hidden="true"></span>Loading performance figures…
+      </p>
+    }
+    @if (summaryError) {
+      <div class="summary-error" role="alert">
+        <p>{{ summaryError }}</p>
+        @if (summaryRetryAllowed) {
+          <button type="button" class="bc-button bc-button-secondary" (click)="loadSummary()">
+            <mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon>Retry summary
+          </button>
+        }
+      </div>
+    }
+    @if (clientSummary) {
+      <div class="summary-grid">
+        <article class="summary-metric">
+          <mifosx-bancro-icon icon="history" aria-hidden="true"></mifosx-bancro-icon>
+          <h4>Loan cycles</h4>
+          <strong>{{ clientSummary.loanCycle | number }}</strong>
+        </article>
+        <article class="summary-metric">
+          <mifosx-bancro-icon icon="money-bill-alt" aria-hidden="true"></mifosx-bancro-icon>
+          <h4>Active loans</h4>
+          <strong>{{ clientSummary.activeLoans | number }}</strong>
+        </article>
+        <article class="summary-metric">
+          <mifosx-bancro-icon icon="coins" aria-hidden="true"></mifosx-bancro-icon>
+          <h4>Last active loan amount</h4>
+          <strong>{{ clientSummary.lastLoanAmount | formatNumber }}</strong>
+        </article>
+        <article class="summary-metric">
+          <mifosx-bancro-icon icon="piggy-bank" aria-hidden="true"></mifosx-bancro-icon>
+          <h4>Active savings accounts</h4>
+          <strong>{{ clientSummary.activeSavings | number }}</strong>
+        </article>
+        <article class="summary-metric">
+          <mifosx-bancro-icon icon="university" aria-hidden="true"></mifosx-bancro-icon>
+          <h4>Total active savings</h4>
+          <strong>{{ clientSummary.totalSavings | formatNumber }}</strong>
+        </article>
+      </div>
+    }
   </section>
   <!-- Upcoming Charges -->
   <div class="account-section">
@@ -55,7 +63,7 @@
             class="bc-button bc-button-secondary"
             (click)="openChargesOverview()"
             *mifosxHasPermission="'READ_CLIENTCHARGE'"
-          >
+            >
             <mifosx-bancro-icon icon="list" aria-hidden="true"></mifosx-bancro-icon>Charges Overview
           </button>
         </div>
@@ -112,7 +120,7 @@
               [routerLink]="['../', 'charges', element.id, 'pay']"
               *mifosxHasPermission="'PAY_CLIENTCHARGE'"
               aria-label="Pay charge"
-            >
+              >
               <mifosx-bancro-icon aria-hidden="true" icon="arrow-right"></mifosx-bancro-icon>
             </button>
             <button
@@ -122,7 +130,7 @@
               (click)="routeEdit($event); waiveCharge(element.id, element.clientId)"
               *mifosxHasPermission="'WAIVE_CLIENTCHARGE'"
               aria-label="Waive charge"
-            >
+              >
               <mifosx-bancro-icon aria-hidden="true" icon="flag"></mifosx-bancro-icon>
             </button>
           </td>
@@ -196,595 +204,613 @@
           <td mat-cell class="center" *matCellDef="let element">
             <span class="account-type"
               ><mifosx-bancro-icon
-                aria-hidden="true"
-                [icon]="element.loanType?.value === 'Individual' ? 'address-card' : 'users'"
+              aria-hidden="true"
+              [icon]="element.loanType?.value === 'Individual' ? 'address-card' : 'users'"
               ></mifosx-bancro-icon
               ><span>{{ element.loanType?.value || 'Unspecified' }}</span></span
-            >
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="Actions">
-          <th mat-header-cell class="center" *matHeaderCellDef>Actions</th>
-          <td mat-cell class="center" *matCellDef="let element">
-            <button
-              *ngIf="element.status.active"
-              class="account-action-button"
-              mat-raised-button
-              color="primary"
-              aria-label="Make Repayment"
-              matTooltip="Make Repayment"
-              matTooltipPosition="above"
-              (click)="routeEdit($event)"
-              [routerLink]="['../', 'loans-accounts', element.id, 'actions', 'Make Repayment']"
-            >
-              <mifosx-bancro-icon aria-hidden="true" icon="arrow-right"></mifosx-bancro-icon>
-            </button>
-            <span *ngIf="element.status.pendingApproval">
-              <button
-                class="account-action-button"
-                mat-raised-button
-                color="primary"
-                aria-label="Approve"
-                matTooltip="Approve"
-                matTooltipPosition="above"
-                *mifosxHasPermission="'APPROVE_LOAN'"
-                (click)="routeEdit($event)"
-                [routerLink]="['../', 'loans-accounts', element.id, 'actions', 'Approve']"
               >
-                <mifosx-bancro-icon aria-hidden="true" icon="check"></mifosx-bancro-icon>
-              </button>
-            </span>
-            <span *ngIf="!element.status.pendingApproval && !element.status.active && !element.status.overpaid">
-              <button
-                class="account-action-button"
-                mat-raised-button
-                color="primary"
-                aria-label="Disburse"
-                matTooltip="Disburse"
-                matTooltipPosition="above"
-                *mifosxHasPermission="'DISBURSE_LOAN'"
-                (click)="routeEdit($event)"
-                [routerLink]="['../', 'loans-accounts', element.id, 'actions', 'Disburse']"
-              >
-                <mifosx-bancro-icon aria-hidden="true" icon="flag"></mifosx-bancro-icon>
-              </button>
-            </span>
-            <span *ngIf="!element.status.pendingApproval && !element.status.active && element.status.overpaid">
-              <button
-                class="account-action-button"
-                mat-raised-button
-                color="primary"
-                aria-label="Transfer Funds"
-                matTooltip="Transfer Funds"
-                matTooltipPosition="above"
-                *mifosxHasPermission="'DISBURSE_LOAN'"
-                (click)="routeEdit($event); routeTransferFund(element.id)"
-              >
-                <mifosx-bancro-icon aria-hidden="true" icon="random"></mifosx-bancro-icon>
-              </button>
-            </span>
-          </td>
-        </ng-container>
+            </td>
+          </ng-container>
 
-        <tr mat-header-row *matHeaderRowDef="openLoansColumns"></tr>
-        <tr
-          mat-row
-          *matRowDef="let row; columns: openLoansColumns"
-          [routerLink]="['../', 'loans-accounts', row.id, 'general']"
-          class="select-row"
-        ></tr>
+          <ng-container matColumnDef="Actions">
+            <th mat-header-cell class="center" *matHeaderCellDef>Actions</th>
+            <td mat-cell class="center" *matCellDef="let element">
+              @if (element.status.active) {
+                <button
+                  class="account-action-button"
+                  mat-raised-button
+                  color="primary"
+                  aria-label="Make Repayment"
+                  matTooltip="Make Repayment"
+                  matTooltipPosition="above"
+                  (click)="routeEdit($event)"
+                  [routerLink]="['../', 'loans-accounts', element.id, 'actions', 'Make Repayment']"
+                  >
+                  <mifosx-bancro-icon aria-hidden="true" icon="arrow-right"></mifosx-bancro-icon>
+                </button>
+              }
+              @if (element.status.pendingApproval) {
+                <span>
+                  <button
+                    class="account-action-button"
+                    mat-raised-button
+                    color="primary"
+                    aria-label="Approve"
+                    matTooltip="Approve"
+                    matTooltipPosition="above"
+                    *mifosxHasPermission="'APPROVE_LOAN'"
+                    (click)="routeEdit($event)"
+                    [routerLink]="['../', 'loans-accounts', element.id, 'actions', 'Approve']"
+                    >
+                    <mifosx-bancro-icon aria-hidden="true" icon="check"></mifosx-bancro-icon>
+                  </button>
+                </span>
+              }
+              @if (!element.status.pendingApproval && !element.status.active && !element.status.overpaid) {
+                <span>
+                  <button
+                    class="account-action-button"
+                    mat-raised-button
+                    color="primary"
+                    aria-label="Disburse"
+                    matTooltip="Disburse"
+                    matTooltipPosition="above"
+                    *mifosxHasPermission="'DISBURSE_LOAN'"
+                    (click)="routeEdit($event)"
+                    [routerLink]="['../', 'loans-accounts', element.id, 'actions', 'Disburse']"
+                    >
+                    <mifosx-bancro-icon aria-hidden="true" icon="flag"></mifosx-bancro-icon>
+                  </button>
+                </span>
+              }
+              @if (!element.status.pendingApproval && !element.status.active && element.status.overpaid) {
+                <span>
+                  <button
+                    class="account-action-button"
+                    mat-raised-button
+                    color="primary"
+                    aria-label="Transfer Funds"
+                    matTooltip="Transfer Funds"
+                    matTooltipPosition="above"
+                    *mifosxHasPermission="'DISBURSE_LOAN'"
+                    (click)="routeEdit($event); routeTransferFund(element.id)"
+                    >
+                    <mifosx-bancro-icon aria-hidden="true" icon="random"></mifosx-bancro-icon>
+                  </button>
+                </span>
+              }
+            </td>
+          </ng-container>
 
-        <tr *matNoDataRow>
-          <td class="empty-grid" [attr.colspan]="openLoansColumns.length">No records in this section.</td>
-        </tr>
-      </table>
-    </div>
+          <tr mat-header-row *matHeaderRowDef="openLoansColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: openLoansColumns"
+            [routerLink]="['../', 'loans-accounts', row.id, 'general']"
+            class="select-row"
+          ></tr>
 
-    <!-- Closed Loan Accounts -->
-  </div>
-  <!-- Saving overview Table -->
-  <div class="account-section">
-    <div class="heading-content">
-      <div>
-        <div class="heading-name">
-          <h3><mifosx-bancro-icon icon="piggy-bank" aria-hidden="true"></mifosx-bancro-icon>Saving Accounts</h3>
-        </div>
+          <tr *matNoDataRow>
+            <td class="empty-grid" [attr.colspan]="openLoansColumns.length">No records in this section.</td>
+          </tr>
+        </table>
       </div>
-      <div>
+
+      <!-- Closed Loan Accounts -->
+    </div>
+    <!-- Saving overview Table -->
+    <div class="account-section">
+      <div class="heading-content">
         <div>
-          <button type="button" class="bc-button bc-button-secondary" (click)="openClosedAccounts('savings')">
-            <mifosx-bancro-icon icon="history" aria-hidden="true"></mifosx-bancro-icon>View Closed Accounts
-          </button>
+          <div class="heading-name">
+            <h3><mifosx-bancro-icon icon="piggy-bank" aria-hidden="true"></mifosx-bancro-icon>Saving Accounts</h3>
+          </div>
         </div>
-      </div>
-    </div>
-
-    <div class="account-table-scroll" tabindex="0" aria-label="Customer account records">
-      <table mat-table [dataSource]="savingAccounts | accountsFilter: 'saving' : 'open' : 'isSavings'">
-        <ng-container matColumnDef="Account No">
-          <th mat-header-cell *matHeaderCellDef>Account No.</th>
-          <td mat-cell *matCellDef="let element">
-            <mifosx-bancro-icon
-              aria-hidden="true"
-              icon="stop"
-              [ngClass]="element.status.code | statusLookup"
-            ></mifosx-bancro-icon>
-            {{ element.accountNo }}
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="Saving Account">
-          <th mat-header-cell *matHeaderCellDef>Product</th>
-          <td mat-cell *matCellDef="let element">{{ element.productName }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="Last Active">
-          <th mat-header-cell *matHeaderCellDef>Last Active</th>
-          <td mat-cell *matCellDef="let element">{{ element.lastActiveTransactionDate | dateFormat }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="Balance">
-          <th mat-header-cell class="r-amount" *matHeaderCellDef>Balance</th>
-          <td mat-cell class="r-amount" *matCellDef="let element">{{ element.accountBalance | formatNumber }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="Actions">
-          <th mat-header-cell class="center" *matHeaderCellDef>Actions</th>
-          <td mat-cell class="center" *matCellDef="let element">
-            <button
-              aria-label="Deposit"
-              matTooltip="Deposit"
-              *ngIf="element.status.active"
-              class="account-action-button"
-              mat-raised-button
-              color="primary"
-              (click)="routeEdit($event)"
-              [routerLink]="['../', 'savings-accounts', element.id, 'actions', 'Deposit']"
-            >
-              <mifosx-bancro-icon aria-hidden="true" icon="arrow-up"></mifosx-bancro-icon>
-            </button>
-            <button
-              aria-label="Withdrawal"
-              matTooltip="Withdrawal"
-              *ngIf="element.status.active"
-              class="account-action-button"
-              mat-raised-button
-              color="primary"
-              (click)="routeEdit($event)"
-              [routerLink]="['../', 'savings-accounts', element.id, 'actions', 'Withdrawal']"
-            >
-              <mifosx-bancro-icon aria-hidden="true" icon="arrow-down"></mifosx-bancro-icon>
-            </button>
-            <button
-              aria-label="Approve"
-              matTooltip="Approve"
-              *ngIf="element.status.submittedAndPendingApproval"
-              class="account-action-button"
-              mat-raised-button
-              color="primary"
-              (click)="routeEdit($event)"
-              [routerLink]="['../', 'savings-accounts', element.id, 'actions', 'Approve']"
-            >
-              <mifosx-bancro-icon aria-hidden="true" icon="check"></mifosx-bancro-icon>
-            </button>
-            <button
-              (click)="routeEdit($event)"
-              aria-label="Undo Approval"
-              matTooltip="Undo Approval"
-              *ngIf="!element.status.submittedAndPendingApproval && !element.status.active"
-              class="account-action-button"
-              mat-raised-button
-              color="primary"
-              [routerLink]="['../', 'savings-accounts', element.id, 'actions', 'Undo Approval']"
-            >
-              <mifosx-bancro-icon aria-hidden="true" icon="undo"></mifosx-bancro-icon>
-            </button>
-            <button
-              (click)="routeEdit($event)"
-              aria-label="Activate"
-              matTooltip="Activate"
-              *ngIf="!element.status.submittedAndPendingApproval && !element.status.active"
-              class="account-action-button"
-              mat-raised-button
-              color="primary"
-              [routerLink]="['../', 'savings-accounts', element.id, 'actions', 'Activate']"
-            >
-              <mifosx-bancro-icon aria-hidden="true" icon="check-circle"></mifosx-bancro-icon>
-            </button>
-          </td>
-        </ng-container>
-
-        <tr mat-header-row *matHeaderRowDef="openSavingsColumns"></tr>
-        <tr
-          mat-row
-          *matRowDef="let row; columns: openSavingsColumns"
-          [routerLink]="['../', 'savings-accounts', row.id, 'transactions']"
-        ></tr>
-
-        <tr *matNoDataRow>
-          <td class="empty-grid" [attr.colspan]="openSavingsColumns.length">No records in this section.</td>
-        </tr>
-      </table>
-    </div>
-  </div>
-  <!-- Closed Saving Accounts -->
-
-  <!-- Fixed Deposit Table -->
-  <div class="account-section">
-    <div class="heading-content">
-      <div>
-        <div class="heading-name">
-          <h3><mifosx-bancro-icon icon="lock" aria-hidden="true"></mifosx-bancro-icon>Fixed Deposit Accounts</h3>
-        </div>
-      </div>
-      <div>
         <div>
-          <button type="button" class="bc-button bc-button-secondary" (click)="openClosedAccounts('fixed')">
-            <mifosx-bancro-icon icon="history" aria-hidden="true"></mifosx-bancro-icon>View Closed Accounts
-          </button>
+          <div>
+            <button type="button" class="bc-button bc-button-secondary" (click)="openClosedAccounts('savings')">
+              <mifosx-bancro-icon icon="history" aria-hidden="true"></mifosx-bancro-icon>View Closed Accounts
+            </button>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="account-table-scroll" tabindex="0" aria-label="Customer account records">
-      <table mat-table [dataSource]="savingAccounts | accountsFilter: 'saving' : 'open' : 'isFixed'">
-        <ng-container matColumnDef="Account No">
-          <th mat-header-cell *matHeaderCellDef>Account No.</th>
-          <td mat-cell *matCellDef="let element">
-            <mifosx-bancro-icon
-              aria-hidden="true"
-              icon="stop"
-              [ngClass]="element.status.code | statusLookup"
-            ></mifosx-bancro-icon>
-            {{ element.accountNo }}
-          </td>
-        </ng-container>
+      <div class="account-table-scroll" tabindex="0" aria-label="Customer account records">
+        <table mat-table [dataSource]="savingAccounts | accountsFilter: 'saving' : 'open' : 'isSavings'">
+          <ng-container matColumnDef="Account No">
+            <th mat-header-cell *matHeaderCellDef>Account No.</th>
+            <td mat-cell *matCellDef="let element">
+              <mifosx-bancro-icon
+                aria-hidden="true"
+                icon="stop"
+                [ngClass]="element.status.code | statusLookup"
+              ></mifosx-bancro-icon>
+              {{ element.accountNo }}
+            </td>
+          </ng-container>
 
-        <ng-container matColumnDef="Saving Account">
-          <th mat-header-cell *matHeaderCellDef>Product</th>
-          <td mat-cell *matCellDef="let element">{{ element.productName }}</td>
-        </ng-container>
+          <ng-container matColumnDef="Saving Account">
+            <th mat-header-cell *matHeaderCellDef>Product</th>
+            <td mat-cell *matCellDef="let element">{{ element.productName }}</td>
+          </ng-container>
 
-        <ng-container matColumnDef="Last Active">
-          <th mat-header-cell *matHeaderCellDef>Last Active</th>
-          <td mat-cell *matCellDef="let element">{{ element.lastActiveTransactionDate | dateFormat }}</td>
-        </ng-container>
+          <ng-container matColumnDef="Last Active">
+            <th mat-header-cell *matHeaderCellDef>Last Active</th>
+            <td mat-cell *matCellDef="let element">{{ element.lastActiveTransactionDate | dateFormat }}</td>
+          </ng-container>
 
-        <ng-container matColumnDef="Balance">
-          <th mat-header-cell class="r-amount" *matHeaderCellDef>Balance</th>
-          <td mat-cell class="r-amount" *matCellDef="let element">{{ element.accountBalance | formatNumber }}</td>
-        </ng-container>
+          <ng-container matColumnDef="Balance">
+            <th mat-header-cell class="r-amount" *matHeaderCellDef>Balance</th>
+            <td mat-cell class="r-amount" *matCellDef="let element">{{ element.accountBalance | formatNumber }}</td>
+          </ng-container>
 
-        <ng-container matColumnDef="Actions">
-          <th mat-header-cell class="center" *matHeaderCellDef>Actions</th>
-          <td mat-cell class="center" *matCellDef="let element">
-            <button
-              aria-label="Approve"
-              matTooltip="Approve"
-              *ngIf="element.status.submittedAndPendingApproval"
-              class="account-action-button"
-              mat-raised-button
-              color="primary"
-              (click)="routeEdit($event)"
-              [routerLink]="['../', 'fixed-deposits-accounts', element.id, 'actions', 'Approve']"
-            >
-              <mifosx-bancro-icon aria-hidden="true" icon="check"></mifosx-bancro-icon>
-            </button>
-            <button
-              (click)="routeEdit($event)"
-              aria-label="Undo Approval"
-              matTooltip="Undo Approval"
-              *ngIf="!element.status.submittedAndPendingApproval && !element.status.active"
-              class="account-action-button"
-              mat-raised-button
-              color="primary"
-              [routerLink]="['../', 'fixed-deposits-accounts', element.id, 'actions', 'Undo Approval']"
-            >
-              <mifosx-bancro-icon aria-hidden="true" icon="undo"></mifosx-bancro-icon>
-            </button>
-            <button
-              (click)="routeEdit($event)"
-              aria-label="Activate"
-              matTooltip="Activate"
-              *ngIf="!element.status.submittedAndPendingApproval && !element.status.active"
-              class="account-action-button"
-              mat-raised-button
-              color="primary"
-              [routerLink]="['../', 'fixed-deposits-accounts', element.id, 'actions', 'Activate']"
-            >
-              <mifosx-bancro-icon aria-hidden="true" icon="check-circle"></mifosx-bancro-icon>
-            </button>
-          </td>
-        </ng-container>
+          <ng-container matColumnDef="Actions">
+            <th mat-header-cell class="center" *matHeaderCellDef>Actions</th>
+            <td mat-cell class="center" *matCellDef="let element">
+              @if (element.status.active) {
+                <button
+                  aria-label="Deposit"
+                  matTooltip="Deposit"
+                  class="account-action-button"
+                  mat-raised-button
+                  color="primary"
+                  (click)="routeEdit($event)"
+                  [routerLink]="['../', 'savings-accounts', element.id, 'actions', 'Deposit']"
+                  >
+                  <mifosx-bancro-icon aria-hidden="true" icon="arrow-up"></mifosx-bancro-icon>
+                </button>
+              }
+              @if (element.status.active) {
+                <button
+                  aria-label="Withdrawal"
+                  matTooltip="Withdrawal"
+                  class="account-action-button"
+                  mat-raised-button
+                  color="primary"
+                  (click)="routeEdit($event)"
+                  [routerLink]="['../', 'savings-accounts', element.id, 'actions', 'Withdrawal']"
+                  >
+                  <mifosx-bancro-icon aria-hidden="true" icon="arrow-down"></mifosx-bancro-icon>
+                </button>
+              }
+              @if (element.status.submittedAndPendingApproval) {
+                <button
+                  aria-label="Approve"
+                  matTooltip="Approve"
+                  class="account-action-button"
+                  mat-raised-button
+                  color="primary"
+                  (click)="routeEdit($event)"
+                  [routerLink]="['../', 'savings-accounts', element.id, 'actions', 'Approve']"
+                  >
+                  <mifosx-bancro-icon aria-hidden="true" icon="check"></mifosx-bancro-icon>
+                </button>
+              }
+              @if (!element.status.submittedAndPendingApproval && !element.status.active) {
+                <button
+                  (click)="routeEdit($event)"
+                  aria-label="Undo Approval"
+                  matTooltip="Undo Approval"
+                  class="account-action-button"
+                  mat-raised-button
+                  color="primary"
+                  [routerLink]="['../', 'savings-accounts', element.id, 'actions', 'Undo Approval']"
+                  >
+                  <mifosx-bancro-icon aria-hidden="true" icon="undo"></mifosx-bancro-icon>
+                </button>
+              }
+              @if (!element.status.submittedAndPendingApproval && !element.status.active) {
+                <button
+                  (click)="routeEdit($event)"
+                  aria-label="Activate"
+                  matTooltip="Activate"
+                  class="account-action-button"
+                  mat-raised-button
+                  color="primary"
+                  [routerLink]="['../', 'savings-accounts', element.id, 'actions', 'Activate']"
+                  >
+                  <mifosx-bancro-icon aria-hidden="true" icon="check-circle"></mifosx-bancro-icon>
+                </button>
+              }
+            </td>
+          </ng-container>
 
-        <tr mat-header-row *matHeaderRowDef="openSavingsColumns"></tr>
-        <tr
-          mat-row
-          *matRowDef="let row; columns: openSavingsColumns"
-          [routerLink]="['../', 'fixed-deposits-accounts', row.id, 'interest-rate-chart']"
-        ></tr>
+          <tr mat-header-row *matHeaderRowDef="openSavingsColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: openSavingsColumns"
+            [routerLink]="['../', 'savings-accounts', row.id, 'transactions']"
+          ></tr>
 
-        <tr *matNoDataRow>
-          <td class="empty-grid" [attr.colspan]="openSavingsColumns.length">No records in this section.</td>
-        </tr>
-      </table>
-    </div>
-
-    <!-- Closed Fixed Deposit Accounts -->
-  </div>
-  <!-- Recurring Deposit Table -->
-  <div class="account-section">
-    <div class="heading-content">
-      <div>
-        <div class="heading-name">
-          <h3>
-            <mifosx-bancro-icon icon="calendar-alt" aria-hidden="true"></mifosx-bancro-icon>Recurring Deposit Accounts
-          </h3>
-        </div>
+          <tr *matNoDataRow>
+            <td class="empty-grid" [attr.colspan]="openSavingsColumns.length">No records in this section.</td>
+          </tr>
+        </table>
       </div>
-      <div>
+    </div>
+    <!-- Closed Saving Accounts -->
+
+    <!-- Fixed Deposit Table -->
+    <div class="account-section">
+      <div class="heading-content">
         <div>
-          <button type="button" class="bc-button bc-button-secondary" (click)="openClosedAccounts('recurring')">
-            <mifosx-bancro-icon icon="history" aria-hidden="true"></mifosx-bancro-icon>View Closed Accounts
-          </button>
+          <div class="heading-name">
+            <h3><mifosx-bancro-icon icon="lock" aria-hidden="true"></mifosx-bancro-icon>Fixed Deposit Accounts</h3>
+          </div>
         </div>
-      </div>
-    </div>
-
-    <div class="account-table-scroll" tabindex="0" aria-label="Customer account records">
-      <table mat-table [dataSource]="savingAccounts | accountsFilter: 'saving' : 'open' : 'isRecurring'">
-        <ng-container matColumnDef="Account No">
-          <th mat-header-cell *matHeaderCellDef>Account No.</th>
-          <td mat-cell *matCellDef="let element">
-            <mifosx-bancro-icon
-              aria-hidden="true"
-              icon="stop"
-              [ngClass]="element.status.code | statusLookup"
-            ></mifosx-bancro-icon>
-            {{ element.accountNo }}
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="Saving Account">
-          <th mat-header-cell *matHeaderCellDef>Product</th>
-          <td mat-cell *matCellDef="let element">{{ element.productName }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="Last Active">
-          <th mat-header-cell *matHeaderCellDef>Last Active</th>
-          <td mat-cell *matCellDef="let element">{{ element.lastActiveTransactionDate | dateFormat }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="Balance">
-          <th mat-header-cell class="r-amount" *matHeaderCellDef>Balance</th>
-          <td mat-cell class="r-amount" *matCellDef="let element">{{ element.accountBalance | formatNumber }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="Actions">
-          <th mat-header-cell class="center" *matHeaderCellDef>Actions</th>
-          <td mat-cell class="center" *matCellDef="let element">
-            <ng-container *ngIf="element.status.submittedAndPendingApproval">
-              <button
-              (click)="routeEdit($event)"
-              aria-label="Approve"
-              matTooltip="Approve"
-                class="account-action-button"
-                mat-raised-button
-                *mifosxHasPermission="'APPROVE_SAVINGSACCOUNT'"
-                [routerLink]="['../', 'recurringdeposits', element.id, 'actions', 'Approve']"
-                color="primary"
-              >
-                <mifosx-bancro-icon aria-hidden="true" icon="check"></mifosx-bancro-icon>
-              </button>
-            </ng-container>
-            <ng-container *ngIf="!element.status.submittedAndPendingApproval && !element.status.active">
-              <button
-              aria-label="Undo Approval"
-              matTooltip="Undo Approval"
-                class="account-action-button"
-                mat-raised-button
-                color="primary"
-                (click)="routeEdit($event)"
-                *mifosxHasPermission="'APPROVALUNDO_SAVINGSACCOUNT'"
-                [routerLink]="['../', 'recurringdeposits', element.id, 'actions', 'Undo Approval']"
-              >
-                <mifosx-bancro-icon aria-hidden="true" icon="undo"></mifosx-bancro-icon>
-              </button>
-              <button
-              aria-label="Activate"
-              matTooltip="Activate"
-                class="account-action-button"
-                mat-raised-button
-                color="primary"
-                (click)="routeEdit($event)"
-                *mifosxHasPermission="'ACTIVATE_SAVINGSACCOUNT'"
-                [routerLink]="['../', 'recurringdeposits', element.id, 'actions', 'Activate']"
-              >
-                <mifosx-bancro-icon aria-hidden="true" icon="check-circle"></mifosx-bancro-icon>
-              </button>
-            </ng-container>
-          </td>
-        </ng-container>
-
-        <tr mat-header-row *matHeaderRowDef="openSavingsColumns"></tr>
-        <tr
-          mat-row
-          *matRowDef="let row; columns: openSavingsColumns"
-          [routerLink]="['../', 'recurringdeposits', row.id, 'interest-rate-chart']"
-          class="select-row"
-        ></tr>
-
-        <tr *matNoDataRow>
-          <td class="empty-grid" [attr.colspan]="openSavingsColumns.length">No records in this section.</td>
-        </tr>
-      </table>
-    </div>
-
-    <!-- Closed Recurring Deposit Accounts -->
-  </div>
-  <!-- Shares overview Table -->
-  <div class="account-section">
-    <div class="heading-content">
-      <div>
-        <div class="heading-name">
-          <h3><mifosx-bancro-icon icon="chart-bar" aria-hidden="true"></mifosx-bancro-icon>Shares Accounts</h3>
-        </div>
-      </div>
-      <div>
         <div>
-          <button type="button" class="bc-button bc-button-secondary" (click)="openClosedAccounts('shares')">
-            <mifosx-bancro-icon icon="history" aria-hidden="true"></mifosx-bancro-icon>View Closed Accounts
-          </button>
+          <div>
+            <button type="button" class="bc-button bc-button-secondary" (click)="openClosedAccounts('fixed')">
+              <mifosx-bancro-icon icon="history" aria-hidden="true"></mifosx-bancro-icon>View Closed Accounts
+            </button>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="account-table-scroll" tabindex="0" aria-label="Customer account records">
-      <table mat-table [dataSource]="shareAccounts | accountsFilter: 'share'">
-        <ng-container matColumnDef="Account No">
-          <th mat-header-cell *matHeaderCellDef>Account No.</th>
-          <td mat-cell *matCellDef="let element">
-            <mifosx-bancro-icon
-              aria-hidden="true"
-              icon="stop"
-              [ngClass]="element.status.code | statusLookup"
-            ></mifosx-bancro-icon>
-            {{ element.accountNo }}
-          </td>
-        </ng-container>
+      <div class="account-table-scroll" tabindex="0" aria-label="Customer account records">
+        <table mat-table [dataSource]="savingAccounts | accountsFilter: 'saving' : 'open' : 'isFixed'">
+          <ng-container matColumnDef="Account No">
+            <th mat-header-cell *matHeaderCellDef>Account No.</th>
+            <td mat-cell *matCellDef="let element">
+              <mifosx-bancro-icon
+                aria-hidden="true"
+                icon="stop"
+                [ngClass]="element.status.code | statusLookup"
+              ></mifosx-bancro-icon>
+              {{ element.accountNo }}
+            </td>
+          </ng-container>
 
-        <ng-container matColumnDef="Share Account">
-          <th mat-header-cell *matHeaderCellDef>Share Account</th>
-          <td mat-cell *matCellDef="let element">{{ element.productName }}</td>
-        </ng-container>
+          <ng-container matColumnDef="Saving Account">
+            <th mat-header-cell *matHeaderCellDef>Product</th>
+            <td mat-cell *matCellDef="let element">{{ element.productName }}</td>
+          </ng-container>
 
-        <ng-container matColumnDef="Approved Shares">
-          <th mat-header-cell *matHeaderCellDef>Approved Shares</th>
-          <td mat-cell *matCellDef="let element">{{ element.totalApprovedShares }}</td>
-        </ng-container>
+          <ng-container matColumnDef="Last Active">
+            <th mat-header-cell *matHeaderCellDef>Last Active</th>
+            <td mat-cell *matCellDef="let element">{{ element.lastActiveTransactionDate | dateFormat }}</td>
+          </ng-container>
 
-        <ng-container matColumnDef="Pending For Approval Shares">
-          <th mat-header-cell *matHeaderCellDef>Pending For Approval Shares</th>
-          <td mat-cell *matCellDef="let element">{{ element.totalPendingForApprovalShares }}</td>
-        </ng-container>
+          <ng-container matColumnDef="Balance">
+            <th mat-header-cell class="r-amount" *matHeaderCellDef>Balance</th>
+            <td mat-cell class="r-amount" *matCellDef="let element">{{ element.accountBalance | formatNumber }}</td>
+          </ng-container>
 
-        <ng-container matColumnDef="Actions">
-          <th mat-header-cell class="center" *matHeaderCellDef>Actions</th>
-          <td mat-cell class="center" *matCellDef="let element">
-            <button
-              aria-label="Approve"
-              matTooltip="Approve"
-              *ngIf="element.status.submittedAndPendingApproval"
-              class="account-action-button"
-              mat-raised-button
-              color="primary"
-              (click)="routeEdit($event)"
-              [routerLink]="['../', 'shares-accounts', element.id, 'actions', 'Approve']"
-            >
-              <mifosx-bancro-icon aria-hidden="true" icon="check"></mifosx-bancro-icon>
-            </button>
-            <button
-              aria-label="Undo Approval"
-              matTooltip="Undo Approval"
-              *ngIf="!element.status.submittedAndPendingApproval && !element.status.active"
-              class="account-action-button"
-              mat-raised-button
-              color="primary"
-              (click)="routeEdit($event)"
-              [routerLink]="['../', 'shares-accounts', element.id, 'actions', 'Undo Approval']"
-            >
-              <mifosx-bancro-icon aria-hidden="true" icon="undo"></mifosx-bancro-icon>
-            </button>
-            <button
-              aria-label="Activate"
-              matTooltip="Activate"
-              *ngIf="!element.status.submittedAndPendingApproval && !element.status.active"
-              class="account-action-button"
-              mat-raised-button
-              color="primary"
-              (click)="routeEdit($event)"
-              [routerLink]="['../', 'shares-accounts', element.id, 'actions', 'Activate']"
-            >
-              <mifosx-bancro-icon aria-hidden="true" icon="check-circle"></mifosx-bancro-icon>
-            </button>
-          </td>
-        </ng-container>
+          <ng-container matColumnDef="Actions">
+            <th mat-header-cell class="center" *matHeaderCellDef>Actions</th>
+            <td mat-cell class="center" *matCellDef="let element">
+              @if (element.status.submittedAndPendingApproval) {
+                <button
+                  aria-label="Approve"
+                  matTooltip="Approve"
+                  class="account-action-button"
+                  mat-raised-button
+                  color="primary"
+                  (click)="routeEdit($event)"
+                  [routerLink]="['../', 'fixed-deposits-accounts', element.id, 'actions', 'Approve']"
+                  >
+                  <mifosx-bancro-icon aria-hidden="true" icon="check"></mifosx-bancro-icon>
+                </button>
+              }
+              @if (!element.status.submittedAndPendingApproval && !element.status.active) {
+                <button
+                  (click)="routeEdit($event)"
+                  aria-label="Undo Approval"
+                  matTooltip="Undo Approval"
+                  class="account-action-button"
+                  mat-raised-button
+                  color="primary"
+                  [routerLink]="['../', 'fixed-deposits-accounts', element.id, 'actions', 'Undo Approval']"
+                  >
+                  <mifosx-bancro-icon aria-hidden="true" icon="undo"></mifosx-bancro-icon>
+                </button>
+              }
+              @if (!element.status.submittedAndPendingApproval && !element.status.active) {
+                <button
+                  (click)="routeEdit($event)"
+                  aria-label="Activate"
+                  matTooltip="Activate"
+                  class="account-action-button"
+                  mat-raised-button
+                  color="primary"
+                  [routerLink]="['../', 'fixed-deposits-accounts', element.id, 'actions', 'Activate']"
+                  >
+                  <mifosx-bancro-icon aria-hidden="true" icon="check-circle"></mifosx-bancro-icon>
+                </button>
+              }
+            </td>
+          </ng-container>
 
-        <tr mat-header-row *matHeaderRowDef="openSharesColumns"></tr>
-        <tr
-          mat-row
-          *matRowDef="let row; columns: openSharesColumns"
-          [routerLink]="['../', 'shares-accounts', row.id, 'transactions']"
-        ></tr>
+          <tr mat-header-row *matHeaderRowDef="openSavingsColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: openSavingsColumns"
+            [routerLink]="['../', 'fixed-deposits-accounts', row.id, 'interest-rate-chart']"
+          ></tr>
 
-        <tr *matNoDataRow>
-          <td class="empty-grid" [attr.colspan]="openSharesColumns.length">No records in this section.</td>
-        </tr>
-      </table>
-    </div>
-
-    <!-- Closed Share Accounts -->
-  </div>
-  <!-- Collateral Data Table -->
-  <div class="account-section">
-    <div class="heading-content">
-      <div>
-        <div class="heading-name">
-          <h3><mifosx-bancro-icon icon="shield-alt" aria-hidden="true"></mifosx-bancro-icon>Collateral Data</h3>
-        </div>
+          <tr *matNoDataRow>
+            <td class="empty-grid" [attr.colspan]="openSavingsColumns.length">No records in this section.</td>
+          </tr>
+        </table>
       </div>
-      <div>
+
+      <!-- Closed Fixed Deposit Accounts -->
+    </div>
+    <!-- Recurring Deposit Table -->
+    <div class="account-section">
+      <div class="heading-content">
         <div>
-          <button type="button" class="bc-button bc-button-secondary" disabled>
-            <mifosx-bancro-icon icon="folder-open" aria-hidden="true"></mifosx-bancro-icon>View Collaterals
-          </button>
+          <div class="heading-name">
+            <h3>
+              <mifosx-bancro-icon icon="calendar-alt" aria-hidden="true"></mifosx-bancro-icon>Recurring Deposit Accounts
+            </h3>
+          </div>
+        </div>
+        <div>
+          <div>
+            <button type="button" class="bc-button bc-button-secondary" (click)="openClosedAccounts('recurring')">
+              <mifosx-bancro-icon icon="history" aria-hidden="true"></mifosx-bancro-icon>View Closed Accounts
+            </button>
+          </div>
         </div>
       </div>
+
+      <div class="account-table-scroll" tabindex="0" aria-label="Customer account records">
+        <table mat-table [dataSource]="savingAccounts | accountsFilter: 'saving' : 'open' : 'isRecurring'">
+          <ng-container matColumnDef="Account No">
+            <th mat-header-cell *matHeaderCellDef>Account No.</th>
+            <td mat-cell *matCellDef="let element">
+              <mifosx-bancro-icon
+                aria-hidden="true"
+                icon="stop"
+                [ngClass]="element.status.code | statusLookup"
+              ></mifosx-bancro-icon>
+              {{ element.accountNo }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="Saving Account">
+            <th mat-header-cell *matHeaderCellDef>Product</th>
+            <td mat-cell *matCellDef="let element">{{ element.productName }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="Last Active">
+            <th mat-header-cell *matHeaderCellDef>Last Active</th>
+            <td mat-cell *matCellDef="let element">{{ element.lastActiveTransactionDate | dateFormat }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="Balance">
+            <th mat-header-cell class="r-amount" *matHeaderCellDef>Balance</th>
+            <td mat-cell class="r-amount" *matCellDef="let element">{{ element.accountBalance | formatNumber }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="Actions">
+            <th mat-header-cell class="center" *matHeaderCellDef>Actions</th>
+            <td mat-cell class="center" *matCellDef="let element">
+              @if (element.status.submittedAndPendingApproval) {
+                <button
+                  (click)="routeEdit($event)"
+                  aria-label="Approve"
+                  matTooltip="Approve"
+                  class="account-action-button"
+                  mat-raised-button
+                  *mifosxHasPermission="'APPROVE_SAVINGSACCOUNT'"
+                  [routerLink]="['../', 'recurringdeposits', element.id, 'actions', 'Approve']"
+                  color="primary"
+                  >
+                  <mifosx-bancro-icon aria-hidden="true" icon="check"></mifosx-bancro-icon>
+                </button>
+              }
+              @if (!element.status.submittedAndPendingApproval && !element.status.active) {
+                <button
+                  aria-label="Undo Approval"
+                  matTooltip="Undo Approval"
+                  class="account-action-button"
+                  mat-raised-button
+                  color="primary"
+                  (click)="routeEdit($event)"
+                  *mifosxHasPermission="'APPROVALUNDO_SAVINGSACCOUNT'"
+                  [routerLink]="['../', 'recurringdeposits', element.id, 'actions', 'Undo Approval']"
+                  >
+                  <mifosx-bancro-icon aria-hidden="true" icon="undo"></mifosx-bancro-icon>
+                </button>
+                <button
+                  aria-label="Activate"
+                  matTooltip="Activate"
+                  class="account-action-button"
+                  mat-raised-button
+                  color="primary"
+                  (click)="routeEdit($event)"
+                  *mifosxHasPermission="'ACTIVATE_SAVINGSACCOUNT'"
+                  [routerLink]="['../', 'recurringdeposits', element.id, 'actions', 'Activate']"
+                  >
+                  <mifosx-bancro-icon aria-hidden="true" icon="check-circle"></mifosx-bancro-icon>
+                </button>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="openSavingsColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: openSavingsColumns"
+            [routerLink]="['../', 'recurringdeposits', row.id, 'interest-rate-chart']"
+            class="select-row"
+          ></tr>
+
+          <tr *matNoDataRow>
+            <td class="empty-grid" [attr.colspan]="openSavingsColumns.length">No records in this section.</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Closed Recurring Deposit Accounts -->
     </div>
+    <!-- Shares overview Table -->
+    <div class="account-section">
+      <div class="heading-content">
+        <div>
+          <div class="heading-name">
+            <h3><mifosx-bancro-icon icon="chart-bar" aria-hidden="true"></mifosx-bancro-icon>Shares Accounts</h3>
+          </div>
+        </div>
+        <div>
+          <div>
+            <button type="button" class="bc-button bc-button-secondary" (click)="openClosedAccounts('shares')">
+              <mifosx-bancro-icon icon="history" aria-hidden="true"></mifosx-bancro-icon>View Closed Accounts
+            </button>
+          </div>
+        </div>
+      </div>
 
-    <div class="account-table-scroll" tabindex="0" aria-label="Customer account records">
-      <table mat-table [dataSource]="collaterals">
-        <ng-container matColumnDef="ID">
-          <th mat-header-cell *matHeaderCellDef>ID</th>
-          <td mat-cell *matCellDef="let element">{{ element.collateralId }}</td>
-        </ng-container>
+      <div class="account-table-scroll" tabindex="0" aria-label="Customer account records">
+        <table mat-table [dataSource]="shareAccounts | accountsFilter: 'share'">
+          <ng-container matColumnDef="Account No">
+            <th mat-header-cell *matHeaderCellDef>Account No.</th>
+            <td mat-cell *matCellDef="let element">
+              <mifosx-bancro-icon
+                aria-hidden="true"
+                icon="stop"
+                [ngClass]="element.status.code | statusLookup"
+              ></mifosx-bancro-icon>
+              {{ element.accountNo }}
+            </td>
+          </ng-container>
 
-        <ng-container matColumnDef="Name">
-          <th mat-header-cell *matHeaderCellDef>Name</th>
-          <td mat-cell *matCellDef="let element">{{ element.name }}</td>
-        </ng-container>
+          <ng-container matColumnDef="Share Account">
+            <th mat-header-cell *matHeaderCellDef>Share Account</th>
+            <td mat-cell *matCellDef="let element">{{ element.productName }}</td>
+          </ng-container>
 
-        <ng-container matColumnDef="Quantity">
-          <th mat-header-cell class="r-amount" *matHeaderCellDef>Quantity</th>
-          <td mat-cell class="r-amount" *matCellDef="let element">{{ element.quantity | formatNumber }}</td>
-        </ng-container>
+          <ng-container matColumnDef="Approved Shares">
+            <th mat-header-cell *matHeaderCellDef>Approved Shares</th>
+            <td mat-cell *matCellDef="let element">{{ element.totalApprovedShares }}</td>
+          </ng-container>
 
-        <ng-container matColumnDef="Total Value">
-          <th mat-header-cell class="r-amount" *matHeaderCellDef>Total Value</th>
-          <td mat-cell class="r-amount" *matCellDef="let element">
-            {{ element.basePrice * element.quantity | formatNumber }}
-          </td>
-        </ng-container>
+          <ng-container matColumnDef="Pending For Approval Shares">
+            <th mat-header-cell *matHeaderCellDef>Pending For Approval Shares</th>
+            <td mat-cell *matCellDef="let element">{{ element.totalPendingForApprovalShares }}</td>
+          </ng-container>
 
-        <ng-container matColumnDef="Total Collateral Value">
-          <th mat-header-cell class="r-amount" *matHeaderCellDef>Total Collateral Value</th>
-          <td mat-cell class="r-amount" *matCellDef="let element">
-            {{ (element.pctToBase * element.basePrice * element.quantity) / 100 | formatNumber }}
-          </td>
-        </ng-container>
+          <ng-container matColumnDef="Actions">
+            <th mat-header-cell class="center" *matHeaderCellDef>Actions</th>
+            <td mat-cell class="center" *matCellDef="let element">
+              @if (element.status.submittedAndPendingApproval) {
+                <button
+                  aria-label="Approve"
+                  matTooltip="Approve"
+                  class="account-action-button"
+                  mat-raised-button
+                  color="primary"
+                  (click)="routeEdit($event)"
+                  [routerLink]="['../', 'shares-accounts', element.id, 'actions', 'Approve']"
+                  >
+                  <mifosx-bancro-icon aria-hidden="true" icon="check"></mifosx-bancro-icon>
+                </button>
+              }
+              @if (!element.status.submittedAndPendingApproval && !element.status.active) {
+                <button
+                  aria-label="Undo Approval"
+                  matTooltip="Undo Approval"
+                  class="account-action-button"
+                  mat-raised-button
+                  color="primary"
+                  (click)="routeEdit($event)"
+                  [routerLink]="['../', 'shares-accounts', element.id, 'actions', 'Undo Approval']"
+                  >
+                  <mifosx-bancro-icon aria-hidden="true" icon="undo"></mifosx-bancro-icon>
+                </button>
+              }
+              @if (!element.status.submittedAndPendingApproval && !element.status.active) {
+                <button
+                  aria-label="Activate"
+                  matTooltip="Activate"
+                  class="account-action-button"
+                  mat-raised-button
+                  color="primary"
+                  (click)="routeEdit($event)"
+                  [routerLink]="['../', 'shares-accounts', element.id, 'actions', 'Activate']"
+                  >
+                  <mifosx-bancro-icon aria-hidden="true" icon="check-circle"></mifosx-bancro-icon>
+                </button>
+              }
+            </td>
+          </ng-container>
 
-        <tr mat-header-row *matHeaderRowDef="collateralsColumns"></tr>
-        <tr
-          mat-row
-          *matRowDef="let row; columns: collateralsColumns"
-          [routerLink]="['../', 'client-collateral', row.collateralId]"
-        ></tr>
+          <tr mat-header-row *matHeaderRowDef="openSharesColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: openSharesColumns"
+            [routerLink]="['../', 'shares-accounts', row.id, 'transactions']"
+          ></tr>
 
-        <tr *matNoDataRow>
-          <td class="empty-grid" [attr.colspan]="collateralsColumns.length">No records in this section.</td>
-        </tr>
-      </table>
+          <tr *matNoDataRow>
+            <td class="empty-grid" [attr.colspan]="openSharesColumns.length">No records in this section.</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Closed Share Accounts -->
+    </div>
+    <!-- Collateral Data Table -->
+    <div class="account-section">
+      <div class="heading-content">
+        <div>
+          <div class="heading-name">
+            <h3><mifosx-bancro-icon icon="shield-alt" aria-hidden="true"></mifosx-bancro-icon>Collateral Data</h3>
+          </div>
+        </div>
+        <div>
+          <div>
+            <button type="button" class="bc-button bc-button-secondary" disabled>
+              <mifosx-bancro-icon icon="folder-open" aria-hidden="true"></mifosx-bancro-icon>View Collaterals
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="account-table-scroll" tabindex="0" aria-label="Customer account records">
+        <table mat-table [dataSource]="collaterals">
+          <ng-container matColumnDef="ID">
+            <th mat-header-cell *matHeaderCellDef>ID</th>
+            <td mat-cell *matCellDef="let element">{{ element.collateralId }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="Name">
+            <th mat-header-cell *matHeaderCellDef>Name</th>
+            <td mat-cell *matCellDef="let element">{{ element.name }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="Quantity">
+            <th mat-header-cell class="r-amount" *matHeaderCellDef>Quantity</th>
+            <td mat-cell class="r-amount" *matCellDef="let element">{{ element.quantity | formatNumber }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="Total Value">
+            <th mat-header-cell class="r-amount" *matHeaderCellDef>Total Value</th>
+            <td mat-cell class="r-amount" *matCellDef="let element">
+              {{ element.basePrice * element.quantity | formatNumber }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="Total Collateral Value">
+            <th mat-header-cell class="r-amount" *matHeaderCellDef>Total Collateral Value</th>
+            <td mat-cell class="r-amount" *matCellDef="let element">
+              {{ (element.pctToBase * element.basePrice * element.quantity) / 100 | formatNumber }}
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="collateralsColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: collateralsColumns"
+            [routerLink]="['../', 'client-collateral', row.collateralId]"
+          ></tr>
+
+          <tr *matNoDataRow>
+            <td class="empty-grid" [attr.colspan]="collateralsColumns.length">No records in this section.</td>
+          </tr>
+        </table>
+      </div>
     </div>
   </div>
-</div>

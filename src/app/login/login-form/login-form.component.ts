@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 
 /** rxjs Imports */
@@ -15,6 +15,8 @@ import { AuthenticationService } from '../../core/authentication/authentication.
   selector: 'mifosx-login-form',
   templateUrl: './login-form.component.html',
   styleUrls: ['./login-form.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LoginFormComponent implements OnInit {
   @Input() awaitingToken = false;
@@ -67,7 +69,11 @@ export class LoginFormComponent implements OnInit {
           this.loading = false;
         }),
       )
-      .subscribe({ error: () => { /* The HTTP interceptor reports login failures. */ } });
+      .subscribe({
+        error: () => {
+          /* The HTTP interceptor reports login failures. */
+        },
+      });
   }
 
   /**

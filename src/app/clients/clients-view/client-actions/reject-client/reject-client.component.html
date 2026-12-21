@@ -1,6 +1,6 @@
 <div class="container">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
 
     <form [formGroup]="rejectClientForm" (ngSubmit)="submit()">
 
@@ -8,26 +8,28 @@
 
         <div fxLayout="column">
 
-           <mat-form-field appearance="outline"  (click)="rejectionDatePicker.open()">
+          <mat-form-field appearance="outline"  (click)="rejectionDatePicker.open()">
             <mat-label>Rejection Date</mat-label>
             <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="rejectionDatePicker" required formControlName="rejectionDate">
             <mat-datepicker-toggle matSuffix [for]="rejectionDatePicker"></mat-datepicker-toggle>
             <mat-datepicker #rejectionDatePicker></mat-datepicker>
-            <mat-error *ngIf="rejectClientForm.controls.rejectionDate.hasError('required')">
-              Rejection Date is <strong>required</strong>
-            </mat-error>
+            @if (rejectClientForm.controls.rejectionDate.hasError('required')) {<mat-error>
+                Rejection Date is <strong>required</strong>
+              </mat-error>}
           </mat-form-field>
 
-           <mat-form-field appearance="outline"  fxFlex="48%">
+          <mat-form-field appearance="outline"  fxFlex="48%">
             <mat-label>Rejection Reason</mat-label>
             <mat-select formControlName="rejectionReasonId">
-              <mat-option *ngFor="let reason of rejectionData" [value]="reason.id">
-                {{ reason.name }}
-              </mat-option>
+              @for (reason of rejectionData; track reason) {
+                <mat-option [value]="reason.id">
+                  {{ reason.name }}
+                </mat-option>
+              }
             </mat-select>
-            <mat-error *ngIf="rejectClientForm.controls.rejectionReasonId.hasError('required')">
-              Rejection Reason is <strong>required</strong>
-            </mat-error>
+            @if (rejectClientForm.controls.rejectionReasonId.hasError('required')) {<mat-error>
+                Rejection Reason is <strong>required</strong>
+              </mat-error>}
           </mat-form-field>
 
         </div>

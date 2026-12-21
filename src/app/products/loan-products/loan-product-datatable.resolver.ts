@@ -1,17 +1,16 @@
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 import { SystemService } from 'app/system/system.service';
 import { Observable } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-export class LoanProductDatatableResolver implements Resolve<boolean> {
-
+export class LoanProductDatatableResolver {
   /**
    * @param {SystemService} systemService Products service.
    */
-  constructor(private systemService: SystemService) { }
+  constructor(private systemService: SystemService) {}
 
   /**
    * Returns the loan product data.
@@ -22,5 +21,4 @@ export class LoanProductDatatableResolver implements Resolve<boolean> {
     const datatableName = route.paramMap.get('datatableName');
     return this.systemService.getEntityDatatable(productId, datatableName);
   }
-
 }

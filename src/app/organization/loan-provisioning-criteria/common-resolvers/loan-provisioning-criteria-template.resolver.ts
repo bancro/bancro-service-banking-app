@@ -1,6 +1,5 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,8 +11,7 @@ import { OrganizationService } from '../../organization.service';
  * Provisioning criteria template resolver.
  */
 @Injectable()
-export class LoanProvisioningCriteriaTemplateResolver implements Resolve<Object> {
-
+export class LoanProvisioningCriteriaTemplateResolver {
   /**
    * @param {OrganizationService} organizationService Products service.
    */
@@ -26,5 +24,4 @@ export class LoanProvisioningCriteriaTemplateResolver implements Resolve<Object>
   resolve(): Observable<any> {
     return this.organizationService.getProvisioningCriteriaTemplate();
   }
-
 }

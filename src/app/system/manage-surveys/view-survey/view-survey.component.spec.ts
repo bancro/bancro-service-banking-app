@@ -2,7 +2,7 @@ import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 import { SharedModule } from 'app/shared/shared.module';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ViewSurveyComponent } from './view-survey.component';
 

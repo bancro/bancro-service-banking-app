@@ -3,20 +3,19 @@ import { SettingsService } from 'app/settings/settings.service';
 import { GlobalConfiguration } from 'app/system/configurations/global-configurations-tab/configuration.model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class LoanProducts {
-
   globalConfigurations: string[] = ['days-before-repayment-is-due', 'days-after-repayment-is-overdue'];
   propertyNames: string[] = ['dueDaysForRepaymentEvent', 'overDueDaysForRepaymentEvent'];
 
-  constructor(private settingsService: SettingsService) { }
+  constructor(private settingsService: SettingsService) {}
 
   public setItemsByDefault(configurations: any) {
     const itemsByDefault: GlobalConfiguration[] = [];
     configurations.globalConfiguration.forEach((config: GlobalConfiguration) => {
       if (this.globalConfigurations.includes(config.name)) {
-          itemsByDefault.push(config);
+        itemsByDefault.push(config);
       }
     });
     return itemsByDefault;
@@ -47,7 +46,7 @@ export class LoanProducts {
       ...loanProductData,
       charges: loanProductData.charges.map((charge: any) => ({ id: charge.id })),
       dateFormat,
-      locale
+      locale,
     };
     // Remove unnecessary properties
     delete loanProduct.allowAttributeConfiguration;
@@ -67,7 +66,7 @@ export class LoanProducts {
   }
 
   public isItemByDefault(propertyName: string): boolean {
-    return (this.propertyNames.includes(propertyName));
+    return this.propertyNames.includes(propertyName);
   }
 
   private resolvePropertyName(configName: string): string {
@@ -79,5 +78,4 @@ export class LoanProducts {
     }
     return '';
   }
-
 }

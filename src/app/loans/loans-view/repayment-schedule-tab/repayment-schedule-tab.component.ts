@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { repaymentScheduleCsv } from './repayment-schedule-csv';
 
@@ -6,6 +6,8 @@ import { repaymentScheduleCsv } from './repayment-schedule-csv';
   selector: 'mifosx-repayment-schedule-tab',
   templateUrl: './repayment-schedule-tab.component.html',
   styleUrls: ['./repayment-schedule-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class RepaymentScheduleTabComponent implements OnInit {
   /** Currency Code */
@@ -49,9 +51,7 @@ export class RepaymentScheduleTabComponent implements OnInit {
    * Retrieves the loans with associations data from `resolve`.
    * @param {ActivatedRoute} route Activated Route.
    */
-  constructor(
-    private route: ActivatedRoute,
-  ) {
+  constructor(private route: ActivatedRoute) {
     this.route.parent.data.subscribe((data: { loanDetailsData: any }) => {
       if (data.loanDetailsData) {
         this.currencyCode = data.loanDetailsData.currency.code;
@@ -82,13 +82,22 @@ export class RepaymentScheduleTabComponent implements OnInit {
       url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
       const link = document.createElement('a');
       link.href = url;
-      link.download = `repayment_schedule_${String(this.loanData?.id || 'preview').replace(/[^a-zA-Z0-9_-]/g, '_')}.csv`;
+      link.download = `repayment_schedule_${String(this.loanData?.id || 'preview').replace(
+        /[^a-zA-Z0-9_-]/g,
+        '_',
+      )}.csv`;
       document.body.appendChild(link);
-      try { link.click(); } finally { link.remove(); }
+      try {
+        link.click();
+      } finally {
+        link.remove();
+      }
     } catch (error) {
       this.downloadError = 'Unable to download the schedule. Please try again.';
     } finally {
-      if (url) { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+      if (url) {
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
     }
   }
 }

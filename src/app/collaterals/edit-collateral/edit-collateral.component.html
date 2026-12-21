@@ -1,51 +1,51 @@
 <div class="container">
 
-    <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
 
-        <form [formGroup]="clientCollateralForm" (ngSubmit)="submit()">
+    <form [formGroup]="clientCollateralForm" (ngSubmit)="submit()">
 
-            <mat-card-content>
+      <mat-card-content>
 
-                <div fxLayout="column">
-                    
-                    <div fxLayout="column">
+        <div fxLayout="column">
 
-                         <mat-form-field appearance="outline" >
-                            <mat-label>Name</mat-label>
-                            <input matInput required formControlName="name">
-                        </mat-form-field>
+          <div fxLayout="column">
 
-                         <mat-form-field appearance="outline" >
-                            <mat-label>Quantity</mat-label>
-                            <input matInput required formControlName="quantity">
-                            <mat-error *ngIf="clientCollateralForm.controls.quantity.hasError('required')">
-                                Quantity is <strong>required</strong>
-                            </mat-error>
-                        </mat-form-field>
+            <mat-form-field appearance="outline" >
+              <mat-label>Name</mat-label>
+              <input matInput required formControlName="name">
+            </mat-form-field>
 
-                         <mat-form-field appearance="outline" >
-                            <mat-label>Total</mat-label>
-                            <input matInput required formControlName="total">
-                        </mat-form-field>
+            <mat-form-field appearance="outline" >
+              <mat-label>Quantity</mat-label>
+              <input matInput required formControlName="quantity">
+              @if (clientCollateralForm.controls.quantity.hasError('required')) {<mat-error>
+                  Quantity is <strong>required</strong>
+                </mat-error>}
+            </mat-form-field>
 
-                         <mat-form-field appearance="outline" >
-                            <mat-label>Total Collateral Value</mat-label>
-                            <input matInput required formControlName="totalCollateral">
-                        </mat-form-field>
+            <mat-form-field appearance="outline" >
+              <mat-label>Total</mat-label>
+              <input matInput required formControlName="total">
+            </mat-form-field>
 
-                    </div>
+            <mat-form-field appearance="outline" >
+              <mat-label>Total Collateral Value</mat-label>
+              <input matInput required formControlName="totalCollateral">
+            </mat-form-field>
 
-                </div>
+          </div>
 
-            </mat-card-content>
+        </div>
 
-            <mat-card-actions fxLayoutGap="5px" fxLayout="row" fsLayout.xs="column" fxLayoutAlign="center">
-                <button type="button" mat-raised-button [routerLink]="['../../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-                <button mat-raised-button color="primary" [disabled]="!clientCollateralForm.valid"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button> 
-            </mat-card-actions>
+      </mat-card-content>
 
-        </form>
-    
-    </mat-card>
+      <mat-card-actions fxLayoutGap="5px" fxLayout="row" fsLayout.xs="column" fxLayoutAlign="center">
+        <button type="button" mat-raised-button [routerLink]="['../../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+        <button mat-raised-button color="primary" [disabled]="!clientCollateralForm.valid"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
+      </mat-card-actions>
+
+    </form>
+
+  </mat-card>
 
 </div>

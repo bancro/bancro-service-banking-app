@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -21,6 +21,8 @@ import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/conf
   selector: 'mifosx-savings-account-view',
   templateUrl: './savings-account-view.component.html',
   styleUrls: ['./savings-account-view.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class SavingsAccountViewComponent implements OnInit {
   /** Savings Account Data */

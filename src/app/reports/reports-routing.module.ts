@@ -27,23 +27,25 @@ import { GlobalConfigurationsResolver } from 'app/system/configurations/global-c
 const routes: Routes = [
   Route.withShell([
     {
-      path: 'cbn-credit-return', component: CreditReturnComponent, data: { title: 'CBN Credit Rendition' }
+      path: 'cbn-credit-return',
+      component: CreditReturnComponent,
+      data: { title: 'CBN Credit Rendition' },
     },
     {
       path: 'reports',
       data: { title: extract('Bancro Reports'), breadcrumb: 'Bancro Reports' },
       resolve: {
-        reports: ReportsResolver
+        reports: ReportsResolver,
       },
       children: [
         {
           path: '',
-          component: ReportsComponent
+          component: ReportsComponent,
         },
         {
           path: ':filter',
           data: { routeParamBreadcrumb: 'filter' },
-          component: ReportsComponent
+          component: ReportsComponent,
         },
         {
           path: 'run/:name',
@@ -51,10 +53,10 @@ const routes: Routes = [
           component: RunReportComponent,
           resolve: {
             reportParameters: RunReportResolver,
-            configurations: GlobalConfigurationsResolver
-          }
-        }
-      ]
+            configurations: GlobalConfigurationsResolver,
+          },
+        },
+      ],
     },
     {
       path: 'xbrl',
@@ -66,17 +68,17 @@ const routes: Routes = [
           resolve: {
             mixtaxonomy: MixTaxonomyResolver,
             mixmapping: MixMappingsResolver,
-            glAccounts: GlAccountsResolver
-          }
+            glAccounts: GlAccountsResolver,
+          },
         },
         {
           path: 'report',
           data: { title: extract('XBRL Report'), breadcrumb: 'Run Report' },
-          component: XBRLReportComponent
-        }
-      ]
-    }
-  ])
+          component: XBRLReportComponent,
+        },
+      ],
+    },
+  ]),
 ];
 
 /**
@@ -87,12 +89,6 @@ const routes: Routes = [
 @NgModule({
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
-  providers: [
-    ReportsResolver,
-    RunReportResolver,
-    MixTaxonomyResolver,
-    MixMappingsResolver,
-    GlAccountsResolver
-  ]
+  providers: [ReportsResolver, RunReportResolver, MixTaxonomyResolver, MixMappingsResolver, GlAccountsResolver],
 })
-export class ReportsRoutingModule { }
+export class ReportsRoutingModule {}

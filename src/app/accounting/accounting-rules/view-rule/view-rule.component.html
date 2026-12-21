@@ -8,63 +8,80 @@
     <div class="bc-actions">
       <a class="bc-button bc-button-secondary" routerLink="/accounting/accounting-rules"
         ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>All rules</a
-      ><a class="bc-button bc-button-primary" routerLink="edit" *ngIf="allowed('UPDATE_ACCOUNTINGRULE')"
-        ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit rule</a
-      ><button
-        class="bc-button bc-button-secondary"
-        *ngIf="allowed('DELETE_ACCOUNTINGRULE')"
-        [disabled]="pending || !!notice"
-        (click)="deleteAccountingRule()"
-      >
-        <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Delete rule
-      </button>
-    </div>
-  </header>
-  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
-  <p class="rule-notice" role="status" *ngIf="notice">{{ notice }}</p>
-  <section class="bc-panel">
-    <header class="bc-panel-heading">
-      <div>
-        <h2>Rule details</h2>
-        <p>{{ accountingRule.description || 'No description' }}</p>
+        >@if (allowed('UPDATE_ACCOUNTINGRULE')) {
+        <a class="bc-button bc-button-primary" routerLink="edit"
+          ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit rule</a
+          >
+          }@if (allowed('DELETE_ACCOUNTINGRULE')) {
+          <button
+            class="bc-button bc-button-secondary"
+            [disabled]="pending || !!notice"
+            (click)="deleteAccountingRule()"
+            >
+            <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Delete rule
+          </button>
+        }
       </div>
     </header>
-    <div class="rule-sides">
-      <section *ngFor="let side of ['debit', 'credit']">
-        <h3>{{ side === 'debit' ? 'Debit selection' : 'Credit selection' }}</h3>
-        <p>
-          {{
-            (side === 'debit' ? accountingRule.allowMultipleDebitEntries : accountingRule.allowMultipleCreditEntries)
+    @if (error) {
+      <p class="bc-alert" role="alert">{{ error }}</p>
+    }
+    @if (notice) {
+      <p class="rule-notice" role="status">{{ notice }}</p>
+    }
+    <section class="bc-panel">
+      <header class="bc-panel-heading">
+        <div>
+          <h2>Rule details</h2>
+          <p>{{ accountingRule.description || 'No description' }}</p>
+        </div>
+      </header>
+      <div class="rule-sides">
+        @for (side of ['debit', 'credit']; track side) {
+          <section>
+            <h3>{{ side === 'debit' ? 'Debit selection' : 'Credit selection' }}</h3>
+            <p>
+              {{
+              (side === 'debit' ? accountingRule.allowMultipleDebitEntries : accountingRule.allowMultipleCreditEntries)
               ? 'Multiple entries allowed'
               : 'Single entry'
-          }}
-        </p>
-        <ul>
-          <li *ngFor="let account of accountingRule[side + 'Accounts']">
-            <a [routerLink]="['/accounting/chart-of-accounts/gl-accounts/view', account.id]"
-              >{{ account.glCode }} · {{ account.name }}</a
-            >
-          </li>
-          <li *ngFor="let tag of accountingRule[side + 'Tags']">{{ tag.tag?.name }}</li>
-        </ul>
-        <p *ngIf="!accountingRule[side + 'Accounts']?.length && !accountingRule[side + 'Tags']?.length">
-          No selection configured.
-        </p>
+              }}
+            </p>
+            <ul>
+              @for (account of accountingRule[side + 'Accounts']; track account) {
+                <li>
+                  <a [routerLink]="['/accounting/chart-of-accounts/gl-accounts/view', account.id]"
+                    >{{ account.glCode }} · {{ account.name }}</a
+                    >
+                  </li>
+                }
+                @for (tag of accountingRule[side + 'Tags']; track tag) {
+                  <li>{{ tag.tag?.name }}</li>
+                }
+              </ul>
+              @if (!accountingRule[side + 'Accounts']?.length && !accountingRule[side + 'Tags']?.length) {
+                <p>
+                  No selection configured.
+                </p>
+              }
+            </section>
+          }
+        </div>
       </section>
-    </div>
-  </section>
-</section>
-<ng-template #confirmation
-  ><section class="rule-dialog">
-    <h2 id="rule-confirm-title">Delete accounting rule</h2>
-    <p>Delete “{{ accountingRule.name }}”? Review where this rule is used before removing it.</p>
-    <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
-    <div class="bc-actions">
-      <button class="bc-button bc-button-secondary" [disabled]="pending" (click)="cancel()">
-        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
-      ><button class="bc-button bc-button-primary" [disabled]="pending" (click)="confirm()">
-        <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>{{ pending ? 'Deleting…' : 'Delete rule' }}
-      </button>
-    </div>
-  </section></ng-template
->
+    </section>
+    <ng-template #confirmation
+      ><section class="rule-dialog">
+      <h2 id="rule-confirm-title">Delete accounting rule</h2>
+      <p>Delete “{{ accountingRule.name }}”? Review where this rule is used before removing it.</p>
+      @if (error) {
+        <p class="bc-alert" role="alert">{{ error }}</p>
+      }
+      <div class="bc-actions">
+        <button class="bc-button bc-button-secondary" [disabled]="pending" (click)="cancel()">
+          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+          ><button class="bc-button bc-button-primary" [disabled]="pending" (click)="confirm()">
+          <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>{{ pending ? 'Deleting…' : 'Delete rule' }}
+        </button>
+      </div>
+    </section></ng-template
+    >

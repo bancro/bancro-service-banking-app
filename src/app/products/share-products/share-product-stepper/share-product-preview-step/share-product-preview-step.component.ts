@@ -1,9 +1,11 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'mifosx-share-product-preview-step',
   templateUrl: './share-product-preview-step.component.html',
   styleUrls: ['./share-product-preview-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ShareProductPreviewStepComponent implements OnInit {
   @Input() cancelRoute: any[] = ['/products', 'share-products'];

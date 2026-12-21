@@ -1,6 +1,5 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,8 +11,7 @@ import { ProductsService } from '../products.service';
  * Floating Rates data resolver.
  */
 @Injectable()
-export class FloatingRatesResolver implements Resolve<Object> {
-
+export class FloatingRatesResolver {
   /**
    * @param {ProductsService} productsService Products service.
    */
@@ -26,5 +24,4 @@ export class FloatingRatesResolver implements Resolve<Object> {
   resolve(): Observable<any> {
     return this.productsService.getFloatingRates();
   }
-
 }

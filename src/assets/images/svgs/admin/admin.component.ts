@@ -1,12 +1,14 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'mifosx-admin-svg',
   templateUrl: './admin.component.svg',
-  styleUrls: ['./admin.component.css']
+  styleUrls: ['./admin.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class AdminSvgComponent {
-   fillColor = '#454745';
+  fillColor = '#454745';
 
   changeColor() {
     const r = Math.floor(Math.random() * 256);

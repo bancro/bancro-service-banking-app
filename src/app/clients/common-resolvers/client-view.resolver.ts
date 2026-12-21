@@ -1,6 +1,6 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,20 +12,18 @@ import { ClientsService } from '../clients.service';
  * Clients data resolver.
  */
 @Injectable()
-export class ClientViewResolver implements Resolve<Object> {
+export class ClientViewResolver {
+  /**
+   * @param {ClientsService} ClientsService Clients service.
+   */
+  constructor(private clientsService: ClientsService) {}
 
-    /**
-     * @param {ClientsService} ClientsService Clients service.
-     */
-    constructor(private clientsService: ClientsService) { }
-
-    /**
-     * Returns the Clients data.
-     * @returns {Observable<any>}
-     */
-    resolve(route: ActivatedRouteSnapshot): Observable<any> {
-        const clientId = route.paramMap.get('clientId');
-        return this.clientsService.getClientData(clientId);
-    }
-
+  /**
+   * Returns the Clients data.
+   * @returns {Observable<any>}
+   */
+  resolve(route: ActivatedRouteSnapshot): Observable<any> {
+    const clientId = route.paramMap.get('clientId');
+    return this.clientsService.getClientData(clientId);
+  }
 }

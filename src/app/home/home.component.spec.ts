@@ -1,6 +1,6 @@
 import { HasPermissionDirective } from 'app/directives/has-permission/has-permission.directive';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { HomeComponent } from './home.component';
 

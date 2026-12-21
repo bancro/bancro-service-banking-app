@@ -9,18 +9,16 @@
       ><mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Organization</a
     >
   </header>
-  <p *ngIf="!canRead" class="bc-alert" role="alert">You do not have permission to view standing-instruction history.</p>
-  <p *ngIf="error" class="bc-alert" role="alert">{{ error }}</p>
-  <button
-    *ngIf="!loaded && canRead"
-    type="button"
-    class="bc-button bc-button-secondary"
-    [disabled]="loading"
-    (click)="reloadOptions()"
-  >
+  @if (!canRead) {
+  <p class="bc-alert" role="alert">You do not have permission to view standing-instruction history.</p>
+  } @if (error) {
+  <p class="bc-alert" role="alert">{{ error }}</p>
+  } @if (!loaded && canRead) {
+  <button type="button" class="bc-button bc-button-secondary" [disabled]="loading" (click)="reloadOptions()">
     <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Reload options
   </button>
-  <form *ngIf="loaded && canRead" class="bc-panel" (ngSubmit)="search()">
+  } @if (loaded && canRead) {
+  <form class="bc-panel" (ngSubmit)="search()">
     <div class="bc-panel-heading">
       <div>
         <h2>History filters</h2>
@@ -49,14 +47,16 @@
           placeholder="Any client"
         /><small>{{
           clientId
-            ? 'Client ID is being used for this search.'
-            : 'Enter the complete name as saved on the client profile.'
+            ? "Client ID is being used for this search."
+            : "Enter the complete name as saved on the client profile."
         }}</small></label
       >
       <label class="bc-field"
         >Transfer type<select class="bc-input" name="transferType" [(ngModel)]="transferType">
           <option [ngValue]="null">All transfer types</option>
-          <option *ngFor="let type of transferTypes" [ngValue]="type.id">{{ type.value }}</option>
+          @for (type of transferTypes; track type) {
+          <option [ngValue]="type.id">{{ type.value }}</option>
+          }
         </select></label
       >
       <label class="bc-field"
@@ -67,10 +67,13 @@
           (ngModelChange)="accountTypeChanged()"
         >
           <option [ngValue]="null">Any account</option>
-          <option *ngFor="let type of accountTypes" [ngValue]="type.id">{{ type.value }}</option></select
+          @for (type of accountTypes; track type) {
+          <option [ngValue]="type.id">{{ type.value }}</option>
+          }</select
         ><small>Choose a type to filter by a source account ID.</small></label
       >
-      <label *ngIf="accountType" class="bc-field"
+      @if (accountType) {
+      <label class="bc-field"
         >Source account ID<input
           class="bc-input"
           name="accountId"
@@ -81,6 +84,7 @@
           placeholder="Any source account"
         /><small>Use the internal account ID, not the account number.</small></label
       >
+      }
       <label class="bc-field"
         >From date<input class="bc-input" name="fromDate" type="date" [(ngModel)]="fromDate"
       /></label>
@@ -94,28 +98,32 @@
           max="9999-12-30"
       /></label>
     </fieldset>
-    <p *ngIf="!valid" class="history-hint">
+    @if (!valid) {
+    <p class="history-hint">
       Check the IDs and dates. IDs must be positive whole numbers, and the end date cannot precede the start date.
     </p>
+    }
     <div class="history-footer">
       <button class="bc-button bc-button-secondary" type="button" [disabled]="loading || searching" (click)="reset()">
         <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon>Reset filters</button
       ><button class="bc-button bc-button-primary" type="submit" [disabled]="!valid || loading || searching">
-        <mifosx-bancro-icon icon="search"></mifosx-bancro-icon>{{ searching ? 'Searching…' : 'Search history' }}
+        <mifosx-bancro-icon icon="search"></mifosx-bancro-icon>{{ searching ? "Searching…" : "Search history" }}
       </button>
     </div>
   </form>
-  <p *ngIf="searching" role="status">Loading execution history…</p>
-  <section *ngIf="searched && canRead" class="bc-panel">
+  } @if (searching) {
+  <p role="status">Loading execution history…</p>
+  } @if (searched && canRead) {
+  <section class="bc-panel">
     <div class="bc-panel-heading">
       <div>
         <h2>Execution history</h2>
         <p>{{ total }} matching executions · Newest first</p>
       </div>
     </div>
-    <p *ngIf="stale" class="history-stale" role="status">
-      Filters have changed. Select Search history to update the results.
-    </p>
+    @if (stale) {
+    <p class="history-stale" role="status">Filters have changed. Select Search history to update the results.</p>
+    }
     <div class="table-scroll">
       <table class="bc-table">
         <thead>
@@ -129,23 +137,24 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of rows">
+          @for (row of rows; track row) {
+          <tr>
             <td>
-              <strong>{{ row.fromClient?.displayName || '—' }}</strong
+              <strong>{{ row.fromClient?.displayName || "—" }}</strong
               ><small
-                >{{ row.fromAccount?.accountNo || row.fromAccount?.id || '—' }} ·
-                {{ row.fromAccount?.productName || '—' }}</small
+                >{{ row.fromAccount?.accountNo || row.fromAccount?.id || "—" }} ·
+                {{ row.fromAccount?.productName || "—" }}</small
               >
             </td>
             <td>
-              <strong>{{ row.toClient?.displayName || '—' }}</strong
+              <strong>{{ row.toClient?.displayName || "—" }}</strong
               ><small
-                >{{ row.toAccount?.accountNo || row.toAccount?.id || '—' }} ·
-                {{ row.toAccount?.productName || '—' }}</small
+                >{{ row.toAccount?.accountNo || row.toAccount?.id || "—" }} ·
+                {{ row.toAccount?.productName || "—" }}</small
               >
             </td>
             <td>{{ row.executionTime | dateFormat }}</td>
-            <td class="history-number">{{ row.amount == null ? '—' : (row.amount | number: '1.2-2') }}</td>
+            <td class="history-number">{{ row.amount == null ? "—" : (row.amount | number: "1.2-2") }}</td>
             <td>
               <span class="history-status" [class.failed]="row.status.toLowerCase() === 'failed'">{{
                 row.status | titlecase
@@ -162,9 +171,11 @@
               </button>
             </td>
           </tr>
-          <tr *ngIf="!rows.length">
+          } @if (!rows.length) {
+          <tr>
             <td colspan="6" class="history-empty">No executions match the selected filters.</td>
           </tr>
+          }
         </tbody>
       </table>
     </div>
@@ -203,26 +214,30 @@
       </div>
     </div>
   </section>
+  }
 </div>
 <ng-template #details let-dialogRef="dialogRef"
   ><div class="history-dialog">
     <h2>Execution details</h2>
-    <p>{{ selected?.name || 'Standing instruction' }} · {{ selected?.executionTime | dateFormat }}</p>
+    <p>
+      {{ selected?.name || "Standing instruction" }} ·
+      {{ $safeNavigationMigration(selected?.executionTime) | dateFormat }}
+    </p>
     <dl>
       <dt>Status</dt>
-      <dd>{{ selected?.status | titlecase }}</dd>
+      <dd>{{ $safeNavigationMigration(selected?.status) | titlecase }}</dd>
       <dt>Source</dt>
       <dd>
-        {{ selected?.fromClient?.displayName || '—' }} ·
-        {{ selected?.fromAccount?.accountNo || selected?.fromAccount?.id || '—' }}
+        {{ selected?.fromClient?.displayName || "—" }} ·
+        {{ selected?.fromAccount?.accountNo || selected?.fromAccount?.id || "—" }}
       </dd>
       <dt>Destination</dt>
       <dd>
-        {{ selected?.toClient?.displayName || '—' }} ·
-        {{ selected?.toAccount?.accountNo || selected?.toAccount?.id || '—' }}
+        {{ selected?.toClient?.displayName || "—" }} ·
+        {{ selected?.toAccount?.accountNo || selected?.toAccount?.id || "—" }}
       </dd>
       <dt>Execution message</dt>
-      <dd class="history-message">{{ selected?.errorLog || 'No error message was recorded.' }}</dd>
+      <dd class="history-message">{{ selected?.errorLog || "No error message was recorded." }}</dd>
     </dl>
     <div class="history-footer">
       <button type="button" class="bc-button bc-button-secondary" (click)="dialogRef.close()">

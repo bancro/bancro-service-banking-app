@@ -35,7 +35,11 @@ describe('Password policy administration', () => {
   });
   afterEach(() => c.ngOnDestroy());
   it('corrects legacy policy wording without altering identifiers or the policy definition', () => {
-    const legacy = { id: 1, description: 'Password most be at least 1 character and not more that 50 characters long', active: true };
+    const legacy = {
+      id: 1,
+      description: 'Password most be at least 1 character and not more that 50 characters long',
+      active: true,
+    };
     c.accept([legacy]);
     expect(c.policies[0].description).toContain('Password must be');
     expect(c.policies[0].description).toContain('not more than 50');

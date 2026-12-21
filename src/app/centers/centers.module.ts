@@ -32,12 +32,7 @@ import { EditCenterComponent } from './edit-center/edit-center.component';
  * All components related to Centers should be declared here.
  */
 @NgModule({
-  imports: [
-    SharedModule,
-    CentersRoutingModule,
-    PipesModule,
-    DirectivesModule
-  ],
+  imports: [SharedModule, CentersRoutingModule, PipesModule, DirectivesModule],
   declarations: [
     CentersComponent,
     CreateCenterComponent,
@@ -55,7 +50,7 @@ import { EditCenterComponent } from './edit-center/edit-center.component';
     EditCenterMeetingScheduleComponent,
     ManageGroupsComponent,
     StaffAssignmentHistoryComponent,
-    EditCenterComponent
-  ]
+    EditCenterComponent,
+  ],
 })
-export class CentersModule { }
+export class CentersModule {}

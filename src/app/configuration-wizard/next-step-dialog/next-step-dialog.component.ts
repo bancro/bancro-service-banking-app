@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 
 /**
@@ -8,10 +8,11 @@ import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 @Component({
   selector: 'mifosx-next-step-dialog',
   templateUrl: './next-step-dialog.component.html',
-  styleUrls: ['./next-step-dialog.component.scss']
+  styleUrls: ['./next-step-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class NextStepDialogComponent implements OnInit {
-
   /* Step Percentage */
   stepPercentage: number;
   /* Next Step Name */
@@ -22,14 +23,14 @@ export class NextStepDialogComponent implements OnInit {
   /**
    * @param {MatDialogRef<NextStepDialogComponent>} dialogRef MatDialogRef<NextStepDialogComponent>.
    */
-  constructor(public dialogRef: MatDialogRef<NextStepDialogComponent>,
-  @Inject(MAT_DIALOG_DATA) public data: any) {
-      this.stepPercentage = data.stepPercentage;
-      this.nextStepName = data.nextStepName;
-      this.previousStepName = data.previousStepName;
+  constructor(
+    public dialogRef: MatDialogRef<NextStepDialogComponent>,
+    @Inject(MAT_DIALOG_DATA) public data: any,
+  ) {
+    this.stepPercentage = data.stepPercentage;
+    this.nextStepName = data.nextStepName;
+    this.previousStepName = data.previousStepName;
   }
 
-  ngOnInit() {
-  }
-
+  ngOnInit() {}
 }

@@ -1,18 +1,18 @@
 /** Angular Imports */
-import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 
 /** Custom Components */
 import { LoanAccountTableComponent } from '../loan-account-table/loan-account-table.component';
 import { SavingsAccountTableComponent } from '../savings-account-table/savings-account-table.component';
 
-
 @Component({
   selector: 'mifosx-group-navigation',
   templateUrl: './group-navigation.component.html',
-  styleUrls: ['./group-navigation.component.scss']
+  styleUrls: ['./group-navigation.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class GroupNavigationComponent implements OnInit {
-
   @ViewChild(LoanAccountTableComponent) loanAccountTableComponent: LoanAccountTableComponent;
   @ViewChild(SavingsAccountTableComponent) savingsAccountTableComponent: SavingsAccountTableComponent;
 
@@ -20,9 +20,7 @@ export class GroupNavigationComponent implements OnInit {
   @Input() groupAccountsData: any;
   @Input() clientData: any;
 
-  constructor() { }
+  constructor() {}
 
-  ngOnInit() {
-  }
-
+  ngOnInit() {}
 }

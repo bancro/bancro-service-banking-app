@@ -1,6 +1,5 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,8 +11,7 @@ import { ReportsService } from '../reports.service';
  * Mix Mappings data resolver.
  */
 @Injectable()
-export class MixMappingsResolver implements Resolve<Object> {
-
+export class MixMappingsResolver {
   /**
    * @param {ReportsService} reportsService Reports service.
    */
@@ -26,5 +24,4 @@ export class MixMappingsResolver implements Resolve<Object> {
   resolve(): Observable<any> {
     return this.reportsService.getMixMappings();
   }
-
 }

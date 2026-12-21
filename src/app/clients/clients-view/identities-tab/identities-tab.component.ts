@@ -1,5 +1,5 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
-import { Component, TemplateRef, ViewChild } from '@angular/core';
+import { Component, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { FormBuilder, Validators } from '@angular/forms';
@@ -11,6 +11,8 @@ import { DeleteDialogComponent } from '../../../shared/delete-dialog/delete-dial
   selector: 'mifosx-identities-tab',
   templateUrl: './identities-tab.component.html',
   styleUrls: ['./identities-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class IdentitiesTabComponent {
   @ViewChild('identifierEditor') identifierEditor: TemplateRef<unknown>;
@@ -163,7 +165,8 @@ export class IdentitiesTabComponent {
     this.busy = false;
     this.dialogRef.disableClose = false;
     this.uncertain = !error.status || error.status >= 500;
-    this.editorError = formErrorMessage(error, 'Customers / Identifiers / Save identifier') + ' Your entries are retained.';
+    this.editorError =
+      formErrorMessage(error, 'Customers / Identifiers / Save identifier') + ' Your entries are retained.';
   }
   remove(row: any) {
     this.dialog

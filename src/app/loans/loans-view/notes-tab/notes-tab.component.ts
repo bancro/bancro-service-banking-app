@@ -1,5 +1,5 @@
 import { tap } from 'rxjs/operators';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 /** Custom Components */
@@ -12,6 +12,8 @@ import { AuthenticationService } from '../../../core/authentication/authenticati
   selector: 'mifosx-notes-tab',
   templateUrl: './notes-tab.component.html',
   styleUrls: ['./notes-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class NotesTabComponent implements OnInit {
   entityId: string;
@@ -34,14 +36,16 @@ export class NotesTabComponent implements OnInit {
   ngOnInit() {}
 
   addNote = (noteContent: any) => {
-    return this.loansService.createLoanNote(this.entityId, noteContent).pipe(tap((response: any) => {
-      this.entityNotes.push({
-        id: response.resourceId,
-        createdByUsername: this.username,
-        createdOn: new Date(),
-        note: noteContent.note,
-      });
-    }));
+    return this.loansService.createLoanNote(this.entityId, noteContent).pipe(
+      tap((response: any) => {
+        this.entityNotes.push({
+          id: response.resourceId,
+          createdByUsername: this.username,
+          createdOn: new Date(),
+          note: noteContent.note,
+        });
+      }),
+    );
   }
 
   editNote = (noteId: string, noteContent: any, index: number) => {

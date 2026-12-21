@@ -1,5 +1,5 @@
 import { SharedModule } from 'app/shared/shared.module';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SmsCampaignsComponent } from './sms-campaigns.component';
 
@@ -12,9 +12,8 @@ describe('SmsCampaignsComponent', () => {
       imports: [SharedModule],
       errorOnUnknownElements: true,
       errorOnUnknownProperties: true,
-      declarations: [ SmsCampaignsComponent ]
-    })
-    .compileComponents();
+      declarations: [SmsCampaignsComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

@@ -6,8 +6,12 @@
       <p>Close an accounting period for the selected office.</p>
     </div>
   </header>
-  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
-  <p class="closure-notice" role="status" *ngIf="notice">{{ notice }}</p>
+  @if (error) {
+    <p class="bc-alert" role="alert">{{ error }}</p>
+  }
+  @if (notice) {
+    <p class="closure-notice" role="status">{{ notice }}</p>
+  }
   <section class="bc-panel">
     <header class="bc-panel-heading">
       <div>
@@ -20,32 +24,34 @@
         <label class="bc-field"
           ><span>Office *</span
           ><select class="bc-select" formControlName="officeId">
-            <option [ngValue]="null">Choose an office</option>
-            <option *ngFor="let office of officeData" [ngValue]="office.id">{{ office.name }}</option>
-          </select></label
+          <option [ngValue]="null">Choose an office</option>
+          @for (office of officeData; track office) {
+            <option [ngValue]="office.id">{{ office.name }}</option>
+          }
+        </select></label
         ><label class="bc-field"
-          ><span>Closing date *</span
-          ><input class="bc-input" type="date" formControlName="closingDate" min="2000-01-01" [max]="maxDate" /><small
-            >On or before {{ maxDate || 'the business date' }}.</small
-          ></label
+        ><span>Closing date *</span
+        ><input class="bc-input" type="date" formControlName="closingDate" min="2000-01-01" [max]="maxDate" /><small
+        >On or before {{ maxDate || 'the business date' }}.</small
+        ></label
         >
         <label class="bc-field closure-wide"
           ><span>Comments</span
           ><textarea class="bc-input" rows="4" maxlength="500" formControlName="comments"></textarea
           ><small>{{ accountingClosureForm.value.comments?.length || 0 }}/500 characters</small></label
-        >
-      </fieldset>
-      <footer class="closure-footer">
-        <button type="button" class="bc-button bc-button-secondary" [disabled]="pending" (click)="cancel()">
-          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
-        ><button
-          type="submit"
-          class="bc-button bc-button-primary"
-          [disabled]="pending || !!notice || !canSave || accountingClosureForm.invalid"
-        >
-          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Saving…' : 'Save closing entry' }}
-        </button>
-      </footer>
-    </form>
+          >
+        </fieldset>
+        <footer class="closure-footer">
+          <button type="button" class="bc-button bc-button-secondary" [disabled]="pending" (click)="cancel()">
+            <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+            ><button
+            type="submit"
+            class="bc-button bc-button-primary"
+            [disabled]="pending || !!notice || !canSave || accountingClosureForm.invalid"
+            >
+            <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Saving…' : 'Save closing entry' }}
+          </button>
+        </footer>
+      </form>
+    </section>
   </section>
-</section>

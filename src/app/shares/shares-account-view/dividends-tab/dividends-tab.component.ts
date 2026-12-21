@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
 import { ActivatedRoute } from '@angular/router';
 
@@ -9,10 +9,11 @@ import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'mifosx-dividends-tab',
   templateUrl: './dividends-tab.component.html',
-  styleUrls: ['./dividends-tab.component.scss']
+  styleUrls: ['./dividends-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class DividendsTabComponent implements OnInit {
-
   /** Shares Account Data */
   shareAccountData: any;
   /** Dividends Data */
@@ -20,12 +21,7 @@ export class DividendsTabComponent implements OnInit {
   /** Data source for dividends table. */
   dataSource: MatTableDataSource<any>;
   /** Columns to be displayed in dividends table. */
-  displayedColumns: string[] = [
-    'transactionDate',
-    'amount',
-    'transactionReference',
-    'status'
-  ];
+  displayedColumns: string[] = ['transactionDate', 'amount', 'transactionReference', 'status'];
 
   /**
    * Retrieves shares account data from `resolve`.
@@ -41,5 +37,4 @@ export class DividendsTabComponent implements OnInit {
   ngOnInit() {
     this.dataSource = new MatTableDataSource(this.dividendsData);
   }
-
 }

@@ -1,5 +1,5 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject } from 'rxjs';
@@ -12,6 +12,8 @@ import { Dates } from 'app/core/utils/dates';
   selector: 'mifosx-premature-close-fixed-deposits-account',
   templateUrl: './premature-close-fixed-deposits-account.component.html',
   styleUrls: ['./premature-close-fixed-deposits-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class PrematureCloseFixedDepositsAccountComponent implements OnInit, OnDestroy {
   prematureCloseAccountForm: UntypedFormGroup;

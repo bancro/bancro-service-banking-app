@@ -1,53 +1,59 @@
-<div
-  fxLayoutAlign="end"
-  class="container m-b-20"
-  fxLayoutGap="2%"
-  *ngIf="
-    !(
-      transactionData.interestedPostedAsOn === false &&
-      (transactionData.transactionType.id === 17 || transactionData.transactionType.id === 3)
-    )
-  "
->
-  <span *mifosxHasPermission="'ADJUSTTRANSACTION_SAVINGSACCOUNT'">
-    <button
-      mat-raised-button
-      color="primary"
-      *ngIf="
+@if (
+  !(
+  transactionData.interestedPostedAsOn === false &&
+  (transactionData.transactionType.id === 17 || transactionData.transactionType.id === 3)
+  )
+  ) {
+  <div
+    fxLayoutAlign="end"
+    class="container m-b-20"
+    fxLayoutGap="2%"
+    >
+    <span *mifosxHasPermission="'ADJUSTTRANSACTION_SAVINGSACCOUNT'">
+      @if (
         transactionData.transactionType.value == 'Transfer' ||
         transactionData.reversed == 'true' ||
         transactionData.transactionType.id == 3 ||
         transactionData.transactionType.id == 17
-      "
-      [routerLink]="'edit'"
-    >
-      <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>Edit
-    </button>
-  </span>
-  <span *ngIf="!transactionData.reversed && !transactionData.releaseTransactionId && transactionData.transactionType.amountHold">
+        ) {
+        <button
+          mat-raised-button
+          color="primary"
+          [routerLink]="'edit'"
+          >
+          <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>Edit
+        </button>
+      }
+    </span>
+    @if (!transactionData.reversed && !transactionData.releaseTransactionId && transactionData.transactionType.amountHold) {
+      <span>
+        <button
+          mat-raised-button
+          color="primary"
+          *mifosxHasPermission="'RELEASEAMOUNT_SAVINGSACCOUNT'"
+          (click)="releaseAmount()"
+          >
+          <mifosx-bancro-icon icon="lock-open" class="m-r-10"></mifosx-bancro-icon>Release Amount
+        </button>
+      </span>
+    }
     <button
       mat-raised-button
-      color="primary"
-      *mifosxHasPermission="'RELEASEAMOUNT_SAVINGSACCOUNT'"
-      (click)="releaseAmount()"
-    >
-      <mifosx-bancro-icon icon="lock-open" class="m-r-10"></mifosx-bancro-icon>Release Amount
+      color="warn"
+      *mifosxHasPermission="'UNDOTRANSACTION_SAVINGSACCOUNT'"
+      (click)="undoTransaction()"
+      [disabled]="transactionData.reversed || coordinatedMovement"
+      >
+      <mifosx-bancro-icon icon="undo" class="m-r-10"></mifosx-bancro-icon>Undo
     </button>
-  </span>
-  <button
-    mat-raised-button
-    color="warn"
-    *mifosxHasPermission="'UNDOTRANSACTION_SAVINGSACCOUNT'"
-    (click)="undoTransaction()"
-    [disabled]="transactionData.reversed || coordinatedMovement"
-  >
-    <mifosx-bancro-icon icon="undo" class="m-r-10"></mifosx-bancro-icon>Undo
-  </button>
-</div>
+  </div>
+}
 
-<p *ngIf="coordinatedMovement" role="status">This movement belongs to a fixed-deposit event. Review and reverse the complete event from the fixed-deposit account.</p>
+@if (coordinatedMovement) {
+  <p role="status">This movement belongs to a fixed-deposit event. Review and reverse the complete event from the fixed-deposit account.</p>
+}
 <div class="container">
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
     <mat-card-content>
       <div fxLayout="row wrap" class="content">
         <div fxFlex="50%" class="mat-body-strong">Transaction Id</div>
@@ -86,15 +92,16 @@
           {{ transactionData.note || transactionData.transfer?.description || "No note recorded" }}
         </div>
 
-        <ng-container *ngIf="transactionData.referenceNumber">
+        @if (transactionData.referenceNumber) {
           <div fxFlex="50%" class="mat-body-strong">Movement reference</div>
           <div fxFlex="50%">{{ transactionData.referenceNumber }}</div>
-        </ng-container>
-        <mifosx-transaction-payment-detail
-          *ngIf="transactionData.paymentDetailData"
-          [paymentDetailData]="transactionData.paymentDetailData"
-        >
-        </mifosx-transaction-payment-detail>
+        }
+        @if (transactionData.paymentDetailData) {
+          <mifosx-transaction-payment-detail
+            [paymentDetailData]="transactionData.paymentDetailData"
+            >
+          </mifosx-transaction-payment-detail>
+        }
       </div>
 
       <div fxLayout="row" fxLayoutAlign="center" fxLayoutGap="2%" fxLayout.lt-md="column">

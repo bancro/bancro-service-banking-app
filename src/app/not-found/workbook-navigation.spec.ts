@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -9,11 +9,23 @@ import { ShellComponent } from '../core/shell/shell.component';
 import { AuthenticationGuard } from '../core/authentication/authentication.guard';
 import { NotFoundComponent } from './not-found.component';
 
-@Component({ template: '<router-outlet></router-outlet>' })
+@Component({
+  template: '<router-outlet></router-outlet>',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
+})
 class TestHostComponent {}
-@Component({ template: '<nav>Workspace navigation</nav><router-outlet></router-outlet>' })
+@Component({
+  template: '<nav>Workspace navigation</nav><router-outlet></router-outlet>',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
+})
 class TestShellComponent {}
-@Component({ template: '<h1>Account transactions</h1>' })
+@Component({
+  template: '<h1>Account transactions</h1>',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
+})
 class TestTransactionsComponent {}
 
 describe('Workbook savings address and unknown-page navigation', () => {

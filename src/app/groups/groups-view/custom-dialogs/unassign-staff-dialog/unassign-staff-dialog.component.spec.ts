@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { UnassignStaffDialogComponent } from './unassign-staff-dialog.component';
 
@@ -8,9 +8,8 @@ describe('UnassignStaffDialogComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ UnassignStaffDialogComponent ]
-    })
-    .compileComponents();
+      declarations: [UnassignStaffDialogComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { UntypedFormControl, Validators } from '@angular/forms';
 
@@ -10,6 +10,8 @@ import { UntypedFormControl, Validators } from '@angular/forms';
   selector: 'mifosx-revert-transaction',
   templateUrl: './revert-transaction.component.html',
   styleUrls: ['./revert-transaction.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class RevertTransactionComponent implements OnInit {
   /** Comments input form control. */

@@ -23,15 +23,15 @@ const routes: Routes = [
       data: { title: extract('Search'), breadcrumb: 'Search' },
       runGuardsAndResolvers: 'paramsOrQueryParamsChange',
       resolve: {
-        searchResults: SearchResolver
-      }
-    }
-  ])
+        searchResults: SearchResolver,
+      },
+    },
+  ]),
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
   providers: [SearchResolver],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class SearchRoutingModule { }
+export class SearchRoutingModule {}

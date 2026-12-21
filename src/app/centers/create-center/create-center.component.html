@@ -7,160 +7,182 @@
     </div>
     <a class="bc-button bc-button-secondary" [routerLink]="['../']"
       ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Centers</a
-    >
-  </header>
-  <p class="form-notice error" role="alert" *ngIf="submitError">{{ submitError }}</p>
-  <p class="form-notice" role="status" *ngIf="submitNotice">{{ submitNotice }}</p>
-  <form [formGroup]="centerForm" (ngSubmit)="submit()">
-    <fieldset [disabled]="submitting">
-      <section class="form-card">
-        <header>
-          <h2>Center details</h2>
-          <p>Required fields are marked with an asterisk.</p>
-        </header>
-        <div class="fields-grid">
-          <div class="field">
-            <label for="center-name">Center name *</label
-            ><input class="bc-input" id="center-name" required formControlName="name" /><small
-              class="field-error"
-              *ngIf="centerForm.controls.name.touched && centerForm.controls.name.invalid"
-              >Enter a center name beginning with a letter.</small
-            >
-          </div>
-          <div class="field">
-            <label for="center-office">Office *</label
-            ><select class="bc-input" id="center-office" required formControlName="officeId">
-              <option value="" disabled>Choose an office</option>
-              <option *ngFor="let office of officeData" [ngValue]="office.id">{{ office.name }}</option></select
-            ><small
-              class="field-error"
-              *ngIf="centerForm.controls.officeId.touched && centerForm.controls.officeId.invalid"
-              >Choose the office responsible for this center.</small
-            >
-          </div>
-          <div class="field">
-            <label for="center-staff">Assigned staff <span>(optional)</span></label
-            ><select class="bc-input" id="center-staff" formControlName="staffId">
-              <option value="">Unassigned</option>
-              <option *ngFor="let staff of staffData" [ngValue]="staff.id">{{ staff.displayName }}</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="center-external">External ID <span>(optional)</span></label
-            ><input class="bc-input" id="center-external" formControlName="externalId" />
-          </div>
-          <div class="field">
-            <label for="center-submitted">Submitted on *</label
-            ><input
-              class="bc-input"
-              id="center-submitted"
-              type="date"
-              mifosxNativeDate
-              [nativeMin]="minDate"
-              [nativeMax]="maxDate"
-              required
-              formControlName="submittedOnDate"
-            /><small
-              class="field-error"
-              *ngIf="centerForm.controls.submittedOnDate.touched && centerForm.controls.submittedOnDate.invalid"
-              >Choose a submission date within the permitted range.</small
-            >
-          </div>
-          <div class="activation-choice">
-            <label for="center-active"
-              ><input id="center-active" type="checkbox" formControlName="active" /> Activate this center</label
-            >
-            <p>
-              {{
-                centerForm.controls.active.value
-                  ? 'Enter the activation date below.'
-                  : 'Leave unticked to save a pending center. It will remain visible in the Centers list.'
-              }}
-            </p>
-          </div>
-          <div class="field" *ngIf="centerForm.controls.active.value">
-            <label for="center-activation">Activation date *</label
-            ><input
-              class="bc-input"
-              id="center-activation"
-              type="date"
-              mifosxNativeDate
-              [nativeMin]="minDate"
-              [nativeMax]="maxDate"
-              required
-              formControlName="activationDate"
-            /><small
-              class="field-error"
-              *ngIf="centerForm.controls.activationDate.touched && centerForm.controls.activationDate.invalid"
-              >Choose a valid activation date.</small
-            >
-          </div>
-        </div>
-      </section>
-      <section class="form-card">
-        <header>
-          <h2>
-            Groups in this center <span class="count">{{ groupMembers.length }}</span>
-          </h2>
-          <p>Choose groups from the selected office. You can also add them later.</p>
-        </header>
-        <div class="group-picker">
-          <div class="field">
-            <label for="center-group">Add a group</label
-            ><select class="bc-input" id="center-group" [formControl]="groupChoice">
-              <option value="">
-                {{ centerForm.controls.officeId.value ? 'Choose a group' : 'Choose an office first' }}
-              </option>
-              <option *ngFor="let group of groupsData" [ngValue]="group">
-                {{ group.name }} · {{ group.accountNo || group.id }}
-              </option>
-            </select>
-          </div>
-          <button
-            type="button"
-            class="bc-button bc-button-secondary"
-            [disabled]="!groupChoice.value"
-            (click)="addGroup()"
-          >
-            <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon> Add group
-          </button>
-        </div>
-        <p class="empty-state" *ngIf="!groupMembers.length">
-          <mifosx-bancro-icon icon="users"></mifosx-bancro-icon> No groups added yet.
-        </p>
-        <ul class="selected-groups" *ngIf="groupMembers.length">
-          <li *ngFor="let group of groupMembers; index as i">
-            <span
-              ><strong>{{ group.name }}</strong
-              ><small>{{ group.officeName }}</small></span
-            ><button
-              type="button"
-              class="bc-button bc-button-quiet"
-              [attr.aria-label]="'Remove ' + group.name"
-              (click)="removeGroup(i)"
-            >
-              <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon> Remove
-            </button>
-          </li>
-        </ul>
-      </section>
-      <footer class="form-actions">
-        <span>{{
-          centerForm.controls.active.value
-            ? 'Creates an active center, subject to approval settings.'
-            : 'Creates a pending center, subject to approval settings.'
-        }}</span
-        ><a class="bc-button bc-button-secondary" [routerLink]="['../']"
-          ><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</a
-        ><button
-          type="submit"
-          class="bc-button bc-button-primary"
-          [disabled]="!centerForm.valid || submitting"
-          *mifosxHasPermission="'CREATE_CENTER'"
-        >
-          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{ submitting ? 'Submitting…' : 'Create center' }}
-        </button>
-      </footer>
-    </fieldset>
-  </form>
-</section>
+      >
+    </header>
+    @if (submitError) {
+      <p class="form-notice error" role="alert">{{ submitError }}</p>
+    }
+    @if (submitNotice) {
+      <p class="form-notice" role="status">{{ submitNotice }}</p>
+    }
+    <form [formGroup]="centerForm" (ngSubmit)="submit()">
+      <fieldset [disabled]="submitting">
+        <section class="form-card">
+          <header>
+            <h2>Center details</h2>
+            <p>Required fields are marked with an asterisk.</p>
+          </header>
+          <div class="fields-grid">
+            <div class="field">
+              <label for="center-name">Center name *</label
+                ><input class="bc-input" id="center-name" required formControlName="name" />@if (centerForm.controls.name.touched && centerForm.controls.name.invalid) {
+                <small
+                  class="field-error"
+                  >Enter a center name beginning with a letter.</small
+                  >
+                }
+              </div>
+              <div class="field">
+                <label for="center-office">Office *</label
+                  ><select class="bc-input" id="center-office" required formControlName="officeId">
+                  <option value="" disabled>Choose an office</option>
+                  @for (office of officeData; track office) {
+                    <option [ngValue]="office.id">{{ office.name }}</option>
+                    }</select
+                    >@if (centerForm.controls.officeId.touched && centerForm.controls.officeId.invalid) {
+                    <small
+                      class="field-error"
+                      >Choose the office responsible for this center.</small
+                      >
+                    }
+                  </div>
+                  <div class="field">
+                    <label for="center-staff">Assigned staff <span>(optional)</span></label
+                    ><select class="bc-input" id="center-staff" formControlName="staffId">
+                    <option value="">Unassigned</option>
+                    @for (staff of staffData; track staff) {
+                      <option [ngValue]="staff.id">{{ staff.displayName }}</option>
+                    }
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="center-external">External ID <span>(optional)</span></label
+                  ><input class="bc-input" id="center-external" formControlName="externalId" />
+                </div>
+                <div class="field">
+                  <label for="center-submitted">Submitted on *</label
+                    ><input
+                    class="bc-input"
+                    id="center-submitted"
+                    type="date"
+                    mifosxNativeDate
+                    [nativeMin]="minDate"
+                    [nativeMax]="maxDate"
+                    required
+                    formControlName="submittedOnDate"
+                    />@if (centerForm.controls.submittedOnDate.touched && centerForm.controls.submittedOnDate.invalid) {
+                    <small
+                      class="field-error"
+                      >Choose a submission date within the permitted range.</small
+                      >
+                    }
+                  </div>
+                  <div class="activation-choice">
+                    <label for="center-active"
+                      ><input id="center-active" type="checkbox" formControlName="active" /> Activate this center</label
+                      >
+                      <p>
+                        {{
+                        centerForm.controls.active.value
+                        ? 'Enter the activation date below.'
+                        : 'Leave unticked to save a pending center. It will remain visible in the Centers list.'
+                        }}
+                      </p>
+                    </div>
+                    @if (centerForm.controls.active.value) {
+                      <div class="field">
+                        <label for="center-activation">Activation date *</label
+                          ><input
+                          class="bc-input"
+                          id="center-activation"
+                          type="date"
+                          mifosxNativeDate
+                          [nativeMin]="minDate"
+                          [nativeMax]="maxDate"
+                          required
+                          formControlName="activationDate"
+                          />@if (centerForm.controls.activationDate.touched && centerForm.controls.activationDate.invalid) {
+                          <small
+                            class="field-error"
+                            >Choose a valid activation date.</small
+                            >
+                          }
+                        </div>
+                      }
+                    </div>
+                  </section>
+                  <section class="form-card">
+                    <header>
+                      <h2>
+                        Groups in this center <span class="count">{{ groupMembers.length }}</span>
+                      </h2>
+                      <p>Choose groups from the selected office. You can also add them later.</p>
+                    </header>
+                    <div class="group-picker">
+                      <div class="field">
+                        <label for="center-group">Add a group</label
+                          ><select class="bc-input" id="center-group" [formControl]="groupChoice">
+                          <option value="">
+                            {{ centerForm.controls.officeId.value ? 'Choose a group' : 'Choose an office first' }}
+                          </option>
+                          @for (group of groupsData; track group) {
+                            <option [ngValue]="group">
+                              {{ group.name }} · {{ group.accountNo || group.id }}
+                            </option>
+                          }
+                        </select>
+                      </div>
+                      <button
+                        type="button"
+                        class="bc-button bc-button-secondary"
+                        [disabled]="!groupChoice.value"
+                        (click)="addGroup()"
+                        >
+                        <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon> Add group
+                      </button>
+                    </div>
+                    @if (!groupMembers.length) {
+                      <p class="empty-state">
+                        <mifosx-bancro-icon icon="users"></mifosx-bancro-icon> No groups added yet.
+                      </p>
+                    }
+                    @if (groupMembers.length) {
+                      <ul class="selected-groups">
+                        @for (group of groupMembers; track group; let i = $index) {
+                          <li>
+                            <span
+                              ><strong>{{ group.name }}</strong
+                              ><small>{{ group.officeName }}</small></span
+                              ><button
+                              type="button"
+                              class="bc-button bc-button-quiet"
+                              [attr.aria-label]="'Remove ' + group.name"
+                              (click)="removeGroup(i)"
+                              >
+                              <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon> Remove
+                            </button>
+                          </li>
+                        }
+                      </ul>
+                    }
+                  </section>
+                  <footer class="form-actions">
+                    <span>{{
+                      centerForm.controls.active.value
+                      ? 'Creates an active center, subject to approval settings.'
+                      : 'Creates a pending center, subject to approval settings.'
+                      }}</span
+                      ><a class="bc-button bc-button-secondary" [routerLink]="['../']"
+                      ><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</a
+                      ><button
+                      type="submit"
+                      class="bc-button bc-button-primary"
+                      [disabled]="!centerForm.valid || submitting"
+                      *mifosxHasPermission="'CREATE_CENTER'"
+                      >
+                      <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{ submitting ? 'Submitting…' : 'Create center' }}
+                    </button>
+                  </footer>
+                </fieldset>
+              </form>
+            </section>

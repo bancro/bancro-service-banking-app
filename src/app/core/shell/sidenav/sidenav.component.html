@@ -1,58 +1,69 @@
 <div class="bancro-sidebar" [class.sidebar-compact]="sidenavCollapsed">
   <a class="app-brand" [routerLink]="['/home']" aria-label="Bancro home" (click)="navigationSelected.emit()">
-    <img *ngIf="sidenavCollapsed" src="assets/images/brand/bancro-mark.svg" alt="Bancro" class="brand-icon" />
-    <img *ngIf="!sidenavCollapsed" src="assets/images/brand/bancro-wordmark.svg" alt="Bancro" class="brand-wordmark" />
-    <span class="brand-caption" *ngIf="!sidenavCollapsed">CORE BANKING</span>
+    @if (sidenavCollapsed) {
+      <img src="assets/images/brand/bancro-mark.svg" alt="Bancro" class="brand-icon" />
+    }
+    @if (!sidenavCollapsed) {
+      <img src="assets/images/brand/bancro-wordmark.svg" alt="Bancro" class="brand-wordmark" />
+    }
+    @if (!sidenavCollapsed) {
+      <span class="brand-caption">CORE BANKING</span>
+    }
   </a>
   <nav class="navigation-scroll" aria-label="Main navigation">
-    <div class="nav-item" *ngFor="let item of visibleNavigation">
-      <a
-        *ngIf="item.path; else parentMenu"
-        class="sub-nav-link"
-        [routerLink]="item.path"
-        routerLinkActive="is-active"
-        #link="routerLinkActive"
-        [routerLinkActiveOptions]="{ exact: !!item.exact }"
-        [attr.aria-current]="link.isActive ? 'page' : null"
-        [attr.aria-label]="item.label"
-        [title]="sidenavCollapsed ? item.label : ''"
-        (click)="navigationSelected.emit()"
-      >
-        <mifosx-bancro-icon [icon]="item.icon" aria-hidden="true"></mifosx-bancro-icon><span>{{ item.label }}</span>
-      </a>
-      <ng-template #parentMenu>
-        <button
-          type="button"
-          class="nav-group-toggle"
-          [class.current-section]="activeSection === item.id"
-          [attr.aria-expanded]="openSection === item.id && !sidenavCollapsed"
-          [attr.aria-controls]="'nav-' + item.id"
-          [attr.aria-label]="item.label"
-          [title]="sidenavCollapsed ? item.label : ''"
-          (click)="selectSection(item.id)"
-        >
-          <mifosx-bancro-icon [icon]="item.icon" aria-hidden="true"></mifosx-bancro-icon><span>{{ item.label }}</span
-          ><mifosx-bancro-icon
+    @for (item of visibleNavigation; track item) {
+      <div class="nav-item">
+        @if (item.path) {
+          <a
+            class="sub-nav-link"
+            [routerLink]="item.path"
+            routerLinkActive="is-active"
+            #link="routerLinkActive"
+            [routerLinkActiveOptions]="{ exact: !!item.exact }"
+            [attr.aria-current]="link.isActive ? 'page' : null"
+            [attr.aria-label]="item.label"
+            [title]="sidenavCollapsed ? item.label : ''"
+            (click)="navigationSelected.emit()"
+            >
+            <mifosx-bancro-icon [icon]="item.icon" aria-hidden="true"></mifosx-bancro-icon><span>{{ item.label }}</span>
+          </a>
+        } @else {
+          <button
+            type="button"
+            class="nav-group-toggle"
+            [class.current-section]="activeSection === item.id"
+            [attr.aria-expanded]="openSection === item.id && !sidenavCollapsed"
+            [attr.aria-controls]="'nav-' + item.id"
+            [attr.aria-label]="item.label"
+            [title]="sidenavCollapsed ? item.label : ''"
+            (click)="selectSection(item.id)"
+            >
+            <mifosx-bancro-icon [icon]="item.icon" aria-hidden="true"></mifosx-bancro-icon><span>{{ item.label }}</span
+            ><mifosx-bancro-icon
             class="group-chevron"
             [icon]="openSection === item.id && !sidenavCollapsed ? 'chevron-down' : 'chevron-right'"
             aria-hidden="true"
           ></mifosx-bancro-icon>
         </button>
-        <div class="nav-group-links" [id]="'nav-' + item.id" *ngIf="openSection === item.id && !sidenavCollapsed">
-          <a
-            *ngFor="let child of item.children"
-            class="sub-nav-link"
-            [routerLink]="child.path"
-            routerLinkActive="is-active"
-            #childLink="routerLinkActive"
-            [routerLinkActiveOptions]="{ exact: !!child.exact }"
-            [attr.aria-current]="childLink.isActive ? 'page' : null"
-            (click)="navigationSelected.emit()"
-            ><mifosx-bancro-icon [icon]="child.icon" aria-hidden="true"></mifosx-bancro-icon><span>{{ child.label }}</span></a
-          >
-        </div>
-      </ng-template>
-    </div>
+        @if (openSection === item.id && !sidenavCollapsed) {
+          <div class="nav-group-links" [id]="'nav-' + item.id">
+            @for (child of item.children; track child) {
+              <a
+                class="sub-nav-link"
+                [routerLink]="child.path"
+                routerLinkActive="is-active"
+                #childLink="routerLinkActive"
+                [routerLinkActiveOptions]="{ exact: !!child.exact }"
+                [attr.aria-current]="childLink.isActive ? 'page' : null"
+                (click)="navigationSelected.emit()"
+                ><mifosx-bancro-icon [icon]="child.icon" aria-hidden="true"></mifosx-bancro-icon><span>{{ child.label }}</span></a
+                >
+              }
+            </div>
+          }
+        }
+      </div>
+    }
   </nav>
   <div class="sidebar-utility">
     <a
@@ -63,26 +74,30 @@
       [title]="sidenavCollapsed ? 'Settings' : ''"
       (click)="navigationSelected.emit()"
       ><mifosx-bancro-icon icon="cog" aria-hidden="true"></mifosx-bancro-icon><span>Settings</span></a
-    >
-  </div>
-  <div class="sidebar-user-panel" [ngClass]="{ 'is-compact': sidenavCollapsed }">
-    <div class="sidebar-user-main" [matTooltip]="sidenavCollapsed ? username : ''" matTooltipPosition="right">
-      <div class="sidebar-user-avatar">{{ (username || "U").charAt(0) | uppercase }}</div>
-      <div class="sidebar-user-copy" *ngIf="!sidenavCollapsed">
-        <p>{{ username }}</p>
-        <span>{{ officeName }}</span>
-      </div>
+      >
     </div>
-    <button
-      type="button"
-      class="sidebar-signout"
-      (click)="logout()"
-      matTooltip="Sign out"
-      matTooltipPosition="right"
-      aria-label="Sign out"
-    >
-      <mifosx-bancro-icon icon="sign-out-alt"></mifosx-bancro-icon>
-      <span *ngIf="!sidenavCollapsed">Sign out</span>
-    </button>
+    <div class="sidebar-user-panel" [ngClass]="{ 'is-compact': sidenavCollapsed }">
+      <div class="sidebar-user-main" [matTooltip]="sidenavCollapsed ? username : ''" matTooltipPosition="right">
+        <div class="sidebar-user-avatar">{{ (username || "U").charAt(0) | uppercase }}</div>
+        @if (!sidenavCollapsed) {
+          <div class="sidebar-user-copy">
+            <p>{{ username }}</p>
+            <span>{{ officeName }}</span>
+          </div>
+        }
+      </div>
+      <button
+        type="button"
+        class="sidebar-signout"
+        (click)="logout()"
+        matTooltip="Sign out"
+        matTooltipPosition="right"
+        aria-label="Sign out"
+        >
+        <mifosx-bancro-icon icon="sign-out-alt"></mifosx-bancro-icon>
+        @if (!sidenavCollapsed) {
+          <span>Sign out</span>
+        }
+      </button>
+    </div>
   </div>
-</div>

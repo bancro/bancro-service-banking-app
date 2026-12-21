@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -10,6 +10,8 @@ import { DateAccountingActionDirective } from '../date-accounting-action.directi
   selector: 'mifosx-periodic-accruals',
   templateUrl: './periodic-accruals.component.html',
   styleUrls: ['./periodic-accruals.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class PeriodicAccrualsComponent extends DateAccountingActionDirective {
   override provisioning = false;

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { MatStepper } from '@angular/material/stepper';
 import { ApplicationDraftsComponent } from 'app/shared/application-drafts/application-drafts.component';
 import { ApplicationDraftScope } from 'app/shared/application-drafts/application-drafts.service';
@@ -32,6 +32,8 @@ import {
   selector: 'mifosx-create-loan-product',
   templateUrl: './create-loan-product.component.html',
   styleUrls: ['./create-loan-product.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreateLoanProductComponent implements OnInit {
   @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
@@ -147,7 +149,16 @@ export class CreateLoanProductComponent implements OnInit {
     }
     return loanProduct;
   }
-  private productDraftSteps() { return [this.loanProductDetailsStep, this.loanProductCurrencyStep, this.loanProductTermsStep, this.loanProductSettingsStep, this.loanProductChargesStep, this.loanProductAccountingStep]; }
+  private productDraftSteps() {
+    return [
+      this.loanProductDetailsStep,
+      this.loanProductCurrencyStep,
+      this.loanProductTermsStep,
+      this.loanProductSettingsStep,
+      this.loanProductChargesStep,
+      this.loanProductAccountingStep,
+    ];
+  }
 
   ngOnInit() {
     this.buildAdvancedPaymentAllocation();

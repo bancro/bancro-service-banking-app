@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { PostInterestAsOnSavingsAccountComponent } from './post-interest-as-on-savings-account.component';
 
@@ -8,9 +8,8 @@ describe('PostInterestAsOnSavingsAccountComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ PostInterestAsOnSavingsAccountComponent ]
-    })
-    .compileComponents();
+      declarations: [PostInterestAsOnSavingsAccountComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

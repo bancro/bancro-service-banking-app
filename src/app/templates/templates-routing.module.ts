@@ -3,7 +3,6 @@ import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 
 /** Routing Imports */
-import { Route } from '../core/route/route.service';
 
 /** Translation Imports */
 import { extract } from '../core/i18n/i18n.service';
@@ -24,48 +23,46 @@ import { CreateTemplateResolver } from './common-resolvers/create-template.resol
 
 /** Templates Routes */
 const routes: Routes = [
-  Route.withShell([
-    {
-      path: 'templates',
-      data: { title: extract('Templates'), breadcrumb: 'Templates' },
-      children: [
-        {
-          path: '',
-          component: TemplatesComponent,
-        },
-        {
-          path: 'create',
-          data: { title: extract('Create Template'), breadcrumb: 'Create Template' },
-          component: CreateTemplateComponent,
-        },
-        {
-          path: 'email-rules',
-          component: EmailRulesComponent,
-          data: { title: extract('Email rules'), breadcrumb: 'Email rules' },
-        },
-        {
-          path: 'email-deliveries',
-          component: EmailDeliveriesComponent,
-          data: { title: extract('Email delivery'), breadcrumb: 'Email delivery' },
-        },
-        {
-          path: ':id',
-          data: { title: extract('View Template'), routeParamBreadcrumb: 'id' },
-          children: [
-            {
-              path: '',
-              component: ViewTemplateComponent,
-            },
-            {
-              path: 'edit',
-              component: EditTemplateComponent,
-              data: { title: extract('Edit Template'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
-            },
-          ],
-        },
-      ],
-    },
-  ]),
+  {
+    path: '',
+    data: { title: extract('Templates'), breadcrumb: 'Templates' },
+    children: [
+      {
+        path: '',
+        component: TemplatesComponent,
+      },
+      {
+        path: 'create',
+        data: { title: extract('Create Template'), breadcrumb: 'Create Template' },
+        component: CreateTemplateComponent,
+      },
+      {
+        path: 'email-rules',
+        component: EmailRulesComponent,
+        data: { title: extract('Email rules'), breadcrumb: 'Email rules' },
+      },
+      {
+        path: 'email-deliveries',
+        component: EmailDeliveriesComponent,
+        data: { title: extract('Email delivery'), breadcrumb: 'Email delivery' },
+      },
+      {
+        path: ':id',
+        data: { title: extract('View Template'), routeParamBreadcrumb: 'id' },
+        children: [
+          {
+            path: '',
+            component: ViewTemplateComponent,
+          },
+          {
+            path: 'edit',
+            component: EditTemplateComponent,
+            data: { title: extract('Edit Template'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 /**

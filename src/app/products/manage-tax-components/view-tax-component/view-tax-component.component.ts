@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 /**
@@ -9,6 +9,8 @@ import { ActivatedRoute } from '@angular/router';
   selector: 'mifosx-view-tax-component',
   templateUrl: './view-tax-component.component.html',
   styleUrls: ['./view-tax-component.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewTaxComponentComponent implements OnInit {
   /** tax Component Data. */

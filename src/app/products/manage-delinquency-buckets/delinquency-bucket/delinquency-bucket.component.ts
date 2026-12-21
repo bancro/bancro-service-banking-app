@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
@@ -8,6 +8,8 @@ import { ActivatedRoute } from '@angular/router';
   selector: 'mifosx-delinquency-bucket',
   templateUrl: './delinquency-bucket.component.html',
   styleUrls: ['./delinquency-bucket.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class DelinquencyBucketComponent implements OnInit {
   delinquencyBucketData: any;

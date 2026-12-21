@@ -1,13 +1,14 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 
 @Component({
   selector: 'mifosx-fixed-deposit-product-details-step',
   templateUrl: './fixed-deposit-product-details-step.component.html',
-  styleUrls: ['./fixed-deposit-product-details-step.component.scss']
+  styleUrls: ['./fixed-deposit-product-details-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FixedDepositProductDetailsStepComponent implements OnInit {
-
   @Input() fixedDepositProductsTemplate: any;
 
   fixedDepositProductDetailsForm: UntypedFormGroup;
@@ -19,23 +20,22 @@ export class FixedDepositProductDetailsStepComponent implements OnInit {
   ngOnInit() {
     if (!(this.fixedDepositProductsTemplate === undefined) && this.fixedDepositProductsTemplate.id) {
       this.fixedDepositProductDetailsForm.patchValue({
-        'name': this.fixedDepositProductsTemplate.name,
-        'shortName': this.fixedDepositProductsTemplate.shortName,
-        'description': this.fixedDepositProductsTemplate.description,
+        name: this.fixedDepositProductsTemplate.name,
+        shortName: this.fixedDepositProductsTemplate.shortName,
+        description: this.fixedDepositProductsTemplate.description,
       });
     }
   }
 
   createFixedDepositProductDetailsForm() {
     this.fixedDepositProductDetailsForm = this.formBuilder.group({
-      'name': ['', Validators.required],
-      'shortName': ['', Validators.required],
-      'description': ['', Validators.required]
+      name: ['', Validators.required],
+      shortName: ['', Validators.required],
+      description: ['', Validators.required],
     });
   }
 
   get fixedDepositProductDetails() {
     return this.fixedDepositProductDetailsForm.value;
   }
-
 }

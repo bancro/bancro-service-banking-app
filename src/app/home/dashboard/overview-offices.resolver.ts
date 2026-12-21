@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
-import { Resolve } from '@angular/router';
+
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { AuthenticationService } from '../../core/authentication/authentication.service';
@@ -8,7 +8,7 @@ import { BANCRO_INLINE_ERRORS } from '../../core/http/inline-error-context';
 
 /** Optional office filters must never prevent a permitted user from signing in. */
 @Injectable()
-export class OverviewOfficesResolver implements Resolve<any[]> {
+export class OverviewOfficesResolver {
   constructor(
     private http: HttpClient,
     private authentication: AuthenticationService,

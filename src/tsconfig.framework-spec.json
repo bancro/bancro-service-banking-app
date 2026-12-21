@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "files": [
+    "test-framework-compat.ts",
+    "polyfills.ts"
+  ],
+  "include": [
+    "app/shared/native-date/*.spec.ts",
+    "app/shared/form-dialog/form-group.service.spec.ts",
+    "**/*.d.ts"
+  ]
+}

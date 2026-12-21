@@ -147,7 +147,7 @@ $ink: #292638;
   border-radius: 9px;
 }
 
-.bc-primary.mat-flat-button {
+.bc-primary.mat-mdc-unelevated-button {
   background: $ink;
   color: #fff;
   border-radius: 10px;
@@ -156,7 +156,7 @@ $ink: #292638;
   font-size: 14px;
 }
 
-.bc-primary.mat-flat-button:disabled {
+.bc-primary.mat-mdc-unelevated-button:disabled {
   background: #eeecf5;
   color: #898495;
 }

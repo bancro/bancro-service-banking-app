@@ -30,16 +30,16 @@ const routes: Routes = [
           path: '',
           component: UsersComponent,
           resolve: {
-            users: UsersResolver
-          }
+            users: UsersResolver,
+          },
         },
         {
           path: 'create',
           component: CreateUserComponent,
           data: { title: extract('Create User'), breadcrumb: 'Create User' },
           resolve: {
-            usersTemplate: UsersTemplateResolver
-          }
+            usersTemplate: UsersTemplateResolver,
+          },
         },
         {
           path: ':id',
@@ -49,8 +49,8 @@ const routes: Routes = [
               path: '',
               component: ViewUserComponent,
               resolve: {
-                user: UserResolver
-              }
+                user: UserResolver,
+              },
             },
             {
               path: 'edit',
@@ -58,14 +58,14 @@ const routes: Routes = [
               data: { title: extract('Edit User'), breadcrumb: 'Edit', routeResolveBreadcrumb: false },
               resolve: {
                 user: UserResolver,
-                usersTemplate: UsersTemplateResolver
-              }
-            }
-          ]
-        }
-      ]
-    }
-  ])
+                usersTemplate: UsersTemplateResolver,
+              },
+            },
+          ],
+        },
+      ],
+    },
+  ]),
 ];
 
 /**
@@ -76,10 +76,6 @@ const routes: Routes = [
 @NgModule({
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
-  providers: [
-    UsersResolver,
-    UsersTemplateResolver,
-    UserResolver
-  ]
+  providers: [UsersResolver, UsersTemplateResolver, UserResolver],
 })
-export class UsersRoutingModule { }
+export class UsersRoutingModule {}

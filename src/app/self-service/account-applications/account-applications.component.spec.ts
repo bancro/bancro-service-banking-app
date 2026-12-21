@@ -72,7 +72,7 @@ describe('Account application review', () => {
       entity: 'SAVINGSACCOUNT',
       canDecide: true,
       digitalApplicationId: 'app-1',
-      digitalApplicationRevision: 2
+      digitalApplicationRevision: 2,
     };
     component.correctionNote = 'Please select the correct savings product.';
     component.requestCorrection();
@@ -82,13 +82,18 @@ describe('Account application review', () => {
     expect(http.post.calls.mostRecent().args[0]).toBe('/bancro/digital-banking/savings-applications/app-1/correction');
     expect(http.post.calls.mostRecent().args[1]).toEqual({
       revision: 2,
-      note: 'Please select the correct savings product.'
+      note: 'Please select the correct savings product.',
     });
     expect(component.notice).toContain('returned for correction');
   });
   it('preserves correction reason and blocks retries after uncertain outcome', () => {
     auth.getCredentials = () => ({ permissions: ['ALL_FUNCTIONS'] });
-    component.selected = { entity: 'SAVINGSACCOUNT', canDecide: true, digitalApplicationId: 'app-1', digitalApplicationRevision: 1 };
+    component.selected = {
+      entity: 'SAVINGSACCOUNT',
+      canDecide: true,
+      digitalApplicationId: 'app-1',
+      digitalApplicationRevision: 1,
+    };
     component.correctionNote = 'Review the published product terms.';
     http.post.and.returnValue(throwError(new Error('timeout')));
     component.requestCorrection();
@@ -98,13 +103,20 @@ describe('Account application review', () => {
     expect(component.decisionError).toContain('refresh');
   });
   it('routes each product correction with its own checker permission', () => {
-    for (const [entity, type] of Object.entries({ LOAN: 'LOAN', FIXEDDEPOSITACCOUNT: 'FIXED_DEPOSIT', RECURRINGDEPOSITACCOUNT: 'RECURRING_DEPOSIT', SHAREACCOUNT: 'SHARES' })) {
+    for (const [entity, type] of Object.entries({
+      LOAN: 'LOAN',
+      FIXEDDEPOSITACCOUNT: 'FIXED_DEPOSIT',
+      RECURRINGDEPOSITACCOUNT: 'RECURRING_DEPOSIT',
+      SHAREACCOUNT: 'SHARES',
+    })) {
       auth.getCredentials = () => ({ permissions: ['READ_' + entity, 'CREATE_' + entity + '_CHECKER'] });
       component.type = entity;
       component.selected = { entity, canDecide: true, digitalApplicationId: 'app-2', digitalApplicationRevision: 1 };
       component.correctionNote = 'Please correct your requested amount.';
       component.requestCorrection();
-      expect(http.post.calls.mostRecent().args[0]).toBe('/bancro/digital-banking/product-applications/' + type + '/app-2/correction');
+      expect(http.post.calls.mostRecent().args[0]).toBe(
+        '/bancro/digital-banking/product-applications/' + type + '/app-2/correction',
+      );
       expect(http.post.calls.mostRecent().args[1].revision).toBe(1);
     }
   });
@@ -117,12 +129,20 @@ describe('Account application review', () => {
     expect(http.post).not.toHaveBeenCalled();
   });
   it('includes recurring contribution fields in the checker summary', () => {
-    component.selected = { changes: {
-      mandatoryRecommendedDepositAmount: '1000', expectedFirstDepositOnDate: '2026-12-18',
-      recurringFrequency: '1', recurringFrequencyType: '2', dateFormat: 'yyyy-MM-dd'
-    } };
+    component.selected = {
+      changes: {
+        mandatoryRecommendedDepositAmount: '1000',
+        expectedFirstDepositOnDate: '2026-12-18',
+        recurringFrequency: '1',
+        recurringFrequencyType: '2',
+        dateFormat: 'yyyy-MM-dd',
+      },
+    };
     expect(component.changeKeys).toEqual([
-      'mandatoryRecommendedDepositAmount', 'expectedFirstDepositOnDate', 'recurringFrequency', 'recurringFrequencyType'
+      'mandatoryRecommendedDepositAmount',
+      'expectedFirstDepositOnDate',
+      'recurringFrequency',
+      'recurringFrequencyType',
     ]);
     expect(component.labels.mandatoryRecommendedDepositAmount).toBe('Contribution per installment');
     expect(component.displayChange('recurringFrequencyType')).toBe('Months');
@@ -139,18 +159,18 @@ describe('Account application review', () => {
             changes: { clientId: '17', productId: '4' },
             maker: 'maker',
             office: 'Head Office',
-            canDecide: true
-          }
+            canDecide: true,
+          },
         ],
-        totalFilteredRecords: 1
-      })
+        totalFilteredRecords: 1,
+      }),
     );
     await TestBed.configureTestingModule({
       imports: [SelfServiceModule, RouterTestingModule, NoopAnimationsModule],
       providers: [
         { provide: HttpClient, useValue: http },
-        { provide: AuthenticationService, useValue: auth }
-      ]
+        { provide: AuthenticationService, useValue: auth },
+      ],
     }).compileComponents();
     const fixture = TestBed.createComponent(AccountApplicationsComponent);
     fixture.detectChanges();
@@ -159,13 +179,23 @@ describe('Account application review', () => {
     fixture.destroy();
   });
   it('explains fixed-deposit funding at activation in the actual review dialog', async () => {
-    const row = { id: 819, entity: 'FIXEDDEPOSITACCOUNT', action: 'CREATE', maker: 'synthetic customer',
-      office: 'Head Office', canDecide: true, changes: { fundingSavingsAccountId: '42', depositAmount: '10000' } };
+    const row = {
+      id: 819,
+      entity: 'FIXEDDEPOSITACCOUNT',
+      action: 'CREATE',
+      maker: 'synthetic customer',
+      office: 'Head Office',
+      canDecide: true,
+      changes: { fundingSavingsAccountId: '42', depositAmount: '10000' },
+    };
     auth.getCredentials = () => ({ permissions: ['READ_FIXEDDEPOSITACCOUNT', 'CREATE_FIXEDDEPOSITACCOUNT_CHECKER'] });
     http.get.and.returnValue(of({ pageItems: [row], totalFilteredRecords: 1 }));
     await TestBed.configureTestingModule({
       imports: [SelfServiceModule, RouterTestingModule, NoopAnimationsModule],
-      providers: [{ provide: HttpClient, useValue: http }, { provide: AuthenticationService, useValue: auth }]
+      providers: [
+        { provide: HttpClient, useValue: http },
+        { provide: AuthenticationService, useValue: auth },
+      ],
     }).compileComponents();
     const fixture = TestBed.createComponent(AccountApplicationsComponent);
     fixture.detectChanges();
@@ -181,14 +211,24 @@ describe('Account application review', () => {
     fixture.destroy();
   });
   it('explains missing KYC and prevents approval while retaining rejection', async () => {
-    const row = { id: 819, entity: 'FIXEDDEPOSITACCOUNT', action: 'CREATE', maker: 'synthetic customer',
-      office: 'Head Office', canDecide: true, missingKycRequirements: ['Customer: provide proof of address'],
-      changes: { fundingSavingsAccountId: '42', depositAmount: '10000' } };
+    const row = {
+      id: 819,
+      entity: 'FIXEDDEPOSITACCOUNT',
+      action: 'CREATE',
+      maker: 'synthetic customer',
+      office: 'Head Office',
+      canDecide: true,
+      missingKycRequirements: ['Customer: provide proof of address'],
+      changes: { fundingSavingsAccountId: '42', depositAmount: '10000' },
+    };
     auth.getCredentials = () => ({ permissions: ['READ_FIXEDDEPOSITACCOUNT', 'CREATE_FIXEDDEPOSITACCOUNT_CHECKER'] });
     http.get.and.returnValue(of({ pageItems: [row], totalFilteredRecords: 1 }));
     await TestBed.configureTestingModule({
       imports: [SelfServiceModule, RouterTestingModule, NoopAnimationsModule],
-      providers: [{ provide: HttpClient, useValue: http }, { provide: AuthenticationService, useValue: auth }]
+      providers: [
+        { provide: HttpClient, useValue: http },
+        { provide: AuthenticationService, useValue: auth },
+      ],
     }).compileComponents();
     const fixture = TestBed.createComponent(AccountApplicationsComponent);
     fixture.detectChanges();
@@ -198,8 +238,8 @@ describe('Account application review', () => {
     const renderedDialog = document.querySelector('mat-dialog-container');
     expect(renderedDialog.textContent).toContain('Customer: provide proof of address');
     const buttons = Array.from(renderedDialog.querySelectorAll('button')) as HTMLButtonElement[];
-    expect(buttons.find(button => button.textContent.includes('Approve application')).disabled).toBe(true);
-    expect(buttons.find(button => button.textContent.includes('Reject')).disabled).toBe(false);
+    expect(buttons.find((button) => button.textContent.includes('Approve application')).disabled).toBe(true);
+    expect(buttons.find((button) => button.textContent.includes('Reject')).disabled).toBe(false);
     fixture.componentInstance.decide('approve');
     expect(http.post).not.toHaveBeenCalled();
     fixture.componentInstance.close();
@@ -219,16 +259,16 @@ describe('Account application review', () => {
         transferAmount: '125.50',
         transferFee: '2.500000',
         totalDebitAmount: '128.000000',
-        currencyCode: 'NGN'
-      }
+        currencyCode: 'NGN',
+      },
     };
     http.get.and.returnValue(of({ pageItems: [row], totalFilteredRecords: 1 }));
     await TestBed.configureTestingModule({
       imports: [SelfServiceModule, RouterTestingModule, NoopAnimationsModule],
       providers: [
         { provide: HttpClient, useValue: http },
-        { provide: AuthenticationService, useValue: auth }
-      ]
+        { provide: AuthenticationService, useValue: auth },
+      ],
     }).compileComponents();
     const fixture = TestBed.createComponent(AccountApplicationsComponent);
     fixture.detectChanges();

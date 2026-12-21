@@ -1,39 +1,56 @@
 <!-- <nav class="breadcrumb-wrapper">
-  <ul class="breadcrumb">
-    <span #breadcrumb class="breadcrumb-title">{{ breadcrumbs[breadcrumbs.length-1].label | translate }}</span>
-    <span *ngIf="breadcrumbs.length-1 !== 0" class="separator">
-      <li *ngFor="let breadcrumb of breadcrumbs; let last = last" class="breadcrumb-label">
-        <span *ngIf="!last" class="breadcrumb-link">
-          <a *ngIf="breadcrumb.url" [routerLink]="breadcrumb.url">{{ breadcrumb.label | translate }}</a>
-          <span *ngIf="!breadcrumb.url">{{ breadcrumb.label | translate }}</span>
-        </span>
-        <span *ngIf="last">{{ breadcrumb.label | translate }}</span>
-      </li>
-    </span>
-  </ul>
+<ul class="breadcrumb">
+  <span #breadcrumb class="breadcrumb-title">{{ breadcrumbs[breadcrumbs.length-1].label | translate }}</span>
+  <span *ngIf="breadcrumbs.length-1 !== 0" class="separator">
+    <li *ngFor="let breadcrumb of breadcrumbs; let last = last" class="breadcrumb-label">
+      <span *ngIf="!last" class="breadcrumb-link">
+        <a *ngIf="breadcrumb.url" [routerLink]="breadcrumb.url">{{ breadcrumb.label | translate }}</a>
+        <span *ngIf="!breadcrumb.url">{{ breadcrumb.label | translate }}</span>
+      </span>
+      <span *ngIf="last">{{ breadcrumb.label | translate }}</span>
+    </li>
+  </span>
+</ul>
 </nav> -->
 <nav class="breadcrumb-wrapper">
   <ul class="breadcrumb">
-    <div class="breadcrumb-title text-[#0E0F0C]">{{ breadcrumbs?.[breadcrumbs.length-1]?.label | translate }}</div>
-    <span *ngIf="breadcrumbs?.length-1 !== 0" class="">
-      <li *ngFor="let breadcrumb of breadcrumbs; let last = last" class="breadcrumb-label">
-        <span *ngIf="!last" class="breadcrumb-link">
-          <a *ngIf="breadcrumb.url" [routerLink]="breadcrumb.url">{{ breadcrumb?.label | translate }}</a>
-          <span *ngIf="!breadcrumb.url">{{ breadcrumb.label | translate }}</span>
+    <div class="breadcrumb-title text-[#0E0F0C]">
+      {{ $safeNavigationMigration(breadcrumbs?.[breadcrumbs.length - 1]?.label) | translate }}
+    </div>
+    @if (breadcrumbs?.length-1 !== 0) {
+    <span class="">
+      @for (breadcrumb of breadcrumbs; track breadcrumb; let last = $last) {
+      <li class="breadcrumb-label">
+        @if (!last) {
+        <span class="breadcrumb-link">
+          @if (breadcrumb.url) {
+          <a [routerLink]="breadcrumb.url">{{ $safeNavigationMigration(breadcrumb?.label) | translate }}</a>
+          } @if (!breadcrumb.url) {
+          <span>{{ breadcrumb.label | translate }}</span>
+          }
         </span>
-        <span *ngIf="last">{{ breadcrumb?.label | translate }}</span>
+        } @if (last) {
+        <span>{{ $safeNavigationMigration(breadcrumb?.label) | translate }}</span>
+        }
       </li>
+      }
     </span>
+    }
   </ul>
 </nav>
 
-
 <ng-template #templateBreadcrumb let-popover="popover">
-  <h2>{{ 'labels.popovers.Breadcrumbs' | translate }}</h2>
-  <p class="mw300">{{"labels.text.User's current location" |translate}}</p>
+  <h2>{{ "labels.popovers.Breadcrumbs" | translate }}</h2>
+  <p class="mw300">{{ "labels.text.User's current location" | translate }}</p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close();configurationWizardService.closeConfigWizard()"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{ 'labels.buttons.Close' | translate }}</button>
-    <button mat-raised-button color="primary" (click)="popover.close();previousStep()"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> {{ 'labels.buttons.Back' | translate }}</button>
-    <button mat-raised-button color="primary" (click)="popover.close();nextStep()"><mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> {{ 'labels.buttons.Next' | translate }}</button>
+    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{ "labels.buttons.Close" | translate }}
+    </button>
+    <button mat-raised-button color="primary" (click)="popover.close(); previousStep()">
+      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> {{ "labels.buttons.Back" | translate }}
+    </button>
+    <button mat-raised-button color="primary" (click)="popover.close(); nextStep()">
+      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> {{ "labels.buttons.Next" | translate }}
+    </button>
   </div>
 </ng-template>

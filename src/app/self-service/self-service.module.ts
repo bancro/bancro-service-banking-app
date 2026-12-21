@@ -29,10 +29,7 @@ import { AccountApplicationsComponent } from './account-applications/account-app
  * All components related to self service admin portal functions should be declared here.
  */
 @NgModule({
-  imports: [
-    SharedModule,
-    SelfServiceRoutingModule
-  ],
+  imports: [SharedModule, SelfServiceRoutingModule],
   declarations: [
     SelfServiceComponent,
     CustomerKycComponent,
@@ -49,7 +46,7 @@ import { AccountApplicationsComponent } from './account-applications/account-app
     TierPoliciesComponent,
     OnboardingTermsComponent,
     InternalRefundsComponent,
-    AccountApplicationsComponent
-  ]
+    AccountApplicationsComponent,
+  ],
 })
-export class SelfServiceModule { }
+export class SelfServiceModule {}

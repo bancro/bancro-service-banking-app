@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 
 /** rxjs Imports */
@@ -17,7 +17,9 @@ import { confirmPasswordValidator } from './confirm-password.validator';
 @Component({
   selector: 'mifosx-reset-password',
   templateUrl: './reset-password.component.html',
-  styleUrls: ['./reset-password.component.scss']
+  styleUrls: ['./reset-password.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ResetPasswordComponent implements OnInit {
   /** Reset password form group. */
@@ -33,7 +35,7 @@ export class ResetPasswordComponent implements OnInit {
    */
   constructor(
     private formBuilder: UntypedFormBuilder,
-    private authenticationService: AuthenticationService
+    private authenticationService: AuthenticationService,
   ) {}
 
   /**
@@ -61,7 +63,7 @@ export class ResetPasswordComponent implements OnInit {
           // Angular Material Bug: Validation errors won't get removed on reset.
           this.resetPasswordForm.enable();
           this.loading = false;
-        })
+        }),
       )
       .subscribe();
   }
@@ -73,9 +75,9 @@ export class ResetPasswordComponent implements OnInit {
     this.resetPasswordForm = this.formBuilder.group(
       {
         password: ['', Validators.required],
-        repeatPassword: ['', Validators.required]
+        repeatPassword: ['', Validators.required],
       },
-      { validator: confirmPasswordValidator }
+      { validator: confirmPasswordValidator },
     );
   }
 }

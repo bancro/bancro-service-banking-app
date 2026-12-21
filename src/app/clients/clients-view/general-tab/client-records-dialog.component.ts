@@ -1,4 +1,4 @@
-import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { PageEvent } from '@angular/material/paginator';
 import { Subscription } from 'rxjs';
@@ -16,6 +16,8 @@ export interface ClientRecordsDialogData {
   selector: 'mifosx-client-records-dialog',
   templateUrl: './client-records-dialog.component.html',
   styleUrls: ['./client-records-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ClientRecordsDialogComponent implements OnInit, OnDestroy {
   records: any[] = [];

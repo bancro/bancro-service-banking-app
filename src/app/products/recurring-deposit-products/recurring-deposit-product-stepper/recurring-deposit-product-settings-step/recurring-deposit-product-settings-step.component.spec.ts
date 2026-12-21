@@ -3,7 +3,7 @@ import { ProductsModule } from 'app/products/products.module';
 import { productRegressionRoute, initializeProductInputs } from 'app/products/product-regression-fixture';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SettingsService } from 'app/settings/settings.service';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { RecurringDepositProductSettingsStepComponent } from './recurring-deposit-product-settings-step.component';
 

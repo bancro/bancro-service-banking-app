@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { SystemService } from 'app/system/system.service';
@@ -7,6 +7,8 @@ import { SystemService } from 'app/system/system.service';
   selector: 'mifosx-cob-workflow',
   templateUrl: './cob-workflow.component.html',
   styleUrls: ['./cob-workflow.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CobWorkflowComponent implements OnInit, OnDestroy {
   waitTime = 30000;

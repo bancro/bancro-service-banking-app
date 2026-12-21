@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
 /** Keep email CSS inside an inert document; never load remote assets or execute template code. */
@@ -113,6 +113,8 @@ export function emailPreviewDocument(html: string): string {
   styles: [
     ':host{display:block;width:100%;min-width:0;}iframe{display:block;width:100%;height:640px;border:0;background:#f5f4fa;border-radius:12px;}',
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EmailPreviewComponent {
   document: SafeHtml;

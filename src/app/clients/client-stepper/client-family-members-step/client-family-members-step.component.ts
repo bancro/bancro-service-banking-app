@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 
 /** Custom Components */
@@ -13,6 +13,8 @@ import { ClientFamilyMemberDialogComponent } from './client-family-member-dialog
   selector: 'mifosx-client-family-members-step',
   templateUrl: './client-family-members-step.component.html',
   styleUrls: ['./client-family-members-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ClientFamilyMembersStepComponent {
   /** Cient Template */

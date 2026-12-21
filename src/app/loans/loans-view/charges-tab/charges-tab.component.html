@@ -1,69 +1,82 @@
 <div class="tab-container bc-account-tab"><header class="bc-tab-heading"><div><h2>Loan charges</h2><p>Review fees, penalties and outstanding amounts for this loan.</p></div></header><div class="bc-tab-table-scroll">
 
-  <table mat-table [dataSource]="dataSource" matSort>
+<table mat-table [dataSource]="dataSource" matSort>
 
-    <ng-container matColumnDef="name">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header> Name </th>
-      <td mat-cell *matCellDef="let charge"> {{ charge.name }} </td>
-    </ng-container>
+  <ng-container matColumnDef="name">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header> Name </th>
+    <td mat-cell *matCellDef="let charge"> {{ charge.name }} </td>
+  </ng-container>
 
-    <ng-container matColumnDef="feepenalty">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header> Fee/Penalty </th>
-      <td mat-cell *matCellDef="let charge">
-        <span *ngIf="charge.penalty">Penalty</span>
-        <span *ngIf="!charge.penalty">Fee</span>
-      </td>
-    </ng-container>
+  <ng-container matColumnDef="feepenalty">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header> Fee/Penalty </th>
+    <td mat-cell *matCellDef="let charge">
+      @if (charge.penalty) {
+        <span>Penalty</span>
+      }
+      @if (!charge.penalty) {
+        <span>Fee</span>
+      }
+    </td>
+  </ng-container>
 
-    <ng-container matColumnDef="paymentdueat">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header> Payment due at </th>
-      <td mat-cell *matCellDef="let charge"> {{ charge.chargeTimeType.value }} </td>
-    </ng-container>
+  <ng-container matColumnDef="paymentdueat">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header> Payment due at </th>
+    <td mat-cell *matCellDef="let charge"> {{ charge.chargeTimeType.value }} </td>
+  </ng-container>
 
-    <ng-container matColumnDef="dueDate">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>
-        <span *ngIf="useDueDate"> Due as of </span>
-        <span *ngIf="!useDueDate"> Submitted On </span>
-      </th>
-      <td mat-cell *matCellDef="let charge">
-        <span *ngIf="useDueDate">{{ charge.dueDate | dateFormat }}</span>
-        <span *ngIf="!useDueDate">{{ charge.submittedOnDate | dateFormat }}</span>
-      </td>
-    </ng-container>
+  <ng-container matColumnDef="dueDate">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header>
+      @if (useDueDate) {
+        <span> Due as of </span>
+      }
+      @if (!useDueDate) {
+        <span> Submitted On </span>
+      }
+    </th>
+    <td mat-cell *matCellDef="let charge">
+      @if (useDueDate) {
+        <span>{{ charge.dueDate | dateFormat }}</span>
+      }
+      @if (!useDueDate) {
+        <span>{{ charge.submittedOnDate | dateFormat }}</span>
+      }
+    </td>
+  </ng-container>
 
-    <ng-container matColumnDef="calculationtype">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header> Calculation Type </th>
-      <td mat-cell *matCellDef="let charge"> {{ charge.chargeCalculationType.value }} </td>
-    </ng-container>
+  <ng-container matColumnDef="calculationtype">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header> Calculation Type </th>
+    <td mat-cell *matCellDef="let charge"> {{ charge.chargeCalculationType.value }} </td>
+  </ng-container>
 
-    <ng-container matColumnDef="due">
-      <th mat-header-cell class="r-amount" *matHeaderCellDef mat-sort-header> Due </th>
-      <td mat-cell class="r-amount" *matCellDef="let charge">  {{ charge.amount |
-        currency:charge.currency.code:'symbol-narrow':'1.2-2' }} </td>
-    </ng-container>
+  <ng-container matColumnDef="due">
+    <th mat-header-cell class="r-amount" *matHeaderCellDef mat-sort-header> Due </th>
+    <td mat-cell class="r-amount" *matCellDef="let charge">  {{ charge.amount |
+    currency:charge.currency.code:'symbol-narrow':'1.2-2' }} </td>
+  </ng-container>
 
-    <ng-container matColumnDef="paid">
-      <th mat-header-cell class="r-amount" *matHeaderCellDef mat-sort-header> Paid </th>
-      <td mat-cell class="r-amount" *matCellDef="let charge"> {{ charge.amountPaid |
-        currency:charge.currency.code:'symbol-narrow':'1.2-2' }} </td>
-    </ng-container>
+  <ng-container matColumnDef="paid">
+    <th mat-header-cell class="r-amount" *matHeaderCellDef mat-sort-header> Paid </th>
+    <td mat-cell class="r-amount" *matCellDef="let charge"> {{ charge.amountPaid |
+    currency:charge.currency.code:'symbol-narrow':'1.2-2' }} </td>
+  </ng-container>
 
-    <ng-container matColumnDef="waived">
-      <th mat-header-cell class="r-amount" *matHeaderCellDef mat-sort-header> Waived </th>
-      <td mat-cell class="r-amount" *matCellDef="let charge"> {{ charge.amountWaived |
-        currency:charge.currency.code:'symbol-narrow':'1.2-2' }} </td>
-    </ng-container>
+  <ng-container matColumnDef="waived">
+    <th mat-header-cell class="r-amount" *matHeaderCellDef mat-sort-header> Waived </th>
+    <td mat-cell class="r-amount" *matCellDef="let charge"> {{ charge.amountWaived |
+    currency:charge.currency.code:'symbol-narrow':'1.2-2' }} </td>
+  </ng-container>
 
-    <ng-container matColumnDef="outstanding">
-      <th mat-header-cell class="r-amount" *matHeaderCellDef mat-sort-header> Outstanding </th>
-      <td mat-cell class="r-amount" *matCellDef="let charge"> {{charge.amountOutstanding |
-        currency:charge.currency.code:'symbol-narrow':'1.2-2' }} </td>
-    </ng-container>
+  <ng-container matColumnDef="outstanding">
+    <th mat-header-cell class="r-amount" *matHeaderCellDef mat-sort-header> Outstanding </th>
+    <td mat-cell class="r-amount" *matCellDef="let charge"> {{charge.amountOutstanding |
+    currency:charge.currency.code:'symbol-narrow':'1.2-2' }} </td>
+  </ng-container>
 
-    <ng-container matColumnDef="actions">
-      <th mat-header-cell class="r-amount" *matHeaderCellDef mat-sort-header> Actions </th>
-      <td mat-cell class="center" *matCellDef="let charge">
-        <span *ngIf="status === 'Submitted and pending approval'">
+  <ng-container matColumnDef="actions">
+    <th mat-header-cell class="r-amount" *matHeaderCellDef mat-sort-header> Actions </th>
+    <td mat-cell class="center" *matCellDef="let charge">
+      @if (status === 'Submitted and pending approval') {
+        <span>
           <button class="account-action-button" mat-raised-button color="primary" matTooltip="Edit Charge" aria-label="Edit Charge"
             (click)="routeEdit($event); editCharge(charge)">
             <mifosx-bancro-icon icon="edit" aria-hidden="true"></mifosx-bancro-icon>
@@ -73,27 +86,34 @@
             <mifosx-bancro-icon icon="trash" aria-hidden="true"></mifosx-bancro-icon>
           </button>
         </span>
+      }
+      @if (!charge.paid && status=='Active') {
         <button class="account-action-button" mat-raised-button color="accent" matTooltip="Adjust Charge" aria-label="Adjust Charge"
-          *ngIf="!charge.paid && status=='Active'"
           (click)="routeEdit($event); adjustCharge(charge.id)">
           <mifosx-bancro-icon icon="edit" aria-hidden="true"></mifosx-bancro-icon>
         </button>
+      }
+      @if (charge.chargePayable && !charge.paid && status=='Active') {
         <button class="account-action-button" mat-raised-button color="primary" matTooltip="Pay Charge" aria-label="Pay Charge"
-          *ngIf="charge.chargePayable && !charge.paid && status=='Active'"
           (click)="routeEdit($event); payCharge(charge.id)">
           <mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon>
         </button>
+      }
+      @if (!charge.actionFlag) {
         <button class="account-action-button" mat-raised-button color="primary" matTooltip="Waive Charge" aria-label="Waive Charge"
-          *ngIf="!charge.actionFlag" (click)="routeEdit($event); waiveCharge(charge.id)">
+          (click)="routeEdit($event); waiveCharge(charge.id)">
           <mifosx-bancro-icon icon="flag" aria-hidden="true"></mifosx-bancro-icon>
         </button>
-      </td>
-    </ng-container>
+      }
+    </td>
+  </ng-container>
 
-    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="select-row" [routerLink]="[row.id]"></tr>
-  </table><div class="bc-tab-empty" *ngIf="!dataSource?.data?.length" role="status"><mifosx-bancro-icon icon="folder-open" aria-hidden="true"></mifosx-bancro-icon><h3>No charges on this loan</h3><p>Charges will appear here when they are added to the account.</p></div></div>
+  <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+  <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="select-row" [routerLink]="[row.id]"></tr>
+</table>@if (!dataSource?.data?.length) {
+<div class="bc-tab-empty" role="status"><mifosx-bancro-icon icon="folder-open" aria-hidden="true"></mifosx-bancro-icon><h3>No charges on this loan</h3><p>Charges will appear here when they are added to the account.</p></div>
+}</div>
 
-  <mifosx-pagination [pageSizeOptions]="[50, 100, 200]" showFirstLastButtons></mifosx-pagination>
+<mifosx-pagination [pageSizeOptions]="[50, 100, 200]" showFirstLastButtons></mifosx-pagination>
 
 </div>

@@ -1,6 +1,6 @@
 import { chartValueLabel } from '../chart-value-format';
 /** Angular Imports */
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormControl } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 
@@ -21,10 +21,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-client-trends-bar',
   templateUrl: './client-trends-bar.component.html',
-  styleUrls: ['../dashboard-widget.scss']
+  styleUrls: ['../dashboard-widget.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ClientTrendsBarComponent implements OnInit, OnDestroy {
-
   /** Static Form control for office Id */
   officeId = new UntypedFormControl();
   /** Static Form control for time scale */
@@ -45,10 +46,12 @@ export class ClientTrendsBarComponent implements OnInit, OnDestroy {
    * @param {ActivatedRoute} route Activated Route
    * @param {Dates} dateUtils Date Utils
    */
-  constructor(private homeService: HomeService,
-              private route: ActivatedRoute,
-              private dateUtils: Dates) {
-    this.route.data.subscribe( (data: { offices: any }) => {
+  constructor(
+    private homeService: HomeService,
+    private route: ActivatedRoute,
+    private dateUtils: Dates,
+  ) {
+    this.route.data.subscribe((data: { offices: any }) => {
       this.officeData = data.offices;
     });
   }
@@ -73,36 +76,49 @@ export class ClientTrendsBarComponent implements OnInit, OnDestroy {
   getChartData() {
     combineLatest([
       this.officeId.valueChanges.pipe(startWith(this.officeId.value)),
-      this.timescale.valueChanges.pipe(startWith(this.timescale.value))
-    ]).pipe(
-      switchMap(([officeId, timescale]) => {
-        this.loading = true;
-        this.error = '';
-        this.hideOutput = true;
-        const sources = timescale === 'Week'
-          ? [this.homeService.getClientTrendsByWeek(officeId), this.homeService.getLoanTrendsByWeek(officeId)]
-          : timescale === 'Month'
-          ? [this.homeService.getClientTrendsByMonth(officeId), this.homeService.getLoanTrendsByMonth(officeId)]
-          : [this.homeService.getClientTrendsByDay(officeId), this.homeService.getLoanTrendsByDay(officeId)];
-        return forkJoin(sources).pipe(catchError(() => {
-          this.error = 'Trend data is currently unavailable. Try again or open Bancro reports.';
-          return of(null);
-        }));
-      }),
-      takeUntil(this.destroy$)
-    ).subscribe((data: any[]) => {
-      this.loading = false;
-      if (!data) { return; }
-      try {
-        if (!Array.isArray(data[0]) || !Array.isArray(data[1])) { throw new Error('Invalid trend response'); }
-        const period = this.timescale.value;
-        const labels = this.getLabels(period);
-        this.setChart(labels, this.getCounts(data[0], labels, period, 'client'), this.getCounts(data[1], labels, period, 'loan'));
-        this.hideOutput = false;
-      } catch {
-        this.error = 'Trend data could not be displayed. Try again or open Bancro reports.';
-      }
-    });
+      this.timescale.valueChanges.pipe(startWith(this.timescale.value)),
+    ])
+      .pipe(
+        switchMap(([officeId, timescale]) => {
+          this.loading = true;
+          this.error = '';
+          this.hideOutput = true;
+          const sources =
+            timescale === 'Week'
+              ? [this.homeService.getClientTrendsByWeek(officeId), this.homeService.getLoanTrendsByWeek(officeId)]
+              : timescale === 'Month'
+              ? [this.homeService.getClientTrendsByMonth(officeId), this.homeService.getLoanTrendsByMonth(officeId)]
+              : [this.homeService.getClientTrendsByDay(officeId), this.homeService.getLoanTrendsByDay(officeId)];
+          return forkJoin(sources).pipe(
+            catchError(() => {
+              this.error = 'Trend data is currently unavailable. Try again or open Bancro reports.';
+              return of(null);
+            }),
+          );
+        }),
+        takeUntil(this.destroy$),
+      )
+      .subscribe((data: any[]) => {
+        this.loading = false;
+        if (!data) {
+          return;
+        }
+        try {
+          if (!Array.isArray(data[0]) || !Array.isArray(data[1])) {
+            throw new Error('Invalid trend response');
+          }
+          const period = this.timescale.value;
+          const labels = this.getLabels(period);
+          this.setChart(
+            labels,
+            this.getCounts(data[0], labels, period, 'client'),
+            this.getCounts(data[1], labels, period, 'loan'),
+          );
+          this.hideOutput = false;
+        } catch {
+          this.error = 'Trend data could not be displayed. Try again or open Bancro reports.';
+        }
+      });
   }
 
   ngOnDestroy() {
@@ -132,9 +148,7 @@ export class ClientTrendsBarComponent implements OnInit, OnDestroy {
         while (labelsArray.length < 12) {
           date.setDate(date.getDate() - 7);
           /** Gets current week number */
-          const weekNumber = Math.ceil(
-            (((date.getTime() - onejan.getTime()) / 86400000) + onejan.getDay() + 1) / 7
-          );
+          const weekNumber = Math.ceil(((date.getTime() - onejan.getTime()) / 86400000 + onejan.getDay() + 1) / 7);
           labelsArray.push(weekNumber);
         }
         break;
@@ -157,7 +171,7 @@ export class ClientTrendsBarComponent implements OnInit, OnDestroy {
    * @param {string} type 'client' or 'loan'.
    */
   getCounts(response: any[], labels: any[], timescale: string, type: string) {
-    let counts: number[]  = [];
+    let counts: number[] = [];
     switch (timescale) {
       case 'Day':
         labels.forEach((label: any) => {
@@ -199,10 +213,10 @@ export class ClientTrendsBarComponent implements OnInit, OnDestroy {
       switch (type) {
         case 'client':
           counts.push(span.count);
-        break;
+          break;
         case 'loan':
           counts.push(span.lcount);
-        break;
+          break;
       }
     } else {
       counts.push(0);
@@ -230,7 +244,7 @@ export class ClientTrendsBarComponent implements OnInit, OnDestroy {
               data: clientCounts,
               borderColor: '#8428f5',
               borderWidth: 2,
-              fill: 'origin'
+              fill: 'origin',
             },
             {
               label: 'Loans Disbursed',
@@ -238,9 +252,9 @@ export class ClientTrendsBarComponent implements OnInit, OnDestroy {
               borderColor: '#39c5f5',
               borderWidth: 2,
               data: loanCounts,
-              fill: 'origin'
-            }
-          ]
+              fill: 'origin',
+            },
+          ],
         },
         options: {
           tooltips: { callbacks: { label: (item: any, chartData: any) => chartValueLabel(item, chartData, 0) } },
@@ -248,10 +262,10 @@ export class ClientTrendsBarComponent implements OnInit, OnDestroy {
             padding: {
               top: 5,
               left: 10,
-              right: 10
-            }
-          }
-        }
+              right: 10,
+            },
+          },
+        },
       });
     } else {
       this.chart.data.labels = labels;
@@ -260,5 +274,4 @@ export class ClientTrendsBarComponent implements OnInit, OnDestroy {
       this.chart.update();
     }
   }
-
 }

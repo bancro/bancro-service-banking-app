@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Subject, forkJoin } from 'rxjs';
 import { takeUntil, timeout } from 'rxjs/operators';
@@ -10,8 +10,10 @@ import { BANCRO_INLINE_ERRORS } from 'app/core/http/inline-error-context';
   styleUrls: [
     '../task-management/task-management.component.scss',
     '../customer-kyc/customer-kyc.component.scss',
-    './customer-tiers.component.scss'
-  ]
+    './customer-tiers.component.scss',
+  ],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CustomerTiersComponent implements OnDestroy {
   query = '';
@@ -36,7 +38,7 @@ export class CustomerTiersComponent implements OnDestroy {
   readonly base = '/bancro/digital-banking/customer-tiers';
   constructor(
     private http: HttpClient,
-    private auth: AuthenticationService
+    private auth: AuthenticationService,
   ) {}
   has(permission: string) {
     const p = this.auth.getCredentials()?.permissions || [];
@@ -97,7 +99,7 @@ export class CustomerTiersComponent implements OnDestroy {
           .set('displayName', this.query.trim())
           .set('paged', 'true')
           .set('limit', '20')
-          .set('offset', '0')
+          .set('offset', '0'),
       })
       .pipe(timeout(15000), takeUntil(this.end))
       .subscribe({
@@ -114,7 +116,7 @@ export class CustomerTiersComponent implements OnDestroy {
           }
           this.loading = false;
           this.error = 'Customer tiers > Search: unable to load customers. Retry.';
-        }
+        },
       });
   }
   select(customer: any) {
@@ -145,8 +147,8 @@ export class CustomerTiersComponent implements OnDestroy {
       record: this.http.get<any>(this.base + '/' + this.customer.id, this.options()),
       policies: this.http.get<any>('/bancro/digital-banking/nigeria-tier-policies', {
         ...this.options(),
-        params: new HttpParams().set('offset', '0').set('limit', '100')
-      })
+        params: new HttpParams().set('offset', '0').set('limit', '100'),
+      }),
     })
       .pipe(timeout(15000), takeUntil(this.end))
       .subscribe({
@@ -167,7 +169,7 @@ export class CustomerTiersComponent implements OnDestroy {
           this.reloadRequired = true;
           this.error =
             'Customer tiers > Review: could not refresh customer tier and policy history. Reload before saving.';
-        }
+        },
       });
   }
   propose() {
@@ -183,9 +185,9 @@ export class CustomerTiersComponent implements OnDestroy {
         baseRevision: this.record.revision,
         bvnEvidenceReference: this.bvnReference.trim(),
         ninEvidenceReference: this.ninReference.trim(),
-        reason: this.reason.trim()
+        reason: this.reason.trim(),
       },
-      'Tier proposal saved. Another authorized reviewer must decide it.'
+      'Tier proposal saved. Another authorized reviewer must decide it.',
     );
   }
   review(row: any) {
@@ -204,7 +206,7 @@ export class CustomerTiersComponent implements OnDestroy {
       { decision, reason: this.decisionReason.trim() },
       decision === 'approve'
         ? 'Customer tier approved. Current bank policy still applies to each payment.'
-        : 'Tier proposal rejected. The current tier is unchanged.'
+        : 'Tier proposal rejected. The current tier is unchanged.',
     );
   }
   private submit(path: string, body: any, notice: string) {
@@ -225,7 +227,7 @@ export class CustomerTiersComponent implements OnDestroy {
           this.reloadRequired = true;
           this.error =
             'Customer tiers > Save: the result could not be confirmed. Inputs are preserved; reload the review before retrying.';
-        }
+        },
       });
   }
   ngOnDestroy() {

@@ -1,6 +1,6 @@
 <div class="container  bc-transaction-action">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
     <header class="bc-action-heading"><span class="bc-action-icon"><mifosx-bancro-icon icon="coins"></mifosx-bancro-icon></span><div><p class="eyebrow">LOANS / ACCOUNT ACTIONS</p><h2>Waive interest</h2><p>Review the details before confirming. Required fields are marked with an asterisk.</p></div></header>
 
 
@@ -10,42 +10,42 @@
 
         <div fxLayout="column">
 
-           <mat-form-field appearance="outline"  (click)="interestDatePicker.open()">
+          <mat-form-field appearance="outline"  (click)="interestDatePicker.open()">
             <mat-label>Interest waived on</mat-label>
             <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="interestDatePicker" required
               formControlName="transactionDate">
-            <mat-datepicker-toggle matSuffix [for]="interestDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #interestDatePicker></mat-datepicker>
-            <mat-error *ngIf="loanInterestForm.controls.transactionDate.hasError('required')">
-              Interest Date is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
+              <mat-datepicker-toggle matSuffix [for]="interestDatePicker"></mat-datepicker-toggle>
+              <mat-datepicker #interestDatePicker></mat-datepicker>
+              @if (loanInterestForm.controls.transactionDate.hasError('required')) {<mat-error>
+                  Interest Date is <strong>required</strong>
+                </mat-error>}
+            </mat-form-field>
 
-           <mat-form-field appearance="outline" >
-            <mat-label>Transaction amount</mat-label>
-            <input mifosxAmount matInput required formControlName="transactionAmount">
-            <mat-error *ngIf="loanInterestForm.controls.transactionAmount.hasError('required')">
-              Transaction Amount is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
+            <mat-form-field appearance="outline" >
+              <mat-label>Transaction amount</mat-label>
+              <input mifosxAmount matInput required formControlName="transactionAmount">
+              @if (loanInterestForm.controls.transactionAmount.hasError('required')) {<mat-error>
+                  Transaction Amount is <strong>required</strong>
+                </mat-error>}
+            </mat-form-field>
 
-           <mat-form-field appearance="outline" >
-            <mat-label>Note</mat-label>
-            <textarea matInput formControlName="note" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
-          </mat-form-field>
+            <mat-form-field appearance="outline" >
+              <mat-label>Note</mat-label>
+              <textarea matInput formControlName="note" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
+            </mat-form-field>
 
-        </div>
+          </div>
 
-        <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-          <button type="button" mat-flat-button [routerLink]="['../../general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-          <button mat-flat-button color="primary" [disabled]="!loanInterestForm.valid"
-            *mifosxHasPermission="'WAIVEINTERESTPORTION_LOAN'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
-        </mat-card-actions>
+          <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
+            <button type="button" mat-flat-button [routerLink]="['../../general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+            <button mat-flat-button color="primary" [disabled]="!loanInterestForm.valid"
+              *mifosxHasPermission="'WAIVEINTERESTPORTION_LOAN'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
+            </mat-card-actions>
 
-      </mat-card-content>
+          </mat-card-content>
 
-    </form>
+        </form>
 
-  </mat-card>
+      </mat-card>
 
-</div>
+    </div>

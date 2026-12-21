@@ -9,124 +9,144 @@
     <label class="bc-field"
       ><span>Product name *</span
       ><select class="bc-select" formControlName="productId" aria-required="true">
-        <option value="" disabled>Choose a loan product</option>
-        <option *ngFor="let product of productData" [ngValue]="product.id">{{ product.name }}</option></select
-      ><small
-        *ngIf="loansAccountDetailsForm.controls.productId.touched && loansAccountDetailsForm.controls.productId.invalid"
-        class="field-error"
-        >Select a loan product.</small
-      ></label
-    >
-    <label class="bc-field" *ngIf="loanProductSelected"
-      ><span>Loan officer</span
-      ><select class="bc-select" formControlName="loanOfficerId">
-        <option value="">Unassigned</option>
-        <option *ngFor="let officer of loanOfficerOptions" [ngValue]="officer.id">{{ officer.displayName }}</option>
-      </select></label
-    >
-    <ng-container *ngIf="loanProductSelected">
-      <label class="bc-field"
-        ><span>Loan purpose</span
-        ><select class="bc-select" formControlName="loanPurposeId">
-          <option value="">Choose a purpose (optional)</option>
-          <option *ngFor="let purpose of loanPurposeOptions" [ngValue]="purpose.id">{{ purpose.name }}</option>
-        </select></label
-      >
-      <label class="bc-field"
-        ><span>Fund</span
-        ><select class="bc-select" formControlName="fundId">
-          <option value="">Choose a fund (optional)</option>
-          <option *ngFor="let fund of fundOptions" [ngValue]="fund.id">{{ fund.name }}</option>
-        </select></label
-      >
-      <label class="bc-field"
-        ><span>Submitted on *</span
-        ><input
-          class="bc-input"
-          type="date"
-          mifosxNativeDate
-          [nativeMin]="minDate"
-          [nativeMax]="maxDate"
-          required
-          formControlName="submittedOnDate"
-        /><small
-          *ngIf="
-            loansAccountDetailsForm.controls.submittedOnDate.touched &&
-            loansAccountDetailsForm.controls.submittedOnDate.invalid
-          "
+      <option value="" disabled>Choose a loan product</option>
+      @for (product of productData; track product) {
+        <option [ngValue]="product.id">{{ product.name }}</option>
+        }</select
+        >@if (loansAccountDetailsForm.controls.productId.touched && loansAccountDetailsForm.controls.productId.invalid) {
+        <small
           class="field-error"
-          >Enter a valid application date within the allowed range.</small
-        ></label
-      >
-      <label class="bc-field"
-        ><span>Expected disbursement *</span
-        ><input
-          class="bc-input"
-          type="date"
-          mifosxNativeDate
-          [nativeMin]="loansAccountDetailsForm.value.submittedOnDate"
-          [nativeMax]="maxDate"
-          required
-          formControlName="expectedDisbursementDate"
-        /><small
-          *ngIf="
-            loansAccountDetailsForm.controls.expectedDisbursementDate.touched &&
-            loansAccountDetailsForm.controls.expectedDisbursementDate.invalid
-          "
-          class="field-error"
-          >Choose a date on or after the application date, within the allowed range.</small
-        ></label
-      >
-      <label class="bc-field"
-        ><span>External reference</span><input class="bc-input" formControlName="externalId" /><small
-          >Optional reference from your own records.</small
-        ></label
-      >
-    </ng-container>
-  </div>
-  <section *ngIf="loanProductSelected" class="savings-linkage">
-    <header class="bc-panel-heading">
-      <div>
-        <h2>Linked savings account</h2>
-        <p>Select an eligible customer account for this loan's savings linkage.</p>
-      </div>
-    </header>
-    <div class="loan-fields">
-      <div class="bc-field">
-        <span>Savings account</span
-        ><mifosx-account-select formControlName="linkAccountId" label="Savings account" [showLabel]="false">
-          <mifosx-account-option value="">No linked account</mifosx-account-option>
-          <mifosx-account-option
-            *ngFor="let account of accountLinkingOptions"
-            [value]="account.id"
-            [code]="account.accountNo"
+          >Select a loan product.</small
           >
-            {{ account.accountNo }} · {{ account.productName }}
-          </mifosx-account-option></mifosx-account-select
-        ><small *ngIf="!accountLinkingOptions?.length"
-          >No eligible savings accounts are available for this customer and product.</small
-        >
-      </div>
-      <label class="standing-instruction"
-        ><input type="checkbox" formControlName="createStandingInstructionAtDisbursement" /><span
-          ><strong>Create a standing instruction</strong
-          ><small>Set up the instruction when the loan is disbursed.</small></span
-        ></label
-      >
-    </div>
-  </section>
-  <footer class="loan-form-footer">
-    <span>Next: loan terms and repayment settings</span>
-    <button type="button" class="bc-button bc-button-secondary" *ngIf="loanId" [routerLink]="['../', 'general']">
-      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel
-    </button>
-    <button
-      type="button"
-      class="bc-button bc-button-primary"
-      matStepperNext
-      [disabled]="loansAccountDetailsForm.invalid"
-    >
-      Continue to terms<mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>
-    </button>
-  </footer>
-</form>
+          }</label
+          >
+          @if (loanProductSelected) {
+            <label class="bc-field"
+              ><span>Loan officer</span
+              ><select class="bc-select" formControlName="loanOfficerId">
+              <option value="">Unassigned</option>
+              @for (officer of loanOfficerOptions; track officer) {
+                <option [ngValue]="officer.id">{{ officer.displayName }}</option>
+              }
+            </select></label
+            >
+          }
+          @if (loanProductSelected) {
+            <label class="bc-field"
+              ><span>Loan purpose</span
+              ><select class="bc-select" formControlName="loanPurposeId">
+              <option value="">Choose a purpose (optional)</option>
+              @for (purpose of loanPurposeOptions; track purpose) {
+                <option [ngValue]="purpose.id">{{ purpose.name }}</option>
+              }
+            </select></label
+            >
+            <label class="bc-field"
+              ><span>Fund</span
+              ><select class="bc-select" formControlName="fundId">
+              <option value="">Choose a fund (optional)</option>
+              @for (fund of fundOptions; track fund) {
+                <option [ngValue]="fund.id">{{ fund.name }}</option>
+              }
+            </select></label
+            >
+            <label class="bc-field"
+              ><span>Submitted on *</span
+              ><input
+              class="bc-input"
+              type="date"
+              mifosxNativeDate
+              [nativeMin]="minDate"
+              [nativeMax]="maxDate"
+              required
+              formControlName="submittedOnDate"
+              />@if (
+              loansAccountDetailsForm.controls.submittedOnDate.touched &&
+              loansAccountDetailsForm.controls.submittedOnDate.invalid
+              ) {
+              <small
+                class="field-error"
+                >Enter a valid application date within the allowed range.</small
+                >
+                }</label
+                >
+                <label class="bc-field"
+                  ><span>Expected disbursement *</span
+                  ><input
+                  class="bc-input"
+                  type="date"
+                  mifosxNativeDate
+                  [nativeMin]="loansAccountDetailsForm.value.submittedOnDate"
+                  [nativeMax]="maxDate"
+                  required
+                  formControlName="expectedDisbursementDate"
+                  />@if (
+                  loansAccountDetailsForm.controls.expectedDisbursementDate.touched &&
+                  loansAccountDetailsForm.controls.expectedDisbursementDate.invalid
+                  ) {
+                  <small
+                    class="field-error"
+                    >Choose a date on or after the application date, within the allowed range.</small
+                    >
+                    }</label
+                    >
+                    <label class="bc-field"
+                      ><span>External reference</span><input class="bc-input" formControlName="externalId" /><small
+                      >Optional reference from your own records.</small
+                      ></label
+                      >
+                    }
+                  </div>
+                  @if (loanProductSelected) {
+                    <section class="savings-linkage">
+                      <header class="bc-panel-heading">
+                        <div>
+                          <h2>Linked savings account</h2>
+                          <p>Select an eligible customer account for this loan's savings linkage.</p>
+                        </div>
+                      </header>
+                      <div class="loan-fields">
+                        <div class="bc-field">
+                          <span>Savings account</span
+                            ><mifosx-account-select formControlName="linkAccountId" label="Savings account" [showLabel]="false">
+                            <mifosx-account-option value="">No linked account</mifosx-account-option>
+                            @for (account of accountLinkingOptions; track account) {
+                              <mifosx-account-option
+                                [value]="account.id"
+                                [code]="account.accountNo"
+                                >
+                                {{ account.accountNo }} · {{ account.productName }}
+                              </mifosx-account-option>
+                              }</mifosx-account-select
+                              >@if (!accountLinkingOptions?.length) {
+                              <small
+                                >No eligible savings accounts are available for this customer and product.</small
+                                >
+                              }
+                            </div>
+                            <label class="standing-instruction"
+                              ><input type="checkbox" formControlName="createStandingInstructionAtDisbursement" /><span
+                              ><strong>Create a standing instruction</strong
+                              ><small>Set up the instruction when the loan is disbursed.</small></span
+                              ></label
+                              >
+                            </div>
+                          </section>
+                        }
+                        <footer class="loan-form-footer">
+                          <span>Next: loan terms and repayment settings</span>
+                          @if (loanId) {
+                            <button type="button" class="bc-button bc-button-secondary" [routerLink]="['../', 'general']">
+                              <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel
+                            </button>
+                          }
+                          <button
+                            type="button"
+                            class="bc-button bc-button-primary"
+                            matStepperNext
+                            [disabled]="loansAccountDetailsForm.invalid"
+                            >
+                            Continue to terms<mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>
+                          </button>
+                        </footer>
+                      </form>

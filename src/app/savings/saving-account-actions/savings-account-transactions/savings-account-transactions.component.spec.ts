@@ -2,7 +2,7 @@ import { SettingsService } from 'app/settings/settings.service';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 import { SharedModule } from 'app/shared/shared.module';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SavingsAccountTransactionsComponent } from './savings-account-transactions.component';
 

@@ -1,7 +1,8 @@
 
 
-<div *ngIf="savingsAccountData.status.value === 'Active' && chargeData.amountOutstanding !== 0"
-  fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column" class="container m-b-20">
+@if (savingsAccountData.status.value === 'Active' && chargeData.amountOutstanding !== 0) {
+  <div
+    fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column" class="container m-b-20">
     <button mat-raised-button color="accent" *mifosxHasPermission="'PAY_SAVINGSACCOUNTCHARGE'" (click)="payCharge()">
       <mifosx-bancro-icon icon="dollar-sign" class="m-r-10"></mifosx-bancro-icon>
       Pay
@@ -10,16 +11,20 @@
       <mifosx-bancro-icon icon="flag" class="m-r-10"></mifosx-bancro-icon>
       Waive
     </button>
-    <span *ngIf="isRecurringCharge()">
-      <button mat-raised-button color="warn" *mifosxHasPermission="'INACTIVATE_SAVINGSACCOUNTCHARGE'" (click)="inactivateCharge()">
-        <mifosx-bancro-icon icon="trash" class="m-r-10"></mifosx-bancro-icon>
-        Inactivate
-      </button>
-    </span>
-</div>
+    @if (isRecurringCharge()) {
+      <span>
+        <button mat-raised-button color="warn" *mifosxHasPermission="'INACTIVATE_SAVINGSACCOUNTCHARGE'" (click)="inactivateCharge()">
+          <mifosx-bancro-icon icon="trash" class="m-r-10"></mifosx-bancro-icon>
+          Inactivate
+        </button>
+      </span>
+    }
+  </div>
+}
 
-<div *ngIf="savingsAccountData.status.value === 'Submitted and pending approval'"
-  fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column" class="container m-b-20">
+@if (savingsAccountData.status.value === 'Submitted and pending approval') {
+  <div
+    fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column" class="container m-b-20">
     <button mat-raised-button color="primary" *mifosxHasPermission="'UPDATE_SAVINGSACCOUNTCHARGE'" (click)="editCharge()">
       <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
       Edit
@@ -28,11 +33,12 @@
       <mifosx-bancro-icon icon="trash" class="m-r-10"></mifosx-bancro-icon>
       Delete
     </button>
-</div>
+  </div>
+}
 
 <div class="container">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
 
     <mat-card-content>
 

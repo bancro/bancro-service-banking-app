@@ -1,6 +1,6 @@
 import { tap } from 'rxjs/operators';
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 /** Custom Services */
@@ -16,6 +16,8 @@ import { GroupsService } from '../../groups.service';
   selector: 'mifosx-notes-tab',
   templateUrl: './notes-tab.component.html',
   styleUrls: ['./notes-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class NotesTabComponent implements OnInit {
   /** Group ID */
@@ -50,14 +52,16 @@ export class NotesTabComponent implements OnInit {
    * Adds a new note.
    */
   addNote = (noteContent: any) => {
-    return this.groupsService.createGroupNote(this.entityId, noteContent).pipe(tap((response: any) => {
-      this.entityNotes.push({
-        id: response.resourceId,
-        createdByUsername: this.username,
-        createdOn: new Date(),
-        note: noteContent.note,
-      });
-    }));
+    return this.groupsService.createGroupNote(this.entityId, noteContent).pipe(
+      tap((response: any) => {
+        this.entityNotes.push({
+          id: response.resourceId,
+          createdByUsername: this.username,
+          createdOn: new Date(),
+          note: noteContent.note,
+        });
+      }),
+    );
   }
 
   /**

@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Subject, Subscription, combineLatest } from 'rxjs';
@@ -9,6 +9,8 @@ import { AccountingService } from '../../accounting.service';
   selector: 'mifosx-edit-gl-account',
   templateUrl: './edit-gl-account.component.html',
   styleUrls: ['./edit-gl-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EditGlAccountComponent implements OnDestroy {
   glAccountForm: UntypedFormGroup;
@@ -80,7 +82,7 @@ export class EditGlAccountComponent implements OnDestroy {
       });
   }
   setOptions(clear: boolean): void {
-    const keys = {
+    const keys: Record<number, string[]> = {
       1: ['assetHeaderAccountOptions', 'allowedAssetsTagOptions'],
       2: ['liabilityHeaderAccountOptions', 'allowedLiabilitiesTagOptions'],
       3: ['equityHeaderAccountOptions', 'allowedEquityTagOptions'],

@@ -1,4 +1,13 @@
-import { Component, OnDestroy, OnInit, AfterViewInit, ViewChild, TemplateRef, ElementRef } from '@angular/core';
+import {
+  Component,
+  OnDestroy,
+  OnInit,
+  AfterViewInit,
+  ViewChild,
+  TemplateRef,
+  ElementRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, Subscription } from 'rxjs';
@@ -9,6 +18,8 @@ import { SystemService } from '../../system.service';
   selector: 'mifosx-edit-code',
   templateUrl: './edit-code.component.html',
   styleUrls: ['./edit-code.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EditCodeComponent implements OnInit, OnDestroy {
   codeForm: UntypedFormGroup;

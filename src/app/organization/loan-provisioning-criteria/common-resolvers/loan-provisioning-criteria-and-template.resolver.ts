@@ -1,6 +1,6 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,8 +12,7 @@ import { OrganizationService } from '../../organization.service';
  * Provisioning criteria and template resolver.
  */
 @Injectable()
-export class LoanProvisioningCriteriaAndTemplateResolver implements Resolve<Object> {
-
+export class LoanProvisioningCriteriaAndTemplateResolver {
   /**
    * @param {OrganizationService} organizationService Products service.
    */
@@ -27,5 +26,4 @@ export class LoanProvisioningCriteriaAndTemplateResolver implements Resolve<Obje
     const provisioningId = route.paramMap.get('id');
     return this.organizationService.getProvisioningCriteria(provisioningId, true);
   }
-
 }

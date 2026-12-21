@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { UndoApprovalSavingsAccountComponent } from './undo-approval-savings-account.component';
 
@@ -8,9 +8,8 @@ describe('UndoApprovalSavingsAccountComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ UndoApprovalSavingsAccountComponent ]
-    })
-    .compileComponents();
+      declarations: [UndoApprovalSavingsAccountComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

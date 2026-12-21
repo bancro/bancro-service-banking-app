@@ -4,10 +4,10 @@
     <div class="mat-typography">
       <mat-card-title>
         <h2>
-          {{ employeeData.displayName }} 
+          {{ employeeData.displayName }}
           <span [className]="employeeData.isActive === true ? 'true' : 'false'">
             <mifosx-bancro-icon matTooltip="{{ employeeData.isActive === true ? 'Active' : 'Inactive' }}" matTooltipPosition="right" icon="circle" size="lg"></mifosx-bancro-icon>
-          </span>        
+          </span>
         </h2>
       </mat-card-title>
       <mat-card-subtitle>
@@ -16,7 +16,7 @@
         </p>
       </mat-card-subtitle>
     </div>
-  </mat-card-title-group> 
+  </mat-card-title-group>
 </mat-card-header>
 
 <mat-card-content>
@@ -38,13 +38,17 @@
       {{ employeeData.isLoanOfficer ? 'Yes' : 'No' }}
     </div>
 
-    <div fxFlex="50%" class="mat-body-strong" *ngIf="employeeData.mobileNo">
-      {{"labels.inputs.Mobile Number"  |translate}}
-    </div>
+    @if (employeeData.mobileNo) {
+      <div fxFlex="50%" class="mat-body-strong">
+        {{"labels.inputs.Mobile Number"  |translate}}
+      </div>
+    }
 
-    <div fxFlex="50%" *ngIf="employeeData.mobileNo">
-      {{ employeeData.mobileNo }}
-    </div>
+    @if (employeeData.mobileNo) {
+      <div fxFlex="50%">
+        {{ employeeData.mobileNo }}
+      </div>
+    }
 
     <div fxFlex="50%" class="mat-body-strong">
       {{"labels.inputs.Number of Centers"  |translate}}

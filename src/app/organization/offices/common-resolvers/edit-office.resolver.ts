@@ -1,6 +1,6 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,8 +12,7 @@ import { OrganizationService } from '../../organization.service';
  * Office and template data resolver.
  */
 @Injectable()
-export class EditOfficeResolver implements Resolve<Object> {
-
+export class EditOfficeResolver {
   /**
    * @param {OrganizationService} organizationService Organization service.
    */
@@ -27,5 +26,4 @@ export class EditOfficeResolver implements Resolve<Object> {
     const officeId = route.paramMap.get('officeId');
     return this.organizationService.getOffice(officeId, true);
   }
-
 }

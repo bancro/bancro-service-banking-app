@@ -1,7 +1,7 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
 import { finalize } from 'rxjs/operators';
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, FormControl, FormArray } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -25,6 +25,8 @@ import { Dates } from 'app/core/utils/dates';
   selector: 'mifosx-edit-tax-group',
   templateUrl: './edit-tax-group.component.html',
   styleUrls: ['./edit-tax-group.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EditTaxGroupComponent implements OnInit {
   saving = false;

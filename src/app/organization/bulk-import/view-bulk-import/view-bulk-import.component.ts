@@ -1,7 +1,7 @@
 import { Subject, EMPTY } from 'rxjs';
 import { takeUntil, switchMap, catchError, finalize, timeout } from 'rxjs/operators';
 /** Angular Imports */
-import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
@@ -19,9 +19,22 @@ import { BulkImports } from './bulk-imports';
   selector: 'mifosx-view-bulk-import',
   templateUrl: './view-bulk-import.component.html',
   styleUrls: ['./view-bulk-import.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewBulkImportComponent implements OnInit, OnDestroy {
-  get transactionKind(): string { return ({loantransactions: 'loans', savingstransactions: 'savings', fixeddeposittransactions: 'fixed', recurringdepositstransactions: 'recurring'} as any)[this.bulkImport.entityType] || ''; }
+  get transactionKind(): string {
+    return (
+      (
+        {
+          loantransactions: 'loans',
+          savingstransactions: 'savings',
+          fixeddeposittransactions: 'fixed',
+          recurringdepositstransactions: 'recurring',
+        } as any
+      )[this.bulkImport.entityType] || ''
+    );
+  }
 
   /**
    * fetches offices and imports data from resolve
@@ -65,14 +78,7 @@ export class ViewBulkImportComponent implements OnInit, OnDestroy {
   /** Data source for imports table. */
   dataSource = new MatTableDataSource();
   /** Columns to be displayed in imports table. */
-  displayedColumns: string[] = [
-    'name',
-    'completed',
-    'totalRecords',
-    'successCount',
-    'failureCount',
-    'download',
-  ];
+  displayedColumns: string[] = ['name', 'completed', 'totalRecords', 'successCount', 'failureCount', 'download'];
 
   /** Paginator for imports table. */
   @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
@@ -80,7 +86,12 @@ export class ViewBulkImportComponent implements OnInit, OnDestroy {
   @ViewChild(MatSort, { static: true }) sort: MatSort;
   /** Imports table reference */
   @ViewChild('importsTable', { static: true }) importsTableRef: MatTable<Element>;
-  changeImpact(value: string): void { this.impact = value; this.template = null; this.error = ''; this.success = ''; }
+  changeImpact(value: string): void {
+    this.impact = value;
+    this.template = null;
+    this.error = '';
+    this.success = '';
+  }
 
   /**
    * Gets bulk import's properties.
@@ -290,7 +301,10 @@ export class ViewBulkImportComponent implements OnInit, OnDestroy {
     return this.bulkImportForm.value.legalForm === 'Entity' ? 'CLIENTS_ENTITY' : 'CLIENTS_PERSON';
   }
   private ready(): boolean {
-    if (this.transactionKind && this.impact !== 'POST') {this.error = 'Choose Post transactions to use the balance-affecting workbook.'; return false; }
+    if (this.transactionKind && this.impact !== 'POST') {
+      this.error = 'Choose Post transactions to use the balance-affecting workbook.';
+      return false;
+    }
     this.bulkImportForm.markAllAsTouched();
     if (this.bulkImportForm.invalid) {
       this.error = 'Choose Person or Entity before downloading or uploading a customer template.';

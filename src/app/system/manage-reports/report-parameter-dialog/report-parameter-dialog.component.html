@@ -3,10 +3,12 @@
   <mat-dialog-content>
     <form [formGroup]="reportParameterForm" (ngSubmit)="submit()" id="report-parameter-form">
       <div class="bc-field"><label for="parameter-option">Select allowed parameter *</label>
-        <select id="parameter-option" formControlName="parameterName" required><option [ngValue]="null">Choose a parameter</option>
-          <option *ngFor="let option of data.allowedParameters" [ngValue]="option.id">{{ option.parameterName }}</option></select></div>
+      <select id="parameter-option" formControlName="parameterName" required><option [ngValue]="null">Choose a parameter</option>
+      @for (option of data.allowedParameters; track option) {
+        <option [ngValue]="option.id">{{ option.parameterName }}</option>
+      }</select></div>
       <div class="bc-field"><label for="parameter-alias">Query parameter name</label><input id="parameter-alias" formControlName="reportParameterName">
-        <p class="bc-helper">Match the parameter name used in the report query.</p></div>
+      <p class="bc-helper">Match the parameter name used in the report query.</p></div>
     </form>
   </mat-dialog-content>
   <mat-dialog-actions align="end">

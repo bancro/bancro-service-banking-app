@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, UntypedFormControl, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 
@@ -17,6 +17,8 @@ import { Dates } from 'app/core/utils/dates';
   selector: 'mifosx-create-center',
   templateUrl: './create-center.component.html',
   styleUrls: ['./create-center.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreateCenterComponent implements OnInit {
   submitting = false;
@@ -179,7 +181,10 @@ export class CreateCenterComponent implements OnInit {
           type: 'Create Success',
           message: 'Center created successfully. Pending records are included in the list.',
         });
-        this.router.navigate(['/centers'], { queryParams: { name: data.name }, state: { createdRecordName: data.name } });
+        this.router.navigate(['/centers'], {
+          queryParams: { name: data.name },
+          state: { createdRecordName: data.name },
+        });
       },
       error: (error: any) => {
         this.submitting = error.status === 0 || error.status >= 500;

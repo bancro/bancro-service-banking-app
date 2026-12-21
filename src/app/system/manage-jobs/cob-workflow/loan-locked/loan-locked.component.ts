@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
@@ -14,6 +14,8 @@ import { TasksService } from 'app/tasks/tasks.service';
   selector: 'mifosx-loan-locked',
   templateUrl: './loan-locked.component.html',
   styleUrls: ['./loan-locked.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LoanLockedComponent implements OnInit, OnDestroy {
   @Input() canProcess = true;

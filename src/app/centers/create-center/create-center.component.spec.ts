@@ -1,5 +1,5 @@
 import { SharedModule } from 'app/shared/shared.module';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CreateCenterComponent } from './create-center.component';
 
@@ -12,9 +12,8 @@ describe('CreateCenterComponent', () => {
       imports: [SharedModule],
       errorOnUnknownElements: true,
       errorOnUnknownProperties: true,
-      declarations: [ CreateCenterComponent ]
-    })
-    .compileComponents();
+      declarations: [CreateCenterComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

@@ -1,8 +1,7 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DagreNodesOnlyLayout, Edge, Layout, Node } from '@swimlane/ngx-graph';
 import * as shape from 'd3-shape';
 import { Subject } from 'rxjs';
-
 
 export class JobStep {
   id: number;
@@ -13,7 +12,9 @@ export class JobStep {
 @Component({
   selector: 'mifosx-workflow-diagram',
   templateUrl: './workflow-diagram.component.html',
-  styleUrls: ['./workflow-diagram.component.scss']
+  styleUrls: ['./workflow-diagram.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class WorkflowDiagramComponent implements OnInit {
   @Input() jobStepsData: JobStep[] = [];
@@ -22,16 +23,16 @@ export class WorkflowDiagramComponent implements OnInit {
   public nodes: Node[] = [];
   public links: Edge[] = [];
   public layoutSettings = {
-    orientation: 'LR'
+    orientation: 'LR',
   };
   public curve: any = shape.curveLinear;
   public layout: Layout = new DagreNodesOnlyLayout();
   colorScheme = {
-    domain: ['#5AA454', '#A10A28', '#C7B42C']
+    domain: ['#5AA454', '#A10A28', '#C7B42C'],
   };
-  center$ = new Subject<any>();
+  center$ = new Subject<void>();
 
-  constructor() { }
+  constructor() {}
 
   ngOnInit(): void {
     let nodeCounter = 0;
@@ -42,20 +43,20 @@ export class WorkflowDiagramComponent implements OnInit {
         label: jobStep.stepName,
         data: {
           name: jobStep.stepName,
-          order: jobStep.order
-        }
+          order: jobStep.order,
+        },
       };
       this.nodes.push(node);
 
       if (nodeCounter > 0) {
         const edge: Edge = {
-          id: `link_${(jobStep.id)}`,
-          source: `node_${(jobStep.order - 1)}`,
+          id: `link_${jobStep.id}`,
+          source: `node_${jobStep.order - 1}`,
           target: currentNode,
           label: '',
           data: {
-            linkText: 'Precedes of'
-          }
+            linkText: 'Precedes of',
+          },
         };
 
         this.links.push(edge);
@@ -68,7 +69,6 @@ export class WorkflowDiagramComponent implements OnInit {
   }
 
   public getStyles(node: Node): any {
-      return 'node_odd';
+    return 'node_odd';
   }
-
 }

@@ -1,57 +1,72 @@
-<section class="booking-summary" *ngIf="active" aria-label="Loan booking summary" [attr.aria-busy]="summaryLoading">
-  <h3 class="booking-summary-title">Loan booking summary</h3>
-  <p>Calculated from the current repayment schedule. Review these amounts before submitting.</p>
-  <p *ngIf="summaryLoading" role="status">Calculating interest and repayment totals…</p>
-  <div *ngIf="summaryError" role="alert" class="summary-error">{{ summaryError }}</div>
-  <button *ngIf="summaryError" type="button" class="bc-button bc-button-secondary" (click)="calculateSummary()">
-    <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon> Calculate again
-  </button>
-  <div *ngIf="summary" class="booking-totals">
-    <div>
-      <span>Principal</span
-      ><strong>{{
-        summary.totalPrincipalExpected
-          | currency: loansAccountProductTemplate.currency.code : "symbol-narrow" : summaryPrecision
-      }}</strong>
-    </div>
-    <div>
-      <span>Total interest</span
-      ><strong>{{
-        summary.totalInterestCharged
-          | currency: loansAccountProductTemplate.currency.code : "symbol-narrow" : summaryPrecision
-      }}</strong>
-    </div>
-    <div>
-      <span>Fees</span
-      ><strong>{{
-        summary.totalFeeChargesCharged
-          | currency: loansAccountProductTemplate.currency.code : "symbol-narrow" : summaryPrecision
-      }}</strong>
-    </div>
-    <div>
-      <span>Total expected repayment</span
-      ><strong>{{
-        summary.totalRepaymentExpected
-          | currency: loansAccountProductTemplate.currency.code : "symbol-narrow" : summaryPrecision
-      }}</strong>
-    </div>
-  </div>
-</section>
+@if (active) {
+  <section class="booking-summary" aria-label="Loan booking summary" [attr.aria-busy]="summaryLoading">
+    <h3 class="booking-summary-title">Loan booking summary</h3>
+    <p>Calculated from the current repayment schedule. Review these amounts before submitting.</p>
+    @if (summaryLoading) {
+      <p role="status">Calculating interest and repayment totals…</p>
+    }
+    @if (summaryError) {
+      <div role="alert" class="summary-error">{{ summaryError }}</div>
+    }
+    @if (summaryError) {
+      <button type="button" class="bc-button bc-button-secondary" (click)="calculateSummary()">
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon> Calculate again
+      </button>
+    }
+    @if (summary) {
+      <div class="booking-totals">
+        <div>
+          <span>Principal</span
+            ><strong>{{
+            summary.totalPrincipalExpected
+            | currency: loansAccountProductTemplate.currency.code : "symbol-narrow" : summaryPrecision
+          }}</strong>
+        </div>
+        <div>
+          <span>Total interest</span
+            ><strong>{{
+            summary.totalInterestCharged
+            | currency: loansAccountProductTemplate.currency.code : "symbol-narrow" : summaryPrecision
+          }}</strong>
+        </div>
+        <div>
+          <span>Fees</span
+            ><strong>{{
+            summary.totalFeeChargesCharged
+            | currency: loansAccountProductTemplate.currency.code : "symbol-narrow" : summaryPrecision
+          }}</strong>
+        </div>
+        <div>
+          <span>Total expected repayment</span
+            ><strong>{{
+            summary.totalRepaymentExpected
+            | currency: loansAccountProductTemplate.currency.code : "symbol-narrow" : summaryPrecision
+          }}</strong>
+        </div>
+      </div>
+    }
+  </section>
+}
 <section class="preview-interest-summary" aria-label="Interest rate review">
   <mifosx-bancro-icon icon="chart-line" aria-hidden="true"></mifosx-bancro-icon>
   <div>
     <span>Interest rate</span
-    ><strong *ngIf="previewInterestRate !== null; else missingPreviewRate"
-      >{{ previewInterestRate | number: "1.0-4" }}%
-      {{ loansAccountProductTemplate.interestRateFrequencyType?.value || "— period not available" }}</strong
-    ><ng-template #missingPreviewRate><strong>Rate not provided</strong></ng-template
-    ><small *ngIf="loansAccount.isFloatingInterestRate">Floating rate — may change during the loan term.</small>
-  </div>
-  <div>
-    <span>Interest basis</span><strong>{{ previewInterestBasis }}</strong
-    ><small>{{
+      >@if (previewInterestRate !== null) {
+      <strong
+        >{{ previewInterestRate | number: "1.0-4" }}%
+        {{ loansAccountProductTemplate.interestRateFrequencyType?.value || "— period not available" }}</strong
+        >
+      } @else {
+        <strong>Rate not provided</strong>
+        }@if (loansAccount.isFloatingInterestRate) {
+        <small>Floating rate — may change during the loan term.</small>
+      }
+    </div>
+    <div>
+      <span>Interest basis</span><strong>{{ previewInterestBasis }}</strong
+      ><small>{{
       loansAccount.interestCalculationPeriodType
-        | find: loansAccountProductTemplate.interestCalculationPeriodTypeOptions : "id" : "value"
+      | find: loansAccountProductTemplate.interestCalculationPeriodTypeOptions : "id" : "value"
     }}</small>
   </div>
 </section>
@@ -63,24 +78,30 @@
     <span fxFlex="60%">{{ loansAccount.productId | find: loansAccountTemplate.productOptions : "id" : "name" }}</span>
   </div>
 
-  <div fxFlexFill *ngIf="loansAccount.loanOfficerId">
-    <span fxFlex="40%">Loan officer:</span>
-    <span fxFlex="60%">{{
-      loansAccount.loanOfficerId | find: loansAccountProductTemplate.loanOfficerOptions : "id" : "displayName"
-    }}</span>
-  </div>
+  @if (loansAccount.loanOfficerId) {
+    <div fxFlexFill>
+      <span fxFlex="40%">Loan officer:</span>
+      <span fxFlex="60%">{{
+        loansAccount.loanOfficerId | find: loansAccountProductTemplate.loanOfficerOptions : "id" : "displayName"
+      }}</span>
+    </div>
+  }
 
-  <div fxFlexFill *ngIf="loansAccount.loanPurposeId">
-    <span fxFlex="40%">Loan purpose:</span>
-    <span fxFlex="60%">{{
-      loansAccount.loanPurposeId | find: loansAccountProductTemplate.loanPurposeOptions : "id" : "name"
-    }}</span>
-  </div>
+  @if (loansAccount.loanPurposeId) {
+    <div fxFlexFill>
+      <span fxFlex="40%">Loan purpose:</span>
+      <span fxFlex="60%">{{
+        loansAccount.loanPurposeId | find: loansAccountProductTemplate.loanPurposeOptions : "id" : "name"
+      }}</span>
+    </div>
+  }
 
-  <div fxFlexFill *ngIf="loansAccount.fundId">
-    <span fxFlex="40%">Fund:</span>
-    <span fxFlex="60%">{{ loansAccount.fundId | find: loansAccountProductTemplate.fundOptions : "id" : "name" }}</span>
-  </div>
+  @if (loansAccount.fundId) {
+    <div fxFlexFill>
+      <span fxFlex="40%">Fund:</span>
+      <span fxFlex="60%">{{ loansAccount.fundId | find: loansAccountProductTemplate.fundOptions : "id" : "name" }}</span>
+    </div>
+  }
 
   <div fxFlexFill>
     <span fxFlex="40%">Submitted on:</span>
@@ -92,12 +113,14 @@
     <span fxFlex="60%">{{ loansAccount.expectedDisbursementDate | dateFormat }}</span>
   </div>
 
-  <div fxFlexFill *ngIf="loansAccount.externalId">
-    <span fxFlex="40%">External id:</span>
-    <span fxFlex="60%">
-      <mifosx-external-identifier externalId="{{ loansAccount.externalId }}"></mifosx-external-identifier>
-    </span>
-  </div>
+  @if (loansAccount.externalId) {
+    <div fxFlexFill>
+      <span fxFlex="40%">External id:</span>
+      <span fxFlex="60%">
+        <mifosx-external-identifier externalId="{{ loansAccount.externalId }}"></mifosx-external-identifier>
+      </span>
+    </div>
+  }
 
   <h3 class="mat-h3" fxFlexFill>Terms</h3>
 
@@ -107,7 +130,7 @@
     <span fxFlex="40%">Principal:</span>
     <span fxFlex="60%">
       {{
-        loansAccount.principalAmount | currency: loansAccountProductTemplate.currency.code : "symbol-narrow" : "1.2-2"
+      loansAccount.principalAmount | currency: loansAccountProductTemplate.currency.code : "symbol-narrow" : "1.2-2"
       }}
       <span class="m-l-5">{{ loansAccountProductTemplate.currency.code }}</span>
     </span>
@@ -118,241 +141,262 @@
     <span fxFlex="60%"
       >{{ loansAccount.loanTermFrequency }}
       {{
-        loansAccount.loanTermFrequencyType | find: loansAccountProductTemplate.termFrequencyTypeOptions : "id" : "value"
+      loansAccount.loanTermFrequencyType | find: loansAccountProductTemplate.termFrequencyTypeOptions : "id" : "value"
       }}</span
-    >
-  </div>
+      >
+    </div>
 
-  <div fxFlexFill>
-    <span fxFlex="40%">Number of repayments:</span>
-    <span fxFlex="60%">{{ loansAccount.numberOfRepayments }}</span>
-  </div>
+    <div fxFlexFill>
+      <span fxFlex="40%">Number of repayments:</span>
+      <span fxFlex="60%">{{ loansAccount.numberOfRepayments }}</span>
+    </div>
 
-  <div fxFlexFill>
-    <span fxFlex="40%">Repaid every:</span>
-    <span fxFlex="60%"
-      >{{ loansAccount.repaymentEvery }}
-      {{
+    <div fxFlexFill>
+      <span fxFlex="40%">Repaid every:</span>
+      <span fxFlex="60%"
+        >{{ loansAccount.repaymentEvery }}
+        {{
         loansAccount.repaymentFrequencyType | find: loansAccountProductTemplate.termFrequencyTypeOptions : "id" : "value"
-      }}
-      {{
+        }}
+        {{
         loansAccount.repaymentFrequencyNthDayType
-          | find: loansAccountProductTemplate.repaymentFrequencyNthDayTypeOptions : "id" : "name"
-      }}
-      {{
+        | find: loansAccountProductTemplate.repaymentFrequencyNthDayTypeOptions : "id" : "name"
+        }}
+        {{
         loansAccount.repaymentFrequencyDayOfWeekType
-          | find: loansAccountProductTemplate.repaymentFrequencyDaysOfWeekTypeOptions : "id" : "name"
-      }}</span
-    >
-  </div>
+        | find: loansAccountProductTemplate.repaymentFrequencyDaysOfWeekTypeOptions : "id" : "name"
+        }}</span
+        >
+      </div>
 
-  <div fxFlexFill *ngIf="loansAccount.repaymentsStartingFromDate">
-    <span fxFlex="40%">First repayment on:</span>
-    <span fxFlex="60%">{{ loansAccount.repaymentsStartingFromDate | dateFormat }}</span>
-  </div>
+      @if (loansAccount.repaymentsStartingFromDate) {
+        <div fxFlexFill>
+          <span fxFlex="40%">First repayment on:</span>
+          <span fxFlex="60%">{{ loansAccount.repaymentsStartingFromDate | dateFormat }}</span>
+        </div>
+      }
 
-  <div fxFlexFill *ngIf="loansAccount.interestChargedFromDate">
-    <span fxFlex="40%">Interest charged from:</span>
-    <span fxFlex="60%">{{ loansAccount.interestChargedFromDate | dateFormat }}</span>
-  </div>
+      @if (loansAccount.interestChargedFromDate) {
+        <div fxFlexFill>
+          <span fxFlex="40%">Interest charged from:</span>
+          <span fxFlex="60%">{{ loansAccount.interestChargedFromDate | dateFormat }}</span>
+        </div>
+      }
 
-  <div fxFlexFill *ngIf="previewInterestRate !== null">
-    <span fxFlex="40%">Nominal interest rate:</span>
-    <span fxFlex="60%"
-      >{{ previewInterestRate | number: "1.0-4" }}%
-      {{ loansAccountProductTemplate.interestRateFrequencyType?.value || "— period not available" }}</span
-    >
-  </div>
+      @if (previewInterestRate !== null) {
+        <div fxFlexFill>
+          <span fxFlex="40%">Nominal interest rate:</span>
+          <span fxFlex="60%"
+            >{{ previewInterestRate | number: "1.0-4" }}%
+            {{ loansAccountProductTemplate.interestRateFrequencyType?.value || "— period not available" }}</span
+            >
+          </div>
+        }
 
-  <div fxFlexFill *ngIf="loansAccount.interestType != null">
-    <span fxFlex="40%">Interest method: </span>
-    <span fxFlex="60%">{{ previewInterestBasis }}</span>
-  </div>
+        @if (loansAccount.interestType != null) {
+          <div fxFlexFill>
+            <span fxFlex="40%">Interest method: </span>
+            <span fxFlex="60%">{{ previewInterestBasis }}</span>
+          </div>
+        }
 
-  <div fxFlexFill *ngIf="loansAccount.isEqualAmortization">
-    <span fxFlex="40%">Is Equal Amortization:</span>
-    <span fxFlex="60%">{{ loansAccount.isEqualAmortization }}</span>
-  </div>
+        @if (loansAccount.isEqualAmortization) {
+          <div fxFlexFill>
+            <span fxFlex="40%">Is Equal Amortization:</span>
+            <span fxFlex="60%">{{ loansAccount.isEqualAmortization }}</span>
+          </div>
+        }
 
-  <div fxFlexFill>
-    <span fxFlex="40%">Amortization</span>
-    <span fxFlex="60%">{{
-      loansAccount.amortizationType | find: loansAccountProductTemplate.amortizationTypeOptions : "id" : "value"
-    }}</span>
-  </div>
+        <div fxFlexFill>
+          <span fxFlex="40%">Amortization</span>
+          <span fxFlex="60%">{{
+            loansAccount.amortizationType | find: loansAccountProductTemplate.amortizationTypeOptions : "id" : "value"
+          }}</span>
+        </div>
 
-  <div fxFlexFill>
-    <span fxFlex="40%">Interest calculation period: </span>
-    <span fxFlex="60%">{{
-      loansAccount.interestCalculationPeriodType
-        | find: loansAccountProductTemplate.interestCalculationPeriodTypeOptions : "id" : "value"
-    }}</span>
-  </div>
+        <div fxFlexFill>
+          <span fxFlex="40%">Interest calculation period: </span>
+          <span fxFlex="60%">{{
+            loansAccount.interestCalculationPeriodType
+            | find: loansAccountProductTemplate.interestCalculationPeriodTypeOptions : "id" : "value"
+          }}</span>
+        </div>
 
-  <div fxFlexFill *ngIf="loansAccount.allowPartialPeriodInterestCalcualtion">
-    <span fxFlex="40%">Calculate interest for exact days in partial period:</span>
-    <span fxFlex="60%">{{ loansAccount.allowPartialPeriodInterestCalcualtion }}</span>
-  </div>
+        @if (loansAccount.allowPartialPeriodInterestCalcualtion) {
+          <div fxFlexFill>
+            <span fxFlex="40%">Calculate interest for exact days in partial period:</span>
+            <span fxFlex="60%">{{ loansAccount.allowPartialPeriodInterestCalcualtion }}</span>
+          </div>
+        }
 
-  <div fxFlexFill *ngIf="loansAccount.inArrearsTolerance">
-    <span fxFlex="40%">Arrears tolerance: </span>
-    <span fxFlex="60%">{{ loansAccount.inArrearsTolerance }}</span>
-  </div>
+        @if (loansAccount.inArrearsTolerance) {
+          <div fxFlexFill>
+            <span fxFlex="40%">Arrears tolerance: </span>
+            <span fxFlex="60%">{{ loansAccount.inArrearsTolerance }}</span>
+          </div>
+        }
 
-  <div fxFlexFill *ngIf="loansAccount.graceOnInterestCharged">
-    <span fxFlex="40%">Interest free period: </span>
-    <span fxFlex="60%">{{ loansAccount.graceOnInterestCharged }}</span>
-  </div>
+        @if (loansAccount.graceOnInterestCharged) {
+          <div fxFlexFill>
+            <span fxFlex="40%">Interest free period: </span>
+            <span fxFlex="60%">{{ loansAccount.graceOnInterestCharged }}</span>
+          </div>
+        }
 
-  <div fxFlexFill>
-    <span fxFlex="40%">Repayment strategy: </span>
-    <span fxFlex="60%">{{
-      previewRepaymentStrategy
-    }}</span>
-  </div>
+        <div fxFlexFill>
+          <span fxFlex="40%">Repayment strategy: </span>
+          <span fxFlex="60%">{{
+            previewRepaymentStrategy
+          }}</span>
+        </div>
 
-  <h3 class="mat-h3" fxFlexFill>Moratorium</h3>
+        <h3 class="mat-h3" fxFlexFill>Moratorium</h3>
 
-  <mat-divider fxFlexFill></mat-divider>
+        <mat-divider fxFlexFill></mat-divider>
 
-  <div fxFlexFill *ngIf="loansAccount.graceOnPrincipalPayment">
-    <span fxFlex="40%">On principal payment: </span>
-    <span fxFlex="60%">{{ loansAccount.graceOnPrincipalPayment }}</span>
-  </div>
+        @if (loansAccount.graceOnPrincipalPayment) {
+          <div fxFlexFill>
+            <span fxFlex="40%">On principal payment: </span>
+            <span fxFlex="60%">{{ loansAccount.graceOnPrincipalPayment }}</span>
+          </div>
+        }
 
-  <div fxFlexFill *ngIf="loansAccount.graceOnInterestPayment">
-    <span fxFlex="40%">On interest payment: </span>
-    <span fxFlex="60%">{{ loansAccount.graceOnInterestPayment }}</span>
-  </div>
+        @if (loansAccount.graceOnInterestPayment) {
+          <div fxFlexFill>
+            <span fxFlex="40%">On interest payment: </span>
+            <span fxFlex="60%">{{ loansAccount.graceOnInterestPayment }}</span>
+          </div>
+        }
 
-  <div fxFlexFill *ngIf="loansAccount.graceOnArrearsAgeing">
-    <span fxFlex="40%">On Arrears Aging: </span>
-    <span fxFlex="60%">{{ loansAccount.graceOnArrearsAgeing }}</span>
-  </div>
+        @if (loansAccount.graceOnArrearsAgeing) {
+          <div fxFlexFill>
+            <span fxFlex="40%">On Arrears Aging: </span>
+            <span fxFlex="60%">{{ loansAccount.graceOnArrearsAgeing }}</span>
+          </div>
+        }
 
-  <div fxFlexFill *ngIf="loansAccount.isTopup">
-    <span fxFlex="40%">Is Topup Loan? </span>
-    <span fxFlex="60%">{{ loansAccount.isTopup }}</span>
-  </div>
+        @if (loansAccount.isTopup) {
+          <div fxFlexFill>
+            <span fxFlex="40%">Is Topup Loan? </span>
+            <span fxFlex="60%">{{ loansAccount.isTopup }}</span>
+          </div>
+        }
 
-  <div fxFlexFill>
-    <span fxFlex="40%">Recalculate Interest: </span>
-    <span fxFlex="60%">{{ loansAccountProductTemplate?.isInterestRecalculationEnabled ? "Yes" : "No" }}</span>
-  </div>
+        <div fxFlexFill>
+          <span fxFlex="40%">Recalculate Interest: </span>
+          <span fxFlex="60%">{{ loansAccountProductTemplate?.isInterestRecalculationEnabled ? "Yes" : "No" }}</span>
+        </div>
 
-  <div fxFlexFill *ngIf="loansAccountProductTemplate?.daysInMonthType">
-    <span fxFlex="40%">Days in month: </span>
-    <span fxFlex="60%">{{ loansAccountProductTemplate?.daysInMonthType.value }}</span>
-  </div>
+        @if (loansAccountProductTemplate?.daysInMonthType) {
+          <div fxFlexFill>
+            <span fxFlex="40%">Days in month: </span>
+            <span fxFlex="60%">{{ loansAccountProductTemplate?.daysInMonthType.value }}</span>
+          </div>
+        }
 
-  <div fxFlexFill *ngIf="loansAccount.charges.length" fxLayout="row wrap" fxLayout.lt-md="column">
-    <h3 class="mat-h3" fxFlexFill>Charges</h3>
+        @if (loansAccount.charges.length) {
+          <div fxFlexFill fxLayout="row wrap" fxLayout.lt-md="column">
+            <h3 class="mat-h3" fxFlexFill>Charges</h3>
+            <mat-divider fxFlexFill></mat-divider>
+            <table fxFlexFill class="mat-elevation-z1" mat-table [dataSource]="loansAccount.charges">
+              <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef>Name</th>
+                <td mat-cell *matCellDef="let charge">
+                  {{ charge.name + ", " + charge.currency.code }}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="chargeCalculationType">
+                <th mat-header-cell *matHeaderCellDef>Type</th>
+                <td mat-cell *matCellDef="let charge">
+                  {{ charge.chargeCalculationType.value }}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="amount">
+                <th mat-header-cell *matHeaderCellDef>Amount</th>
+                <td mat-cell *matCellDef="let charge">
+                  {{ charge.amount | formatNumber }}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="chargeTimeType">
+                <th mat-header-cell *matHeaderCellDef>Collected On</th>
+                <td mat-cell *matCellDef="let charge">
+                  {{ charge.chargeTimeType.value }}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="date">
+                <th mat-header-cell *matHeaderCellDef>Date</th>
+                <td mat-cell *matCellDef="let charge">
+                  @if (charge.chargeTimeType.value === 'Specified due date' || charge.chargeTimeType.value === 'Weekly Fee') {
+                    <span
+                      >
+                      {{ (charge.dueDate | dateFormat) || "Unassigned" }}
+                    </span>
+                  }
+                  @if (charge.chargeTimeType.value === 'Monthly Fee' || charge.chargeTimeType.value === 'Annual Fee') {
+                    <span>
+                      {{ (charge.feeOnMonthDay | dateFormat) || "Unassigned" }}
+                    </span>
+                  }
+                  @if (
+                    !(
+                    charge.chargeTimeType.value === 'Monthly Fee' ||
+                    charge.chargeTimeType.value === 'Annual Fee' ||
+                    charge.chargeTimeType.value === 'Specified due date' ||
+                    charge.chargeTimeType.value === 'Weekly Fee'
+                    )
+                    ) {
+                    <span
+                      >
+                      N/A
+                    </span>
+                  }
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="chargesDisplayedColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: chargesDisplayedColumns"></tr>
+            </table>
+          </div>
+        }
 
-    <mat-divider fxFlexFill></mat-divider>
+        @if (loansAccountProductTemplate.overdueCharges.length) {
+          <div fxFlexFill fxLayout="row wrap" fxLayout.lt-md="column">
+            <h3 fxFlex="98%" class="mat-h3">Overdue Charges</h3>
+            <mat-divider fxFlex="98%"></mat-divider>
+            <table mat-table class="mat-elevation-z1" [dataSource]="loansAccountProductTemplate.overdueCharges">
+              <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef>Name</th>
+                <td mat-cell *matCellDef="let charge">{{ charge.name }},{{ charge.currency.code }}</td>
+              </ng-container>
+              <ng-container matColumnDef="type">
+                <th mat-header-cell *matHeaderCellDef>Type</th>
+                <td mat-cell *matCellDef="let charge">{{ charge.chargeCalculationType.value }}</td>
+              </ng-container>
+              <ng-container matColumnDef="amount">
+                <th mat-header-cell *matHeaderCellDef>Amount</th>
+                <td mat-cell *matCellDef="let charge">{{ charge.amount | formatNumber }}</td>
+              </ng-container>
+              <ng-container matColumnDef="collectedon">
+                <th mat-header-cell *matHeaderCellDef>Collected On</th>
+                <td mat-cell *matCellDef="let charge">{{ charge.chargeTimeType.value }}</td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="overdueChargesDisplayedColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: overdueChargesDisplayedColumns"></tr>
+            </table>
+          </div>
+        }
+      </div>
 
-    <table fxFlexFill class="mat-elevation-z1" mat-table [dataSource]="loansAccount.charges">
-      <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef>Name</th>
-        <td mat-cell *matCellDef="let charge">
-          {{ charge.name + ", " + charge.currency.code }}
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="chargeCalculationType">
-        <th mat-header-cell *matHeaderCellDef>Type</th>
-        <td mat-cell *matCellDef="let charge">
-          {{ charge.chargeCalculationType.value }}
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="amount">
-        <th mat-header-cell *matHeaderCellDef>Amount</th>
-        <td mat-cell *matCellDef="let charge">
-          {{ charge.amount | formatNumber }}
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="chargeTimeType">
-        <th mat-header-cell *matHeaderCellDef>Collected On</th>
-        <td mat-cell *matCellDef="let charge">
-          {{ charge.chargeTimeType.value }}
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="date">
-        <th mat-header-cell *matHeaderCellDef>Date</th>
-        <td mat-cell *matCellDef="let charge">
-          <span
-            *ngIf="charge.chargeTimeType.value === 'Specified due date' || charge.chargeTimeType.value === 'Weekly Fee'"
-          >
-            {{ (charge.dueDate | dateFormat) || "Unassigned" }}
-          </span>
-          <span *ngIf="charge.chargeTimeType.value === 'Monthly Fee' || charge.chargeTimeType.value === 'Annual Fee'">
-            {{ (charge.feeOnMonthDay | dateFormat) || "Unassigned" }}
-          </span>
-          <span
-            *ngIf="
-              !(
-                charge.chargeTimeType.value === 'Monthly Fee' ||
-                charge.chargeTimeType.value === 'Annual Fee' ||
-                charge.chargeTimeType.value === 'Specified due date' ||
-                charge.chargeTimeType.value === 'Weekly Fee'
-              )
-            "
-          >
-            N/A
-          </span>
-        </td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="chargesDisplayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: chargesDisplayedColumns"></tr>
-    </table>
-  </div>
-
-  <div fxFlexFill *ngIf="loansAccountProductTemplate.overdueCharges.length" fxLayout="row wrap" fxLayout.lt-md="column">
-    <h3 fxFlex="98%" class="mat-h3">Overdue Charges</h3>
-
-    <mat-divider fxFlex="98%"></mat-divider>
-
-    <table mat-table class="mat-elevation-z1" [dataSource]="loansAccountProductTemplate.overdueCharges">
-      <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef>Name</th>
-        <td mat-cell *matCellDef="let charge">{{ charge.name }},{{ charge.currency.code }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="type">
-        <th mat-header-cell *matHeaderCellDef>Type</th>
-        <td mat-cell *matCellDef="let charge">{{ charge.chargeCalculationType.value }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="amount">
-        <th mat-header-cell *matHeaderCellDef>Amount</th>
-        <td mat-cell *matCellDef="let charge">{{ charge.amount | formatNumber }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="collectedon">
-        <th mat-header-cell *matHeaderCellDef>Collected On</th>
-        <td mat-cell *matCellDef="let charge">{{ charge.chargeTimeType.value }}</td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="overdueChargesDisplayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: overdueChargesDisplayedColumns"></tr>
-    </table>
-  </div>
-</div>
-
-<div fxLayout="row" class="margin-t" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="2%">
-  <button mat-raised-button matStepperPrevious>
-    <mifosx-bancro-icon icon="arrow-left" class="m-r-10"></mifosx-bancro-icon>
-    Previous
-  </button>
-  <button mat-raised-button [routerLink]="['../']">
-    <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
-    Cancel
-  </button>
-  <button mat-raised-button color="primary" [disabled]="submissionDisabled || (active && (!summary || summaryLoading))" (click)="submit.emit()">
-    <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>
-    Submit
-  </button>
-</div>
+      <div fxLayout="row" class="margin-t" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="2%">
+        <button mat-raised-button matStepperPrevious>
+          <mifosx-bancro-icon icon="arrow-left" class="m-r-10"></mifosx-bancro-icon>
+          Previous
+        </button>
+        <button mat-raised-button [routerLink]="['../']">
+          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
+          Cancel
+        </button>
+        <button mat-raised-button color="primary" [disabled]="submissionDisabled || (active && (!summary || summaryLoading))" (click)="submit.emit()">
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>
+          Submit
+        </button>
+      </div>

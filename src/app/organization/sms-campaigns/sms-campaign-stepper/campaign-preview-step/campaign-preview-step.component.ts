@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * Campaign Preview Step.
@@ -7,10 +7,11 @@ import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 @Component({
   selector: 'mifosx-campaign-preview-step',
   templateUrl: './campaign-preview-step.component.html',
-  styleUrls: ['./campaign-preview-step.component.scss']
+  styleUrls: ['./campaign-preview-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CampaignPreviewStepComponent implements OnInit {
-
   /** SMS Campaign */
   @Input() campaign: any;
   /** [Optional] SMS Campaign Template for create form */
@@ -24,9 +25,9 @@ export class CampaignPreviewStepComponent implements OnInit {
   smsProviders: any[];
 
   /** Emits submit() event */
-  @Output() submit = new EventEmitter;
+  @Output() submit = new EventEmitter();
 
-  constructor() { }
+  constructor() {}
 
   /**
    * Sets SMS providers and trigger types options.
@@ -35,5 +36,4 @@ export class CampaignPreviewStepComponent implements OnInit {
     this.triggerTypes = this.smsCampaignTemplate.triggerTypeOptions;
     this.smsProviders = this.smsCampaignTemplate.smsProviderOptions;
   }
-
 }

@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ReportParameterDialogComponent } from './report-parameter-dialog.component';
 
@@ -8,9 +8,8 @@ describe('AddReportParameterDialogComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ReportParameterDialogComponent ]
-    })
-    .compileComponents();
+      declarations: [ReportParameterDialogComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

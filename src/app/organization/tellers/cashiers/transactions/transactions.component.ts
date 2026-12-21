@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { UntypedFormControl } from '@angular/forms';
 import { Subject, Subscription } from 'rxjs';
@@ -8,6 +8,8 @@ import { OrganizationService } from 'app/organization/organization.service';
   selector: 'mifosx-transactions',
   templateUrl: './transactions.component.html',
   styleUrls: ['./transactions.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class TransactionsComponent implements OnInit, OnDestroy {
   currencySelector = new UntypedFormControl('');

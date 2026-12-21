@@ -27,7 +27,7 @@ export class ApplicationDraftsService {
   list(scope: ApplicationDraftScope, offset: number = 0) {
     return this.http.get<any>(this.url(scope), {
       ...this.options(),
-      params: new HttpParams().set('offset', offset).set('limit', 20)
+      params: new HttpParams().set('offset', offset).set('limit', 20),
     });
   }
   get(scope: ApplicationDraftScope, id: string) {
@@ -39,7 +39,7 @@ export class ApplicationDraftsService {
   discard(scope: ApplicationDraftScope, id: string, revision: number) {
     return this.http.delete<any>(this.url(scope) + '/' + encodeURIComponent(id), {
       ...this.options(),
-      params: new HttpParams().set('revision', revision)
+      params: new HttpParams().set('revision', revision),
     });
   }
 }

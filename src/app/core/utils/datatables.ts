@@ -21,21 +21,21 @@ export class Datatables {
     'office_id',
     'product_loan_id',
     'savings_product_id',
-    'share_product_id'
+    'share_product_id',
   ];
   constructor(
     private dateUtils: Dates,
-    private settingsService: SettingsService
+    private settingsService: SettingsService,
   ) {}
 
   public getFormfields(columns: any[], dateTransformColumns: string[], payload: any): any[] {
-    return columns.map(column => {
+    return columns.map((column) => {
       const common = {
         controlName: column.columnName,
         label: this.getName(column.columnName),
         value: '',
         required: !column.isColumnNullable,
-        maxLength: column.columnLength || undefined
+        maxLength: column.columnLength || undefined,
       };
       switch (column.columnDisplayType) {
         case 'INTEGER':
@@ -45,7 +45,7 @@ export class Datatables {
             maxLength: undefined,
             inputMode: 'numeric',
             numericType: 'integer',
-            hint: 'Enter a whole number.'
+            hint: 'Enter a whole number.',
           });
         case 'DECIMAL':
           return new InputBase({
@@ -54,7 +54,7 @@ export class Datatables {
             maxLength: undefined,
             inputMode: 'decimal',
             numericType: 'decimal',
-            hint: 'Use a dot for decimal values.'
+            hint: 'Use a dot for decimal values.',
           });
         case 'TEXT':
           return new TextareaBase({ ...common, hint: 'Enter the full details. Line breaks are preserved.' });
@@ -66,17 +66,20 @@ export class Datatables {
               value: 'id',
               data: [
                 { id: true, value: 'Yes' },
-                { id: false, value: 'No' }
-              ]
-            }
+                { id: false, value: 'No' },
+              ],
+            },
           });
         case 'CODEVALUE':
-          return new SelectBase({ ...common, options: { label: 'value', value: 'value', data: column.columnValues || [] } });
+          return new SelectBase({
+            ...common,
+            options: { label: 'value', value: 'value', data: column.columnValues || [] },
+          });
         case 'CODELOOKUP':
           return new SelectBase({
             ...common,
             options: { label: 'value', value: 'id', data: column.columnValues || [] },
-            hint: 'Select an available option.'
+            hint: 'Select an available option.',
           });
         case 'DATE':
           dateTransformColumns.push(column.columnName);
@@ -95,7 +98,7 @@ export class Datatables {
   }
   public serializeFormValues(columns: any[], values: any, base: any): any {
     const output = { ...base, locale: 'en' };
-    columns.forEach(column => {
+    columns.forEach((column) => {
       const raw = Object.prototype.hasOwnProperty.call(values, column.columnName)
         ? values[column.columnName]
         : values[this.getInputName(column)];
@@ -151,7 +154,7 @@ export class Datatables {
   public filterSystemColumns(headers: any[]): any[] {
     return (headers || [])
       .map((column, idx) => ({ ...column, idx }))
-      .filter(column => !column.isColumnPrimaryKey && !this.isSystemColumn(column.columnName));
+      .filter((column) => !column.isColumnPrimaryKey && !this.isSystemColumn(column.columnName));
   }
   public getInputName(input: any): string {
     return input.columnName?.split('_cd_')[0];
@@ -178,7 +181,7 @@ export class Datatables {
     return type === expected;
   }
   public buildPayload(inputs: any[], values: any, dateFormat: string, output: any): any {
-    inputs.forEach(input => {
+    inputs.forEach((input) => {
       const value = values[this.getInputName(input)];
       const empty = value === '' || value === undefined || value === null;
       if (empty) {
@@ -220,6 +223,8 @@ export class Datatables {
 }
 
 export function appliesToClientLegalForm(table: any, legalFormId: number): boolean {
-  const subtype = String(table.entitySubType || '').trim().toLowerCase();
+  const subtype = String(table.entitySubType || '')
+    .trim()
+    .toLowerCase();
   return !subtype || subtype === (Number(legalFormId) === 2 ? 'entity' : 'person');
 }

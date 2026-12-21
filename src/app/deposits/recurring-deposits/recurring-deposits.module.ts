@@ -45,12 +45,7 @@ import { RecurringDepositConfirmationDialogComponent } from './recurring-deposit
  * All components related to RecurringDeposits functions should be declared here.
  */
 @NgModule({
-  imports: [
-    SharedModule,
-    PipesModule,
-    DirectivesModule,
-    RecurringDepositsRoutingModule
-  ],
+  imports: [SharedModule, PipesModule, DirectivesModule, RecurringDepositsRoutingModule],
   declarations: [
     RecurringDepositsAccountViewComponent,
     InterestRateChartTabComponent,
@@ -79,8 +74,8 @@ import { RecurringDepositConfirmationDialogComponent } from './recurring-deposit
     CloseRecurringDepositsAccountComponent,
     DepositRecurringDepositsAccountComponent,
     ViewTransactionComponent,
-    EditTransactionComponent
+    EditTransactionComponent,
   ],
-  providers: [ ]
+  providers: [],
 })
 export class RecurringDepositsModule {}

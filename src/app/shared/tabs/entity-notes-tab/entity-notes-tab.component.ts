@@ -1,5 +1,5 @@
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
-import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { ClientsService } from 'app/clients/clients.service';
@@ -14,7 +14,9 @@ import { finalize } from 'rxjs/operators';
 @Component({
   selector: 'mifosx-entity-notes-tab',
   templateUrl: './entity-notes-tab.component.html',
-  styleUrls: ['./entity-notes-tab.component.scss']
+  styleUrls: ['./entity-notes-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EntityNotesTabComponent implements OnInit {
   @ViewChild('formRef', { static: true }) formRef: any;
@@ -39,7 +41,7 @@ export class EntityNotesTabComponent implements OnInit {
     private loansService: LoansService,
     private clientsService: ClientsService,
     private groupsService: GroupsService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
   ) {}
 
   can(action: string): boolean {
@@ -56,7 +58,7 @@ export class EntityNotesTabComponent implements OnInit {
 
   createNoteForm() {
     this.noteForm = this.formBuilder.group({
-      note: ['', Validators.required]
+      note: ['', Validators.required],
     });
   }
 
@@ -75,7 +77,8 @@ export class EntityNotesTabComponent implements OnInit {
             this.formRef.resetForm();
           }
         },
-        error: () => (this.error = 'Notes / Add note: Saving failed. Your text has been kept; review it and try again.')
+        error: () =>
+          (this.error = 'Notes / Add note: Saving failed. Your text has been kept; review it and try again.'),
       });
   }
 
@@ -91,15 +94,15 @@ export class EntityNotesTabComponent implements OnInit {
             required: true,
             value: noteContent,
             controlType: 'input',
-            label: 'Note'
-          }
+            label: 'Note',
+          },
         ],
         layout: {
           columns: 1,
-          addButtonText: 'Confirm'
+          addButtonText: 'Confirm',
         },
-        title: 'Edit Note'
-      }
+        title: 'Edit Note',
+      },
     });
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
       if (this.can('UPDATE') && response?.data && response.data.value.note !== noteContent) {
@@ -113,7 +116,7 @@ export class EntityNotesTabComponent implements OnInit {
       return;
     }
     const deleteNoteDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `Note: ${this.entityNotes[index].note}` }
+      data: { deleteContext: `Note: ${this.entityNotes[index].note}` },
     });
     deleteNoteDialogRef.afterClosed().subscribe((response: any) => {
       if (this.can('DELETE') && response?.delete) {

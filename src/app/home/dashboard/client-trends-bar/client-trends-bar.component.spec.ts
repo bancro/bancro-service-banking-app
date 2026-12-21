@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ClientTrendsBarComponent } from './client-trends-bar.component';
 
@@ -8,9 +8,8 @@ describe('ClientTrendsBarComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ClientTrendsBarComponent ]
-    })
-    .compileComponents();
+      declarations: [ClientTrendsBarComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

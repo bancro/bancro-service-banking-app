@@ -1,6 +1,6 @@
 <div class="container">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
 
     <mat-card-content>
 
@@ -61,30 +61,33 @@
         <div fxFlexFill>
           <span fxFlex="40%">{{ "labels.inputs.Client"| translate}}:</span>
           <span fxFlex="60%"><a [href]="transferToClient(viewAccountTransferData.toClient)">
-            {{ viewAccountTransferData.toClient?.displayName || viewAccountTransferData.toGroup?.name || '—' }}</a>
-          </span>
-        </div>
-
-        <div fxFlexFill>
-          <span fxFlex="40%">{{  "labels.inputs.Account Type"| translate}}:</span>
-          <span fxFlex="60%">{{ viewAccountTransferData.toAccountType.value }}</span>
-        </div>
-
-        <div fxFlexFill>
-          <span fxFlex="40%">{{  "labels.inputs.Account No"| translate}}:</span>
-          <span fxFlex="60%"><a *ngIf="destinationAccountUrl; else accountWithoutLink" [href]="destinationAccountUrl">
-            {{ viewAccountTransferData.toAccount.accountNo }}</a>
-            <ng-template #accountWithoutLink>{{ viewAccountTransferData.toAccount?.accountNo }}<small class="account-link-unavailable">Account link unavailable. Open the customer profile to review accessible accounts.</small></ng-template>
-          </span>
-        </div>
-
+          {{ viewAccountTransferData.toClient?.displayName || viewAccountTransferData.toGroup?.name || '—' }}</a>
+        </span>
       </div>
 
-    </mat-card-content>
+      <div fxFlexFill>
+        <span fxFlex="40%">{{  "labels.inputs.Account Type"| translate}}:</span>
+        <span fxFlex="60%">{{ viewAccountTransferData.toAccountType.value }}</span>
+      </div>
 
-    <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-      <button type="button" color="primary" mat-raised-button (click)="goBack()"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> {{  "labels.buttons.Back" | translate}}</button>
-    </mat-card-actions>
-  </mat-card>
+      <div fxFlexFill>
+        <span fxFlex="40%">{{  "labels.inputs.Account No"| translate}}:</span>
+        <span fxFlex="60%">@if (destinationAccountUrl) {
+          <a [href]="destinationAccountUrl">
+          {{ viewAccountTransferData.toAccount.accountNo }}</a>
+        } @else {
+          {{ viewAccountTransferData.toAccount?.accountNo }}<small class="account-link-unavailable">Account link unavailable. Open the customer profile to review accessible accounts.</small>
+        }
+      </span>
+    </div>
+
+  </div>
+
+</mat-card-content>
+
+<mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
+  <button type="button" color="primary" mat-raised-button (click)="goBack()"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> {{  "labels.buttons.Back" | translate}}</button>
+</mat-card-actions>
+</mat-card>
 
 </div>

@@ -20,7 +20,8 @@ body {
   box-shadow: none;
   border: 1px solid #e5e7ec;
 }
-.mat-primary .mat-option.mat-selected:not(.mat-option-disabled),
+/* TODO(mdc-migration): The following rule targets internal classes of option that may no longer apply for the MDC version. */
+.mat-primary .mat-mdc-option.mat-selected:not(.mat-option-disabled),
 .mat-option-text {
   color: #0e0f0c !important;
 }

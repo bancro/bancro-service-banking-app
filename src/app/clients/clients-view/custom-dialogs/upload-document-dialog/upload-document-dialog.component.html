@@ -2,18 +2,20 @@
 <div>
   <form [formGroup]="uploadDocumentForm" fxLayout="column">
 
-     <mat-form-field appearance="outline"  fxFlex>
+    <mat-form-field appearance="outline"  fxFlex>
       <mat-label>File Name</mat-label>
       <input formControlName="fileName" required matInput />
-      <mat-error *ngIf="uploadDocumentForm.controls.fileName.hasError('required')">
-        File Name is <strong>required</strong>
-      </mat-error>
+      @if (uploadDocumentForm.controls.fileName.hasError('required')) {<mat-error>
+          File Name is <strong>required</strong>
+        </mat-error>}
     </mat-form-field>
 
-     <mat-form-field appearance="outline"  fxFlex *ngIf="!documentIdentifier">
-      <mat-label>Description</mat-label>
-      <input formControlName="description" matInput />
-    </mat-form-field>
+    @if (!documentIdentifier) {
+      <mat-form-field appearance="outline"  fxFlex>
+        <mat-label>Description</mat-label>
+        <input formControlName="description" matInput />
+      </mat-form-field>
+    }
 
     <mifosx-file-upload flex="60%" (change)="onFileSelect($event)"></mifosx-file-upload>
 
@@ -21,7 +23,7 @@
       <button mat-raised-button mat-dialog-close><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
       <button mat-raised-button color="primary" [disabled]="!uploadDocumentForm.valid"
         [mat-dialog-close]="uploadDocumentForm.value"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Confirm</button>
-    </mat-dialog-actions>
+      </mat-dialog-actions>
 
-  </form>
-</div>
+    </form>
+  </div>

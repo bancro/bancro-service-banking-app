@@ -1,6 +1,6 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,12 +12,11 @@ import { LoansService } from '../loans.service';
  * Loans notes data resolver.
  */
 @Injectable()
-export class LoanActionButtonResolver implements Resolve<Object> {
-
+export class LoanActionButtonResolver {
   /**
    * @param {LoansService} LoansService Loans service.
    */
-  constructor(private loansService: LoansService) { }
+  constructor(private loansService: LoansService) {}
 
   /**
    * Returns the Loans Notes Data.
@@ -76,5 +75,4 @@ export class LoanActionButtonResolver implements Resolve<Object> {
       return undefined;
     }
   }
-
 }

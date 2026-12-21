@@ -1,15 +1,14 @@
 /** Recurring Deposits Account Buttons Configuration */
 export class RecurringDepositsButtonsConfiguration {
-
   optionArray: {
-    name: string,
-    taskPermissionName?: string,
+    name: string;
+    taskPermissionName?: string;
   }[];
 
   buttonsArray: {
-    name: string,
-    icon: string,
-    taskPermissionName?: string,
+    name: string;
+    icon: string;
+    taskPermissionName?: string;
   }[];
 
   constructor(status: string) {
@@ -31,16 +30,16 @@ export class RecurringDepositsButtonsConfiguration {
         this.buttonsArray = [
           {
             name: 'Deposit',
-            icon: 'fa fa-arrow-up'
+            icon: 'fa fa-arrow-up',
           },
           {
             name: 'Premature Close',
-            icon: 'fa fa-arrow-left'
+            icon: 'fa fa-arrow-left',
           },
           {
             name: 'Calculate Interest',
             icon: 'fa fa-table',
-          }
+          },
         ];
         break;
       case 'Submitted and pending approval':
@@ -51,38 +50,38 @@ export class RecurringDepositsButtonsConfiguration {
           },
           {
             name: 'Approve',
-            icon: 'fa fa-check'
-          }
+            icon: 'fa fa-check',
+          },
         ];
         break;
       case 'Approved':
         this.buttonsArray = [
           {
             name: 'Undo Approval',
-            icon: 'fa fa-undo'
+            icon: 'fa fa-undo',
           },
           {
             name: 'Activate',
-            icon: 'fa fa-check'
-          }
+            icon: 'fa fa-check',
+          },
         ];
-      break;
+        break;
       case 'Matured':
         this.buttonsArray = [
           {
             name: 'Close',
-            icon: 'fa fa-arrow-right'
+            icon: 'fa fa-arrow-right',
           },
           {
             name: 'Calculate Interest',
-            icon: 'fa fa-table'
+            icon: 'fa fa-table',
           },
           {
             name: 'Post Interest',
-            icon: 'fa fa-table'
-          }
+            icon: 'fa fa-table',
+          },
         ];
-      break;
+        break;
       default:
         this.buttonsArray = [];
     }
@@ -97,30 +96,30 @@ export class RecurringDepositsButtonsConfiguration {
           },
           {
             name: 'Add Charge',
-          }
+          },
         ];
         break;
       case 'Submitted and pending approval':
         this.optionArray = [
           {
-            name: 'Reject'
+            name: 'Reject',
           },
           {
-            name: 'Withdraw By Client'
+            name: 'Withdraw By Client',
           },
           {
-            name: 'Add Charge'
+            name: 'Add Charge',
           },
           {
-            name: 'Delete'
-          }
+            name: 'Delete',
+          },
         ];
         break;
       case 'Matured':
         this.optionArray = [
           {
-            name: 'Add Charge'
-          }
+            name: 'Add Charge',
+          },
         ];
         break;
       case 'Approved':
@@ -129,12 +128,11 @@ export class RecurringDepositsButtonsConfiguration {
     }
   }
 
-  addOption(option: {name: string, icon?: string, taskPermissionName?: string}) {
+  addOption(option: { name: string; icon?: string; taskPermissionName?: string }) {
     this.optionArray.push(option);
   }
 
-  addButton(option: { name: string, icon: string, taskPermissionName?: string }) {
+  addButton(option: { name: string; icon: string; taskPermissionName?: string }) {
     this.buttonsArray.push(option);
   }
-
 }

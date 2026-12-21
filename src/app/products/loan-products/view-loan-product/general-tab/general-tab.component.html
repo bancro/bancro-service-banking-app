@@ -6,893 +6,998 @@
   </div>
   <a class="bc-button bc-button-primary" [routerLink]="['../edit']" *mifosxHasPermission="'UPDATE_LOANPRODUCT'"
     ><mifosx-bancro-icon icon="edit" aria-hidden="true"></mifosx-bancro-icon><span>Edit product</span></a
-  >
-</header>
-<div class="product-sections">
-  <section class="product-section">
-    <h3 class="section-title">Details</h3>
+    >
+  </header>
+  <div class="product-sections">
+    <section class="product-section">
+      <h3 class="section-title">Details</h3>
 
-    <div class="detail-rows">
-      <span>Name:</span>
-      <span
-        ><b>{{ loanProduct.name }}</b></span
-      >
-    </div>
-
-    <div class="detail-rows">
-      <span>Short Name:</span>
-      <span>{{ loanProduct.shortName }}</span>
-    </div>
-
-    <div *ngIf="loanProduct.fundId" class="detail-rows">
-      <span>Fund Name:</span>
-      <span>{{ loanProduct.fundName }}</span>
-    </div>
-
-    <div class="detail-rows">
-      <span>Include in Customer Loan Counter:</span>
-      <span>{{ loanProduct.includeInBorrowerCycle | yesNo }}</span>
-    </div>
-
-    <div *ngIf="loanProduct.startDate" class="detail-rows">
-      <span>Start Date:</span>
-      <span>{{ loanProduct.startDate | dateFormat }}</span>
-    </div>
-
-    <div *ngIf="loanProduct.closeDate" class="detail-rows">
-      <span>Close Date:</span>
-      <span>{{ loanProduct.closeDate | dateFormat }}</span>
-    </div>
-
-    <div *ngIf="loanProduct.description" class="detail-rows">
-      <span>Description:</span>
-      <span>{{ loanProduct.description }}</span>
-    </div>
-  </section>
-  <section class="product-section">
-    <h3 class="section-title">Currency</h3>
-
-    <div class="detail-rows">
-      <span>Currency:</span>
-      <span>{{ loanProduct.currency.name }}</span>
-    </div>
-
-    <div class="detail-rows">
-      <span>Decimal Places:</span>
-      <span>{{ loanProduct.currency.decimalPlaces }}</span>
-    </div>
-
-    <div class="detail-rows">
-      <span>Currency in multiples of:</span>
-      <span>{{ loanProduct.currency.inMultiplesOf }}</span>
-    </div>
-
-    <div class="detail-rows">
-      <span>Installment in multiples of:</span>
-      <span>{{ loanProduct.installmentAmountInMultiplesOf | formatNumber }}</span>
-    </div>
-  </section>
-  <section class="product-section">
-    <h3 class="section-title">Terms</h3>
-
-    <div class="detail-rows">
-      <span>Principal:</span>
-      <span
-        >{{ loanProduct.principal | formatNumber }} (Min
-        {{ (loanProduct.minPrincipal ? loanProduct.minPrincipal : loanProduct.principal) | formatNumber }} : Max
-        {{ (loanProduct.maxPrincipal ? loanProduct.maxPrincipal : loanProduct.principal) | formatNumber }})
-      </span>
-    </div>
-
-    <div class="detail-rows">
-      <span>Allow Approved / Disbursed Amounts Over Applied:</span>
-      <span>{{ loanProduct.allowApprovedDisbursedAmountsOverApplied | yesNo }}</span>
-    </div>
-
-    <div *ngIf="loanProduct.allowApprovedDisbursedAmountsOverApplied" class="detail-rows">
-      <span>Over Applied Amount:</span>
-      <span *ngIf="loanProduct.overAppliedCalculationType === 'percentage'"
-        >{{ loanProduct.overAppliedNumber | formatNumber }} %</span
-      >
-      <span *ngIf="loanProduct.overAppliedCalculationType === 'flat'"
-        >{{ loanProduct.overAppliedNumber | formatNumber }} {{ loanProduct.currencyCode }}</span
-      >
-    </div>
-
-    <div class="detail-rows">
-      <span>Installment day calculation from:</span>
-      <span>{{ loanProduct.repaymentStartDateType.value }}</span>
-    </div>
-
-    <div class="detail-rows">
-      <span>Number of Repayments:</span>
-      <span>{{
-        loanProduct.numberOfRepayments +
-          " (Min: " +
-          (loanProduct.minNumberOfRepayments ? loanProduct.minNumberOfRepayments : loanProduct.numberOfRepayments) +
-          ", Max: " +
-          (loanProduct.maxNumberOfRepayments ? loanProduct.maxNumberOfRepayments : loanProduct.numberOfRepayments) +
-          ")"
-      }}</span>
-    </div>
-
-    <div class="detail-rows">
-      <span>Linked to floating interest rates:</span>
-      <span>{{ loanProduct.isLinkedToFloatingInterestRates | yesNo }}</span>
-    </div>
-
-    <div *ngIf="!loanProduct.isLinkedToFloatingInterestRates" class="detail-rows">
-      <span>Nominal interest rate:</span>
-      <span>{{
-        loanProduct.interestRatePerPeriod +
-          "% (Min: " +
-          (loanProduct.minInterestRatePerPeriod ?? loanProduct.interestRatePerPeriod) +
-          "%, Max: " +
-          (loanProduct.maxInterestRatePerPeriod ?? loanProduct.interestRatePerPeriod) +
-          "%) " +
-          loanProduct.interestRateFrequencyType.value
-      }}</span>
-    </div>
-
-    <div *ngIf="loanProduct.isLinkedToFloatingInterestRates" class="detail-rows">
-      <span>Floating Lending Interest Rate:</span>
-      <span>{{ loanProduct.floatingRateName }}</span>
-      <span>Interest Rate Differential:</span>
-      <span>{{ loanProduct.interestRateDifferential }}</span>
-      <span>Floating Interest Rate Calculation Allowed:</span>
-      <span>{{ loanProduct.isFloatingInterestRateCalculationAllowed | yesNo }}</span>
-      <span>Floating Interest Rate:</span>
-      <span>{{
-        loanProduct.defaultDifferentialLendingRate +
-          " (Min: " +
-          (loanProduct.minDifferentialLendingRate
-            ? loanProduct.minDifferentialLendingRate
-            : loanProduct.defaultDifferentialLendingRate) +
-          ", Max: " +
-          (loanProduct.maxDifferentialLendingRate
-            ? loanProduct.maxDifferentialLendingRate
-            : loanProduct.defaultDifferentialLendingRate) +
-          ")"
-      }}</span>
-    </div>
-
-    <div class="detail-rows">
-      <span>Terms vary based on loan cycle:</span>
-      <span>{{ loanProduct.useBorrowerCycle | yesNo }}</span>
-    </div>
-
-    <div *ngIf="loanProduct.principalVariationsForBorrowerCycle?.length">
-      <h4 class="subsection-title">Principal by loan cycle</h4>
-
-      <div class="product-table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Condition</th>
-              <th scope="col">Loan Cycle</th>
-              <th scope="col">Minimum</th>
-              <th scope="col">Default</th>
-              <th scope="col">Maximum</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let variation of loanProduct.principalVariationsForBorrowerCycle">
-              <td>
-                {{ variation.valueConditionType.value }}
-              </td>
-              <td>
-                {{ variation.borrowerCycleNumber }}
-              </td>
-              <td>
-                {{ variation.minValue }}
-              </td>
-              <td>
-                {{ variation.defaultValue }}
-              </td>
-              <td>
-                {{ variation.maxValue }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div *ngIf="loanProduct.numberOfRepaymentVariationsForBorrowerCycle?.length">
-      <h4 class="subsection-title">Number of Repayments by loan cycle</h4>
-
-      <div class="product-table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Condition</th>
-              <th scope="col">Loan Cycle</th>
-              <th scope="col">Minimum</th>
-              <th scope="col">Default</th>
-              <th scope="col">Maximum</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let variation of loanProduct.numberOfRepaymentVariationsForBorrowerCycle">
-              <td>
-                {{ variation.valueConditionType.value }}
-              </td>
-              <td>
-                {{ variation.borrowerCycleNumber }}
-              </td>
-              <td>
-                {{ variation.minValue }}
-              </td>
-              <td>
-                {{ variation.defaultValue }}
-              </td>
-              <td>
-                {{ variation.maxValue }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div *ngIf="loanProduct.interestRateVariationsForBorrowerCycle?.length">
-      <h4 class="subsection-title">Nominal Interest Rate by loan cycle</h4>
-
-      <div class="product-table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Condition</th>
-              <th scope="col">Loan Cycle</th>
-              <th scope="col">Minimum</th>
-              <th scope="col">Default</th>
-              <th scope="col">Maximum</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let variation of loanProduct.interestRateVariationsForBorrowerCycle">
-              <td>
-                {{ variation.valueConditionType.value }}
-              </td>
-              <td>
-                {{ variation.borrowerCycleNumber }}
-              </td>
-              <td>
-                {{ variation.minValue }}
-              </td>
-              <td>
-                {{ variation.defaultValue }}
-              </td>
-              <td>
-                {{ variation.maxValue }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="detail-rows">
-      <span>Repay Every:</span>
-      <span>{{ loanProduct.repaymentEvery + " " + loanProduct.repaymentFrequencyType.value }}</span>
-    </div>
-
-    <div *ngIf="loanProduct.minimumDaysBetweenDisbursalAndFirstRepayment" class="detail-rows">
-      <span>Minimum days between disbursal and first repayment date:</span>
-      <span>{{ loanProduct.minimumDaysBetweenDisbursalAndFirstRepayment }}</span>
-    </div>
-  </section>
-  <section class="product-section">
-    <h3 class="section-title">Settings</h3>
-
-    <div class="detail-rows">
-      <span>Amortization:</span>
-      <span>{{ loanProduct.amortizationType.value }}</span>
-    </div>
-
-    <div class="detail-rows">
-      <span>Is Equal Amortization:</span>
-      <span>{{ loanProduct.isEqualAmortization | yesNo }}</span>
-    </div>
-
-    <div class="detail-rows">
-      <span>Interest Method:</span>
-      <span>{{ loanProduct.interestType.value }}</span>
-    </div>
-
-    <div class="detail-rows">
-      <span>Interest Calculation Period:</span>
-      <span>{{ loanProduct.interestCalculationPeriodType.value }}</span>
-    </div>
-
-    <div class="detail-rows">
-      <span>Allow Partial Interest Calculation with same as repayment:</span>
-      <span>{{ loanProduct.allowPartialPeriodInterestCalculation | yesNo }}</span>
-    </div>
-
-    <div class="detail-rows">
-      <span>Repayment Strategy:</span>
-      <span class="repayment-strategy">{{ loanProduct.transactionProcessingStrategyName }}</span>
-    </div>
-
-    <div *ngIf="loanProduct.paymentAllocation?.length" class="allocation-section">
-      <h4 class="subsection-title">Payment allocation rules</h4>
-      <mifosx-view-advance-paymeny-allocation
-        *ngFor="let paymentAllocation of loanProduct.paymentAllocation"
-        [paymentAllocation]="paymentAllocation"
-      >
-      </mifosx-view-advance-paymeny-allocation>
-    </div>
-
-    <div *ngIf="loanProduct.graceOnPrincipalPayment" class="detail-rows">
-      <span>Grace on principal payment:</span>
-      <span>{{ loanProduct.graceOnPrincipalPayment }}</span>
-    </div>
-
-    <div *ngIf="loanProduct.graceOnInterestPayment" class="detail-rows">
-      <span>Grace on interest payment:</span>
-      <span>{{ loanProduct.graceOnInterestPayment }}</span>
-    </div>
-
-    <div *ngIf="loanProduct.graceOnInterestCharged" class="detail-rows">
-      <span>Interest free period:</span>
-      <span>{{ loanProduct.graceOnInterestCharged }}</span>
-    </div>
-
-    <div *ngIf="loanProduct.inArrearsTolerance" class="detail-rows">
-      <span>Arrears tolerance:</span>
-      <span>{{ loanProduct.inArrearsTolerance }}</span>
-    </div>
-
-    <div class="detail-rows">
-      <span>Days in year:</span>
-      <span>{{ loanProduct.daysInYearType.value }}</span>
-    </div>
-
-    <div class="detail-rows">
-      <span>Days in month:</span>
-      <span>{{ loanProduct.daysInMonthType.value }}</span>
-    </div>
-
-    <div class="detail-rows">
-      <span>Allow fixing of the installment amount:</span>
-      <span>{{ loanProduct.canDefineInstallmentAmount | yesNo }}</span>
-    </div>
-
-    <div *ngIf="loanProduct.graceOnArrearsAgeing" class="detail-rows">
-      <span>Number of days a loan may be overdue before moving into arrears:</span>
-      <span>{{ loanProduct.graceOnArrearsAgeing }}</span>
-    </div>
-
-    <div *ngIf="loanProduct.overdueDaysForNPA" class="detail-rows">
-      <span>Maximum number of days a loan may be overdue before becoming a NPA (non performing asset):</span>
-      <span>{{ loanProduct.overdueDaysForNPA }}</span>
-    </div>
-
-    <div class="detail-rows">
-      <span>Account moves out of NPA only after all arrears have been cleared:</span>
-      <span>{{ loanProduct.accountMovesOutOfNPAOnlyOnArrearsCompletion | yesNo }}</span>
-    </div>
-
-    <div *ngIf="loanProduct.principalThresholdForLastInstallment" class="detail-rows">
-      <span>Principal Threshold (%) for Last Instalment:</span>
-      <span>{{ loanProduct.principalThresholdForLastInstallment }}</span>
-    </div>
-
-    <div class="detail-rows">
-      <span>Variable Installments allowed:</span>
-      <span>{{ loanProduct.allowVariableInstallments | yesNo }}</span>
-    </div>
-
-    <div *ngIf="loanProduct.allowVariableInstallments" class="detail-rows">
-      <span>Variable Installments:</span>
-      <span>{{
-        "(Min: " +
-          loanProduct.minimumGap +
-          ", Max: " +
-          (loanProduct.maximumGap ? loanProduct.maximumGap : loanProduct.minimumGap) +
-          ")"
-      }}</span>
-    </div>
-
-    <div class="detail-rows">
-      <span>Allowed to be used for providing Topup Loans:</span>
-      <span>{{ loanProduct.canUseForTopup | yesNo }}</span>
-    </div>
-  </section>
-  <section class="product-section">
-    <h3 class="section-title">Interest Recalculation</h3>
-
-    <div class="detail-rows">
-      <span>Recalculate Interest:</span>
-      <span>{{ loanProduct.isInterestRecalculationEnabled | yesNo }}</span>
-    </div>
-
-    <div *ngIf="loanProduct.isInterestRecalculationEnabled" class="detail-rows">
-      <span>Pre-closure interest calculation rule:</span>
-      <span>{{ loanProduct.interestRecalculationData.preClosureInterestCalculationStrategy.value }}</span>
-      <span>Advance payments adjustment type:</span>
-      <span>{{ loanProduct.interestRecalculationData.rescheduleStrategyType.value }}</span>
-      <span>Interest recalculation compounding on:</span>
-      <span>{{ loanProduct.interestRecalculationData.interestRecalculationCompoundingType.value }}</span>
-      <div
-        *ngIf="loanProduct.interestRecalculationData.interestRecalculationCompoundingType.id !== 0"
-        class="detail-rows"
-      >
-        <span>Frequency for compounding:</span>
-        <span>
-          {{ loanProduct.interestRecalculationData.recalculationCompoundingFrequencyType.value }}
-          <span
-            *ngIf="
-              loanProduct.interestRecalculationData.recalculationCompoundingFrequencyType.id === 4 &&
-              loanProduct.interestRecalculationData.recalculationCompoundingFrequencyNthDay
-            "
-            >&nbsp;&nbsp;{{
-              "on " + loanProduct.interestRecalculationData.recalculationCompoundingFrequencyNthDay?.value
-            }}</span
+      <div class="detail-rows">
+        <span>Name:</span>
+        <span
+          ><b>{{ loanProduct.name }}</b></span
           >
-          <span
-            *ngIf="
-              (loanProduct.interestRecalculationData.recalculationCompoundingFrequencyType.id === 4 &&
-                !loanProduct.interestRecalculationData.recalculationCompoundingFrequencyOnDay) ||
-              loanProduct.interestRecalculationData.recalculationCompoundingFrequencyType.id === 3
-            "
-            >&nbsp;&nbsp;{{
-              loanProduct.interestRecalculationData.recalculationCompoundingFrequencyWeekday?.value
-            }}</span
-          >
-          <span
-            *ngIf="
-              loanProduct.interestRecalculationData.recalculationCompoundingFrequencyType.id === 4 &&
-              loanProduct.interestRecalculationData.recalculationCompoundingFrequencyOnDay
-            "
-            >&nbsp;&nbsp;{{
-              "on day " + loanProduct.interestRecalculationData.recalculationCompoundingFrequencyOnDay
-            }}</span
-          >
-        </span>
-        <div
-          *ngIf="loanProduct.interestRecalculationData.recalculationCompoundingFrequencyType.id !== 1"
-          class="detail-rows"
-        >
-          <span>Frequency Interval for compounding:</span>
-          <span>{{ loanProduct.interestRecalculationData.recalculationCompoundingFrequencyInterval }}</span>
         </div>
-      </div>
-      <div class="detail-rows">
-        <span>Frequency for recalculate Outstanding Principal:</span>
-        <span>
-          {{ loanProduct.interestRecalculationData.recalculationRestFrequencyType.value }}
-          <span
-            *ngIf="
-              loanProduct.interestRecalculationData.recalculationRestFrequencyType.id === 4 &&
-              loanProduct.interestRecalculationData.recalculationRestFrequencyNthDay
-            "
-            >&nbsp;&nbsp;{{
-              "on " + loanProduct.interestRecalculationData.recalculationRestFrequencyNthDay?.value
-            }}</span
-          >
-          <span
-            *ngIf="
-              (loanProduct.interestRecalculationData.recalculationRestFrequencyType.id === 4 &&
-                !loanProduct.interestRecalculationData.recalculationRestFrequencyOnDay) ||
-              loanProduct.interestRecalculationData.recalculationRestFrequencyType.id === 3
-            "
-            >&nbsp;&nbsp;{{ loanProduct.interestRecalculationData.recalculationRestFrequencyWeekday?.value }}</span
-          >
-          <span
-            *ngIf="
-              loanProduct.interestRecalculationData.recalculationRestFrequencyType.id === 4 &&
-              loanProduct.interestRecalculationData.recalculationRestFrequencyOnDay
-            "
-            >&nbsp;&nbsp;{{ "on day " + loanProduct.interestRecalculationData.recalculationRestFrequencyOnDay }}</span
-          >
-        </span>
-      </div>
-      <div *ngIf="loanProduct.interestRecalculationData.recalculationRestFrequencyType.id !== 1" class="detail-rows">
-        <span>Frequency Interval for recalculation:</span>
-        <span>{{ loanProduct.interestRecalculationData.recalculationRestFrequencyInterval }}</span>
-        <div *ngIf="loanProduct.recalculationRestFrequencyDate" class="detail-rows">
-          <span>Rest Frequency Date:</span>
-          <span>{{ loanProduct.interestRecalculationData.recalculationRestFrequencyDate }}</span>
+
+        <div class="detail-rows">
+          <span>Short Name:</span>
+          <span>{{ loanProduct.shortName }}</span>
         </div>
-      </div>
-      <div class="detail-rows">
-        <span>Is Arrears recognization based on original schedule:</span>
-        <span>{{ loanProduct.isArrearsBasedOnOriginalSchedule | yesNo }}</span>
-      </div>
-    </div>
-  </section>
-  <section class="product-section">
-    <h3 class="section-title">Guarantee Requirements</h3>
 
-    <div class="detail-rows">
-      <span>Place Guarantee Funds On-Hold:</span>
-      <span>{{ loanProduct.holdGuaranteeFunds | yesNo }}</span>
-    </div>
+        @if (loanProduct.fundId) {
+          <div class="detail-rows">
+            <span>Fund Name:</span>
+            <span>{{ loanProduct.fundName }}</span>
+          </div>
+        }
 
-    <div *ngIf="loanProduct.holdGuaranteeFunds" class="detail-rows">
-      <span>Mandatory Guarantee(%):</span>
-      <span>{{ loanProduct.productGuaranteeData.mandatoryGuarantee }}</span>
-      <div *ngIf="loanProduct.productGuaranteeData.minimumGuaranteeFromOwnFunds" class="detail-rows">
-        <span>Minimum Guarantee from Own Funds(%):</span>
-        <span>{{ loanProduct.productGuaranteeData.minimumGuaranteeFromOwnFunds }}</span>
-      </div>
-      <div *ngIf="loanProduct.productGuaranteeData.minimumGuaranteeFromGuarantor" class="detail-rows">
-        <span>Minimum Guarantee from Guarantor Funds(%):</span>
-        <span>{{ loanProduct.productGuaranteeData.minimumGuaranteeFromGuarantor }}</span>
-      </div>
-    </div>
-  </section>
-  <section class="product-section">
-    <h3 class="section-title">Loan Tranche Details</h3>
+        <div class="detail-rows">
+          <span>Include in Customer Loan Counter:</span>
+          <span>{{ loanProduct.includeInBorrowerCycle | yesNo }}</span>
+        </div>
 
-    <div class="detail-rows">
-      <span>Enable Multiple Disbursals:</span>
-      <span>{{ loanProduct.multiDisburseLoan | yesNo }}</span>
-    </div>
+        @if (loanProduct.startDate) {
+          <div class="detail-rows">
+            <span>Start Date:</span>
+            <span>{{ loanProduct.startDate | dateFormat }}</span>
+          </div>
+        }
 
-    <div *ngIf="loanProduct.multiDisburseLoan" class="detail-rows">
-      <span>Maximum Tranche count:</span>
-      <span>{{ loanProduct.maxTrancheCount }}</span>
-      <div *ngIf="loanProduct.outstandingLoanBalance" class="detail-rows">
-        <span>Maximum allowed outstanding balance:</span>
-        <span>{{ loanProduct.outstandingLoanBalance | formatNumber }}</span>
-      </div>
-      <div class="detail-rows">
-        <span>Disallow Expected Disbursements:</span>
-        <span>{{ loanProduct.disallowExpectedDisbursements | yesNo }}</span>
-      </div>
-    </div>
-  </section>
-  <section class="product-section">
-    <h3 class="section-title">Down Payments</h3>
+        @if (loanProduct.closeDate) {
+          <div class="detail-rows">
+            <span>Close Date:</span>
+            <span>{{ loanProduct.closeDate | dateFormat }}</span>
+          </div>
+        }
 
-    <div class="detail-rows">
-      <span>Enable Down Payments:</span>
-      <span>{{ loanProduct.enableDownPayment | yesNo }}</span>
-    </div>
-
-    <div *ngIf="loanProduct.enableDownPayment" class="detail-rows">
-      <span>Disbursed Amount Percentage Down Payment (%):</span>
-      <span>{{ loanProduct.disbursedAmountPercentageForDownPayment }} %</span>
-    </div>
-
-    <div *ngIf="loanProduct.enableDownPayment" class="detail-rows">
-      <span>Enable Auto Repayment for Down Payment:</span>
-      <span>{{ loanProduct.enableAutoRepaymentForDownPayment | yesNo }}</span>
-    </div>
-
-    <div *ngIf="loanProduct.enableDownPayment" class="detail-rows">
-      <span>Do not extend loan schedule for multi disbursal:</span>
-      <span>{{ loanProduct.disableScheduleExtensionForDownPayment | yesNo }}</span>
-    </div>
-  </section>
-  <section class="product-section">
-    <h3 class="section-title">Event Settings</h3>
-
-    <div class="detail-rows">
-      <span>Due days for repayment event:</span>
-      <span>{{ loanProduct.dueDaysForRepaymentEvent | number }}</span>
-    </div>
-
-    <div class="detail-rows">
-      <span>OverDue days for repayment event:</span>
-      <span>{{ loanProduct.overDueDaysForRepaymentEvent | number }}</span>
-    </div>
-  </section>
-  <section class="product-section">
-    <h3 class="section-title">Configurable Terms and Settings</h3>
-
-    <div class="detail-rows">
-      <span>Allow overriding select terms and settings in loan accounts:</span>
-      <span>{{ loanProduct.allowAttributeConfiguration | yesNo }}</span>
-    </div>
-
-    <div *ngIf="loanProduct.allowAttributeConfiguration" class="detail-rows">
-      <span>Amortization:</span>
-      <span>{{ loanProduct.allowAttributeOverrides.amortizationType | yesNo }}</span>
-      <span>Interest method:</span>
-      <span>{{ loanProduct.allowAttributeOverrides.interestType | yesNo }}</span>
-      <span>Repayment strategy:</span>
-      <span>{{ loanProduct.allowAttributeOverrides.transactionProcessingStrategyCode | yesNo }}</span>
-      <span>Interest calculation period:</span>
-      <span>{{ loanProduct.allowAttributeOverrides.interestCalculationPeriodType | yesNo }}</span>
-      <span>Arrears tolerance:</span>
-      <span>{{ loanProduct.allowAttributeOverrides.inArrearsTolerance | yesNo }}</span>
-      <span>Repaid every:</span>
-      <span>{{ loanProduct.allowAttributeOverrides.repaymentEvery | yesNo }}</span>
-      <span>Moratorium:</span>
-      <span>{{ loanProduct.allowAttributeOverrides.graceOnPrincipalAndInterestPayment | yesNo }}</span>
-      <span>Number of days a loan may be overdue before moving into arrears:</span>
-      <span>{{ loanProduct.allowAttributeOverrides.graceOnArrearsAgeing | yesNo }}</span>
-      <span>Delinquency Bucket:</span>
-      <span>{{ loanProduct.delinquencyBucket.id }}</span>
-    </div>
-
-    <div *ngIf="loanProduct.charges.length">
+        @if (loanProduct.description) {
+          <div class="detail-rows">
+            <span>Description:</span>
+            <span>{{ loanProduct.description }}</span>
+          </div>
+        }
+      </section>
       <section class="product-section">
-        <h3 class="section-title">Charges</h3>
+        <h3 class="section-title">Currency</h3>
 
-        <div class="product-table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Type</th>
-                <th scope="col">Amount</th>
-                <th scope="col">Collected On</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let charge of loanProduct.charges | chargesPenaltyFilter: false">
-                <td>
-                  {{ charge.name + ", " + charge.currency.code }}
-                </td>
-                <td>
-                  {{ charge.chargeCalculationType.value }}
-                </td>
-                <td>
-                  {{ charge.amount | formatNumber }}
-                </td>
-                <td>
-                  {{ charge.chargeTimeType.value }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="detail-rows">
+          <span>Currency:</span>
+          <span>{{ loanProduct.currency.name }}</span>
+        </div>
+
+        <div class="detail-rows">
+          <span>Decimal Places:</span>
+          <span>{{ loanProduct.currency.decimalPlaces }}</span>
+        </div>
+
+        <div class="detail-rows">
+          <span>Currency in multiples of:</span>
+          <span>{{ loanProduct.currency.inMultiplesOf }}</span>
+        </div>
+
+        <div class="detail-rows">
+          <span>Installment in multiples of:</span>
+          <span>{{ loanProduct.installmentAmountInMultiplesOf | formatNumber }}</span>
         </div>
       </section>
       <section class="product-section">
-        <h3 class="section-title">Overdue Charges</h3>
+        <h3 class="section-title">Terms</h3>
 
-        <div class="product-table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Type</th>
-                <th scope="col">Amount</th>
-                <th scope="col">Collected On</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let overdueCharge of loanProduct.charges | chargesPenaltyFilter: true">
-                <td>
-                  {{ overdueCharge.name + ", " + overdueCharge.currency.code }}
-                </td>
-                <td>
-                  {{ overdueCharge.chargeCalculationType.value }}
-                </td>
-                <td>
-                  {{ overdueCharge.amount | formatNumber }}
-                </td>
-                <td>
-                  {{ overdueCharge.chargeTimeType.value }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="detail-rows">
+          <span>Principal:</span>
+          <span
+            >{{ loanProduct.principal | formatNumber }} (Min
+            {{ (loanProduct.minPrincipal ? loanProduct.minPrincipal : loanProduct.principal) | formatNumber }} : Max
+            {{ (loanProduct.maxPrincipal ? loanProduct.maxPrincipal : loanProduct.principal) | formatNumber }})
+          </span>
         </div>
-      </section>
-    </div>
-  </section>
-  <section class="product-section">
-    <h3 class="section-title">Accounting</h3>
 
-    <div class="detail-rows">
-      <span>Type:</span>
-      <span>{{ loanProduct.accountingRule.value }}</span>
-    </div>
-
-    <div *ngIf="loanProduct.accountingRule.id >= 2 && loanProduct.accountingRule.id <= 4">
-      <h4 class="subsection-title">Assets / Liabilities</h4>
-
-      <div class="detail-rows">
-        <span>Fund source:</span>
-        <span
-          >({{ loanProduct.accountingMappings.fundSourceAccount.glCode }})
-          {{ loanProduct.accountingMappings.fundSourceAccount.name }}</span
-        >
-      </div>
-
-      <h4 class="subsection-title">Assets</h4>
-
-      <div class="detail-rows">
-        <span>Loan portfolio:</span>
-        <span
-          >({{ loanProduct.accountingMappings.loanPortfolioAccount.glCode }})
-          {{ loanProduct.accountingMappings.loanPortfolioAccount.name }}</span
-        >
-        <div *ngIf="loanProduct.accountingRule.id === 3 || loanProduct.accountingRule.id === 4" class="detail-rows">
-          <span>Interest Receivable:</span>
-          <span
-            >({{ loanProduct.accountingMappings.receivableInterestAccount.glCode }})
-            {{ loanProduct.accountingMappings.receivableInterestAccount.name }}</span
-          >
-          <span>Fees Receivable:</span>
-          <span
-            >({{ loanProduct.accountingMappings.receivableFeeAccount.glCode }})
-            {{ loanProduct.accountingMappings.receivableInterestAccount.name }}</span
-          >
-          <span>Penalties Receivable:</span>
-          <span
-            >({{ loanProduct.accountingMappings.receivablePenaltyAccount.glCode }})
-            {{ loanProduct.accountingMappings.receivablePenaltyAccount.name }}</span
-          >
+        <div class="detail-rows">
+          <span>Allow Approved / Disbursed Amounts Over Applied:</span>
+          <span>{{ loanProduct.allowApprovedDisbursedAmountsOverApplied | yesNo }}</span>
         </div>
-        <span>Transfer in suspense:</span>
-        <span
-          >({{ loanProduct.accountingMappings.transfersInSuspenseAccount.glCode }})
-          {{ loanProduct.accountingMappings.transfersInSuspenseAccount.name }}</span
-        >
-      </div>
 
-      <h4 class="subsection-title">Income</h4>
+        @if (loanProduct.allowApprovedDisbursedAmountsOverApplied) {
+          <div class="detail-rows">
+            <span>Over Applied Amount:</span>
+            @if (loanProduct.overAppliedCalculationType === 'percentage') {
+              <span
+                >{{ loanProduct.overAppliedNumber | formatNumber }} %</span
+                >
+              }
+              @if (loanProduct.overAppliedCalculationType === 'flat') {
+                <span
+                  >{{ loanProduct.overAppliedNumber | formatNumber }} {{ loanProduct.currencyCode }}</span
+                  >
+                }
+              </div>
+            }
 
-      <div class="detail-rows">
-        <span>Income from Interest:</span>
-        <span
-          >({{ loanProduct.accountingMappings.interestOnLoanAccount.glCode }})
-          {{ loanProduct.accountingMappings.interestOnLoanAccount.name }}</span
-        >
-        <span>Income from fees:</span>
-        <span
-          >({{ loanProduct.accountingMappings.incomeFromFeeAccount.glCode }})
-          {{ loanProduct.accountingMappings.incomeFromFeeAccount.name }}</span
-        >
-        <span>Income from penalties:</span>
-        <span
-          >({{ loanProduct.accountingMappings.incomeFromPenaltyAccount.glCode }})
-          {{ loanProduct.accountingMappings.incomeFromPenaltyAccount.name }}</span
-        >
-        <span>Income from Recovery Repayments:</span>
-        <span
-          >({{ loanProduct.accountingMappings.incomeFromRecoveryAccount.glCode }})
-          {{ loanProduct.accountingMappings.incomeFromRecoveryAccount.name }}</span
-        >
-        <span *ngIf="loanProduct.accountingMappings.incomeFromChargeOffInterestAccount"
-          >Income from ChargeOff Interest:</span
-        >
-        <span *ngIf="loanProduct.accountingMappings.incomeFromChargeOffInterestAccount">
-          ({{ loanProduct.accountingMappings.incomeFromChargeOffInterestAccount.glCode }})
-          {{ loanProduct.accountingMappings.incomeFromChargeOffInterestAccount.name }}</span
-        >
-        <span *ngIf="loanProduct.accountingMappings.incomeFromChargeOffFeesAccount">Income from ChargeOff Fees:</span>
-        <span *ngIf="loanProduct.accountingMappings.incomeFromChargeOffFeesAccount">
-          ({{ loanProduct.accountingMappings.incomeFromChargeOffFeesAccount.glCode }})
-          {{ loanProduct.accountingMappings.incomeFromChargeOffFeesAccount.name }}</span
-        >
-        <span *ngIf="loanProduct.accountingMappings.incomeFromChargeOffPenaltyAccount"
-          >Income from ChargeOff Penalty:</span
-        >
-        <span *ngIf="loanProduct.accountingMappings.incomeFromChargeOffPenaltyAccount">
-          ({{ loanProduct.accountingMappings.incomeFromChargeOffPenaltyAccount.glCode }})
-          {{ loanProduct.accountingMappings.incomeFromChargeOffPenaltyAccount.name }}</span
-        >
-      </div>
-
-      <h4 class="subsection-title">Expenses</h4>
-
-      <div class="detail-rows">
-        <span>Losses written off:</span>
-        <span
-          >({{ loanProduct.accountingMappings.writeOffAccount.glCode }})
-          {{ loanProduct.accountingMappings.writeOffAccount.name }}</span
-        >
-        <span>Expenses from Goodwill Credit:</span>
-        <span
-          >({{ loanProduct.accountingMappings.goodwillCreditAccount.glCode }})
-          {{ loanProduct.accountingMappings.goodwillCreditAccount.name }}</span
-        >
-        <span *ngIf="loanProduct.accountingMappings.chargeOffExpenseAccount">ChargeOff Expense:</span>
-        <span *ngIf="loanProduct.accountingMappings.chargeOffExpenseAccount">
-          ({{ loanProduct.accountingMappings.chargeOffExpenseAccount.glCode }})
-          {{ loanProduct.accountingMappings.chargeOffExpenseAccount.name }}</span
-        >
-        <span *ngIf="loanProduct.accountingMappings.chargeOffFraudExpenseAccount">ChargeOff Fraud Expense:</span>
-        <span *ngIf="loanProduct.accountingMappings.chargeOffFraudExpenseAccount">
-          ({{ loanProduct.accountingMappings.chargeOffFraudExpenseAccount.glCode }})
-          {{ loanProduct.accountingMappings.chargeOffFraudExpenseAccount.name }}</span
-        >
-      </div>
-
-      <h4 class="subsection-title">Liabilities</h4>
-
-      <div class="detail-rows">
-        <span>Over payment liability:</span>
-        <span
-          >({{ loanProduct.accountingMappings.overpaymentLiabilityAccount.glCode }})
-          {{ loanProduct.accountingMappings.overpaymentLiabilityAccount.name }}</span
-        >
-      </div>
-
-      <div
-        *ngIf="
-          loanProduct.paymentChannelToFundSourceMappings?.length ||
-          loanProduct.feeToIncomeAccountMappings?.length ||
-          loanProduct.penaltyToIncomeAccountMappings?.length
-        "
-      >
-        <section class="product-section">
-          <h3 class="section-title">Advanced Accounting Rules</h3>
-
-          <div *ngIf="loanProduct.paymentChannelToFundSourceMappings?.length">
-            <h4 class="subsection-title">Fund Sources for Payment Channels</h4>
-
-            <div class="product-table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Payment Type</th>
-                    <th scope="col">Fund Source</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr *ngFor="let paymentFundSource of loanProduct.paymentChannelToFundSourceMappings">
-                    <td>
-                      {{ paymentFundSource.paymentType.name }}
-                    </td>
-                    <td>
-                      {{ paymentFundSource.fundSourceAccount.name }}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+            <div class="detail-rows">
+              <span>Installment day calculation from:</span>
+              <span>{{ loanProduct.repaymentStartDateType.value }}</span>
             </div>
-          </div>
 
-          <div *ngIf="loanProduct.feeToIncomeAccountMappings?.length">
-            <h4 class="subsection-title">Fees to Specific Income Accounts</h4>
-
-            <div class="product-table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Fees</th>
-                    <th scope="col">Income Account</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr *ngFor="let feesIncome of loanProduct.feeToIncomeAccountMappings">
-                    <td>
-                      {{ feesIncome.charge.name }}
-                    </td>
-                    <td>
-                      {{ feesIncome.incomeAccount.name }}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+            <div class="detail-rows">
+              <span>Number of Repayments:</span>
+              <span>{{
+                loanProduct.numberOfRepayments +
+                " (Min: " +
+                (loanProduct.minNumberOfRepayments ? loanProduct.minNumberOfRepayments : loanProduct.numberOfRepayments) +
+                ", Max: " +
+                (loanProduct.maxNumberOfRepayments ? loanProduct.maxNumberOfRepayments : loanProduct.numberOfRepayments) +
+                ")"
+              }}</span>
             </div>
-          </div>
 
-          <div *ngIf="loanProduct.penaltyToIncomeAccountMappings?.length">
-            <h4 class="subsection-title">Penalties to Specific Income Accounts</h4>
-
-            <div class="product-table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Penalty</th>
-                    <th scope="col">Income Account</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr *ngFor="let penaltyIncome of loanProduct.penaltyToIncomeAccountMappings">
-                    <td>
-                      {{ penaltyIncome.charge.name }}
-                    </td>
-                    <td>
-                      {{ penaltyIncome.incomeAccount.name }}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+            <div class="detail-rows">
+              <span>Linked to floating interest rates:</span>
+              <span>{{ loanProduct.isLinkedToFloatingInterestRates | yesNo }}</span>
             </div>
-          </div>
-        </section>
-      </div>
-    </div>
-  </section>
-</div>
+
+            @if (!loanProduct.isLinkedToFloatingInterestRates) {
+              <div class="detail-rows">
+                <span>Nominal interest rate:</span>
+                <span>{{
+                  loanProduct.interestRatePerPeriod +
+                  "% (Min: " +
+                  (loanProduct.minInterestRatePerPeriod ?? loanProduct.interestRatePerPeriod) +
+                  "%, Max: " +
+                  (loanProduct.maxInterestRatePerPeriod ?? loanProduct.interestRatePerPeriod) +
+                  "%) " +
+                  loanProduct.interestRateFrequencyType.value
+                }}</span>
+              </div>
+            }
+
+            @if (loanProduct.isLinkedToFloatingInterestRates) {
+              <div class="detail-rows">
+                <span>Floating Lending Interest Rate:</span>
+                <span>{{ loanProduct.floatingRateName }}</span>
+                <span>Interest Rate Differential:</span>
+                <span>{{ loanProduct.interestRateDifferential }}</span>
+                <span>Floating Interest Rate Calculation Allowed:</span>
+                <span>{{ loanProduct.isFloatingInterestRateCalculationAllowed | yesNo }}</span>
+                <span>Floating Interest Rate:</span>
+                <span>{{
+                  loanProduct.defaultDifferentialLendingRate +
+                  " (Min: " +
+                  (loanProduct.minDifferentialLendingRate
+                  ? loanProduct.minDifferentialLendingRate
+                  : loanProduct.defaultDifferentialLendingRate) +
+                  ", Max: " +
+                  (loanProduct.maxDifferentialLendingRate
+                  ? loanProduct.maxDifferentialLendingRate
+                  : loanProduct.defaultDifferentialLendingRate) +
+                  ")"
+                }}</span>
+              </div>
+            }
+
+            <div class="detail-rows">
+              <span>Terms vary based on loan cycle:</span>
+              <span>{{ loanProduct.useBorrowerCycle | yesNo }}</span>
+            </div>
+
+            @if (loanProduct.principalVariationsForBorrowerCycle?.length) {
+              <div>
+                <h4 class="subsection-title">Principal by loan cycle</h4>
+                <div class="product-table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th scope="col">Condition</th>
+                        <th scope="col">Loan Cycle</th>
+                        <th scope="col">Minimum</th>
+                        <th scope="col">Default</th>
+                        <th scope="col">Maximum</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (variation of loanProduct.principalVariationsForBorrowerCycle; track variation) {
+                        <tr>
+                          <td>
+                            {{ variation.valueConditionType.value }}
+                          </td>
+                          <td>
+                            {{ variation.borrowerCycleNumber }}
+                          </td>
+                          <td>
+                            {{ variation.minValue }}
+                          </td>
+                          <td>
+                            {{ variation.defaultValue }}
+                          </td>
+                          <td>
+                            {{ variation.maxValue }}
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            @if (loanProduct.numberOfRepaymentVariationsForBorrowerCycle?.length) {
+              <div>
+                <h4 class="subsection-title">Number of Repayments by loan cycle</h4>
+                <div class="product-table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th scope="col">Condition</th>
+                        <th scope="col">Loan Cycle</th>
+                        <th scope="col">Minimum</th>
+                        <th scope="col">Default</th>
+                        <th scope="col">Maximum</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (variation of loanProduct.numberOfRepaymentVariationsForBorrowerCycle; track variation) {
+                        <tr>
+                          <td>
+                            {{ variation.valueConditionType.value }}
+                          </td>
+                          <td>
+                            {{ variation.borrowerCycleNumber }}
+                          </td>
+                          <td>
+                            {{ variation.minValue }}
+                          </td>
+                          <td>
+                            {{ variation.defaultValue }}
+                          </td>
+                          <td>
+                            {{ variation.maxValue }}
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            @if (loanProduct.interestRateVariationsForBorrowerCycle?.length) {
+              <div>
+                <h4 class="subsection-title">Nominal Interest Rate by loan cycle</h4>
+                <div class="product-table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th scope="col">Condition</th>
+                        <th scope="col">Loan Cycle</th>
+                        <th scope="col">Minimum</th>
+                        <th scope="col">Default</th>
+                        <th scope="col">Maximum</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (variation of loanProduct.interestRateVariationsForBorrowerCycle; track variation) {
+                        <tr>
+                          <td>
+                            {{ variation.valueConditionType.value }}
+                          </td>
+                          <td>
+                            {{ variation.borrowerCycleNumber }}
+                          </td>
+                          <td>
+                            {{ variation.minValue }}
+                          </td>
+                          <td>
+                            {{ variation.defaultValue }}
+                          </td>
+                          <td>
+                            {{ variation.maxValue }}
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            <div class="detail-rows">
+              <span>Repay Every:</span>
+              <span>{{ loanProduct.repaymentEvery + " " + loanProduct.repaymentFrequencyType.value }}</span>
+            </div>
+
+            @if (loanProduct.minimumDaysBetweenDisbursalAndFirstRepayment) {
+              <div class="detail-rows">
+                <span>Minimum days between disbursal and first repayment date:</span>
+                <span>{{ loanProduct.minimumDaysBetweenDisbursalAndFirstRepayment }}</span>
+              </div>
+            }
+          </section>
+          <section class="product-section">
+            <h3 class="section-title">Settings</h3>
+
+            <div class="detail-rows">
+              <span>Amortization:</span>
+              <span>{{ loanProduct.amortizationType.value }}</span>
+            </div>
+
+            <div class="detail-rows">
+              <span>Is Equal Amortization:</span>
+              <span>{{ loanProduct.isEqualAmortization | yesNo }}</span>
+            </div>
+
+            <div class="detail-rows">
+              <span>Interest Method:</span>
+              <span>{{ loanProduct.interestType.value }}</span>
+            </div>
+
+            <div class="detail-rows">
+              <span>Interest Calculation Period:</span>
+              <span>{{ loanProduct.interestCalculationPeriodType.value }}</span>
+            </div>
+
+            <div class="detail-rows">
+              <span>Allow Partial Interest Calculation with same as repayment:</span>
+              <span>{{ loanProduct.allowPartialPeriodInterestCalculation | yesNo }}</span>
+            </div>
+
+            <div class="detail-rows">
+              <span>Repayment Strategy:</span>
+              <span class="repayment-strategy">{{ loanProduct.transactionProcessingStrategyName }}</span>
+            </div>
+
+            @if (loanProduct.paymentAllocation?.length) {
+              <div class="allocation-section">
+                <h4 class="subsection-title">Payment allocation rules</h4>
+                @for (paymentAllocation of loanProduct.paymentAllocation; track paymentAllocation) {
+                  <mifosx-view-advance-paymeny-allocation
+                    [paymentAllocation]="paymentAllocation"
+                    >
+                  </mifosx-view-advance-paymeny-allocation>
+                }
+              </div>
+            }
+
+            @if (loanProduct.graceOnPrincipalPayment) {
+              <div class="detail-rows">
+                <span>Grace on principal payment:</span>
+                <span>{{ loanProduct.graceOnPrincipalPayment }}</span>
+              </div>
+            }
+
+            @if (loanProduct.graceOnInterestPayment) {
+              <div class="detail-rows">
+                <span>Grace on interest payment:</span>
+                <span>{{ loanProduct.graceOnInterestPayment }}</span>
+              </div>
+            }
+
+            @if (loanProduct.graceOnInterestCharged) {
+              <div class="detail-rows">
+                <span>Interest free period:</span>
+                <span>{{ loanProduct.graceOnInterestCharged }}</span>
+              </div>
+            }
+
+            @if (loanProduct.inArrearsTolerance) {
+              <div class="detail-rows">
+                <span>Arrears tolerance:</span>
+                <span>{{ loanProduct.inArrearsTolerance }}</span>
+              </div>
+            }
+
+            <div class="detail-rows">
+              <span>Days in year:</span>
+              <span>{{ loanProduct.daysInYearType.value }}</span>
+            </div>
+
+            <div class="detail-rows">
+              <span>Days in month:</span>
+              <span>{{ loanProduct.daysInMonthType.value }}</span>
+            </div>
+
+            <div class="detail-rows">
+              <span>Allow fixing of the installment amount:</span>
+              <span>{{ loanProduct.canDefineInstallmentAmount | yesNo }}</span>
+            </div>
+
+            @if (loanProduct.graceOnArrearsAgeing) {
+              <div class="detail-rows">
+                <span>Number of days a loan may be overdue before moving into arrears:</span>
+                <span>{{ loanProduct.graceOnArrearsAgeing }}</span>
+              </div>
+            }
+
+            @if (loanProduct.overdueDaysForNPA) {
+              <div class="detail-rows">
+                <span>Maximum number of days a loan may be overdue before becoming a NPA (non performing asset):</span>
+                <span>{{ loanProduct.overdueDaysForNPA }}</span>
+              </div>
+            }
+
+            <div class="detail-rows">
+              <span>Account moves out of NPA only after all arrears have been cleared:</span>
+              <span>{{ loanProduct.accountMovesOutOfNPAOnlyOnArrearsCompletion | yesNo }}</span>
+            </div>
+
+            @if (loanProduct.principalThresholdForLastInstallment) {
+              <div class="detail-rows">
+                <span>Principal Threshold (%) for Last Instalment:</span>
+                <span>{{ loanProduct.principalThresholdForLastInstallment }}</span>
+              </div>
+            }
+
+            <div class="detail-rows">
+              <span>Variable Installments allowed:</span>
+              <span>{{ loanProduct.allowVariableInstallments | yesNo }}</span>
+            </div>
+
+            @if (loanProduct.allowVariableInstallments) {
+              <div class="detail-rows">
+                <span>Variable Installments:</span>
+                <span>{{
+                  "(Min: " +
+                  loanProduct.minimumGap +
+                  ", Max: " +
+                  (loanProduct.maximumGap ? loanProduct.maximumGap : loanProduct.minimumGap) +
+                  ")"
+                }}</span>
+              </div>
+            }
+
+            <div class="detail-rows">
+              <span>Allowed to be used for providing Topup Loans:</span>
+              <span>{{ loanProduct.canUseForTopup | yesNo }}</span>
+            </div>
+          </section>
+          <section class="product-section">
+            <h3 class="section-title">Interest Recalculation</h3>
+
+            <div class="detail-rows">
+              <span>Recalculate Interest:</span>
+              <span>{{ loanProduct.isInterestRecalculationEnabled | yesNo }}</span>
+            </div>
+
+            @if (loanProduct.isInterestRecalculationEnabled) {
+              <div class="detail-rows">
+                <span>Pre-closure interest calculation rule:</span>
+                <span>{{ loanProduct.interestRecalculationData.preClosureInterestCalculationStrategy.value }}</span>
+                <span>Advance payments adjustment type:</span>
+                <span>{{ loanProduct.interestRecalculationData.rescheduleStrategyType.value }}</span>
+                <span>Interest recalculation compounding on:</span>
+                <span>{{ loanProduct.interestRecalculationData.interestRecalculationCompoundingType.value }}</span>
+                @if (loanProduct.interestRecalculationData.interestRecalculationCompoundingType.id !== 0) {
+                  <div
+                    class="detail-rows"
+                    >
+                    <span>Frequency for compounding:</span>
+                    <span>
+                      {{ loanProduct.interestRecalculationData.recalculationCompoundingFrequencyType.value }}
+                      @if (
+                        loanProduct.interestRecalculationData.recalculationCompoundingFrequencyType.id === 4 &&
+                        loanProduct.interestRecalculationData.recalculationCompoundingFrequencyNthDay
+                        ) {
+                        <span
+                          >&nbsp;&nbsp;{{
+                          "on " + loanProduct.interestRecalculationData.recalculationCompoundingFrequencyNthDay?.value
+                          }}</span
+                          >
+                        }
+                        @if (
+                          (loanProduct.interestRecalculationData.recalculationCompoundingFrequencyType.id === 4 &&
+                          !loanProduct.interestRecalculationData.recalculationCompoundingFrequencyOnDay) ||
+                          loanProduct.interestRecalculationData.recalculationCompoundingFrequencyType.id === 3
+                          ) {
+                          <span
+                            >&nbsp;&nbsp;{{
+                            loanProduct.interestRecalculationData.recalculationCompoundingFrequencyWeekday?.value
+                            }}</span
+                            >
+                          }
+                          @if (
+                            loanProduct.interestRecalculationData.recalculationCompoundingFrequencyType.id === 4 &&
+                            loanProduct.interestRecalculationData.recalculationCompoundingFrequencyOnDay
+                            ) {
+                            <span
+                              >&nbsp;&nbsp;{{
+                              "on day " + loanProduct.interestRecalculationData.recalculationCompoundingFrequencyOnDay
+                              }}</span
+                              >
+                            }
+                          </span>
+                          @if (loanProduct.interestRecalculationData.recalculationCompoundingFrequencyType.id !== 1) {
+                            <div
+                              class="detail-rows"
+                              >
+                              <span>Frequency Interval for compounding:</span>
+                              <span>{{ loanProduct.interestRecalculationData.recalculationCompoundingFrequencyInterval }}</span>
+                            </div>
+                          }
+                        </div>
+                      }
+                      <div class="detail-rows">
+                        <span>Frequency for recalculate Outstanding Principal:</span>
+                        <span>
+                          {{ loanProduct.interestRecalculationData.recalculationRestFrequencyType.value }}
+                          @if (
+                            loanProduct.interestRecalculationData.recalculationRestFrequencyType.id === 4 &&
+                            loanProduct.interestRecalculationData.recalculationRestFrequencyNthDay
+                            ) {
+                            <span
+                              >&nbsp;&nbsp;{{
+                              "on " + loanProduct.interestRecalculationData.recalculationRestFrequencyNthDay?.value
+                              }}</span
+                              >
+                            }
+                            @if (
+                              (loanProduct.interestRecalculationData.recalculationRestFrequencyType.id === 4 &&
+                              !loanProduct.interestRecalculationData.recalculationRestFrequencyOnDay) ||
+                              loanProduct.interestRecalculationData.recalculationRestFrequencyType.id === 3
+                              ) {
+                              <span
+                                >&nbsp;&nbsp;{{ loanProduct.interestRecalculationData.recalculationRestFrequencyWeekday?.value }}</span
+                                >
+                              }
+                              @if (
+                                loanProduct.interestRecalculationData.recalculationRestFrequencyType.id === 4 &&
+                                loanProduct.interestRecalculationData.recalculationRestFrequencyOnDay
+                                ) {
+                                <span
+                                  >&nbsp;&nbsp;{{ "on day " + loanProduct.interestRecalculationData.recalculationRestFrequencyOnDay }}</span
+                                  >
+                                }
+                              </span>
+                            </div>
+                            @if (loanProduct.interestRecalculationData.recalculationRestFrequencyType.id !== 1) {
+                              <div class="detail-rows">
+                                <span>Frequency Interval for recalculation:</span>
+                                <span>{{ loanProduct.interestRecalculationData.recalculationRestFrequencyInterval }}</span>
+                                @if (loanProduct.recalculationRestFrequencyDate) {
+                                  <div class="detail-rows">
+                                    <span>Rest Frequency Date:</span>
+                                    <span>{{ loanProduct.interestRecalculationData.recalculationRestFrequencyDate }}</span>
+                                  </div>
+                                }
+                              </div>
+                            }
+                            <div class="detail-rows">
+                              <span>Is Arrears recognization based on original schedule:</span>
+                              <span>{{ loanProduct.isArrearsBasedOnOriginalSchedule | yesNo }}</span>
+                            </div>
+                          </div>
+                        }
+                      </section>
+                      <section class="product-section">
+                        <h3 class="section-title">Guarantee Requirements</h3>
+
+                        <div class="detail-rows">
+                          <span>Place Guarantee Funds On-Hold:</span>
+                          <span>{{ loanProduct.holdGuaranteeFunds | yesNo }}</span>
+                        </div>
+
+                        @if (loanProduct.holdGuaranteeFunds) {
+                          <div class="detail-rows">
+                            <span>Mandatory Guarantee(%):</span>
+                            <span>{{ loanProduct.productGuaranteeData.mandatoryGuarantee }}</span>
+                            @if (loanProduct.productGuaranteeData.minimumGuaranteeFromOwnFunds) {
+                              <div class="detail-rows">
+                                <span>Minimum Guarantee from Own Funds(%):</span>
+                                <span>{{ loanProduct.productGuaranteeData.minimumGuaranteeFromOwnFunds }}</span>
+                              </div>
+                            }
+                            @if (loanProduct.productGuaranteeData.minimumGuaranteeFromGuarantor) {
+                              <div class="detail-rows">
+                                <span>Minimum Guarantee from Guarantor Funds(%):</span>
+                                <span>{{ loanProduct.productGuaranteeData.minimumGuaranteeFromGuarantor }}</span>
+                              </div>
+                            }
+                          </div>
+                        }
+                      </section>
+                      <section class="product-section">
+                        <h3 class="section-title">Loan Tranche Details</h3>
+
+                        <div class="detail-rows">
+                          <span>Enable Multiple Disbursals:</span>
+                          <span>{{ loanProduct.multiDisburseLoan | yesNo }}</span>
+                        </div>
+
+                        @if (loanProduct.multiDisburseLoan) {
+                          <div class="detail-rows">
+                            <span>Maximum Tranche count:</span>
+                            <span>{{ loanProduct.maxTrancheCount }}</span>
+                            @if (loanProduct.outstandingLoanBalance) {
+                              <div class="detail-rows">
+                                <span>Maximum allowed outstanding balance:</span>
+                                <span>{{ loanProduct.outstandingLoanBalance | formatNumber }}</span>
+                              </div>
+                            }
+                            <div class="detail-rows">
+                              <span>Disallow Expected Disbursements:</span>
+                              <span>{{ loanProduct.disallowExpectedDisbursements | yesNo }}</span>
+                            </div>
+                          </div>
+                        }
+                      </section>
+                      <section class="product-section">
+                        <h3 class="section-title">Down Payments</h3>
+
+                        <div class="detail-rows">
+                          <span>Enable Down Payments:</span>
+                          <span>{{ loanProduct.enableDownPayment | yesNo }}</span>
+                        </div>
+
+                        @if (loanProduct.enableDownPayment) {
+                          <div class="detail-rows">
+                            <span>Disbursed Amount Percentage Down Payment (%):</span>
+                            <span>{{ loanProduct.disbursedAmountPercentageForDownPayment }} %</span>
+                          </div>
+                        }
+
+                        @if (loanProduct.enableDownPayment) {
+                          <div class="detail-rows">
+                            <span>Enable Auto Repayment for Down Payment:</span>
+                            <span>{{ loanProduct.enableAutoRepaymentForDownPayment | yesNo }}</span>
+                          </div>
+                        }
+
+                        @if (loanProduct.enableDownPayment) {
+                          <div class="detail-rows">
+                            <span>Do not extend loan schedule for multi disbursal:</span>
+                            <span>{{ loanProduct.disableScheduleExtensionForDownPayment | yesNo }}</span>
+                          </div>
+                        }
+                      </section>
+                      <section class="product-section">
+                        <h3 class="section-title">Event Settings</h3>
+
+                        <div class="detail-rows">
+                          <span>Due days for repayment event:</span>
+                          <span>{{ loanProduct.dueDaysForRepaymentEvent | number }}</span>
+                        </div>
+
+                        <div class="detail-rows">
+                          <span>OverDue days for repayment event:</span>
+                          <span>{{ loanProduct.overDueDaysForRepaymentEvent | number }}</span>
+                        </div>
+                      </section>
+                      <section class="product-section">
+                        <h3 class="section-title">Configurable Terms and Settings</h3>
+
+                        <div class="detail-rows">
+                          <span>Allow overriding select terms and settings in loan accounts:</span>
+                          <span>{{ loanProduct.allowAttributeConfiguration | yesNo }}</span>
+                        </div>
+
+                        @if (loanProduct.allowAttributeConfiguration) {
+                          <div class="detail-rows">
+                            <span>Amortization:</span>
+                            <span>{{ loanProduct.allowAttributeOverrides.amortizationType | yesNo }}</span>
+                            <span>Interest method:</span>
+                            <span>{{ loanProduct.allowAttributeOverrides.interestType | yesNo }}</span>
+                            <span>Repayment strategy:</span>
+                            <span>{{ loanProduct.allowAttributeOverrides.transactionProcessingStrategyCode | yesNo }}</span>
+                            <span>Interest calculation period:</span>
+                            <span>{{ loanProduct.allowAttributeOverrides.interestCalculationPeriodType | yesNo }}</span>
+                            <span>Arrears tolerance:</span>
+                            <span>{{ loanProduct.allowAttributeOverrides.inArrearsTolerance | yesNo }}</span>
+                            <span>Repaid every:</span>
+                            <span>{{ loanProduct.allowAttributeOverrides.repaymentEvery | yesNo }}</span>
+                            <span>Moratorium:</span>
+                            <span>{{ loanProduct.allowAttributeOverrides.graceOnPrincipalAndInterestPayment | yesNo }}</span>
+                            <span>Number of days a loan may be overdue before moving into arrears:</span>
+                            <span>{{ loanProduct.allowAttributeOverrides.graceOnArrearsAgeing | yesNo }}</span>
+                            <span>Delinquency Bucket:</span>
+                            <span>{{ loanProduct.delinquencyBucket.id }}</span>
+                          </div>
+                        }
+
+                        @if (loanProduct.charges.length) {
+                          <div>
+                            <section class="product-section">
+                              <h3 class="section-title">Charges</h3>
+                              <div class="product-table-scroll">
+                                <table>
+                                  <thead>
+                                    <tr>
+                                      <th scope="col">Name</th>
+                                      <th scope="col">Type</th>
+                                      <th scope="col">Amount</th>
+                                      <th scope="col">Collected On</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    @for (charge of loanProduct.charges | chargesPenaltyFilter: false; track charge) {
+                                      <tr>
+                                        <td>
+                                          {{ charge.name + ", " + charge.currency.code }}
+                                        </td>
+                                        <td>
+                                          {{ charge.chargeCalculationType.value }}
+                                        </td>
+                                        <td>
+                                          {{ charge.amount | formatNumber }}
+                                        </td>
+                                        <td>
+                                          {{ charge.chargeTimeType.value }}
+                                        </td>
+                                      </tr>
+                                    }
+                                  </tbody>
+                                </table>
+                              </div>
+                            </section>
+                            <section class="product-section">
+                              <h3 class="section-title">Overdue Charges</h3>
+                              <div class="product-table-scroll">
+                                <table>
+                                  <thead>
+                                    <tr>
+                                      <th scope="col">Name</th>
+                                      <th scope="col">Type</th>
+                                      <th scope="col">Amount</th>
+                                      <th scope="col">Collected On</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    @for (overdueCharge of loanProduct.charges | chargesPenaltyFilter: true; track overdueCharge) {
+                                      <tr>
+                                        <td>
+                                          {{ overdueCharge.name + ", " + overdueCharge.currency.code }}
+                                        </td>
+                                        <td>
+                                          {{ overdueCharge.chargeCalculationType.value }}
+                                        </td>
+                                        <td>
+                                          {{ overdueCharge.amount | formatNumber }}
+                                        </td>
+                                        <td>
+                                          {{ overdueCharge.chargeTimeType.value }}
+                                        </td>
+                                      </tr>
+                                    }
+                                  </tbody>
+                                </table>
+                              </div>
+                            </section>
+                          </div>
+                        }
+                      </section>
+                      <section class="product-section">
+                        <h3 class="section-title">Accounting</h3>
+
+                        <div class="detail-rows">
+                          <span>Type:</span>
+                          <span>{{ loanProduct.accountingRule.value }}</span>
+                        </div>
+
+                        @if (loanProduct.accountingRule.id >= 2 && loanProduct.accountingRule.id <= 4) {
+                          <div>
+                            <h4 class="subsection-title">Assets / Liabilities</h4>
+                            <div class="detail-rows">
+                              <span>Fund source:</span>
+                              <span
+                                >({{ loanProduct.accountingMappings.fundSourceAccount.glCode }})
+                                {{ loanProduct.accountingMappings.fundSourceAccount.name }}</span
+                                >
+                              </div>
+                              <h4 class="subsection-title">Assets</h4>
+                              <div class="detail-rows">
+                                <span>Loan portfolio:</span>
+                                <span
+                                  >({{ loanProduct.accountingMappings.loanPortfolioAccount.glCode }})
+                                  {{ loanProduct.accountingMappings.loanPortfolioAccount.name }}</span
+                                  >
+                                  @if (loanProduct.accountingRule.id === 3 || loanProduct.accountingRule.id === 4) {
+                                    <div class="detail-rows">
+                                      <span>Interest Receivable:</span>
+                                      <span
+                                        >({{ loanProduct.accountingMappings.receivableInterestAccount.glCode }})
+                                        {{ loanProduct.accountingMappings.receivableInterestAccount.name }}</span
+                                        >
+                                        <span>Fees Receivable:</span>
+                                        <span
+                                          >({{ loanProduct.accountingMappings.receivableFeeAccount.glCode }})
+                                          {{ loanProduct.accountingMappings.receivableInterestAccount.name }}</span
+                                          >
+                                          <span>Penalties Receivable:</span>
+                                          <span
+                                            >({{ loanProduct.accountingMappings.receivablePenaltyAccount.glCode }})
+                                            {{ loanProduct.accountingMappings.receivablePenaltyAccount.name }}</span
+                                            >
+                                          </div>
+                                        }
+                                        <span>Transfer in suspense:</span>
+                                        <span
+                                          >({{ loanProduct.accountingMappings.transfersInSuspenseAccount.glCode }})
+                                          {{ loanProduct.accountingMappings.transfersInSuspenseAccount.name }}</span
+                                          >
+                                        </div>
+                                        <h4 class="subsection-title">Income</h4>
+                                        <div class="detail-rows">
+                                          <span>Income from Interest:</span>
+                                          <span
+                                            >({{ loanProduct.accountingMappings.interestOnLoanAccount.glCode }})
+                                            {{ loanProduct.accountingMappings.interestOnLoanAccount.name }}</span
+                                            >
+                                            <span>Income from fees:</span>
+                                            <span
+                                              >({{ loanProduct.accountingMappings.incomeFromFeeAccount.glCode }})
+                                              {{ loanProduct.accountingMappings.incomeFromFeeAccount.name }}</span
+                                              >
+                                              <span>Income from penalties:</span>
+                                              <span
+                                                >({{ loanProduct.accountingMappings.incomeFromPenaltyAccount.glCode }})
+                                                {{ loanProduct.accountingMappings.incomeFromPenaltyAccount.name }}</span
+                                                >
+                                                <span>Income from Recovery Repayments:</span>
+                                                <span
+                                                  >({{ loanProduct.accountingMappings.incomeFromRecoveryAccount.glCode }})
+                                                  {{ loanProduct.accountingMappings.incomeFromRecoveryAccount.name }}</span
+                                                  >
+                                                  @if (loanProduct.accountingMappings.incomeFromChargeOffInterestAccount) {
+                                                    <span
+                                                      >Income from ChargeOff Interest:</span
+                                                      >
+                                                    }
+                                                    @if (loanProduct.accountingMappings.incomeFromChargeOffInterestAccount) {
+                                                      <span>
+                                                        ({{ loanProduct.accountingMappings.incomeFromChargeOffInterestAccount.glCode }})
+                                                        {{ loanProduct.accountingMappings.incomeFromChargeOffInterestAccount.name }}</span
+                                                        >
+                                                      }
+                                                      @if (loanProduct.accountingMappings.incomeFromChargeOffFeesAccount) {
+                                                        <span>Income from ChargeOff Fees:</span>
+                                                      }
+                                                      @if (loanProduct.accountingMappings.incomeFromChargeOffFeesAccount) {
+                                                        <span>
+                                                          ({{ loanProduct.accountingMappings.incomeFromChargeOffFeesAccount.glCode }})
+                                                          {{ loanProduct.accountingMappings.incomeFromChargeOffFeesAccount.name }}</span
+                                                          >
+                                                        }
+                                                        @if (loanProduct.accountingMappings.incomeFromChargeOffPenaltyAccount) {
+                                                          <span
+                                                            >Income from ChargeOff Penalty:</span
+                                                            >
+                                                          }
+                                                          @if (loanProduct.accountingMappings.incomeFromChargeOffPenaltyAccount) {
+                                                            <span>
+                                                              ({{ loanProduct.accountingMappings.incomeFromChargeOffPenaltyAccount.glCode }})
+                                                              {{ loanProduct.accountingMappings.incomeFromChargeOffPenaltyAccount.name }}</span
+                                                              >
+                                                            }
+                                                          </div>
+                                                          <h4 class="subsection-title">Expenses</h4>
+                                                          <div class="detail-rows">
+                                                            <span>Losses written off:</span>
+                                                            <span
+                                                              >({{ loanProduct.accountingMappings.writeOffAccount.glCode }})
+                                                              {{ loanProduct.accountingMappings.writeOffAccount.name }}</span
+                                                              >
+                                                              <span>Expenses from Goodwill Credit:</span>
+                                                              <span
+                                                                >({{ loanProduct.accountingMappings.goodwillCreditAccount.glCode }})
+                                                                {{ loanProduct.accountingMappings.goodwillCreditAccount.name }}</span
+                                                                >
+                                                                @if (loanProduct.accountingMappings.chargeOffExpenseAccount) {
+                                                                  <span>ChargeOff Expense:</span>
+                                                                }
+                                                                @if (loanProduct.accountingMappings.chargeOffExpenseAccount) {
+                                                                  <span>
+                                                                    ({{ loanProduct.accountingMappings.chargeOffExpenseAccount.glCode }})
+                                                                    {{ loanProduct.accountingMappings.chargeOffExpenseAccount.name }}</span
+                                                                    >
+                                                                  }
+                                                                  @if (loanProduct.accountingMappings.chargeOffFraudExpenseAccount) {
+                                                                    <span>ChargeOff Fraud Expense:</span>
+                                                                  }
+                                                                  @if (loanProduct.accountingMappings.chargeOffFraudExpenseAccount) {
+                                                                    <span>
+                                                                      ({{ loanProduct.accountingMappings.chargeOffFraudExpenseAccount.glCode }})
+                                                                      {{ loanProduct.accountingMappings.chargeOffFraudExpenseAccount.name }}</span
+                                                                      >
+                                                                    }
+                                                                  </div>
+                                                                  <h4 class="subsection-title">Liabilities</h4>
+                                                                  <div class="detail-rows">
+                                                                    <span>Over payment liability:</span>
+                                                                    <span
+                                                                      >({{ loanProduct.accountingMappings.overpaymentLiabilityAccount.glCode }})
+                                                                      {{ loanProduct.accountingMappings.overpaymentLiabilityAccount.name }}</span
+                                                                      >
+                                                                    </div>
+                                                                    @if (
+                                                                      loanProduct.paymentChannelToFundSourceMappings?.length ||
+                                                                      loanProduct.feeToIncomeAccountMappings?.length ||
+                                                                      loanProduct.penaltyToIncomeAccountMappings?.length
+                                                                      ) {
+                                                                      <div
+                                                                        >
+                                                                        <section class="product-section">
+                                                                          <h3 class="section-title">Advanced Accounting Rules</h3>
+                                                                          @if (loanProduct.paymentChannelToFundSourceMappings?.length) {
+                                                                            <div>
+                                                                              <h4 class="subsection-title">Fund Sources for Payment Channels</h4>
+                                                                              <div class="product-table-scroll">
+                                                                                <table>
+                                                                                  <thead>
+                                                                                    <tr>
+                                                                                      <th scope="col">Payment Type</th>
+                                                                                      <th scope="col">Fund Source</th>
+                                                                                    </tr>
+                                                                                  </thead>
+                                                                                  <tbody>
+                                                                                    @for (paymentFundSource of loanProduct.paymentChannelToFundSourceMappings; track paymentFundSource) {
+                                                                                      <tr>
+                                                                                        <td>
+                                                                                          {{ paymentFundSource.paymentType.name }}
+                                                                                        </td>
+                                                                                        <td>
+                                                                                          {{ paymentFundSource.fundSourceAccount.name }}
+                                                                                        </td>
+                                                                                      </tr>
+                                                                                    }
+                                                                                  </tbody>
+                                                                                </table>
+                                                                              </div>
+                                                                            </div>
+                                                                          }
+                                                                          @if (loanProduct.feeToIncomeAccountMappings?.length) {
+                                                                            <div>
+                                                                              <h4 class="subsection-title">Fees to Specific Income Accounts</h4>
+                                                                              <div class="product-table-scroll">
+                                                                                <table>
+                                                                                  <thead>
+                                                                                    <tr>
+                                                                                      <th scope="col">Fees</th>
+                                                                                      <th scope="col">Income Account</th>
+                                                                                    </tr>
+                                                                                  </thead>
+                                                                                  <tbody>
+                                                                                    @for (feesIncome of loanProduct.feeToIncomeAccountMappings; track feesIncome) {
+                                                                                      <tr>
+                                                                                        <td>
+                                                                                          {{ feesIncome.charge.name }}
+                                                                                        </td>
+                                                                                        <td>
+                                                                                          {{ feesIncome.incomeAccount.name }}
+                                                                                        </td>
+                                                                                      </tr>
+                                                                                    }
+                                                                                  </tbody>
+                                                                                </table>
+                                                                              </div>
+                                                                            </div>
+                                                                          }
+                                                                          @if (loanProduct.penaltyToIncomeAccountMappings?.length) {
+                                                                            <div>
+                                                                              <h4 class="subsection-title">Penalties to Specific Income Accounts</h4>
+                                                                              <div class="product-table-scroll">
+                                                                                <table>
+                                                                                  <thead>
+                                                                                    <tr>
+                                                                                      <th scope="col">Penalty</th>
+                                                                                      <th scope="col">Income Account</th>
+                                                                                    </tr>
+                                                                                  </thead>
+                                                                                  <tbody>
+                                                                                    @for (penaltyIncome of loanProduct.penaltyToIncomeAccountMappings; track penaltyIncome) {
+                                                                                      <tr>
+                                                                                        <td>
+                                                                                          {{ penaltyIncome.charge.name }}
+                                                                                        </td>
+                                                                                        <td>
+                                                                                          {{ penaltyIncome.incomeAccount.name }}
+                                                                                        </td>
+                                                                                      </tr>
+                                                                                    }
+                                                                                  </tbody>
+                                                                                </table>
+                                                                              </div>
+                                                                            </div>
+                                                                          }
+                                                                        </section>
+                                                                      </div>
+                                                                    }
+                                                                  </div>
+                                                                }
+                                                              </section>
+                                                            </div>

@@ -7,125 +7,144 @@
     </div>
     <a class="bc-button bc-button-secondary" [routerLink]="['../']"
       ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Users</a
-    >
-  </header>
-  <form *ngIf="userForm" [formGroup]="userForm" (ngSubmit)="submit()" #userFormRef>
-    <p *ngIf="error" class="bc-alert" role="alert">{{ error }}</p>
-    <p *ngIf="notice" class="welcome-note" role="status">{{ notice }}</p>
-    <fieldset [disabled]="pending || !!notice">
-      <section class="bc-panel">
-        <header class="bc-panel-heading">
-          <h2>User details</h2>
-          <p>Required fields are marked with an asterisk.</p>
-        </header>
-        <div class="user-fields">
-          <label class="bc-field"
-            >Username *<input formControlName="username" required autocomplete="off" maxlength="100"
-          /></label>
-          <label class="bc-field"
-            >Email {{ userForm.value.sendPasswordToEmail ? '*' : '(optional)'
-            }}<input formControlName="email" type="email" autocomplete="off" maxlength="100" /><small
-              *ngIf="userForm.get('email').touched && userForm.get('email').invalid"
-              class="field-error"
-              >Enter a valid email address for the welcome message.</small
-            ></label
-          >
-          <label class="bc-field">First name *<input formControlName="firstname" required maxlength="100" /></label>
-          <label class="bc-field">Last name *<input formControlName="lastname" required maxlength="100" /></label>
-          <label class="bc-field"
-            >Office *<select formControlName="officeId" required>
-              <option value="" disabled>Choose an office</option>
-              <option *ngFor="let office of officesData" [ngValue]="office.id">{{ office.name }}</option>
-            </select></label
-          >
-          <label class="bc-field"
-            >Staff member (optional)<select formControlName="staffId">
-              <option value="">Not linked</option>
-              <option *ngFor="let staff of staffData" [ngValue]="staff.id">{{ staff.displayName }}</option>
-            </select></label
-          >
-        </div>
-      </section>
-      <section class="bc-panel">
-        <header class="bc-panel-heading">
-          <h2>Welcome email &amp; password</h2>
-          <p>Give the user a clear first step into Bancro.</p>
-        </header>
-        <div class="user-section">
-          <label class="check-option"
-            ><input type="checkbox" formControlName="sendPasswordToEmail" /><span
-              ><strong>Email sign-in details</strong
-              ><small
-                >Send the username and a generated temporary password using the Bancro user welcome template.</small
-              ></span
-            ></label
-          >
-          <div *ngIf="userForm.value.sendPasswordToEmail" class="welcome-note">
-            <mifosx-bancro-icon icon="envelope"></mifosx-bancro-icon>
-            <div>
-              The user must change their temporary password on first login. SMTP must be configured before sending.
-              <p>
-                <a routerLink="/templates">Manage welcome template</a> ·
-                <a routerLink="/system/external-services/email">Email settings</a>
-              </p>
-            </div>
-          </div>
-          <div class="user-fields password-fields" *ngIf="!userForm.value.sendPasswordToEmail">
-            <label class="bc-field"
-              >Password *<input
-                formControlName="password"
-                type="password"
-                autocomplete="new-password"
-                required /></label
-            ><label class="bc-field"
-              >Repeat password *<input
-                formControlName="repeatPassword"
-                type="password"
-                autocomplete="new-password"
-                required
-            /></label>
-            <p *ngIf="userForm.hasError('passwordsDoNotMatch')" class="field-error">Passwords must match.</p>
-          </div>
-          <label class="check-option"
-            ><input type="checkbox" formControlName="passwordNeverExpires" /><span
-              >Exclude from periodic password expiry<small
-                >This does not bypass the first-login password change for emailed credentials.</small
-              ></span
-            ></label
-          >
-        </div>
-      </section>
-      <section class="bc-panel">
-        <header class="bc-panel-heading">
-          <h2>Access roles</h2>
-          <p>Select at least one role. Only grant the access this user needs.</p>
-        </header>
-        <div class="role-options">
-          <label class="check-option" *ngFor="let role of rolesData"
-            ><input
-              type="checkbox"
-              [checked]="userForm.value.roles.includes(role.id)"
-              (change)="toggleRole(role.id, $event.target.checked)"
-            /><span
-              >{{ role.name }}<small>{{ role.description }}</small></span
-            ></label
-          >
-        </div>
-      </section>
-    </fieldset>
-    <footer class="user-footer">
-      <a class="bc-button bc-button-secondary" [routerLink]="['../']"
-        ><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</a
-      ><button type="submit" class="bc-button bc-button-primary" [disabled]="userForm.invalid || pending || !!notice">
-        <mifosx-bancro-icon icon="user-plus"></mifosx-bancro-icon>{{ pending ? 'Creating…' : 'Create user' }}
-      </button>
-    </footer>
-  </form>
-</section>
-<ng-template #templateUserFormRef let-popover="popover"
-  ><h2>Create a user</h2>
-  <p>Complete the details and choose the user's roles.</p>
-  <button class="bc-button bc-button-secondary" (click)="popover.close()">
-    <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Close
-  </button></ng-template
->
+      >
+    </header>
+    @if (userForm) {
+      <form [formGroup]="userForm" (ngSubmit)="submit()" #userFormRef>
+        @if (error) {
+          <p class="bc-alert" role="alert">{{ error }}</p>
+        }
+        @if (notice) {
+          <p class="welcome-note" role="status">{{ notice }}</p>
+        }
+        <fieldset [disabled]="pending || !!notice">
+          <section class="bc-panel">
+            <header class="bc-panel-heading">
+              <h2>User details</h2>
+              <p>Required fields are marked with an asterisk.</p>
+            </header>
+            <div class="user-fields">
+              <label class="bc-field"
+                >Username *<input formControlName="username" required autocomplete="off" maxlength="100"
+              /></label>
+              <label class="bc-field"
+                >Email {{ userForm.value.sendPasswordToEmail ? '*' : '(optional)'
+                }}<input formControlName="email" type="email" autocomplete="off" maxlength="100" />@if (userForm.get('email').touched && userForm.get('email').invalid) {
+                <small
+                  class="field-error"
+                  >Enter a valid email address for the welcome message.</small
+                  >
+                  }</label
+                  >
+                  <label class="bc-field">First name *<input formControlName="firstname" required maxlength="100" /></label>
+                  <label class="bc-field">Last name *<input formControlName="lastname" required maxlength="100" /></label>
+                  <label class="bc-field"
+                    >Office *<select formControlName="officeId" required>
+                    <option value="" disabled>Choose an office</option>
+                    @for (office of officesData; track office) {
+                      <option [ngValue]="office.id">{{ office.name }}</option>
+                    }
+                  </select></label
+                  >
+                  <label class="bc-field"
+                    >Staff member (optional)<select formControlName="staffId">
+                    <option value="">Not linked</option>
+                    @for (staff of staffData; track staff) {
+                      <option [ngValue]="staff.id">{{ staff.displayName }}</option>
+                    }
+                  </select></label
+                  >
+                </div>
+              </section>
+              <section class="bc-panel">
+                <header class="bc-panel-heading">
+                  <h2>Welcome email &amp; password</h2>
+                  <p>Give the user a clear first step into Bancro.</p>
+                </header>
+                <div class="user-section">
+                  <label class="check-option"
+                    ><input type="checkbox" formControlName="sendPasswordToEmail" /><span
+                    ><strong>Email sign-in details</strong
+                    ><small
+                    >Send the username and a generated temporary password using the Bancro user welcome template.</small
+                    ></span
+                    ></label
+                    >
+                    @if (userForm.value.sendPasswordToEmail) {
+                      <div class="welcome-note">
+                        <mifosx-bancro-icon icon="envelope"></mifosx-bancro-icon>
+                        <div>
+                          The user must change their temporary password on first login. SMTP must be configured before sending.
+                          <p>
+                            <a routerLink="/templates">Manage welcome template</a> ·
+                            <a routerLink="/system/external-services/email">Email settings</a>
+                          </p>
+                        </div>
+                      </div>
+                    }
+                    @if (!userForm.value.sendPasswordToEmail) {
+                      <div class="user-fields password-fields">
+                        <label class="bc-field"
+                          >Password *<input
+                          formControlName="password"
+                          type="password"
+                          autocomplete="new-password"
+                          required /></label
+                          ><label class="bc-field"
+                          >Repeat password *<input
+                          formControlName="repeatPassword"
+                          type="password"
+                          autocomplete="new-password"
+                          required
+                        /></label>
+                        @if (userForm.hasError('passwordsDoNotMatch')) {
+                          <p class="field-error">Passwords must match.</p>
+                        }
+                      </div>
+                    }
+                    <label class="check-option"
+                      ><input type="checkbox" formControlName="passwordNeverExpires" /><span
+                      >Exclude from periodic password expiry<small
+                      >This does not bypass the first-login password change for emailed credentials.</small
+                      ></span
+                      ></label
+                      >
+                    </div>
+                  </section>
+                  <section class="bc-panel">
+                    <header class="bc-panel-heading">
+                      <h2>Access roles</h2>
+                      <p>Select at least one role. Only grant the access this user needs.</p>
+                    </header>
+                    <div class="role-options">
+                      @for (role of rolesData; track role) {
+                        <label class="check-option"
+                          ><input
+                          type="checkbox"
+                          [checked]="userForm.value.roles.includes(role.id)"
+                          (change)="toggleRole(role.id, $event.target.checked)"
+                          /><span
+                          >{{ role.name }}<small>{{ role.description }}</small></span
+                          ></label
+                          >
+                        }
+                      </div>
+                    </section>
+                  </fieldset>
+                  <footer class="user-footer">
+                    <a class="bc-button bc-button-secondary" [routerLink]="['../']"
+                      ><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</a
+                      ><button type="submit" class="bc-button bc-button-primary" [disabled]="userForm.invalid || pending || !!notice">
+                      <mifosx-bancro-icon icon="user-plus"></mifosx-bancro-icon>{{ pending ? 'Creating…' : 'Create user' }}
+                    </button>
+                  </footer>
+                </form>
+              }
+            </section>
+            <ng-template #templateUserFormRef let-popover="popover"
+              ><h2>Create a user</h2>
+              <p>Complete the details and choose the user's roles.</p>
+              <button class="bc-button bc-button-secondary" (click)="popover.close()">
+                <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Close
+              </button></ng-template
+              >

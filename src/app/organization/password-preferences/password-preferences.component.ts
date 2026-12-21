@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
@@ -8,6 +8,8 @@ import { PasswordPolicyDirective } from './password-policy.directive';
   selector: 'mifosx-password-preferences',
   templateUrl: './password-policy.html',
   styleUrls: ['./_password-policy.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class PasswordPreferencesComponent extends PasswordPolicyDirective {
   constructor(

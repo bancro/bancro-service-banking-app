@@ -9,66 +9,86 @@
       <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
     </button>
   </header>
-  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
-  <p class="configuration-notice" role="status" *ngIf="notice">{{ notice }}</p>
-  <p class="configuration-notice" role="status" *ngIf="loading">Loading confirmed processing dates…</p>
-  <p class="configuration-notice" *ngIf="!loading && !error && !isBusinessDateEnabled">
-    Business date processing is disabled. Review <strong>{{ configurationName }}</strong> in Global Configurations.
-  </p>
-  <form [formGroup]="businessDateForm" (ngSubmit)="submit()" *ngIf="isBusinessDateEnabled">
-    <div class="business-date-grid">
-      <section class="bc-panel" *ngFor="let date of dates">
-        <header class="bc-panel-heading">
-          <div>
-            <h2>{{ date.label }}</h2>
-            <p>{{ date.description }}</p>
-          </div>
-        </header>
-        <div class="date-content" *ngIf="editing !== date.key">
-          <p class="confirmed-date">
-            <mifosx-bancro-icon icon="calendar"></mifosx-bancro-icon>{{ confirmedDates[date.key] || 'Not set' }}
-          </p>
-          <span class="date-format">Year · month · day</span>
-        </div>
-        <fieldset class="date-content" *ngIf="editing === date.key" [disabled]="pending">
-          <label class="bc-field" [for]="date.key"
-            ><span>{{ date.label }}</span
-            ><input [id]="date.key" type="date" min="2000-01-01" max="2100-01-01" [formControlName]="date.key" /><small
-              class="field-error"
-              *ngIf="businessDateForm.get(date.key).touched && businessDateForm.get(date.key).invalid"
-              >Enter a valid date between 2000-01-01 and 2100-01-01.</small
-            ></label
-          >
-        </fieldset>
-        <footer class="configuration-footer">
-          <button
-            type="button"
-            class="bc-button bc-button-secondary"
-            *ngIf="canUpdate && editing !== date.key"
-            [disabled]="pending || loading || !!error || !!editing"
-            (click)="edit(date.key)"
-          >
-            <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>{{ confirmedDates[date.key] ? 'Edit' : 'Set' }} {{ date.label.toLowerCase() }}
-          </button>
-          <ng-container *ngIf="editing === date.key"
-            ><button type="button" class="bc-button bc-button-secondary" (click)="cancel()" [disabled]="pending">
-              <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
-            ><button
-              type="submit"
-              class="bc-button bc-button-primary"
+  @if (error) {
+    <p class="bc-alert" role="alert">{{ error }}</p>
+  }
+  @if (notice) {
+    <p class="configuration-notice" role="status">{{ notice }}</p>
+  }
+  @if (loading) {
+    <p class="configuration-notice" role="status">Loading confirmed processing dates…</p>
+  }
+  @if (!loading && !error && !isBusinessDateEnabled) {
+    <p class="configuration-notice">
+      Business date processing is disabled. Review <strong>{{ configurationName }}</strong> in Global Configurations.
+    </p>
+  }
+  @if (isBusinessDateEnabled) {
+    <form [formGroup]="businessDateForm" (ngSubmit)="submit()">
+      <div class="business-date-grid">
+        @for (date of dates; track date) {
+          <section class="bc-panel">
+            <header class="bc-panel-heading">
+              <div>
+                <h2>{{ date.label }}</h2>
+                <p>{{ date.description }}</p>
+              </div>
+            </header>
+            @if (editing !== date.key) {
+              <div class="date-content">
+                <p class="confirmed-date">
+                  <mifosx-bancro-icon icon="calendar"></mifosx-bancro-icon>{{ confirmedDates[date.key] || 'Not set' }}
+                </p>
+                <span class="date-format">Year · month · day</span>
+              </div>
+            }
+            @if (editing === date.key) {
+              <fieldset class="date-content" [disabled]="pending">
+                <label class="bc-field" [for]="date.key"
+                  ><span>{{ date.label }}</span
+                  ><input [id]="date.key" type="date" min="2000-01-01" max="2100-01-01" [formControlName]="date.key" />@if (businessDateForm.get(date.key).touched && businessDateForm.get(date.key).invalid) {
+                  <small
+                    class="field-error"
+                    >Enter a valid date between 2000-01-01 and 2100-01-01.</small
+                    >
+                    }</label
+                    >
+                  </fieldset>
+                }
+                <footer class="configuration-footer">
+                  @if (canUpdate && editing !== date.key) {
+                    <button
+                      type="button"
+                      class="bc-button bc-button-secondary"
+                      [disabled]="pending || loading || !!error || !!editing"
+                      (click)="edit(date.key)"
+                      >
+                      <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>{{ confirmedDates[date.key] ? 'Edit' : 'Set' }} {{ date.label.toLowerCase() }}
+                    </button>
+                  }
+                  @if (editing === date.key) {
+                    <button type="button" class="bc-button bc-button-secondary" (click)="cancel()" [disabled]="pending">
+                      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+                      ><button
+                      type="submit"
+                      class="bc-button bc-button-primary"
               [disabled]="
                 pending ||
                 loading ||
                 businessDateForm.get(date.key).invalid ||
                 businessDateForm.get(date.key).value === confirmedDates[date.key]
               "
-            >
-              <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Confirming…' : 'Review change' }}
-            </button></ng-container
-          >
-          <span class="date-format" *ngIf="!canUpdate">View only</span>
-        </footer>
-      </section>
-    </div>
-  </form>
-</section>
+                      >
+                      <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Confirming…' : 'Review change' }}
+                    </button>
+                  }
+                  @if (!canUpdate) {
+                    <span class="date-format">View only</span>
+                  }
+                </footer>
+              </section>
+            }
+          </div>
+        </form>
+      }
+    </section>

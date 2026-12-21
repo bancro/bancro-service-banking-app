@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 
 /** Custom Models */
@@ -17,10 +17,11 @@ import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.co
 @Component({
   selector: 'mifosx-client-address-step',
   templateUrl: './client-address-step.component.html',
-  styleUrls: ['./client-address-step.component.scss']
+  styleUrls: ['./client-address-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ClientAddressStepComponent {
-
   /** Client Address Field Config */
   @Input() clientAddressFieldConfig: any;
   /** Client Template */
@@ -42,7 +43,7 @@ export class ClientAddressStepComponent {
   addAddress() {
     const data = {
       title: 'Add Client Address',
-      formfields: this.getAddressFormFields()
+      formfields: this.getAddressFormFields(),
     };
     const addAddressDialogRef = this.dialog.open(FormDialogComponent, { data, width: '50rem' });
     addAddressDialogRef.afterClosed().subscribe((response: any) => {
@@ -68,7 +69,7 @@ export class ClientAddressStepComponent {
     const data = {
       title: 'Edit Client Address',
       formfields: this.getAddressFormFields(address),
-      layout: { addButtonText: 'Edit' }
+      layout: { addButtonText: 'Edit' },
     };
     const editAddressDialogRef = this.dialog.open(FormDialogComponent, { data, width: '50rem' });
     editAddressDialogRef.afterClosed().subscribe((response: any) => {
@@ -91,7 +92,7 @@ export class ClientAddressStepComponent {
    */
   deleteAddress(address: any, index: number) {
     const deleteAddressDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `address type : ${address.addressType} ${index}` }
+      data: { deleteContext: `address type : ${address.addressType} ${index}` },
     });
     deleteAddressDialogRef.afterClosed().subscribe((response: any) => {
       if (response.delete) {
@@ -113,7 +114,7 @@ export class ClientAddressStepComponent {
    * @param {any} address Address
    */
   isFieldEnabled(fieldName: any) {
-    return (this.clientAddressFieldConfig.find((fieldObj: any) => fieldObj.field === fieldName))?.isEnabled;
+    return this.clientAddressFieldConfig.find((fieldObj: any) => fieldObj.field === fieldName)?.isEnabled;
   }
 
   /**
@@ -122,7 +123,7 @@ export class ClientAddressStepComponent {
    * @param {any} address Address
    */
   getSelectedValue(fieldName: any, fieldId: any) {
-    return (this.clientTemplate.address[0][fieldName].find((fieldObj: any) => fieldObj.id === fieldId));
+    return this.clientTemplate.address[0][fieldName].find((fieldObj: any) => fieldObj.id === fieldId);
   }
 
   /**
@@ -131,86 +132,130 @@ export class ClientAddressStepComponent {
    */
   getAddressFormFields(address?: any) {
     let formfields: FormfieldBase[] = [];
-    formfields.push(this.isFieldEnabled('addressType') ? new SelectBase({
-      controlName: 'addressTypeId',
-      label: 'Address Type',
-      value: address ? address.addressTypeId : '',
-      options: { label: 'name', value: 'id', data: this.clientTemplate.address[0].addressTypeIdOptions },
-      order: 1,
-      required: true
-    }) : null);
-    formfields.push(this.isFieldEnabled('street') ? new InputBase({
-      controlName: 'street',
-      label: 'Street',
-      value: address ? address.street : '',
-      type: 'text',
-      required: true,
-      order: 2
-    }) : null);
-    formfields.push(this.isFieldEnabled('addressLine1') ? new InputBase({
-      controlName: 'addressLine1',
-      label: 'Address Line 1',
-      value: address ? address.addressLine1 : '',
-      type: 'text',
-      order: 3
-    }) : null);
-    formfields.push(this.isFieldEnabled('addressLine2') ? new InputBase({
-      controlName: 'addressLine2',
-      label: 'Address Line 2',
-      value: address ? address.addressLine2 : '',
-      type: 'text',
-      order: 4
-    }) : null);
-    formfields.push(this.isFieldEnabled('addressLine3') ? new InputBase({
-      controlName: 'addressLine3',
-      label: 'Address Line 3',
-      value: address ? address.addressLine3 : '',
-      type: 'text',
-      order: 5
-    }) : null);
-    formfields.push(this.isFieldEnabled('townVillage') ? new InputBase({
-      controlName: 'townVillage',
-      label: 'Town / Village',
-      value: address ? address.townVillage : '',
-      type: 'text',
-      order: 6
-    }) : null);
-    formfields.push(this.isFieldEnabled('city') ? new InputBase({
-      controlName: 'city',
-      label: 'City',
-      value: address ? address.city : '',
-      type: 'text',
-      order: 7
-    }) : null);
-    formfields.push(this.isFieldEnabled('stateProvinceId') ? new SelectBase({
-      controlName: 'stateProvinceId',
-      label: 'State / Province',
-      value: address ? address.stateProvinceId : '',
-      options: { label: 'name', value: 'id', data: this.clientTemplate.address[0].stateProvinceIdOptions },
-      order: 8
-    }) : null);
-    formfields.push(this.isFieldEnabled('countyDistrict') ? new InputBase({
-      controlName: 'countryDistrict',
-      label: 'Country District',
-      value: address ? address.countyDistrict : '',
-      type: 'text',
-      order: 11
-    }) : null);
-    formfields.push(this.isFieldEnabled('countryId') ? new SelectBase({
-      controlName: 'countryId',
-      label: 'Country',
-      value: address ? address.countryId : '',
-      options: { label: 'name', value: 'id', data: this.clientTemplate.address[0].countryIdOptions },
-      order: 10
-    }) : null);
-    formfields.push(this.isFieldEnabled('postalCode') ? new InputBase({
-      controlName: 'postalCode',
-      label: 'Postal Code',
-      value: address ? address.postalCode : '',
-      type: 'text',
-      order: 11
-    }) : null);
-    formfields = formfields.filter(field => field !== null);
+    formfields.push(
+      this.isFieldEnabled('addressType')
+        ? new SelectBase({
+            controlName: 'addressTypeId',
+            label: 'Address Type',
+            value: address ? address.addressTypeId : '',
+            options: { label: 'name', value: 'id', data: this.clientTemplate.address[0].addressTypeIdOptions },
+            order: 1,
+            required: true,
+          })
+        : null,
+    );
+    formfields.push(
+      this.isFieldEnabled('street')
+        ? new InputBase({
+            controlName: 'street',
+            label: 'Street',
+            value: address ? address.street : '',
+            type: 'text',
+            required: true,
+            order: 2,
+          })
+        : null,
+    );
+    formfields.push(
+      this.isFieldEnabled('addressLine1')
+        ? new InputBase({
+            controlName: 'addressLine1',
+            label: 'Address Line 1',
+            value: address ? address.addressLine1 : '',
+            type: 'text',
+            order: 3,
+          })
+        : null,
+    );
+    formfields.push(
+      this.isFieldEnabled('addressLine2')
+        ? new InputBase({
+            controlName: 'addressLine2',
+            label: 'Address Line 2',
+            value: address ? address.addressLine2 : '',
+            type: 'text',
+            order: 4,
+          })
+        : null,
+    );
+    formfields.push(
+      this.isFieldEnabled('addressLine3')
+        ? new InputBase({
+            controlName: 'addressLine3',
+            label: 'Address Line 3',
+            value: address ? address.addressLine3 : '',
+            type: 'text',
+            order: 5,
+          })
+        : null,
+    );
+    formfields.push(
+      this.isFieldEnabled('townVillage')
+        ? new InputBase({
+            controlName: 'townVillage',
+            label: 'Town / Village',
+            value: address ? address.townVillage : '',
+            type: 'text',
+            order: 6,
+          })
+        : null,
+    );
+    formfields.push(
+      this.isFieldEnabled('city')
+        ? new InputBase({
+            controlName: 'city',
+            label: 'City',
+            value: address ? address.city : '',
+            type: 'text',
+            order: 7,
+          })
+        : null,
+    );
+    formfields.push(
+      this.isFieldEnabled('stateProvinceId')
+        ? new SelectBase({
+            controlName: 'stateProvinceId',
+            label: 'State / Province',
+            value: address ? address.stateProvinceId : '',
+            options: { label: 'name', value: 'id', data: this.clientTemplate.address[0].stateProvinceIdOptions },
+            order: 8,
+          })
+        : null,
+    );
+    formfields.push(
+      this.isFieldEnabled('countyDistrict')
+        ? new InputBase({
+            controlName: 'countryDistrict',
+            label: 'Country District',
+            value: address ? address.countyDistrict : '',
+            type: 'text',
+            order: 11,
+          })
+        : null,
+    );
+    formfields.push(
+      this.isFieldEnabled('countryId')
+        ? new SelectBase({
+            controlName: 'countryId',
+            label: 'Country',
+            value: address ? address.countryId : '',
+            options: { label: 'name', value: 'id', data: this.clientTemplate.address[0].countryIdOptions },
+            order: 10,
+          })
+        : null,
+    );
+    formfields.push(
+      this.isFieldEnabled('postalCode')
+        ? new InputBase({
+            controlName: 'postalCode',
+            label: 'Postal Code',
+            value: address ? address.postalCode : '',
+            type: 'text',
+            order: 11,
+          })
+        : null,
+    );
+    formfields = formfields.filter((field) => field !== null);
     return formfields;
   }
 
@@ -220,5 +265,4 @@ export class ClientAddressStepComponent {
   get address() {
     return { address: this.clientAddressData ? this.clientAddressData : [] };
   }
-
 }

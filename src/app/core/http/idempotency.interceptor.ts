@@ -6,7 +6,7 @@ import {
   HttpHandler,
   HttpInterceptor,
   HttpRequest,
-  HttpResponse
+  HttpResponse,
 } from '@angular/common/http';
 
 /** rxjs Imports */
@@ -23,7 +23,6 @@ import { catchError, finalize, shareReplay, tap } from 'rxjs/operators';
  */
 @Injectable()
 export class IdempotencyInterceptor implements HttpInterceptor {
-
   private readonly inFlight = new Map<string, Observable<HttpEvent<any>>>();
   private readonly retryKeys = new Map<string, string>();
 
@@ -40,9 +39,11 @@ export class IdempotencyInterceptor implements HttpInterceptor {
 
     const suppliedKey = request.headers.get('Idempotency-Key');
     const idempotencyKey = suppliedKey || this.retryKeys.get(fingerprint) || this.createKey();
-    const protectedRequest = suppliedKey ? request : request.clone({
-      setHeaders: { 'Idempotency-Key': idempotencyKey }
-    });
+    const protectedRequest = suppliedKey
+      ? request
+      : request.clone({
+          setHeaders: { 'Idempotency-Key': idempotencyKey },
+        });
 
     const sharedRequest = next.handle(protectedRequest).pipe(
       tap((event: HttpEvent<any>) => {
@@ -59,7 +60,7 @@ export class IdempotencyInterceptor implements HttpInterceptor {
         return throwError(error);
       }),
       finalize(() => this.inFlight.delete(fingerprint)),
-      shareReplay(1)
+      shareReplay(1),
     );
 
     this.inFlight.set(fingerprint, sharedRequest);
@@ -103,10 +104,13 @@ export class IdempotencyInterceptor implements HttpInterceptor {
       return value.toISOString();
     }
     if (Array.isArray(value)) {
-      return `[${value.map(item => this.stableSerialize(item)).join(',')}]`;
+      return `[${value.map((item) => this.stableSerialize(item)).join(',')}]`;
     }
     if (typeof value === 'object') {
-      return `{${Object.keys(value).sort().map(key => `${key}:${this.stableSerialize(value[key])}`).join(',')}}`;
+      return `{${Object.keys(value)
+        .sort()
+        .map((key) => `${key}:${this.stableSerialize(value[key])}`)
+        .join(',')}}`;
     }
     return JSON.stringify(value);
   }

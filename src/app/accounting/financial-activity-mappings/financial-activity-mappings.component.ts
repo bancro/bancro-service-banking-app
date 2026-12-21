@@ -1,4 +1,12 @@
-import { Component, OnDestroy, AfterViewInit, ViewChild, ElementRef, TemplateRef } from '@angular/core';
+import {
+  Component,
+  OnDestroy,
+  AfterViewInit,
+  ViewChild,
+  ElementRef,
+  TemplateRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -8,6 +16,8 @@ import { PopoverService } from '../../configuration-wizard/popover/popover.servi
   selector: 'mifosx-financial-activity-mappings',
   templateUrl: './financial-activity-mappings.component.html',
   styleUrls: ['./financial-activity-mappings.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FinancialActivityMappingsComponent implements OnDestroy, AfterViewInit {
   rows: any[] = [];

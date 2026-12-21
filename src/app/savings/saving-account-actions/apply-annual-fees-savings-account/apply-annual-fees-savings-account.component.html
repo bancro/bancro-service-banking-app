@@ -1,6 +1,6 @@
 <div class="container  bc-transaction-action">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
     <header class="bc-action-heading"><span class="bc-action-icon"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon></span><div><p class="eyebrow">SAVINGS / ACCOUNT ACTIONS</p><h2>Apply annual fees</h2><p>Review the details before confirming. Required fields are marked with an asterisk.</p></div></header>
 
 
@@ -10,22 +10,22 @@
 
         <div fxLayout="column">
 
-           <mat-form-field appearance="outline"  (click)="dueDatePicker.open()">
+          <mat-form-field appearance="outline"  (click)="dueDatePicker.open()">
             <mat-label>Annual Fees Transaction Date</mat-label>
             <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="dueDatePicker" required formControlName="dueDate">
             <mat-datepicker-toggle matSuffix [for]="dueDatePicker"></mat-datepicker-toggle>
             <mat-datepicker #dueDatePicker></mat-datepicker>
-            <mat-error *ngIf="applyAnnualFeesForm.controls.dueDate.hasError('required')">
-              Due Date is <strong>required</strong>
-            </mat-error>
+            @if (applyAnnualFeesForm.controls.dueDate.hasError('required')) {<mat-error>
+                Due Date is <strong>required</strong>
+              </mat-error>}
           </mat-form-field>
 
-           <mat-form-field appearance="outline" >
+          <mat-form-field appearance="outline" >
             <mat-label>Amount</mat-label>
             <input mifosxAmount type="number" formControlName="amount" required matInput />
-            <mat-error *ngIf="applyAnnualFeesForm.controls.amount.hasError('required')">
-              Amount is <strong>required</strong>
-            </mat-error>
+            @if (applyAnnualFeesForm.controls.amount.hasError('required')) {<mat-error>
+                Amount is <strong>required</strong>
+              </mat-error>}
           </mat-form-field>
 
         </div>

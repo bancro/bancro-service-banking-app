@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AbstractControl, UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { Subject, Subscription } from 'rxjs';
@@ -10,6 +10,8 @@ import { readSmtpConfiguration } from '../smtp-configuration';
   selector: 'mifosx-edit-email',
   templateUrl: './edit-email.component.html',
   styleUrls: ['./edit-email.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EditEmailComponent implements OnInit, OnDestroy {
   emailConfigurationForm: UntypedFormGroup;

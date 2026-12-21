@@ -23,11 +23,15 @@ mifosx-shell {
     min-width: 0;
   }
 
-  .mat-form-field {
+  .mat-mdc-form-field {
     min-width: 0;
     box-sizing: border-box;
   }
 
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer
+   * apply for the MDC version.
+   */
   .mat-form-field-wrapper,
   .mat-form-field-flex,
   .mat-form-field-infix,
@@ -37,6 +41,10 @@ mifosx-shell {
     box-sizing: border-box;
   }
 
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer
+   * apply for the MDC version.
+   */
   .mat-form-field-wrapper,
   .mat-form-field-flex,
   .mat-select,
@@ -45,12 +53,17 @@ mifosx-shell {
   }
 
   /* Material defaults the infix to a fixed 180px; allow flex-layout forms to use their column width. */
+
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer
+   * apply for the MDC version.
+   */
   .mat-form-field-infix {
     width: auto;
     max-width: 100%;
   }
 
-  input.mat-input-element,
+  input.mat-mdc-input-element,
   textarea.mat-input-element {
     max-width: 100%;
     box-sizing: border-box;

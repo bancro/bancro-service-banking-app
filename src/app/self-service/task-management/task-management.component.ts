@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Subject, Subscription } from 'rxjs';
@@ -10,6 +10,8 @@ import { BANCRO_INLINE_ERRORS } from 'app/core/http/inline-error-context';
   selector: 'mifosx-task-management',
   templateUrl: './task-management.component.html',
   styleUrls: ['./task-management.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class TaskManagementComponent implements OnInit, OnDestroy {
   @ViewChild('reviewDialog') reviewDialog: TemplateRef<any>;

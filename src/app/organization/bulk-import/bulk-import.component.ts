@@ -1,6 +1,6 @@
 import { BulkImports } from './view-bulk-import/bulk-imports';
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * Bulk Import component.
@@ -8,7 +8,9 @@ import { Component, OnInit } from '@angular/core';
 @Component({
   selector: 'mifosx-bulk-import',
   templateUrl: './bulk-import.component.html',
-  styleUrls: ['./bulk-import.component.scss']
+  styleUrls: ['./bulk-import.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class BulkImportComponent implements OnInit {
   readonly imports = BulkImports;

@@ -13,26 +13,36 @@
     <header class="bc-panel-heading">
       <div><h2>Report dates</h2><p>Account {{ loansAccountId || 'unavailable' }} · Required fields are marked *.</p></div>
     </header>
-    <p class="bc-alert" role="alert" *ngIf="!loansAccountId">The loan account could not be identified. Return to transactions and reopen this report.</p>
+    @if (!loansAccountId) {
+      <p class="bc-alert" role="alert">The loan account could not be identified. Return to transactions and reopen this report.</p>
+    }
     <div class="report-date-fields">
       <label class="bc-field" for="loan-report-from">From date *
         <input id="loan-report-from" type="date" formControlName="fromDate" [min]="minDate" [max]="maxDate" required
           [attr.aria-invalid]="transactionsReportForm.controls.fromDate.touched && (transactionsReportForm.controls.fromDate.invalid || !!transactionsReportForm.errors)">
-        <span class="field-error" *ngIf="transactionsReportForm.controls.fromDate.touched && transactionsReportForm.controls.fromDate.hasError('required')">Choose a start date.</span>
-      </label>
-      <label class="bc-field" for="loan-report-to">To date *
-        <input id="loan-report-to" type="date" formControlName="toDate" [min]="minDate" [max]="maxDate" required
-          [attr.aria-invalid]="transactionsReportForm.controls.toDate.touched && (transactionsReportForm.controls.toDate.invalid || !!transactionsReportForm.errors)">
-        <span class="field-error" *ngIf="transactionsReportForm.controls.toDate.touched && transactionsReportForm.controls.toDate.hasError('required')">Choose an end date.</span>
-      </label>
-    </div>
-    <p class="bc-alert" role="alert" *ngIf="dateRangeError">{{ dateRangeError }}</p>
-    <footer class="report-filter-actions">
-      <p>Dates filter transaction activity. The full repayment schedule is included in the table and exports.</p>
-      <button type="submit" class="bc-button bc-button-primary" [disabled]="transactionsReportForm.invalid || !loansAccountId">
-        <mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon>View report
-      </button>
-    </footer>
-  </form>
-  <mifosx-bancro-report-table *ngIf="dataObject" [dataObject]="dataObject"></mifosx-bancro-report-table>
-</section>
+          @if (transactionsReportForm.controls.fromDate.touched && transactionsReportForm.controls.fromDate.hasError('required')) {
+            <span class="field-error">Choose a start date.</span>
+          }
+        </label>
+        <label class="bc-field" for="loan-report-to">To date *
+          <input id="loan-report-to" type="date" formControlName="toDate" [min]="minDate" [max]="maxDate" required
+            [attr.aria-invalid]="transactionsReportForm.controls.toDate.touched && (transactionsReportForm.controls.toDate.invalid || !!transactionsReportForm.errors)">
+            @if (transactionsReportForm.controls.toDate.touched && transactionsReportForm.controls.toDate.hasError('required')) {
+              <span class="field-error">Choose an end date.</span>
+            }
+          </label>
+        </div>
+        @if (dateRangeError) {
+          <p class="bc-alert" role="alert">{{ dateRangeError }}</p>
+        }
+        <footer class="report-filter-actions">
+          <p>Dates filter transaction activity. The full repayment schedule is included in the table and exports.</p>
+          <button type="submit" class="bc-button bc-button-primary" [disabled]="transactionsReportForm.invalid || !loansAccountId">
+            <mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon>View report
+          </button>
+        </footer>
+      </form>
+      @if (dataObject) {
+        <mifosx-bancro-report-table [dataObject]="dataObject"></mifosx-bancro-report-table>
+      }
+    </section>

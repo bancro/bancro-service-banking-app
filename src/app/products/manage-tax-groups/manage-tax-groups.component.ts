@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
@@ -15,6 +15,8 @@ import { of } from 'rxjs';
   selector: 'mifosx-manage-tax-groups',
   templateUrl: './manage-tax-groups.component.html',
   styleUrls: ['./manage-tax-groups.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ManageTaxGroupsComponent implements OnInit {
   /** Tax Groups data. */

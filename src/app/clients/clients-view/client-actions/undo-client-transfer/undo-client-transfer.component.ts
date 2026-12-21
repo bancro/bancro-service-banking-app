@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -15,10 +15,11 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-undo-client-transfer',
   templateUrl: './undo-client-transfer.component.html',
-  styleUrls: ['./undo-client-transfer.component.scss']
+  styleUrls: ['./undo-client-transfer.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class UndoClientTransferComponent implements OnInit {
-
   /** Undo Client Transfer form. */
   undoClientTransferForm: UntypedFormGroup;
   /** Client Id */
@@ -34,13 +35,15 @@ export class UndoClientTransferComponent implements OnInit {
    * @param {ActivatedRoute} route Activated Route
    * @param {Router} router Router
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private clientsService: ClientsService,
-              private settingsService: SettingsService,
-              private dateUtils: Dates,
-              private route: ActivatedRoute,
-              private router: Router,
-              private snackBar: MatSnackBar) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private clientsService: ClientsService,
+    private settingsService: SettingsService,
+    private dateUtils: Dates,
+    private route: ActivatedRoute,
+    private router: Router,
+    private snackBar: MatSnackBar,
+  ) {
     this.route.data.subscribe((data: { clientActionData: any }) => {
       this.transferDate = data.clientActionData;
     });
@@ -59,8 +62,8 @@ export class UndoClientTransferComponent implements OnInit {
    */
   createUndoClientTransferForm() {
     this.undoClientTransferForm = this.formBuilder.group({
-      'transferDate': {value: new Date(this.transferDate), disabled: true},
-      'note': ['']
+      transferDate: { value: new Date(this.transferDate), disabled: true },
+      note: [''],
     });
   }
 
@@ -69,21 +72,29 @@ export class UndoClientTransferComponent implements OnInit {
    * if successful redirects to the client.
    */
   submit() {
-    if (this.submitting || this.undoClientTransferForm.invalid) { return; }
+    if (this.submitting || this.undoClientTransferForm.invalid) {
+      return;
+    }
     this.submitting = true;
     this.actionError = '';
     const data = { note: this.undoClientTransferForm.get('note').value || '' };
     this.clientsService.executeClientCommand(this.clientId, 'withdrawTransfer', data).subscribe({
       next: (result: any) => {
         this.submitting = false;
-        this.snackBar.open(result?.resourceId && !result?.rollbackTransaction ? 'Undo client transfer completed.' : 'Undo client transfer submitted for approval.', 'Close', { duration: 5000 });
+        this.snackBar.open(
+          result?.resourceId && !result?.rollbackTransaction
+            ? 'Undo client transfer completed.'
+            : 'Undo client transfer submitted for approval.',
+          'Close',
+          { duration: 5000 },
+        );
         this.router.navigate(['../../'], { relativeTo: this.route });
       },
       error: () => {
         this.submitting = false;
-        this.actionError = 'Undo client transfer: the request could not be completed. Check that the customer transfer is still pending and your role can perform this action. Your note has been retained.';
-      }
+        this.actionError =
+          'Undo client transfer: the request could not be completed. Check that the customer transfer is still pending and your role can perform this action. Your note has been retained.';
+      },
     });
   }
-
 }

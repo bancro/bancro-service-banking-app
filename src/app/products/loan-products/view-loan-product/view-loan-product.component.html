@@ -1,22 +1,24 @@
 <div class="product-workspace">
-  <nav *ngIf="!editing" class="product-tabs" aria-label="Loan product sections">
-    <a
-      [routerLink]="['./general']"
-      routerLinkActive="is-active"
-      #general="routerLinkActive"
-      [attr.aria-current]="general.isActive ? 'page' : null"
-      ><mifosx-bancro-icon icon="cog" aria-hidden="true"></mifosx-bancro-icon><span>General</span></a
-    ><ng-container *ngFor="let loanProductDatatable of loanProductDatatables"
-      ><a
-        [routerLink]="['./datatables', loanProductDatatable.registeredTableName]"
+  @if (!editing) {
+    <nav class="product-tabs" aria-label="Loan product sections">
+      <a
+        [routerLink]="['./general']"
         routerLinkActive="is-active"
-        #datatable="routerLinkActive"
-        [attr.aria-current]="datatable.isActive ? 'page' : null"
-        *mifosxHasPermission="'READ_' + loanProductDatatable.registeredTableName"
-        ><mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon
-        ><span>{{ loanProductDatatable.registeredTableName }}</span></a
-      ></ng-container
-    >
-  </nav>
-  <router-outlet></router-outlet>
-</div>
+        #general="routerLinkActive"
+        [attr.aria-current]="general.isActive ? 'page' : null"
+        ><mifosx-bancro-icon icon="cog" aria-hidden="true"></mifosx-bancro-icon><span>General</span></a
+        >@for (loanProductDatatable of loanProductDatatables; track loanProductDatatable) {
+        <a
+          [routerLink]="['./datatables', loanProductDatatable.registeredTableName]"
+          routerLinkActive="is-active"
+          #datatable="routerLinkActive"
+          [attr.aria-current]="datatable.isActive ? 'page' : null"
+          *mifosxHasPermission="'READ_' + loanProductDatatable.registeredTableName"
+          ><mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon
+          ><span>{{ loanProductDatatable.registeredTableName }}</span></a
+          >
+        }
+      </nav>
+    }
+    <router-outlet></router-outlet>
+  </div>

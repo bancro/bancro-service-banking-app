@@ -55,19 +55,13 @@ import { DatatableTransactionTabComponent } from './savings-account-view/transac
 import { SavingsTransactionGeneralTabComponent } from './savings-account-view/transactions/view-transaction/savings-transaction-general-tab/savings-transaction-general-tab.component';
 import { SavingsTransactionDatatableTabComponent } from './savings-account-view/transactions/view-transaction/savings-transaction-datatable-tab/savings-transaction-datatable-tab.component';
 
-
 /**
  * Savings Module
  *
  * All components related to Savings functions should be declared here.
  */
 @NgModule({
-  imports: [
-    SharedModule,
-    PipesModule,
-    DirectivesModule,
-    SavingsRoutingModule
-  ],
+  imports: [SharedModule, PipesModule, DirectivesModule, SavingsRoutingModule],
   declarations: [
     JointWithdrawalsComponent,
     JointMandateComponent,
@@ -114,8 +108,8 @@ import { SavingsTransactionDatatableTabComponent } from './savings-account-view/
     NotesTabComponent,
     DatatableTransactionTabComponent,
     SavingsTransactionGeneralTabComponent,
-    SavingsTransactionDatatableTabComponent
+    SavingsTransactionDatatableTabComponent,
   ],
-  providers: [ ]
+  providers: [],
 })
 export class SavingsModule {}

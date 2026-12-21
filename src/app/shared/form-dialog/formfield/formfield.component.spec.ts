@@ -61,14 +61,24 @@ describe('FormfieldComponent', () => {
     expect(component.form.valid).toBe(true);
   });
   it('groups popup amounts while preserving the decimal payload and invalid-entry feedback', () => {
-    component.formfield = new FormfieldBase({ controlType: 'input', controlName: 'amount', label: 'Amount', required: true });
+    component.formfield = new FormfieldBase({
+      controlType: 'input',
+      controlName: 'amount',
+      label: 'Amount',
+      required: true,
+    });
     component.form = new UntypedFormGroup({ amount: new UntypedFormControl('', Validators.required) });
     fixture.detectChanges();
     const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
-    input.value = '1234567.50'; input.dispatchEvent(new Event('input')); fixture.detectChanges();
-    expect(input.value).toBe('1,234,567.50'); expect(component.form.value.amount).toBe('1234567.50');
+    input.value = '1234567.50';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(input.value).toBe('1,234,567.50');
+    expect(component.form.value.amount).toBe('1234567.50');
     expect(component.form.valid).toBe(true);
-    input.value = '12.3.4'; input.dispatchEvent(new Event('input')); input.dispatchEvent(new Event('blur'));
+    input.value = '12.3.4';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new Event('blur'));
     fixture.detectChanges();
     expect(component.form.controls.amount.hasError('amountFormat')).toBe(true);
     expect(fixture.nativeElement.textContent).toContain('Enter a valid amount');

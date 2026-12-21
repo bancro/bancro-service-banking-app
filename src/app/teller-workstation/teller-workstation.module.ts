@@ -6,6 +6,6 @@ import { TellerWorkstationComponent } from './teller-workstation.component';
 
 @NgModule({
   imports: [SharedModule, DirectivesModule, TellerWorkstationRoutingModule],
-  declarations: [TellerWorkstationComponent]
+  declarations: [TellerWorkstationComponent],
 })
 export class TellerWorkstationModule {}

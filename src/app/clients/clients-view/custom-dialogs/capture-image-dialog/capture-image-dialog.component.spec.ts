@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CaptureImageDialogComponent } from './capture-image-dialog.component';
 
@@ -8,9 +8,8 @@ describe('CaptureImageDialogComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ CaptureImageDialogComponent ]
-    })
-    .compileComponents();
+      declarations: [CaptureImageDialogComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

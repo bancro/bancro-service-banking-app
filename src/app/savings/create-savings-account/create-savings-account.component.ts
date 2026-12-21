@@ -1,7 +1,7 @@
 import { ApplicationDraftsComponent } from 'app/shared/application-drafts/application-drafts.component';
 import { finalize } from 'rxjs/operators';
 /** Angular Imports */
-import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MatStepper } from '@angular/material/stepper';
 import { firstDraftValue } from 'app/shared/application-drafts/application-draft-forms';
 import { ApplicationDraftScope } from 'app/shared/application-drafts/application-drafts.service';
@@ -24,7 +24,9 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-create-savings-account',
   templateUrl: './create-savings-account.component.html',
-  styleUrls: ['./create-savings-account.component.scss']
+  styleUrls: ['./create-savings-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreateSavingsAccountComponent {
   @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
@@ -55,8 +57,8 @@ export class CreateSavingsAccountComponent {
       charges: this.savingsAccountChargesStep.chargesDataSource,
       collateral: [],
       disbursements: [],
-      datatables: {}
-    }
+      datatables: {},
+    },
   })
   restoreDraft = async (saved: any) => {
     const state = saved.state;
@@ -66,8 +68,8 @@ export class CreateSavingsAccountComponent {
           this.savingsService.getSavingsAccountTemplate(
             String(this.draftScope.entityId),
             state.details.productId,
-            this.draftScope.context === 'group'
-          )
+            this.draftScope.context === 'group',
+          ),
         )
       : null;
     this.savingsAccountDetailsForm.reset({}, { emitEvent: false });
@@ -86,7 +88,7 @@ export class CreateSavingsAccountComponent {
     return {
       workflow: 'savings',
       context: this.savingsAccountTemplate.clientId ? 'client' : 'group',
-      entityId: Number(this.savingsAccountTemplate.clientId || this.savingsAccountTemplate.groupId)
+      entityId: Number(this.savingsAccountTemplate.clientId || this.savingsAccountTemplate.groupId),
     };
   }
 
@@ -104,7 +106,7 @@ export class CreateSavingsAccountComponent {
     private dateUtils: Dates,
     private savingsService: SavingsService,
     private settingsService: SettingsService,
-    private changeDetector: ChangeDetectorRef
+    private changeDetector: ChangeDetectorRef,
   ) {
     this.route.data.subscribe((data: { savingsAccountTemplate: any }) => {
       this.savingsAccountTemplate = data.savingsAccountTemplate;
@@ -139,7 +141,7 @@ export class CreateSavingsAccountComponent {
     return {
       ...this.savingsAccountDetailsStep.savingsAccountDetails,
       ...this.savingsAccountTermsStep.savingsAccountTerms,
-      ...this.savingsAccountChargesStep.savingsAccountCharges
+      ...this.savingsAccountChargesStep.savingsAccountCharges,
     };
   }
   private finishDraftSubmission(response: any, navigate: () => void) {
@@ -147,7 +149,10 @@ export class CreateSavingsAccountComponent {
     const afterCleanup = () =>
       response.resourceId || response.savingsId || response?.data?.resourceId || response?.data?.data?.resourceId
         ? navigate()
-        : this.router.navigate([this.draftScope.context === 'group' ? '/groups' : '/clients', this.draftScope.entityId]);
+        : this.router.navigate([
+            this.draftScope.context === 'group' ? '/groups' : '/clients',
+            this.draftScope.entityId,
+          ]);
     if (this.draftPanel) {
       void this.draftPanel.finishSubmission(afterCleanup);
     } else {
@@ -181,12 +186,12 @@ export class CreateSavingsAccountComponent {
         amount: charge.amount,
         dueDate: charge.dueDate,
         feeOnMonthDay: charge.feeOnMonthDay,
-        feeInterval: charge.feeInterval
+        feeInterval: charge.feeInterval,
       })),
       submittedOnDate: this.dateUtils.formatDate(this.savingsAccount.submittedOnDate, dateFormat),
       dateFormat,
       monthDayFormat,
-      locale
+      locale,
     };
     if (this.savingsAccountTemplate.clientId) {
       savingsAccount.clientId = this.savingsAccountTemplate.clientId;
@@ -199,10 +204,12 @@ export class CreateSavingsAccountComponent {
       .pipe(
         finalize(() => {
           this.isSubmitting = false;
-        })
+        }),
       )
       .subscribe((response: any) => {
-        this.finishDraftSubmission(response, () => this.router.navigate(['../', response.resourceId], { relativeTo: this.route }));
+        this.finishDraftSubmission(response, () =>
+          this.router.navigate(['../', response.resourceId], { relativeTo: this.route }),
+        );
       });
   }
 }

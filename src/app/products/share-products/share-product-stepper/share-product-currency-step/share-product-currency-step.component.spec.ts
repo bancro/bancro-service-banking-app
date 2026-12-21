@@ -6,16 +6,23 @@ describe('ShareProductCurrencyStepComponent', () => {
   let fixture: ComponentFixture<ShareProductCurrencyStepComponent>;
 
   beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({ declarations: [ShareProductCurrencyStepComponent],
-      errorOnUnknownElements: true, errorOnUnknownProperties: true }).compileComponents();
+    TestBed.configureTestingModule({
+      declarations: [ShareProductCurrencyStepComponent],
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
+    }).compileComponents();
   }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ShareProductCurrencyStepComponent);
     component = fixture.componentInstance;
-    component.shareProductsTemplate = { id: 7,
+    component.shareProductsTemplate = {
+      id: 7,
       currency: { code: 'NGN', name: 'Nigerian Naira', decimalPlaces: 2, inMultiplesOf: 1 },
-      currencyOptions: [{ code: 'NGN', name: 'Nigerian Naira' }, { code: 'XOF', name: 'CFA Franc' }]
+      currencyOptions: [
+        { code: 'NGN', name: 'Nigerian Naira' },
+        { code: 'XOF', name: 'CFA Franc' },
+      ],
     };
     fixture.detectChanges();
   });

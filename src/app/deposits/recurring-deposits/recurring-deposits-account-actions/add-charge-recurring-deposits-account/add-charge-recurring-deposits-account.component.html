@@ -1,6 +1,6 @@
 <div class="container bc-transaction-action">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
     <header class="bc-action-heading"><span class="bc-action-icon"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon></span><div><p class="eyebrow">RECURRING DEPOSITS / ACCOUNT ACTIONS</p><h2>Add charge</h2><p>Review the details before confirming. Required fields are marked with an asterisk.</p></div></header>
 
 
@@ -9,87 +9,94 @@
       <mat-card-content>
 
         <div fxLayout="column">
-           <mat-form-field appearance="outline" >
+          <mat-form-field appearance="outline" >
             <mat-label>Charge</mat-label>
             <mat-select required formControlName="chargeId">
-              <mat-option *ngFor="let savingsCharge of savingsChargeOptions" [value]="savingsCharge.id">
-                {{ savingsCharge.name + ' (' + savingsCharge.currency.name + ')' }}
-              </mat-option>
+              @for (savingsCharge of savingsChargeOptions; track savingsCharge) {
+                <mat-option [value]="savingsCharge.id">
+                  {{ savingsCharge.name + ' (' + savingsCharge.currency.name + ')' }}
+                </mat-option>
+              }
             </mat-select>
-            <mat-error *ngIf="recurringDepositsChargeForm.controls.chargeId.hasError('required')">
-              Charge is <strong>required</strong>
-            </mat-error>
+            @if (recurringDepositsChargeForm.controls.chargeId.hasError('required')) {<mat-error>
+                Charge is <strong>required</strong>
+              </mat-error>}
           </mat-form-field>
 
-          <div *ngIf="chargeDetails" fxLayout="column">
+          @if (chargeDetails) {
+            <div fxLayout="column">
+              <mat-form-field appearance="outline" >
+                <mat-label>Amount</mat-label>
+                <input mifosxAmount type="number" required matInput formControlName="amount" />
+                @if (recurringDepositsChargeForm.controls.amount.hasError('required')) {<mat-error>
+                    Amount is <strong>required</strong>
+                  </mat-error>}
+              </mat-form-field>
+              <mat-form-field appearance="outline" >
+                <mat-label>Charge Calculation</mat-label>
+                <mat-select formControlName="chargeCalculationType">
+                  @for (chargeCalculation of chargeDetails.chargeCalculationTypeOptions; track chargeCalculation) {
+                    <mat-option
+                      [value]="chargeCalculation.id">
+                      {{ chargeCalculation.value }}
+                    </mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline" >
+                <mat-label>Charge time type</mat-label>
+                <mat-select formControlName="chargeTimeType">
+                  @for (chargeTime of chargeDetails.chargeTimeTypeOptions; track chargeTime) {
+                    <mat-option [value]="chargeTime.id">
+                      {{ chargeTime.value }}
+                    </mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              @if (recurringDepositsChargeForm.contains('dueDate')) {
+                <mat-form-field appearance="outline"  (click)="dueDatePicker.open()">
+                  <mat-label>Due for collection on</mat-label>
+                  <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="dueDatePicker" required
+                    formControlName="dueDate">
+                    <mat-datepicker-toggle matSuffix [for]="dueDatePicker"></mat-datepicker-toggle>
+                    <mat-datepicker #dueDatePicker></mat-datepicker>
+                    @if (recurringDepositsChargeForm.controls.dueDate.hasError('required')) {<mat-error>
+                        Due for collection on is <strong>required</strong>
+                      </mat-error>}
+                  </mat-form-field>
+                }
+                @if (recurringDepositsChargeForm.contains('feeOnMonthDay')) {
+                  <mat-form-field appearance="outline"  (click)="feeOnMonthDayPicker.open()">
+                    <mat-label>Due On</mat-label>
+                    <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="feeOnMonthDayPicker" required
+                      formControlName="feeOnMonthDay">
+                      <mat-datepicker-toggle matSuffix [for]="feeOnMonthDayPicker"></mat-datepicker-toggle>
+                      <mat-datepicker #feeOnMonthDayPicker></mat-datepicker>
+                      @if (recurringDepositsChargeForm.controls.feeOnMonthDay.hasError('required')) {<mat-error>
+                          Due Date is <strong>required</strong>
+                        </mat-error>}
+                    </mat-form-field>
+                  }
+                  @if (recurringDepositsChargeForm.contains('feeInterval')) {
+                    <mat-form-field appearance="outline" >
+                      <mat-label>Repeats Every</mat-label>
+                      <input matInput formControlName="feeInterval" />
+                    </mat-form-field>
+                  }
+                </div>
+              }
 
-             <mat-form-field appearance="outline" >
-              <mat-label>Amount</mat-label>
-              <input mifosxAmount type="number" required matInput formControlName="amount" />
-              <mat-error *ngIf="recurringDepositsChargeForm.controls.amount.hasError('required')">
-                Amount is <strong>required</strong>
-              </mat-error>
-            </mat-form-field>
+            </div>
 
-             <mat-form-field appearance="outline" >
-              <mat-label>Charge Calculation</mat-label>
-              <mat-select formControlName="chargeCalculationType">
-                <mat-option *ngFor="let chargeCalculation of chargeDetails.chargeCalculationTypeOptions"
-                  [value]="chargeCalculation.id">
-                  {{ chargeCalculation.value }}
-                </mat-option>
-              </mat-select>
-            </mat-form-field>
+            <mat-card-actions fxLayoutGap="5px" fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center">
+              <button type="button" mat-flat-button [routerLink]="['../../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+              <button mat-flat-button color="primary" [disabled]="!recurringDepositsChargeForm.valid"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
+            </mat-card-actions>
 
-             <mat-form-field appearance="outline" >
-              <mat-label>Charge time type</mat-label>
-              <mat-select formControlName="chargeTimeType">
-                <mat-option *ngFor="let chargeTime of chargeDetails.chargeTimeTypeOptions" [value]="chargeTime.id">
-                  {{ chargeTime.value }}
-                </mat-option>
-              </mat-select>
-            </mat-form-field>
+          </mat-card-content>
 
-             <mat-form-field appearance="outline"  *ngIf="recurringDepositsChargeForm.contains('dueDate')" (click)="dueDatePicker.open()">
-              <mat-label>Due for collection on</mat-label>
-              <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="dueDatePicker" required
-                formControlName="dueDate">
-              <mat-datepicker-toggle matSuffix [for]="dueDatePicker"></mat-datepicker-toggle>
-              <mat-datepicker #dueDatePicker></mat-datepicker>
-              <mat-error *ngIf="recurringDepositsChargeForm.controls.dueDate.hasError('required')">
-                Due for collection on is <strong>required</strong>
-              </mat-error>
-            </mat-form-field>
+        </form>
 
-             <mat-form-field appearance="outline"  *ngIf="recurringDepositsChargeForm.contains('feeOnMonthDay')" (click)="feeOnMonthDayPicker.open()">
-              <mat-label>Due On</mat-label>
-              <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="feeOnMonthDayPicker" required
-                formControlName="feeOnMonthDay">
-              <mat-datepicker-toggle matSuffix [for]="feeOnMonthDayPicker"></mat-datepicker-toggle>
-              <mat-datepicker #feeOnMonthDayPicker></mat-datepicker>
-              <mat-error *ngIf="recurringDepositsChargeForm.controls.feeOnMonthDay.hasError('required')">
-                Due Date is <strong>required</strong>
-              </mat-error>
-            </mat-form-field>
+      </mat-card>
 
-             <mat-form-field appearance="outline"  *ngIf="recurringDepositsChargeForm.contains('feeInterval')">
-              <mat-label>Repeats Every</mat-label>
-              <input matInput formControlName="feeInterval" />
-            </mat-form-field>
-
-          </div>
-
-        </div>
-
-        <mat-card-actions fxLayoutGap="5px" fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center">
-          <button type="button" mat-flat-button [routerLink]="['../../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-          <button mat-flat-button color="primary" [disabled]="!recurringDepositsChargeForm.valid"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
-        </mat-card-actions>
-
-      </mat-card-content>
-
-    </form>
-
-  </mat-card>
-
-</div>
+    </div>

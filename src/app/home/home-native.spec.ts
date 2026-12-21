@@ -11,13 +11,20 @@ describe('Native Bancro home workspace', () => {
     TestBed.configureTestingModule({
       imports: [HomeModule],
       providers: [
-        { provide: AuthenticationService, useValue: { getCredentials: () => ({
-          username: 'test-user', officeName: 'Head Office', permissions: ['ALL_FUNCTIONS']
-        }) } },
-        { provide: ConfigurationWizardService, useValue: { showHome: false, showHomeSearchActivity: false } }
+        {
+          provide: AuthenticationService,
+          useValue: {
+            getCredentials: () => ({
+              username: 'test-user',
+              officeName: 'Head Office',
+              permissions: ['ALL_FUNCTIONS'],
+            }),
+          },
+        },
+        { provide: ConfigurationWizardService, useValue: { showHome: false, showHomeSearchActivity: false } },
       ],
       errorOnUnknownElements: true,
-      errorOnUnknownProperties: true
+      errorOnUnknownProperties: true,
     }).compileComponents();
   }));
 

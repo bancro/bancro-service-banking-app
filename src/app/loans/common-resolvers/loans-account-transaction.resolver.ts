@@ -1,6 +1,6 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,12 +12,11 @@ import { LoansService } from '../loans.service';
  * Loans Account Transaction data resolver.
  */
 @Injectable()
-export class LoansAccountTransactionResolver implements Resolve<Object> {
-
+export class LoansAccountTransactionResolver {
   /**
    * @param {LoansService} LoansService Loans service.
    */
-  constructor(private loansService: LoansService) { }
+  constructor(private loansService: LoansService) {}
 
   /**
    * Returns the Loans Account Transaction data.
@@ -29,5 +28,4 @@ export class LoansAccountTransactionResolver implements Resolve<Object> {
     const transactionId = route.paramMap.get('id');
     return this.loansService.getLoansAccountTransaction(loanId, transactionId);
   }
-
 }

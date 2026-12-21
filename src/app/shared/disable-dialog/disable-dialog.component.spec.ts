@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DisableDialogComponent } from './disable-dialog.component';
 
@@ -8,9 +8,8 @@ describe('DisableDialogComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ DisableDialogComponent ]
-    })
-    .compileComponents();
+      declarations: [DisableDialogComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 /** Custom Services */
@@ -12,10 +12,11 @@ import { AuthenticationService } from '../../../../core/authentication/authentic
 @Component({
   selector: 'mifosx-take-survey',
   templateUrl: './take-survey.component.html',
-  styleUrls: ['./take-survey.component.scss']
+  styleUrls: ['./take-survey.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class TakeSurveyComponent {
-
   /** List of all Survey Data */
   allSurveyData: any;
   /** User Id */
@@ -28,13 +29,13 @@ export class TakeSurveyComponent {
   clientId: any;
   /** Stores the value to send to the API */
   formData: {
-    userId: Number,
-    clientId: Number,
-    surveyId: Number,
-    scorecardValues: { questionId: Number, responseId: Number, value: String }[],
-    surveyName: String,
-    username: String,
-    id: Number
+    userId: Number;
+    clientId: Number;
+    surveyId: Number;
+    scorecardValues: { questionId: Number; responseId: Number; value: String }[];
+    surveyName: String;
+    username: String;
+    id: Number;
   };
 
   /**
@@ -44,10 +45,12 @@ export class TakeSurveyComponent {
    * @param {Router} router Router
    * @param {AuthenticationService} authenticationService AuthenticationService
    */
-  constructor(private route: ActivatedRoute,
-              private clientsService: ClientsService,
-              private router: Router,
-              private authenticationService: AuthenticationService) {
+  constructor(
+    private route: ActivatedRoute,
+    private clientsService: ClientsService,
+    private router: Router,
+    private authenticationService: AuthenticationService,
+  ) {
     this.route.data.subscribe((data: { clientActionData: any }) => {
       this.allSurveyData = data.clientActionData;
       this.clientId = this.route.parent.snapshot.params['clientId'];
@@ -71,7 +74,7 @@ export class TakeSurveyComponent {
 
   // TODO: document the function
   groupBy(array: any, func: any) {
-    const groups = {};
+    const groups: Record<string, unknown[]> = {};
     array.forEach((ele: any) => {
       const group = JSON.stringify(func(ele));
       groups[group] = groups[group] || [];
@@ -81,7 +84,6 @@ export class TakeSurveyComponent {
       return groups[group];
     });
   }
-
 
   /**
    * Checks if there is any response or not from the user and enables the submit button accordingly
@@ -108,7 +110,7 @@ export class TakeSurveyComponent {
       surveyName: '',
       username: '',
       id: 0,
-      scorecardValues: []
+      scorecardValues: [],
     };
 
     this.surveyData.questionDatas.forEach((elem: any) => {
@@ -117,7 +119,7 @@ export class TakeSurveyComponent {
           questionId: elem.id,
           responseId: elem.answer.id,
           value: elem.answer.value,
-          createdOn: new Date().getTime()
+          createdOn: new Date().getTime(),
         };
         this.formData.scorecardValues.push(tmp);
       }
@@ -127,5 +129,4 @@ export class TakeSurveyComponent {
       this.router.navigate(['../../general'], { relativeTo: this.route });
     });
   }
-
 }

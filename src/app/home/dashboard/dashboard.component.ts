@@ -1,6 +1,6 @@
 import { readRecentPages } from '../../core/utils/recent-pages';
 /** Angular Imports */
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 
 /** rxjs Imports */
@@ -19,6 +19,8 @@ import { AuthenticationService } from '../../core/authentication/authentication.
   selector: 'mifosx-dashboard',
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class DashboardComponent implements OnInit, OnDestroy {
   /** Array of all user activities */

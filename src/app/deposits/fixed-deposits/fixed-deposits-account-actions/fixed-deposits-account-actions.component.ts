@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 /**
@@ -8,29 +8,21 @@ import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'mifosx-fixed-deposits-account-actions',
   templateUrl: './fixed-deposits-account-actions.component.html',
-  styleUrls: ['./fixed-deposits-account-actions.component.scss']
+  styleUrls: ['./fixed-deposits-account-actions.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FixedDepositsAccountActionsComponent {
-
   /** Flag object to store possible actions and render appropriate UI to the user */
-  actions: {
-    'Approve': boolean
-    'Reject': boolean
-    'Activate': boolean
-    'Close': boolean
-    'Undo Approval': boolean
-    'Add Charge': boolean
-    'Premature Close': boolean
-    'Withdraw By Client': boolean
-  } = {
-    'Approve': false,
-    'Reject': false,
-    'Activate': false,
-    'Close': false,
+  actions: Record<string, boolean> = {
+    Approve: false,
+    Reject: false,
+    Activate: false,
+    Close: false,
     'Undo Approval': false,
     'Add Charge': false,
     'Premature Close': false,
-    'Withdraw By Client': false
+    'Withdraw By Client': false,
   };
 
   /**
@@ -40,5 +32,4 @@ export class FixedDepositsAccountActionsComponent {
     const name = this.route.snapshot.params['name'];
     this.actions[name] = true;
   }
-
 }

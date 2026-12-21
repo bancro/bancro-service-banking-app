@@ -15,13 +15,25 @@ export function productTemplate(name: string): any {
 /** Example draft in the flat form contract used by the review step. */
 export function productDraft(template: any): any {
   const draft: any = { ...template };
-  Object.keys(draft).forEach(key => {
+  Object.keys(draft).forEach((key) => {
     if (draft[key] && !Array.isArray(draft[key]) && typeof draft[key] === 'object' && draft[key].id != null) {
       draft[key] = draft[key].id;
     }
   });
-  return { ...draft, name: 'Sample product', currencyCode: template.currency.code,
-    digitsAfterDecimal: template.currency.decimalPlaces, inMultiplesOf: 1, accountingRule: 1,
-    charges: [], chargesSelected: [], charts: [], marketPricePeriods: [], allowAttributeOverrides: {},
-    paymentChannelToFundSourceMappings: [], feeToIncomeAccountMappings: [], penaltyToIncomeAccountMappings: [] };
+  return {
+    ...draft,
+    name: 'Sample product',
+    currencyCode: template.currency.code,
+    digitsAfterDecimal: template.currency.decimalPlaces,
+    inMultiplesOf: 1,
+    accountingRule: 1,
+    charges: [],
+    chargesSelected: [],
+    charts: [],
+    marketPricePeriods: [],
+    allowAttributeOverrides: {},
+    paymentChannelToFundSourceMappings: [],
+    feeToIncomeAccountMappings: [],
+    penaltyToIncomeAccountMappings: [],
+  };
 }

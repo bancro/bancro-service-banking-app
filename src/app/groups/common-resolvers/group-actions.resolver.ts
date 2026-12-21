@@ -1,6 +1,6 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,12 +12,11 @@ import { GroupsService } from '../groups.service';
  * Group Actions data resolver.
  */
 @Injectable()
-export class GroupActionsResolver implements Resolve<Object> {
-
+export class GroupActionsResolver {
   /**
    * @param {GroupsService} groupsService Groups service.
    */
-  constructor(private groupsService: GroupsService) { }
+  constructor(private groupsService: GroupsService) {}
 
   /**
    * Returns the group actions data.
@@ -46,5 +45,4 @@ export class GroupActionsResolver implements Resolve<Object> {
         return undefined;
     }
   }
-
 }

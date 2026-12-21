@@ -6,28 +6,36 @@
     </div>
     <label class="widget-office" for="collection-office"
       >Office<select class="bc-select" id="collection-office" [formControl]="officeId">
-        <option *ngFor="let office of officeData" [ngValue]="office.id">{{ office.name }}</option>
-      </select></label
+      @for (office of officeData; track office) {
+        <option [ngValue]="office.id">{{ office.name }}</option>
+      }
+    </select></label
     >
   </header>
   <div class="donut-canvas" [hidden]="hideOutput">
     <canvas id="collection-pie" role="img" aria-label="Collections overview for the selected office"></canvas>
   </div>
-  <div *ngIf="loading" class="widget-state" role="status">
-    <span class="bc-spinner" aria-hidden="true"></span>
-    <p>Loading report data...</p>
-  </div>
-  <div *ngIf="error && !loading" class="widget-state" role="status">
-    <span class="state-icon"><mifosx-bancro-icon icon="chart-bar" aria-hidden="true"></mifosx-bancro-icon></span
-    ><strong>Report data unavailable</strong>
-    <p>{{ error }}</p>
-    <button class="bc-button bc-button-secondary" type="button" (click)="officeId.setValue(officeId.value)">
-      <mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon><span>Try again</span>
-    </button>
-  </div>
-  <div *ngIf="showFallback && !loading && !error" class="widget-state">
-    <span class="state-icon"><mifosx-bancro-icon icon="chart-bar" aria-hidden="true"></mifosx-bancro-icon></span
-    ><strong>No activity to display</strong>
-    <p>No amounts were returned for this office.</p>
-  </div>
+  @if (loading) {
+    <div class="widget-state" role="status">
+      <span class="bc-spinner" aria-hidden="true"></span>
+      <p>Loading report data...</p>
+    </div>
+  }
+  @if (error && !loading) {
+    <div class="widget-state" role="status">
+      <span class="state-icon"><mifosx-bancro-icon icon="chart-bar" aria-hidden="true"></mifosx-bancro-icon></span
+      ><strong>Report data unavailable</strong>
+      <p>{{ error }}</p>
+      <button class="bc-button bc-button-secondary" type="button" (click)="officeId.setValue(officeId.value)">
+        <mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon><span>Try again</span>
+      </button>
+    </div>
+  }
+  @if (showFallback && !loading && !error) {
+    <div class="widget-state">
+      <span class="state-icon"><mifosx-bancro-icon icon="chart-bar" aria-hidden="true"></mifosx-bancro-icon></span
+      ><strong>No activity to display</strong>
+      <p>No amounts were returned for this office.</p>
+    </div>
+  }
 </section>

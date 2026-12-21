@@ -1,45 +1,55 @@
 <div class="container  bc-transaction-action">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
     <header class="bc-action-heading"><span class="bc-action-icon"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon></span><div><p class="eyebrow">SAVINGS / ACCOUNT ACTIONS</p><h2>Manage</h2><p>Review the details before confirming. Required fields are marked with an asterisk.</p></div></header>
 
 
-    <h2 mat-title *ngIf="transactionType.holdamount">Hold Amount</h2>
-    <h2 mat-title *ngIf="transactionType.blockaccount">Block Savings Account</h2>
+    @if (transactionType.holdamount) {
+      <h2 mat-title>Hold Amount</h2>
+    }
+    @if (transactionType.blockaccount) {
+      <h2 mat-title>Block Savings Account</h2>
+    }
 
     <form [formGroup]="manageSavingsAccountForm" (ngSubmit)="submit()">
 
       <mat-card-content fxLayout="column">
 
-         <mat-form-field appearance="outline" >
+        <mat-form-field appearance="outline" >
           <mat-label>Reason</mat-label>
           <mat-select required formControlName="reasonForBlock">
-            <mat-option *ngFor="let codeValue of reasonOptions" [value]="codeValue.id">
-              {{ codeValue.name }}
-            </mat-option>
+            @for (codeValue of reasonOptions; track codeValue) {
+              <mat-option [value]="codeValue.id">
+                {{ codeValue.name }}
+              </mat-option>
+            }
           </mat-select>
-          <mat-error *ngIf="manageSavingsAccountForm.controls.reasonForBlock.hasError('required')">
-            Reason is <strong>required</strong>
-          </mat-error>
+          @if (manageSavingsAccountForm.controls.reasonForBlock.hasError('required')) {<mat-error>
+              Reason is <strong>required</strong>
+            </mat-error>}
         </mat-form-field>
 
-         <mat-form-field appearance="outline"  fxFlex (click)="transactionDatePicker.open()" *ngIf="transactionType.holdamount">
-          <mat-label>Transaction Date</mat-label>
-          <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="transactionDatePicker" required formControlName="transactionDate">
-          <mat-datepicker-toggle matSuffix [for]="transactionDatePicker"></mat-datepicker-toggle>
-          <mat-datepicker #transactionDatePicker></mat-datepicker>
-          <mat-error *ngIf="manageSavingsAccountForm.controls.transactionDate.hasError('required')">
-            Transaction Date is <strong>required</strong>
-          </mat-error>
-        </mat-form-field>
+        @if (transactionType.holdamount) {
+          <mat-form-field appearance="outline"  fxFlex (click)="transactionDatePicker.open()">
+            <mat-label>Transaction Date</mat-label>
+            <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="transactionDatePicker" required formControlName="transactionDate">
+            <mat-datepicker-toggle matSuffix [for]="transactionDatePicker"></mat-datepicker-toggle>
+            <mat-datepicker #transactionDatePicker></mat-datepicker>
+            @if (manageSavingsAccountForm.controls.transactionDate.hasError('required')) {<mat-error>
+                Transaction Date is <strong>required</strong>
+              </mat-error>}
+          </mat-form-field>
+        }
 
-         <mat-form-field appearance="outline"  *ngIf="transactionType.holdamount">
-          <mat-label>Transaction Amount</mat-label>
-          <input mifosxAmount type="number" formControlName="transactionAmount" required matInput />
-          <mat-error *ngIf="manageSavingsAccountForm.controls.transactionAmount.hasError('required')">
-            Transaction Amount is <strong>required</strong>
-          </mat-error>
-        </mat-form-field>
+        @if (transactionType.holdamount) {
+          <mat-form-field appearance="outline" >
+            <mat-label>Transaction Amount</mat-label>
+            <input mifosxAmount type="number" formControlName="transactionAmount" required matInput />
+            @if (manageSavingsAccountForm.controls.transactionAmount.hasError('required')) {<mat-error>
+                Transaction Amount is <strong>required</strong>
+              </mat-error>}
+          </mat-form-field>
+        }
 
       </mat-card-content>
 

@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -14,10 +14,11 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-reject-client',
   templateUrl: './reject-client.component.html',
-  styleUrls: ['./reject-client.component.scss']
+  styleUrls: ['./reject-client.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class RejectClientComponent implements OnInit {
-
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum date allowed. */
@@ -37,12 +38,14 @@ export class RejectClientComponent implements OnInit {
    * @param {Router} router Router
    * @param {SettingsService} settingsService Setting service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private clientsService: ClientsService,
-              private dateUtils: Dates,
-              private route: ActivatedRoute,
-              private router: Router,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private clientsService: ClientsService,
+    private dateUtils: Dates,
+    private route: ActivatedRoute,
+    private router: Router,
+    private settingsService: SettingsService,
+  ) {
     this.route.data.subscribe((data: { clientActionData: any }) => {
       this.rejectionData = data.clientActionData.narrations;
     });
@@ -59,8 +62,8 @@ export class RejectClientComponent implements OnInit {
    */
   createRejectClientForm() {
     this.rejectClientForm = this.formBuilder.group({
-      'rejectionDate': ['', Validators.required],
-      'rejectionReasonId': ['', Validators.required]
+      rejectionDate: ['', Validators.required],
+      rejectionReasonId: ['', Validators.required],
     });
   }
 
@@ -78,11 +81,10 @@ export class RejectClientComponent implements OnInit {
     const data = {
       ...rejectClientFormData,
       dateFormat,
-      locale
+      locale,
     };
     this.clientsService.executeClientCommand(this.clientId, 'reject', data).subscribe(() => {
       this.router.navigate(['../../'], { relativeTo: this.route });
     });
   }
-
 }

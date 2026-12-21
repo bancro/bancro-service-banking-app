@@ -9,6 +9,15 @@ import { Route } from './core/route/route.service';
 /**
  * Fallback to this route when no prior route is matched.
  */
+export const lazyFeatureRoutes: Routes = [
+  Route.withShell([
+    {
+      path: 'templates',
+      loadChildren: () => import('./templates/templates.module').then((module) => module.TemplatesModule),
+    },
+  ]),
+];
+
 export const fallbackRoutes: Routes = [
   Route.withShell([
     {
@@ -25,7 +34,7 @@ export const fallbackRoutes: Routes = [
  * Configures the fallback route.
  */
 @NgModule({
-  imports: [RouterModule.forRoot(fallbackRoutes, { useHash: true })],
+  imports: [RouterModule.forRoot([...lazyFeatureRoutes, ...fallbackRoutes], { useHash: true })],
   exports: [RouterModule],
   providers: [],
 })

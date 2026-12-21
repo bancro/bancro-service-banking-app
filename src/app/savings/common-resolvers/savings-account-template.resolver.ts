@@ -1,6 +1,6 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,12 +12,11 @@ import { SavingsService } from '../savings.service';
  * Savings Account Template resolver.
  */
 @Injectable()
-export class SavingsAccountTemplateResolver implements Resolve<Object> {
-
+export class SavingsAccountTemplateResolver {
   /**
    * @param {savingsService} SavingsService Savings service.
    */
-  constructor(private savingsService: SavingsService) { }
+  constructor(private savingsService: SavingsService) {}
 
   /**
    * Returns the Shares Account Template.
@@ -26,8 +25,7 @@ export class SavingsAccountTemplateResolver implements Resolve<Object> {
    */
   resolve(route: ActivatedRouteSnapshot): Observable<any> {
     const entityId = route.paramMap.get('clientId') || route.paramMap.get('groupId') || route.paramMap.get('centerId');
-    const isGroup = (route.paramMap.get('groupId') || route.paramMap.get('centerId')) ? true : false;
+    const isGroup = route.paramMap.get('groupId') || route.paramMap.get('centerId') ? true : false;
     return this.savingsService.getSavingsAccountTemplate(entityId, undefined, isGroup);
   }
-
 }

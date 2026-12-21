@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { UntypedFormBuilder, UntypedFormGroup, Validators, FormArray } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
@@ -23,10 +23,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-edit-floating-rate',
   templateUrl: './edit-floating-rate.component.html',
-  styleUrls: ['./edit-floating-rate.component.scss']
+  styleUrls: ['./edit-floating-rate.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EditFloatingRateComponent implements OnInit {
-
   /** Floating Rate Form. */
   floatingRateForm: UntypedFormGroup;
   /** Floating Rate Data. */
@@ -59,13 +60,15 @@ export class EditFloatingRateComponent implements OnInit {
    * @param {MatDialog} dialog Dialog reference.
    * @param {SettingsService} settingsService Settings Service.
    */
-  constructor(private router: Router,
-              private formBuilder: UntypedFormBuilder,
-              private productsService: ProductsService,
-              private route: ActivatedRoute,
-              private dateUtils: Dates,
-              private dialog: MatDialog,
-              private settingsService: SettingsService) {
+  constructor(
+    private router: Router,
+    private formBuilder: UntypedFormBuilder,
+    private productsService: ProductsService,
+    private route: ActivatedRoute,
+    private dateUtils: Dates,
+    private dialog: MatDialog,
+    private settingsService: SettingsService,
+  ) {
     this.route.data.subscribe((data: { floatingRate: any }) => {
       this.floatingRateData = data.floatingRate;
       this.floatingRatePeriodsData = data.floatingRate.ratePeriods ? data.floatingRate.ratePeriods : [];
@@ -85,9 +88,9 @@ export class EditFloatingRateComponent implements OnInit {
    */
   createFloatingRateForm() {
     this.floatingRateForm = this.formBuilder.group({
-      'name': [this.floatingRateData.name, Validators.required],
-      'isBaseLendingRate': [this.floatingRateData.isBaseLendingRate],
-      'isActive': [this.floatingRateData.isActive]
+      name: [this.floatingRateData.name, Validators.required],
+      isBaseLendingRate: [this.floatingRateData.isBaseLendingRate],
+      isActive: [this.floatingRateData.isActive],
     });
   }
 
@@ -105,7 +108,7 @@ export class EditFloatingRateComponent implements OnInit {
    */
   addFloatingRatePeriod() {
     const floatingRatePeriodDialogRef = this.dialog.open(FloatingRatePeriodDialogComponent, {
-      data: {}
+      data: {},
     });
     floatingRatePeriodDialogRef.afterClosed().subscribe((response: any) => {
       if (response) {
@@ -114,7 +117,7 @@ export class EditFloatingRateComponent implements OnInit {
           interestRate: response.interestRate,
           isDifferentialToBaseLendingRate: response.isDifferentialToBaseLendingRate,
           locale: this.settingsService.language.code,
-          dateFormat: this.dateFormat
+          dateFormat: this.dateFormat,
         });
         this.dataSource.connect().next(this.floatingRatePeriodsData);
         this.isFloatingRateFormPristine = false;
@@ -131,8 +134,8 @@ export class EditFloatingRateComponent implements OnInit {
       data: {
         fromDate: ratePeriod.fromDate,
         interestRate: ratePeriod.interestRate,
-        isDifferentialToBaseLendingRate: ratePeriod.isDifferentialToBaseLendingRate
-      }
+        isDifferentialToBaseLendingRate: ratePeriod.isDifferentialToBaseLendingRate,
+      },
     });
     editFloatingRatePeriodDialogRef.afterClosed().subscribe((response: any) => {
       if (response) {
@@ -141,7 +144,7 @@ export class EditFloatingRateComponent implements OnInit {
           interestRate: response.interestRate,
           isDifferentialToBaseLendingRate: response.isDifferentialToBaseLendingRate,
           locale: this.settingsService.language.code,
-          dateFormat: this.dateFormat
+          dateFormat: this.dateFormat,
         };
         this.dataSource.connect().next(this.floatingRatePeriodsData);
         this.isFloatingRateFormPristine = false;
@@ -155,7 +158,7 @@ export class EditFloatingRateComponent implements OnInit {
    */
   deleteFloatingRatePeriod(ratePeriod: any) {
     const deleteFloatingRatePeriodRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `floating rate period with from date as ${ratePeriod.fromDate}` }
+      data: { deleteContext: `floating rate period with from date as ${ratePeriod.fromDate}` },
     });
     deleteFloatingRatePeriodRef.afterClosed().subscribe((response: any) => {
       if (response.delete) {
@@ -171,7 +174,7 @@ export class EditFloatingRateComponent implements OnInit {
    * if successful redirects to view created floating rate.
    */
   submit() {
-    this.floatingRatePeriodsData.map(floatingRatePeriod => {
+    this.floatingRatePeriodsData.map((floatingRatePeriod) => {
       floatingRatePeriod.modifiedOn = undefined;
       floatingRatePeriod.createdOn = undefined;
       floatingRatePeriod.id = undefined;
@@ -182,11 +185,12 @@ export class EditFloatingRateComponent implements OnInit {
       floatingRatePeriod.dateFormat = this.dateFormat;
       floatingRatePeriod.fromDate = this.dateUtils.formatDate(floatingRatePeriod.fromDate, this.dateFormat);
     });
-    this.floatingRateForm.value.ratePeriods = this.floatingRatePeriodsData.length > 0 ? this.floatingRatePeriodsData : undefined;
-    this.productsService.updateFloatingRate(this.route.snapshot.paramMap.get('id'), this.floatingRateForm.value)
+    this.floatingRateForm.value.ratePeriods =
+      this.floatingRatePeriodsData.length > 0 ? this.floatingRatePeriodsData : undefined;
+    this.productsService
+      .updateFloatingRate(this.route.snapshot.paramMap.get('id'), this.floatingRateForm.value)
       .subscribe((response: any) => {
         this.router.navigate(['../../', response.resourceId], { relativeTo: this.route });
       });
   }
-
 }

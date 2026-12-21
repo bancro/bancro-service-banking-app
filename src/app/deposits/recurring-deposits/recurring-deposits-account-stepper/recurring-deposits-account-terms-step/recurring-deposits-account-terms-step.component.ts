@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Input, OnChanges } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, FormControl } from '@angular/forms';
 import { SettingsService } from 'app/settings/settings.service';
 
@@ -9,10 +9,11 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-recurring-deposits-account-terms-step',
   templateUrl: './recurring-deposits-account-terms-step.component.html',
-  styleUrls: ['./recurring-deposits-account-terms-step.component.scss']
+  styleUrls: ['./recurring-deposits-account-terms-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class RecurringDepositsAccountTermsStepComponent implements OnInit, OnChanges {
-
   @Input() recurringDepositsAccountTemplate: any;
   @Input() recurringDepositsAccountProductTemplate: any;
 
@@ -35,8 +36,10 @@ export class RecurringDepositsAccountTermsStepComponent implements OnInit, OnCha
    * @param {FormBuilder} formBuilder Form Builder
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-    private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private settingsService: SettingsService,
+  ) {
     this.createRecurringDepositsAccountTermsForm();
   }
 
@@ -50,10 +53,10 @@ export class RecurringDepositsAccountTermsStepComponent implements OnInit, OnCha
     this.maxDate = this.settingsService.businessDate;
     if (this.recurringDepositsAccountTemplate.interestCompoundingPeriodType) {
       this.recurringDepositAccountTermsForm.patchValue({
-        'interestCompoundingPeriodType': this.recurringDepositsAccountTemplate.interestCompoundingPeriodType.id,
-        'interestPostingPeriodType': this.recurringDepositsAccountTemplate.interestPostingPeriodType.id,
-        'interestCalculationType': this.recurringDepositsAccountTemplate.interestCalculationType.id,
-        'interestCalculationDaysInYearType': this.recurringDepositsAccountTemplate.interestCalculationDaysInYearType.id,
+        interestCompoundingPeriodType: this.recurringDepositsAccountTemplate.interestCompoundingPeriodType.id,
+        interestPostingPeriodType: this.recurringDepositsAccountTemplate.interestPostingPeriodType.id,
+        interestCalculationType: this.recurringDepositsAccountTemplate.interestCalculationType.id,
+        interestCalculationDaysInYearType: this.recurringDepositsAccountTemplate.interestCalculationDaysInYearType.id,
       });
     }
   }
@@ -63,10 +66,10 @@ export class RecurringDepositsAccountTermsStepComponent implements OnInit, OnCha
    */
   createRecurringDepositsAccountTermsForm() {
     this.recurringDepositAccountTermsForm = this.formBuilder.group({
-      'interestCompoundingPeriodType': ['', Validators.required],
-      'interestPostingPeriodType': ['', Validators.required],
-      'interestCalculationType': ['', Validators.required],
-      'interestCalculationDaysInYearType': ['', Validators.required],
+      interestCompoundingPeriodType: ['', Validators.required],
+      interestPostingPeriodType: ['', Validators.required],
+      interestCalculationType: ['', Validators.required],
+      interestCalculationDaysInYearType: ['', Validators.required],
     });
   }
 
@@ -74,10 +77,12 @@ export class RecurringDepositsAccountTermsStepComponent implements OnInit, OnCha
    * Sets all select dropdown options.
    */
   setOptions() {
-    this.interestCompoundingPeriodTypeData = this.recurringDepositsAccountProductTemplate.interestCompoundingPeriodTypeOptions;
+    this.interestCompoundingPeriodTypeData =
+      this.recurringDepositsAccountProductTemplate.interestCompoundingPeriodTypeOptions;
     this.interestPostingPeriodTypeData = this.recurringDepositsAccountProductTemplate.interestPostingPeriodTypeOptions;
     this.interestCalculationTypeData = this.recurringDepositsAccountProductTemplate.interestCalculationTypeOptions;
-    this.interestCalculationDaysInYearTypeData = this.recurringDepositsAccountProductTemplate.interestCalculationDaysInYearTypeOptions;
+    this.interestCalculationDaysInYearTypeData =
+      this.recurringDepositsAccountProductTemplate.interestCalculationDaysInYearTypeOptions;
   }
 
   /**
@@ -86,5 +91,4 @@ export class RecurringDepositsAccountTermsStepComponent implements OnInit, OnCha
   get recurringDepositAccountTerms() {
     return this.recurringDepositAccountTermsForm.value;
   }
-
 }

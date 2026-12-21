@@ -1,6 +1,6 @@
 <div class="container">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
 
     <form [formGroup]="createDividendForm" (ngSubmit)="submit()">
 
@@ -8,32 +8,32 @@
 
         <div fxLayout="column">
 
-           <mat-form-field appearance="outline"  (click)="startDatePicker.open()">
+          <mat-form-field appearance="outline"  (click)="startDatePicker.open()">
             <mat-label>Dividend Period Start Date</mat-label>
             <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="startDatePicker" required formControlName="dividendPeriodStartDate">
             <mat-datepicker-toggle matSuffix [for]="startDatePicker"></mat-datepicker-toggle>
             <mat-datepicker #startDatePicker></mat-datepicker>
-            <mat-error *ngIf="createDividendForm.controls.dividendPeriodStartDate.hasError('required')">
-              Starting date <strong>is required</strong>
-            </mat-error>
+            @if (createDividendForm.controls.dividendPeriodStartDate.hasError('required')) {<mat-error>
+                Starting date <strong>is required</strong>
+              </mat-error>}
           </mat-form-field>
 
-           <mat-form-field appearance="outline"  (click)="endDatePicker.open()">
+          <mat-form-field appearance="outline"  (click)="endDatePicker.open()">
             <mat-label>Dividend Period End Date</mat-label>
             <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="endDatePicker" required formControlName="dividendPeriodEndDate">
             <mat-datepicker-toggle matSuffix [for]="endDatePicker"></mat-datepicker-toggle>
             <mat-datepicker #endDatePicker></mat-datepicker>
-            <mat-error *ngIf="createDividendForm.controls.dividendPeriodEndDate.hasError('required')">
-              End date <strong>is required</strong>
-            </mat-error>
+            @if (createDividendForm.controls.dividendPeriodEndDate.hasError('required')) {<mat-error>
+                End date <strong>is required</strong>
+              </mat-error>}
           </mat-form-field>
 
-           <mat-form-field appearance="outline" >
+          <mat-form-field appearance="outline" >
             <mat-label>Dividend Amount</mat-label>
             <input mifosxAmount matInput required formControlName="dividendAmount">
-            <mat-error *ngIf="createDividendForm.controls.dividendAmount.hasError('required')">
-              Amount is <strong>required</strong>
-            </mat-error>
+            @if (createDividendForm.controls.dividendAmount.hasError('required')) {<mat-error>
+                Amount is <strong>required</strong>
+              </mat-error>}
           </mat-form-field>
 
         </div>

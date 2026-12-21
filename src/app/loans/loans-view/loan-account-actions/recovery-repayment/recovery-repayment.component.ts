@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -14,10 +14,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-recovery-repayment',
   templateUrl: './recovery-repayment.component.html',
-  styleUrls: ['./recovery-repayment.component.scss']
+  styleUrls: ['./recovery-repayment.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class RecoveryRepaymentComponent implements OnInit {
-
   @Input() dataObject: any;
   /** Loan Id */
   loanId: string;
@@ -39,12 +40,14 @@ export class RecoveryRepaymentComponent implements OnInit {
    * @param {Router} router Router for navigation.
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
+  constructor(
+    private formBuilder: UntypedFormBuilder,
     private loanService: LoansService,
     private route: ActivatedRoute,
     private router: Router,
     private dateUtils: Dates,
-    private settingsService: SettingsService) {
+    private settingsService: SettingsService,
+  ) {
     this.loanId = this.route.snapshot.params['loanId'];
   }
 
@@ -63,10 +66,10 @@ export class RecoveryRepaymentComponent implements OnInit {
    */
   createRecoveryRepaymentLoanForm() {
     this.recoveryRepaymentLoanForm = this.formBuilder.group({
-      'transactionDate': [new Date(), Validators.required],
-      'transactionAmount': ['', Validators.required],
-      'paymentTypeId': [''],
-      'note': ['']
+      transactionDate: [new Date(), Validators.required],
+      transactionAmount: ['', Validators.required],
+      paymentTypeId: [''],
+      note: [''],
     });
   }
 
@@ -75,7 +78,7 @@ export class RecoveryRepaymentComponent implements OnInit {
     this.paymentTypes = this.dataObject.paymentTypeOptions;
     this.recoveryRepaymentLoanForm.patchValue({
       transactionAmount: this.dataObject.amount,
-      transactionDate: new Date(this.dataObject.date)
+      transactionDate: new Date(this.dataObject.date),
     });
   }
 
@@ -111,12 +114,10 @@ export class RecoveryRepaymentComponent implements OnInit {
     const data = {
       ...recoveryRepaymentLoanFormData,
       dateFormat,
-      locale
+      locale,
     };
-    this.loanService.submitLoanActionButton(this.loanId, data, 'recoverypayment')
-      .subscribe((response: any) => {
-        this.router.navigate(['../../general'], { relativeTo: this.route });
-      });
+    this.loanService.submitLoanActionButton(this.loanId, data, 'recoverypayment').subscribe((response: any) => {
+      this.router.navigate(['../../general'], { relativeTo: this.route });
+    });
   }
-
 }

@@ -7,51 +7,57 @@
     </div>
     <a class="bc-button bc-button-secondary" routerLink=".."
       ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Audit history</a
-    >
-  </header>
-  <div class="audit-detail">
-    <section class="bc-panel">
-      <header class="bc-panel-heading"><h2>Record summary</h2></header>
-      <dl>
-        <ng-container *ngFor="let field of fields"
-          ><dt>{{ field.label }}</dt>
-          <dd>{{ audit[field.key] ?? '—' }}</dd></ng-container
-        >
-        <dt>Made on</dt>
-        <dd>{{ audit.madeOnDate ? (audit.madeOnDate | dateFormat) : '—' }}</dd>
-        <dt>Checked on</dt>
-        <dd>{{ audit.checkedOnDate ? (audit.checkedOnDate | dateFormat) : '—' }}</dd>
-      </dl>
-    </section>
-    <section class="bc-panel">
-      <header class="bc-panel-heading">
-        <div>
-          <h2>Recorded changes</h2>
-          <p>Credential fields are hidden in this view.</p>
+      >
+    </header>
+    <div class="audit-detail">
+      <section class="bc-panel">
+        <header class="bc-panel-heading"><h2>Record summary</h2></header>
+        <dl>
+          @for (field of fields; track field) {
+            <dt>{{ field.label }}</dt>
+            <dd>{{ audit[field.key] ?? '—' }}</dd>
+          }
+          <dt>Made on</dt>
+          <dd>{{ audit.madeOnDate ? (audit.madeOnDate | dateFormat) : '—' }}</dd>
+          <dt>Checked on</dt>
+          <dd>{{ audit.checkedOnDate ? (audit.checkedOnDate | dateFormat) : '—' }}</dd>
+        </dl>
+      </section>
+      <section class="bc-panel">
+        <header class="bc-panel-heading">
+          <div>
+            <h2>Recorded changes</h2>
+            <p>Credential fields are hidden in this view.</p>
+          </div>
+        </header>
+        @if (error) {
+          <p class="bc-alert" role="alert">{{ error }}</p>
+        }
+        <div class="audit-table-scroll" role="region" aria-label="Recorded changes" tabindex="0">
+          <table class="bc-table">
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Recorded value</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (entry of entries; track entry) {
+                <tr>
+                  <td>{{ entry.name }}</td>
+                  <td>
+                    <pre class="audit-value">{{ entry.value }}</pre>
+                  </td>
+                </tr>
+              }
+              @if (!entries.length) {
+                <tr>
+                  <td colspan="2">{{ error ? 'Command details unavailable.' : 'No field changes were recorded.' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
         </div>
-      </header>
-      <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
-      <div class="audit-table-scroll" role="region" aria-label="Recorded changes" tabindex="0">
-        <table class="bc-table">
-          <thead>
-            <tr>
-              <th>Field</th>
-              <th>Recorded value</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let entry of entries">
-              <td>{{ entry.name }}</td>
-              <td>
-                <pre class="audit-value">{{ entry.value }}</pre>
-              </td>
-            </tr>
-            <tr *ngIf="!entries.length">
-              <td colspan="2">{{ error ? 'Command details unavailable.' : 'No field changes were recorded.' }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </div>
-</section>
+      </section>
+    </div>
+  </section>

@@ -1,5 +1,5 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
-import { Component, OnInit, OnDestroy, TemplateRef, ViewContainerRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, TemplateRef, ViewContainerRef, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { PageEvent } from '@angular/material/paginator';
 import { Subject, Subscription } from 'rxjs';
@@ -10,6 +10,8 @@ import { ReconciliationService } from './reconciliation.service';
   selector: 'mifosx-reconciliation',
   templateUrl: './reconciliation.component.html',
   styleUrls: ['./reconciliation.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ReconciliationComponent implements OnInit, OnDestroy {
   summary: any;

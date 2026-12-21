@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, FormControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 
@@ -12,10 +12,11 @@ import { ProductsService } from '../../products.service';
 @Component({
   selector: 'mifosx-edit-product-mix',
   templateUrl: './edit-product-mix.component.html',
-  styleUrls: ['./edit-product-mix.component.scss']
+  styleUrls: ['./edit-product-mix.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EditProductMixComponent implements OnInit {
-
   /** Product mix form. */
   productMixForm: UntypedFormGroup;
   /** Products mix template data. */
@@ -32,10 +33,12 @@ export class EditProductMixComponent implements OnInit {
    * @param {ActivatedRoute} route Activated Route.
    * @param {Router} router Router for navigation.
    */
-  constructor(private formBuilder: UntypedFormBuilder,
+  constructor(
+    private formBuilder: UntypedFormBuilder,
     private productsService: ProductsService,
     private route: ActivatedRoute,
-    private router: Router) {
+    private router: Router,
+  ) {
     this.route.data.subscribe((data: { productMix: any }) => {
       this.productMixData = data.productMix;
     });
@@ -54,8 +57,8 @@ export class EditProductMixComponent implements OnInit {
    */
   createProductMixForm() {
     this.productMixForm = this.formBuilder.group({
-      'productId': [{ value: this.productMixData.productName, disabled: true}],
-      'restrictedProducts': ['', Validators.required]
+      productId: [{ value: this.productMixData.productName, disabled: true }],
+      restrictedProducts: ['', Validators.required],
     });
   }
 
@@ -65,7 +68,9 @@ export class EditProductMixComponent implements OnInit {
   setFormData() {
     const restrictedProductsData: {}[] = this.productMixData.restrictedProducts;
     this.productData = [...restrictedProductsData, ...this.productMixData.allowedProducts];
-    this.productMixForm.get('restrictedProducts').setValue([...restrictedProductsData.map((restrictedProduct: any) => restrictedProduct.id)]);
+    this.productMixForm
+      .get('restrictedProducts')
+      .setValue([...restrictedProductsData.map((restrictedProduct: any) => restrictedProduct.id)]);
   }
 
   /**
@@ -74,7 +79,7 @@ export class EditProductMixComponent implements OnInit {
    */
   submit() {
     const productMix = {
-      restrictedProducts: this.productMixForm.value.restrictedProducts
+      restrictedProducts: this.productMixForm.value.restrictedProducts,
     };
     const productMixId = this.productMixData.productId;
     this.productsService.updateProductMix(productMix, productMixId).subscribe((response: any) => {

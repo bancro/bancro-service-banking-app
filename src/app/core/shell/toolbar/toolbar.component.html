@@ -6,7 +6,7 @@
       (click)="toggleSidenav()"
       aria-label="Open navigation"
       title="Open navigation"
-    >
+      >
       <mifosx-bancro-icon icon="bars" aria-hidden="true"></mifosx-bancro-icon>
     </button>
     <button
@@ -15,7 +15,7 @@
       (click)="toggleSidenavCollapse()"
       [attr.aria-label]="sidenavCollapsed ? 'Expand navigation' : 'Collapse navigation'"
       [attr.title]="sidenavCollapsed ? 'Expand navigation' : 'Collapse navigation'"
-    >
+      >
       <svg
         width="20"
         height="20"
@@ -23,59 +23,63 @@
         fill="none"
         aria-hidden="true"
         [class.is-collapsed]="sidenavCollapsed"
-      >
+        >
         <path
           d="M18 17L13 12L18 7M11 17L6 12L11 7"
           stroke="currentColor"
           stroke-width="1.6"
           stroke-linecap="round"
           stroke-linejoin="round"
-        />
-      </svg>
-    </button>
-    <div class="welcome-copy">
-      <p>{{ greeting }}, {{ username }}</p>
-      <span>{{ officeName }}<span *ngIf="officeName"> &middot; </span>Your banking workspace</span>
-    </div>
-  </div>
-  <div class="toolbar-search"><mifosx-search-tool></mifosx-search-tool></div>
-  <div class="toolbar-actions">
-    <mifosx-notifications-tray></mifosx-notifications-tray>
-    <div class="toolbar-account" (keydown.escape)="closeAccountMenu(true)" (focusout)="accountFocusOut($event)">
-      <button
-        #accountTrigger
-        type="button"
-        class="user-menu-trigger"
-        (click)="accountMenuOpen = !accountMenuOpen"
-        [attr.aria-expanded]="accountMenuOpen"
-        aria-controls="bancro-account-panel"
-        aria-label="Account and sign out"
-        title="Account and sign out"
-      >
-        <span class="user-avatar" aria-hidden="true">{{ initials }}</span
-        ><mifosx-bancro-icon icon="chevron-down" aria-hidden="true"></mifosx-bancro-icon>
+          />
+        </svg>
       </button>
-      <section *ngIf="accountMenuOpen" id="bancro-account-panel" class="account-panel" aria-label="Your account">
-        <div class="menu-user-summary">
-          <span class="user-avatar" aria-hidden="true">{{ initials }}</span>
-          <div>
-            <strong>{{ username }}</strong
-            ><small>{{ officeName }}</small>
-          </div>
-        </div>
-        <nav aria-label="Account actions">
-          <a [routerLink]="['/profile']" (click)="closeAccountMenu()"
-            ><mifosx-bancro-icon icon="user" aria-hidden="true"></mifosx-bancro-icon><span>Profile</span></a
-          >
-          <a [routerLink]="['/settings']" (click)="closeAccountMenu()"
-            ><mifosx-bancro-icon icon="cog" aria-hidden="true"></mifosx-bancro-icon><span>Settings</span></a
-          >
-        </nav>
-        <div class="account-language"><mifosx-language-selector></mifosx-language-selector></div>
-        <button type="button" id="logout" class="logout-menu-item" (click)="logout()">
-          <mifosx-bancro-icon icon="sign-out-alt" aria-hidden="true"></mifosx-bancro-icon><span>Sign out</span>
-        </button>
-      </section>
+      <div class="welcome-copy">
+        <p>{{ greeting }}, {{ username }}</p>
+        <span>{{ officeName }}@if (officeName) {
+          <span> &middot; </span>
+        }Your banking workspace</span>
+      </div>
     </div>
-  </div>
-</header>
+    <div class="toolbar-search"><mifosx-search-tool></mifosx-search-tool></div>
+    <div class="toolbar-actions">
+      <mifosx-notifications-tray></mifosx-notifications-tray>
+      <div class="toolbar-account" (keydown.escape)="closeAccountMenu(true)" (focusout)="accountFocusOut($event)">
+        <button
+          #accountTrigger
+          type="button"
+          class="user-menu-trigger"
+          (click)="accountMenuOpen = !accountMenuOpen"
+          [attr.aria-expanded]="accountMenuOpen"
+          aria-controls="bancro-account-panel"
+          aria-label="Account and sign out"
+          title="Account and sign out"
+          >
+          <span class="user-avatar" aria-hidden="true">{{ initials }}</span
+            ><mifosx-bancro-icon icon="chevron-down" aria-hidden="true"></mifosx-bancro-icon>
+          </button>
+          @if (accountMenuOpen) {
+            <section id="bancro-account-panel" class="account-panel" aria-label="Your account">
+              <div class="menu-user-summary">
+                <span class="user-avatar" aria-hidden="true">{{ initials }}</span>
+                <div>
+                  <strong>{{ username }}</strong
+                    ><small>{{ officeName }}</small>
+                  </div>
+                </div>
+                <nav aria-label="Account actions">
+                  <a [routerLink]="['/profile']" (click)="closeAccountMenu()"
+                    ><mifosx-bancro-icon icon="user" aria-hidden="true"></mifosx-bancro-icon><span>Profile</span></a
+                    >
+                    <a [routerLink]="['/settings']" (click)="closeAccountMenu()"
+                      ><mifosx-bancro-icon icon="cog" aria-hidden="true"></mifosx-bancro-icon><span>Settings</span></a
+                      >
+                    </nav>
+                    <div class="account-language"><mifosx-language-selector></mifosx-language-selector></div>
+                    <button type="button" id="logout" class="logout-menu-item" (click)="logout()">
+                      <mifosx-bancro-icon icon="sign-out-alt" aria-hidden="true"></mifosx-bancro-icon><span>Sign out</span>
+                    </button>
+                  </section>
+                }
+              </div>
+            </div>
+          </header>

@@ -1,5 +1,14 @@
 /** Angular Imports */
-import { Component, OnInit, Renderer2, ViewChild, ElementRef, SecurityContext, Input } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  Renderer2,
+  ViewChild,
+  ElementRef,
+  SecurityContext,
+  Input,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -13,10 +22,11 @@ import { DomSanitizer } from '@angular/platform-browser';
 @Component({
   selector: 'mifosx-loan-screen-reports',
   templateUrl: './loan-screen-reports.component.html',
-  styleUrls: ['./loan-screen-reports.component.scss']
+  styleUrls: ['./loan-screen-reports.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LoanScreenReportsComponent implements OnInit {
-
   @Input() dataObject: any;
   /** Loan Screen Reportform. */
   loanScreenReportForm: UntypedFormGroup;
@@ -38,11 +48,13 @@ export class LoanScreenReportsComponent implements OnInit {
    * @param {DomSanitizer} sanitizer DOM Sanitizer
    * @param {Renderer2} renderer Renderer 2
    */
-  constructor(private formBuilder: UntypedFormBuilder,
+  constructor(
+    private formBuilder: UntypedFormBuilder,
     private loansService: LoansService,
     private route: ActivatedRoute,
     private sanitizer: DomSanitizer,
-    private renderer: Renderer2) {
+    private renderer: Renderer2,
+  ) {
     this.loanId = this.route.snapshot.params['loanId'];
   }
 
@@ -59,7 +71,7 @@ export class LoanScreenReportsComponent implements OnInit {
    */
   createLoanScreenReportForm() {
     this.loanScreenReportForm = this.formBuilder.group({
-      'templateId': ['']
+      templateId: [''],
     });
   }
 
@@ -86,5 +98,4 @@ export class LoanScreenReportsComponent implements OnInit {
       this.renderer.setProperty(this.screenReportRef.nativeElement, 'innerHTML', this.template);
     });
   }
-
 }

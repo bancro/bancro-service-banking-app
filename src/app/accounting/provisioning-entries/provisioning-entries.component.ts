@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
@@ -8,6 +8,8 @@ import { ProvisionWorkspaceDirective } from './provision-workspace.directive';
   selector: 'mifosx-provisioning-entries',
   templateUrl: './provisioning-entries.component.html',
   styleUrls: ['./provisioning-entries.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ProvisioningEntriesComponent extends ProvisionWorkspaceDirective {
   override mode: 'list' | 'detail' | 'journal' = 'list';

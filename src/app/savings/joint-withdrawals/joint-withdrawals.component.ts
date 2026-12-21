@@ -1,5 +1,5 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { forkJoin, Observable, Subject, of } from 'rxjs';
@@ -9,6 +9,8 @@ import { finalize, takeUntil, timeout } from 'rxjs/operators';
   selector: 'mifosx-joint-withdrawals',
   templateUrl: './joint-withdrawals.component.html',
   styleUrls: ['./joint-withdrawals.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class JointWithdrawalsComponent implements OnInit, OnDestroy {
   accountId = Number(this.route.parent.snapshot.paramMap.get('savingAccountId'));

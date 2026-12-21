@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Dates } from 'app/core/utils/dates';
@@ -14,10 +14,11 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-edit-group-meeting',
   templateUrl: './edit-group-meeting.component.html',
-  styleUrls: ['./edit-group-meeting.component.scss']
+  styleUrls: ['./edit-group-meeting.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EditGroupMeetingComponent implements OnInit {
-
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum date allowed. */
@@ -46,12 +47,14 @@ export class EditGroupMeetingComponent implements OnInit {
    * @param {Router} router Router
    * @param {SettingsService} settingsService SettingsService
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private groupsService: GroupsService,
-              private dateUtils: Dates,
-              private route: ActivatedRoute,
-              private router: Router,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private groupsService: GroupsService,
+    private dateUtils: Dates,
+    private route: ActivatedRoute,
+    private router: Router,
+    private settingsService: SettingsService,
+  ) {
     this.route.data.subscribe((data: { groupActionData: any }) => {
       this.calendarTemplate = data.groupActionData;
       this.frequencyOptions = this.calendarTemplate.frequencyOptions;
@@ -72,9 +75,9 @@ export class EditGroupMeetingComponent implements OnInit {
    */
   createEditGroupMeetingForm() {
     this.groupEditMeetingForm = this.formBuilder.group({
-      'startDate': ['', Validators.required],
-      'frequency': ['', Validators.required],
-      'interval': ['', Validators.required]
+      startDate: ['', Validators.required],
+      frequency: ['', Validators.required],
+      interval: ['', Validators.required],
     });
   }
 
@@ -87,24 +90,24 @@ export class EditGroupMeetingComponent implements OnInit {
       switch (frequency) {
         case 1: // Daily
           this.repetitionIntervals = ['1', '2', '3'];
-        break;
+          break;
         case 2: // Weekly
           this.repetitionIntervals = ['1', '2', '3'];
           this.groupEditMeetingForm.addControl('repeatsOnDay', new UntypedFormControl('', Validators.required));
           this.groupEditMeetingForm.get('repeatsOnDay').patchValue(this.calendarTemplate.repeatsOnDay.id);
-        break;
+          break;
         case 3: // Monthly
           this.repetitionIntervals = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'];
-        break;
+          break;
         case 4: // Yearly
           this.repetitionIntervals = ['1', '2', '3', '4', '5'];
-        break;
+          break;
       }
     });
     this.groupEditMeetingForm.patchValue({
-      'startDate': this.calendarTemplate.startDate && new Date(this.calendarTemplate.startDate),
-      'frequency': this.calendarTemplate.frequency.id,
-      'interval': `${this.calendarTemplate.interval}`
+      startDate: this.calendarTemplate.startDate && new Date(this.calendarTemplate.startDate),
+      frequency: this.calendarTemplate.frequency.id,
+      interval: `${this.calendarTemplate.interval}`,
     });
   }
 
@@ -135,11 +138,10 @@ export class EditGroupMeetingComponent implements OnInit {
       title,
       typeId,
       dateFormat,
-      locale
+      locale,
     };
     this.groupsService.updateGroupMeeting(this.groupId, data, this.calendarId).subscribe((response: any) => {
       this.router.navigate(['../../'], { relativeTo: this.route });
     });
   }
-
 }
