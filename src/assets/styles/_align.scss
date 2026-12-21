@@ -18,24 +18,24 @@
 }
 
 .r-amount,
-.mat-cell.r-amount,
-.mat-footer-cell.r-amount {
+.mat-mdc-cell.r-amount,
+.mat-mdc-footer-cell.r-amount {
   text-align: right;
   padding-right: 5px;
 }
 
 .left,
-.mat-cell.left {
+.mat-mdc-cell.left {
   text-align: left;
 }
 
 .right,
-.mat-cell.right {
+.mat-mdc-cell.right {
   text-align: right;
 }
 
 .center,
-.mat-cell.center {
+.mat-mdc-cell.center {
   text-align: center;
 }
 

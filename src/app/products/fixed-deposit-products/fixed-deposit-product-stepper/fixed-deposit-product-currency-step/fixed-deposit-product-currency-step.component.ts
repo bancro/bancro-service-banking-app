@@ -1,13 +1,14 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 
 @Component({
   selector: 'mifosx-fixed-deposit-product-currency-step',
   templateUrl: './fixed-deposit-product-currency-step.component.html',
-  styleUrls: ['./fixed-deposit-product-currency-step.component.scss']
+  styleUrls: ['./fixed-deposit-product-currency-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FixedDepositProductCurrencyStepComponent implements OnInit {
-
   @Input() fixedDepositProductsTemplate: any;
 
   fixedDepositProductCurrencyForm: UntypedFormGroup;
@@ -23,28 +24,27 @@ export class FixedDepositProductCurrencyStepComponent implements OnInit {
 
     if (!(this.fixedDepositProductsTemplate === undefined) && this.fixedDepositProductsTemplate.id) {
       this.fixedDepositProductCurrencyForm.patchValue({
-        'currencyCode': this.fixedDepositProductsTemplate.currency.code,
-        'digitsAfterDecimal': this.fixedDepositProductsTemplate.currency.decimalPlaces,
-        'inMultiplesOf': this.fixedDepositProductsTemplate.currency.inMultiplesOf
+        currencyCode: this.fixedDepositProductsTemplate.currency.code,
+        digitsAfterDecimal: this.fixedDepositProductsTemplate.currency.decimalPlaces,
+        inMultiplesOf: this.fixedDepositProductsTemplate.currency.inMultiplesOf,
       });
     } else {
       this.fixedDepositProductCurrencyForm.patchValue({
-        'currencyCode': this.currencyData[0].code,
-        'digitsAfterDecimal': 2
+        currencyCode: this.currencyData[0].code,
+        digitsAfterDecimal: 2,
       });
     }
   }
 
   createFixedDepositProductCurrencyForm() {
     this.fixedDepositProductCurrencyForm = this.formBuilder.group({
-      'currencyCode': ['', Validators.required],
-      'digitsAfterDecimal': ['', Validators.required],
-      'inMultiplesOf': ['', Validators.required]
+      currencyCode: ['', Validators.required],
+      digitsAfterDecimal: ['', Validators.required],
+      inMultiplesOf: ['', Validators.required],
     });
   }
 
   get fixedDepositProductCurrency() {
     return this.fixedDepositProductCurrencyForm.value;
   }
-
 }

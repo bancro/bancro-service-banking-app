@@ -31,8 +31,8 @@ const routes: Routes = [
         data: { title: extract('Create Shares Account'), breadcrumb: 'Create Shares Account' },
         component: CreateSharesAccountComponent,
         resolve: {
-          sharesAccountTemplate: SharesAccountTemplateResolver
-        }
+          sharesAccountTemplate: SharesAccountTemplateResolver,
+        },
       },
       {
         path: ':shareAccountId',
@@ -42,46 +42,54 @@ const routes: Routes = [
             path: '',
             component: SharesAccountViewComponent,
             resolve: {
-              sharesAccountData: SharesAccountViewResolver
+              sharesAccountData: SharesAccountViewResolver,
             },
             children: [
               {
                 path: 'transactions',
                 component: TransactionsTabComponent,
-                data: { title: extract('Shares Account Transactions'), breadcrumb: 'Transactions', routeParamBreadcrumb: false }
+                data: {
+                  title: extract('Shares Account Transactions'),
+                  breadcrumb: 'Transactions',
+                  routeParamBreadcrumb: false,
+                },
               },
               {
                 path: 'charges',
                 component: ChargesTabComponent,
-                data: { title: extract('Shares Account Charges'), breadcrumb: 'Charges', routeParamBreadcrumb: false }
+                data: { title: extract('Shares Account Charges'), breadcrumb: 'Charges', routeParamBreadcrumb: false },
               },
               {
                 path: 'dividends',
                 component: DividendsTabComponent,
-                data: { title: extract('Shares Account Dividends'), breadcrumb: 'Dividends', routeParamBreadcrumb: false }
-              }
-            ]
+                data: {
+                  title: extract('Shares Account Dividends'),
+                  breadcrumb: 'Dividends',
+                  routeParamBreadcrumb: false,
+                },
+              },
+            ],
           },
           {
             path: 'edit',
             data: { title: extract('Edit Shares Account'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
             component: EditSharesAccountComponent,
             resolve: {
-              sharesAccountAndTemplate: SharesAccountAndTemplateResolver
-            }
+              sharesAccountAndTemplate: SharesAccountAndTemplateResolver,
+            },
           },
           {
             path: 'actions/:name',
             data: { title: extract('Shares Account Actions'), breadcrumb: 'Actions', routeParamBreadcrumb: 'name' },
             component: SharesAccountActionsComponent,
             resolve: {
-              shareAccountActionData: ShareAccountActionsResolver
-            }
-          }
-        ]
+              shareAccountActionData: ShareAccountActionsResolver,
+            },
+          },
+        ],
       },
-    ]
-  }
+    ],
+  },
 ];
 
 /**
@@ -94,7 +102,7 @@ const routes: Routes = [
     SharesAccountViewResolver,
     SharesAccountTemplateResolver,
     SharesAccountAndTemplateResolver,
-    ShareAccountActionsResolver
-  ]
+    ShareAccountActionsResolver,
+  ],
 })
-export class SharesRoutingModule { }
+export class SharesRoutingModule {}

@@ -73,8 +73,8 @@ const routes: Routes = [
         data: { title: extract('Create Loans Account'), breadcrumb: 'Create Loans Account' },
         component: CreateLoansAccountComponent,
         resolve: {
-          loansAccountTemplate: LoansAccountTemplateResolver
-        }
+          loansAccountTemplate: LoansAccountTemplateResolver,
+        },
       },
       {
         path: ':loanId',
@@ -83,13 +83,13 @@ const routes: Routes = [
         resolve: {
           loanDetailsData: LoanDetailsResolver,
           loanDatatables: LoanDatatablesResolver,
-          loanArrearsDelinquencyConfig: LoanArrearDelinquencyResolver
+          loanArrearsDelinquencyConfig: LoanArrearDelinquencyResolver,
         },
         children: [
           {
             path: '',
             redirectTo: 'general',
-            pathMatch: 'full'
+            pathMatch: 'full',
           },
           {
             path: 'general',
@@ -97,13 +97,13 @@ const routes: Routes = [
             data: { title: extract('General'), breadcrumb: 'General', routeParamBreadcrumb: false },
             resolve: {
               loanDetailsData: LoanDetailsResolver,
-              loanDatatables: LoanDatatablesResolver
+              loanDatatables: LoanDatatablesResolver,
             },
           },
           {
             path: 'accountdetail',
             component: AccountDetailsComponent,
-            data: { title: extract('Account Detail'), breadcrumb: 'Account Detail', routeParamBreadcrumb: false }
+            data: { title: extract('Account Detail'), breadcrumb: 'Account Detail', routeParamBreadcrumb: false },
           },
           {
             path: 'original-schedule',
@@ -113,71 +113,94 @@ const routes: Routes = [
           {
             path: 'repayment-schedule',
             component: RepaymentScheduleTabComponent,
-            data: { title: extract('Repayment Schedule'), breadcrumb: 'Repayment Schedule', routeParamBreadcrumb: false },
+            data: {
+              title: extract('Repayment Schedule'),
+              breadcrumb: 'Repayment Schedule',
+              routeParamBreadcrumb: false,
+            },
           },
           {
             path: 'transactions',
-            data: { title: extract('Loans Account Transactions'), breadcrumb: 'Transactions', routeParamBreadcrumb: false },
-            children: [
-              {
-                path: '',
-                component: TransactionsTabComponent
-
-              },
-              {
-                path: 'export',
-                component: ExportTransactionsComponent
-              }
-            ]
-          },
-          {
-            path: 'delinquencytags',
-            data: { title: extract('Loans Delinquency Tags'), breadcrumb: 'Delinquency Tags', routeParamBreadcrumb: false },
-            resolve: {
-              loanDelinquencyTagsData: LoanDelinquencyTagsResolver
+            data: {
+              title: extract('Loans Account Transactions'),
+              breadcrumb: 'Transactions',
+              routeParamBreadcrumb: false,
             },
             children: [
               {
                 path: '',
-                component: LoanDelinquencyTagsTabComponent
+                component: TransactionsTabComponent,
               },
-            ]
+              {
+                path: 'export',
+                component: ExportTransactionsComponent,
+              },
+            ],
+          },
+          {
+            path: 'delinquencytags',
+            data: {
+              title: extract('Loans Delinquency Tags'),
+              breadcrumb: 'Delinquency Tags',
+              routeParamBreadcrumb: false,
+            },
+            resolve: {
+              loanDelinquencyTagsData: LoanDelinquencyTagsResolver,
+            },
+            children: [
+              {
+                path: '',
+                component: LoanDelinquencyTagsTabComponent,
+              },
+            ],
           },
           {
             path: 'loan-reschedules',
             data: {},
             resolve: {
-              loanRescheduleData: LoanReschedulesResolver
+              loanRescheduleData: LoanReschedulesResolver,
             },
             children: [
               {
                 path: '',
-                component: RescheduleLoanTabComponent
-              }
-            ]
+                component: RescheduleLoanTabComponent,
+              },
+            ],
           },
           {
             path: 'loan-collateral',
             component: LoanCollateralTabComponent,
-            data: { title: extract('Loan Collateral Details'), breadcrumb: 'Loan Collateral Details', routeParamBreadcrumb: false },
+            data: {
+              title: extract('Loan Collateral Details'),
+              breadcrumb: 'Loan Collateral Details',
+              routeParamBreadcrumb: false,
+            },
             resolve: {
-              loanCollaterals: LoanCollateralsResolver
-            }
+              loanCollaterals: LoanCollateralsResolver,
+            },
           },
           {
             path: 'loan-tranche-details',
             component: LoanTrancheDetailsComponent,
-            data: { title: extract('Loan Tranche Details'), breadcrumb: 'Loan Tranche Details', routeParamBreadcrumb: false },
+            data: {
+              title: extract('Loan Tranche Details'),
+              breadcrumb: 'Loan Tranche Details',
+              routeParamBreadcrumb: false,
+            },
           },
           {
             path: 'overdue-charges',
             component: OverdueChargesTabComponent,
-            data: { title: extract('Overdue Charges'), breadcrumb: 'Overdue Charges', routeParamBreadcrumb: false }
+            data: { title: extract('Overdue Charges'), breadcrumb: 'Overdue Charges', routeParamBreadcrumb: false },
           },
           {
             path: 'floating-interest-rates',
             component: FloatingInterestRatesComponent,
-            data: { title: extract('Floating Interest Rates'), breadcrumb: 'Floating Interest Rates', routeParamBreadcrumb: false },
+            data: {
+              title: extract('Floating Interest Rates'),
+              breadcrumb: 'Floating Interest Rates',
+              routeParamBreadcrumb: false,
+            },
           },
           {
             path: 'charges',
@@ -189,7 +212,7 @@ const routes: Routes = [
             component: LoanDocumentsTabComponent,
             data: { title: extract('Loan Documents'), breadcrumb: 'Loan Documents', routeParamBreadcrumb: false },
             resolve: {
-              loanDocuments: LoanDocumentsResolver
+              loanDocuments: LoanDocumentsResolver,
             },
           },
           {
@@ -197,33 +220,43 @@ const routes: Routes = [
             component: NotesTabComponent,
             data: { title: extract('Notes'), breadcrumb: 'Notes', routeParamBreadcrumb: false },
             resolve: {
-              loanNotes: LoanNotesResolver
+              loanNotes: LoanNotesResolver,
             },
           },
           {
             path: 'standing-instruction',
             component: StandingInstructionsTabComponent,
-            data: { title: extract('Standing Instructions'), breadcrumb: 'Standing Instructions', routeParamBreadcrumb: false }
+            data: {
+              title: extract('Standing Instructions'),
+              breadcrumb: 'Standing Instructions',
+              routeParamBreadcrumb: false,
+            },
           },
           {
             path: 'external-asset-owner',
             component: ExternalAssetOwnerTabComponent,
-            data: { title: extract('External Asset Owner'), breadcrumb: 'External Asset Owner', routeParamBreadcrumb: false },
+            data: {
+              title: extract('External Asset Owner'),
+              breadcrumb: 'External Asset Owner',
+              routeParamBreadcrumb: false,
+            },
             resolve: {
               activeTransferData: ExternalAssetOwnerActiveTransferResolver,
-              loanTransfersData: ExternalAssetOwnerResolver
-            }
+              loanTransfersData: ExternalAssetOwnerResolver,
+            },
           },
           {
             path: 'datatables',
-            children: [{
-              path: ':datatableName',
-              component: DatatableTabComponent,
-              data: { title: extract('Data Table View'), routeParamBreadcrumb: 'datatableName' },
-              resolve: {
-                loanDatatable: LoanDatatableResolver
-              }
-            }]
+            children: [
+              {
+                path: ':datatableName',
+                component: DatatableTabComponent,
+                data: { title: extract('Data Table View'), routeParamBreadcrumb: 'datatableName' },
+                resolve: {
+                  loanDatatable: LoanDatatableResolver,
+                },
+              },
+            ],
           },
         ],
       },
@@ -231,7 +264,7 @@ const routes: Routes = [
         path: ':loanId/transactions/:id',
         data: { title: extract('Loans Account Transactions'), breadcrumb: 'Transactions', routeParamBreadcrumb: false },
         resolve: {
-          loanDetailsAssociationData: LoanDetailsResolver
+          loanDetailsAssociationData: LoanDetailsResolver,
         },
         children: [
           {
@@ -239,34 +272,38 @@ const routes: Routes = [
             data: { routeParamBreadcrumb: 'id' },
             component: ViewTransactionComponent,
             resolve: {
-              loansAccountTransaction: LoansAccountTransactionResolver
-            }
+              loansAccountTransaction: LoansAccountTransactionResolver,
+            },
           },
           {
             path: 'edit',
             component: EditTransactionComponent,
             data: { breadcrumb: 'Edit', routeParamBreadcrumb: false },
             resolve: {
-              loansAccountTransactionTemplate: LoansAccountTransactionTemplateResolver
-            }
+              loansAccountTransactionTemplate: LoansAccountTransactionTemplateResolver,
+            },
           },
           {
             path: 'reciept',
             component: ViewRecieptComponent,
             data: { breadcrumb: 'Reciept', routeParamBreadcrumb: false },
             resolve: {
-              loansTransactionReciept: LoansTransactionRecieptResolver
-            }
-          }
-        ]
+              loansTransactionReciept: LoansTransactionRecieptResolver,
+            },
+          },
+        ],
       },
       {
         path: ':loanId/edit-loans-account',
-        data: { title: extract('Modify Loans Account'), breadcrumb: 'Modify Loans Account', routeParamBreadcrumb: 'Edit' },
+        data: {
+          title: extract('Modify Loans Account'),
+          breadcrumb: 'Modify Loans Account',
+          routeParamBreadcrumb: 'Edit',
+        },
         component: EditLoansAccountComponent,
         resolve: {
-          loansAccountAndTemplate: LoansAccountAndTemplateResolver
-        }
+          loansAccountAndTemplate: LoansAccountAndTemplateResolver,
+        },
       },
       {
         path: ':loanId/charges',
@@ -274,7 +311,8 @@ const routes: Routes = [
         children: [
           {
             path: '',
-            redirectTo: '../charges', pathMatch: 'prefix'
+            redirectTo: '../charges',
+            pathMatch: 'prefix',
           },
           {
             path: ':id',
@@ -282,8 +320,8 @@ const routes: Routes = [
             component: ViewChargeComponent,
             resolve: {
               loansAccountCharge: LoansAccountChargeResolver,
-              loanDetailsData: LoanDetailsResolver
-            }
+              loanDetailsData: LoanDetailsResolver,
+            },
           },
           {
             path: ':id/adjustment',
@@ -291,32 +329,37 @@ const routes: Routes = [
             component: AdjustLoanChargeComponent,
             resolve: {
               loansAccountCharge: LoansAccountChargeResolver,
-              loanDetailsData: LoanDetailsResolver
-            }
-          }
-        ]
+              loanDetailsData: LoanDetailsResolver,
+            },
+          },
+        ],
       },
       {
         path: ':loanId/actions/:action',
         component: LoanAccountActionsComponent,
         data: { title: extract('Loan Account Actions'), breadcrumb: 'action', routeParamBreadcrumb: 'action' },
         resolve: {
-          actionButtonData: LoanActionButtonResolver
-        }
+          actionButtonData: LoanActionButtonResolver,
+        },
       },
       {
         path: ':loanId/transfer-funds',
-        loadChildren: () => import('../account-transfers/account-transfers.module').then(m => m.AccountTransfersModule)
+        loadChildren: () =>
+          import('../account-transfers/account-transfers.module').then((m) => m.AccountTransfersModule),
       },
       {
         path: 'edit-loans-account',
-        data: { title: extract('Modify Loans Account'), breadcrumb: 'Modify Loans Account', routeParamBreadcrumb: 'Edit' },
+        data: {
+          title: extract('Modify Loans Account'),
+          breadcrumb: 'Modify Loans Account',
+          routeParamBreadcrumb: 'Edit',
+        },
         component: EditLoansAccountComponent,
         resolve: {
-          loansAccountAndTemplate: LoansAccountAndTemplateResolver
-        }
+          loansAccountAndTemplate: LoansAccountAndTemplateResolver,
+        },
       },
-    ]
+    ],
   },
   {
     path: 'glim-account',
@@ -337,11 +380,11 @@ const routes: Routes = [
         component: GlimAccountComponent,
         resolve: {
           glimData: GLIMViewResolver,
-          groupsData: GroupAccountsResolver
+          groupsData: GroupAccountsResolver,
         },
-      }
-    ]
-  }
+      },
+    ],
+  },
 ];
 @NgModule({
   imports: [RouterModule.forChild(routes)],
@@ -366,8 +409,7 @@ const routes: Routes = [
     GLIMViewResolver,
     GSIMAccountsResolver,
     GLIMLoanTemplateResolver,
-    ExternalAssetOwnerResolver
-  ]
+    ExternalAssetOwnerResolver,
+  ],
 })
-
-export class LoansRoutingModule { }
+export class LoansRoutingModule {}

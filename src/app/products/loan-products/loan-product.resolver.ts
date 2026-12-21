@@ -1,6 +1,6 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,12 +12,11 @@ import { ProductsService } from '../products.service';
  * Loan Product data resolver.
  */
 @Injectable()
-export class LoanProductResolver implements Resolve<Object> {
-
+export class LoanProductResolver {
   /**
    * @param {ProductsService} productsService Products service.
    */
-  constructor(private productsService: ProductsService) { }
+  constructor(private productsService: ProductsService) {}
 
   /**
    * Returns the loan product data.
@@ -27,5 +26,4 @@ export class LoanProductResolver implements Resolve<Object> {
     const productId = route.parent.paramMap.get('productId');
     return this.productsService.getLoanProduct(productId);
   }
-
 }

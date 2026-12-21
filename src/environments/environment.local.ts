@@ -14,10 +14,10 @@ export const environment = {
   apiProvider: '/fineract-provider/api',
   apiVersion: '/v1',
   serverUrl: `${origin}/fineract-provider/api/v1`,
-  oauth: {enabled: false, serverUrl: `${origin}/fineract-provider/api`},
+  oauth: { enabled: false, serverUrl: `${origin}/fineract-provider/api` },
   defaultLanguage: 'en-US',
   supportedLanguages: 'en-US',
   preloadClients: true,
   defaultCharDelimiter: ',',
-  displayBackEndInfo: true
+  displayBackEndInfo: true,
 };

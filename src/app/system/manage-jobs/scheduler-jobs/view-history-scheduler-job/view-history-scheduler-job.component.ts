@@ -1,5 +1,5 @@
 /** Angular Imports. */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatSort } from '@angular/material/sort';
@@ -11,6 +11,8 @@ import { ActivatedRoute } from '@angular/router';
   selector: 'mifosx-view-history-scheduler-job',
   templateUrl: './view-history-scheduler-job.component.html',
   styleUrls: ['./view-history-scheduler-job.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewHistorySchedulerJobComponent implements OnInit {
   /** Job History data. */
@@ -59,7 +61,11 @@ export class ViewHistorySchedulerJobComponent implements OnInit {
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
     this.dataSource.sortingDataAccessor = (item, property) => {
-      const keys = { run_start_time: 'jobRunStartTime', run_end_time: 'jobRunEndTime', run_type: 'triggerType' };
+      const keys: Record<string, string> = {
+        run_start_time: 'jobRunStartTime',
+        run_end_time: 'jobRunEndTime',
+        run_type: 'triggerType',
+      };
       return item[keys[property] || property] || '';
     };
     this.dataSource.filterPredicate = (row, filter) =>

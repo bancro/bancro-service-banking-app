@@ -16,10 +16,10 @@ const routes: Routes = [
   Route.withShell([
     {
       path: 'profile',
-      component:  ProfileComponent,
+      component: ProfileComponent,
       data: { title: extract('Profile'), breadcrumb: 'Profile' },
-    }
-  ])
+    },
+  ]),
 ];
 
 /**
@@ -28,6 +28,6 @@ const routes: Routes = [
 @NgModule({
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
-  providers: []
+  providers: [],
 })
-export class ProfileRoutingModule { }
+export class ProfileRoutingModule {}

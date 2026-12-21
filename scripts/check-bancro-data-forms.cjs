@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),ts=require('typescript');
 const rx=require('rxjs'),operators=require('rxjs/operators');let count=0;
 const test=(name,fn)=>{fn();count++;console.log('PASS: '+name);};
-const core={Component:()=>c=>c,Injectable:()=>c=>c,Input:()=>()=>{},ViewChild:()=>()=>{},Inject:()=>()=>{}};
+const core={ChangeDetectionStrategy:{Eager:0},Component:()=>c=>c,Injectable:()=>c=>c,Input:()=>()=>{},ViewChild:()=>()=>{},Inject:()=>()=>{}};
 const cache={};
 function load(file,modules={},extra={}){file=path.resolve(file);if(cache[file]&&!Object.keys(modules).length)return cache[file];const context={exports:{},console,setTimeout,clearTimeout,crypto:require('node:crypto').webcrypto,FormData,URL,...extra,require:k=>{
  if(modules[k])return modules[k];if(k==='@angular/core')return core;if(k==='rxjs')return rx;if(k==='rxjs/operators')return operators;

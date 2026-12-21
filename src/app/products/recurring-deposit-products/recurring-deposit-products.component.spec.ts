@@ -1,5 +1,5 @@
 import { SharedModule } from 'app/shared/shared.module';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { RecurringDepositProductsComponent } from './recurring-deposit-products.component';
 
@@ -12,9 +12,8 @@ describe('RecurringDepositProductsComponent', () => {
       imports: [SharedModule],
       errorOnUnknownElements: true,
       errorOnUnknownProperties: true,
-      declarations: [ RecurringDepositProductsComponent ]
-    })
-    .compileComponents();
+      declarations: [RecurringDepositProductsComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

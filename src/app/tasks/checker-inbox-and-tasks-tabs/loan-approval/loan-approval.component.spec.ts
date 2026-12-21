@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { LoanApprovalComponent } from './loan-approval.component';
 
@@ -8,9 +8,8 @@ describe('LoanApprovalComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ LoanApprovalComponent ]
-    })
-    .compileComponents();
+      declarations: [LoanApprovalComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

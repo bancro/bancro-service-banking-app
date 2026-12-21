@@ -1,5 +1,5 @@
 import { recentPagesKey } from '../../core/utils/recent-pages';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { SharedModule } from '../../shared/shared.module';
@@ -8,11 +8,26 @@ import { HomeService } from '../home.service';
 import { ActivityTrailService } from '../../activity-trail/activity-trail.service';
 import { DashboardComponent } from './dashboard.component';
 
-@Component({ selector: 'mifosx-client-trends-bar', template: '' })
+@Component({
+  selector: 'mifosx-client-trends-bar',
+  template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
+})
 class TrendsStubComponent {}
-@Component({ selector: 'mifosx-amount-disbursed-pie', template: '' })
+@Component({
+  selector: 'mifosx-amount-disbursed-pie',
+  template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
+})
 class DisbursementStubComponent {}
-@Component({ selector: 'mifosx-amount-collected-pie', template: '' })
+@Component({
+  selector: 'mifosx-amount-collected-pie',
+  template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
+})
 class CollectionsStubComponent {}
 
 describe('Overview recent pages and real report summaries', () => {

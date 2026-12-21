@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, forwardRef, Input, NO_ERRORS_SCHEMA } from '@angular/core';
+import { Component, forwardRef, Input, NO_ERRORS_SCHEMA, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
@@ -12,18 +12,21 @@ import { TemplateEditorComponent } from './template-editor.component';
 import { TemplatesComponent } from './templates.component';
 import { ViewTemplateComponent } from './view-template/view-template.component';
 @Component({
-  // Match the third-party editor selector while isolating its asynchronous UI in these flow tests.
-  // tslint:disable-next-line:component-selector
-  selector: 'ckeditor',
+  selector: 'mifosx-rich-text-editor',
   template: '<textarea [value]="value" [disabled]="disabled" (input)="onChange($any($event.target).value)"></textarea>',
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => EditorStubComponent), multi: true }],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 class EditorStubComponent implements ControlValueAccessor {
-  @Input() editor: any;
   @Input() config: any;
   @Input() disabled = false;
   value = '';
   onChange = (_value: string) => {};
+  insertText(text: string): void {
+    this.value += text;
+    this.onChange(this.value);
+  }
   writeValue(value: string): void {
     this.value = value;
   }

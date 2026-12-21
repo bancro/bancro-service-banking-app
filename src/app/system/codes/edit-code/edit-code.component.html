@@ -6,8 +6,12 @@
       <p>Give this group of form choices a clear, unique name.</p>
     </div>
   </header>
-  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
-  <p class="code-notice" role="status" *ngIf="notice">{{ notice }}</p>
+  @if (error) {
+    <p class="bc-alert" role="alert">{{ error }}</p>
+  }
+  @if (notice) {
+    <p class="code-notice" role="status">{{ notice }}</p>
+  }
   <section class="bc-panel">
     <header class="bc-panel-heading">
       <div>
@@ -20,27 +24,31 @@
         <label class="bc-field"
           ><span>Code name *</span
           ><input
-            class="bc-input"
-            formControlName="name"
-            maxlength="100"
-            [attr.disabled]="pending || notice || !canSave ? '' : null"
-          /><small class="code-error" *ngIf="codeForm.get('name').touched && codeForm.get('name').invalid"
+          class="bc-input"
+          formControlName="name"
+          maxlength="100"
+          [attr.disabled]="pending || notice || !canSave ? '' : null"
+          />@if (codeForm.get('name').touched && codeForm.get('name').invalid) {
+          <small class="code-error"
             >Enter a name of up to 100 characters.</small
-          ></label
-        >
-        <p *ngIf="!canSave" role="status">This code cannot be changed with your current access.</p>
-      </div>
-      <footer class="code-form-actions">
-        <button type="button" class="bc-button bc-button-secondary" (click)="cancel()" [disabled]="pending">
-          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
-        ><button
-          type="submit"
-          class="bc-button bc-button-primary"
-          [disabled]="pending || notice || !canSave || codeForm.invalid || !codeForm.dirty"
-        >
-          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Saving…' : 'Save code' }}
-        </button>
-      </footer>
-    </form>
-  </section>
-</section>
+            >
+            }</label
+            >
+            @if (!canSave) {
+              <p role="status">This code cannot be changed with your current access.</p>
+            }
+          </div>
+          <footer class="code-form-actions">
+            <button type="button" class="bc-button bc-button-secondary" (click)="cancel()" [disabled]="pending">
+              <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+              ><button
+              type="submit"
+              class="bc-button bc-button-primary"
+              [disabled]="pending || notice || !canSave || codeForm.invalid || !codeForm.dirty"
+              >
+              <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Saving…' : 'Save code' }}
+            </button>
+          </footer>
+        </form>
+      </section>
+    </section>

@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ShareProductsDividendsComponent } from './dividends.components';
 
@@ -8,9 +8,8 @@ describe('ShareProductsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ShareProductsDividendsComponent ]
-    })
-    .compileComponents();
+      declarations: [ShareProductsDividendsComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

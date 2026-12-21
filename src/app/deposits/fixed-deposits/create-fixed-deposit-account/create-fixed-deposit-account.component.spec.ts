@@ -9,9 +9,10 @@ describe('Fixed deposit creation feedback', () => {
     component.router = { navigate: jasmine.createSpy('navigate') };
     const payload = { depositAmount: 1000, note: 'Synthetic retained draft' };
     component.createFixedDepositThroughCoreApi(payload);
-    response.error({ status: 400, error: { errors: [
-      { parameterName: 'depositAmount', defaultUserMessage: 'Amount is below product minimum.' },
-    ] } });
+    response.error({
+      status: 400,
+      error: { errors: [{ parameterName: 'depositAmount', defaultUserMessage: 'Amount is below product minimum.' }] },
+    });
     const message = component.snackBar.open.calls.mostRecent().args[0];
     expect(message).toContain('Fixed deposits / Create investment');
     expect(message).toContain('Deposit Amount');
@@ -21,7 +22,10 @@ describe('Fixed deposit creation feedback', () => {
   });
   it('does not expose technical failures or suggest blind retry', () => {
     const component: any = Object.create(CreateFixedDepositAccountComponent.prototype);
-    const message = component.resolveCreateErrorMessage({ status: 500, error: { developerMessage: 'SQL password=hidden' } });
+    const message = component.resolveCreateErrorMessage({
+      status: 500,
+      error: { developerMessage: 'SQL password=hidden' },
+    });
     expect(message).toContain('history before trying again');
     expect(message).not.toContain('hidden');
   });

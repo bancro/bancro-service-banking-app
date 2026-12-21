@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -14,10 +14,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-disburse',
   templateUrl: './disburse.component.html',
-  styleUrls: ['./disburse.component.scss']
+  styleUrls: ['./disburse.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class DisburseComponent implements OnInit {
-
   @Input() dataObject: any;
   /** Loan Id */
   loanId: string;
@@ -39,15 +40,16 @@ export class DisburseComponent implements OnInit {
    * @param {Router} router Router for navigation.
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
+  constructor(
+    private formBuilder: UntypedFormBuilder,
     private loanService: LoansService,
     private route: ActivatedRoute,
     private router: Router,
     private dateUtils: Dates,
-    private settingsService: SettingsService) {
+    private settingsService: SettingsService,
+  ) {
     this.loanId = this.route.snapshot.params['loanId'];
   }
-
 
   /**
    * Creates the disbursement loan form
@@ -64,11 +66,11 @@ export class DisburseComponent implements OnInit {
    */
   createDisbursementLoanForm() {
     this.disbursementLoanForm = this.formBuilder.group({
-      'actualDisbursementDate': [this.settingsService.businessDate, Validators.required],
-      'transactionAmount': ['', Validators.required],
-      'externalId': '',
-      'paymentTypeId': '',
-      'note': ''
+      actualDisbursementDate: [this.settingsService.businessDate, Validators.required],
+      transactionAmount: ['', Validators.required],
+      externalId: '',
+      paymentTypeId: '',
+      note: '',
     });
   }
 
@@ -107,17 +109,18 @@ export class DisburseComponent implements OnInit {
     const dateFormat = this.settingsService.dateFormat;
     const prevActualDisbursementDate: Date = this.disbursementLoanForm.value.actualDisbursementDate;
     if (disbursementLoanFormData.actualDisbursementDate instanceof Date) {
-      disbursementLoanFormData.actualDisbursementDate = this.dateUtils.formatDate(prevActualDisbursementDate, dateFormat);
+      disbursementLoanFormData.actualDisbursementDate = this.dateUtils.formatDate(
+        prevActualDisbursementDate,
+        dateFormat,
+      );
     }
     const data = {
       ...disbursementLoanFormData,
       dateFormat,
-      locale
+      locale,
     };
-    this.loanService.loanActionButtons(this.loanId, 'disburse', data )
-      .subscribe((response: any) => {
-        this.router.navigate(['../../general'], { relativeTo: this.route });
-      });
+    this.loanService.loanActionButtons(this.loanId, 'disburse', data).subscribe((response: any) => {
+      this.router.navigate(['../../general'], { relativeTo: this.route });
+    });
   }
-
 }

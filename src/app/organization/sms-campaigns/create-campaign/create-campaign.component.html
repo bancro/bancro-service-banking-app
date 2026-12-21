@@ -26,10 +26,10 @@
 
       <ng-template matStepLabel><mifosx-bancro-icon icon="flag" aria-hidden="true"></mifosx-bancro-icon>Campaign</ng-template>
 
-      <mifosx-sms-campaign-step 
+      <mifosx-sms-campaign-step
         [smsCampaignTemplate]="smsCampaignTemplate"
         (templateParameters)="setParameters($event)"
-      >
+        >
       </mifosx-sms-campaign-step>
 
     </mat-step>
@@ -41,22 +41,21 @@
       <mifosx-campaign-message-step
         [templateParameters]="templateParameters"
         [smsCampaignFormValid]="smsCampaignForm.valid"
-      >
+        >
       </mifosx-campaign-message-step>
 
     </mat-step>
 
-    <mat-step state="preview" *ngIf="smsCampaignForm.valid" completed>
-
-      <ng-template matStepLabel><mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon>Preview</ng-template>
-
-      <mifosx-campaign-preview-step 
-        [smsCampaignTemplate]="smsCampaignTemplate"
-        [campaign]="smsCampaign" (submit)="submit()"
-      >
-      </mifosx-campaign-preview-step>
-
-    </mat-step>
+    @if (smsCampaignForm.valid) {
+      <mat-step state="preview" completed>
+        <ng-template matStepLabel><mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon>Preview</ng-template>
+        <mifosx-campaign-preview-step
+          [smsCampaignTemplate]="smsCampaignTemplate"
+          [campaign]="smsCampaign" (submit)="submit()"
+          >
+        </mifosx-campaign-preview-step>
+      </mat-step>
+    }
 
   </mat-horizontal-stepper>
 

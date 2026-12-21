@@ -6,334 +6,316 @@
       fxLayoutGap="5%"
       fxLayout.lt-md="column"
       formControlName="accountingRule"
-    >
-      <mat-radio-button *ngFor="let accountingRule of accountingRuleData; let i = index" [value]="i + 1">
-        {{ accountingRule }}
-      </mat-radio-button>
+      >
+      @for (accountingRule of accountingRuleData; track accountingRule; let i = $index) {
+        <mat-radio-button [value]="i + 1">
+          {{ accountingRule }}
+        </mat-radio-button>
+      }
     </mat-radio-group>
 
     <mat-divider fxFlex="98%"></mat-divider>
 
-    <div
-      *ngIf="savingProductAccountingForm.value.accountingRule === 2"
-      fxFlexFill
-      fxLayout="row wrap"
-      fxLayoutGap="2%"
-      fxLayout.lt-md="column"
-    >
-      <h4 fxFlex="98%" class="mat-h4">Assets</h4>
-
-      <div fxFlex="48%" class="bc-account-field">
-        <mifosx-account-select formControlName="savingsReferenceAccountId" required label="Saving reference">
-          <mifosx-account-option
-            *ngFor="let assetAccount of assetAccountData"
-            [value]="assetAccount.id"
-            [code]="assetAccount.glCode"
-          >
-            ({{ assetAccount.glCode }}) {{ assetAccount.name }}
-          </mifosx-account-option>
-        </mifosx-account-select>
-      </div>
-
-      <div fxFlex="48%" class="bc-account-field">
-        <mifosx-account-select formControlName="overdraftPortfolioControlId" required label="Overdraft portfolio">
-          <mifosx-account-option
-            *ngFor="let assetAccount of assetAccountData"
-            [value]="assetAccount.id"
-            [code]="assetAccount.glCode"
-          >
-            ({{ assetAccount.glCode }}) {{ assetAccount.name }}
-          </mifosx-account-option>
-        </mifosx-account-select>
-      </div>
-
-      <mat-divider fxFlex="98%"></mat-divider>
-
-      <h4 fxFlex="98%" class="mat-h4">Liabilities</h4>
-
-      <div fxFlex="48%" class="bc-account-field">
-        <mifosx-account-select formControlName="savingsControlAccountId" required label="Saving control">
-          <mifosx-account-option
-            *ngFor="let liabilityAccount of liabilityAccountData"
-            [value]="liabilityAccount.id"
-            [code]="liabilityAccount.glCode"
-          >
-            ({{ liabilityAccount.glCode }}) {{ liabilityAccount.name }}
-          </mifosx-account-option>
-        </mifosx-account-select>
-      </div>
-
-      <div fxFlex="48%" class="bc-account-field">
-        <mifosx-account-select
-          formControlName="transfersInSuspenseAccountId"
-          required
-          label="Savings transfers in suspense"
-        >
-          <mifosx-account-option
-            *ngFor="let liabilityAccount of liabilityAccountData"
-            [value]="liabilityAccount.id"
-            [code]="liabilityAccount.glCode"
-          >
-            ({{ liabilityAccount.glCode }}) {{ liabilityAccount.name }}
-          </mifosx-account-option>
-        </mifosx-account-select>
-      </div>
-
-      <div fxFlex="48%" *ngIf="isDormancyTrackingActive.value" class="bc-account-field">
-        <mifosx-account-select formControlName="escheatLiabilityId" required label="Escheat liability">
-          <mifosx-account-option
-            *ngFor="let liabilityAccount of liabilityAccountData"
-            [value]="liabilityAccount.id"
-            [code]="liabilityAccount.glCode"
-          >
-            ({{ liabilityAccount.glCode }}) {{ liabilityAccount.name }}
-          </mifosx-account-option>
-        </mifosx-account-select>
-      </div>
-
-      <mat-divider fxFlex="98%"></mat-divider>
-
-      <h4 fxFlex="98%" class="mat-h4">Expenses</h4>
-
-      <div fxFlex="48%" class="bc-account-field">
-        <mifosx-account-select formControlName="interestOnSavingsAccountId" required label="Interest on savings">
-          <mifosx-account-option
-            *ngFor="let expenseAccount of expenseAccountData"
-            [value]="expenseAccount.id"
-            [code]="expenseAccount.glCode"
-          >
-            ({{ expenseAccount.glCode }}) {{ expenseAccount.name }}
-          </mifosx-account-option>
-        </mifosx-account-select>
-      </div>
-
-      <div fxFlex="48%" class="bc-account-field">
-        <mifosx-account-select formControlName="writeOffAccountId" required label="Write-off">
-          <mifosx-account-option
-            *ngFor="let expenseAccount of expenseAccountData"
-            [value]="expenseAccount.id"
-            [code]="expenseAccount.glCode"
-          >
-            ({{ expenseAccount.glCode }}) {{ expenseAccount.name }}
-          </mifosx-account-option>
-        </mifosx-account-select>
-      </div>
-
-      <mat-divider fxFlex="98%"></mat-divider>
-
-      <h4 fxFlex="98%" class="mat-h4">Income</h4>
-
-      <div fxFlex="48%" class="bc-account-field">
-        <mifosx-account-select formControlName="incomeFromFeeAccountId" required label="Income from fees">
-          <mifosx-account-option
-            *ngFor="let incomeAccount of incomeAccountData"
-            [value]="incomeAccount.id"
-            [code]="incomeAccount.glCode"
-          >
-            ({{ incomeAccount.glCode }}) {{ incomeAccount.name }}
-          </mifosx-account-option>
-        </mifosx-account-select>
-      </div>
-
-      <div fxFlex="48%" class="bc-account-field">
-        <mifosx-account-select formControlName="incomeFromPenaltyAccountId" required label="Income from penalties">
-          <mifosx-account-option
-            *ngFor="let incomeAccount of incomeAccountData"
-            [value]="incomeAccount.id"
-            [code]="incomeAccount.glCode"
-          >
-            ({{ incomeAccount.glCode }}) {{ incomeAccount.name }}
-          </mifosx-account-option>
-        </mifosx-account-select>
-      </div>
-
-      <div fxFlex="48%" class="bc-account-field">
-        <mifosx-account-select formControlName="incomeFromInterestId" required label="Overdraft Interest Income">
-          <mifosx-account-option
-            *ngFor="let incomeAccount of incomeAccountData"
-            [value]="incomeAccount.id"
-            [code]="incomeAccount.glCode"
-          >
-            ({{ incomeAccount.glCode }}) {{ incomeAccount.name }}
-          </mifosx-account-option>
-        </mifosx-account-select>
-      </div>
-
-      <mat-divider fxFlex="98%"></mat-divider>
-
-      <h3 fxFlex="23%" class="mat-h3">Advanced Accounting Rules</h3>
-
-      <mat-checkbox fxFlex="73%" formControlName="advancedAccountingRules"></mat-checkbox>
-
+    @if (savingProductAccountingForm.value.accountingRule === 2) {
       <div
-        *ngIf="savingProductAccountingForm.value.advancedAccountingRules"
         fxFlexFill
         fxLayout="row wrap"
         fxLayoutGap="2%"
         fxLayout.lt-md="column"
-      >
-        <h4 fxFlex="33%" class="mat-h4">Configure Fund Sources for Payment Channels</h4>
-
-        <div fxFlex="63%">
-          <button
-            type="button"
-            mat-raised-button
-            color="primary"
-            (click)="add('PaymentFundSource', paymentChannelToFundSourceMappings)"
-          >
-            <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
-            Add
-          </button>
-        </div>
-
-        <table
-          fxFlex="98%"
-          class="mat-elevation-z1"
-          mat-table
-          [dataSource]="paymentChannelToFundSourceMappings.value"
-          *ngIf="paymentChannelToFundSourceMappings.value.length !== 0"
         >
-          <ng-container matColumnDef="paymentTypeId">
-            <th mat-header-cell *matHeaderCellDef>Payment Type</th>
-            <td mat-cell *matCellDef="let paymentFundSource">
-              {{ paymentFundSource.paymentTypeId | find: paymentTypeData : 'id' : 'name' }}
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="fundSourceAccountId">
-            <th mat-header-cell *matHeaderCellDef>Fund Source</th>
-            <td mat-cell *matCellDef="let paymentFundSource">
-              {{ paymentFundSource.fundSourceAccountId | find: assetAccountData : 'id' : 'name' }}
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef>Actions</th>
-            <td mat-cell *matCellDef="let paymentFundSource; let i = index">
+        <h4 fxFlex="98%" class="mat-h4">Assets</h4>
+        <div fxFlex="48%" class="bc-account-field">
+          <mifosx-account-select formControlName="savingsReferenceAccountId" required label="Saving reference">
+            @for (assetAccount of assetAccountData; track assetAccount) {
+              <mifosx-account-option
+                [value]="assetAccount.id"
+                [code]="assetAccount.glCode"
+                >
+                ({{ assetAccount.glCode }}) {{ assetAccount.name }}
+              </mifosx-account-option>
+            }
+          </mifosx-account-select>
+        </div>
+        <div fxFlex="48%" class="bc-account-field">
+          <mifosx-account-select formControlName="overdraftPortfolioControlId" required label="Overdraft portfolio">
+            @for (assetAccount of assetAccountData; track assetAccount) {
+              <mifosx-account-option
+                [value]="assetAccount.id"
+                [code]="assetAccount.glCode"
+                >
+                ({{ assetAccount.glCode }}) {{ assetAccount.name }}
+              </mifosx-account-option>
+            }
+          </mifosx-account-select>
+        </div>
+        <mat-divider fxFlex="98%"></mat-divider>
+        <h4 fxFlex="98%" class="mat-h4">Liabilities</h4>
+        <div fxFlex="48%" class="bc-account-field">
+          <mifosx-account-select formControlName="savingsControlAccountId" required label="Saving control">
+            @for (liabilityAccount of liabilityAccountData; track liabilityAccount) {
+              <mifosx-account-option
+                [value]="liabilityAccount.id"
+                [code]="liabilityAccount.glCode"
+                >
+                ({{ liabilityAccount.glCode }}) {{ liabilityAccount.name }}
+              </mifosx-account-option>
+            }
+          </mifosx-account-select>
+        </div>
+        <div fxFlex="48%" class="bc-account-field">
+          <mifosx-account-select
+            formControlName="transfersInSuspenseAccountId"
+            required
+            label="Savings transfers in suspense"
+            >
+            @for (liabilityAccount of liabilityAccountData; track liabilityAccount) {
+              <mifosx-account-option
+                [value]="liabilityAccount.id"
+                [code]="liabilityAccount.glCode"
+                >
+                ({{ liabilityAccount.glCode }}) {{ liabilityAccount.name }}
+              </mifosx-account-option>
+            }
+          </mifosx-account-select>
+        </div>
+        @if (isDormancyTrackingActive.value) {
+          <div fxFlex="48%" class="bc-account-field">
+            <mifosx-account-select formControlName="escheatLiabilityId" required label="Escheat liability">
+              @for (liabilityAccount of liabilityAccountData; track liabilityAccount) {
+                <mifosx-account-option
+                  [value]="liabilityAccount.id"
+                  [code]="liabilityAccount.glCode"
+                  >
+                  ({{ liabilityAccount.glCode }}) {{ liabilityAccount.name }}
+                </mifosx-account-option>
+              }
+            </mifosx-account-select>
+          </div>
+        }
+        <mat-divider fxFlex="98%"></mat-divider>
+        <h4 fxFlex="98%" class="mat-h4">Expenses</h4>
+        <div fxFlex="48%" class="bc-account-field">
+          <mifosx-account-select formControlName="interestOnSavingsAccountId" required label="Interest on savings">
+            @for (expenseAccount of expenseAccountData; track expenseAccount) {
+              <mifosx-account-option
+                [value]="expenseAccount.id"
+                [code]="expenseAccount.glCode"
+                >
+                ({{ expenseAccount.glCode }}) {{ expenseAccount.name }}
+              </mifosx-account-option>
+            }
+          </mifosx-account-select>
+        </div>
+        <div fxFlex="48%" class="bc-account-field">
+          <mifosx-account-select formControlName="writeOffAccountId" required label="Write-off">
+            @for (expenseAccount of expenseAccountData; track expenseAccount) {
+              <mifosx-account-option
+                [value]="expenseAccount.id"
+                [code]="expenseAccount.glCode"
+                >
+                ({{ expenseAccount.glCode }}) {{ expenseAccount.name }}
+              </mifosx-account-option>
+            }
+          </mifosx-account-select>
+        </div>
+        <mat-divider fxFlex="98%"></mat-divider>
+        <h4 fxFlex="98%" class="mat-h4">Income</h4>
+        <div fxFlex="48%" class="bc-account-field">
+          <mifosx-account-select formControlName="incomeFromFeeAccountId" required label="Income from fees">
+            @for (incomeAccount of incomeAccountData; track incomeAccount) {
+              <mifosx-account-option
+                [value]="incomeAccount.id"
+                [code]="incomeAccount.glCode"
+                >
+                ({{ incomeAccount.glCode }}) {{ incomeAccount.name }}
+              </mifosx-account-option>
+            }
+          </mifosx-account-select>
+        </div>
+        <div fxFlex="48%" class="bc-account-field">
+          <mifosx-account-select formControlName="incomeFromPenaltyAccountId" required label="Income from penalties">
+            @for (incomeAccount of incomeAccountData; track incomeAccount) {
+              <mifosx-account-option
+                [value]="incomeAccount.id"
+                [code]="incomeAccount.glCode"
+                >
+                ({{ incomeAccount.glCode }}) {{ incomeAccount.name }}
+              </mifosx-account-option>
+            }
+          </mifosx-account-select>
+        </div>
+        <div fxFlex="48%" class="bc-account-field">
+          <mifosx-account-select formControlName="incomeFromInterestId" required label="Overdraft Interest Income">
+            @for (incomeAccount of incomeAccountData; track incomeAccount) {
+              <mifosx-account-option
+                [value]="incomeAccount.id"
+                [code]="incomeAccount.glCode"
+                >
+                ({{ incomeAccount.glCode }}) {{ incomeAccount.name }}
+              </mifosx-account-option>
+            }
+          </mifosx-account-select>
+        </div>
+        <mat-divider fxFlex="98%"></mat-divider>
+        <h3 fxFlex="23%" class="mat-h3">Advanced Accounting Rules</h3>
+        <mat-checkbox fxFlex="73%" formControlName="advancedAccountingRules"></mat-checkbox>
+        @if (savingProductAccountingForm.value.advancedAccountingRules) {
+          <div
+            fxFlexFill
+            fxLayout="row wrap"
+            fxLayoutGap="2%"
+            fxLayout.lt-md="column"
+            >
+            <h4 fxFlex="33%" class="mat-h4">Configure Fund Sources for Payment Channels</h4>
+            <div fxFlex="63%">
               <button
-                mat-icon-button
+                type="button"
+                mat-raised-button
                 color="primary"
-                (click)="edit('PaymentFundSource', paymentChannelToFundSourceMappings, i)"
-              >
-                <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>
+                (click)="add('PaymentFundSource', paymentChannelToFundSourceMappings)"
+                >
+                <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
+                Add
               </button>
-              <button mat-icon-button color="warn" (click)="delete(paymentChannelToFundSourceMappings, i)">
-                <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
-              </button>
-            </td>
-          </ng-container>
-
-          <tr mat-header-row *matHeaderRowDef="paymentFundSourceDisplayedColumns"></tr>
-          <tr mat-row *matRowDef="let row; columns: paymentFundSourceDisplayedColumns"></tr>
-        </table>
-
-        <h4 fxFlex="33%" class="mat-h4">Map Fees to Specific Income Accounts</h4>
-
-        <div fxFlex="63%">
-          <button
-            type="button"
-            mat-raised-button
-            color="primary"
-            (click)="add('FeesIncome', feeToIncomeAccountMappings)"
-          >
-            <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
-            Add
-          </button>
-        </div>
-
-        <table
-          fxFlex="98%"
-          class="mat-elevation-z1"
-          mat-table
-          [dataSource]="feeToIncomeAccountMappings.value"
-          *ngIf="feeToIncomeAccountMappings.value.length !== 0"
-        >
-          <ng-container matColumnDef="chargeId">
-            <th mat-header-cell *matHeaderCellDef>Fees</th>
-            <td mat-cell *matCellDef="let feesIncome">
-              {{ feesIncome.chargeId | find: chargeData : 'id' : 'name' }}
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="incomeAccountId">
-            <th mat-header-cell *matHeaderCellDef>Income Account</th>
-            <td mat-cell *matCellDef="let feesIncome">
-              {{ feesIncome.incomeAccountId | find: incomeAccountData : 'id' : 'name' }}
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef>Actions</th>
-            <td mat-cell *matCellDef="let feesIncome; let i = index">
-              <button mat-icon-button color="primary" (click)="edit('FeesIncome', feeToIncomeAccountMappings, i)">
-                <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>
-              </button>
-              <button mat-icon-button color="warn" (click)="delete(feeToIncomeAccountMappings, i)">
-                <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
-              </button>
-            </td>
-          </ng-container>
-
-          <tr mat-header-row *matHeaderRowDef="feesPenaltyIncomeDisplayedColumns"></tr>
-          <tr mat-row *matRowDef="let row; columns: feesPenaltyIncomeDisplayedColumns"></tr>
-        </table>
-
-        <h4 fxFlex="33%" class="mat-h4">Map Penalties to Specific Income Accounts</h4>
-
-        <div fxFlex="63%">
-          <button
-            type="button"
-            mat-raised-button
-            color="primary"
-            (click)="add('PenaltyIncome', penaltyToIncomeAccountMappings)"
-          >
-            <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
-            Add
-          </button>
-        </div>
-
-        <table
-          fxFlex="98%"
-          class="mat-elevation-z1"
-          mat-table
-          [dataSource]="penaltyToIncomeAccountMappings.value"
-          *ngIf="penaltyToIncomeAccountMappings.value.length !== 0"
-        >
-          <ng-container matColumnDef="chargeId">
-            <th mat-header-cell *matHeaderCellDef>Penalty</th>
-            <td mat-cell *matCellDef="let penaltyIncome">
-              {{ penaltyIncome.chargeId | find: penaltyData : 'id' : 'name' }}
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="incomeAccountId">
-            <th mat-header-cell *matHeaderCellDef>Income Account</th>
-            <td mat-cell *matCellDef="let penaltyIncome">
-              {{ penaltyIncome.incomeAccountId | find: incomeAccountData : 'id' : 'name' }}
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef>Actions</th>
-            <td mat-cell *matCellDef="let penaltyIncome; let i = index">
+            </div>
+            @if (paymentChannelToFundSourceMappings.value.length !== 0) {
+              <table
+                fxFlex="98%"
+                class="mat-elevation-z1"
+                mat-table
+                [dataSource]="paymentChannelToFundSourceMappings.value"
+                >
+                <ng-container matColumnDef="paymentTypeId">
+                  <th mat-header-cell *matHeaderCellDef>Payment Type</th>
+                  <td mat-cell *matCellDef="let paymentFundSource">
+                    {{ paymentFundSource.paymentTypeId | find: paymentTypeData : 'id' : 'name' }}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="fundSourceAccountId">
+                  <th mat-header-cell *matHeaderCellDef>Fund Source</th>
+                  <td mat-cell *matCellDef="let paymentFundSource">
+                    {{ paymentFundSource.fundSourceAccountId | find: assetAccountData : 'id' : 'name' }}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="actions">
+                  <th mat-header-cell *matHeaderCellDef>Actions</th>
+                  <td mat-cell *matCellDef="let paymentFundSource; let i = index">
+                    <button
+                      mat-icon-button
+                      color="primary"
+                      (click)="edit('PaymentFundSource', paymentChannelToFundSourceMappings, i)"
+                      >
+                      <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>
+                    </button>
+                    <button mat-icon-button color="warn" (click)="delete(paymentChannelToFundSourceMappings, i)">
+                      <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
+                    </button>
+                  </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="paymentFundSourceDisplayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: paymentFundSourceDisplayedColumns"></tr>
+              </table>
+            }
+            <h4 fxFlex="33%" class="mat-h4">Map Fees to Specific Income Accounts</h4>
+            <div fxFlex="63%">
               <button
-                mat-icon-button
+                type="button"
+                mat-raised-button
                 color="primary"
-                (click)="edit('PenaltyIncome', penaltyToIncomeAccountMappings, i)"
-              >
-                <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>
+                (click)="add('FeesIncome', feeToIncomeAccountMappings)"
+                >
+                <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
+                Add
               </button>
-              <button mat-icon-button color="warn" (click)="delete(penaltyToIncomeAccountMappings, i)">
-                <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
+            </div>
+            @if (feeToIncomeAccountMappings.value.length !== 0) {
+              <table
+                fxFlex="98%"
+                class="mat-elevation-z1"
+                mat-table
+                [dataSource]="feeToIncomeAccountMappings.value"
+                >
+                <ng-container matColumnDef="chargeId">
+                  <th mat-header-cell *matHeaderCellDef>Fees</th>
+                  <td mat-cell *matCellDef="let feesIncome">
+                    {{ feesIncome.chargeId | find: chargeData : 'id' : 'name' }}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="incomeAccountId">
+                  <th mat-header-cell *matHeaderCellDef>Income Account</th>
+                  <td mat-cell *matCellDef="let feesIncome">
+                    {{ feesIncome.incomeAccountId | find: incomeAccountData : 'id' : 'name' }}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="actions">
+                  <th mat-header-cell *matHeaderCellDef>Actions</th>
+                  <td mat-cell *matCellDef="let feesIncome; let i = index">
+                    <button mat-icon-button color="primary" (click)="edit('FeesIncome', feeToIncomeAccountMappings, i)">
+                      <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>
+                    </button>
+                    <button mat-icon-button color="warn" (click)="delete(feeToIncomeAccountMappings, i)">
+                      <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
+                    </button>
+                  </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="feesPenaltyIncomeDisplayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: feesPenaltyIncomeDisplayedColumns"></tr>
+              </table>
+            }
+            <h4 fxFlex="33%" class="mat-h4">Map Penalties to Specific Income Accounts</h4>
+            <div fxFlex="63%">
+              <button
+                type="button"
+                mat-raised-button
+                color="primary"
+                (click)="add('PenaltyIncome', penaltyToIncomeAccountMappings)"
+                >
+                <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>
+                Add
               </button>
-            </td>
-          </ng-container>
-
-          <tr mat-header-row *matHeaderRowDef="feesPenaltyIncomeDisplayedColumns"></tr>
-          <tr mat-row *matRowDef="let row; columns: feesPenaltyIncomeDisplayedColumns"></tr>
-        </table>
+            </div>
+            @if (penaltyToIncomeAccountMappings.value.length !== 0) {
+              <table
+                fxFlex="98%"
+                class="mat-elevation-z1"
+                mat-table
+                [dataSource]="penaltyToIncomeAccountMappings.value"
+                >
+                <ng-container matColumnDef="chargeId">
+                  <th mat-header-cell *matHeaderCellDef>Penalty</th>
+                  <td mat-cell *matCellDef="let penaltyIncome">
+                    {{ penaltyIncome.chargeId | find: penaltyData : 'id' : 'name' }}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="incomeAccountId">
+                  <th mat-header-cell *matHeaderCellDef>Income Account</th>
+                  <td mat-cell *matCellDef="let penaltyIncome">
+                    {{ penaltyIncome.incomeAccountId | find: incomeAccountData : 'id' : 'name' }}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="actions">
+                  <th mat-header-cell *matHeaderCellDef>Actions</th>
+                  <td mat-cell *matCellDef="let penaltyIncome; let i = index">
+                    <button
+                      mat-icon-button
+                      color="primary"
+                      (click)="edit('PenaltyIncome', penaltyToIncomeAccountMappings, i)"
+                      >
+                      <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>
+                    </button>
+                    <button mat-icon-button color="warn" (click)="delete(penaltyToIncomeAccountMappings, i)">
+                      <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
+                    </button>
+                  </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="feesPenaltyIncomeDisplayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: feesPenaltyIncomeDisplayedColumns"></tr>
+              </table>
+            }
+          </div>
+        }
       </div>
-    </div>
+    }
   </div>
 
   <div fxLayout="row" class="margin-t" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="2%">

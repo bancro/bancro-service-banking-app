@@ -1,7 +1,7 @@
 import { SharedModule } from 'app/shared/shared.module';
 import { SettingsService } from 'app/settings/settings.service';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ClientFamilyMemberDialogComponent } from './client-family-member-dialog.component';
 

@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTable } from '@angular/material/table';
@@ -16,10 +16,11 @@ import { GroupsService } from 'app/groups/groups.service';
 @Component({
   selector: 'mifosx-committee-tab',
   templateUrl: './committee-tab.component.html',
-  styleUrls: ['./committee-tab.component.scss']
+  styleUrls: ['./committee-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CommitteeTabComponent {
-
   /** Group Status */
   groupStatus: any;
   /** Group Roles Data */
@@ -38,9 +39,11 @@ export class CommitteeTabComponent {
    * @param {GroupsService} groupsService Groups Service
    * @param {MatDialog} dialog Mat Dialog
    */
-  constructor(private route: ActivatedRoute,
-              private groupsService: GroupsService,
-              public dialog: MatDialog) {
+  constructor(
+    private route: ActivatedRoute,
+    private groupsService: GroupsService,
+    public dialog: MatDialog,
+  ) {
     this.route.parent.data.subscribe((data: { groupViewData: any }) => {
       this.groupViewData = data.groupViewData;
       this.groupRolesData = this.groupViewData.groupRoles;
@@ -54,7 +57,7 @@ export class CommitteeTabComponent {
    */
   unassignRole(clientId: any, roleId: any) {
     const unAssignRoleDialogRef = this.dialog.open(UnassignRoleDialogComponent, {
-      data: { id: clientId }
+      data: { id: clientId },
     });
     unAssignRoleDialogRef.afterClosed().subscribe((response: { confirm: any }) => {
       if (response.confirm) {
@@ -65,5 +68,4 @@ export class CommitteeTabComponent {
       }
     });
   }
-
 }

@@ -21,10 +21,7 @@ import { XBRLReportComponent } from './xbrl-report/xbrl-report.component';
  * Reports components should be declared here.
  */
 @NgModule({
-  imports: [
-    SharedModule,
-    ReportsRoutingModule
-  ],
+  imports: [SharedModule, ReportsRoutingModule],
   declarations: [
     CreditReturnComponent,
     ReportsComponent,
@@ -32,8 +29,8 @@ import { XBRLReportComponent } from './xbrl-report/xbrl-report.component';
     TableAndSmsComponent,
     ChartComponent,
     XBRLComponent,
-    XBRLReportComponent
+    XBRLReportComponent,
   ],
-  providers: [ DecimalPipe ]
+  providers: [DecimalPipe],
 })
-export class ReportsModule { }
+export class ReportsModule {}

@@ -2,17 +2,17 @@
 
   <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column" fxLayoutAlign.gt-sm="start center">
 
-     <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Currency</mat-label>
       <input matInput formControlName="currencyCode">
     </mat-form-field>
 
-     <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Decimal Places</mat-label>
       <input type="number" matInput formControlName="decimal">
     </mat-form-field>
 
-     <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Nominal Annual Interest Rate</mat-label>
       <input type="number" matInput formControlName="nominalAnnualInterestRate" required>
       <mat-error>
@@ -20,55 +20,63 @@
       </mat-error>
     </mat-form-field>
 
-     <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Interest Compounding Period</mat-label>
       <mat-select formControlName="interestCompoundingPeriodType" required>
-        <mat-option *ngFor="let interestCompoundingPeriodType of interestCompoundingPeriodTypeData" [value]="interestCompoundingPeriodType.id">
-          {{ interestCompoundingPeriodType.value }}
-        </mat-option>
+        @for (interestCompoundingPeriodType of interestCompoundingPeriodTypeData; track interestCompoundingPeriodType) {
+          <mat-option [value]="interestCompoundingPeriodType.id">
+            {{ interestCompoundingPeriodType.value }}
+          </mat-option>
+        }
       </mat-select>
       <mat-error>
         Interest Compounding Period is <strong>required</strong>
       </mat-error>
     </mat-form-field>
 
-     <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Interest Posting Period</mat-label>
       <mat-select formControlName="interestPostingPeriodType" required>
-        <mat-option *ngFor="let interestPostingPeriodType of interestPostingPeriodTypeData" [value]="interestPostingPeriodType.id">
-          {{ interestPostingPeriodType.value }}
-        </mat-option>
+        @for (interestPostingPeriodType of interestPostingPeriodTypeData; track interestPostingPeriodType) {
+          <mat-option [value]="interestPostingPeriodType.id">
+            {{ interestPostingPeriodType.value }}
+          </mat-option>
+        }
       </mat-select>
       <mat-error>
         Interest Posting Period is <strong>required</strong>
       </mat-error>
     </mat-form-field>
 
-     <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Interest Calculated using</mat-label>
       <mat-select formControlName="interestCalculationType" required>
-        <mat-option *ngFor="let interestCalculationType of interestCalculationTypeData" [value]="interestCalculationType.id">
-          {{ interestCalculationType.value }}
-        </mat-option>
+        @for (interestCalculationType of interestCalculationTypeData; track interestCalculationType) {
+          <mat-option [value]="interestCalculationType.id">
+            {{ interestCalculationType.value }}
+          </mat-option>
+        }
       </mat-select>
       <mat-error>
         Interest Calculated using is <strong>required</strong>
       </mat-error>
     </mat-form-field>
 
-     <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Days in Year</mat-label>
       <mat-select formControlName="interestCalculationDaysInYearType" required>
-        <mat-option *ngFor="let interestCalculationDaysInYearType of interestCalculationDaysInYearTypeData" [value]="interestCalculationDaysInYearType.id">
-          {{ interestCalculationDaysInYearType.value }}
-        </mat-option>
+        @for (interestCalculationDaysInYearType of interestCalculationDaysInYearTypeData; track interestCalculationDaysInYearType) {
+          <mat-option [value]="interestCalculationDaysInYearType.id">
+            {{ interestCalculationDaysInYearType.value }}
+          </mat-option>
+        }
       </mat-select>
       <mat-error>
         Days in Year is <strong>required</strong>
       </mat-error>
     </mat-form-field>
 
-     <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Minimum Opening Balance</mat-label>
       <input mifosxAmount type="number" matInput formControlName="minRequiredOpeningBalance">
     </mat-form-field>
@@ -79,17 +87,19 @@
 
     <h4 fxFlex="98%" class="mat-h4">Lock-in Period</h4>
 
-     <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Frequency</mat-label>
       <input type="number" matInput formControlName="lockinPeriodFrequency">
     </mat-form-field>
 
-     <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Type</mat-label>
       <mat-select formControlName="lockinPeriodFrequencyType">
-        <mat-option *ngFor="let lockinPeriodFrequencyType of lockinPeriodFrequencyTypeData" [value]="lockinPeriodFrequencyType.id">
-          {{ lockinPeriodFrequencyType.value }}
-        </mat-option>
+        @for (lockinPeriodFrequencyType of lockinPeriodFrequencyTypeData; track lockinPeriodFrequencyType) {
+          <mat-option [value]="lockinPeriodFrequencyType.id">
+            {{ lockinPeriodFrequencyType.value }}
+          </mat-option>
+        }
       </mat-select>
     </mat-form-field>
 
@@ -101,24 +111,22 @@
       Is Overdraft Allowed?
     </mat-checkbox>
 
-    <div *ngIf="savingsAccountTermsForm.value.allowOverdraft" fxFlexFill fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
-
-       <mat-form-field appearance="outline"  fxFlex="31%">
-        <mat-label>Minimum Overdraft Required for Interest Calculation</mat-label>
-        <input mifosxAmount type="number" matInput formControlName="minOverdraftForInterestCalculation">
-      </mat-form-field>
-
-       <mat-form-field appearance="outline"  fxFlex="31%">
-        <mat-label>Nominal Annual Interest for Overdraft</mat-label>
-        <input type="number" matInput formControlName="nominalAnnualInterestRateOverdraft">
-      </mat-form-field>
-
-       <mat-form-field appearance="outline"  fxFlex="31%">
-        <mat-label>Maximum Overdraft Amount Limit</mat-label>
-        <input mifosxAmount type="number" matInput formControlName="overdraftLimit">
-      </mat-form-field>
-
-    </div>
+    @if (savingsAccountTermsForm.value.allowOverdraft) {
+      <div fxFlexFill fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
+        <mat-form-field appearance="outline"  fxFlex="31%">
+          <mat-label>Minimum Overdraft Required for Interest Calculation</mat-label>
+          <input mifosxAmount type="number" matInput formControlName="minOverdraftForInterestCalculation">
+        </mat-form-field>
+        <mat-form-field appearance="outline"  fxFlex="31%">
+          <mat-label>Nominal Annual Interest for Overdraft</mat-label>
+          <input type="number" matInput formControlName="nominalAnnualInterestRateOverdraft">
+        </mat-form-field>
+        <mat-form-field appearance="outline"  fxFlex="31%">
+          <mat-label>Maximum Overdraft Amount Limit</mat-label>
+          <input mifosxAmount type="number" matInput formControlName="overdraftLimit">
+        </mat-form-field>
+      </div>
+    }
 
     <mat-divider fxFlex="98%"></mat-divider>
 
@@ -126,15 +134,17 @@
       Enforce Minimum Balance
     </mat-checkbox>
 
-     <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Minimum Balance</mat-label>
       <input mifosxAmount type="number" matInput formControlName="minRequiredBalance">
     </mat-form-field>
 
-     <mat-form-field appearance="outline"  fxFlex="48%" *ngIf="savingsAccountTermsForm.controls.minBalanceForInterestCalculation.value">
-      <mat-label>Balance Required for Interest Calculation</mat-label>
-      <input mifosxAmount type="number" matInput formControlName="minBalanceForInterestCalculation">
-    </mat-form-field>
+    @if (savingsAccountTermsForm.controls.minBalanceForInterestCalculation.value) {
+      <mat-form-field appearance="outline"  fxFlex="48%">
+        <mat-label>Balance Required for Interest Calculation</mat-label>
+        <input mifosxAmount type="number" matInput formControlName="minBalanceForInterestCalculation">
+      </mat-form-field>
+    }
 
   </div>
 

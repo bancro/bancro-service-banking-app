@@ -6,29 +6,40 @@
     </div>
   </header>
   <div class="record-forms-body">
-    <label class="bc-field" *ngIf="tables.length"
-      ><span>Choose a form</span
-      ><select aria-label="Choose a custom data form" [value]="table" (change)="table = $event.target.value; select()">
+    @if (tables.length) {
+      <label class="bc-field"
+        ><span>Choose a form</span
+        ><select aria-label="Choose a custom data form" [value]="table" (change)="table = $event.target.value; select()">
         <option value="">Choose a form</option>
-        <option *ngFor="let item of tables" [value]="item.registeredTableName">{{ item.registeredTableName }}</option>
+        @for (item of tables; track item) {
+          <option [value]="item.registeredTableName">{{ item.registeredTableName }}</option>
+        }
       </select></label
-    >
-    <p *ngIf="!busy && !tables.length && !error" class="bc-state">
-      No custom forms are available for your role on this record.
-    </p>
-    <p *ngIf="busy" role="status" class="bc-state">Loading custom forms…</p>
-    <p *ngIf="error" role="alert" class="bc-error">
-      {{ error }}
-      <button type="button" class="bc-button" (click)="table ? select() : ngOnChanges()">
-        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry
-      </button>
-    </p>
-    <mifosx-entity-datatable-tab
-      *ngIf="data"
-      [entityDatatable]="data"
-      [datatableName]="table"
-      [entityId]="entityId"
-      [entityType]="entityType"
-    ></mifosx-entity-datatable-tab>
+      >
+    }
+    @if (!busy && !tables.length && !error) {
+      <p class="bc-state">
+        No custom forms are available for your role on this record.
+      </p>
+    }
+    @if (busy) {
+      <p role="status" class="bc-state">Loading custom forms…</p>
+    }
+    @if (error) {
+      <p role="alert" class="bc-error">
+        {{ error }}
+        <button type="button" class="bc-button" (click)="table ? select() : ngOnChanges()">
+          <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry
+        </button>
+      </p>
+    }
+    @if (data) {
+      <mifosx-entity-datatable-tab
+        [entityDatatable]="data"
+        [datatableName]="table"
+        [entityId]="entityId"
+        [entityType]="entityType"
+      ></mifosx-entity-datatable-tab>
+    }
   </div>
 </section>

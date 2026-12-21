@@ -1,4 +1,4 @@
-import { Component, OnDestroy, TemplateRef } from '@angular/core';
+import { Component, OnDestroy, TemplateRef, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
@@ -11,6 +11,8 @@ type Decision = 'approve' | 'reject' | 'delete';
   selector: 'mifosx-view-checker-inbox',
   templateUrl: './view-checker-inbox.component.html',
   styleUrls: ['./view-checker-inbox.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewCheckerInboxComponent implements OnDestroy {
   checkerInboxDetail: any = {};

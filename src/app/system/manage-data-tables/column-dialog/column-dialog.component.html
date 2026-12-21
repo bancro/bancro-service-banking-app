@@ -1,55 +1,67 @@
 <section class="dt-dialog">
   <h2>{{ data?.field ? 'Edit field' : 'Add field' }}</h2>
-  <p *ngIf="existing">Existing field types and constraints are retained. You can rename the field.</p>
-  <p role="alert" class="bc-alert" *ngIf="error">{{ error }}</p>
+  @if (existing) {
+    <p>Existing field types and constraints are retained. You can rename the field.</p>
+  }
+  @if (error) {
+    <p role="alert" class="bc-alert">{{ error }}</p>
+  }
   <form (ngSubmit)="submit()">
     <div class="dt-fields">
       <label class="bc-field"
         ><span>Field name *</span
         ><input class="bc-input" name="name" [(ngModel)]="draft.name" maxlength="50" required /></label
-      ><label class="bc-field"
+        ><label class="bc-field"
         ><span>Field type *</span
         ><select
-          class="bc-input"
-          name="type"
-          [(ngModel)]="draft.type"
-          (ngModelChange)="typeChanged()"
-          [disabled]="existing"
+        class="bc-input"
+        name="type"
+        [(ngModel)]="draft.type"
+        (ngModelChange)="typeChanged()"
+        [disabled]="existing"
         >
-          <option *ngFor="let type of columnTypeData" [value]="type.value">{{ type.displayValue }}</option>
-        </select></label
-      ><label class="bc-field" *ngIf="draft.type === 'String'"
+        @for (type of columnTypeData; track type) {
+          <option [value]="type.value">{{ type.displayValue }}</option>
+        }
+      </select></label
+      >@if (draft.type === 'String') {
+      <label class="bc-field"
         ><span>Maximum characters *</span
         ><input
-          class="bc-input"
-          type="number"
-          min="1"
-          step="1"
-          name="length"
-          [(ngModel)]="draft.length"
-          [disabled]="existing" /></label
-      ><label class="bc-field" *ngIf="draft.type === 'Dropdown'"
-        ><span>Lookup code *</span
-        ><select class="bc-input" name="code" [(ngModel)]="draft.code" [disabled]="existing">
+        class="bc-input"
+        type="number"
+        min="1"
+        step="1"
+        name="length"
+        [(ngModel)]="draft.length"
+        [disabled]="existing" /></label
+        >
+        }@if (draft.type === 'Dropdown') {
+        <label class="bc-field"
+          ><span>Lookup code *</span
+          ><select class="bc-input" name="code" [(ngModel)]="draft.code" [disabled]="existing">
           <option value="">Choose a code</option>
-          <option *ngFor="let code of data.codes" [value]="code.name">{{ code.name }}</option>
+          @for (code of data.codes; track code) {
+            <option [value]="code.name">{{ code.name }}</option>
+          }
         </select></label
-      ><label class="dt-check"
+        >
+        }<label class="dt-check"
         ><input type="checkbox" name="mandatory" [(ngModel)]="draft.mandatory" [disabled]="existing" />Required
         field</label
-      ><label class="dt-check"
+        ><label class="dt-check"
         ><input type="checkbox" name="unique" [(ngModel)]="draft.unique" [disabled]="existing" />Unique values</label
-      ><label class="dt-check"
+        ><label class="dt-check"
         ><input type="checkbox" name="indexed" [(ngModel)]="draft.indexed" [disabled]="existing" />Indexed for
         lookup</label
-      >
-    </div>
-    <footer class="dt-footer">
-      <button type="button" class="bc-button bc-button-secondary" (click)="cancel()">
-        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
-      ><button type="submit" class="bc-button bc-button-primary" [disabled]="!valid">
-        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ data?.field ? 'Update field' : 'Add field' }}
-      </button>
-    </footer>
-  </form>
-</section>
+        >
+      </div>
+      <footer class="dt-footer">
+        <button type="button" class="bc-button bc-button-secondary" (click)="cancel()">
+          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+          ><button type="submit" class="bc-button bc-button-primary" [disabled]="!valid">
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ data?.field ? 'Update field' : 'Add field' }}
+        </button>
+      </footer>
+    </form>
+  </section>

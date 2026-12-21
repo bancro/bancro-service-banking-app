@@ -4,22 +4,27 @@
       <span>Product name <span aria-hidden="true">*</span></span>
       <select formControlName="productId" required>
         <option value="">Choose a product</option>
-        <option *ngFor="let product of productData" [ngValue]="product.id">{{ product.name }}</option>
+        @for (product of productData; track product) {
+          <option [ngValue]="product.id">{{ product.name }}</option>
+        }
       </select>
     </label>
     <div>
       <span>Funding savings account <span aria-hidden="true">*</span></span>
       <mifosx-account-select formControlName="fundingSavingsAccountId" required label="" [showLabel]="false">
         <mifosx-account-option value="">Choose a funding account</mifosx-account-option>
-        <mifosx-account-option
-          *ngFor="let account of fundingSavingsAccountData"
-          [value]="account.id"
-          [code]="account.accountNo"
-        >
-          {{ account.accountNo }} · {{ account.productName }} · {{ account.currency?.code || account.currencyCode }}
-        </mifosx-account-option>
+        @for (account of fundingSavingsAccountData; track account) {
+          <mifosx-account-option
+            [value]="account.id"
+            [code]="account.accountNo"
+            >
+            {{ account.accountNo }} · {{ account.productName }} · {{ account.currency?.code || account.currencyCode }}
+          </mifosx-account-option>
+        }
       </mifosx-account-select>
-      <small *ngIf="selectedProductCurrencyCode">Active {{ selectedProductCurrencyCode }} savings accounts only.</small>
+      @if (selectedProductCurrencyCode) {
+        <small>Active {{ selectedProductCurrencyCode }} savings accounts only.</small>
+      }
     </div>
     <label>
       <span>Submitted on <span aria-hidden="true">*</span></span>
@@ -30,36 +35,47 @@
       >Field officer
       <select formControlName="fieldOfficerId">
         <option value="">Unassigned</option>
-        <option *ngFor="let officer of fieldOfficerData" [ngValue]="officer.id">{{ officer.displayName }}</option>
+        @for (officer of fieldOfficerData; track officer) {
+          <option [ngValue]="officer.id">{{ officer.displayName }}</option>
+        }
       </select>
     </label>
   </div>
-  <p *ngIf="loadingProduct || loadingAccounts" role="status">Loading product and funding details…</p>
-  <p *ngIf="fundingSelectionNotice" role="status" class="fd-notice">{{ fundingSelectionNotice }}</p>
-  <p
-    *ngIf="
-      !loadingAccounts &&
-      !loadingProduct &&
-      selectedProductCurrencyCode &&
-      !fundingError &&
-      fundingSavingsAccountData.length === 0
-    "
-    class="fd-notice"
-  >
-    No eligible funding accounts are available for this product.
-  </p>
-  <div *ngIf="productError" role="alert" class="fd-error">
-    {{ productError }}
-    <button type="button" class="fd-button" (click)="retryProduct()">
-      <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry product
-    </button>
-  </div>
-  <div *ngIf="fundingError" role="alert" class="fd-error">
-    {{ fundingError }}
-    <button type="button" class="fd-button" (click)="retryFundingAccounts()">
-      <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry accounts
-    </button>
-  </div>
+  @if (loadingProduct || loadingAccounts) {
+    <p role="status">Loading product and funding details…</p>
+  }
+  @if (fundingSelectionNotice) {
+    <p role="status" class="fd-notice">{{ fundingSelectionNotice }}</p>
+  }
+  @if (
+    !loadingAccounts &&
+    !loadingProduct &&
+    selectedProductCurrencyCode &&
+    !fundingError &&
+    fundingSavingsAccountData.length === 0
+    ) {
+    <p
+      class="fd-notice"
+      >
+      No eligible funding accounts are available for this product.
+    </p>
+  }
+  @if (productError) {
+    <div role="alert" class="fd-error">
+      {{ productError }}
+      <button type="button" class="fd-button" (click)="retryProduct()">
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry product
+      </button>
+    </div>
+  }
+  @if (fundingError) {
+    <div role="alert" class="fd-error">
+      {{ fundingError }}
+      <button type="button" class="fd-button" (click)="retryFundingAccounts()">
+        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry accounts
+      </button>
+    </div>
+  }
   <div class="fd-form-actions">
     <button type="button" class="fd-button" matStepperPrevious disabled>
       <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Previous

@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { Dates } from 'app/core/utils/dates';
 import { TooltipPosition } from '@angular/material/tooltip';
@@ -10,10 +10,11 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-loan-product-details-step',
   templateUrl: './loan-product-details-step.component.html',
-  styleUrls: ['./loan-product-details-step.component.scss']
+  styleUrls: ['./loan-product-details-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LoanProductDetailsStepComponent implements OnInit {
-
   @Input() loanProductsTemplate: any;
 
   loanProductDetailsForm: UntypedFormGroup;
@@ -29,9 +30,11 @@ export class LoanProductDetailsStepComponent implements OnInit {
    * @param {SettingsService} settingsService Settings Service.
    */
 
-  constructor(private formBuilder: UntypedFormBuilder,
-              private dateUtils: Dates,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private dateUtils: Dates,
+    private settingsService: SettingsService,
+  ) {
     this.createLoanProductDetailsForm();
   }
 
@@ -39,25 +42,25 @@ export class LoanProductDetailsStepComponent implements OnInit {
     this.fundData = this.loanProductsTemplate.fundOptions;
 
     this.loanProductDetailsForm.patchValue({
-      'name': this.loanProductsTemplate.name,
-      'shortName': this.loanProductsTemplate.shortName,
-      'description': this.loanProductsTemplate.description,
-      'fundId': this.loanProductsTemplate.fundId,
-      'startDate': this.loanProductsTemplate.startDate && new Date(this.loanProductsTemplate.startDate),
-      'closeDate': this.loanProductsTemplate.closeDate && new Date(this.loanProductsTemplate.closeDate),
-      'includeInBorrowerCycle': this.loanProductsTemplate.includeInBorrowerCycle
+      name: this.loanProductsTemplate.name,
+      shortName: this.loanProductsTemplate.shortName,
+      description: this.loanProductsTemplate.description,
+      fundId: this.loanProductsTemplate.fundId,
+      startDate: this.loanProductsTemplate.startDate && new Date(this.loanProductsTemplate.startDate),
+      closeDate: this.loanProductsTemplate.closeDate && new Date(this.loanProductsTemplate.closeDate),
+      includeInBorrowerCycle: this.loanProductsTemplate.includeInBorrowerCycle,
     });
   }
 
   createLoanProductDetailsForm() {
     this.loanProductDetailsForm = this.formBuilder.group({
-      'name': ['', Validators.required],
-      'shortName': ['', Validators.required],
-      'description': [''],
-      'fundId': [''],
-      'startDate': [''],
-      'closeDate': [''],
-      'includeInBorrowerCycle': [false]
+      name: ['', Validators.required],
+      shortName: ['', Validators.required],
+      description: [''],
+      fundId: [''],
+      startDate: [''],
+      closeDate: [''],
+      includeInBorrowerCycle: [false],
     });
   }
 
@@ -74,5 +77,4 @@ export class LoanProductDetailsStepComponent implements OnInit {
     }
     return loanProductDetailsFormData;
   }
-
 }

@@ -1,14 +1,15 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormControl } from '@angular/forms';
 import { SettingsService } from 'app/settings/settings.service';
 
 @Component({
   selector: 'mifosx-tenant-selector',
   templateUrl: './tenant-selector.component.html',
-  styleUrls: ['./tenant-selector.component.scss']
+  styleUrls: ['./tenant-selector.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class TenantSelectorComponent implements OnInit {
-
   /** Tenant selector form control. */
   tenantSelector = new UntypedFormControl();
 
@@ -20,8 +21,7 @@ export class TenantSelectorComponent implements OnInit {
     this.tenantSelector.setValue(this.settingsService.tenantIdentifier);
   }
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   /**
    * Returns all the languages supported by the application.
@@ -36,7 +36,6 @@ export class TenantSelectorComponent implements OnInit {
   }
 
   allowSelection(): boolean {
-    return (this.tenants.length > 1);
+    return this.tenants.length > 1;
   }
-
 }

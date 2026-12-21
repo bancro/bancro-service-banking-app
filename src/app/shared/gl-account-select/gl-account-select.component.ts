@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, HostListener, forwardRef } from '@angular/core';
+import { Component, Input, ViewChild, HostListener, forwardRef, ChangeDetectionStrategy } from '@angular/core';
 import { CdkOverlayOrigin } from '@angular/cdk/overlay';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
@@ -16,6 +16,8 @@ let nextId = 0;
   templateUrl: './gl-account-select.component.html',
   styleUrls: ['./gl-account-select.component.scss'],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => GlAccountSelectComponent), multi: true }],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class GlAccountSelectComponent implements ControlValueAccessor {
   @Input() set accounts(value: GlAccountOption[]) {

@@ -6,22 +6,25 @@
     </div>
     <label class="widget-office" for="trend-office"
       >Office<select id="trend-office" class="bc-select" [formControl]="officeId">
-        <option *ngFor="let office of officeData" [ngValue]="office.id">{{ office.name }}</option>
-      </select></label
+      @for (office of officeData; track office) {
+        <option [ngValue]="office.id">{{ office.name }}</option>
+      }
+    </select></label
     >
   </header>
   <div class="widget-toolbar">
     <span class="widget-subtitle">New customers and loans disbursed</span>
     <div class="period-control" aria-label="Chart period">
-      <button
-        type="button"
-        *ngFor="let period of ['Day', 'Week', 'Month']"
-        [class.active]="timescale.value === period"
-        [attr.aria-pressed]="timescale.value === period"
-        (click)="timescale.setValue(period)"
-      >
-        <mifosx-bancro-icon icon="calendar-alt" aria-hidden="true"></mifosx-bancro-icon><span>{{ period }}</span>
-      </button>
+      @for (period of ['Day', 'Week', 'Month']; track period) {
+        <button
+          type="button"
+          [class.active]="timescale.value === period"
+          [attr.aria-pressed]="timescale.value === period"
+          (click)="timescale.setValue(period)"
+          >
+          <mifosx-bancro-icon icon="calendar-alt" aria-hidden="true"></mifosx-bancro-icon><span>{{ period }}</span>
+        </button>
+      }
     </div>
   </div>
   <div class="trend-canvas" [hidden]="hideOutput">
@@ -31,16 +34,20 @@
       aria-label="Customer and lending trends for the selected office and period"
     ></canvas>
   </div>
-  <div class="widget-state" *ngIf="loading" role="status">
-    <span class="bc-spinner" aria-hidden="true"></span>
-    <p>Loading your trends...</p>
-  </div>
-  <div class="widget-state" *ngIf="error && !loading" role="status">
-    <span class="state-icon"><mifosx-bancro-icon icon="chart-line" aria-hidden="true"></mifosx-bancro-icon></span
-    ><strong>Trend data unavailable</strong>
-    <p>{{ error }}</p>
-    <button type="button" class="bc-button bc-button-secondary" (click)="officeId.setValue(officeId.value)">
-      <mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon><span>Try again</span>
-    </button>
-  </div>
+  @if (loading) {
+    <div class="widget-state" role="status">
+      <span class="bc-spinner" aria-hidden="true"></span>
+      <p>Loading your trends...</p>
+    </div>
+  }
+  @if (error && !loading) {
+    <div class="widget-state" role="status">
+      <span class="state-icon"><mifosx-bancro-icon icon="chart-line" aria-hidden="true"></mifosx-bancro-icon></span
+      ><strong>Trend data unavailable</strong>
+      <p>{{ error }}</p>
+      <button type="button" class="bc-button bc-button-secondary" (click)="officeId.setValue(officeId.value)">
+        <mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon><span>Try again</span>
+      </button>
+    </div>
+  }
 </section>

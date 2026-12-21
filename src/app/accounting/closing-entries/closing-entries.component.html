@@ -8,73 +8,80 @@
     <div class="bc-actions" #buttonCreateClosure>
       <a class="bc-button bc-button-primary" routerLink="create" *mifosxHasPermission="'CREATE_GLCLOSURE'"
         ><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Create closing entry</a
-      >
-    </div>
-  </header>
-  <section class="bc-panel" #closuresTable>
-    <header class="bc-panel-heading">
-      <div>
-        <h2>Closed periods</h2>
-        <p>{{ filtered.length }} matching entries</p>
+        >
       </div>
-      <label class="bc-field"
-        ><span>Office</span
-        ><select class="bc-select" [value]="officeId" (change)="officeId = $event.target.value; applyFilter(query)">
+    </header>
+    <section class="bc-panel" #closuresTable>
+      <header class="bc-panel-heading">
+        <div>
+          <h2>Closed periods</h2>
+          <p>{{ filtered.length }} matching entries</p>
+        </div>
+        <label class="bc-field"
+          ><span>Office</span
+          ><select class="bc-select" [value]="officeId" (change)="officeId = $event.target.value; applyFilter(query)">
           <option value="">All offices</option>
-          <option *ngFor="let office of offices" [value]="office.id">{{ office.name }}</option>
+          @for (office of offices; track office) {
+            <option [value]="office.id">{{ office.name }}</option>
+          }
         </select></label
-      ><label class="bc-admin-filter"
+        ><label class="bc-admin-filter"
         ><mifosx-bancro-icon icon="search"></mifosx-bancro-icon
         ><input
-          aria-label="Search closing entries"
-          placeholder="Search office, date or notes"
-          [value]="query"
-          (input)="applyFilter($event.target.value)"
+        aria-label="Search closing entries"
+        placeholder="Search office, date or notes"
+        [value]="query"
+        (input)="applyFilter($event.target.value)"
       /></label>
     </header>
     <div class="rule-table-scroll">
       <table class="bc-table">
         <thead>
           <tr>
-            <th
-              *ngFor="
-                let column of [
-                  ['officeName', 'Office'],
-                  ['closingDate', 'Closing date'],
-                  ['comments', 'Comments'],
-                  ['createdByUsername', 'Created by']
-                ]
-              "
-              [attr.aria-sort]="sortField === column[0] ? (ascending ? 'ascending' : 'descending') : 'none'"
-            >
-              <button class="rule-sort" (click)="sort(column[0])">
-                {{ column[1] }}<mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>
-              </button>
-            </th>
+            @for (
+              column of [
+              ['officeName', 'Office'],
+              ['closingDate', 'Closing date'],
+              ['comments', 'Comments'],
+              ['createdByUsername', 'Created by']
+              ]
+              ; track
+              column) {
+              <th
+                [attr.aria-sort]="sortField === column[0] ? (ascending ? 'ascending' : 'descending') : 'none'"
+                >
+                <button class="rule-sort" (click)="sort(column[0])">
+                  {{ column[1] }}<mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>
+                </button>
+              </th>
+            }
             <th>Action</th>
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let rule of visibleRows">
-            <td>
-              <strong>{{ rule.officeName }}</strong>
-            </td>
-            <td>{{ rule.closingDate }}</td>
-            <td>{{ rule.comments || '—' }}</td>
-            <td>{{ rule.createdByUsername || '—' }}</td>
-
-            <td>
-              <a
-                class="bc-button bc-button-secondary"
-                [routerLink]="['view', rule.id]"
-                [attr.aria-label]="'View ' + rule.officeName"
-                ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon
-              ></a>
-            </td>
-          </tr>
-          <tr *ngIf="!filtered.length">
-            <td colspan="5" class="rule-empty">No closing entries match your search.</td>
-          </tr>
+          @for (rule of visibleRows; track rule) {
+            <tr>
+              <td>
+                <strong>{{ rule.officeName }}</strong>
+              </td>
+              <td>{{ rule.closingDate }}</td>
+              <td>{{ rule.comments || '—' }}</td>
+              <td>{{ rule.createdByUsername || '—' }}</td>
+              <td>
+                <a
+                  class="bc-button bc-button-secondary"
+                  [routerLink]="['view', rule.id]"
+                  [attr.aria-label]="'View ' + rule.officeName"
+                  ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon
+                ></a>
+              </td>
+            </tr>
+          }
+          @if (!filtered.length) {
+            <tr>
+              <td colspan="5" class="rule-empty">No closing entries match your search.</td>
+            </tr>
+          }
         </tbody>
       </table>
     </div>
@@ -88,24 +95,24 @@
             class="bc-select"
             [value]="pageSize"
             (change)="changePageSize($event.target.value)"
-          >
+            >
             <option>10</option>
             <option>25</option>
             <option>50</option>
           </select></label
-        ><button
+          ><button
           class="bc-button bc-button-secondary"
           aria-label="Previous page"
           [disabled]="page === 0"
           (click)="previous()"
-        >
+          >
           <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
-        ><button
+          ><button
           class="bc-button bc-button-secondary"
           aria-label="Next page"
           [disabled]="end >= filtered.length"
           (click)="next()"
-        >
+          >
           <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
         </button>
       </div>
@@ -120,7 +127,7 @@
     <button
       class="bc-button bc-button-secondary"
       (click)="popover.close(); configurationWizardService.closeConfigWizard()"
-    >
+      >
       <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{ 'labels.buttons.Close' | translate }}
     </button>
     <button class="bc-button bc-button-primary" (click)="popover.close(); previousStep()">
@@ -129,7 +136,7 @@
     <button
       class="bc-button bc-button-primary"
       (click)="popover.close(); showPopover(templateFilter, closuresTable, 'bottom', true)"
-    >
+      >
       <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> {{ 'labels.buttons.Next' | translate }}
     </button>
   </div>
@@ -141,19 +148,19 @@
     <button
       class="bc-button bc-button-secondary"
       (click)="popover.close(); configurationWizardService.closeConfigWizard()"
-    >
+      >
       <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{ 'labels.buttons.Close' | translate }}
     </button>
     <button
       class="bc-button bc-button-primary"
       (click)="popover.close(); showPopover(templateButtonCreateClosure, buttonCreateClosure, 'bottom', true)"
-    >
+      >
       <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> {{ 'labels.buttons.Back' | translate }}
     </button>
     <button
       class="bc-button bc-button-primary"
       (click)="popover.close(); showPopover(templateClosuresTable, closuresTable, 'top', true)"
-    >
+      >
       <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> {{ 'labels.buttons.Next' | translate }}
     </button>
   </div>
@@ -170,13 +177,13 @@
     <button
       class="bc-button bc-button-secondary"
       (click)="popover.close(); configurationWizardService.closeConfigWizard()"
-    >
+      >
       <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{ 'labels.buttons.Close' | translate }}
     </button>
     <button
       class="bc-button bc-button-primary"
       (click)="popover.close(); showPopover(templateFilter, closuresTable, 'bottom', true)"
-    >
+      >
       <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> {{ 'labels.buttons.Back' | translate }}
     </button>
     <button class="bc-button bc-button-primary" (click)="popover.close(); nextStep()">

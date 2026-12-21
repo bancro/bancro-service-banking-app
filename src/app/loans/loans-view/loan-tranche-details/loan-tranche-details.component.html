@@ -8,78 +8,84 @@
   <h3>Loan Tranche Details</h3>
 
   <div fxLayout="row" class="margin-t" fxLayout.xs="column" fxLayoutAlign="flex-end" fxLayoutGap="2%">
-    <button mat-raised-button color="primary" *ngIf="showAddTrancheButtons()"
-      (click)="addDisbursementDataEntry()">
-      <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>Add
-    </button>
-    <button mat-raised-button color="primary" *ngIf="!pristine"
-      (click)="editDisbursementData()"><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>
-      Apply Changes
-    </button>
+    @if (showAddTrancheButtons()) {
+      <button mat-raised-button color="primary"
+        (click)="addDisbursementDataEntry()">
+        <mifosx-bancro-icon icon="plus" class="m-r-10"></mifosx-bancro-icon>Add
+      </button>
+    }
+    @if (!pristine) {
+      <button mat-raised-button color="primary"
+        (click)="editDisbursementData()"><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>
+        Apply Changes
+      </button>
+    }
   </div>
 
-  <table mat-table [dataSource]="disbursementDataSource" *ngIf="disbursementDataSource.length > 0">
-
-    <ng-container matColumnDef="expected disbursement on">
-      <th mat-header-cell *matHeaderCellDef> Expected Disbursement On </th>
-      <td mat-cell *matCellDef="let ele"> {{ ele.expectedDisbursementDate | dateFormat}} </td>
-    </ng-container>
-
-    <ng-container matColumnDef="disbursed on">
-      <th mat-header-cell *matHeaderCellDef> Disbursed On </th>
-      <td mat-cell *matCellDef="let ele">
-        <span *ngIf="ele.actualDisbursementDate">
-          {{ ele.actualDisbursementDate | dateFormat }}
-        </span>
-      </td>
-    </ng-container>
-
-    <ng-container matColumnDef="principal">
-      <th mat-header-cell *matHeaderCellDef> Principal </th>
-      <td mat-cell *matCellDef="let ele"> {{ ele.principal | formatNumber }} </td>
-    </ng-container>
-
-    <ng-container matColumnDef="action">
-      <th mat-header-cell *matHeaderCellDef> Actions </th>
-      <td mat-cell *matCellDef="let ele; let rowIndex = index">
-        <span *ngIf="ele.actualDisbursementDate">
-          <i class="fa fa-check "></i>
-        </span>
-        <button type="button" mat-icon-button color="primary"
-          (click)="editDisbursementDataEntry(rowIndex)" matTooltip="Edit"
-          matTooltipPosition="left" *ngIf="!ele.actualDisbursementDate && showActionsTrancheButtons()">
-          <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>
-        </button>
-        <button type="button" mat-icon-button color="warn"
-          (click)="removeDisbursementDataEntry(rowIndex)" matTooltip="Delete"
-          matTooltipPosition="left" *ngIf="!ele.actualDisbursementDate && showActionsTrancheButtons()">
-          <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
-        </button>
-      </td>
-    </ng-container>
-
-    <tr mat-header-row *matHeaderRowDef="expectedDisbursementColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: expectedDisbursementColumns;"></tr>
-  </table>
-
-  <div *ngIf="loanDetails.emiAmountVariations.length > 0">
-
-    <h3>Installment Amount Variations: </h3>
-
-    <table mat-table [dataSource]="loanDetails.emiAmountVariations">
-
-      <ng-container matColumnDef="emi amount variation from">
-        <th mat-header-cell *matHeaderCellDef> Applicable From Date </th>
-        <td mat-cell *matCellDef="let ele"> {{ ele.termVariationApplicableFrom | dateFormat}} </td>
+  @if (disbursementDataSource.length > 0) {
+    <table mat-table [dataSource]="disbursementDataSource">
+      <ng-container matColumnDef="expected disbursement on">
+        <th mat-header-cell *matHeaderCellDef> Expected Disbursement On </th>
+        <td mat-cell *matCellDef="let ele"> {{ ele.expectedDisbursementDate | dateFormat}} </td>
       </ng-container>
-
-      <ng-container matColumnDef="fixed emi amount">
-        <th mat-header-cell *matHeaderCellDef> Installment Amount </th>
-        <td mat-cell *matCellDef="let ele"> {{ ele.termValue }} </td>
+      <ng-container matColumnDef="disbursed on">
+        <th mat-header-cell *matHeaderCellDef> Disbursed On </th>
+        <td mat-cell *matCellDef="let ele">
+          @if (ele.actualDisbursementDate) {
+            <span>
+              {{ ele.actualDisbursementDate | dateFormat }}
+            </span>
+          }
+        </td>
       </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="emivariationColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: emivariationColumns;"></tr>
+      <ng-container matColumnDef="principal">
+        <th mat-header-cell *matHeaderCellDef> Principal </th>
+        <td mat-cell *matCellDef="let ele"> {{ ele.principal | formatNumber }} </td>
+      </ng-container>
+      <ng-container matColumnDef="action">
+        <th mat-header-cell *matHeaderCellDef> Actions </th>
+        <td mat-cell *matCellDef="let ele; let rowIndex = index">
+          @if (ele.actualDisbursementDate) {
+            <span>
+              <i class="fa fa-check "></i>
+            </span>
+          }
+          @if (!ele.actualDisbursementDate && showActionsTrancheButtons()) {
+            <button type="button" mat-icon-button color="primary"
+              (click)="editDisbursementDataEntry(rowIndex)" matTooltip="Edit"
+              matTooltipPosition="left">
+              <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>
+            </button>
+          }
+          @if (!ele.actualDisbursementDate && showActionsTrancheButtons()) {
+            <button type="button" mat-icon-button color="warn"
+              (click)="removeDisbursementDataEntry(rowIndex)" matTooltip="Delete"
+              matTooltipPosition="left">
+              <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
+            </button>
+          }
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="expectedDisbursementColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: expectedDisbursementColumns;"></tr>
     </table>
-  </div>
+  }
+
+  @if (loanDetails.emiAmountVariations.length > 0) {
+    <div>
+      <h3>Installment Amount Variations: </h3>
+      <table mat-table [dataSource]="loanDetails.emiAmountVariations">
+        <ng-container matColumnDef="emi amount variation from">
+          <th mat-header-cell *matHeaderCellDef> Applicable From Date </th>
+          <td mat-cell *matCellDef="let ele"> {{ ele.termVariationApplicableFrom | dateFormat}} </td>
+        </ng-container>
+        <ng-container matColumnDef="fixed emi amount">
+          <th mat-header-cell *matHeaderCellDef> Installment Amount </th>
+          <td mat-cell *matCellDef="let ele"> {{ ele.termValue }} </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="emivariationColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: emivariationColumns;"></tr>
+      </table>
+    </div>
+  }
 </div>

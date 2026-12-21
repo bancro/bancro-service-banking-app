@@ -1,95 +1,107 @@
-<section class="bc-page" *ngIf="form">
-  <header class="bc-page-header">
-    <div>
-      <p class="eyebrow">ACCOUNTING / {{ provisioning ? 'PROVISIONS' : 'ACCRUALS' }}</p>
-      <h1>{{ title }}<span>.</span></h1>
-      <p>
-        {{
-          provisioning
-            ? 'Calculate provisions for a date and choose whether to create their journal entries.'
-            : 'Accrue eligible income, expenses and liabilities up to a selected date.'
-        }}
-      </p>
-    </div>
-  </header>
-  <p *ngIf="error" class="bc-alert" role="alert">{{ error }}</p>
-  <p *ngIf="notice" class="date-notice" role="status">{{ notice }}</p>
-  <p *ngIf="!canSave" class="bc-alert">You do not have permission to run this operation.</p>
-  <section class="bc-panel">
-    <header class="bc-panel-heading">
+@if (form) {
+  <section class="bc-page">
+    <header class="bc-page-header">
       <div>
-        <h2>{{ provisioning ? 'Provisioning details' : 'Accrual period' }}</h2>
-        <p>Review the date before continuing.</p>
+        <p class="eyebrow">ACCOUNTING / {{ provisioning ? 'PROVISIONS' : 'ACCRUALS' }}</p>
+        <h1>{{ title }}<span>.</span></h1>
+        <p>
+          {{
+          provisioning
+          ? 'Calculate provisions for a date and choose whether to create their journal entries.'
+          : 'Accrue eligible income, expenses and liabilities up to a selected date.'
+          }}
+        </p>
       </div>
-      <mifosx-bancro-icon icon="calendar"></mifosx-bancro-icon>
     </header>
-    <form [formGroup]="form" (ngSubmit)="submit(confirmation)">
-      <fieldset class="date-fields" [disabled]="locked">
-        <label class="bc-field"
-          ><span>{{ provisioning ? 'Provisioning date' : 'Accrue through date' }} *</span
-          ><input type="date" class="bc-input" formControlName="date" min="2000-01-01" [max]="maxDate" /><small
+    @if (error) {
+      <p class="bc-alert" role="alert">{{ error }}</p>
+    }
+    @if (notice) {
+      <p class="date-notice" role="status">{{ notice }}</p>
+    }
+    @if (!canSave) {
+      <p class="bc-alert">You do not have permission to run this operation.</p>
+    }
+    <section class="bc-panel">
+      <header class="bc-panel-heading">
+        <div>
+          <h2>{{ provisioning ? 'Provisioning details' : 'Accrual period' }}</h2>
+          <p>Review the date before continuing.</p>
+        </div>
+        <mifosx-bancro-icon icon="calendar"></mifosx-bancro-icon>
+      </header>
+      <form [formGroup]="form" (ngSubmit)="submit(confirmation)">
+        <fieldset class="date-fields" [disabled]="locked">
+          <label class="bc-field"
+            ><span>{{ provisioning ? 'Provisioning date' : 'Accrue through date' }} *</span
+            ><input type="date" class="bc-input" formControlName="date" min="2000-01-01" [max]="maxDate" /><small
             >Business date: {{ maxDate || 'unavailable' }}.</small
-          ><small *ngIf="form.get('date').touched && !validDate" class="date-error"
-            >Choose a valid date on or before the business date.</small
-          ></label
-        >
-        <div class="date-explanation">
-          <mifosx-bancro-icon icon="info"></mifosx-bancro-icon>
+            >@if (form.get('date').touched && !validDate) {
+            <small class="date-error"
+              >Choose a valid date on or before the business date.</small
+              >
+              }</label
+              >
+              <div class="date-explanation">
+                <mifosx-bancro-icon icon="info"></mifosx-bancro-icon>
+                <p>
+                  {{
+                  provisioning
+                  ? 'Provisioning uses the configured provision criteria. Journal creation is optional.'
+                  : 'This operation can create accounting entries for eligible accounts through the selected date.'
+                  }}
+                </p>
+              </div>
+              @if (provisioning) {
+                <label class="date-checkbox"
+                  ><input type="checkbox" formControlName="createjournalentries" /><span
+                  >Create journal entries for this provision</span
+                  ></label
+                  >
+                }
+              </fieldset>
+              <footer class="date-footer">
+                <button
+                  class="bc-button bc-button-secondary"
+                  type="button"
+                  [disabled]="pending || confirming"
+                  (click)="cancel()"
+                  >
+                  <mifosx-bancro-icon icon="times"></mifosx-bancro-icon
+                    >{{ notice || uncertain ? 'Back to accounting' : 'Cancel' }}</button
+                    ><button class="bc-button bc-button-primary" type="submit" [disabled]="locked || form.invalid || !validDate">
+                    <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>{{ pending ? 'Submitting…' : 'Review request' }}
+                  </button>
+                </footer>
+              </form>
+            </section>
+          </section>
+        }
+        <ng-template #confirmation
+          ><div class="date-dialog">
+          <h2>{{ title }}</h2>
+          <p>Review the request before submitting.</p>
+          <dl>
+            <dt>{{ provisioning ? 'Provisioning date' : 'Accrue through date' }}</dt>
+            <dd>{{ form.value.date }}</dd>
+            @if (provisioning) {
+              <dt>Create journal entries</dt>
+              <dd>{{ form.value.createjournalentries ? 'Yes' : 'No' }}</dd>
+            }
+          </dl>
           <p>
             {{
-              provisioning
-                ? 'Provisioning uses the configured provision criteria. Journal creation is optional.'
-                : 'This operation can create accounting entries for eligible accounts through the selected date.'
+            provisioning && !form.value.createjournalentries
+            ? 'This request calculates the provision without creating journal entries.'
+            : 'This request may create financial journal entries. Verify the date and accounting setup.'
             }}
           </p>
-        </div>
-        <label *ngIf="provisioning" class="date-checkbox"
-          ><input type="checkbox" formControlName="createjournalentries" /><span
-            >Create journal entries for this provision</span
-          ></label
+          <footer class="date-footer">
+            <button class="bc-button bc-button-secondary" (click)="closeReview(false)">
+              <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Keep editing</button
+              ><button class="bc-button bc-button-primary" (click)="closeReview(true)">
+              <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Confirm request
+            </button>
+          </footer>
+        </div></ng-template
         >
-      </fieldset>
-      <footer class="date-footer">
-        <button
-          class="bc-button bc-button-secondary"
-          type="button"
-          [disabled]="pending || confirming"
-          (click)="cancel()"
-        >
-          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon
-          >{{ notice || uncertain ? 'Back to accounting' : 'Cancel' }}</button
-        ><button class="bc-button bc-button-primary" type="submit" [disabled]="locked || form.invalid || !validDate">
-          <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>{{ pending ? 'Submitting…' : 'Review request' }}
-        </button>
-      </footer>
-    </form>
-  </section>
-</section>
-<ng-template #confirmation
-  ><div class="date-dialog">
-    <h2>{{ title }}</h2>
-    <p>Review the request before submitting.</p>
-    <dl>
-      <dt>{{ provisioning ? 'Provisioning date' : 'Accrue through date' }}</dt>
-      <dd>{{ form.value.date }}</dd>
-      <ng-container *ngIf="provisioning"
-        ><dt>Create journal entries</dt>
-        <dd>{{ form.value.createjournalentries ? 'Yes' : 'No' }}</dd></ng-container
-      >
-    </dl>
-    <p>
-      {{
-        provisioning && !form.value.createjournalentries
-          ? 'This request calculates the provision without creating journal entries.'
-          : 'This request may create financial journal entries. Verify the date and accounting setup.'
-      }}
-    </p>
-    <footer class="date-footer">
-      <button class="bc-button bc-button-secondary" (click)="closeReview(false)">
-        <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Keep editing</button
-      ><button class="bc-button bc-button-primary" (click)="closeReview(true)">
-        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Confirm request
-      </button>
-    </footer>
-  </div></ng-template
->

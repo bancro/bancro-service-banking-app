@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, AfterViewInit } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, FormControl, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 
@@ -13,10 +13,11 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-group-transfer-clients',
   templateUrl: './group-transfer-clients.component.html',
-  styleUrls: ['./group-transfer-clients.component.scss']
+  styleUrls: ['./group-transfer-clients.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class GroupTransferClientsComponent implements OnInit, AfterViewInit {
-
   /** Transfer Clients form. */
   transferClientsForm: UntypedFormGroup;
   /** Group Data */
@@ -36,11 +37,13 @@ export class GroupTransferClientsComponent implements OnInit, AfterViewInit {
    * @param {GroupsService} groupsService GroupsService.
    * @param {SettingsService} settingsService SettingsService
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private route: ActivatedRoute,
-              private router: Router,
-              private groupsService: GroupsService,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private route: ActivatedRoute,
+    private router: Router,
+    private groupsService: GroupsService,
+    private settingsService: SettingsService,
+  ) {
     this.route.data.subscribe((data: { groupActionData: any }) => {
       this.groupData = data.groupActionData;
       this.clientMembers = this.groupData.clientMembers;
@@ -55,12 +58,11 @@ export class GroupTransferClientsComponent implements OnInit, AfterViewInit {
    * Subscribes to Groups search filter:
    */
   ngAfterViewInit() {
-    this.transferClientsForm.get('destinationGroupId').valueChanges.subscribe( (value: string) => {
+    this.transferClientsForm.get('destinationGroupId').valueChanges.subscribe((value: string) => {
       if (value.length >= 2) {
-        this.groupsService.getFilteredGroups('name', 'ASC', value, this.groupData.officeId)
-          .subscribe( (data: any) => {
-            this.groupsData = data;
-          });
+        this.groupsService.getFilteredGroups('name', 'ASC', value, this.groupData.officeId).subscribe((data: any) => {
+          this.groupsData = data;
+        });
       }
     });
   }
@@ -70,9 +72,9 @@ export class GroupTransferClientsComponent implements OnInit, AfterViewInit {
    */
   createTransferClientsForm() {
     this.transferClientsForm = this.formBuilder.group({
-      'clients': ['', Validators.required],
-      'inheritDestinationGroupLoanOfficer': [false],
-      'destinationGroupId': ['', Validators.required]
+      clients: ['', Validators.required],
+      inheritDestinationGroupLoanOfficer: [false],
+      destinationGroupId: ['', Validators.required],
     });
   }
 
@@ -94,11 +96,10 @@ export class GroupTransferClientsComponent implements OnInit, AfterViewInit {
     const data = {
       ...this.transferClientsForm.value,
       destinationGroupId: this.transferClientsForm.get('destinationGroupId').value.id,
-      locale
+      locale,
     };
     this.groupsService.executeGroupCommand(this.groupData.id, 'transferClients', data).subscribe(() => {
       this.router.navigate(['../../'], { relativeTo: this.route });
     });
   }
-
 }

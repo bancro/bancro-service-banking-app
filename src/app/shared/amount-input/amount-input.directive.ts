@@ -1,5 +1,12 @@
-import { Directive, ElementRef, forwardRef, HostListener, InjectFlags, Injector, OnDestroy, OnInit, Renderer2 } from '@angular/core';
-import { AbstractControl, ControlValueAccessor, NG_VALIDATORS, NG_VALUE_ACCESSOR, ValidationErrors, Validator } from '@angular/forms';
+import { Directive, ElementRef, forwardRef, HostListener, Injector, OnDestroy, OnInit, Renderer2 } from '@angular/core';
+import {
+  AbstractControl,
+  ControlValueAccessor,
+  NG_VALIDATORS,
+  NG_VALUE_ACCESSOR,
+  ValidationErrors,
+  Validator,
+} from '@angular/forms';
 import { MatInput } from '@angular/material/input';
 
 /** Group the visible amount without sending separators to the API or formatting account identifiers. */
@@ -7,8 +14,9 @@ import { MatInput } from '@angular/material/input';
   selector: 'input[mifosxAmount]',
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AmountInputDirective), multi: true },
-    { provide: NG_VALIDATORS, useExisting: forwardRef(() => AmountInputDirective), multi: true }
-  ]
+    { provide: NG_VALIDATORS, useExisting: forwardRef(() => AmountInputDirective), multi: true },
+  ],
+  standalone: false,
 })
 export class AmountInputDirective implements ControlValueAccessor, Validator, OnInit, OnDestroy {
   private static nextErrorId = 0;
@@ -26,7 +34,7 @@ export class AmountInputDirective implements ControlValueAccessor, Validator, On
   constructor(
     private element: ElementRef<HTMLInputElement>,
     private renderer: Renderer2,
-    private injector: Injector
+    private injector: Injector,
   ) {
     this.numeric = element.nativeElement.type === 'number';
     renderer.setAttribute(element.nativeElement, 'type', 'text');
@@ -37,7 +45,7 @@ export class AmountInputDirective implements ControlValueAccessor, Validator, On
     // MatInput applies its own type input after directive construction. A native
     // number field discards comma-formatted values and cannot retain the caret.
     // Resolve it after construction to avoid the NgControl/value-accessor cycle.
-    const materialInput = this.injector.get(MatInput, null, InjectFlags.Self);
+    const materialInput = this.injector.get(MatInput, null, { self: true });
     if (materialInput) {
       materialInput.type = 'text';
     }
@@ -49,7 +57,10 @@ export class AmountInputDirective implements ControlValueAccessor, Validator, On
 
   private group(value: string): string {
     const [whole, fraction] = value.split('.');
-    return whole.replace(/^(-?)0+(?=\d)/, '$1').replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (fraction === undefined ? '' : '.' + fraction);
+    return (
+      whole.replace(/^(-?)0+(?=\d)/, '$1').replace(/\B(?=(\d{3})+(?!\d))/g, ',') +
+      (fraction === undefined ? '' : '.' + fraction)
+    );
   }
   private exactNumeric(raw: string): boolean {
     const value = Number(raw);
@@ -63,7 +74,9 @@ export class AmountInputDirective implements ControlValueAccessor, Validator, On
         .replace(/\.$/, '')
         .replace(/^(-?)\./, '$10.')
         .replace(/^-0$/, '0');
-    const numericText = String(value).includes('e') ? value.toFixed(Math.min(20, raw.split('.')[1]?.length || 0)) : String(value);
+    const numericText = String(value).includes('e')
+      ? value.toFixed(Math.min(20, raw.split('.')[1]?.length || 0))
+      : String(value);
     return normalize(raw) === normalize(numericText);
   }
   writeValue(value: any): void {
@@ -123,7 +136,8 @@ export class AmountInputDirective implements ControlValueAccessor, Validator, On
     const position = input.selectionStart ?? input.value.length;
     const logicalPosition = input.value.slice(0, position).replace(/,/g, '').length;
     const raw = input.value.replace(/,/g, '');
-    this.invalid = raw !== '' && (!/^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) || (this.numeric && !this.exactNumeric(raw)));
+    this.invalid =
+      raw !== '' && (!/^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) || (this.numeric && !this.exactNumeric(raw)));
     if (!this.invalid) {
       const grouped = this.group(raw);
       input.value = grouped;
@@ -138,7 +152,9 @@ export class AmountInputDirective implements ControlValueAccessor, Validator, On
       input.setSelectionRange(cursor, cursor);
     }
     // Invalid text remains invalid, never silently converted to another amount or to zero.
-    this.change(this.invalid ? input.value : raw === '' ? (this.numeric ? null : '') : this.numeric ? Number(raw) : raw);
+    this.change(
+      this.invalid ? input.value : raw === '' ? (this.numeric ? null : '') : this.numeric ? Number(raw) : raw,
+    );
     this.feedback();
     this.validateChanged();
   }
@@ -146,7 +162,12 @@ export class AmountInputDirective implements ControlValueAccessor, Validator, On
   @HostListener('beforeinput', ['$event']) beforeInput(event: InputEvent): void {
     const input = this.element.nativeElement;
     const start = input.selectionStart;
-    if (event.inputType === 'deleteContentBackward' && start === input.selectionEnd && start > 1 && input.value[start - 1] === ',') {
+    if (
+      event.inputType === 'deleteContentBackward' &&
+      start === input.selectionEnd &&
+      start > 1 &&
+      input.value[start - 1] === ','
+    ) {
       event.preventDefault();
       input.value = input.value.slice(0, start - 2) + input.value.slice(start);
       input.setSelectionRange(start - 2, start - 2);
@@ -190,13 +211,15 @@ export class AmountInputDirective implements ControlValueAccessor, Validator, On
       this.renderer.setProperty(
         this.errorElement,
         'textContent',
-        'Enter a valid amount, such as 1,234.50. Reduce excess decimal places if needed.'
+        'Enter a valid amount, such as 1,234.50. Reduce excess decimal places if needed.',
       );
       this.renderer.insertBefore(input.parentNode, this.errorElement, input.nextSibling);
     }
     if (this.errorElement) {
       this.renderer.setStyle(this.errorElement, 'display', this.invalid ? 'block' : 'none');
-      const descriptions = (input.getAttribute('aria-describedby') || '').split(' ').filter(id => id && id !== this.errorId);
+      const descriptions = (input.getAttribute('aria-describedby') || '')
+        .split(' ')
+        .filter((id) => id && id !== this.errorId);
       if (this.invalid) {
         descriptions.push(this.errorId);
       }

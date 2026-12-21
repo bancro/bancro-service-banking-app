@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Subject, Subscription } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
@@ -7,6 +7,8 @@ import { TemplatesService } from './templates.service';
   selector: 'mifosx-templates',
   templateUrl: './templates.component.html',
   styleUrls: ['./templates.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class TemplatesComponent implements OnInit, OnDestroy {
   templatesData: any[] = [];

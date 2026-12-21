@@ -1,18 +1,18 @@
 /** Angular Imports */
-import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 
 /** Custom Components */
 import { LoanAccountTableComponent } from '../loan-account-table/loan-account-table.component';
 import { SavingsAccountTableComponent } from '../savings-account-table/savings-account-table.component';
 
-
 @Component({
   selector: 'mifosx-center-navigation',
   templateUrl: './center-navigation.component.html',
-  styleUrls: ['./center-navigation.component.scss']
+  styleUrls: ['./center-navigation.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CenterNavigationComponent implements OnInit {
-
   @ViewChild(LoanAccountTableComponent) loanAccountTableComponent: LoanAccountTableComponent;
   @ViewChild(SavingsAccountTableComponent) savingsAccountTableComponent: SavingsAccountTableComponent;
 
@@ -21,9 +21,7 @@ export class CenterNavigationComponent implements OnInit {
   @Input() centerSummaryData: any;
   @Input() groupData: any;
 
-  constructor() { }
+  constructor() {}
 
-  ngOnInit() {
-  }
-
+  ngOnInit() {}
 }

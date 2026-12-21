@@ -9,12 +9,11 @@ import { Injectable } from '@angular/core';
  */
 @Injectable()
 export class RouteReusableStrategy extends RouteReuseStrategy {
-
   public shouldDetach(route: ActivatedRouteSnapshot): boolean {
     return false;
   }
 
-  public store(route: ActivatedRouteSnapshot, detachedTree: DetachedRouteHandle | null): void { }
+  public store(route: ActivatedRouteSnapshot, detachedTree: DetachedRouteHandle | null): void {}
 
   public shouldAttach(route: ActivatedRouteSnapshot): boolean {
     return false;
@@ -27,11 +26,10 @@ export class RouteReusableStrategy extends RouteReuseStrategy {
   public shouldReuseRoute(future: ActivatedRouteSnapshot, curr: ActivatedRouteSnapshot): boolean {
     if (future.data.recreateOnParamChange) {
       const keys = new Set([...Object.keys(future.params), ...Object.keys(curr.params)]);
-      if (Array.from(keys).some(key => future.params[key] !== curr.params[key])) {
+      if (Array.from(keys).some((key) => future.params[key] !== curr.params[key])) {
         return false;
       }
     }
-    return (future.routeConfig === curr.routeConfig) || future.data.reuse;
+    return future.routeConfig === curr.routeConfig || future.data.reuse;
   }
-
 }

@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, OnInit, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
 
 /** Custom Model */
 import { Theme } from './theme.model';
@@ -16,17 +16,18 @@ import { ThemeStorageService } from './theme-storage.service';
   selector: 'mifosx-theme-picker',
   templateUrl: './theme-picker.component.html',
   styleUrls: ['./theme-picker.component.scss'],
-  encapsulation: ViewEncapsulation.None
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ThemePickerComponent implements OnInit {
-
   /** Default theme for the application. */
   currentTheme: Theme = {
     href: 'denim-yellowgreen.css',
     primary: '#1074B9',
     accent: '#B4D575',
     isDark: false,
-    isDefault: true
+    isDefault: true,
   };
   /** Available themes for the application. */
   themes = [
@@ -35,7 +36,7 @@ export class ThemePickerComponent implements OnInit {
       href: 'pictonblue-yellowgreen.css',
       primary: '#1DAEEC',
       accent: '#B4D575',
-      isDark: false
+      isDark: false,
     },
     {
       href: 'indigo-pink.css',
@@ -47,26 +48,26 @@ export class ThemePickerComponent implements OnInit {
       href: 'deeppurple-amber.css',
       primary: '#673AB7',
       accent: '#FFC107',
-      isDark: false
+      isDark: false,
     },
     {
       href: 'pink-bluegrey.css',
       primary: '#E91E63',
       accent: '#607D8B',
-      isDark: true
+      isDark: true,
     },
     {
       href: 'purple-green.css',
       primary: '#9C27B0',
       accent: '#4CAF50',
-      isDark: true
-    }
+      isDark: true,
+    },
   ];
 
   /**
    * @param {ThemeStorageService} themeStorageService Theme Storage Service.
    */
-  constructor(public themeStorageService: ThemeStorageService) {  }
+  constructor(public themeStorageService: ThemeStorageService) {}
 
   /**
    * Initializes the theme for the application.
@@ -86,5 +87,4 @@ export class ThemePickerComponent implements OnInit {
     this.currentTheme = theme;
     this.themeStorageService.installTheme(theme);
   }
-
 }

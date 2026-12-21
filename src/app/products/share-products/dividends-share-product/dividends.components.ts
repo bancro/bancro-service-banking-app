@@ -1,5 +1,5 @@
- /** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+/** Angular Imports */
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
@@ -11,10 +11,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 @Component({
   selector: 'mifosx-dividends-share-product',
   templateUrl: './dividends.component.html',
-  styleUrls: ['./dividends.component.scss']
+  styleUrls: ['./dividends.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ShareProductsDividendsComponent implements OnInit {
-
   /** Dividends data. */
   dividendData: any;
   /** Columns to be displayed in dividends table. */
@@ -31,12 +32,14 @@ export class ShareProductsDividendsComponent implements OnInit {
    * Retrieves the dividends data from `resolve`.
    * @param {ActivatedRoute} route Activated Route.
    */
-  constructor(private route: ActivatedRoute,
-              private router: Router) {
-    this.route.data.subscribe((data: {dividends: any}) => {
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+  ) {
+    this.route.data.subscribe((data: { dividends: any }) => {
       this.dividendData = data.dividends.pageItems;
     });
-   }
+  }
 
   /**
    * Sets the dividends table.
@@ -66,5 +69,4 @@ export class ShareProductsDividendsComponent implements OnInit {
   applyFilter(filterValue: string) {
     this.dataSource.filter = filterValue.trim().toLowerCase();
   }
-
 }

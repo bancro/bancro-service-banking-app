@@ -22,15 +22,15 @@ const routes: Routes = [
       component: NotificationsPageComponent,
       data: { title: extract('Notifications'), breadcrumb: 'Notifications' },
       resolve: {
-        notifications: NotificationsResolver
-      }
-    }
-  ])
+        notifications: NotificationsResolver,
+      },
+    },
+  ]),
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
   providers: [NotificationsResolver],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class NotificationsRoutingModule { }
+export class NotificationsRoutingModule {}

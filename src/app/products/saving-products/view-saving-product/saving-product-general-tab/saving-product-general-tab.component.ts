@@ -1,10 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mifosx-saving-product-general-tab',
   templateUrl: './saving-product-general-tab.component.html',
-  styleUrls: ['./saving-product-general-tab.component.scss']
+  styleUrls: ['./saving-product-general-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class SavingProductGeneralTabComponent implements OnInit {
   savingProduct: any;
@@ -19,6 +21,5 @@ export class SavingProductGeneralTabComponent implements OnInit {
     });
   }
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 }

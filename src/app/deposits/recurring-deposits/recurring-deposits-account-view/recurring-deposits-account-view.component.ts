@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -14,17 +14,17 @@ import { RecurringDepositsButtonsConfiguration } from './recurring-deposits-butt
 import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
 import { RecurringDepositConfirmationDialogComponent } from './custom-dialogs/recurring-deposit-confirmation-dialog/recurring-deposit-confirmation-dialog.component';
 
-
 /**
  * RecurringDeposits Account View Component
  */
 @Component({
   selector: 'mifosx-recurring-deposits-account-view',
   templateUrl: './recurring-deposits-account-view.component.html',
-  styleUrls: ['./recurring-deposits-account-view.component.scss']
+  styleUrls: ['./recurring-deposits-account-view.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class RecurringDepositsAccountViewComponent implements OnInit {
-
   /** RecurringDeposits Account Data */
   recurringDepositsAccountData: any;
   /** Button Configuration */
@@ -41,12 +41,14 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
    * @param {Router} router Router
    * @param {RecurringDepositsService} recurringDepositsService RecurringDeposits Service
    */
-  constructor(private route: ActivatedRoute,
-              private router: Router,
-              private recurringDepositsService: RecurringDepositsService,
-              private savingsService: SavingsService,
-              public dialog: MatDialog) {
-    this.route.data.subscribe((data: { recurringDepositsAccountData: any, savingsDatatables: any }) => {
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private recurringDepositsService: RecurringDepositsService,
+    private savingsService: SavingsService,
+    public dialog: MatDialog,
+  ) {
+    this.route.data.subscribe((data: { recurringDepositsAccountData: any; savingsDatatables: any }) => {
       this.recurringDepositsAccountData = data.recurringDepositsAccountData;
       this.charges = this.recurringDepositsAccountData.charges;
       this.savingsDatatables = data.savingsDatatables;
@@ -83,7 +85,7 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
     if (this.recurringDepositsAccountData.clientId && this.recurringDepositsAccountData.status.value === 'Active') {
       if (this.recurringDepositsAccountData.allowWithdrawal === true) {
         this.buttonConfig.addOption({
-          name: 'Withdraw'
+          name: 'Withdraw',
         });
       }
       if (this.recurringDepositsAccountData.charges) {
@@ -99,7 +101,7 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
       if (!this.isprematureAllowed) {
         this.buttonConfig.addButton({
           name: 'Close',
-          icon: 'fa fa-arrow-right'
+          icon: 'fa fa-arrow-right',
         });
       }
 
@@ -107,17 +109,16 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
         if (this.recurringDepositsAccountData.withHoldTax) {
           this.buttonConfig.addOption({
             name: 'Disable Withhold Tax',
-            taskPermissionName: 'UPDATEWITHHOLDTAX_SAVINGSACCOUNT'
+            taskPermissionName: 'UPDATEWITHHOLDTAX_SAVINGSACCOUNT',
           });
         } else {
           this.buttonConfig.addOption({
             name: 'Enable Withhold Tax',
-            taskPermissionName: 'UPDATEWITHHOLDTAX_SAVINGSACCOUNT'
+            taskPermissionName: 'UPDATEWITHHOLDTAX_SAVINGSACCOUNT',
           });
         }
       }
     }
-
   }
 
   /**
@@ -127,7 +128,8 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
   reload() {
     const clientId = this.recurringDepositsAccountData.clientId;
     const url: string = this.router.url;
-    this.router.navigateByUrl(`/clients/${clientId}/recurringdeposits`, { skipLocationChange: true })
+    this.router
+      .navigateByUrl(`/clients/${clientId}/recurringdeposits`, { skipLocationChange: true })
       .then(() => this.router.navigate([url]));
   }
 
@@ -174,13 +176,15 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
    */
   private deleteRecurringDepositsAccount() {
     const deleteRecurringDepositsAccountDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `Recurring deposit account with id: ${this.recurringDepositsAccountData.id}` }
+      data: { deleteContext: `Recurring deposit account with id: ${this.recurringDepositsAccountData.id}` },
     });
     deleteRecurringDepositsAccountDialogRef.afterClosed().subscribe((response: any) => {
       if (response.delete) {
-        this.recurringDepositsService.deleteRecurringDepositsAccount(this.recurringDepositsAccountData.id).subscribe(() => {
-          this.router.navigate(['../../'], { relativeTo: this.route });
-        });
+        this.recurringDepositsService
+          .deleteRecurringDepositsAccount(this.recurringDepositsAccountData.id)
+          .subscribe(() => {
+            this.router.navigate(['../../'], { relativeTo: this.route });
+          });
       }
     });
   }
@@ -190,13 +194,15 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
    */
   private calculateInterest() {
     const calculateInterestAccountDialogRef = this.dialog.open(RecurringDepositConfirmationDialogComponent, {
-      data: { heading: 'Calculate Interest', dialogContext: `Are you sure you want to calculate interest ?` }
+      data: { heading: 'Calculate Interest', dialogContext: `Are you sure you want to calculate interest ?` },
     });
     calculateInterestAccountDialogRef.afterClosed().subscribe((response: any) => {
       if (response.confirm) {
-        this.recurringDepositsService.executeRecurringDepositsAccountCommand(this.recurringDepositsAccountData.id, 'calculateInterest', {}).subscribe(() => {
-          this.reload();
-        });
+        this.recurringDepositsService
+          .executeRecurringDepositsAccountCommand(this.recurringDepositsAccountData.id, 'calculateInterest', {})
+          .subscribe(() => {
+            this.reload();
+          });
       }
     });
   }
@@ -206,17 +212,18 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
    */
   private postInterest() {
     const postInterestAccountDialogRef = this.dialog.open(RecurringDepositConfirmationDialogComponent, {
-      data: { heading: 'Post Interest', dialogContext: 'Are you sure you want to post interest ?' }
+      data: { heading: 'Post Interest', dialogContext: 'Are you sure you want to post interest ?' },
     });
     postInterestAccountDialogRef.afterClosed().subscribe((response: any) => {
       if (response.confirm) {
-        this.recurringDepositsService.executeRecurringDepositsAccountCommand(this.recurringDepositsAccountData.id, 'postInterest', {}).subscribe(() => {
-          this.reload();
-        });
+        this.recurringDepositsService
+          .executeRecurringDepositsAccountCommand(this.recurringDepositsAccountData.id, 'postInterest', {})
+          .subscribe(() => {
+            this.reload();
+          });
       }
     });
   }
-
 
   /**
    * Enables withhold tax for recurring deposits account.
@@ -224,11 +231,14 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
    */
   private enableWithHoldTax() {
     const deleteSavingsAccountDialogRef = this.dialog.open(RecurringDepositConfirmationDialogComponent, {
-      data: { heading: 'Enable Withhold Tax', dialogContext: `Enable withhold tax for this account ?` }
+      data: { heading: 'Enable Withhold Tax', dialogContext: `Enable withhold tax for this account ?` },
     });
     deleteSavingsAccountDialogRef.afterClosed().subscribe((response: any) => {
       if (response.confirm) {
-        this.savingsService.executeSavingsAccountUpdateCommand(this.recurringDepositsAccountData.id, 'updateWithHoldTax', { withHoldTax: true })
+        this.savingsService
+          .executeSavingsAccountUpdateCommand(this.recurringDepositsAccountData.id, 'updateWithHoldTax', {
+            withHoldTax: true,
+          })
           .subscribe(() => {
             this.reload();
           });
@@ -242,16 +252,18 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
    */
   private disableWithHoldTax() {
     const disableWithHoldTaxDialogRef = this.dialog.open(RecurringDepositConfirmationDialogComponent, {
-      data: { heading: 'Disable Withhold Tax', dialogContext: 'Disable withhold tax for this account ?' }
+      data: { heading: 'Disable Withhold Tax', dialogContext: 'Disable withhold tax for this account ?' },
     });
     disableWithHoldTaxDialogRef.afterClosed().subscribe((response: any) => {
       if (response.confirm) {
-        this.savingsService.executeSavingsAccountUpdateCommand(this.recurringDepositsAccountData.id, 'updateWithHoldTax', { withHoldTax: false })
+        this.savingsService
+          .executeSavingsAccountUpdateCommand(this.recurringDepositsAccountData.id, 'updateWithHoldTax', {
+            withHoldTax: false,
+          })
           .subscribe(() => {
             this.reload();
           });
       }
     });
   }
-
 }

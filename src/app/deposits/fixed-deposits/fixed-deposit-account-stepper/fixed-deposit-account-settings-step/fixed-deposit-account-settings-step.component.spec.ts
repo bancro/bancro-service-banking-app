@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FixedDepositAccountSettingsStepComponent } from './fixed-deposit-account-settings-step.component';
 
@@ -8,9 +8,8 @@ describe('FixedDepositAccountSettingsStepComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ FixedDepositAccountSettingsStepComponent ]
-    })
-    .compileComponents();
+      declarations: [FixedDepositAccountSettingsStepComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

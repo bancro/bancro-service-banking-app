@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -12,10 +12,11 @@ import { SavingsService } from 'app/savings/savings.service';
 @Component({
   selector: 'mifosx-undo-approval-fixed-deposits-account',
   templateUrl: './undo-approval-fixed-deposits-account.component.html',
-  styleUrls: ['./undo-approval-fixed-deposits-account.component.scss']
+  styleUrls: ['./undo-approval-fixed-deposits-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class UndoApprovalFixedDepositsAccountComponent implements OnInit {
-
   /** Undo Approval Fixed Deposits Account form. */
   undoApprovalFixedDepositsAccountForm: UntypedFormGroup;
   /** Fixed Deposits Account Id */
@@ -28,10 +29,12 @@ export class UndoApprovalFixedDepositsAccountComponent implements OnInit {
    * @param {ActivatedRoute} route Activated Route
    * @param {Router} router Router
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private savingsService: SavingsService,
-              private route: ActivatedRoute,
-              private router: Router) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private savingsService: SavingsService,
+    private route: ActivatedRoute,
+    private router: Router,
+  ) {
     this.accountId = this.route.parent.snapshot.params['fixedDepositAccountId'];
   }
 
@@ -47,7 +50,7 @@ export class UndoApprovalFixedDepositsAccountComponent implements OnInit {
    */
   createUndoApprovalFixedDepositsAccountForm() {
     this.undoApprovalFixedDepositsAccountForm = this.formBuilder.group({
-      'note': ['']
+      note: [''],
     });
   }
 
@@ -63,5 +66,4 @@ export class UndoApprovalFixedDepositsAccountComponent implements OnInit {
       this.router.navigate(['../../'], { relativeTo: this.route });
     });
   }
-
 }

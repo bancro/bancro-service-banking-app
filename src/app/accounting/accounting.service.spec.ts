@@ -5,7 +5,7 @@ import { AccountingService } from './accounting.service';
 describe('AccountingService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [AccountingService]
+      providers: [AccountingService],
     });
   });
 

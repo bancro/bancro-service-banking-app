@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormControl } from '@angular/forms';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { forkJoin, Subject } from 'rxjs';
@@ -17,6 +17,8 @@ interface WorkflowStep {
   selector: 'mifosx-workflow-jobs',
   templateUrl: './workflow-jobs.component.html',
   styleUrls: ['./workflow-jobs.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class WorkflowJobsComponent implements OnInit, OnDestroy {
   jobName = new UntypedFormControl('');

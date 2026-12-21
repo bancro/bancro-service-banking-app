@@ -1,4 +1,12 @@
-import { Component, OnDestroy, AfterViewInit, ViewChild, TemplateRef, ElementRef } from '@angular/core';
+import {
+  Component,
+  OnDestroy,
+  AfterViewInit,
+  ViewChild,
+  TemplateRef,
+  ElementRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Subject, Subscription, combineLatest } from 'rxjs';
@@ -13,6 +21,8 @@ import { ContinueSetupDialogComponent } from '../../../configuration-wizard/cont
   selector: 'mifosx-create-gl-account',
   templateUrl: './create-gl-account.component.html',
   styleUrls: ['./create-gl-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreateGlAccountComponent implements OnDestroy, AfterViewInit {
   glAccountForm: UntypedFormGroup;
@@ -92,7 +102,7 @@ export class CreateGlAccountComponent implements OnDestroy, AfterViewInit {
       });
   }
   setOptions(clear: boolean): void {
-    const keys = {
+    const keys: Record<number, string[]> = {
       1: ['assetHeaderAccountOptions', 'allowedAssetsTagOptions'],
       2: ['liabilityHeaderAccountOptions', 'allowedLiabilitiesTagOptions'],
       3: ['equityHeaderAccountOptions', 'allowedEquityTagOptions'],

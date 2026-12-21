@@ -1,6 +1,6 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
 /** Angular Imports */
-import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
@@ -27,6 +27,8 @@ export interface BancroCommandDialogData {
   selector: 'mifosx-bancro-command-dialog',
   templateUrl: './bancro-command-dialog.component.html',
   styleUrls: ['./bancro-command-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class BancroCommandDialogComponent implements OnInit, OnDestroy {
   form: UntypedFormGroup;
@@ -78,7 +80,9 @@ export class BancroCommandDialogComponent implements OnInit, OnDestroy {
     return this.interestRateCommands.includes(this.data.command);
   }
 
-  get isTermCommand(): boolean { return this.data.command === 'changeTerm'; }
+  get isTermCommand(): boolean {
+    return this.data.command === 'changeTerm';
+  }
 
   get isAccountingCommand(): boolean {
     return this.accountingCommands.includes(this.data.command);
@@ -89,13 +93,20 @@ export class BancroCommandDialogComponent implements OnInit, OnDestroy {
   }
 
   get requiresPayoutAccount(): boolean {
-    return ['payUpfrontInterest', 'liquidateInterest', 'liquidatePrincipal', 'liquidatePrincipalAndInterest', 'changeInterestRate', 'changeTerm'].includes(
-      this.data.command,
-    );
+    return [
+      'payUpfrontInterest',
+      'liquidateInterest',
+      'liquidatePrincipal',
+      'liquidatePrincipalAndInterest',
+      'changeInterestRate',
+      'changeTerm',
+    ].includes(this.data.command);
   }
 
   get needsSettlementPreview(): boolean {
-    return ['liquidatePrincipal', 'liquidatePrincipalAndInterest', 'changeInterestRate', 'changeTerm'].includes(this.data.command);
+    return ['liquidatePrincipal', 'liquidatePrincipalAndInterest', 'changeInterestRate', 'changeTerm'].includes(
+      this.data.command,
+    );
   }
 
   get requiresEventId(): boolean {
@@ -185,9 +196,14 @@ export class BancroCommandDialogComponent implements OnInit, OnDestroy {
       const maturityValidator = (control: AbstractControl) => {
         const value = control.value;
         const parsed = new Date(value + 'T00:00:00Z');
-        return this.maximumDate && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(parsed.getTime()) &&
-          parsed.toISOString().slice(0, 10) === value && value > this.maximumDate && value !== maturity
-          ? null : { maturityDate: true };
+        return this.maximumDate &&
+          /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+          Number.isFinite(parsed.getTime()) &&
+          parsed.toISOString().slice(0, 10) === value &&
+          value > this.maximumDate &&
+          value !== maturity
+          ? null
+          : { maturityDate: true };
       };
       this.form = this.fb.group({
         effectiveDate: [this.maximumDate, [Validators.required, dateValidator]],
@@ -260,8 +276,13 @@ export class BancroCommandDialogComponent implements OnInit, OnDestroy {
         payload.interestAmount = raw.interestAmount;
       }
     } else if (this.isTermCommand) {
-      payload = { ...payload, effectiveDate: raw.effectiveDate, newMaturityDate: raw.newMaturityDate,
-        reason: raw.reason, payoutSavingsAccountId: raw.payoutSavingsAccountId };
+      payload = {
+        ...payload,
+        effectiveDate: raw.effectiveDate,
+        newMaturityDate: raw.newMaturityDate,
+        reason: raw.reason,
+        payoutSavingsAccountId: raw.payoutSavingsAccountId,
+      };
     } else if (this.isInterestRateCommand) {
       payload = {
         ...payload,
@@ -315,7 +336,9 @@ export class BancroCommandDialogComponent implements OnInit, OnDestroy {
       } else {
         payload.acceptedInterestAdjustment = this.settlementPreview.interestAdjustment;
         payload.acceptedTaxAdjustment = this.settlementPreview.taxAdjustment;
-        if (this.isTermCommand) { payload.acceptedTermReviewToken = this.settlementPreview.reviewToken; }
+        if (this.isTermCommand) {
+          payload.acceptedTermReviewToken = this.settlementPreview.reviewToken;
+        }
       }
     }
     this.submitting = true;
@@ -327,12 +350,22 @@ export class BancroCommandDialogComponent implements OnInit, OnDestroy {
       next: (response) => {
         this.submitting = false;
         this.dialogRef.disableClose = false;
-        if (payload.preview && response?.status === 'PREVIEW' && response?.succeeded === true &&
-            String(response.resourceId) === String(this.data.accountId) &&
-            (!this.isTermCommand || (typeof response.reviewToken === 'string' && /^[a-f0-9]{64}$/.test(response.reviewToken) &&
-              response.newMaturityDate === raw.newMaturityDate && ['annualInterestRate', 'penaltyRate', 'chartRate'].every(key => Number.isFinite(Number(response[key]))))) &&
-            ['interestAdjustment', 'taxAdjustment', 'netSettlement', 'interestEntitlement', 'remainingPrincipal']
-              .every((key) => response[key] != null && Number.isFinite(Number(response[key])))) {
+        if (
+          payload.preview &&
+          response?.status === 'PREVIEW' &&
+          response?.succeeded === true &&
+          String(response.resourceId) === String(this.data.accountId) &&
+          (!this.isTermCommand ||
+            (typeof response.reviewToken === 'string' &&
+              /^[a-f0-9]{64}$/.test(response.reviewToken) &&
+              response.newMaturityDate === raw.newMaturityDate &&
+              ['annualInterestRate', 'penaltyRate', 'chartRate'].every((key) =>
+                Number.isFinite(Number(response[key])),
+              ))) &&
+          ['interestAdjustment', 'taxAdjustment', 'netSettlement', 'interestEntitlement', 'remainingPrincipal'].every(
+            (key) => response[key] != null && Number.isFinite(Number(response[key])),
+          )
+        ) {
           this.settlementPreview = response;
           return;
         }

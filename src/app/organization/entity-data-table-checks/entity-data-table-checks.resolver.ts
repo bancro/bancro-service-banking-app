@@ -1,6 +1,5 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,8 +11,7 @@ import { OrganizationService } from '../organization.service';
  * Entity Data Table Checks data resolver.
  */
 @Injectable()
-export class EntityDataTableChecksResolver implements Resolve<Object> {
-
+export class EntityDataTableChecksResolver {
   /**
    * @param {OrganizationService} organizationService Organization service.
    */
@@ -26,5 +24,4 @@ export class EntityDataTableChecksResolver implements Resolve<Object> {
   resolve(): Observable<any> {
     return this.organizationService.getEntityDataTableChecks();
   }
-
 }

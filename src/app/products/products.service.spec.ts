@@ -5,7 +5,7 @@ import { ProductsService } from './products.service';
 describe('ProductsService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [ProductsService]
+      providers: [ProductsService],
     });
   });
 

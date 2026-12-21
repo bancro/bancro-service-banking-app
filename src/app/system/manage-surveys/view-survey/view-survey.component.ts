@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -12,15 +12,16 @@ import { SystemService } from 'app/system/system.service';
 @Component({
   selector: 'mifosx-view-survey',
   templateUrl: './view-survey.component.html',
-  styleUrls: ['./view-survey.component.scss']
+  styleUrls: ['./view-survey.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewSurveyComponent implements OnInit {
-
   /** Survey Data */
   surveyData: any;
 
   /** Columns shown in individual survey table */
-  displayedColumns: string[] = [ 'text', 'value'];
+  displayedColumns: string[] = ['text', 'value'];
 
   /**
    * Retrieves the survey data from `resolve`.
@@ -29,17 +30,18 @@ export class ViewSurveyComponent implements OnInit {
    * @param {MatDialog} dialog Dialog Reference.
    * @param {Router} router Router for navigation.
    */
-  constructor(private route: ActivatedRoute,
-              private systemService: SystemService,
-              private dialog: MatDialog,
-              private router: Router) {
+  constructor(
+    private route: ActivatedRoute,
+    private systemService: SystemService,
+    private dialog: MatDialog,
+    private router: Router,
+  ) {
     this.route.data.subscribe((data: { survey: any }) => {
       this.surveyData = data.survey;
     });
   }
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   /** Go to edit survey page. */
   onEdit() {

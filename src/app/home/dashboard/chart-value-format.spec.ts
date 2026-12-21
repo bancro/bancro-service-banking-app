@@ -6,7 +6,11 @@ describe('Dashboard chart amount presentation', () => {
     expect(data.datasets[0].data[0]).toBe(1234567.5);
   });
   it('formats counts with no decimals and does not turn missing data into zero', () => {
-    expect(chartValueLabel({ index: 0, datasetIndex: 0 }, { datasets: [{ label: 'Clients', data: [1234] }] }, 0)).toBe('Clients: 1,234');
-    expect(chartValueLabel({ index: 0, datasetIndex: 0 }, { labels: ['Pending'], datasets: [{ data: [null] }] })).toBe('Pending: Unavailable');
+    expect(chartValueLabel({ index: 0, datasetIndex: 0 }, { datasets: [{ label: 'Clients', data: [1234] }] }, 0)).toBe(
+      'Clients: 1,234',
+    );
+    expect(chartValueLabel({ index: 0, datasetIndex: 0 }, { labels: ['Pending'], datasets: [{ data: [null] }] })).toBe(
+      'Pending: Unavailable',
+    );
   });
 });

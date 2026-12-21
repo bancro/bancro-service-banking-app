@@ -1,6 +1,6 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -28,6 +28,8 @@ import { ExternalApisService } from 'app/external-apis/external-apis.service';
   selector: 'mifosx-fixed-deposit-account-view',
   templateUrl: './fixed-deposit-account-view.component.html',
   styleUrls: ['./fixed-deposit-account-view.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FixedDepositAccountViewComponent implements OnInit {
   /** Fixed Deposits Account Data */
@@ -112,7 +114,8 @@ export class FixedDepositAccountViewComponent implements OnInit {
   canCancelEvent(event: any): boolean {
     return (
       this.canRetryEvent(event) &&
-      event.eventType !== 'changeInterestRate' && event.eventType !== 'changeTerm' &&
+      event.eventType !== 'changeInterestRate' &&
+      event.eventType !== 'changeTerm' &&
       [true, 1].includes(event.requiresAccountingPosting) &&
       [false, 0].includes(event.hasNativeMovements) &&
       event.nativeSyncStatus !== 'POSTED'
@@ -125,7 +128,8 @@ export class FixedDepositAccountViewComponent implements OnInit {
     return (
       this.fixedDepositsAccountData.status?.value === 'Active' &&
       this.events.find((item) => item.eventStatus !== 'REVERSED') === event &&
-      event.eventType !== 'changeInterestRate' && event.eventType !== 'changeTerm' &&
+      event.eventType !== 'changeInterestRate' &&
+      event.eventType !== 'changeTerm' &&
       event.accountingStatus === 'POSTED' &&
       event.nativeSyncStatus === 'POSTED' &&
       [true, 1].includes(event.hasNativeMovements)
@@ -314,8 +318,11 @@ export class FixedDepositAccountViewComponent implements OnInit {
   }
 
   get displayInterestAmountAtMaturity(): any {
-    return this.bancroDetails?.remainingAvailableInterest ?? this.bancroDetails?.availableInterestAmount ??
-      this.displayTotalProjectedInterest;
+    return (
+      this.bancroDetails?.remainingAvailableInterest ??
+      this.bancroDetails?.availableInterestAmount ??
+      this.displayTotalProjectedInterest
+    );
   }
 
   get displayTotalProjectedInterest(): any {
@@ -505,9 +512,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
       return null;
     }
 
-    return (
-      row.effectiveFromDate ?? row.effective_from_date ?? row.effectiveDate ?? row.startDate ?? null
-    );
+    return row.effectiveFromDate ?? row.effective_from_date ?? row.effectiveDate ?? row.startDate ?? null;
   }
 
   private resolveRateEffectiveDate(row: any): Date {

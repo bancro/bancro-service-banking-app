@@ -2,7 +2,7 @@
 import { NgModule } from '@angular/core';
 
 /** Custom Modules */
-import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
+import { RichTextEditorComponent } from './rich-text-editor.component';
 import { SharedModule } from '../shared/shared.module';
 import { PipesModule } from '../pipes/pipes.module';
 import { DirectivesModule } from '../directives/directives.module';
@@ -25,7 +25,7 @@ import { TemplateEditorComponent } from './template-editor.component';
  * Templates components should be declared here.
  */
 @NgModule({
-  imports: [CKEditorModule, SharedModule, PipesModule, DirectivesModule, TemplatesRoutingModule],
+  imports: [RichTextEditorComponent, SharedModule, PipesModule, DirectivesModule, TemplatesRoutingModule],
   declarations: [
     EmailDeliveriesComponent,
     EmailPreviewComponent,

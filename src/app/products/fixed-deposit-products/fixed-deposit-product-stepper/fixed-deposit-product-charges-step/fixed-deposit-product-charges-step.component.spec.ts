@@ -4,7 +4,7 @@ import { ProductsModule } from 'app/products/products.module';
 import { productRegressionRoute, initializeProductInputs } from 'app/products/product-regression-fixture';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SettingsService } from 'app/settings/settings.service';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FixedDepositProductChargesStepComponent } from './fixed-deposit-product-charges-step.component';
 
@@ -45,7 +45,6 @@ describe('FixedDepositProductChargesStepComponent', () => {
     expect(fixture.nativeElement.textContent.trim().length).toBeGreaterThan(0);
   });
 });
-
 
 describe('Fixed deposit charge defaults', () => {
   it('treats an omitted charge list on an existing product as empty', () => {

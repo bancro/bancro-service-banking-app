@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy } from '@angular/core';
+import { Component, Input, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Subject } from 'rxjs';
 import { timeout, takeUntil, finalize } from 'rxjs/operators';
@@ -6,7 +6,9 @@ import { formErrorMessage } from 'app/core/http/request-error-message';
 @Component({
   selector: 'mifosx-transaction-history-import',
   templateUrl: './transaction-history-import.component.html',
-  styleUrls: ['./view-bulk-import.component.scss']
+  styleUrls: ['./view-bulk-import.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class TransactionHistoryImportComponent implements OnDestroy {
   @Input() kind = 'savings';
@@ -46,7 +48,7 @@ export class TransactionHistoryImportComponent implements OnDestroy {
       .pipe(
         timeout(30000),
         takeUntil(this.destroyed),
-        finalize(() => (this.busy = false))
+        finalize(() => (this.busy = false)),
       )
       .subscribe({
         next: (blob) => {
@@ -57,7 +59,7 @@ export class TransactionHistoryImportComponent implements OnDestroy {
           a.click();
           setTimeout(() => URL.revokeObjectURL(url), 1000);
         },
-        error: (e) => this.fail(e)
+        error: (e) => this.fail(e),
       });
   }
   private body(): FormData {
@@ -81,7 +83,7 @@ export class TransactionHistoryImportComponent implements OnDestroy {
       .pipe(
         timeout(60000),
         takeUntil(this.destroyed),
-        finalize(() => (this.busy = false))
+        finalize(() => (this.busy = false)),
       )
       .subscribe({ next: (r) => (this.preview = r), error: (e) => this.fail(e) });
   }
@@ -97,7 +99,7 @@ export class TransactionHistoryImportComponent implements OnDestroy {
       .pipe(
         timeout(60000),
         takeUntil(this.destroyed),
-        finalize(() => (this.busy = false))
+        finalize(() => (this.busy = false)),
       )
       .subscribe({
         next: (r) => {
@@ -106,7 +108,7 @@ export class TransactionHistoryImportComponent implements OnDestroy {
           this.file = null;
           this.confirmed = false;
         },
-        error: (e) => this.fail(e)
+        error: (e) => this.fail(e),
       });
   }
   load(): void {
@@ -123,14 +125,14 @@ export class TransactionHistoryImportComponent implements OnDestroy {
       .pipe(
         timeout(30000),
         takeUntil(this.destroyed),
-        finalize(() => (this.busy = false))
+        finalize(() => (this.busy = false)),
       )
       .subscribe({
         next: (r) => {
           this.records = r;
           this.searched = true;
         },
-        error: (e) => this.fail(e)
+        error: (e) => this.fail(e),
       });
   }
   ngOnDestroy(): void {

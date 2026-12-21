@@ -21,22 +21,22 @@ const routes: Routes = [
     {
       path: '',
       redirectTo: '/dashboard',
-      pathMatch: 'full'
+      pathMatch: 'full',
     },
     {
       path: 'home',
       component: HomeComponent,
-      data: { title: extract('Home') }
+      data: { title: extract('Home') },
     },
     {
       path: 'dashboard',
       component: DashboardComponent,
       data: { title: extract('Overview'), breadcrumb: 'Overview' },
       resolve: {
-        offices: OverviewOfficesResolver
-      }
-    }
-  ])
+        offices: OverviewOfficesResolver,
+      },
+    },
+  ]),
 ];
 
 /**
@@ -47,6 +47,6 @@ const routes: Routes = [
 @NgModule({
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
-  providers: [OverviewOfficesResolver]
+  providers: [OverviewOfficesResolver],
 })
-export class HomeRoutingModule { }
+export class HomeRoutingModule {}

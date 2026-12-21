@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator } from '@angular/material/paginator';
@@ -16,10 +16,11 @@ import { ProductsService } from 'app/products/products.service';
 @Component({
   selector: 'mifosx-view-product-mix',
   templateUrl: './view-product-mix.component.html',
-  styleUrls: ['./view-product-mix.component.scss']
+  styleUrls: ['./view-product-mix.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewProductMixComponent implements OnInit {
-
   /** Product mix data. */
   productMixData: any;
   /** Allowed products datasource. */
@@ -44,10 +45,12 @@ export class ViewProductMixComponent implements OnInit {
    * Retrieves the product mix data from `resolve`.
    * @param {ActivatedRoute} route Activated Route.
    */
-  constructor(private route: ActivatedRoute,
-              private dialog: MatDialog,
-              private productsService: ProductsService,
-              private router: Router ) {
+  constructor(
+    private route: ActivatedRoute,
+    private dialog: MatDialog,
+    private productsService: ProductsService,
+    private router: Router,
+  ) {
     this.route.data.subscribe((data: { productMix: any }) => {
       this.productMixData = data.productMix;
     });
@@ -84,14 +87,13 @@ export class ViewProductMixComponent implements OnInit {
    */
   delete() {
     const deleteProductMixDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `the productmix component with id ${this.productMixData.productId}` }
+      data: { deleteContext: `the productmix component with id ${this.productMixData.productId}` },
     });
     deleteProductMixDialogRef.afterClosed().subscribe((response: any) => {
       if (response.delete) {
-        this.productsService.deleteProductMix(this.productMixData.productId)
-          .subscribe(() => {
-            this.router.navigate(['../'], { relativeTo: this.route });
-          });
+        this.productsService.deleteProductMix(this.productMixData.productId).subscribe(() => {
+          this.router.navigate(['../'], { relativeTo: this.route });
+        });
       }
     });
   }

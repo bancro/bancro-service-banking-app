@@ -1,10 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mifosx-view-share-product',
   templateUrl: './view-share-product.component.html',
   styleUrls: ['./view-share-product.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewShareProductComponent implements OnInit {
   shareProductDatatables: any = [];

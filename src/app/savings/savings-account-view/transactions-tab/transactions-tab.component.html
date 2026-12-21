@@ -5,13 +5,15 @@
         <h2>Transaction history</h2>
         <p>Account movements, receipts and journal entries. Holds restrict available funds; they are not credits or debits.</p>
       </div>
-      <div class="transaction-actions" *ngIf="checkStatus()">
-        <button type="button" class="secondary" [routerLink]="['/accounting', 'journal-entries']">
-          <mifosx-bancro-icon icon="book"></mifosx-bancro-icon> View journal entries</button
-        ><button type="button" class="primary" [routerLink]="['export']">
-          <mifosx-bancro-icon icon="download"></mifosx-bancro-icon> Export
-        </button>
-      </div>
+      @if (checkStatus()) {
+        <div class="transaction-actions">
+          <button type="button" class="secondary" [routerLink]="['/accounting', 'journal-entries']">
+            <mifosx-bancro-icon icon="book"></mifosx-bancro-icon> View journal entries</button
+            ><button type="button" class="primary" [routerLink]="['export']">
+            <mifosx-bancro-icon icon="download"></mifosx-bancro-icon> Export
+          </button>
+        </div>
+      }
     </div>
     <div class="transaction-scroll" tabindex="0" aria-label="Savings transactions">
       <table class="border-none rounded-lg" mat-table [dataSource]="dataSource" matSort>
@@ -60,19 +62,21 @@
         <ng-container matColumnDef="actions">
           <th mat-header-cell class="center" *matHeaderCellDef>Actions</th>
           <td mat-cell class="center" *matCellDef="let transaction">
-            <span *ngIf="canRelease(transaction)">
-              <button type="button" class="account-action-button" *mifosxHasPermission="'RELEASEAMOUNT_SAVINGSACCOUNT'"
-                (click)="routeEdit($event)" [routerLink]="[transaction.id, 'general']" matTooltip="Review and release held amount" aria-label="Review and release held amount">
-                <mifosx-bancro-icon icon="lock-open"></mifosx-bancro-icon>
-              </button>
-            </span>
+            @if (canRelease(transaction)) {
+              <span>
+                <button type="button" class="account-action-button" *mifosxHasPermission="'RELEASEAMOUNT_SAVINGSACCOUNT'"
+                  (click)="routeEdit($event)" [routerLink]="[transaction.id, 'general']" matTooltip="Review and release held amount" aria-label="Review and release held amount">
+                  <mifosx-bancro-icon icon="lock-open"></mifosx-bancro-icon>
+                </button>
+              </span>
+            }
             <button
               class="account-action-button"
               type="button"
               (click)="routeEdit($event)"
               [routerLink]="[transaction.id, 'reciept']"
               aria-label="View receipt"
-            >
+              >
               <mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon>
             </button>
             <button
@@ -83,7 +87,7 @@
               matTooltipPosition="left"
               (click)="routeEdit($event)"
               [routerLink]="['/', 'journal-entry', 'view', 'S' + transaction.id]"
-            >
+              >
               <mifosx-bancro-icon icon="book"></mifosx-bancro-icon>
             </button>
           </td>

@@ -2,18 +2,17 @@
 
 // Custom material palette
 @import "material-palette";
-@import "@angular/material/theming";
 // Plus imports for other components in your app.
-@import "../app/clients/clients-view/clients-view.component-theme.scss";
-@import "../app/groups/groups-view/groups-view.component-theme.scss";
-@import "../app/centers/centers-view/centers-view.component-theme.scss";
-@import "../app/home/dashboard/dashboard.component-theme.scss";
-@import "../app/loans/loans-view/loans-view.component-theme.scss";
-@import "../app/savings/savings-account-view/savings-account-view.component-theme.scss";
-@import "../app/shares/shares-account-view/shares-account-view.component-theme.scss";
-@import "../app/deposits/fixed-deposits/fixed-deposit-account-view/fixed-deposit-account-view.component-theme.scss";
-@import "../app/deposits/recurring-deposits/recurring-deposits-account-view/recurring-deposits-account-view.component-theme.scss";
-@import "./tailwind.scss";
+@import "../app/clients/clients-view/clients-view.component-theme";
+@import "../app/groups/groups-view/groups-view.component-theme";
+@import "../app/centers/centers-view/centers-view.component-theme";
+@import "../app/home/dashboard/dashboard.component-theme";
+@import "../app/loans/loans-view/loans-view.component-theme";
+@import "../app/savings/savings-account-view/savings-account-view.component-theme";
+@import "../app/shares/shares-account-view/shares-account-view.component-theme";
+@import "../app/deposits/fixed-deposits/fixed-deposit-account-view/fixed-deposit-account-view.component-theme";
+@import "../app/deposits/recurring-deposits/recurring-deposits-account-view/recurring-deposits-account-view.component-theme";
+@import "./tailwind";
 
 // Include the common styles for Angular Material. We include this here so that you only
 // have to load a single css file for Angular Material in your app.
@@ -24,21 +23,21 @@
 // (imported above). For each palette, you can optionally specify a default, lighter, and darker
 // hue. Available color palettes: https://material.io/design/color/
 
-$mifosx-app-primary: mat.define-palette($primary-palette);
-$mifosx-app-accent: mat.define-palette($accent-palette);
+$mifosx-app-primary: mat.m2-define-palette($primary-palette);
+$mifosx-app-accent: mat.m2-define-palette($accent-palette);
 
 // The warn palette is optional (defaults to red).
-$mifosx-app-warn: mat.define-palette(mat.$red-palette);
+$mifosx-app-warn: mat.m2-define-palette(mat.$m2-red-palette);
 
 // Create the theme object (a Sass map containing all of the palettes).
-$mifosx-app-theme: mat.define-light-theme(
+$mifosx-app-theme: mat.m2-define-light-theme(
   (
     color: (
       primary: $mifosx-app-primary,
       accent: $mifosx-app-accent,
       warn: $mifosx-app-warn,
     ),
-    typography: mat.define-typography-config($font-family: '"Inter", "Segoe UI", system-ui, sans-serif'),
+    typography: mat.m2-define-typography-config($font-family: '"Inter", "Segoe UI", system-ui, sans-serif'),
   )
 );
 

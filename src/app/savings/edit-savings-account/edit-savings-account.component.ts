@@ -6,10 +6,10 @@ import {
   DraftRestoreError,
   firstDraftValue,
   requireCurrentProduct,
-  restoreApplicationForm
+  restoreApplicationForm,
 } from 'app/shared/application-drafts/application-draft-forms';
 /** Angular Imports */
-import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 
 /** Custom Components */
@@ -28,7 +28,9 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-edit-savings-account',
   templateUrl: './edit-savings-account.component.html',
-  styleUrls: ['./edit-savings-account.component.scss']
+  styleUrls: ['./edit-savings-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EditSavingsAccountComponent {
   @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
@@ -42,11 +44,14 @@ export class EditSavingsAccountComponent {
   savingsAccountProductTemplate: any;
 
   /** Savings Account Details Step */
-  @ViewChild(SavingsAccountDetailsStepComponent, { static: true }) savingsAccountDetailsStep: SavingsAccountDetailsStepComponent;
+  @ViewChild(SavingsAccountDetailsStepComponent, { static: true })
+  savingsAccountDetailsStep: SavingsAccountDetailsStepComponent;
   /** Savings Account Terms Step */
-  @ViewChild(SavingsAccountTermsStepComponent, { static: true }) savingsAccountTermsStep: SavingsAccountTermsStepComponent;
+  @ViewChild(SavingsAccountTermsStepComponent, { static: true })
+  savingsAccountTermsStep: SavingsAccountTermsStepComponent;
   /** Savings Account Charges Step */
-  @ViewChild(SavingsAccountChargesStepComponent, { static: true }) savingsAccountChargesStep: SavingsAccountChargesStepComponent;
+  @ViewChild(SavingsAccountChargesStepComponent, { static: true })
+  savingsAccountChargesStep: SavingsAccountChargesStepComponent;
   captureDraft = (): { step: number; state: any } => ({
     step: this.draftStepper.selectedIndex,
     state: {
@@ -55,17 +60,25 @@ export class EditSavingsAccountComponent {
       charges: this.savingsAccountChargesStep.chargesDataSource,
       collateral: [],
       disbursements: [],
-      datatables: {}
-    }
+      datatables: {},
+    },
   })
   restoreDraft = async (saved: any) => {
-    const fresh = await firstDraftValue(this.savingsService.getSavingsAccountAndTemplate(String(this.draftScope.entityId), true));
+    const fresh = await firstDraftValue(
+      this.savingsService.getSavingsAccountAndTemplate(String(this.draftScope.entityId), true),
+    );
     if (!fresh.status?.submittedAndPendingApproval) {
-      throw new DraftRestoreError('Savings account: this application is no longer pending. Refresh the account before making changes.');
+      throw new DraftRestoreError(
+        'Savings account: this application is no longer pending. Refresh the account before making changes.',
+      );
     }
     requireCurrentProduct(fresh.productOptions, saved.state.details.productId);
     const product = await firstDraftValue(
-      this.savingsService.getSavingsAccountTemplate(String(fresh.clientId || fresh.groupId), saved.state.details.productId, !fresh.clientId)
+      this.savingsService.getSavingsAccountTemplate(
+        String(fresh.clientId || fresh.groupId),
+        saved.state.details.productId,
+        !fresh.clientId,
+      ),
     );
     // All access and product checks complete before replacing any unsaved entries.
     this.savingsAccountDetailsForm.reset({}, { emitEvent: false });
@@ -100,7 +113,7 @@ export class EditSavingsAccountComponent {
     private dateUtils: Dates,
     private savingsService: SavingsService,
     private settingsService: SettingsService,
-    private changeDetector: ChangeDetectorRef
+    private changeDetector: ChangeDetectorRef,
   ) {
     this.route.data.subscribe((data: { savingsAccountAndTemplate: any }) => {
       this.savingsAccountAndTemplate = data.savingsAccountAndTemplate;
@@ -128,7 +141,9 @@ export class EditSavingsAccountComponent {
     return (
       this.savingsAccountDetailsForm.valid &&
       this.savingsAccountTermsForm.valid &&
-      (!this.savingsAccountDetailsForm.pristine || !this.savingsAccountTermsForm.pristine || !this.savingsAccountChargesStep.pristine)
+      (!this.savingsAccountDetailsForm.pristine ||
+        !this.savingsAccountTermsForm.pristine ||
+        !this.savingsAccountChargesStep.pristine)
     );
   }
 
@@ -139,7 +154,7 @@ export class EditSavingsAccountComponent {
     return {
       ...this.savingsAccountDetailsStep.savingsAccountDetails,
       ...this.savingsAccountTermsStep.savingsAccountTerms,
-      ...this.savingsAccountChargesStep.savingsAccountCharges
+      ...this.savingsAccountChargesStep.savingsAccountCharges,
     };
   }
 
@@ -175,12 +190,12 @@ export class EditSavingsAccountComponent {
         amount: charge.amount,
         dueDate: this.dateUtils.formatDate(charge.dueDate, dateFormat),
         feeOnMonthDay: this.dateUtils.formatDate(charge.feeOnMonthDay, dateFormat),
-        feeInterval: charge.feeInterval
+        feeInterval: charge.feeInterval,
       })),
       submittedOnDate: this.dateUtils.formatDate(this.savingsAccount.submittedOnDate, dateFormat),
       dateFormat,
       monthDayFormat,
-      locale
+      locale,
     };
     if (this.savingsAccountAndTemplate.clientId) {
       savingsAccount.clientId = this.savingsAccountAndTemplate.clientId;

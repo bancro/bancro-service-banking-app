@@ -1,71 +1,73 @@
 <div class="container">
 
-    <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
 
-        <form [formGroup]="collateralForm" (ngSubmit)="submit()">
+    <form [formGroup]="collateralForm" (ngSubmit)="submit()">
 
-            <mat-card-content>
+      <mat-card-content>
 
-                <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
+        <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
 
-                     <mat-form-field appearance="outline"  fxFlex="48%">
-                        <mat-label>Name</mat-label>
-                        <input matInput required formControlName="name">
-                        <mat-error *ngIf="collateralForm.controls.name.hasError('required')">
-                            Name is <strong>required</strong>
-                        </mat-error>
-                    </mat-form-field>
-                     <mat-form-field appearance="outline"  fxFlex="48%">
-                        <mat-label>Type/Quality</mat-label>
-                        <input matInput required formControlName="quality">
-                        <mat-error *ngIf="collateralForm.controls.quality.hasError('required')">
-                            Quality is <strong>required</strong>
-                        </mat-error>
-                    </mat-form-field>
-                     <mat-form-field appearance="outline"  fxFlex="48%">
-                        <mat-label>Unit Type</mat-label>
-                        <input matInput required formControlName="unitType">
-                        <mat-error *ngIf="collateralForm.controls.unitType.hasError('required')">
-                           Unit Type is <strong>required</strong>
-                        </mat-error>
-                    </mat-form-field>
-                     <mat-form-field appearance="outline"  fxFlex="48%">
-                        <mat-label>Base Price</mat-label>
-                        <input mifosxAmount matInput required formControlName="basePrice">
-                        <mat-error *ngIf="collateralForm.controls.basePrice.hasError('required')">
-                            Base Price is <strong>required</strong>
-                        </mat-error>
-                    </mat-form-field>
-                     <mat-form-field appearance="outline"  fxFlex="48%">
-                        <mat-label>Percentage to Base</mat-label>
-                        <input matInput required formControlName="pctToBase">
-                        <mat-error *ngIf="collateralForm.controls.pctToBase.hasError('required')">
-                            Percentage to Base is <strong>required</strong>
-                        </mat-error>
-                    </mat-form-field>
-                     <mat-form-field appearance="outline"  fxFlex="48%">
-                        <mat-label>Currency</mat-label>
-                        <mat-select required formControlName="currency">
-                            <mat-option *ngFor="let currency of collateralTemplateData" [value]="currency.code">
-                            {{ currency.name }}
-                            </mat-option>
-                        </mat-select>
-                        <mat-error *ngIf="collateralForm.controls.currency.hasError('required')">
-                            Currency is <strong>required</strong>
-                        </mat-error>
-                    </mat-form-field>
+          <mat-form-field appearance="outline"  fxFlex="48%">
+            <mat-label>Name</mat-label>
+            <input matInput required formControlName="name">
+            @if (collateralForm.controls.name.hasError('required')) {<mat-error>
+                Name is <strong>required</strong>
+              </mat-error>}
+          </mat-form-field>
+          <mat-form-field appearance="outline"  fxFlex="48%">
+            <mat-label>Type/Quality</mat-label>
+            <input matInput required formControlName="quality">
+            @if (collateralForm.controls.quality.hasError('required')) {<mat-error>
+                Quality is <strong>required</strong>
+              </mat-error>}
+          </mat-form-field>
+          <mat-form-field appearance="outline"  fxFlex="48%">
+            <mat-label>Unit Type</mat-label>
+            <input matInput required formControlName="unitType">
+            @if (collateralForm.controls.unitType.hasError('required')) {<mat-error>
+                Unit Type is <strong>required</strong>
+              </mat-error>}
+          </mat-form-field>
+          <mat-form-field appearance="outline"  fxFlex="48%">
+            <mat-label>Base Price</mat-label>
+            <input mifosxAmount matInput required formControlName="basePrice">
+            @if (collateralForm.controls.basePrice.hasError('required')) {<mat-error>
+                Base Price is <strong>required</strong>
+              </mat-error>}
+          </mat-form-field>
+          <mat-form-field appearance="outline"  fxFlex="48%">
+            <mat-label>Percentage to Base</mat-label>
+            <input matInput required formControlName="pctToBase">
+            @if (collateralForm.controls.pctToBase.hasError('required')) {<mat-error>
+                Percentage to Base is <strong>required</strong>
+              </mat-error>}
+          </mat-form-field>
+          <mat-form-field appearance="outline"  fxFlex="48%">
+            <mat-label>Currency</mat-label>
+            <mat-select required formControlName="currency">
+              @for (currency of collateralTemplateData; track currency) {
+                <mat-option [value]="currency.code">
+                  {{ currency.name }}
+                </mat-option>
+              }
+            </mat-select>
+            @if (collateralForm.controls.currency.hasError('required')) {<mat-error>
+                Currency is <strong>required</strong>
+              </mat-error>}
+          </mat-form-field>
 
-                </div>
+        </div>
 
-            </mat-card-content>
+      </mat-card-content>
 
-            <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-                <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>  Cancel</button>
-                <button mat-raised-button color="primary" [disabled]="!collateralForm.valid" *mifosxHasPermission="'CREATE_CHARGE'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
-            </mat-card-actions>
+      <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
+        <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>  Cancel</button>
+        <button mat-raised-button color="primary" [disabled]="!collateralForm.valid" *mifosxHasPermission="'CREATE_CHARGE'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
+      </mat-card-actions>
 
-        </form>
+    </form>
 
-    </mat-card>
+  </mat-card>
 
 </div>

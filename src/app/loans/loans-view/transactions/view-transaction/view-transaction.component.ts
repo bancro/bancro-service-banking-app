@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -26,10 +26,11 @@ import { AlertService } from 'app/core/alert/alert.service';
 @Component({
   selector: 'mifosx-view-transaction',
   templateUrl: './view-transaction.component.html',
-  styleUrls: ['./view-transaction.component.scss']
+  styleUrls: ['./view-transaction.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewTransactionComponent implements OnInit {
-
   /** Transaction data. */
   transactionData: any;
   /** Is Editable */
@@ -60,24 +61,28 @@ export class ViewTransactionComponent implements OnInit {
    * @param {SettingsService} settingsService Settings Service
    * @param {AlertService} alertService Alert Service
    */
-  constructor(private loansService: LoansService,
-              private route: ActivatedRoute,
-              private dateUtils: Dates,
-              private router: Router,
-              public dialog: MatDialog,
-              private settingsService: SettingsService,
-              private organizationService: OrganizationService,
-              private alertService: AlertService) {
+  constructor(
+    private loansService: LoansService,
+    private route: ActivatedRoute,
+    private dateUtils: Dates,
+    private router: Router,
+    public dialog: MatDialog,
+    private settingsService: SettingsService,
+    private organizationService: OrganizationService,
+    private alertService: AlertService,
+  ) {
     this.route.data.subscribe((data: { loansAccountTransaction: any }) => {
       this.transactionData = data.loansAccountTransaction;
-      this.allowEdition = !this.transactionData.manuallyReversed && !this.allowTransactionEdition(this.transactionData.type.id);
+      this.allowEdition =
+        !this.transactionData.manuallyReversed && !this.allowTransactionEdition(this.transactionData.type.id);
       this.allowUndo = !this.transactionData.manuallyReversed;
-      this.allowChargeback = this.allowChargebackTransaction(this.transactionData.type) && !this.transactionData.manuallyReversed;
+      this.allowChargeback =
+        this.allowChargebackTransaction(this.transactionData.type) && !this.transactionData.manuallyReversed;
       let transactionsChargebackRelated = false;
       if (this.allowChargeback) {
         if (this.transactionData.transactionRelations) {
           this.transactionRelations.data = this.transactionData.transactionRelations;
-          this.existTransactionRelations = (this.transactionData.transactionRelations.length > 0);
+          this.existTransactionRelations = this.transactionData.transactionRelations.length > 0;
           let amountRelations = 0;
           this.transactionData.transactionRelations.forEach((relation: any) => {
             if (relation.relationType === 'CHARGEBACK') {
@@ -86,7 +91,7 @@ export class ViewTransactionComponent implements OnInit {
             }
           });
           this.amountRelationsAllowed = this.transactionData.amount - amountRelations;
-          this.isFullRelated =  (this.amountRelationsAllowed === 0);
+          this.isFullRelated = this.amountRelationsAllowed === 0;
           this.allowChargeback = this.allowChargebackTransaction(this.transactionData.type) && !this.isFullRelated;
         }
       }
@@ -103,10 +108,12 @@ export class ViewTransactionComponent implements OnInit {
 
   ngOnInit(): void {
     if (this.allowChargeback) {
-      this.organizationService.getPaymentTypesWithCode().toPromise()
-      .then(data => {
-        this.paymentTypeOptions = data;
-      });
+      this.organizationService
+        .getPaymentTypesWithCode()
+        .toPromise()
+        .then((data) => {
+          this.paymentTypeOptions = data;
+        });
     }
   }
 
@@ -114,15 +121,16 @@ export class ViewTransactionComponent implements OnInit {
    * Allow edit, undo and chargeback actions
    */
   allowTransactionEdition(transactionType: number): boolean {
-    return (transactionType === 20
-      || transactionType === 21 || transactionType === 22
-      || transactionType === 23);
+    return transactionType === 20 || transactionType === 21 || transactionType === 22 || transactionType === 23;
   }
 
   allowChargebackTransaction(transactionType: LoanTransactionType): boolean {
-    return (transactionType.repayment
-      || transactionType.goodwillCredit || transactionType.payoutRefund
-      || transactionType.merchantIssuedRefund);
+    return (
+      transactionType.repayment ||
+      transactionType.goodwillCredit ||
+      transactionType.payoutRefund ||
+      transactionType.merchantIssuedRefund
+    );
   }
 
   /**
@@ -131,21 +139,29 @@ export class ViewTransactionComponent implements OnInit {
   undoTransaction() {
     const accountId = this.route.snapshot.params['loanId'];
     const undoTransactionAccountDialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      data: { heading: 'Undo Transaction', dialogContext: `Are you sure you want undo the transaction ${this.transactionData.id}` }
+      data: {
+        heading: 'Undo Transaction',
+        dialogContext: `Are you sure you want undo the transaction ${this.transactionData.id}`,
+      },
     });
     undoTransactionAccountDialogRef.afterClosed().subscribe((response: { confirm: any }) => {
       if (response.confirm) {
         const locale = this.settingsService.language.code;
         const dateFormat = this.settingsService.dateFormat;
         const data = {
-          transactionDate: this.dateUtils.formatDate(this.transactionData.date && new Date(this.transactionData.date), dateFormat),
+          transactionDate: this.dateUtils.formatDate(
+            this.transactionData.date && new Date(this.transactionData.date),
+            dateFormat,
+          ),
           transactionAmount: 0,
           dateFormat,
-          locale
+          locale,
         };
-        this.loansService.executeLoansAccountTransactionsCommand(accountId, 'undo', data, this.transactionData.id).subscribe(() => {
-          this.router.navigate(['../'], { relativeTo: this.route });
-        });
+        this.loansService
+          .executeLoansAccountTransactionsCommand(accountId, 'undo', data, this.transactionData.id)
+          .subscribe(() => {
+            this.router.navigate(['../'], { relativeTo: this.route });
+          });
       }
     });
   }
@@ -159,7 +175,7 @@ export class ViewTransactionComponent implements OnInit {
         value: '',
         options: { label: 'name', value: 'id', data: this.paymentTypeOptions },
         required: true,
-        order: 1
+        order: 1,
       }),
       new InputBase({
         controlName: 'amount',
@@ -168,13 +184,13 @@ export class ViewTransactionComponent implements OnInit {
         type: 'number',
         required: true,
         max: this.amountRelationsAllowed,
-        order: 2
-      })
+        order: 2,
+      }),
     ];
     const data = {
       title: 'Chargeback Repayment Transaction',
       layout: { addButtonText: 'Chargeback' },
-      formfields: formfields
+      formfields: formfields,
     };
     const chargebackDialogRef = this.dialog.open(FormDialogComponent, { data });
     chargebackDialogRef.afterClosed().subscribe((response: { data: any }) => {
@@ -184,14 +200,18 @@ export class ViewTransactionComponent implements OnInit {
           const payload = {
             transactionAmount: response.data.value.amount,
             paymentTypeId: response.data.value.paymentTypeId,
-            locale
+            locale,
           };
-          this.loansService.executeLoansAccountTransactionsCommand(accountId, 'chargeback', payload, this.transactionData.id).subscribe(() => {
-            this.router.navigate(['../'], { relativeTo: this.route });
-          });
+          this.loansService
+            .executeLoansAccountTransactionsCommand(accountId, 'chargeback', payload, this.transactionData.id)
+            .subscribe(() => {
+              this.router.navigate(['../'], { relativeTo: this.route });
+            });
         } else {
-          this.alertService.alert({ type: 'BusinessRule',
-            message: 'Chargeback amount must be lower or equal to: ' + this.amountRelationsAllowed });
+          this.alertService.alert({
+            type: 'BusinessRule',
+            message: 'Chargeback amount must be lower or equal to: ' + this.amountRelationsAllowed,
+          });
         }
       }
     });
@@ -210,5 +230,4 @@ export class ViewTransactionComponent implements OnInit {
     }
     return 'active';
   }
-
 }

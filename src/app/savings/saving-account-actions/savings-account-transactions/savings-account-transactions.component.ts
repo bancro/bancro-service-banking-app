@@ -1,7 +1,7 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
 import { finalize } from 'rxjs/operators';
 /** Angular Imports */
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 
@@ -16,7 +16,9 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-savings-transactions',
   templateUrl: './savings-account-transactions.component.html',
-  styleUrls: ['./savings-account-transactions.component.scss']
+  styleUrls: ['./savings-account-transactions.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class SavingsAccountTransactionsComponent implements OnInit {
   submitting = false;
@@ -33,16 +35,16 @@ export class SavingsAccountTransactionsComponent implements OnInit {
   savingAccountTransactionForm: UntypedFormGroup;
   /** savings account transaction payment options. */
   paymentTypeOptions: {
-    id: number,
-    name: string,
-    description: string,
-    isCashPayment: boolean,
-    position: number
+    id: number;
+    name: string;
+    description: string;
+    isCashPayment: boolean;
+    position: number;
   }[];
   /** Flag to enable payment details fields. */
   addPaymentDetailsFlag: Boolean = false;
   /** transaction type flag to render required UI */
-  transactionType: { deposit: boolean, withdrawal: boolean } = { deposit: false, withdrawal: false };
+  transactionType: Record<string, boolean> = { deposit: false, withdrawal: false };
   /** transaction command for submit request */
   transactionCommand: string;
   /** saving account's Id */
@@ -57,12 +59,14 @@ export class SavingsAccountTransactionsComponent implements OnInit {
    * @param {Router} router Router for navigation.
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private route: ActivatedRoute,
-              private router: Router,
-              private dateUtils: Dates,
-              private savingsService: SavingsService,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private route: ActivatedRoute,
+    private router: Router,
+    private dateUtils: Dates,
+    private savingsService: SavingsService,
+    private settingsService: SettingsService,
+  ) {
     this.route.data.subscribe((data: { savingsAccountActionData: any }) => {
       this.paymentTypeOptions = data.savingsAccountActionData.paymentTypeOptions;
     });
@@ -84,15 +88,17 @@ export class SavingsAccountTransactionsComponent implements OnInit {
    */
   createSavingAccountTransactionForm() {
     this.savingAccountTransactionForm = this.formBuilder.group({
-      'transactionDate': [this.settingsService.businessDate, Validators.required],
-      'transactionAmount': [null, [Validators.required, Validators.min(0.00000001)]],
-      'paymentTypeId': ['', Validators.required],
-      'note': ['']
+      transactionDate: [this.settingsService.businessDate, Validators.required],
+      transactionAmount: [null, [Validators.required, Validators.min(0.00000001)]],
+      paymentTypeId: ['', Validators.required],
+      note: [''],
     });
   }
 
   get selectedPaymentTypeName(): string {
-    const selected = (this.paymentTypeOptions || []).find(option => option.id === this.savingAccountTransactionForm.value.paymentTypeId);
+    const selected = (this.paymentTypeOptions || []).find(
+      (option) => option.id === this.savingAccountTransactionForm.value.paymentTypeId,
+    );
     return selected ? selected.name : 'Choose a payment type';
   }
 
@@ -136,13 +142,21 @@ export class SavingsAccountTransactionsComponent implements OnInit {
     const data = {
       ...savingAccountTransactionFormData,
       dateFormat,
-      locale
+      locale,
     };
-    this.savingsService.executeSavingsAccountTransactionsCommand(this.savingAccountId, this.transactionCommand, data).pipe(finalize(() => this.submitting = false)).subscribe(res => {
-      this.submitted = true;
-      this.router.navigate(['../../transactions'], { relativeTo: this.route });
-    }, (error) => {
-      this.submitError = formErrorMessage(error, `Savings ${this.transactionType.withdrawal ? 'withdrawal' : 'deposit'}`) + ' Your entered information has been kept.';
-    });
+    this.savingsService
+      .executeSavingsAccountTransactionsCommand(this.savingAccountId, this.transactionCommand, data)
+      .pipe(finalize(() => (this.submitting = false)))
+      .subscribe(
+        (res) => {
+          this.submitted = true;
+          this.router.navigate(['../../transactions'], { relativeTo: this.route });
+        },
+        (error) => {
+          this.submitError =
+            formErrorMessage(error, `Savings ${this.transactionType.withdrawal ? 'withdrawal' : 'deposit'}`) +
+            ' Your entered information has been kept.';
+        },
+      );
   }
 }

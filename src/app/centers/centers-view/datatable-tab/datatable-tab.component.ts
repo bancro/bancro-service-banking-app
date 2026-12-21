@@ -1,11 +1,13 @@
 import { isMultiRowDatatable } from 'app/core/utils/datatable-shape';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mifosx-datatable-tab',
   templateUrl: './datatable-tab.component.html',
   styleUrls: ['./datatable-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class DatatableTabComponent {
   entityId: string;

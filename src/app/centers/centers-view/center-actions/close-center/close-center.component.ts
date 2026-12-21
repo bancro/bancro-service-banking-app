@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -14,10 +14,11 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-close-center',
   templateUrl: './close-center.component.html',
-  styleUrls: ['./close-center.component.scss']
+  styleUrls: ['./close-center.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CloseCenterComponent implements OnInit {
-
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum date allowed. */
@@ -37,12 +38,14 @@ export class CloseCenterComponent implements OnInit {
    * @param {ActivatedRoute} route Activated Route
    * @param {Router} router Router
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private centersService: CentersService,
-              private settingsService: SettingsService,
-              private dateUtils: Dates,
-              private route: ActivatedRoute,
-              private router: Router) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private centersService: CentersService,
+    private settingsService: SettingsService,
+    private dateUtils: Dates,
+    private route: ActivatedRoute,
+    private router: Router,
+  ) {
     this.route.data.subscribe((data: { centeractionData: any }) => {
       this.closureData = data.centeractionData.closureReasons;
     });
@@ -59,8 +62,8 @@ export class CloseCenterComponent implements OnInit {
    */
   createCloseCenterForm() {
     this.closeCenterForm = this.formBuilder.group({
-      'closureDate': ['', Validators.required],
-      'closureReasonId': ['', Validators.required]
+      closureDate: ['', Validators.required],
+      closureReasonId: ['', Validators.required],
     });
   }
 
@@ -78,11 +81,10 @@ export class CloseCenterComponent implements OnInit {
     const data = {
       ...closeCenterFormData,
       dateFormat,
-      locale
+      locale,
     };
     this.centersService.executeCenterActionCommand(this.centerId, 'close', data).subscribe(() => {
       this.router.navigate(['../../'], { relativeTo: this.route });
     });
   }
-
 }

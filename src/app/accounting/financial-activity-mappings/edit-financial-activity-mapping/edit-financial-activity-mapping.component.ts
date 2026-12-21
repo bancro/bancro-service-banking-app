@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, Subscription } from 'rxjs';
@@ -9,6 +9,8 @@ import { AccountingService } from '../../accounting.service';
   selector: 'mifosx-edit-financial-activity-mapping',
   templateUrl: './edit-financial-activity-mapping.component.html',
   styleUrls: ['./edit-financial-activity-mapping.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EditFinancialActivityMappingComponent implements OnDestroy {
   financialActivityMappingForm: UntypedFormGroup;
@@ -64,7 +66,7 @@ export class EditFinancialActivityMappingComponent implements OnDestroy {
   setOptions(clear: boolean): void {
     this.currentActivity = this.financialActivityMappingForm.get('financialActivityId').value;
     const activity = this.financialActivityData.find((item) => item.id === this.currentActivity);
-    const fields = {
+    const fields: Record<string, string> = {
       ASSET: 'assetAccountOptions',
       LIABILITY: 'liabilityAccountOptions',
       EQUITY: 'equityAccountOptions',

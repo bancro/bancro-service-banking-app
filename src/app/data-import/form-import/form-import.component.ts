@@ -1,5 +1,5 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { Subject } from 'rxjs';
@@ -8,7 +8,9 @@ import { finalize, takeUntil, timeout } from 'rxjs/operators';
 @Component({
   selector: 'mifosx-form-import',
   templateUrl: './form-import.component.html',
-  styleUrls: ['./form-import.component.scss']
+  styleUrls: ['./form-import.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FormImportComponent implements OnInit, OnDestroy {
   catalog: any[] = [];
@@ -33,7 +35,7 @@ export class FormImportComponent implements OnInit, OnDestroy {
   private readonly destroyed = new Subject<void>();
   constructor(
     private http: HttpClient,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
   ) {}
   ngOnInit(): void {
     const query = this.route.snapshot.queryParamMap;
@@ -51,7 +53,7 @@ export class FormImportComponent implements OnInit, OnDestroy {
             this.select();
           }
         },
-        error: (error) => this.fail(error)
+        error: (error) => this.fail(error),
       });
   }
   private path(action: string): string {
@@ -78,7 +80,7 @@ export class FormImportComponent implements OnInit, OnDestroy {
       .pipe(
         timeout(30000),
         takeUntil(this.destroyed),
-        finalize(() => (this.busy = false))
+        finalize(() => (this.busy = false)),
       )
       .subscribe({
         next: (data) => {
@@ -86,7 +88,7 @@ export class FormImportComponent implements OnInit, OnDestroy {
           this.refreshHistory();
           this.refreshPending();
         },
-        error: (error) => this.fail(error)
+        error: (error) => this.fail(error),
       });
   }
   reset(): void {
@@ -128,11 +130,11 @@ export class FormImportComponent implements OnInit, OnDestroy {
       .pipe(
         timeout(30000),
         takeUntil(this.destroyed),
-        finalize(() => (this.busy = false))
+        finalize(() => (this.busy = false)),
       )
       .subscribe({
         next: (blob) => this.download(blob, `Bancro-form-template.${format}`),
-        error: (error) => this.fail(error)
+        error: (error) => this.fail(error),
       });
   }
   private body(): FormData {
@@ -156,14 +158,14 @@ export class FormImportComponent implements OnInit, OnDestroy {
       .pipe(
         timeout(60000),
         takeUntil(this.destroyed),
-        finalize(() => (this.busy = false))
+        finalize(() => (this.busy = false)),
       )
       .subscribe({
         next: (data) => {
           this.preview = data;
           this.key = crypto.randomUUID();
         },
-        error: (error) => this.fail(error)
+        error: (error) => this.fail(error),
       });
   }
   save(): void {
@@ -182,7 +184,7 @@ export class FormImportComponent implements OnInit, OnDestroy {
       .pipe(
         timeout(120000),
         takeUntil(this.destroyed),
-        finalize(() => (this.busy = false))
+        finalize(() => (this.busy = false)),
       )
       .subscribe({
         next: (result) => {
@@ -197,7 +199,7 @@ export class FormImportComponent implements OnInit, OnDestroy {
           this.file = null;
           this.refreshHistory();
         },
-        error: (error) => this.fail(error)
+        error: (error) => this.fail(error),
       });
   }
   refreshHistory(): void {
@@ -231,7 +233,7 @@ export class FormImportComponent implements OnInit, OnDestroy {
       .pipe(
         timeout(30000),
         takeUntil(this.destroyed),
-        finalize(() => (this.busy = false))
+        finalize(() => (this.busy = false)),
       )
       .subscribe({ next: (data) => (this.review = data), error: (error) => this.fail(error) });
   }
@@ -247,7 +249,7 @@ export class FormImportComponent implements OnInit, OnDestroy {
       .pipe(
         timeout(120000),
         takeUntil(this.destroyed),
-        finalize(() => (this.busy = false))
+        finalize(() => (this.busy = false)),
       )
       .subscribe({
         next: (result) => {
@@ -259,7 +261,7 @@ export class FormImportComponent implements OnInit, OnDestroy {
           this.refreshPending();
           this.refreshHistory();
         },
-        error: (error) => this.fail(error)
+        error: (error) => this.fail(error),
       });
   }
   errorsCsv(): void {
@@ -269,13 +271,13 @@ export class FormImportComponent implements OnInit, OnDestroy {
         .replace(/"/g, '""')}"`;
     const lines = [
       ['Row', 'Field', 'Correction'],
-      ...this.preview.errors.map((item: any) => [item.row, item.field, item.message])
+      ...this.preview.errors.map((item: any) => [item.row, item.field, item.message]),
     ];
     this.download(
       new Blob(['\uFEFF' + lines.map((row) => row.map(cell).join(',')).join('\r\n')], {
-        type: 'text/csv;charset=utf-8'
+        type: 'text/csv;charset=utf-8',
       }),
-      'Bancro-import-corrections.csv'
+      'Bancro-import-corrections.csv',
     );
   }
   ngOnDestroy(): void {

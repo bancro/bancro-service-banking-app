@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EditBusinessRuleParametersComponent } from './edit-business-rule-parameters.component';
 
@@ -8,9 +8,8 @@ describe('EditBusinessRuleParametersComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ EditBusinessRuleParametersComponent ]
-    })
-    .compileComponents();
+      declarations: [EditBusinessRuleParametersComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

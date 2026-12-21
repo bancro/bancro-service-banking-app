@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SavingProductDetailsStepComponent } from './saving-product-details-step.component';
 
@@ -8,9 +8,8 @@ describe('SavingProductDetailsStepComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ SavingProductDetailsStepComponent ]
-    })
-    .compileComponents();
+      declarations: [SavingProductDetailsStepComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

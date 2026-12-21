@@ -115,10 +115,14 @@ const routes: Routes = [
       path: 'organization',
       data: { title: extract('Organization'), breadcrumb: 'Organization' },
       children: [
-        { path: 'loan-originators', component: LoanOriginatorsComponent, data: { title: 'Loan originators', breadcrumb: 'Loan originators' } },
+        {
+          path: 'loan-originators',
+          component: LoanOriginatorsComponent,
+          data: { title: 'Loan originators', breadcrumb: 'Loan originators' },
+        },
         {
           path: '',
-          component: OrganizationComponent
+          component: OrganizationComponent,
         },
         {
           path: 'provisioning-criteria',
@@ -128,8 +132,8 @@ const routes: Routes = [
               path: '',
               component: LoanProvisioningCriteriaComponent,
               resolve: {
-                loanProvisioningCriterias: LoanProvisioningCriteriasResolver
-              }
+                loanProvisioningCriterias: LoanProvisioningCriteriasResolver,
+              },
             },
             {
               path: 'create',
@@ -137,7 +141,7 @@ const routes: Routes = [
               component: CreateLoanProvisioningCriteriaComponent,
               resolve: {
                 loanProvisioningCriteriaTemplate: LoanProvisioningCriteriaTemplateResolver,
-              }
+              },
             },
             {
               path: ':id',
@@ -147,19 +151,23 @@ const routes: Routes = [
                   path: '',
                   component: ViewLoanProvisioningCriteriaComponent,
                   resolve: {
-                    loanProvisioningCriteria: LoanProvisioningCriteriaResolver
-                  }
+                    loanProvisioningCriteria: LoanProvisioningCriteriaResolver,
+                  },
                 },
                 {
                   path: 'edit',
                   component: EditLoanProvisioningCriteriaComponent,
-                  data: { title: extract('Edit Provisioning Criteria'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
+                  data: {
+                    title: extract('Edit Provisioning Criteria'),
+                    breadcrumb: 'Edit',
+                    routeParamBreadcrumb: false,
+                  },
                   resolve: {
-                    loanProvisioningCriteriaAndTemplate: LoanProvisioningCriteriaAndTemplateResolver
-                  }
-                }
-              ]
-            }
+                    loanProvisioningCriteriaAndTemplate: LoanProvisioningCriteriaAndTemplateResolver,
+                  },
+                },
+              ],
+            },
           ],
         },
         {
@@ -170,8 +178,8 @@ const routes: Routes = [
               path: '',
               component: OfficesComponent,
               resolve: {
-              offices: OfficesResolver
-              }
+                offices: OfficesResolver,
+              },
             },
             {
               path: 'create',
@@ -179,52 +187,53 @@ const routes: Routes = [
               data: { title: extract('Create Office'), breadcrumb: 'Create Office' },
               resolve: {
                 offices: OfficesResolver,
-              }
+              },
             },
             {
               path: ':officeId',
               data: { title: extract('View Office'), breadcrumb: 'officeId', routeParamBreadcrumb: 'officeId' },
               component: ViewOfficeComponent,
               resolve: {
-                 officeDatatables: OfficeDatatablesResolver,
+                officeDatatables: OfficeDatatablesResolver,
               },
               children: [
                 {
                   path: '',
                   redirectTo: 'general',
-                  pathMatch: 'full'
+                  pathMatch: 'full',
                 },
                 {
                   path: 'general',
                   component: GeneralTabComponent,
                   data: { title: extract('General'), breadcrumb: 'General', routeParamBreadcrumb: false },
                   resolve: {
-                    office: OfficeResolver
-                  }
+                    office: OfficeResolver,
+                  },
                 },
                 {
                   path: 'datatables',
-                  children: [{
+                  children: [
+                    {
                       path: ':datatableName',
                       component: DatatableTabsComponent,
                       data: { title: extract('Data Table View'), routeParamBreadcrumb: 'datatableName' },
                       resolve: {
-                        officeDatatable: OfficeDatatableResolver
-                      }
-                    }
-                  ]
-                }
-              ]
+                        officeDatatable: OfficeDatatableResolver,
+                      },
+                    },
+                  ],
+                },
+              ],
             },
             {
               path: ':officeId/edit',
               component: EditOfficeComponent,
               data: { title: extract('Edit Office'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
               resolve: {
-                officeTemplate: EditOfficeResolver
-              }
-            }
-          ]
+                officeTemplate: EditOfficeResolver,
+              },
+            },
+          ],
         },
         {
           path: 'employees',
@@ -234,16 +243,16 @@ const routes: Routes = [
               path: '',
               component: EmployeesComponent,
               resolve: {
-                employees: EmployeesResolver
-              }
+                employees: EmployeesResolver,
+              },
             },
             {
               path: 'create',
               component: CreateEmployeeComponent,
               data: { title: extract('Create Employee'), breadcrumb: 'Create Employee' },
               resolve: {
-                offices: OfficesResolver
-              }
+                offices: OfficesResolver,
+              },
             },
             {
               path: ':id',
@@ -254,25 +263,25 @@ const routes: Routes = [
                   component: ViewEmployeeComponent,
                   resolve: {
                     employee: EmployeeResolver,
-                  }
+                  },
                 },
                 {
                   path: 'edit',
                   component: EditEmployeeComponent,
                   data: { title: extract('Edit Employee'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
                   resolve: {
-                    employee: EditEmployeeResolver
-                  }
-                }
-              ]
-            }
-          ]
+                    employee: EditEmployeeResolver,
+                  },
+                },
+              ],
+            },
+          ],
         },
         {
           path: 'currencies',
           data: { title: extract('Currency Configuration'), breadcrumb: 'Currency Configuration' },
           resolve: {
-            currencies: CurrenciesResolver
+            currencies: CurrenciesResolver,
           },
           children: [
             {
@@ -282,9 +291,9 @@ const routes: Routes = [
             {
               path: 'manage',
               data: { title: extract('Manage Currencies'), breadcrumb: 'Manage Currencies' },
-              component: ManageCurrenciesComponent
-            }
-          ]
+              component: ManageCurrenciesComponent,
+            },
+          ],
         },
         {
           path: 'sms-campaigns',
@@ -294,22 +303,22 @@ const routes: Routes = [
               path: '',
               component: SmsCampaignsComponent,
               resolve: {
-                smsCampaigns: SmsCampaignsResolver
-              }
+                smsCampaigns: SmsCampaignsResolver,
+              },
             },
             {
               path: 'create',
               data: { title: extract('Create SMS Campaign'), breadcrumb: 'Create Campaign' },
               component: CreateCampaignComponent,
               resolve: {
-                smsCampaignTemplate: SmsCampaignTemplateResolver
-              }
+                smsCampaignTemplate: SmsCampaignTemplateResolver,
+              },
             },
             {
               path: ':id',
               data: { title: extract('View SMS Campaign'), routeResolveBreadcrumb: ['smsCampaign', 'campaignName'] },
               resolve: {
-                smsCampaign: SmsCampaignResolver
+                smsCampaign: SmsCampaignResolver,
               },
               runGuardsAndResolvers: 'always',
               children: [
@@ -320,36 +329,36 @@ const routes: Routes = [
                 {
                   path: 'edit',
                   component: EditCampaignComponent,
-                  data: { title: extract('Edit SMS Campaign'), breadcrumb: 'Edit', routeResolveBreadcrumb: false},
+                  data: { title: extract('Edit SMS Campaign'), breadcrumb: 'Edit', routeResolveBreadcrumb: false },
                   resolve: {
                     smsCampaignTemplate: SmsCampaignTemplateResolver,
-                  }
-                }
-              ]
-            }
-          ]
+                  },
+                },
+              ],
+            },
+          ],
         },
         {
           path: 'standing-instructions-history',
           component: StandingInstructionsHistoryComponent,
           data: { title: extract('Standing Instructions History'), breadcrumb: 'Standing Instructions History' },
           resolve: {
-            standingInstructionsTemplate: StandingInstructionsTemplateResolver
-          }
+            standingInstructionsTemplate: StandingInstructionsTemplateResolver,
+          },
         },
         {
           path: 'fund-mapping',
           component: FundMappingComponent,
           data: { title: extract('Advance Search'), breadcrumb: 'Advance Search' },
           resolve: {
-            advanceSearchTemplate: AdvanceSearchTemplateResolver
-          }
+            advanceSearchTemplate: AdvanceSearchTemplateResolver,
+          },
         },
         {
           path: 'investors',
           component: InvestorsComponent,
           data: { title: extract('Investors'), breadcrumb: 'Investors' },
-          resolve: {  }
+          resolve: {},
         },
         {
           path: 'adhoc-query',
@@ -359,16 +368,16 @@ const routes: Routes = [
               path: '',
               component: AdhocQueryComponent,
               resolve: {
-                adhocQueries: AdhocQueriesResolver
-              }
+                adhocQueries: AdhocQueriesResolver,
+              },
             },
             {
               path: 'create',
               component: CreateAdhocQueryComponent,
               data: { title: extract('Create Adhoc Query'), breadcrumb: 'Create' },
               resolve: {
-                adhocQueryTemplate: AdhocQueryTemplateResolver
-              }
+                adhocQueryTemplate: AdhocQueryTemplateResolver,
+              },
             },
             {
               path: ':id',
@@ -378,7 +387,7 @@ const routes: Routes = [
                   path: '',
                   component: ViewAdhocQueryComponent,
                   resolve: {
-                    adhocQuery: AdhocQueryResolver
+                    adhocQuery: AdhocQueryResolver,
                   },
                 },
                 {
@@ -386,12 +395,12 @@ const routes: Routes = [
                   component: EditAdhocQueryComponent,
                   data: { title: extract('Edit Adhoc Query'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
                   resolve: {
-                    adhocQueryAndTemplate: AdhocQueryAndTemplateResolver
-                  }
-                }
-              ]
-            }
-          ]
+                    adhocQueryAndTemplate: AdhocQueryAndTemplateResolver,
+                  },
+                },
+              ],
+            },
+          ],
         },
         {
           path: 'tellers',
@@ -401,16 +410,16 @@ const routes: Routes = [
               path: '',
               component: TellersComponent,
               resolve: {
-                tellers: TellersResolver
-              }
+                tellers: TellersResolver,
+              },
             },
             {
               path: 'create',
               component: CreateTellerComponent,
               data: { title: extract('Create Teller'), breadcrumb: 'Create' },
               resolve: {
-                offices: OfficesResolver
-              }
+                offices: OfficesResolver,
+              },
             },
             {
               path: ':id',
@@ -420,7 +429,7 @@ const routes: Routes = [
                   path: '',
                   component: ViewTellerComponent,
                   resolve: {
-                    teller: TellerResolver
+                    teller: TellerResolver,
                   },
                 },
                 {
@@ -429,8 +438,8 @@ const routes: Routes = [
                   data: { title: extract('Edit Teller'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
                   resolve: {
                     teller: TellerResolver,
-                    offices: OfficesResolver
-                  }
+                    offices: OfficesResolver,
+                  },
                 },
                 {
                   path: 'cashiers',
@@ -440,29 +449,33 @@ const routes: Routes = [
                       path: '',
                       component: CashiersComponent,
                       resolve: {
-                        cashiersData: CashiersResolver
-                      }
+                        cashiersData: CashiersResolver,
+                      },
                     },
                     {
                       path: 'create',
                       data: { title: extract('Cashiers'), breadcrumb: 'Create Cashier' },
                       component: CreateCashierComponent,
                       resolve: {
-                        cashierTemplate: EditCashierResolver
-                      }
+                        cashierTemplate: EditCashierResolver,
+                      },
                     },
                     {
                       path: ':id',
-                      data: { title: extract('View Cashier'),  routeParamBreadcrumb: 'id' },
+                      data: { title: extract('View Cashier'), routeParamBreadcrumb: 'id' },
                       children: [
                         {
                           path: '',
                           component: ViewCashierComponent,
-                          data: { title: extract('View Cashier'), breadcrumb: 'View Cashier', routeParamBreadcrumb: false },
+                          data: {
+                            title: extract('View Cashier'),
+                            breadcrumb: 'View Cashier',
+                            routeParamBreadcrumb: false,
+                          },
                           resolve: {
                             cashier: CashierResolver,
-                            cashierTemplate: EditCashierResolver
-                          }
+                            cashierTemplate: EditCashierResolver,
+                          },
                         },
                         {
                           path: 'edit',
@@ -470,40 +483,52 @@ const routes: Routes = [
                           data: { title: extract('Edit Cashier'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
                           resolve: {
                             cashier: CashierResolver,
-                            cashierTemplate: EditCashierResolver
-                          }
+                            cashierTemplate: EditCashierResolver,
+                          },
                         },
                         {
                           path: 'transactions',
-                          data: { title: extract('Cashier Transactions'), breadcrumb: 'Transactions', routeParamBreadcrumb: false },
+                          data: {
+                            title: extract('Cashier Transactions'),
+                            breadcrumb: 'Transactions',
+                            routeParamBreadcrumb: false,
+                          },
                           component: TransactionsComponent,
                           resolve: {
-                            currencies: CurrenciesResolver
-                          }
+                            currencies: CurrenciesResolver,
+                          },
                         },
                         {
                           path: 'settle',
                           component: SettleCashComponent,
-                          data: { title: extract('Settle Cash'), breadcrumb: 'Settle Cash', routeParamBreadcrumb: false },
+                          data: {
+                            title: extract('Settle Cash'),
+                            breadcrumb: 'Settle Cash',
+                            routeParamBreadcrumb: false,
+                          },
                           resolve: {
-                            cashierTemplate: CashierTransactionTemplateResolver
-                          }
+                            cashierTemplate: CashierTransactionTemplateResolver,
+                          },
                         },
                         {
                           path: 'allocate',
                           component: AllocateCashComponent,
-                          data: { title: extract('Allocate Cash'), breadcrumb: 'Allocate Cash', routeParamBreadcrumb: false },
+                          data: {
+                            title: extract('Allocate Cash'),
+                            breadcrumb: 'Allocate Cash',
+                            routeParamBreadcrumb: false,
+                          },
                           resolve: {
-                            cashierTemplate: CashierTransactionTemplateResolver
-                          }
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
+                            cashierTemplate: CashierTransactionTemplateResolver,
+                          },
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
         },
         {
           path: 'payment-types',
@@ -513,13 +538,13 @@ const routes: Routes = [
               path: '',
               component: PaymentTypesComponent,
               resolve: {
-                paymentTypes: PaymentTypesResolver
-              }
+                paymentTypes: PaymentTypesResolver,
+              },
             },
             {
               path: 'create',
               component: CreatePaymentTypeComponent,
-              data: { title: extract('Create Payment Type'), breadcrumb: 'Create Payment Type'}
+              data: { title: extract('Create Payment Type'), breadcrumb: 'Create Payment Type' },
             },
             {
               path: ':id',
@@ -530,28 +555,28 @@ const routes: Routes = [
                   component: EditPaymentTypeComponent,
                   data: { title: extract('Edit Payment Type'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
                   resolve: {
-                    paymentType: PaymentTypesResolver
-                  }
-                }
-              ]
-            }
-          ]
+                    paymentType: PaymentTypesResolver,
+                  },
+                },
+              ],
+            },
+          ],
         },
         {
           path: 'password-preferences',
           component: PasswordPreferencesComponent,
           data: { title: extract('Password Preferences'), breadcrumb: 'Password Preferences' },
           resolve: {
-            passwordPreferencesTemplate: PasswordPreferencesTemplateResolver
-          }
+            passwordPreferencesTemplate: PasswordPreferencesTemplateResolver,
+          },
         },
         {
           path: 'bulkloan',
           component: BulkLoanReassignmnetComponent,
           data: { title: extract('Bulk Loan Reassignment'), breadcrumb: 'Bulk Loan Reasssignment' },
           resolve: {
-            offices: OfficesResolver
-          }
+            offices: OfficesResolver,
+          },
         },
         {
           path: 'entity-data-table-checks',
@@ -561,7 +586,7 @@ const routes: Routes = [
               path: '',
               component: EntityDataTableChecksComponent,
               resolve: {
-                entityDataTableChecks: EntityDataTableChecksResolver
+                entityDataTableChecks: EntityDataTableChecksResolver,
               },
             },
             {
@@ -569,18 +594,18 @@ const routes: Routes = [
               component: CreateEnityDataTableChecksComponent,
               data: { title: extract('Create Entity Data Table Checks'), breadcrumb: 'Create' },
               resolve: {
-                dataTableEntity: EntityDataTableChecksTemplateResolver
-              }
-            }
-          ]
+                dataTableEntity: EntityDataTableChecksTemplateResolver,
+              },
+            },
+          ],
         },
         {
           path: 'working-days',
           component: WorkingDaysComponent,
           data: { title: extract('Working Days'), breadcrumb: 'Working Days' },
           resolve: {
-            workingDays: WorkingDaysResolver
-          }
+            workingDays: WorkingDaysResolver,
+          },
         },
         {
           path: 'manage-funds',
@@ -590,26 +615,26 @@ const routes: Routes = [
               path: '',
               component: ManageFundsComponent,
               resolve: {
-                funds: ManageFundsResolver
+                funds: ManageFundsResolver,
               },
             },
             {
               path: 'create',
               component: CreateFundComponent,
-              data: { title: extract('Create Fund'), breadcrumb: 'Create' }
+              data: { title: extract('Create Fund'), breadcrumb: 'Create' },
             },
             {
               path: ':id',
               data: { title: extract('View Fund'), breadcrumb: 'id', routeParamBreadcrumb: 'id' },
               resolve: {
-                fundData: ManageFundResolver
+                fundData: ManageFundResolver,
               },
               children: [
                 {
                   path: '',
                   component: ViewFundComponent,
                   resolve: {
-                    fundData: ManageFundResolver
+                    fundData: ManageFundResolver,
                   },
                 },
                 {
@@ -617,15 +642,15 @@ const routes: Routes = [
                   component: EditFundComponent,
                   data: { title: extract('Edit Fund'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
                   resolve: {
-                    fundData: ManageFundResolver
-                  }
+                    fundData: ManageFundResolver,
+                  },
                 },
-              ]
+              ],
             },
           ],
           resolve: {
-            funds: ManageFundsResolver
-          }
+            funds: ManageFundsResolver,
+          },
         },
         {
           path: 'bulk-import',
@@ -642,10 +667,10 @@ const routes: Routes = [
               data: { title: extract('View Bulk Import'), routeParamBreadcrumb: 'import-name' },
               resolve: {
                 offices: OfficesResolver,
-                imports: BulkImportResolver
-              }
-            }
-          ]
+                imports: BulkImportResolver,
+              },
+            },
+          ],
         },
         {
           path: 'holidays',
@@ -655,8 +680,8 @@ const routes: Routes = [
               path: '',
               component: HolidaysComponent,
               resolve: {
-                offices: OfficesResolver
-              }
+                offices: OfficesResolver,
+              },
             },
             {
               path: 'create',
@@ -664,8 +689,8 @@ const routes: Routes = [
               data: { title: extract('Create Holiday'), breadcrumb: 'Create' },
               resolve: {
                 offices: OfficesResolver,
-                holidayTemplate: HolidayTemplateResolver
-              }
+                holidayTemplate: HolidayTemplateResolver,
+              },
             },
             {
               path: ':id',
@@ -675,8 +700,8 @@ const routes: Routes = [
                   path: '',
                   component: ViewHolidaysComponent,
                   resolve: {
-                    holidays: HolidayResolver
-                  }
+                    holidays: HolidayResolver,
+                  },
                 },
                 {
                   path: 'edit',
@@ -684,16 +709,16 @@ const routes: Routes = [
                   data: { title: extract('Edit Holidays'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
                   resolve: {
                     holiday: HolidayResolver,
-                    holidayTemplate: HolidayTemplateResolver
-                  }
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    }
-  ])
+                    holidayTemplate: HolidayTemplateResolver,
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ]),
 ];
 
 /**
@@ -744,7 +769,7 @@ const routes: Routes = [
     LoanProvisioningCriteriaTemplateResolver,
     LoanProvisioningCriteriaAndTemplateResolver,
     StandingInstructionsTemplateResolver,
-    AdvanceSearchTemplateResolver
-  ]
+    AdvanceSearchTemplateResolver,
+  ],
 })
-export class OrganizationRoutingModule { }
+export class OrganizationRoutingModule {}

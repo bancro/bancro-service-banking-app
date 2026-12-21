@@ -5,114 +5,259 @@
 </header>
 <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="submitting">
   <div mat-dialog-content class="command-content">
-    <div *ngIf="error" class="command-error" role="alert">{{ error }}</div>
-    <p class="balance-note" *ngIf="isDeleteCommand">
+    @if (error) {
+    <div class="command-error" role="alert">{{ error }}</div>
+    } @if (isDeleteCommand) {
+    <p class="balance-note">
       Delete this submitted fixed-deposit application? Its linked funding account will remain available. Approved,
       active and closed deposits cannot be deleted here.
     </p>
+    }
     <fieldset [disabled]="submitting || locked">
-      <div class="field" *ngIf="isTransactionDateCommand || isInterestRateCommand || isTermCommand">
-        <label for="fd-command-date">{{ (isInterestRateCommand || isTermCommand) ? 'Effective date' : 'Transaction date' }} *</label>
-        <input id="fd-command-date" type="date"
-          [formControlName]="(isInterestRateCommand || isTermCommand) ? 'effectiveDate' : 'transactionDate'"
-          [min]="minimumDate" [max]="maximumDate" [readonly]="isTermCommand" required />
-        <small *ngIf="maximumDate">Latest permitted date: {{ maximumDate }}. The date must fall within the active deposit term.</small>
-        <small class="field-error" *ngIf="!maximumDate">The business date is unavailable. Reload the account before continuing.</small>
-        <small class="field-error" *ngIf="invalid((isInterestRateCommand || isTermCommand) ? 'effectiveDate' : 'transactionDate')">Choose a valid date within the permitted range.</small>
+      @if (isTransactionDateCommand || isInterestRateCommand || isTermCommand) {
+      <div class="field">
+        <label for="fd-command-date"
+          >{{ isInterestRateCommand || isTermCommand ? "Effective date" : "Transaction date" }} *</label
+        >
+        <input
+          id="fd-command-date"
+          type="date"
+          [formControlName]="isInterestRateCommand || isTermCommand ? 'effectiveDate' : 'transactionDate'"
+          [min]="minimumDate"
+          [max]="maximumDate"
+          [readonly]="isTermCommand"
+          required
+        />
+        @if (maximumDate) {
+        <small>Latest permitted date: {{ maximumDate }}. The date must fall within the active deposit term.</small>
+        } @if (!maximumDate) {
+        <small class="field-error">The business date is unavailable. Reload the account before continuing.</small>
+        } @if (invalid((isInterestRateCommand || isTermCommand) ? 'effectiveDate' : 'transactionDate')) {
+        <small class="field-error">Choose a valid date within the permitted range.</small>
+        }
       </div>
-      <ng-container *ngIf="isTermCommand">
-        <p class="balance-note">Current maturity: <strong>{{ data.bancroDetails?.maturityDate }}</strong>.
-          The booked rate table is used to reprice the term. Shortening applies the product's configured penalty;
-          previously paid interest and withholding tax are reconciled before the change is saved.</p>
-        <div class="field">
-          <label for="fd-new-maturity">New maturity date *</label>
-          <input id="fd-new-maturity" type="date" formControlName="newMaturityDate" [min]="maximumDate" required />
-          <small class="field-error" *ngIf="invalid('newMaturityDate')">Choose a different maturity after the business date.</small>
-        </div>
-        <div class="field">
-          <label for="fd-term-reason">Reason for changing the term *</label>
-          <textarea id="fd-term-reason" formControlName="reason" rows="3" required></textarea>
-          <small class="field-error" *ngIf="invalid('reason')">Enter the reason for this change.</small>
-        </div>
-      </ng-container>
-      <div class="field" *ngIf="requiresFundingAccount || requiresPayoutAccount">
-        <label for="fd-linked-account">{{ requiresFundingAccount ? 'Funding account to debit' : 'Customer settlement account' }} *</label>
-        <mifosx-account-select id="fd-linked-account"
-          [formControlName]="requiresFundingAccount ? 'fundingSavingsAccountId' : 'payoutSavingsAccountId'" required
-          label="{{ requiresFundingAccount ? 'Funding account to debit' : 'Customer settlement account' }}" [showLabel]="false">
+      } @if (isTermCommand) {
+      <p class="balance-note">
+        Current maturity: <strong>{{ data.bancroDetails?.maturityDate }}</strong
+        >. The booked rate table is used to reprice the term. Shortening applies the product's configured penalty;
+        previously paid interest and withholding tax are reconciled before the change is saved.
+      </p>
+      <div class="field">
+        <label for="fd-new-maturity">New maturity date *</label>
+        <input id="fd-new-maturity" type="date" formControlName="newMaturityDate" [min]="maximumDate" required />
+        @if (invalid('newMaturityDate')) {
+        <small class="field-error">Choose a different maturity after the business date.</small>
+        }
+      </div>
+      <div class="field">
+        <label for="fd-term-reason">Reason for changing the term *</label>
+        <textarea id="fd-term-reason" formControlName="reason" rows="3" required></textarea>
+        @if (invalid('reason')) {
+        <small class="field-error">Enter the reason for this change.</small>
+        }
+      </div>
+      } @if (requiresFundingAccount || requiresPayoutAccount) {
+      <div class="field">
+        <label for="fd-linked-account"
+          >{{ requiresFundingAccount ? "Funding account to debit" : "Customer settlement account" }} *</label
+        >
+        <mifosx-account-select
+          id="fd-linked-account"
+          [formControlName]="requiresFundingAccount ? 'fundingSavingsAccountId' : 'payoutSavingsAccountId'"
+          required
+          label="{{ requiresFundingAccount ? 'Funding account to debit' : 'Customer settlement account' }}"
+          [showLabel]="false"
+        >
           <mifosx-account-option [value]="null">Choose a customer account</mifosx-account-option>
-          <mifosx-account-option *ngFor="let account of customerFundingAccounts" [value]="account.id" [code]="account.accountNo">
-            {{ account.accountNo }} · {{ account.productName }} · Balance {{ account.accountBalance | number: '1.2-2' }} {{ account.currencyCode }}
+          @for (account of customerFundingAccounts; track account) {
+          <mifosx-account-option [value]="account.id" [code]="account.accountNo">
+            {{ account.accountNo }} · {{ account.productName }} · Balance
+            {{ account.accountBalance | number: "1.2-2" }} {{ account.currencyCode }}
           </mifosx-account-option>
+          }
         </mifosx-account-select>
-        <small *ngIf="requiresFundingAccount && selectedFundingAccount?.availableBalance != null">Available to fund:
-          <strong>{{ selectedFundingAccount.availableBalance | number: '1.2-2' }} {{ selectedFundingAccount.currencyCode }}</strong>, after holds and required reserves.</small>
-        <small *ngIf="!customerFundingAccounts.length" class="field-error">No active eligible savings/current account is available for this customer.</small>
-        <small *ngIf="invalid(requiresFundingAccount ? 'fundingSavingsAccountId' : 'payoutSavingsAccountId')" class="field-error">Choose an eligible account.</small>
+        @if (requiresFundingAccount && selectedFundingAccount?.availableBalance != null) {
+        <small
+          >Available to fund:
+          <strong
+            >{{ selectedFundingAccount.availableBalance | number: "1.2-2" }}
+            {{ selectedFundingAccount.currencyCode }}</strong
+          >, after holds and required reserves.</small
+        >
+        } @if (!customerFundingAccounts.length) {
+        <small class="field-error">No active eligible savings/current account is available for this customer.</small>
+        } @if (invalid(requiresFundingAccount ? 'fundingSavingsAccountId' : 'payoutSavingsAccountId')) {
+        <small class="field-error">Choose an eligible account.</small>
+        }
       </div>
-      <div class="field" *ngIf="isTransactionAmountCommand || isTransactionWithoutAmountCommand">
-        <label for="fd-command-amount">{{ isTransactionWithoutAmountCommand ? 'Upfront interest amount (optional)' : 'Amount *' }}</label>
+      } @if (isTransactionAmountCommand || isTransactionWithoutAmountCommand) {
+      <div class="field">
+        <label for="fd-command-amount">{{
+          isTransactionWithoutAmountCommand ? "Upfront interest amount (optional)" : "Amount *"
+        }}</label>
         <input mifosxAmount id="fd-command-amount" type="number" min="0.01" step="any" formControlName="amount" />
-        <small *ngIf="isTransactionWithoutAmountCommand">Leave blank to pay the full remaining entitlement.</small>
-        <small *ngIf="invalid('amount')" class="field-error">Enter an amount greater than zero.</small>
+        @if (isTransactionWithoutAmountCommand) {
+        <small>Leave blank to pay the full remaining entitlement.</small>
+        } @if (invalid('amount')) {
+        <small class="field-error">Enter an amount greater than zero.</small>
+        }
       </div>
-      <ng-container *ngIf="isPrincipalInterestCommand">
-        <div class="field"><label for="fd-principal">Principal amount *</label>
-          <input mifosxAmount id="fd-principal" type="number" min="0.01" step="any" formControlName="principalAmount" required />
-          <small *ngIf="invalid('principalAmount')" class="field-error">Enter a principal amount greater than zero.</small></div>
-        <div class="field"><label for="fd-interest">Interest payout amount *</label>
-          <input mifosxAmount id="fd-interest" type="number" min="0" step="any" formControlName="interestAmount" required />
-          <small *ngIf="invalid('interestAmount')" class="field-error">Enter zero or a positive interest payout amount.</small></div>
-      </ng-container>
-      <p class="balance-note" *ngIf="data.command === 'liquidateInterest' || isPrincipalInterestCommand">
-        Accrued interest at the business date: <strong>{{ data.bancroDetails?.availableAccruedInterest | number: '1.2-6' }}</strong>.
-        Earlier transaction dates may have a lower available amount.</p>
-      <div class="field" *ngIf="isTransactionDateCommand"><label for="fd-note">Note</label><textarea id="fd-note" formControlName="note" rows="3"></textarea></div>
-      <ng-container *ngIf="isInterestRateCommand">
-        <div class="field"><label for="fd-rate">New annual interest rate (%) *</label>
-          <input id="fd-rate" type="number" min="0.000001" step="any" formControlName="newAnnualInterestRate" required />
-          <small *ngIf="invalid('newAnnualInterestRate')" class="field-error">Enter a rate greater than zero.</small></div>
-        <div class="field"><label for="fd-reason">Reason *</label><textarea id="fd-reason" formControlName="reason" rows="3" required></textarea>
-          <small *ngIf="invalid('reason')" class="field-error">Enter a reason for the rate change.</small></div>
-      </ng-container>
-      <ng-container *ngIf="isAccountingCommand">
-        <div class="field"><label for="fd-event">Event ID {{ requiresEventId ? '*' : '(optional)' }}</label>
-          <input id="fd-event" type="number" min="1" step="1" formControlName="eventId" [readonly]="!!data.eventId" [required]="requiresEventId" />
-          <small *ngIf="!requiresEventId">Leave blank to process eligible pending events for this account.</small>
-          <small *ngIf="invalid('eventId')" class="field-error">Enter a positive whole event ID.</small></div>
-        <div class="field"><label for="fd-accounting-reason">Reason / note {{ requiresEventId ? '*' : '' }}</label>
-          <textarea id="fd-accounting-reason" formControlName="reason" rows="3" [required]="requiresEventId"></textarea>
-          <small class="field-error" *ngIf="invalid('reason')">Enter a reason for cancelling or reversing this event.</small></div>
-        <p class="balance-note" *ngIf="requiresEventId && !data.postedReversal">Only an event without savings movements can be cancelled here.
-          Posted or partially posted savings movements require coordinated reversal; the server rechecks before making any change.</p>
-        <p class="balance-note" *ngIf="requiresEventId && data.postedReversal">This reverses the complete deposit movement, its linked account movements
-          and the original journals together. Both accounts must be active with no later dependent transactions and enough available funds.
-          The server checks eligibility before saving; the original event remains in the audit history.</p>
-      </ng-container>
+      } @if (isPrincipalInterestCommand) {
+      <div class="field">
+        <label for="fd-principal">Principal amount *</label>
+        <input
+          mifosxAmount
+          id="fd-principal"
+          type="number"
+          min="0.01"
+          step="any"
+          formControlName="principalAmount"
+          required
+        />
+        @if (invalid('principalAmount')) {
+        <small class="field-error">Enter a principal amount greater than zero.</small>
+        }
+      </div>
+      <div class="field">
+        <label for="fd-interest">Interest payout amount *</label>
+        <input
+          mifosxAmount
+          id="fd-interest"
+          type="number"
+          min="0"
+          step="any"
+          formControlName="interestAmount"
+          required
+        />
+        @if (invalid('interestAmount')) {
+        <small class="field-error">Enter zero or a positive interest payout amount.</small>
+        }
+      </div>
+      } @if (data.command === 'liquidateInterest' || isPrincipalInterestCommand) {
+      <p class="balance-note">
+        Accrued interest at the business date:
+        <strong>{{ $safeNavigationMigration(data.bancroDetails?.availableAccruedInterest) | number: "1.2-6" }}</strong
+        >. Earlier transaction dates may have a lower available amount.
+      </p>
+      } @if (isTransactionDateCommand) {
+      <div class="field">
+        <label for="fd-note">Note</label><textarea id="fd-note" formControlName="note" rows="3"></textarea>
+      </div>
+      } @if (isInterestRateCommand) {
+      <div class="field">
+        <label for="fd-rate">New annual interest rate (%) *</label>
+        <input id="fd-rate" type="number" min="0.000001" step="any" formControlName="newAnnualInterestRate" required />
+        @if (invalid('newAnnualInterestRate')) {
+        <small class="field-error">Enter a rate greater than zero.</small>
+        }
+      </div>
+      <div class="field">
+        <label for="fd-reason">Reason *</label
+        ><textarea id="fd-reason" formControlName="reason" rows="3" required></textarea>
+        @if (invalid('reason')) {
+        <small class="field-error">Enter a reason for the rate change.</small>
+        }
+      </div>
+      } @if (isAccountingCommand) {
+      <div class="field">
+        <label for="fd-event">Event ID {{ requiresEventId ? "*" : "(optional)" }}</label>
+        <input
+          id="fd-event"
+          type="number"
+          min="1"
+          step="1"
+          formControlName="eventId"
+          [readonly]="!!data.eventId"
+          [required]="requiresEventId"
+        />
+        @if (!requiresEventId) {
+        <small>Leave blank to process eligible pending events for this account.</small>
+        } @if (invalid('eventId')) {
+        <small class="field-error">Enter a positive whole event ID.</small>
+        }
+      </div>
+      <div class="field">
+        <label for="fd-accounting-reason">Reason / note {{ requiresEventId ? "*" : "" }}</label>
+        <textarea id="fd-accounting-reason" formControlName="reason" rows="3" [required]="requiresEventId"></textarea>
+        @if (invalid('reason')) {
+        <small class="field-error">Enter a reason for cancelling or reversing this event.</small>
+        }
+      </div>
+      @if (requiresEventId && !data.postedReversal) {
+      <p class="balance-note">
+        Only an event without savings movements can be cancelled here. Posted or partially posted savings movements
+        require coordinated reversal; the server rechecks before making any change.
+      </p>
+      } @if (requiresEventId && data.postedReversal) {
+      <p class="balance-note">
+        This reverses the complete deposit movement, its linked account movements and the original journals together.
+        Both accounts must be active with no later dependent transactions and enough available funds. The server checks
+        eligibility before saving; the original event remains in the audit history.
+      </p>
+      } }
     </fieldset>
-    <section *ngIf="settlementPreview" class="balance-note" aria-label="Settlement review" aria-live="polite">
-      <h3>{{ isTermCommand ? 'Review the revised term and settlement' : 'Review the settlement' }}</h3>
-      <ng-container *ngIf="isTermCommand">
-        <p>Maturity: <strong>{{ settlementPreview.previousMaturityDate }} → {{ settlementPreview.newMaturityDate }}</strong></p>
-        <p>Booked chart rate: <strong>{{ settlementPreview.chartRate | number: '1.2-6' }}% per year</strong></p>
-        <p>Product penalty: <strong>{{ settlementPreview.penaltyRate | number: '1.2-6' }} percentage points</strong></p>
-        <p>Revised annual rate: <strong>{{ settlementPreview.annualInterestRate | number: '1.2-6' }}%</strong></p>
-        <p>The revised rate applies to the full revised term, retaining the dates and amounts of principal top-ups and liquidations.</p>
-      </ng-container>
-      <p>Remaining principal: <strong>{{ settlementPreview.remainingPrincipal | number: '1.2-6' }}</strong></p>
-      <p>Recalculated total interest: <strong>{{ settlementPreview.interestEntitlement | number: '1.2-6' }}</strong></p>
-      <p>{{ settlementPreview.interestAdjustment &lt; 0 ? 'Gross interest to recover' : 'Gross interest payout' }}:
-        <strong>{{ settlementPreview.interestAdjustment | number: '1.2-6' }}</strong></p>
-      <p>{{ settlementPreview.taxAdjustment &lt; 0 ? 'WHT refund' : 'WHT to withhold' }}:
-        <strong>{{ settlementPreview.taxAdjustment | number: '1.2-6' }}</strong></p>
-      <p>{{ settlementPreview.netSettlement &lt; 0 ? 'Net customer account debit' : 'Net customer account credit' }}:
-        <strong>{{ settlementPreview.netSettlement | number: '1.2-6' }}</strong></p>
-      <p>Negative interest or tax values reverse previously settled amounts. Confirming applies the account movements
-        and balanced ledger entries together. Changing any field requires a new review.</p>
+    @if (settlementPreview) {
+    <section class="balance-note" aria-label="Settlement review" aria-live="polite">
+      <h3>{{ isTermCommand ? "Review the revised term and settlement" : "Review the settlement" }}</h3>
+      @if (isTermCommand) {
+      <p>
+        Maturity:
+        <strong>{{ settlementPreview.previousMaturityDate }} → {{ settlementPreview.newMaturityDate }}</strong>
+      </p>
+      <p>
+        Booked chart rate: <strong>{{ settlementPreview.chartRate | number: "1.2-6" }}% per year</strong>
+      </p>
+      <p>
+        Product penalty: <strong>{{ settlementPreview.penaltyRate | number: "1.2-6" }} percentage points</strong>
+      </p>
+      <p>
+        Revised annual rate: <strong>{{ settlementPreview.annualInterestRate | number: "1.2-6" }}%</strong>
+      </p>
+      <p>
+        The revised rate applies to the full revised term, retaining the dates and amounts of principal top-ups and
+        liquidations.
+      </p>
+      }
+      <p>
+        Remaining principal: <strong>{{ settlementPreview.remainingPrincipal | number: "1.2-6" }}</strong>
+      </p>
+      <p>
+        Recalculated total interest: <strong>{{ settlementPreview.interestEntitlement | number: "1.2-6" }}</strong>
+      </p>
+      <p>
+        {{ settlementPreview.interestAdjustment &lt; 0 ? 'Gross interest to recover' : 'Gross interest payout' }}:
+        <strong>{{ settlementPreview.interestAdjustment | number: "1.2-6" }}</strong>
+      </p>
+      <p>
+        {{ settlementPreview.taxAdjustment &lt; 0 ? 'WHT refund' : 'WHT to withhold' }}:
+        <strong>{{ settlementPreview.taxAdjustment | number: "1.2-6" }}</strong>
+      </p>
+      <p>
+        {{ settlementPreview.netSettlement &lt; 0 ? 'Net customer account debit' : 'Net customer account credit' }}:
+        <strong>{{ settlementPreview.netSettlement | number: "1.2-6" }}</strong>
+      </p>
+      <p>
+        Negative interest or tax values reverse previously settled amounts. Confirming applies the account movements and
+        balanced ledger entries together. Changing any field requires a new review.
+      </p>
     </section>
+    }
   </div>
   <footer>
-    <button type="button" class="secondary" (click)="cancel()" [disabled]="submitting"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>{{ locked ? 'Close and review' : 'Cancel' }}</button>
-    <button *ngIf="!locked" type="submit" class="primary" [disabled]="submitting || form.invalid"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ submitting ? 'Processing…' : needsSettlementPreview && !settlementPreview ? 'Review settlement' : 'Confirm action' }}</button>
+    <button type="button" class="secondary" (click)="cancel()" [disabled]="submitting">
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>{{ locked ? "Close and review" : "Cancel" }}
+    </button>
+    @if (!locked) {
+    <button type="submit" class="primary" [disabled]="submitting || form.invalid">
+      <mifosx-bancro-icon icon="check"></mifosx-bancro-icon
+      >{{
+        submitting
+          ? "Processing…"
+          : needsSettlementPreview && !settlementPreview
+          ? "Review settlement"
+          : "Confirm action"
+      }}
+    </button>
+    }
   </footer>
 </form>

@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UntypedFormControl } from '@angular/forms';
@@ -22,10 +22,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-group-attendance',
   templateUrl: './group-attendance.component.html',
-  styleUrls: ['./group-attendance.component.scss']
+  styleUrls: ['./group-attendance.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class GroupAttendanceComponent implements OnInit {
-
   /** Members data. */
   membersData: any;
   /** Group Data */
@@ -50,13 +51,15 @@ export class GroupAttendanceComponent implements OnInit {
    * @param {MatDialog} dialog Mat Dialog
    * @param {SettingsService} settingsService SettingsService
    */
-  constructor(private route: ActivatedRoute,
-              private dateUtils: Dates,
-              private router: Router,
-              private groupsService: GroupsService,
-              public dialog: MatDialog,
-              private settingsService: SettingsService) {
-    this.route.data.subscribe(( data: { groupActionData: any }) => {
+  constructor(
+    private route: ActivatedRoute,
+    private dateUtils: Dates,
+    private router: Router,
+    private groupsService: GroupsService,
+    public dialog: MatDialog,
+    private settingsService: SettingsService,
+  ) {
+    this.route.data.subscribe((data: { groupActionData: any }) => {
       this.groupData = data.groupActionData;
       this.membersData = data.groupActionData.clientMembers;
     });
@@ -67,8 +70,9 @@ export class GroupAttendanceComponent implements OnInit {
    */
   ngOnInit() {
     this.dataSource = this.membersData.map((member: any) => ({ clientId: member.id, attendanceType: 1 }));
-    this.meetingDates = this.groupData.collectionMeetingCalendar.recurringDates
-      .filter((date: any) => new Date(date).getTime() < new Date().getTime());
+    this.meetingDates = this.groupData.collectionMeetingCalendar.recurringDates.filter(
+      (date: any) => new Date(date).getTime() < new Date().getTime(),
+    );
     this.getAttendanceOptions();
   }
 
@@ -76,7 +80,8 @@ export class GroupAttendanceComponent implements OnInit {
    * Gets attendance type options based on calendar id.
    */
   getAttendanceOptions() {
-    this.groupsService.getMeetingsTemplate(this.groupData.id, this.groupData.collectionMeetingCalendar.id)
+    this.groupsService
+      .getMeetingsTemplate(this.groupData.id, this.groupData.collectionMeetingCalendar.id)
       .subscribe((response: any) => {
         this.attendanceTypeOptions = response.attendanceTypeOptions;
       });
@@ -93,13 +98,13 @@ export class GroupAttendanceComponent implements OnInit {
         label: 'Attendance',
         value: member.attendanceType,
         options: { label: 'value', value: 'id', data: this.attendanceTypeOptions },
-        required: false
+        required: false,
       }),
     ];
     const data = {
       title: 'Assign Member Attendance',
       layout: { addButtonText: 'Confirm' },
-      formfields: formfields
+      formfields: formfields,
     };
     const memberAttendanceDialogRef = this.dialog.open(FormDialogComponent, { data });
     memberAttendanceDialogRef.afterClosed().subscribe((response: any) => {
@@ -124,11 +129,12 @@ export class GroupAttendanceComponent implements OnInit {
       calendarId: this.groupData.collectionMeetingCalendar.id,
       clientsAttendance: this.dataSource,
       dateFormat,
-      locale
+      locale,
     };
-    this.groupsService.assignGroupAttendance(this.groupData.id, this.groupData.collectionMeetingCalendar.id, data).subscribe(() => {
-      this.router.navigate(['../../'], { relativeTo: this.route });
-    });
+    this.groupsService
+      .assignGroupAttendance(this.groupData.id, this.groupData.collectionMeetingCalendar.id, data)
+      .subscribe(() => {
+        this.router.navigate(['../../'], { relativeTo: this.route });
+      });
   }
-
 }

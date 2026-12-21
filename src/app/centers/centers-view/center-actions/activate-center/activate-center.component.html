@@ -1,20 +1,20 @@
 <div class="container">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
 
     <form [formGroup]="activateCenterForm" (ngSubmit)="submit()">
 
       <mat-card-content>
 
-           <mat-form-field appearance="outline"  fxFlex (click)="activationDatePicker.open()">
-            <mat-label>{{"labels.inputs.Activated On Date" |translate}}</mat-label>
-            <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="activationDatePicker" required formControlName="activationDate">
-            <mat-datepicker-toggle matSuffix [for]="activationDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #activationDatePicker></mat-datepicker>
-            <mat-error *ngIf="activateCenterForm.controls.activationDate.hasError('required')">
+        <mat-form-field appearance="outline"  fxFlex (click)="activationDatePicker.open()">
+          <mat-label>{{"labels.inputs.Activated On Date" |translate}}</mat-label>
+          <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="activationDatePicker" required formControlName="activationDate">
+          <mat-datepicker-toggle matSuffix [for]="activationDatePicker"></mat-datepicker-toggle>
+          <mat-datepicker #activationDatePicker></mat-datepicker>
+          @if (activateCenterForm.controls.activationDate.hasError('required')) {<mat-error>
               {{"labels.inputs.Activated On Date" |translate}} {{ "labels.commons.is"  |translate}} <strong>{{ "labels.commons.required" | translate}}</strong>
-            </mat-error>
-          </mat-form-field>
+            </mat-error>}
+        </mat-form-field>
 
       </mat-card-content>
 

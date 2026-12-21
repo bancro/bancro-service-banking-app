@@ -1,6 +1,5 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,8 +11,7 @@ import { NotificationsService } from './notifications.service';
  * Notifications data resolver.
  */
 @Injectable()
-export class NotificationsResolver implements Resolve<Object> {
-
+export class NotificationsResolver {
   /**
    * @param {NotificationsService} notificationsService Notifications service.
    */
@@ -26,5 +24,4 @@ export class NotificationsResolver implements Resolve<Object> {
   resolve(): Observable<any> {
     return this.notificationsService.getNotifications(true);
   }
-
 }

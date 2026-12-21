@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialogRef } from '@angular/material/dialog';
 
 /**
@@ -8,13 +8,13 @@ import { MatDialogRef } from '@angular/material/dialog';
 @Component({
   selector: 'mifosx-undo-transaction-dialog',
   templateUrl: './undo-transaction-dialog.component.html',
-  styleUrls: ['./undo-transaction-dialog.component.scss']
+  styleUrls: ['./undo-transaction-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class UndoTransactionDialogComponent {
-
   /**
    * @param {MatDialogRef} dialogRef Component reference to dialog.
    */
-  constructor(public dialogRef: MatDialogRef<UndoTransactionDialogComponent>) { }
-
+  constructor(public dialogRef: MatDialogRef<UndoTransactionDialogComponent>) {}
 }

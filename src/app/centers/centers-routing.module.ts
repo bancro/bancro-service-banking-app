@@ -31,14 +31,13 @@ import { CenterDataAndTemplateResolver } from './common-resolvers/center-data-an
 
 const routes: Routes = [
   Route.withShell([
-
     {
       path: 'centers',
       data: { title: extract('Centers'), breadcrumb: 'Centers' },
       children: [
         {
           path: '',
-          component: CentersComponent
+          component: CentersComponent,
         },
         {
           path: 'create',
@@ -46,7 +45,7 @@ const routes: Routes = [
           data: { title: extract('Create Center'), breadcrumb: 'Create' },
           resolve: {
             offices: OfficesResolver,
-          }
+          },
         },
         {
           path: ':centerId',
@@ -60,7 +59,7 @@ const routes: Routes = [
               component: CentersViewComponent,
               resolve: {
                 centerViewData: CenterViewResolver,
-                centerDatatables: CenterDatatablesResolver
+                centerDatatables: CenterDatatablesResolver,
               },
               children: [
                 {
@@ -70,29 +69,31 @@ const routes: Routes = [
                   resolve: {
                     centerSummaryData: CenterSummaryResolver,
                     centerViewData: CenterResourceResolver,
-                    savingsAccountData: SavingsAccountResolver
-                  }
+                    savingsAccountData: SavingsAccountResolver,
+                  },
                 },
                 {
                   path: 'notes',
                   component: NotesTabComponent,
                   data: { title: extract('Notes'), breadcrumb: 'Notes', routeParamBreadcrumb: false },
                   resolve: {
-                    centerNotes: CenterNotesResolver
-                  }
+                    centerNotes: CenterNotesResolver,
+                  },
                 },
                 {
                   path: 'datatables',
-                  children: [{
-                    path: ':datatableName',
-                    component: DatatableTabComponent,
-                    data: { title: extract('Data Table View'), routeParamBreadcrumb: 'datatableName' },
-                    resolve: {
-                      centerDatatable: CenterDatatableResolver
-                    }
-                  }]
-                }
-              ]
+                  children: [
+                    {
+                      path: ':datatableName',
+                      component: DatatableTabComponent,
+                      data: { title: extract('Data Table View'), routeParamBreadcrumb: 'datatableName' },
+                      resolve: {
+                        centerDatatable: CenterDatatableResolver,
+                      },
+                    },
+                  ],
+                },
+              ],
             },
             {
               path: 'edit',
@@ -100,25 +101,25 @@ const routes: Routes = [
               data: { title: extract('Edit Center'), breadcrumb: 'Edit', routeParamBreadcrumb: 'Edit' },
               resolve: {
                 centerData: CenterDataAndTemplateResolver,
-              }
+              },
             },
             {
               path: 'actions/:name',
               data: { title: extract('Center Actions'), routeParamBreadcrumb: 'name' },
               component: CenterActionsComponent,
               resolve: {
-                centersActionData: CenterActionsResolver
-              }
+                centersActionData: CenterActionsResolver,
+              },
             },
             {
               path: 'savings-accounts',
-              loadChildren: () => import('../savings/savings.module').then(m => m.SavingsModule)
-            }
-          ]
-        }
-      ]
-    }
-  ])
+              loadChildren: () => import('../savings/savings.module').then((m) => m.SavingsModule),
+            },
+          ],
+        },
+      ],
+    },
+  ]),
 ];
 
 @NgModule({
@@ -134,7 +135,7 @@ const routes: Routes = [
     CenterDatatableResolver,
     CenterDatatablesResolver,
     CenterActionsResolver,
-    CenterDataAndTemplateResolver
-  ]
+    CenterDataAndTemplateResolver,
+  ],
 })
-export class CentersRoutingModule { }
+export class CentersRoutingModule {}

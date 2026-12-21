@@ -1,6 +1,6 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
 import { finalize } from 'rxjs/operators';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -14,6 +14,8 @@ import { SelectBase } from 'app/shared/form-dialog/formfield/model/select-base';
   selector: 'mifosx-edit-bucket',
   templateUrl: './edit-bucket.component.html',
   styleUrls: ['./edit-bucket.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EditBucketComponent implements OnInit {
   saving = false;
@@ -169,7 +171,8 @@ export class EditBucketComponent implements OnInit {
             this.router.navigate(['../'], { relativeTo: this.route });
           },
           error: (error: any) => {
-            this.saveError = formErrorMessage(error, 'Products / Edit delinquency bucket') + ' Your entries are retained.';
+            this.saveError =
+              formErrorMessage(error, 'Products / Edit delinquency bucket') + ' Your entries are retained.';
           },
         });
     }

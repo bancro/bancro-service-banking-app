@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Input, OnDestroy } from '@angular/core';
+import { Component, OnInit, Input, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -8,17 +8,17 @@ import { LoansService } from 'app/loans/loans.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 
-
 /**
  * Loan Prepay Loan Option
  */
 @Component({
   selector: 'mifosx-prepay-loan',
   templateUrl: './prepay-loan.component.html',
-  styleUrls: ['./prepay-loan.component.scss']
+  styleUrls: ['./prepay-loan.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class PrepayLoanComponent implements OnInit, OnDestroy {
-
   @Input() dataObject: any;
   /** Loan Id */
   loanId: string;
@@ -46,14 +46,16 @@ export class PrepayLoanComponent implements OnInit, OnDestroy {
    * @param {Router} router Router for navigation.
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
+  constructor(
+    private formBuilder: UntypedFormBuilder,
     private loanService: LoansService,
     private route: ActivatedRoute,
     private router: Router,
     private dateUtils: Dates,
-    private settingsService: SettingsService) {
-      this.loanId = this.route.snapshot.params['loanId'];
-    }
+    private settingsService: SettingsService,
+  ) {
+    this.loanId = this.route.snapshot.params['loanId'];
+  }
 
   /**
    * Creates the prepay loan form
@@ -66,19 +68,18 @@ export class PrepayLoanComponent implements OnInit, OnDestroy {
     this.prepayData = this.dataObject;
   }
 
-  ngOnDestroy(): void {
-  }
+  ngOnDestroy(): void {}
 
   /**
    * Creates the prepay loan form.
    */
   createprepayLoanForm() {
     this.prepayLoanForm = this.formBuilder.group({
-      'transactionDate': [new Date(), Validators.required],
-      'transactionAmount': ['', Validators.required],
-      'externalId': [''],
-      'paymentTypeId': [''],
-      'note': ['']
+      transactionDate: [new Date(), Validators.required],
+      transactionAmount: ['', Validators.required],
+      externalId: [''],
+      paymentTypeId: [''],
+      note: [''],
     });
   }
 
@@ -88,16 +89,15 @@ export class PrepayLoanComponent implements OnInit, OnDestroy {
   setPrepayLoanDetails() {
     this.paymentTypes = this.dataObject.paymentTypeOptions;
     this.prepayLoanForm.patchValue({
-      transactionAmount: this.dataObject.amount
+      transactionAmount: this.dataObject.amount,
     });
     this.prepayLoanForm.get('transactionDate').valueChanges.subscribe((transactionDate: string) => {
       const prepayDate = this.dateUtils.formatDate(transactionDate, this.settingsService.dateFormat);
 
-      this.loanService.getLoanPrepayLoanActionTemplate(this.loanId, prepayDate)
-      .subscribe((response: any) => {
+      this.loanService.getLoanPrepayLoanActionTemplate(this.loanId, prepayDate).subscribe((response: any) => {
         this.prepayData = response;
         this.prepayLoanForm.patchValue({
-          transactionAmount: this.prepayData.amount
+          transactionAmount: this.prepayData.amount,
         });
       });
     });
@@ -137,12 +137,10 @@ export class PrepayLoanComponent implements OnInit, OnDestroy {
     const data = {
       ...prepayLoanFormData,
       dateFormat,
-      locale
+      locale,
     };
-    this.loanService.submitLoanActionButton(this.loanId, data, 'repayment')
-      .subscribe((response: any) => {
-        this.router.navigate(['../../general'], { relativeTo: this.route });
+    this.loanService.submitLoanActionButton(this.loanId, data, 'repayment').subscribe((response: any) => {
+      this.router.navigate(['../../general'], { relativeTo: this.route });
     });
   }
-
 }

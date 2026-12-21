@@ -1,6 +1,6 @@
 import { isMultiRowDatatable } from 'app/core/utils/datatable-shape';
 /** Angular Imports */
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 /**
@@ -10,6 +10,8 @@ import { ActivatedRoute } from '@angular/router';
   selector: 'mifosx-datatable-tabs',
   templateUrl: './datatable-tabs.component.html',
   styleUrls: ['./datatable-tabs.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class DatatableTabsComponent {
   entityId: string;

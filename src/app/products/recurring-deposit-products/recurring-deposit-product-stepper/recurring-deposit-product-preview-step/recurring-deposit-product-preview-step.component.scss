@@ -1,3 +1,5 @@
+/* Sass imports intentionally preserve the approved cascade order. */
+/* stylelint-disable no-invalid-position-at-import-rule */
 table {
   width: 100%;
 
@@ -12,7 +14,7 @@ table {
       overflow: hidden;
     }
 
-    .mat-card {
+    .mat-mdc-card {
       border-radius: 0;
 
       > h4 {
@@ -24,7 +26,7 @@ table {
 }
 
 .mat-elevation-z1 {
-  margin: 1em 0 1.5em 0;
+  margin: 1em 0 1.5em;
 }
 
 @import "../../../../../assets/styles/bancro-product-preview";

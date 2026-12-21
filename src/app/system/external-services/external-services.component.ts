@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * External Services component.
@@ -8,6 +8,8 @@ import { Component, OnInit } from '@angular/core';
   selector: 'mifosx-external-services',
   templateUrl: './external-services.component.html',
   styleUrls: ['../system.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ExternalServicesComponent implements OnInit {
   constructor() {}

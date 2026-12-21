@@ -13,7 +13,6 @@ import { SystemService } from '../system.service';
  */
 @Injectable()
 export class ManageSchedulerJobsResolver implements Resolve<Object> {
-
   /**
    * @param {SystemService} systemService System service.
    */
@@ -24,10 +23,6 @@ export class ManageSchedulerJobsResolver implements Resolve<Object> {
    * @returns {Observable<any>}
    */
   resolve() {
-    return forkJoin([
-      this.systemService.getJobs(),
-      this.systemService.getScheduler()
-    ]);
+    return forkJoin([this.systemService.getJobs(), this.systemService.getScheduler()]);
   }
-
 }

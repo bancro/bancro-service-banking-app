@@ -9,8 +9,11 @@
       ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back to cashier</a
     >
   </header>
-  <p *ngIf="error" class="cash-message error" role="alert">{{ error }}</p>
-  <p *ngIf="notice" class="cash-message" role="status">{{ notice }}</p>
+  @if (error) {
+  <p class="cash-message error" role="alert">{{ error }}</p>
+  } @if (notice) {
+  <p class="cash-message" role="status">{{ notice }}</p>
+  }
   <section class="bc-panel">
     <header class="bc-panel-heading"><h2>Cashier details</h2></header>
     <dl class="cash-context">
@@ -28,13 +31,19 @@
       </div>
       <div>
         <dt>Assignment period</dt>
-        <dd>{{ displayDate(cashierData?.startDate) }} – {{ displayDate(cashierData?.endDate) }}</dd>
+        <dd>
+          {{ displayDate($safeNavigationMigration(cashierData?.startDate)) }} – {{
+          displayDate($safeNavigationMigration(cashierData?.endDate)) }}
+        </dd>
       </div>
     </dl>
   </section>
-  <form class="bc-panel" *ngIf="form" [formGroup]="form" (ngSubmit)="reviewSave()">
+  @if (form) {
+  <form class="bc-panel" [formGroup]="form" (ngSubmit)="reviewSave()">
     <header class="bc-panel-heading"><h2>Cash movement</h2></header>
-    <p class="cash-hint" *ngIf="!canSave">You do not have permission to submit this cash operation.</p>
+    @if (!canSave) {
+    <p class="cash-hint">You do not have permission to submit this cash operation.</p>
+    }
     <fieldset class="cash-fields" [disabled]="locked || !canSave">
       <label class="bc-field"
         >Transaction date *<input
@@ -49,17 +58,23 @@
       <label class="bc-field"
         >Currency *<select class="bc-input" formControlName="currencyCode" required>
           <option value="">Select currency</option>
-          <option *ngFor="let currency of cashierData?.currencyOptions" [value]="currency.code">
-            {{ currency.code }} — {{ currency.name }}
-          </option>
+          @for (currency of cashierData?.currencyOptions; track currency) {
+          <option [value]="currency.code">{{ currency.code }} — {{ currency.name }}</option>
+          }
         </select></label
       >
       <label class="bc-field"
-        >Amount *<input mifosxAmount class="bc-input" type="number" step="any" min="0" formControlName="txnAmount" required /><small
-          *ngIf="form.controls.txnAmount.touched && form.controls.txnAmount.invalid"
-          class="cash-invalid"
-          >Enter an amount greater than zero.</small
-        ></label
+        >Amount *<input
+          mifosxAmount
+          class="bc-input"
+          type="number"
+          step="any"
+          min="0"
+          formControlName="txnAmount"
+          required
+        />@if (form.controls.txnAmount.touched && form.controls.txnAmount.invalid) {
+        <small class="cash-invalid">Enter an amount greater than zero.</small>
+        }</label
       >
       <label class="bc-field"
         >Note *<textarea class="bc-input" rows="3" formControlName="txnNote" required></textarea
@@ -70,18 +85,16 @@
       <a class="bc-button bc-button-secondary" [routerLink]="['../']"
         ><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</a
       >
-      <button
-        class="bc-button bc-button-primary"
-        type="submit"
-        *ngIf="canSave"
-        [disabled]="locked || !valid || !!review"
-      >
+      @if (canSave) {
+      <button class="bc-button bc-button-primary" type="submit" [disabled]="locked || !valid || !!review">
         <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon> Review {{ mode === 'allocate' ? 'allocation' : 'settlement'
         }}
       </button>
+      }
     </footer>
   </form>
-  <section *ngIf="review" class="bc-panel" aria-label="Review cash operation">
+  } @if (review) {
+  <section class="bc-panel" aria-label="Review cash operation">
     <header class="bc-panel-heading"><h2>Confirm {{ mode === 'allocate' ? 'allocation' : 'settlement' }}</h2></header>
     <dl class="cash-context">
       <div>
@@ -111,4 +124,5 @@
       </button>
     </footer>
   </section>
+  }
 </section>

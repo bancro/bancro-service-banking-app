@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatTableDataSource, MatTable } from '@angular/material/table';
@@ -19,10 +19,11 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-list-standing-instructions',
   templateUrl: './list-standing-instructions.component.html',
-  styleUrls: ['./list-standing-instructions.component.scss']
+  styleUrls: ['./list-standing-instructions.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ListStandingInstructionsComponent implements OnInit {
-
   /** Recurring Deposits Data */
   standingIntructionsTemplateData: any;
   /** Instructions Data */
@@ -57,7 +58,6 @@ export class ListStandingInstructionsComponent implements OnInit {
   /** Paginator for centers table. */
   @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
 
-
   /**
    * Retrieves Standing Instructions Data from `resolve`.
    * @param {ActivatedRoute} route Activated Route.
@@ -65,10 +65,12 @@ export class ListStandingInstructionsComponent implements OnInit {
    * @param {SettingsService} settingsService Settings Service
    * @param {AccountTransfersService} accountTransfersService Account Transfers Service
    */
-  constructor(private route: ActivatedRoute,
+  constructor(
+    private route: ActivatedRoute,
     private accountTransfersService: AccountTransfersService,
     private settingsService: SettingsService,
-    private dialog: MatDialog) {
+    private dialog: MatDialog,
+  ) {
     this.route.data.subscribe((data: { standingIntructionsTemplate: any }) => {
       this.standingIntructionsTemplateData = data.standingIntructionsTemplate;
       this.setParams();
@@ -80,8 +82,7 @@ export class ListStandingInstructionsComponent implements OnInit {
     });
   }
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   setParams() {
     this.accountType = this.route.snapshot.queryParams['accountType'];
@@ -109,7 +110,7 @@ export class ListStandingInstructionsComponent implements OnInit {
     const dateFormat = this.settingsService.dateFormat;
     const locale = this.settingsService.language.code;
     const searchData = {
-      clientId : this.standingIntructionsTemplateData.fromClient?.id || this.fromClientId.value,
+      clientId: this.standingIntructionsTemplateData.fromClient?.id || this.fromClientId.value,
       clientName: this.standingIntructionsTemplateData.fromClient?.displayName || this.clientNameControl.value,
       locale,
       dateFormat,
@@ -117,7 +118,7 @@ export class ListStandingInstructionsComponent implements OnInit {
       offset: 0,
       fromAccountType: this.accountTypeId,
       fromAccountId: this.fromAccountId.value,
-      fromTransferType: this.transferType.value
+      fromTransferType: this.transferType.value,
     };
     this.accountTransfersService.getStandingInstructions(searchData).subscribe((response: any) => {
       this.instructionsData = response.pageItems;
@@ -129,14 +130,12 @@ export class ListStandingInstructionsComponent implements OnInit {
   /** Deletes selected Standing Instruction */
   deleteStandingInstruction(instructionId: any) {
     const deleteStandingInstructionDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `standing instruction id: ${instructionId}` }
+      data: { deleteContext: `standing instruction id: ${instructionId}` },
     });
     deleteStandingInstructionDialogRef.afterClosed().subscribe((response: any) => {
       if (response.delete) {
-        this.accountTransfersService.deleteStandingInstrucions(instructionId)
-          .subscribe(() => {});
+        this.accountTransfersService.deleteStandingInstrucions(instructionId).subscribe(() => {});
       }
     });
   }
-
 }

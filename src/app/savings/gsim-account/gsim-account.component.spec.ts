@@ -12,9 +12,8 @@ describe('GsimAccountComponent', () => {
       imports: [SharedModule],
       errorOnUnknownElements: true,
       errorOnUnknownProperties: true,
-      declarations: [ GsimAccountComponent ]
-    })
-    .compileComponents();
+      declarations: [GsimAccountComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {

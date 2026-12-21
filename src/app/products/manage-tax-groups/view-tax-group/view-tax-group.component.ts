@@ -1,5 +1,5 @@
 /** Angular Imports. */
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 /**
@@ -9,6 +9,8 @@ import { ActivatedRoute } from '@angular/router';
   selector: 'mifosx-view-tax-group',
   templateUrl: './view-tax-group.component.html',
   styleUrls: ['./view-tax-group.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewTaxGroupComponent {
   /** tax Group Data. */

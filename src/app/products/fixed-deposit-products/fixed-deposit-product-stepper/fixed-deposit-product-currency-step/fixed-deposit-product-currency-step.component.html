@@ -2,19 +2,21 @@
 
   <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
 
-     <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Currency</mat-label>
       <mat-select formControlName="currencyCode" required>
-        <mat-option *ngFor="let currency of currencyData" [value]="currency.code">
-          {{ currency.name }}
-        </mat-option>
+        @for (currency of currencyData; track currency) {
+          <mat-option [value]="currency.code">
+            {{ currency.name }}
+          </mat-option>
+        }
       </mat-select>
       <mat-error>
         Currency is <strong>required</strong>
       </mat-error>
     </mat-form-field>
 
-     <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Decimal Places</mat-label>
       <input type="number" matInput formControlName="digitsAfterDecimal" required>
       <mat-error>
@@ -22,7 +24,7 @@
       </mat-error>
     </mat-form-field>
 
-     <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline"  fxFlex="48%">
       <mat-label>Currency in multiples of</mat-label>
       <input mifosxAmount type="number" matInput formControlName="inMultiplesOf" required>
       <mat-error>

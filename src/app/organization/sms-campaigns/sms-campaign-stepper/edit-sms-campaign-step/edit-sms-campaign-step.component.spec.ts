@@ -4,7 +4,7 @@ import { SharedModule } from 'app/shared/shared.module';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 import { SettingsService } from 'app/settings/settings.service';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EditSmsCampaignStepComponent } from './edit-sms-campaign-step.component';
 
@@ -25,7 +25,7 @@ describe('EditSmsCampaignStepComponent', () => {
               smsCampaignTemplate: {
                 triggerTypeOptions: [{ id: 1, value: 'Direct' }],
                 smsProviderOptions: [],
-                businessRulesOptions: []
+                businessRulesOptions: [],
               },
               smsCampaign: {
                 id: 1,
@@ -35,18 +35,18 @@ describe('EditSmsCampaignStepComponent', () => {
                 runReportId: 1,
                 triggerType: { id: 1, value: 'Direct' },
                 campaignStatus: { value: 'Pending' },
-                smsCampaignTimeLine: { submittedOnDate: [2026, 12, 1] }
-              }
+                smsCampaignTimeLine: { submittedOnDate: [2026, 12, 1] },
+              },
             }),
-            snapshot: { params: { id: 1 } }
-          }
+            snapshot: { params: { id: 1 } },
+          },
         },
         {
           provide: SettingsService,
-          useValue: { businessDate: new Date(2026, 11, 4), dateFormat: 'dd MMMM yyyy', language: { code: 'en' } }
-        }
+          useValue: { businessDate: new Date(2026, 11, 4), dateFormat: 'dd MMMM yyyy', language: { code: 'en' } },
+        },
       ],
-      declarations: [EditSmsCampaignStepComponent, EditBusinessRuleParametersComponent]
+      declarations: [EditSmsCampaignStepComponent, EditBusinessRuleParametersComponent],
     }).compileComponents();
   }));
 
@@ -56,7 +56,7 @@ describe('EditSmsCampaignStepComponent', () => {
     component.smsCampaignTemplate = {
       triggerTypeOptions: [{ id: 1, value: 'Direct' }],
       smsProviderOptions: [],
-      businessRulesOptions: []
+      businessRulesOptions: [],
     };
     component.smsCampaign = {
       id: 1,
@@ -66,7 +66,7 @@ describe('EditSmsCampaignStepComponent', () => {
       runReportId: 1,
       triggerType: { id: 1, value: 'Direct' },
       campaignStatus: { value: 'Pending' },
-      smsCampaignTimeLine: { submittedOnDate: [2026, 12, 1] }
+      smsCampaignTimeLine: { submittedOnDate: [2026, 12, 1] },
     };
     fixture.detectChanges();
   });

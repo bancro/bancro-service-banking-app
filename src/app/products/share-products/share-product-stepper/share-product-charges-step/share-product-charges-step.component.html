@@ -1,11 +1,13 @@
 <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
 
-   <mat-form-field appearance="outline"  fxFlex="48%">
+  <mat-form-field appearance="outline"  fxFlex="48%">
     <mat-label>Charge</mat-label>
     <mat-select #charge>
-      <mat-option *ngFor="let charge of chargeData | chargesFilter:chargesDataSource:currencyCode.value" [value]="charge">
-        {{ charge.name }}
-      </mat-option>
+      @for (charge of chargeData | chargesFilter:chargesDataSource:currencyCode.value; track charge) {
+        <mat-option [value]="charge">
+          {{ charge.name }}
+        </mat-option>
+      }
     </mat-select>
   </mat-form-field>
 

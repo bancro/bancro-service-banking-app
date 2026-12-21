@@ -65,7 +65,7 @@ describe('Loan booking interest summary', () => {
   it('shows the selected product repayment strategy even when the generic template has no options', () => {
     component.loansAccount.transactionProcessingStrategyCode = 'creocore-unique';
     component.loansAccountProductTemplate.transactionProcessingStrategyOptions = [
-      { code: 'creocore-unique', name: 'Creocore Unique' }
+      { code: 'creocore-unique', name: 'Creocore Unique' },
     ];
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Creocore Unique');

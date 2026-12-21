@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Dates } from 'app/core/utils/dates';
@@ -10,7 +10,9 @@ import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/conf
 @Component({
   selector: 'mifosx-reschedule-loan-tab',
   templateUrl: './reschedule-loan-tab.component.html',
-  styleUrls: ['./reschedule-loan-tab.component.scss']
+  styleUrls: ['./reschedule-loan-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class RescheduleLoanTabComponent implements OnInit {
   @Input() loanStatus: LoanStatus;
@@ -19,41 +21,47 @@ export class RescheduleLoanTabComponent implements OnInit {
   loanRescheduleDataColumns: string[] = ['id', 'rescheduleFromDate', 'reason', 'status', 'actions'];
   clientId: any;
 
-  constructor(private route: ActivatedRoute,
+  constructor(
+    private route: ActivatedRoute,
     private router: Router,
     private loansServices: LoansService,
     private settingsService: SettingsService,
     private dateUtils: Dates,
-    private dialog: MatDialog) {
+    private dialog: MatDialog,
+  ) {
     this.clientId = this.route.parent.parent.snapshot.paramMap.get('clientId');
     this.route.parent.data.subscribe((data: { loanRescheduleData: any }) => {
       this.loanRescheduleData = data.loanRescheduleData;
     });
   }
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   manageRequest(request: any, command: string): void {
     const approveLoanRescheduleDialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      data: { heading: `${command} Loan Reschedule`, dialogContext: `Are you sure you want ${command} the Loan Reschedule ${request.id}` }
+      data: {
+        heading: `${command} Loan Reschedule`,
+        dialogContext: `Are you sure you want ${command} the Loan Reschedule ${request.id}`,
+      },
     });
     approveLoanRescheduleDialogRef.afterClosed().subscribe((response: { confirm: any }) => {
       if (response.confirm) {
         const locale = this.settingsService.language.code;
         const dateFormat = this.settingsService.dateFormat;
-        const payload = {
+        const payload: { dateFormat: string; locale: string; approvedOnDate?: string; rejectedOnDate?: string } = {
           dateFormat,
-          locale
+          locale,
         };
         if (command === 'Approve') {
           payload['approvedOnDate'] = this.dateUtils.formatDate(this.settingsService.businessDate, dateFormat);
         } else {
           payload['rejectedOnDate'] = this.dateUtils.formatDate(this.settingsService.businessDate, dateFormat);
         }
-        this.loansServices.applyCommandLoanRescheduleRequests(request.id, command.toLowerCase(), payload).subscribe((result: any) => {
-          this.reload();
-        });
+        this.loansServices
+          .applyCommandLoanRescheduleRequests(request.id, command.toLowerCase(), payload)
+          .subscribe((result: any) => {
+            this.reload();
+          });
       }
     });
   }
@@ -63,7 +71,8 @@ export class RescheduleLoanTabComponent implements OnInit {
    */
   private reload() {
     const url: string = this.router.url;
-    this.router.navigateByUrl(`/clients/${this.clientId}/loans-accounts`, { skipLocationChange: true })
+    this.router
+      .navigateByUrl(`/clients/${this.clientId}/loans-accounts`, { skipLocationChange: true })
       .then(() => this.router.navigate([url]));
   }
 }

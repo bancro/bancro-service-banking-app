@@ -1,6 +1,6 @@
 import { ActivatedRoute } from '@angular/router';
 /** Angular Imports */
-import { Component, OnInit, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild, AfterViewInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { UntypedFormControl } from '@angular/forms';
@@ -22,6 +22,8 @@ import { GroupsDataSource } from './groups.datasource';
   selector: 'mifosx-app-groups',
   templateUrl: './groups.component.html',
   styleUrls: ['./groups.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class GroupsComponent implements OnInit, AfterViewInit, OnDestroy {
   private destroyed = new Subject<void>();

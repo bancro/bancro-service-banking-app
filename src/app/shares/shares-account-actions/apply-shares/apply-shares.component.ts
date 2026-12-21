@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -14,10 +14,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-apply-shares',
   templateUrl: './apply-shares.component.html',
-  styleUrls: ['./apply-shares.component.scss']
+  styleUrls: ['./apply-shares.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ApplySharesComponent implements OnInit {
-
   /** Shares account data. */
   sharesAccountData: any;
 
@@ -38,12 +39,14 @@ export class ApplySharesComponent implements OnInit {
    * @param {Router} router Router
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private sharesService: SharesService,
-              private dateUtils: Dates,
-              private route: ActivatedRoute,
-              private router: Router,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private sharesService: SharesService,
+    private dateUtils: Dates,
+    private route: ActivatedRoute,
+    private router: Router,
+    private settingsService: SettingsService,
+  ) {
     this.accountId = this.route.parent.snapshot.params['shareAccountId'];
     this.route.data.subscribe((data: { shareAccountActionData: any }) => {
       this.sharesAccountData = data.shareAccountActionData;
@@ -66,9 +69,9 @@ export class ApplySharesComponent implements OnInit {
    */
   createApplySharesAccountForm() {
     this.applySharesForm = this.formBuilder.group({
-      'requestedDate': ['', Validators.required],
-      'requestedShares': ['', Validators.required],
-      'unitPrice': [{value: '', disabled: true}]
+      requestedDate: ['', Validators.required],
+      requestedShares: ['', Validators.required],
+      unitPrice: [{ value: '', disabled: true }],
     });
   }
 
@@ -88,11 +91,10 @@ export class ApplySharesComponent implements OnInit {
       ...applySharesFormData,
       unitPrice: this.applySharesForm.get('unitPrice').value,
       dateFormat,
-      locale
+      locale,
     };
     this.sharesService.executeSharesAccountCommand(this.accountId, 'applyadditionalshares', data).subscribe(() => {
       this.router.navigate(['../../'], { relativeTo: this.route });
     });
   }
-
 }

@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
@@ -28,10 +28,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-individual-collection-sheet',
   templateUrl: './individual-collection-sheet.component.html',
-  styleUrls: ['./individual-collection-sheet.component.scss']
+  styleUrls: ['./individual-collection-sheet.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class IndividualCollectionSheetComponent implements OnInit {
-
   /** Offices Data */
   officesData: any;
   /** Loan Officer Data */
@@ -53,7 +54,7 @@ export class IndividualCollectionSheetComponent implements OnInit {
   /** checks and stores the local storage values */
   Success: boolean;
   /** Bulk Disbursement Transactions Data */
-  bulkDisbursementTransactionsData = {};
+  bulkDisbursementTransactionsData: { bulkRepaymentTransactions?: any[]; bulkSavingsDueTransactions?: any[] } = {};
   /** Bulk Repayment Transactions Data */
   bulkRepaymentTransactions: any[] = [];
   /** Bulk Savings Due Data */
@@ -64,13 +65,19 @@ export class IndividualCollectionSheetComponent implements OnInit {
   /** Columns to be displayed in loans table. */
   loansDisplayedColumns: string[] = ['loanAccount', 'productName', 'clientName', 'totalDue', 'charges', 'actions'];
   /** Columns to be displayed in savings table. */
-  savingsDisplayedColumns: string[] = ['depositAccount', 'savingsAccountNo', 'productName', 'clientName', 'totalDue', 'actions'];
+  savingsDisplayedColumns: string[] = [
+    'depositAccount',
+    'savingsAccountNo',
+    'productName',
+    'clientName',
+    'totalDue',
+    'actions',
+  ];
 
   /** Data source for loans table. */
   loansDataSource: MatTableDataSource<any>;
   /** Data source for savings table. */
   savingsDataSource: MatTableDataSource<any>;
-
 
   /** Paginator for table. */
   @ViewChild(MatPaginator, { read: true }) paginator: MatPaginator;
@@ -87,13 +94,15 @@ export class IndividualCollectionSheetComponent implements OnInit {
    * @param {Router} router Router for navigation.
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private collectionsService: CollectionsService,
-              private route: ActivatedRoute,
-              private dateUtils: Dates,
-              public dialog: MatDialog,
-              private router: Router,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private collectionsService: CollectionsService,
+    private route: ActivatedRoute,
+    private dateUtils: Dates,
+    public dialog: MatDialog,
+    private router: Router,
+    private settingsService: SettingsService,
+  ) {
     this.route.data.subscribe((data: { officesData: any }) => {
       this.officesData = data.officesData;
     });
@@ -104,7 +113,9 @@ export class IndividualCollectionSheetComponent implements OnInit {
     if (localStorage.getItem('Success')) {
       localStorage.removeItem('Success');
       this.Success = true;
-      setTimeout(() => { this.Success = false; }, 3000);
+      setTimeout(() => {
+        this.Success = false;
+      }, 3000);
     }
     this.createCollectionSheetForm();
     this.buildDependencies();
@@ -115,9 +126,9 @@ export class IndividualCollectionSheetComponent implements OnInit {
    */
   createCollectionSheetForm() {
     this.collectionSheetForm = this.formBuilder.group({
-      'officeId': ['', Validators.required],
-      'transactionDate': [new Date(), Validators.required],
-      'staffId': ['']
+      officeId: ['', Validators.required],
+      transactionDate: [new Date(), Validators.required],
+      staffId: [''],
     });
   }
 
@@ -143,7 +154,7 @@ export class IndividualCollectionSheetComponent implements OnInit {
           const loanData = {
             ...loan,
             clientName: client.clientName,
-            clientId: client.clientId
+            clientId: client.clientId,
           };
           this.loansData.push(loanData);
         });
@@ -153,7 +164,7 @@ export class IndividualCollectionSheetComponent implements OnInit {
           const savingData = {
             ...saving,
             clientName: client.clientName,
-            clientId: client.clientId
+            clientId: client.clientId,
           };
           this.savingsData.push(savingData);
         });
@@ -174,7 +185,7 @@ export class IndividualCollectionSheetComponent implements OnInit {
   /**
    * Gets Loan Total Due Amount
    */
-  getLoanTotalDueAmount (loan: any) {
+  getLoanTotalDueAmount(loan: any) {
     let principalInterestDue = loan.totalDue;
     let chargesDue = loan.chargesDue;
     if (isNaN(principalInterestDue)) {
@@ -195,52 +206,63 @@ export class IndividualCollectionSheetComponent implements OnInit {
         controlName: 'paymentTypeId',
         label: 'Payment Type',
         options: { label: 'name', value: 'id', data: this.collectionSheetData.paymentTypeOptions },
-        required: false
+        required: false,
       }),
       new InputBase({
         controlName: 'accountNumber',
         label: 'Account #',
         type: 'number',
-        required: false
+        required: false,
       }),
       new InputBase({
         controlName: 'checkNumber',
         label: 'Cheque #',
         type: 'number',
-        required: false
+        required: false,
       }),
       new InputBase({
         controlName: 'routingCode',
         label: 'Routing Code',
         type: 'text',
-        required: false
+        required: false,
       }),
       new InputBase({
         controlName: 'receiptNumber',
         label: 'Receipt #',
         type: 'number',
-        required: false
+        required: false,
       }),
       new InputBase({
         controlName: 'bankNumber',
         label: 'Bank #',
         type: 'number',
-        required: false
+        required: false,
       }),
     ];
     const data = {
-      title: `Payment for ${type === 'loans' ? 'Loan' : 'Saving'} Id ${type === 'loans' ? selectedData.loanId : selectedData.savingsId}`,
+      title: `Payment for ${type === 'loans' ? 'Loan' : 'Saving'} Id ${
+        type === 'loans' ? selectedData.loanId : selectedData.savingsId
+      }`,
       layout: { addButtonText: 'Confirm' },
-      formfields: formfields
+      formfields: formfields,
     };
     const showPaymentDetailsDialogRef = this.dialog.open(FormDialogComponent, { data });
     showPaymentDetailsDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         if (type === 'loans') {
           const totalDue = this.getLoanTotalDueAmount(selectedData);
-          const loanTransaction = {
+          const loanTransaction: {
+            loanId: number;
+            transactionAmount: number;
+            paymentTypeId?: number;
+            accountNumber?: string;
+            checkNumber?: string;
+            routingCode?: string;
+            receiptNumber?: string;
+            bankNumber?: string;
+          } = {
             loanId: selectedData.loanId,
-            transactionAmount: totalDue
+            transactionAmount: totalDue,
           };
           if (response.data.value.paymentTypeId !== '') {
             loanTransaction['paymentTypeId'] = response.data.value.paymentTypeId;
@@ -256,10 +278,25 @@ export class IndividualCollectionSheetComponent implements OnInit {
           if (isNaN(dueAmount)) {
             dueAmount = 0;
           }
-          const savingsTransaction = {
+          const savingsTransaction: {
+            savingsId: number;
+            transactionAmount: number;
+            depositAccountType: number;
+            paymentTypeId?: number;
+            accountNumber?: string;
+            checkNumber?: string;
+            routingCode?: string;
+            receiptNumber?: string;
+            bankNumber?: string;
+          } = {
             savingsId: selectedData.savingsId,
             transactionAmount: dueAmount,
-            depositAccountType: selectedData.depositAccountType === 'Saving Deposit' ? 100 : (selectedData.depositAccountType === 'Recurring Deposit' ? 300 : 400)
+            depositAccountType:
+              selectedData.depositAccountType === 'Saving Deposit'
+                ? 100
+                : selectedData.depositAccountType === 'Recurring Deposit'
+                ? 300
+                : 400,
           };
           if (response.data.paymentTypeId !== '') {
             savingsTransaction['paymentTypeId'] = response.data.paymentTypeId;
@@ -287,7 +324,7 @@ export class IndividualCollectionSheetComponent implements OnInit {
       ...this.collectionSheetForm.value,
       transactionDate: this.dateUtils.formatDate(this.collectionSheetForm.value.transactionDate, dateFormat),
       dateFormat,
-      locale
+      locale,
     };
     if (collectionSheet.staffId === '') {
       delete collectionSheet.staffId;
@@ -299,7 +336,9 @@ export class IndividualCollectionSheetComponent implements OnInit {
         this.isCollapsed = true;
       } else {
         this.noData = true;
-        setTimeout(() => { this.noData = false; }, 3000);
+        setTimeout(() => {
+          this.noData = false;
+        }, 3000);
       }
     });
   }
@@ -317,7 +356,7 @@ export class IndividualCollectionSheetComponent implements OnInit {
       locale,
       actualDisbursementDate: this.dateUtils.formatDate(this.collectionSheetForm.value.transactionDate, dateFormat),
       transactionDate: this.dateUtils.formatDate(this.collectionSheetForm.value.transactionDate, dateFormat),
-      bulkDisbursementTransactions: this.bulkDisbursementTransactionsData
+      bulkDisbursementTransactions: this.bulkDisbursementTransactionsData,
     };
     this.collectionsService.executeSaveCollectionSheet(finalSubmitData).subscribe(() => {
       this.reload();
@@ -331,8 +370,6 @@ export class IndividualCollectionSheetComponent implements OnInit {
    */
   reload() {
     const url: string = this.router.url;
-    this.router.navigateByUrl(`/collections`, { skipLocationChange: true })
-      .then(() => this.router.navigate([url]));
+    this.router.navigateByUrl(`/collections`, { skipLocationChange: true }).then(() => this.router.navigate([url]));
   }
-
 }

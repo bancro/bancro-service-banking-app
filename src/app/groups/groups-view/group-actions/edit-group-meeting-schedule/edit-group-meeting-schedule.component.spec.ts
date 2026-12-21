@@ -1,7 +1,7 @@
 import { SharedModule } from 'app/shared/shared.module';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EditGroupMeetingScheduleComponent } from './edit-group-meeting-schedule.component';
 

@@ -22,8 +22,7 @@ export function extract(s: string) {
 
 @Injectable()
 export class I18nService {
-
-  constructor(private translateService: TranslateService) { }
+  constructor(private translateService: TranslateService) {}
 
   public static translate(key: string): string {
     return key;

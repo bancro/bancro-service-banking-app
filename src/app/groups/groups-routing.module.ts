@@ -49,14 +49,14 @@ const routes: Routes = [
           component: CreateGroupComponent,
           data: { title: extract('Create Group'), breadcrumb: 'Create', routeParamBreadcrumb: false },
           resolve: {
-            offices: OfficesResolver
-          }
+            offices: OfficesResolver,
+          },
         },
         {
           path: ':groupId',
           data: { title: extract('View Group'), routeParamBreadcrumb: 'groupId' },
           resolve: {
-            groupViewData: GroupViewResolver
+            groupViewData: GroupViewResolver,
           },
           children: [
             {
@@ -64,13 +64,13 @@ const routes: Routes = [
               component: GroupsViewComponent,
               resolve: {
                 groupViewData: GroupViewResolver,
-                groupDatatables: GroupDatatablesResolver
+                groupDatatables: GroupDatatablesResolver,
               },
               children: [
                 {
                   path: '',
                   redirectTo: 'general',
-                  pathMatch: 'full'
+                  pathMatch: 'full',
                 },
                 {
                   path: 'general',
@@ -80,21 +80,21 @@ const routes: Routes = [
                     groupAccountsData: GroupAccountsResolver,
                     groupSummary: GroupSummaryResolver,
                     gsimData: GSIMAccountsResolver,
-                    glimData: GLIMAccountsResolver
-                  }
+                    glimData: GLIMAccountsResolver,
+                  },
                 },
                 {
                   path: 'notes',
                   component: NotesTabComponent,
                   data: { title: extract('Notes'), breadcrumb: 'Notes', routeParamBreadcrumb: false },
                   resolve: {
-                    groupNotes: GroupNotesResolver
-                  }
+                    groupNotes: GroupNotesResolver,
+                  },
                 },
                 {
                   path: 'committee',
                   component: CommitteeTabComponent,
-                  data: { title: extract('Committee'), breadcrumb: 'Committee', routeParamBreadcrumb: false }
+                  data: { title: extract('Committee'), breadcrumb: 'Committee', routeParamBreadcrumb: false },
                 },
                 {
                   path: 'datatables',
@@ -104,12 +104,12 @@ const routes: Routes = [
                       component: DatatableTabsComponent,
                       data: { title: extract('View Data Table'), routeParamBreadcrumb: 'datatableName' },
                       resolve: {
-                        groupDatatable: GroupDatatableResolver
-                      }
-                    }
-                  ]
-                }
-              ]
+                        groupDatatable: GroupDatatableResolver,
+                      },
+                    },
+                  ],
+                },
+              ],
             },
             {
               path: 'edit',
@@ -117,47 +117,48 @@ const routes: Routes = [
               data: { title: extract('Edit Group'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
               resolve: {
                 groupAndTemplateData: GroupDataAndTemplateResolver,
-                groupViewData: GroupViewResolver
-              }
+                groupViewData: GroupViewResolver,
+              },
             },
             {
               path: 'committee',
               children: [
                 {
                   path: '',
-                  redirectTo: '../committee', pathMatch: 'prefix'
+                  redirectTo: '../committee',
+                  pathMatch: 'prefix',
                 },
                 {
                   path: 'add-role',
                   data: { title: extract('Add Role'), breadcrumb: 'Add Role', routeParamBreadcrumb: false },
                   component: AddRoleComponent,
                   resolve: {
-                    groupAndTemplateData: GroupDataAndTemplateResolver
-                  }
+                    groupAndTemplateData: GroupDataAndTemplateResolver,
+                  },
                 },
-              ]
+              ],
             },
             {
               path: 'actions/:action',
               data: { title: extract('Group Actions'), breadcrumb: 'action', routeParamBreadcrumb: 'action' },
               component: GroupActionsComponent,
               resolve: {
-                groupActionData: GroupActionsResolver
-              }
+                groupActionData: GroupActionsResolver,
+              },
             },
             {
               path: 'loans-accounts',
-              loadChildren: () => import('../loans/loans.module').then(m => m.LoansModule)
+              loadChildren: () => import('../loans/loans.module').then((m) => m.LoansModule),
             },
             {
               path: 'savings-accounts',
-              loadChildren: () => import('../savings/savings.module').then(m => m.SavingsModule)
-            }
-          ]
-        }
-      ]
-    }
-  ])
+              loadChildren: () => import('../savings/savings.module').then((m) => m.SavingsModule),
+            },
+          ],
+        },
+      ],
+    },
+  ]),
 ];
 
 /**
@@ -168,15 +169,17 @@ const routes: Routes = [
 @NgModule({
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
-  providers: [GroupViewResolver,
-              GroupAccountsResolver,
-              GroupSummaryResolver,
-              GroupNotesResolver,
-              GroupDatatablesResolver,
-              GroupDatatableResolver,
-              GroupDataAndTemplateResolver,
-              GroupActionsResolver,
-              GSIMAccountsResolver,
-              GLIMAccountsResolver]
+  providers: [
+    GroupViewResolver,
+    GroupAccountsResolver,
+    GroupSummaryResolver,
+    GroupNotesResolver,
+    GroupDatatablesResolver,
+    GroupDatatableResolver,
+    GroupDataAndTemplateResolver,
+    GroupActionsResolver,
+    GSIMAccountsResolver,
+    GLIMAccountsResolver,
+  ],
 })
-export class GroupsRoutingModule { }
+export class GroupsRoutingModule {}

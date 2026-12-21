@@ -1,10 +1,16 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { timeout } from 'rxjs/operators';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SystemService } from 'app/system/system.service';
 import { readSmtpConfiguration, SmtpConfiguration } from './smtp-configuration';
-@Component({ selector: 'mifosx-email', templateUrl: './email.component.html', styleUrls: ['./email.component.scss'] })
+@Component({
+  selector: 'mifosx-email',
+  templateUrl: './email.component.html',
+  styleUrls: ['./email.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
+})
 export class EmailComponent implements OnInit, OnDestroy {
   configuration: SmtpConfiguration;
   loading = true;

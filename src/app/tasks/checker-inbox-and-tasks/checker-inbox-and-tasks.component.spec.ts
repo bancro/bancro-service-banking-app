@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DirectivesModule } from 'app/directives/directives.module';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';

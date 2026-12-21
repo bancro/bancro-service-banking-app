@@ -5,7 +5,7 @@ import { ProgressBarService } from './progress-bar.service';
 describe('ProgressBarService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [ProgressBarService]
+      providers: [ProgressBarService],
     });
   });
 

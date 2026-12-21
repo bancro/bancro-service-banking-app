@@ -1,12 +1,14 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'mifosx-client-svg',
   templateUrl: './client.component.svg',
-  styleUrls: ['./client.component.css']
+  styleUrls: ['./client.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ClientSvgComponent {
-   fillColor = '#454745';
+  fillColor = '#454745';
 
   changeColor() {
     const r = Math.floor(Math.random() * 256);

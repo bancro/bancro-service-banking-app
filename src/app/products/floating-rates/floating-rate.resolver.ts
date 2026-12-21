@@ -1,6 +1,6 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,8 +12,7 @@ import { ProductsService } from '../products.service';
  * Floating Rate data resolver.
  */
 @Injectable()
-export class FloatingRateResolver implements Resolve<Object> {
-
+export class FloatingRateResolver {
   /**
    * @param {ProductsService} productsService Products service.
    */
@@ -27,5 +26,4 @@ export class FloatingRateResolver implements Resolve<Object> {
     const floatingRateId = route.paramMap.get('id');
     return this.productsService.getFloatingRate(floatingRateId);
   }
-
 }

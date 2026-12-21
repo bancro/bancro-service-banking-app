@@ -1,6 +1,5 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,8 +11,7 @@ import { ProductsService } from '../products.service';
  * Saving products data resolver.
  */
 @Injectable()
-export class SavingProductsResolver implements Resolve<Object> {
-
+export class SavingProductsResolver {
   /**
    *
    * @param {ProductsService} productsService Products service.
@@ -27,5 +25,4 @@ export class SavingProductsResolver implements Resolve<Object> {
   resolve(): Observable<any> {
     return this.productsService.getSavingProducts();
   }
-
 }

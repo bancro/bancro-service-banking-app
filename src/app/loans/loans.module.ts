@@ -154,8 +154,8 @@ import { ExternalAssetTransferComponent } from './loans-view/external-asset-owne
     ChargeOffComponent,
     AssetTransferLoanComponent,
     ExternalAssetOwnerTabComponent,
-    ExternalAssetTransferComponent
+    ExternalAssetTransferComponent,
   ],
-  providers: [ ],
+  providers: [],
 })
 export class LoansModule {}

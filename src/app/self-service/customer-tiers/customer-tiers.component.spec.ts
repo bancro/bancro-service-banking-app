@@ -15,8 +15,8 @@ describe('Customer tier reviews', () => {
       of(
         url.includes('nigeria-tier-policies')
           ? { pageItems: [{ id: 'policy', state: 'APPROVED' }] }
-          : { revision: 0, enforcementEnabled: false, reviews: [] }
-      )
+          : { revision: 0, enforcementEnabled: false, reviews: [] },
+      ),
     );
     auth = { getCredentials: () => ({ userId: 2, permissions: ['ALL_FUNCTIONS'] }) };
     c = new CustomerTiersComponent(http, auth);
@@ -51,7 +51,7 @@ describe('Customer tier reviews', () => {
       baseRevision: 0,
       bvnEvidenceReference: 'BANK-REVIEW-01',
       ninEvidenceReference: '',
-      reason: 'Verified evidence'
+      reason: 'Verified evidence',
     });
   });
   it('does not duplicate an undecided review', () => {
@@ -96,7 +96,7 @@ describe('Customer tier reviews', () => {
   it('ignores stale customer responses', () => {
     const first = new Subject<any>();
     http.get.and.callFake((url: string) =>
-      url.endsWith('/17') ? first : of(url.includes('policies') ? { pageItems: [] } : { revision: 9, reviews: [] })
+      url.endsWith('/17') ? first : of(url.includes('policies') ? { pageItems: [] } : { revision: 9, reviews: [] }),
     );
     c.select({ id: 17 });
     c.select({ id: 18 });
@@ -111,9 +111,9 @@ describe('Customer tier reviews', () => {
       declarations: [CustomerTiersComponent],
       providers: [
         { provide: HttpClient, useValue: http },
-        { provide: AuthenticationService, useValue: auth }
+        { provide: AuthenticationService, useValue: auth },
       ],
-      schemas: [NO_ERRORS_SCHEMA]
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
     const view = TestBed.createComponent(CustomerTiersComponent);
     view.componentInstance.select({ id: 17, displayName: 'Synthetic customer' });
@@ -128,9 +128,9 @@ describe('Customer tier reviews', () => {
       declarations: [CustomerTiersComponent],
       providers: [
         { provide: HttpClient, useValue: http },
-        { provide: AuthenticationService, useValue: auth }
+        { provide: AuthenticationService, useValue: auth },
       ],
-      schemas: [NO_ERRORS_SCHEMA]
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
     const view = TestBed.createComponent(CustomerTiersComponent);
     view.componentInstance.select({ id: 17, displayName: 'Synthetic customer' });
@@ -139,8 +139,8 @@ describe('Customer tier reviews', () => {
       enforcementEnabled: true,
       reviews: [],
       balanceExceptions: [
-        { accountNumber: 'LOCAL-17', balance: 301250.5, ceiling: 300000, excess: 1250.5, freshCreditsBlocked: true }
-      ]
+        { accountNumber: 'LOCAL-17', balance: 301250.5, ceiling: 300000, excess: 1250.5, freshCreditsBlocked: true },
+      ],
     };
     view.detectChanges();
     const text = view.nativeElement.textContent;

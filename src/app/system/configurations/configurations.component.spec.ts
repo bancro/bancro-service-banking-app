@@ -13,9 +13,8 @@ describe('ConfigurationsComponent', () => {
       imports: [SharedModule],
       errorOnUnknownElements: true,
       errorOnUnknownProperties: true,
-      declarations: [ConfigurationsComponent, GlobalConfigurationsTabComponent]
-    })
-    .compileComponents();
+      declarations: [ConfigurationsComponent, GlobalConfigurationsTabComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {

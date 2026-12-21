@@ -1,6 +1,6 @@
 <div class="container  bc-transaction-action">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
     <header class="bc-action-heading"><span class="bc-action-icon"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon></span><div><p class="eyebrow">LOANS / ACCOUNT ACTIONS</p><h2>Withdrawn by client</h2><p>Review the details before confirming. Required fields are marked with an asterisk.</p></div></header>
 
 
@@ -10,34 +10,34 @@
 
         <div fxLayout="column">
 
-           <mat-form-field appearance="outline"  (click)="withdrawnOnDatePicker.open()">
+          <mat-form-field appearance="outline"  (click)="withdrawnOnDatePicker.open()">
             <mat-label>Withdrawn On</mat-label>
             <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="withdrawnOnDatePicker" required
               formControlName="withdrawnOnDate">
-            <mat-datepicker-toggle matSuffix [for]="withdrawnOnDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #withdrawnOnDatePicker></mat-datepicker>
-            <mat-error *ngIf="withdrawnByClientLoanForm.controls.withdrawnOnDate.hasError('required')">
-              Withdrawn On Date <strong>is required</strong>
-            </mat-error>
-          </mat-form-field>
+              <mat-datepicker-toggle matSuffix [for]="withdrawnOnDatePicker"></mat-datepicker-toggle>
+              <mat-datepicker #withdrawnOnDatePicker></mat-datepicker>
+              @if (withdrawnByClientLoanForm.controls.withdrawnOnDate.hasError('required')) {<mat-error>
+                  Withdrawn On Date <strong>is required</strong>
+                </mat-error>}
+            </mat-form-field>
 
-           <mat-form-field appearance="outline" >
-            <mat-label>Note</mat-label>
-            <textarea matInput formControlName="note" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
-          </mat-form-field>
+            <mat-form-field appearance="outline" >
+              <mat-label>Note</mat-label>
+              <textarea matInput formControlName="note" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
+            </mat-form-field>
 
-        </div>
+          </div>
 
-        <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-          <button type="button" mat-flat-button [routerLink]="['../../../general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-          <button mat-flat-button color="primary" [disabled]="!withdrawnByClientLoanForm.valid"
-            *mifosxHasPermission="'WITHDRAW_LOAN'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
-        </mat-card-actions>
+          <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
+            <button type="button" mat-flat-button [routerLink]="['../../../general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+            <button mat-flat-button color="primary" [disabled]="!withdrawnByClientLoanForm.valid"
+              *mifosxHasPermission="'WITHDRAW_LOAN'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
+            </mat-card-actions>
 
-      </mat-card-content>
+          </mat-card-content>
 
-    </form>
+        </form>
 
-  </mat-card>
+      </mat-card>
 
-</div>
+    </div>

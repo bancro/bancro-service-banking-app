@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { UntypedFormControl } from '@angular/forms';
 import { TooltipPosition } from '@angular/material/tooltip';
@@ -8,10 +8,11 @@ import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.co
 @Component({
   selector: 'mifosx-share-product-charges-step',
   templateUrl: './share-product-charges-step.component.html',
-  styleUrls: ['./share-product-charges-step.component.scss']
+  styleUrls: ['./share-product-charges-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ShareProductChargesStepComponent implements OnInit {
-
   @Input() shareProductsTemplate: any;
   @Input() currencyCode: UntypedFormControl;
 
@@ -22,8 +23,7 @@ export class ShareProductChargesStepComponent implements OnInit {
 
   pristine = true;
 
-  constructor(public dialog: MatDialog) {
-  }
+  constructor(public dialog: MatDialog) {}
 
   ngOnInit() {
     this.chargeData = this.shareProductsTemplate.chargeOptions;
@@ -31,7 +31,7 @@ export class ShareProductChargesStepComponent implements OnInit {
     this.chargesDataSource = this.shareProductsTemplate.charges || [];
     this.pristine = true;
 
-    this.currencyCode.valueChanges.subscribe(() => this.chargesDataSource = []);
+    this.currencyCode.valueChanges.subscribe(() => (this.chargesDataSource = []));
   }
 
   addCharge(charge: any) {
@@ -42,7 +42,7 @@ export class ShareProductChargesStepComponent implements OnInit {
 
   deleteCharge(charge: any) {
     const deleteChargeDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `charge ${charge.name}` }
+      data: { deleteContext: `charge ${charge.name}` },
     });
     deleteChargeDialogRef.afterClosed().subscribe((response: any) => {
       if (response.delete) {
@@ -55,8 +55,7 @@ export class ShareProductChargesStepComponent implements OnInit {
 
   get shareProductCharges() {
     return {
-      chargesSelected: this.chargesDataSource
+      chargesSelected: this.chargesDataSource,
     };
   }
-
 }

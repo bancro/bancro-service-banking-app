@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ApproveShareDialogComponent } from './approve-share-dialog.component';
 
@@ -8,9 +8,8 @@ describe('ApproveShareDialogComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ApproveShareDialogComponent ]
-    })
-    .compileComponents();
+      declarations: [ApproveShareDialogComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

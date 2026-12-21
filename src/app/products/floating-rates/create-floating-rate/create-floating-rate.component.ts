@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { UntypedFormBuilder, UntypedFormGroup, Validators, FormArray } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
@@ -23,10 +23,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-create-floating-rate',
   templateUrl: './create-floating-rate.component.html',
-  styleUrls: ['./create-floating-rate.component.scss']
+  styleUrls: ['./create-floating-rate.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreateFloatingRateComponent implements OnInit {
-
   /** Floating Rate Period Data. */
   floatingRatePeriodsData: any[] = [];
   /** Minimum floating rate period date allowed. */
@@ -54,13 +55,15 @@ export class CreateFloatingRateComponent implements OnInit {
    * @param {MatDialog} dialog Dialog reference.
    * @param {SettingsService} settingsService Settings Service.
    */
-  constructor(private router: Router,
-              private formBuilder: UntypedFormBuilder,
-              private productsService: ProductsService,
-              private route: ActivatedRoute,
-              private dateUtils: Dates,
-              private dialog: MatDialog,
-              private settingsService: SettingsService) { }
+  constructor(
+    private router: Router,
+    private formBuilder: UntypedFormBuilder,
+    private productsService: ProductsService,
+    private route: ActivatedRoute,
+    private dateUtils: Dates,
+    private dialog: MatDialog,
+    private settingsService: SettingsService,
+  ) {}
 
   /**
    * Sets the floating rate periods table.
@@ -75,9 +78,9 @@ export class CreateFloatingRateComponent implements OnInit {
    */
   createFloatingRateForm() {
     this.floatingRateForm = this.formBuilder.group({
-      'name': ['', Validators.required],
-      'isBaseLendingRate': [false],
-      'isActive': [false]
+      name: ['', Validators.required],
+      isBaseLendingRate: [false],
+      isActive: [false],
     });
   }
 
@@ -96,9 +99,9 @@ export class CreateFloatingRateComponent implements OnInit {
    */
   createFloatingRatePeriodsForm(): UntypedFormGroup {
     return this.formBuilder.group({
-      'fromDate': ['', Validators.required],
-      'interestRate': ['', Validators.required],
-      'isDifferentialToBaseLendingRate': [false]
+      fromDate: ['', Validators.required],
+      interestRate: ['', Validators.required],
+      isDifferentialToBaseLendingRate: [false],
     });
   }
 
@@ -108,8 +111,8 @@ export class CreateFloatingRateComponent implements OnInit {
   addFloatingRatePeriod() {
     const floatingRatePeriodDialogRef = this.dialog.open(FloatingRatePeriodDialogComponent, {
       data: {
-        fromDate: this.settingsService.businessDate
-      }
+        fromDate: this.settingsService.businessDate,
+      },
     });
     floatingRatePeriodDialogRef.afterClosed().subscribe((response: any) => {
       if (response) {
@@ -118,7 +121,7 @@ export class CreateFloatingRateComponent implements OnInit {
           interestRate: response.interestRate,
           isDifferentialToBaseLendingRate: response.isDifferentialToBaseLendingRate,
           locale: this.settingsService.language.code,
-          dateFormat: this.dateFormat
+          dateFormat: this.dateFormat,
         });
         this.dataSource.connect().next(this.floatingRatePeriodsData);
       }
@@ -135,8 +138,8 @@ export class CreateFloatingRateComponent implements OnInit {
         fromDate: ratePeriod.fromDate,
         interestRate: ratePeriod.interestRate,
         isDifferentialToBaseLendingRate: ratePeriod.isDifferentialToBaseLendingRate,
-        isNew: true
-      }
+        isNew: true,
+      },
     });
     editFloatingRatePeriodDialogRef.afterClosed().subscribe((response: any) => {
       if (response) {
@@ -145,7 +148,7 @@ export class CreateFloatingRateComponent implements OnInit {
           interestRate: response.interestRate,
           isDifferentialToBaseLendingRate: response.isDifferentialToBaseLendingRate,
           locale: this.settingsService.language.code,
-          dateFormat: this.dateFormat
+          dateFormat: this.dateFormat,
         };
         this.dataSource.connect().next(this.floatingRatePeriodsData);
       }
@@ -158,7 +161,7 @@ export class CreateFloatingRateComponent implements OnInit {
    */
   deleteFloatingRatePeriod(ratePeriod: any) {
     const deleteFloatingRatePeriodRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `floating rate period with from date as ${ratePeriod.fromDate}` }
+      data: { deleteContext: `floating rate period with from date as ${ratePeriod.fromDate}` },
     });
     deleteFloatingRatePeriodRef.afterClosed().subscribe((response: any) => {
       if (response.delete) {
@@ -174,10 +177,8 @@ export class CreateFloatingRateComponent implements OnInit {
    */
   submit() {
     this.floatingRateForm.value.ratePeriods = this.floatingRatePeriodsData;
-    this.productsService.createFloatingRate(this.floatingRateForm.value)
-      .subscribe((response: any) => {
-        this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
-      });
+    this.productsService.createFloatingRate(this.floatingRateForm.value).subscribe((response: any) => {
+      this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
+    });
   }
-
 }

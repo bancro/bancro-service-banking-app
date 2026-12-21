@@ -15,20 +15,31 @@ describe('Native Bancro overview', () => {
       imports: [HomeModule],
       providers: [
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
-        { provide: ActivatedRoute, deps: [Router], useFactory: (router: Router) => ({
-          snapshot: router.routerState.snapshot.root,
-          data: of({ offices: [{ id: 1, name: 'Head Office' }] })
-        }) },
-        { provide: HomeService, useValue: {
-          getTotalClients: () => of({ totalElements: 350 }),
-          getCollectedAmount: unavailable, getDisbursedAmount: unavailable,
-          getClientTrendsByDay: unavailable, getLoanTrendsByDay: unavailable,
-          getClientTrendsByWeek: unavailable, getLoanTrendsByWeek: unavailable,
-          getClientTrendsByMonth: unavailable, getLoanTrendsByMonth: unavailable
-        } }
+        {
+          provide: ActivatedRoute,
+          deps: [Router],
+          useFactory: (router: Router) => ({
+            snapshot: router.routerState.snapshot.root,
+            data: of({ offices: [{ id: 1, name: 'Head Office' }] }),
+          }),
+        },
+        {
+          provide: HomeService,
+          useValue: {
+            getTotalClients: () => of({ totalElements: 350 }),
+            getCollectedAmount: unavailable,
+            getDisbursedAmount: unavailable,
+            getClientTrendsByDay: unavailable,
+            getLoanTrendsByDay: unavailable,
+            getClientTrendsByWeek: unavailable,
+            getLoanTrendsByWeek: unavailable,
+            getClientTrendsByMonth: unavailable,
+            getLoanTrendsByMonth: unavailable,
+          },
+        },
       ],
       errorOnUnknownElements: true,
-      errorOnUnknownProperties: true
+      errorOnUnknownProperties: true,
     }).compileComponents();
   }));
 
@@ -43,7 +54,9 @@ describe('Native Bancro overview', () => {
     expect(page.querySelector('.metric-blue').textContent).toContain('350');
     expect(page.querySelector('mat-card, mat-form-field, mat-select, mat-button-toggle-group')).toBeNull();
     expect(page.querySelectorAll('select.bc-select').length).toBe(3);
-    page.querySelectorAll('button').forEach(button => expect(button.querySelector('mifosx-bancro-icon svg use, .bc-spinner')).toBeTruthy());
+    page
+      .querySelectorAll('button')
+      .forEach((button) => expect(button.querySelector('mifosx-bancro-icon svg use, .bc-spinner')).toBeTruthy());
   });
 
   it('shows unavailable states instead of blank charts or fabricated zero amounts', () => {

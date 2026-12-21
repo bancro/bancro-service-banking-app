@@ -1,6 +1,6 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
 /** Angular Imports */
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 
@@ -21,6 +21,8 @@ import { Dates } from 'app/core/utils/dates';
   selector: 'mifosx-edit-teller',
   templateUrl: './edit-teller.component.html',
   styleUrls: ['./edit-teller.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EditTellerComponent implements OnInit, OnDestroy {
   saving = false;

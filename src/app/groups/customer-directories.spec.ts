@@ -104,7 +104,10 @@ describe('Groups and Centers directory regressions', () => {
     expect(c.centerForm.value.submittedOnDate).toBe(day);
     request.next({ resourceId: 123 });
     expect(alerts.alert).toHaveBeenCalled();
-    expect(router.navigate).toHaveBeenCalledWith(['/centers'], { queryParams: { name: 'Synthetic pending center' }, state: { createdRecordName: 'Synthetic pending center' } });
+    expect(router.navigate).toHaveBeenCalledWith(['/centers'], {
+      queryParams: { name: 'Synthetic pending center' },
+      state: { createdRecordName: 'Synthetic pending center' },
+    });
   });
   it('does not report queued approval as creation even when a resource ID is returned', () => {
     const { c, request, router, alerts } = centerFixture();

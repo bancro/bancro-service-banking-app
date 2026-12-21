@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, TemplateRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, TemplateRef, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Subject, Subscription } from 'rxjs';
@@ -15,6 +15,8 @@ interface EventSetting {
   selector: 'mifosx-manage-external-events',
   templateUrl: './manage-external-events.component.html',
   styleUrls: ['./manage-external-events.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ManageExternalEventsComponent implements OnInit, OnDestroy {
   rows: EventSetting[] = [];

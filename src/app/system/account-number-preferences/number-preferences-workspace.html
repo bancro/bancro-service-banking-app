@@ -1,4 +1,5 @@
-<section class="bc-page" *ngIf="form">
+@if (form) {
+<section class="bc-page">
   <header class="bc-page-header">
     <div>
       <p class="eyebrow">ADMINISTRATION / ACCOUNT NUMBERS</p>
@@ -6,34 +7,29 @@
       <p>Choose how new customer and account numbers are prefixed.</p>
     </div>
     <div class="number-actions">
-      <button
-        *ngIf="mode !== 'list'"
-        class="bc-button bc-button-secondary"
-        (click)="cancel()"
-        [disabled]="pending || confirming"
-      >
+      @if (mode !== 'list') {
+      <button class="bc-button bc-button-secondary" (click)="cancel()" [disabled]="pending || confirming">
         <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>All preferences
       </button>
-      <button
-        *ngIf="mode === 'list' || mode === 'view'"
-        class="bc-button bc-button-secondary"
-        (click)="refresh()"
-        [disabled]="loading || pending || confirming"
-      >
+      } @if (mode === 'list' || mode === 'view') {
+      <button class="bc-button bc-button-secondary" (click)="refresh()" [disabled]="loading || pending || confirming">
         <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
       </button>
-      <a
-        *ngIf="mode === 'list' && has('CREATE_ACCOUNTNUMBERFORMAT')"
-        class="bc-button bc-button-primary"
-        routerLink="create"
+      } @if (mode === 'list' && has('CREATE_ACCOUNTNUMBERFORMAT')) {
+      <a class="bc-button bc-button-primary" routerLink="create"
         ><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Create preference</a
       >
+      }
     </div>
   </header>
-  <p *ngIf="error" class="bc-alert" role="alert">{{ error }}</p>
-  <p *ngIf="notice" class="number-notice" role="status">{{ notice }}</p>
-  <p *ngIf="loading" class="number-notice" role="status">Loading preferences…</p>
-  <section class="bc-panel" *ngIf="mode === 'list'">
+  @if (error) {
+  <p class="bc-alert" role="alert">{{ error }}</p>
+  } @if (notice) {
+  <p class="number-notice" role="status">{{ notice }}</p>
+  } @if (loading) {
+  <p class="number-notice" role="status">Loading preferences…</p>
+  } @if (mode === 'list') {
+  <section class="bc-panel">
     <header class="bc-panel-heading">
       <div>
         <h2>Number preferences</h2>
@@ -60,22 +56,25 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of visibleRows">
-            <td><strong>{{ label(row.accountType?.value) }}</strong></td>
+          @for (row of visibleRows; track row) {
+          <tr>
+            <td><strong>{{ label($safeNavigationMigration(row.accountType?.value)) }}</strong></td>
             <td>{{ row.prefixType ? label(row.prefixType.value) : 'No prefix' }}</td>
             <td>{{ row.prefixCharacter || '—' }}</td>
             <td>
               <a
                 class="bc-button bc-button-secondary"
                 [routerLink]="[row.id]"
-                [attr.aria-label]="'View ' + label(row.accountType?.value) + ' preference'"
+                [attr.aria-label]="'View ' + label($safeNavigationMigration(row.accountType?.value)) + ' preference'"
                 ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>View</a
               >
             </td>
           </tr>
-          <tr *ngIf="!filtered.length">
+          } @if (!filtered.length) {
+          <tr>
             <td colspan="4">No preferences match your search.</td>
           </tr>
+          }
         </tbody>
       </table>
     </div>
@@ -108,29 +107,29 @@
       </div>
     </footer>
   </section>
-  <section class="bc-panel" *ngIf="mode === 'view' && record">
+  } @if (mode === 'view' && record) {
+  <section class="bc-panel">
     <header class="bc-panel-heading">
       <div>
-        <h2>{{ label(record.accountType?.value) }} numbering</h2>
+        <h2>{{ label($safeNavigationMigration(record.accountType?.value)) }} numbering</h2>
         <p>Saved format for new numbers.</p>
       </div>
       <div class="number-actions">
-        <a *ngIf="has('UPDATE_ACCOUNTNUMBERFORMAT')" class="bc-button bc-button-primary" [routerLink]="['edit']"
+        @if (has('UPDATE_ACCOUNTNUMBERFORMAT')) {
+        <a class="bc-button bc-button-primary" [routerLink]="['edit']"
           ><mifosx-bancro-icon icon="pen"></mifosx-bancro-icon>Edit</a
-        ><button
-          *ngIf="has('DELETE_ACCOUNTNUMBERFORMAT')"
-          class="bc-button bc-button-secondary"
-          (click)="delete(confirmation)"
-          [disabled]="locked"
         >
+        }@if (has('DELETE_ACCOUNTNUMBERFORMAT')) {
+        <button class="bc-button bc-button-secondary" (click)="delete(confirmation)" [disabled]="locked">
           <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Delete
         </button>
+        }
       </div>
     </header>
     <dl class="number-details">
       <div>
         <dt>Account type</dt>
-        <dd>{{ label(record.accountType?.value) }}</dd>
+        <dd>{{ label($safeNavigationMigration(record.accountType?.value)) }}</dd>
       </div>
       <div>
         <dt>Prefix field</dt>
@@ -142,36 +141,45 @@
       </div>
     </dl>
   </section>
-  <section class="bc-panel" *ngIf="mode === 'create' || mode === 'edit'">
+  } @if (mode === 'create' || mode === 'edit') {
+  <section class="bc-panel">
     <header class="bc-panel-heading">
       <div>
         <h2>Number format</h2>
         <p>Account type stays fixed after creation. Existing account numbers are not renamed.</p>
       </div>
     </header>
-    <p *ngIf="!canSave" class="bc-alert">You do not have permission to save this preference.</p>
+    @if (!canSave) {
+    <p class="bc-alert">You do not have permission to save this preference.</p>
+    }
     <form [formGroup]="form" (ngSubmit)="submit()">
       <fieldset class="number-fields" [disabled]="locked || !canSave">
-        <label class="bc-field" *ngIf="mode === 'create'"
+        @if (mode === 'create') {
+        <label class="bc-field"
           ><span>Account type *</span
           ><select class="bc-input" formControlName="accountType">
             <option [ngValue]="null">Choose an account type</option>
-            <option *ngFor="let type of template.accountTypeOptions" [ngValue]="type.id">
-              {{ label(type.value) }}
-            </option>
+            @for (type of template.accountTypeOptions; track type) {
+            <option [ngValue]="type.id">{{ label(type.value) }}</option>
+            }
           </select></label
         >
-        <div class="bc-field" *ngIf="mode === 'edit'">
-          <span>Account type</span><strong>{{ label(record?.accountType?.value) }}</strong>
+        } @if (mode === 'edit') {
+        <div class="bc-field">
+          <span>Account type</span><strong>{{ label($safeNavigationMigration(record?.accountType?.value)) }}</strong>
         </div>
+        }
         <label class="bc-field"
           ><span>Prefix field</span
           ><select class="bc-input" formControlName="prefixType">
             <option [ngValue]="null">No prefix</option>
-            <option *ngFor="let prefix of prefixes" [ngValue]="prefix.id">{{ label(prefix.value) }}</option></select
+            @for (prefix of prefixes; track prefix) {
+            <option [ngValue]="prefix.id">{{ label(prefix.value) }}</option>
+            }</select
           ><small>Only prefix fields supported by this account type are shown.</small></label
         >
-        <label class="bc-field" *ngIf="custom"
+        @if (custom) {
+        <label class="bc-field"
           ><span>Custom prefix *</span
           ><input
             class="bc-input"
@@ -180,6 +188,7 @@
             placeholder="For example, CL"
           /><small>Up to 50 characters.</small></label
         >
+        }
       </fieldset>
       <footer class="number-footer number-form-footer">
         <button type="button" class="bc-button bc-button-secondary" (click)="cancel()" [disabled]="pending">
@@ -194,14 +203,17 @@
       </footer>
     </form>
   </section>
-  <p *ngIf="mode === 'view' && !record" class="bc-alert">This preference is unavailable.</p>
+  } @if (mode === 'view' && !record) {
+  <p class="bc-alert">This preference is unavailable.</p>
+  }
 </section>
+}
 <ng-template #confirmation
   ><div class="number-dialog">
     <h2>Delete number preference</h2>
     <p>
-      Remove the saved format for <strong>{{ label(record?.accountType?.value) }}</strong>? Existing account numbers are
-      unchanged.
+      Remove the saved format for <strong>{{ label($safeNavigationMigration(record?.accountType?.value)) }}</strong>?
+      Existing account numbers are unchanged.
     </p>
     <footer class="number-footer number-form-footer">
       <button class="bc-button bc-button-secondary" (click)="closeDelete(false)">

@@ -11,10 +11,10 @@ describe('Dashboard inline error handling', () => {
     const failure = new HttpErrorResponse({ status: 404, error: { message: 'Missing report metadata' } });
     const handler = { handle: () => throwError(failure) } as HttpHandler;
     const request = new HttpRequest('GET', '/runreports/ClientTrendsByDay', {
-      context: new HttpContext().set(BANCRO_INLINE_ERRORS, true)
+      context: new HttpContext().set(BANCRO_INLINE_ERRORS, true),
     });
     let received: any;
-    interceptor.intercept(request, handler).subscribe({ error: e => received = e });
+    interceptor.intercept(request, handler).subscribe({ error: (e) => (received = e) });
     expect(received).toBe(failure);
     expect(alert).not.toHaveBeenCalled();
   });
@@ -24,7 +24,7 @@ describe('Dashboard inline error handling', () => {
     const interceptor = new ErrorHandlerInterceptor({ alert } as unknown as AlertService);
     const handler = { handle: () => throwError(new HttpErrorResponse({ status: 401, error: {} })) } as HttpHandler;
     const request = new HttpRequest('GET', '/runreports/ClientTrendsByDay', {
-      context: new HttpContext().set(BANCRO_INLINE_ERRORS, true)
+      context: new HttpContext().set(BANCRO_INLINE_ERRORS, true),
     });
     interceptor.intercept(request, handler).subscribe({ error: () => {} });
     expect(alert).toHaveBeenCalledWith(jasmine.objectContaining({ type: 'Authentication Error' }));

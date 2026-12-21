@@ -4,7 +4,7 @@
     <div class="mat-typography">
       <mat-card-title>
         <h2>
-          {{ groupData.name }} 
+          {{ groupData.name }}
           <span [className]="groupData.status.code | statusLookup">
             <mifosx-bancro-icon matTooltip="{{ groupData.status.value }}" matTooltipPosition="right" icon="circle" size="lg"></mifosx-bancro-icon>
           </span>
@@ -16,72 +16,88 @@
         </p>
       </mat-card-subtitle>
     </div>
-  </mat-card-title-group>      
+  </mat-card-title-group>
 </mat-card-header>
 
 <mat-card-content>
-    <mat-tab-group>
-      <mat-tab><ng-template mat-tab-label><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>Details</ng-template>
-        <div fxLayout="row wrap" class="content">
+  <mat-tab-group>
+    <mat-tab><ng-template mat-tab-label><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>Details</ng-template>
+    <div fxLayout="row wrap" class="content">
 
-          <div fxFlex="50%" class="mat-body-strong">
-            {{"labels.inputs.Activation Date"  |translate}}
-          </div>
-  
-          <div fxFlex="50%">
-            {{ groupData.activationDate  | dateFormat }}
-          </div>
+      <div fxFlex="50%" class="mat-body-strong">
+        {{"labels.inputs.Activation Date"  |translate}}
+      </div>
 
-          <div fxFlex="50%" class="mat-body-strong">
-            {{"labels.inputs.Associated Officer"  |translate}}
-          </div>
-  
-          <div fxFlex="50%">
-            {{ groupData.staffName }}
-          </div>
+      <div fxFlex="50%">
+        {{ groupData.activationDate  | dateFormat }}
+      </div>
 
-          <div fxFlex="50%" class="mat-body-strong" *ngIf="groupData.centerName">
-            {{"labels.inputs.Associated Center"  |translate}}
-          </div>
-  
-          <div fxFlex="50%" *ngIf="groupData.centerName">
-            {{ groupData.centerName }}
-          </div>
+      <div fxFlex="50%" class="mat-body-strong">
+        {{"labels.inputs.Associated Officer"  |translate}}
+      </div>
 
-          <div fxFlex="50%" class="mat-body-strong" *ngIf="groupData.collectionMeetingCalendar && groupData.collectionMeetingCalendar.nextTenRecurringDates[0]">
-            {{"labels.inputs.Next Meeting Date"  |translate}}
-          </div>
-  
-          <div fxFlex="50%" *ngIf="groupData.collectionMeetingCalendar && groupData.collectionMeetingCalendar.nextTenRecurringDates[0]">
-            {{ groupData.collectionMeetingCalendar.nextTenRecurringDates[0]  | dateFormat }}
-          </div>
+      <div fxFlex="50%">
+        {{ groupData.staffName }}
+      </div>
 
-          <div fxFlex="50%" class="mat-body-strong" *ngIf="groupData.collectionMeetingCalendar && groupData.collectionMeetingCalendar.humanReadable">
-            {{"labels.inputs.Meeting Frequency"  |translate}}
-          </div>
-  
-          <div fxFlex="50%" *ngIf="groupData.collectionMeetingCalendar && groupData.collectionMeetingCalendar.humanReadable">
-            {{ groupData.collectionMeetingCalendar.humanReadable }}
-          </div>
-
-          <div fxFlex="50%" class="mat-body-strong">
-            {{"labels.inputs.Number of Clients"  |translate}}
-          </div>
-  
-          <div fxFlex="50%">
-            {{ clientData ? clientData.length : '' }}
-          </div>
-
+      @if (groupData.centerName) {
+        <div fxFlex="50%" class="mat-body-strong">
+          {{"labels.inputs.Associated Center"  |translate}}
         </div>
-      </mat-tab>
+      }
 
-      <mat-tab *ngIf="groupAccountsData && groupAccountsData.loanAccounts"><ng-template mat-tab-label><mifosx-bancro-icon icon="money-bill-alt" aria-hidden="true"></mifosx-bancro-icon>Loan Accounts</ng-template>
-        <mifosx-loan-account-table [loanAccountData]="groupAccountsData.loanAccounts"></mifosx-loan-account-table>
-      </mat-tab>
+      @if (groupData.centerName) {
+        <div fxFlex="50%">
+          {{ groupData.centerName }}
+        </div>
+      }
 
-      <mat-tab *ngIf="groupAccountsData && groupAccountsData.savingsAccounts"><ng-template mat-tab-label><mifosx-bancro-icon icon="piggy-bank" aria-hidden="true"></mifosx-bancro-icon>Savings Accounts</ng-template>
-        <mifosx-savings-account-table [savingsAccountData]="groupAccountsData.savingsAccounts"></mifosx-savings-account-table>
-      </mat-tab>
+      @if (groupData.collectionMeetingCalendar && groupData.collectionMeetingCalendar.nextTenRecurringDates[0]) {
+        <div fxFlex="50%" class="mat-body-strong">
+          {{"labels.inputs.Next Meeting Date"  |translate}}
+        </div>
+      }
 
-    </mat-tab-group>
+      @if (groupData.collectionMeetingCalendar && groupData.collectionMeetingCalendar.nextTenRecurringDates[0]) {
+        <div fxFlex="50%">
+          {{ groupData.collectionMeetingCalendar.nextTenRecurringDates[0]  | dateFormat }}
+        </div>
+      }
+
+      @if (groupData.collectionMeetingCalendar && groupData.collectionMeetingCalendar.humanReadable) {
+        <div fxFlex="50%" class="mat-body-strong">
+          {{"labels.inputs.Meeting Frequency"  |translate}}
+        </div>
+      }
+
+      @if (groupData.collectionMeetingCalendar && groupData.collectionMeetingCalendar.humanReadable) {
+        <div fxFlex="50%">
+          {{ groupData.collectionMeetingCalendar.humanReadable }}
+        </div>
+      }
+
+      <div fxFlex="50%" class="mat-body-strong">
+        {{"labels.inputs.Number of Clients"  |translate}}
+      </div>
+
+      <div fxFlex="50%">
+        {{ clientData ? clientData.length : '' }}
+      </div>
+
+    </div>
+  </mat-tab>
+
+  @if (groupAccountsData && groupAccountsData.loanAccounts) {
+    <mat-tab><ng-template mat-tab-label><mifosx-bancro-icon icon="money-bill-alt" aria-hidden="true"></mifosx-bancro-icon>Loan Accounts</ng-template>
+    <mifosx-loan-account-table [loanAccountData]="groupAccountsData.loanAccounts"></mifosx-loan-account-table>
+  </mat-tab>
+}
+
+@if (groupAccountsData && groupAccountsData.savingsAccounts) {
+  <mat-tab><ng-template mat-tab-label><mifosx-bancro-icon icon="piggy-bank" aria-hidden="true"></mifosx-bancro-icon>Savings Accounts</ng-template>
+  <mifosx-savings-account-table [savingsAccountData]="groupAccountsData.savingsAccounts"></mifosx-savings-account-table>
+</mat-tab>
+}
+
+</mat-tab-group>
 </mat-card-content>

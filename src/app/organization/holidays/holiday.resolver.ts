@@ -1,6 +1,6 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,8 +12,7 @@ import { OrganizationService } from 'app/organization/organization.service';
  * Holiday data resolver.
  */
 @Injectable()
-export class HolidayResolver implements Resolve<Object> {
-
+export class HolidayResolver {
   /**
    * @param {OrganizationService} organizationService Organization service.
    */
@@ -24,8 +23,7 @@ export class HolidayResolver implements Resolve<Object> {
    * @returns {Observable<any>}
    */
   resolve(route: ActivatedRouteSnapshot): Observable<any> {
-    const holidayId  = route.paramMap.get('id');
+    const holidayId = route.paramMap.get('id');
     return this.organizationService.getHoliday(holidayId);
   }
-
 }

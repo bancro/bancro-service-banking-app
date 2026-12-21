@@ -1,6 +1,6 @@
 <div class="container">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
 
     <form [formGroup]="groupEditMeetingScheduleForm">
 
@@ -8,28 +8,30 @@
 
         <div fxLayout="column">
 
-         <mat-form-field appearance="outline" >
-          <mat-label>Existing Meeting Date</mat-label>
-          <mat-select formControlName="presentMeetingDate">
-            <mat-option *ngFor="let date of nextMeetingDates" [value]="date">
-              {{ date  | dateFormat }}
-            </mat-option>
-          </mat-select>
-          <mat-error *ngIf="groupEditMeetingScheduleForm.controls.presentMeetingDate.hasError('repeatsOnDay')">
-            Existing Meeting Date is <strong>required</strong>
-          </mat-error>
-        </mat-form-field>
+          <mat-form-field appearance="outline" >
+            <mat-label>Existing Meeting Date</mat-label>
+            <mat-select formControlName="presentMeetingDate">
+              @for (date of nextMeetingDates; track date) {
+                <mat-option [value]="date">
+                  {{ date  | dateFormat }}
+                </mat-option>
+              }
+            </mat-select>
+            @if (groupEditMeetingScheduleForm.controls.presentMeetingDate.hasError('repeatsOnDay')) {<mat-error>
+                Existing Meeting Date is <strong>required</strong>
+              </mat-error>}
+          </mat-form-field>
 
-         <mat-form-field appearance="outline"  (click)="newMeetingDatePicker.open()">
-          <mat-label>Revised Meeting Date</mat-label>
-          <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="newMeetingDatePicker" required formControlName="newMeetingDate">
-          <mat-datepicker-toggle matSuffix [for]="newMeetingDatePicker"></mat-datepicker-toggle>
-          <mat-datepicker #newMeetingDatePicker></mat-datepicker>
-          <mat-error *ngIf="groupEditMeetingScheduleForm.controls.newMeetingDate.hasError('required')">
-            Revised Meeting Date is <strong>required</strong>
-          </mat-error>
-        </mat-form-field>
-  
+          <mat-form-field appearance="outline"  (click)="newMeetingDatePicker.open()">
+            <mat-label>Revised Meeting Date</mat-label>
+            <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="newMeetingDatePicker" required formControlName="newMeetingDate">
+            <mat-datepicker-toggle matSuffix [for]="newMeetingDatePicker"></mat-datepicker-toggle>
+            <mat-datepicker #newMeetingDatePicker></mat-datepicker>
+            @if (groupEditMeetingScheduleForm.controls.newMeetingDate.hasError('required')) {<mat-error>
+                Revised Meeting Date is <strong>required</strong>
+              </mat-error>}
+          </mat-form-field>
+
         </div>
 
       </mat-card-content>
@@ -38,10 +40,10 @@
         <button type="button" mat-raised-button [routerLink]="['../../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
         <button mat-raised-button color="primary" [disabled]="!groupEditMeetingScheduleForm.valid" (click)="submit()"
           *mifosxHasPermission="'CREATE_MEETING'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
-      </mat-card-actions>
+        </mat-card-actions>
 
-    </form>
+      </form>
 
-  </mat-card>
+    </mat-card>
 
-</div>
+  </div>

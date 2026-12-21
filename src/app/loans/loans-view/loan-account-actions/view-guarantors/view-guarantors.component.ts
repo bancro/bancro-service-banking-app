@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -17,15 +17,25 @@ import { LoansAccountViewGuarantorDetailsDialogComponent } from 'app/loans/custo
 @Component({
   selector: 'mifosx-view-guarantors',
   templateUrl: './view-guarantors.component.html',
-  styleUrls: ['./view-guarantors.component.scss']
+  styleUrls: ['./view-guarantors.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewGuarantorsComponent implements OnInit {
-
   @Input() dataObject: any;
   guarantorDetails: any;
   showDeletedGuarantorsAccounts = false;
   loanId: any;
-  guarantorsDisplayedColumns: string[] = ['fullname', 'relationship', 'guarantortype', 'depositAccount', 'amount', 'remainingAmount', 'status', 'action'];
+  guarantorsDisplayedColumns: string[] = [
+    'fullname',
+    'relationship',
+    'guarantortype',
+    'depositAccount',
+    'amount',
+    'remainingAmount',
+    'status',
+    'action',
+  ];
 
   /** View and perform various action on existing list of guarantors
    * @param {MatDialog} dialog Dialog
@@ -33,10 +43,12 @@ export class ViewGuarantorsComponent implements OnInit {
    * @param {route} Route Route
    * @param {router} Router Router
    */
-  constructor(public dialog: MatDialog,
-              public loansService: LoansService,
-              private route: ActivatedRoute,
-              private router: Router) {
+  constructor(
+    public dialog: MatDialog,
+    public loansService: LoansService,
+    private route: ActivatedRoute,
+    private router: Router,
+  ) {
     this.loanId = this.route.snapshot.params['loanId'];
   }
 
@@ -50,7 +62,7 @@ export class ViewGuarantorsComponent implements OnInit {
 
   deleteGuarantor(id: any) {
     const deleteGuarantorDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `the guarantor id: ${id}` }
+      data: { deleteContext: `the guarantor id: ${id}` },
     });
     deleteGuarantorDialogRef.afterClosed().subscribe((response: any) => {
       if (response.delete) {
@@ -63,7 +75,7 @@ export class ViewGuarantorsComponent implements OnInit {
 
   viewGuarantorDetails(guarantorData: any) {
     const viewGuarantorDetailsDialogRef = this.dialog.open(LoansAccountViewGuarantorDetailsDialogComponent, {
-      data: { guarantorData: guarantorData }
+      data: { guarantorData: guarantorData },
     });
     viewGuarantorDetailsDialogRef.afterClosed().subscribe(() => {});
   }
@@ -75,8 +87,8 @@ export class ViewGuarantorsComponent implements OnInit {
   private reload() {
     const clientId = this.dataObject.clientId;
     const url: string = this.router.url;
-    this.router.navigateByUrl(`/clients/${clientId}/loans-accounts`, { skipLocationChange: true })
+    this.router
+      .navigateByUrl(`/clients/${clientId}/loans-accounts`, { skipLocationChange: true })
       .then(() => this.router.navigate([url]));
   }
-
 }

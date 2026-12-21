@@ -1,19 +1,18 @@
 /** Angular Imports */
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'mifosx-staff-navigation',
   templateUrl: './staff-navigation.component.html',
-  styleUrls: ['./staff-navigation.component.scss']
+  styleUrls: ['./staff-navigation.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class StaffNavigationComponent implements OnInit {
-
   @Input() employeeData: any;
   @Input() centerData: any;
 
-  constructor() { }
+  constructor() {}
 
-  ngOnInit() {
-  }
-
+  ngOnInit() {}
 }

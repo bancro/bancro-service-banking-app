@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnChanges, OnInit, Input } from '@angular/core';
+import { Component, OnChanges, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormControl } from '@angular/forms';
 import { SettingsService } from 'app/settings/settings.service';
 
@@ -9,10 +9,11 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-savings-account-terms-step',
   templateUrl: './savings-account-terms-step.component.html',
-  styleUrls: ['./savings-account-terms-step.component.scss']
+  styleUrls: ['./savings-account-terms-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class SavingsAccountTermsStepComponent implements OnChanges, OnInit {
-
   /** Savings Account and Product Template */
   @Input() savingsAccountProductTemplate: any;
   /** Savings Account Template */
@@ -39,8 +40,10 @@ export class SavingsAccountTermsStepComponent implements OnChanges, OnInit {
    * @param {FormBuilder} formBuilder Form Builder
    * @param {SettingsService} settingsService Setting service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-    private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private settingsService: SettingsService,
+  ) {
     this.createSavingsAccountTermsForm();
     this.buildDependencies();
   }
@@ -48,22 +51,22 @@ export class SavingsAccountTermsStepComponent implements OnChanges, OnInit {
   ngOnChanges() {
     if (this.savingsAccountProductTemplate) {
       this.savingsAccountTermsForm.patchValue({
-        'currencyCode': this.savingsAccountProductTemplate.currency.code,
-        'decimal': this.savingsAccountProductTemplate.currency.decimalPlaces,
-        'minBalanceForInterestCalculation': this.savingsAccountProductTemplate.minBalanceForInterestCalculation,
-        'nominalAnnualInterestRate': this.savingsAccountProductTemplate.nominalAnnualInterestRate,
-        'interestCompoundingPeriodType': this.savingsAccountProductTemplate.interestCompoundingPeriodType.id,
-        'interestPostingPeriodType': this.savingsAccountProductTemplate.interestPostingPeriodType.id,
-        'interestCalculationType': this.savingsAccountProductTemplate.interestCalculationType.id,
-        'interestCalculationDaysInYearType': this.savingsAccountProductTemplate.interestCalculationDaysInYearType.id,
-        'minRequiredOpeningBalance': this.savingsAccountProductTemplate.minRequiredOpeningBalance,
-        'allowOverdraft': this.savingsAccountProductTemplate.allowOverdraft,
-        'overdraftLimit': this.savingsAccountProductTemplate.overdraftLimit,
-        'enforceMinRequiredBalance': this.savingsAccountProductTemplate.enforceMinRequiredBalance,
-        'minOverdraftForInterestCalculation': this.savingsAccountProductTemplate.minOverdraftForInterestCalculation,
-        'nominalAnnualInterestRateOverdraft': this.savingsAccountProductTemplate.nominalAnnualInterestRateOverdraft,
-        'minRequiredBalance': this.savingsAccountProductTemplate.minRequiredBalance,
-        'withdrawalFeeForTransfers': this.savingsAccountProductTemplate.withdrawalFeeForTransfers
+        currencyCode: this.savingsAccountProductTemplate.currency.code,
+        decimal: this.savingsAccountProductTemplate.currency.decimalPlaces,
+        minBalanceForInterestCalculation: this.savingsAccountProductTemplate.minBalanceForInterestCalculation,
+        nominalAnnualInterestRate: this.savingsAccountProductTemplate.nominalAnnualInterestRate,
+        interestCompoundingPeriodType: this.savingsAccountProductTemplate.interestCompoundingPeriodType.id,
+        interestPostingPeriodType: this.savingsAccountProductTemplate.interestPostingPeriodType.id,
+        interestCalculationType: this.savingsAccountProductTemplate.interestCalculationType.id,
+        interestCalculationDaysInYearType: this.savingsAccountProductTemplate.interestCalculationDaysInYearType.id,
+        minRequiredOpeningBalance: this.savingsAccountProductTemplate.minRequiredOpeningBalance,
+        allowOverdraft: this.savingsAccountProductTemplate.allowOverdraft,
+        overdraftLimit: this.savingsAccountProductTemplate.overdraftLimit,
+        enforceMinRequiredBalance: this.savingsAccountProductTemplate.enforceMinRequiredBalance,
+        minOverdraftForInterestCalculation: this.savingsAccountProductTemplate.minOverdraftForInterestCalculation,
+        nominalAnnualInterestRateOverdraft: this.savingsAccountProductTemplate.nominalAnnualInterestRateOverdraft,
+        minRequiredBalance: this.savingsAccountProductTemplate.minRequiredBalance,
+        withdrawalFeeForTransfers: this.savingsAccountProductTemplate.withdrawalFeeForTransfers,
       });
       this.setOptions();
     }
@@ -73,18 +76,20 @@ export class SavingsAccountTermsStepComponent implements OnChanges, OnInit {
     this.maxDate = this.settingsService.businessDate;
     if (this.savingsAccountTemplate) {
       this.savingsAccountTermsForm.patchValue({
-        'nominalAnnualInterestRate': this.savingsAccountTemplate.nominalAnnualInterestRate,
-        'interestCompoundingPeriodType': this.savingsAccountTemplate.interestCompoundingPeriodType.id,
-        'interestPostingPeriodType': this.savingsAccountTemplate.interestPostingPeriodType.id,
-        'interestCalculationType': this.savingsAccountTemplate.interestCalculationType.id,
-        'interestCalculationDaysInYearType': this.savingsAccountTemplate.interestCalculationDaysInYearType.id,
-        'minRequiredOpeningBalance': this.savingsAccountTemplate.minRequiredOpeningBalance,
-        'withdrawalFeeForTransfers': this.savingsAccountTemplate.withdrawalFeeForTransfers,
-        'lockinPeriodFrequency': this.savingsAccountTemplate.lockinPeriodFrequency,
-        'lockinPeriodFrequencyType': this.savingsAccountTemplate.lockinPeriodFrequencyType && this.savingsAccountTemplate.lockinPeriodFrequencyType.id,
-        'allowOverdraft': this.savingsAccountTemplate.allowOverdraft,
-        'enforceMinRequiredBalance': this.savingsAccountTemplate.enforceMinRequiredBalance,
-        'minRequiredBalance': this.savingsAccountTemplate.minRequiredBalance,
+        nominalAnnualInterestRate: this.savingsAccountTemplate.nominalAnnualInterestRate,
+        interestCompoundingPeriodType: this.savingsAccountTemplate.interestCompoundingPeriodType.id,
+        interestPostingPeriodType: this.savingsAccountTemplate.interestPostingPeriodType.id,
+        interestCalculationType: this.savingsAccountTemplate.interestCalculationType.id,
+        interestCalculationDaysInYearType: this.savingsAccountTemplate.interestCalculationDaysInYearType.id,
+        minRequiredOpeningBalance: this.savingsAccountTemplate.minRequiredOpeningBalance,
+        withdrawalFeeForTransfers: this.savingsAccountTemplate.withdrawalFeeForTransfers,
+        lockinPeriodFrequency: this.savingsAccountTemplate.lockinPeriodFrequency,
+        lockinPeriodFrequencyType:
+          this.savingsAccountTemplate.lockinPeriodFrequencyType &&
+          this.savingsAccountTemplate.lockinPeriodFrequencyType.id,
+        allowOverdraft: this.savingsAccountTemplate.allowOverdraft,
+        enforceMinRequiredBalance: this.savingsAccountTemplate.enforceMinRequiredBalance,
+        minRequiredBalance: this.savingsAccountTemplate.minRequiredBalance,
       });
     }
   }
@@ -94,21 +99,21 @@ export class SavingsAccountTermsStepComponent implements OnChanges, OnInit {
    */
   createSavingsAccountTermsForm() {
     this.savingsAccountTermsForm = this.formBuilder.group({
-      'currencyCode': [{value: '', disabled: true}],
-      'decimal': [{value: '',  disabled: true}],
-      'nominalAnnualInterestRate': ['', Validators.required],
-      'interestCompoundingPeriodType': ['', Validators.required],
-      'interestPostingPeriodType': ['', Validators.required],
-      'interestCalculationType': ['', Validators.required],
-      'interestCalculationDaysInYearType': ['', Validators.required],
-      'minRequiredOpeningBalance': [''],
-      'withdrawalFeeForTransfers': [false],
-      'lockinPeriodFrequency': [''],
-      'lockinPeriodFrequencyType': [''],
-      'allowOverdraft': [false],
-      'enforceMinRequiredBalance': [false],
-      'minRequiredBalance': [''],
-      'minBalanceForInterestCalculation': [{value: '', disabled: true}]
+      currencyCode: [{ value: '', disabled: true }],
+      decimal: [{ value: '', disabled: true }],
+      nominalAnnualInterestRate: ['', Validators.required],
+      interestCompoundingPeriodType: ['', Validators.required],
+      interestPostingPeriodType: ['', Validators.required],
+      interestCalculationType: ['', Validators.required],
+      interestCalculationDaysInYearType: ['', Validators.required],
+      minRequiredOpeningBalance: [''],
+      withdrawalFeeForTransfers: [false],
+      lockinPeriodFrequency: [''],
+      lockinPeriodFrequencyType: [''],
+      allowOverdraft: [false],
+      enforceMinRequiredBalance: [false],
+      minRequiredBalance: [''],
+      minBalanceForInterestCalculation: [{ value: '', disabled: true }],
     });
   }
 
@@ -120,7 +125,8 @@ export class SavingsAccountTermsStepComponent implements OnChanges, OnInit {
     this.interestCompoundingPeriodTypeData = this.savingsAccountProductTemplate.interestCompoundingPeriodTypeOptions;
     this.interestPostingPeriodTypeData = this.savingsAccountProductTemplate.interestPostingPeriodTypeOptions;
     this.interestCalculationTypeData = this.savingsAccountProductTemplate.interestCalculationTypeOptions;
-    this.interestCalculationDaysInYearTypeData = this.savingsAccountProductTemplate.interestCalculationDaysInYearTypeOptions;
+    this.interestCalculationDaysInYearTypeData =
+      this.savingsAccountProductTemplate.interestCalculationDaysInYearTypeOptions;
   }
 
   /**
@@ -150,5 +156,4 @@ export class SavingsAccountTermsStepComponent implements OnChanges, OnInit {
     delete payload.minBalanceForInterestCalculation; // Backend is not accepting minBalanceForInterestCalculation value
     return payload;
   }
-
 }

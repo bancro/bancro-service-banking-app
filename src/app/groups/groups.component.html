@@ -1,5 +1,9 @@
 <div class="container">
-  <p *ngIf="createdRecordName" role="status" class="directory-message">Group {{ createdRecordName }} created successfully. Pending records are included below.</p>
+  @if (createdRecordName) {
+  <p role="status" class="directory-message">
+    Group {{ createdRecordName }} created successfully. Pending records are included below.
+  </p>
+  }
   <div fxLayout="row" fxLayoutAlign="start center" class="mb-5 gap-x-5">
     <div class="search-box">
       <span class="status-scope">All statuses: pending, active and closed</span>
@@ -40,10 +44,12 @@
     </div>
   </div>
 
-  <p role="alert" *ngIf="dataSource.error">
+  @if (dataSource.error) {
+  <p role="alert">
     {{ dataSource.error }}
     <button type="button" (click)="loadGroupsPage()"><mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry</button>
   </p>
+  }
   <div class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden">
     <table mat-table [dataSource]="dataSource" matSort>
       <ng-container matColumnDef="name">
@@ -67,7 +73,7 @@
         <th mat-header-cell *matHeaderCellDef>Status</th>
         <td mat-cell *matCellDef="let row">
           <div [ngClass]="row.status.code | statusLookup">
-            {{ row.status.value || 'Unknown' }}
+            {{ row.status.value || "Unknown" }}
           </div>
         </td>
       </ng-container>
@@ -86,13 +92,13 @@
       ></tr>
       <tr *matNoDataRow>
         <td colspan="5" class="directory-message">
-          {{ dataSource.loading ? 'Loading...' : dataSource.error ? 'Records unavailable.' : 'No matching groups.' }}
+          {{ dataSource.loading ? "Loading..." : dataSource.error ? "Records unavailable." : "No matching groups." }}
         </td>
       </tr>
     </table>
 
     <mifosx-pagination
-      [length]="dataSource?.records$ | async"
+      [length]="$safeNavigationMigration(dataSource?.records$) | async"
       [pageSize]="10"
       [pageSizeOptions]="[10, 25, 50, 100]"
       showFirstLastButtons

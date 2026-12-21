@@ -6,29 +6,35 @@
       <label class="bc-field"
         ><span>Event group *</span
         ><select class="bc-input" formControlName="grouping">
-          <option value="">Choose a group</option>
-          <option *ngFor="let group of data.groupings" [value]="group.name">{{ group.name }}</option>
-        </select></label
+        <option value="">Choose a group</option>
+        @for (group of data.groupings; track group) {
+          <option [value]="group.name">{{ group.name }}</option>
+        }
+      </select></label
       ><label class="bc-field"
-        ><span>Entity *</span
-        ><select class="bc-input" formControlName="entity">
-          <option value="">Choose an entity</option>
-          <option *ngFor="let entity of entityData" [value]="entity.name">{{ entity.name }}</option>
-        </select></label
-      ><label class="bc-field"
-        ><span>Action *</span
-        ><select class="bc-input" formControlName="action">
-          <option value="">Choose an action</option>
-          <option *ngFor="let action of actionData" [value]="action">{{ action }}</option>
-        </select></label
-      >
-    </fieldset>
-    <footer class="hook-footer">
-      <button type="button" class="bc-button bc-button-secondary" (click)="cancel()">
-        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
-      ><button type="submit" class="bc-button bc-button-primary" [disabled]="!valid">
-        <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Add event
-      </button>
-    </footer>
-  </form>
+      ><span>Entity *</span
+      ><select class="bc-input" formControlName="entity">
+      <option value="">Choose an entity</option>
+      @for (entity of entityData; track entity) {
+        <option [value]="entity.name">{{ entity.name }}</option>
+      }
+    </select></label
+    ><label class="bc-field"
+    ><span>Action *</span
+    ><select class="bc-input" formControlName="action">
+    <option value="">Choose an action</option>
+    @for (action of actionData; track action) {
+      <option [value]="action">{{ action }}</option>
+    }
+  </select></label
+  >
+</fieldset>
+<footer class="hook-footer">
+  <button type="button" class="bc-button bc-button-secondary" (click)="cancel()">
+    <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+    ><button type="submit" class="bc-button bc-button-primary" [disabled]="!valid">
+    <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Add event
+  </button>
+</footer>
+</form>
 </section>

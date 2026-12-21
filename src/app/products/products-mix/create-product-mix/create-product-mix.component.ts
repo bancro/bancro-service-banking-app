@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, FormControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 
@@ -12,10 +12,11 @@ import { ProductsService } from '../../products.service';
 @Component({
   selector: 'mifosx-create-product-mix',
   templateUrl: './create-product-mix.component.html',
-  styleUrls: ['./create-product-mix.component.scss']
+  styleUrls: ['./create-product-mix.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreateProductMixComponent implements OnInit {
-
   /** Product mix form. */
   productMixForm: UntypedFormGroup;
   /** Products mix template data. */
@@ -32,11 +33,13 @@ export class CreateProductMixComponent implements OnInit {
    * @param {ActivatedRoute} route Activated Route.
    * @param {Router} router Router for navigation.
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private productsService: ProductsService,
-              private route: ActivatedRoute,
-              private router: Router) {
-    this.route.data.subscribe(( data: { productsMixTemplate: any }) => {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private productsService: ProductsService,
+    private route: ActivatedRoute,
+    private router: Router,
+  ) {
+    this.route.data.subscribe((data: { productsMixTemplate: any }) => {
       this.productsMixTemplateData = data.productsMixTemplate;
     });
   }
@@ -55,8 +58,8 @@ export class CreateProductMixComponent implements OnInit {
   createProductMixForm() {
     this.productOptionData = this.productsMixTemplateData.productOptions;
     this.productMixForm = this.formBuilder.group({
-      'productId': ['', Validators.required],
-      'restrictedProducts': ['', Validators.required]
+      productId: ['', Validators.required],
+      restrictedProducts: ['', Validators.required],
     });
   }
 
@@ -64,15 +67,16 @@ export class CreateProductMixComponent implements OnInit {
    * Sets the conditional controls of the product mix form.
    */
   setConditionalControls() {
-    this.productMixForm.get('productId').valueChanges.subscribe(productId => {
+    this.productMixForm.get('productId').valueChanges.subscribe((productId) => {
       this.productData = undefined;
       this.productMixForm.get('restrictedProducts').reset();
       this.productsService.getProductMixTemplate(productId).subscribe((productMixTemplateData: any) => {
         const restrictedProductsData = productMixTemplateData.restrictedProducts;
         this.productData = [...restrictedProductsData, ...productMixTemplateData.allowedProducts];
-        this.productMixForm.get('restrictedProducts').setValue([...restrictedProductsData.map((restrictedProduct: any) => restrictedProduct.id)]);
-        }
-      );
+        this.productMixForm
+          .get('restrictedProducts')
+          .setValue([...restrictedProductsData.map((restrictedProduct: any) => restrictedProduct.id)]);
+      });
     });
   }
 
@@ -82,7 +86,7 @@ export class CreateProductMixComponent implements OnInit {
    */
   submit() {
     const productMix = {
-      restrictedProducts: this.productMixForm.value.restrictedProducts
+      restrictedProducts: this.productMixForm.value.restrictedProducts,
     };
     const productMixId = this.productMixForm.value.productId;
     this.productsService.createProductMix(productMix, productMixId).subscribe((response: any) => {

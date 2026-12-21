@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CreateFloatingRateComponent } from './create-floating-rate.component';
 
@@ -8,9 +8,8 @@ describe('CreateFloatingRateComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ CreateFloatingRateComponent ]
-    })
-    .compileComponents();
+      declarations: [CreateFloatingRateComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

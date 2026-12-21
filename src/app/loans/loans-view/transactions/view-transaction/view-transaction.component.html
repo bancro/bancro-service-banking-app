@@ -1,24 +1,25 @@
-<div fxLayoutAlign="end" class="container m-b-20 transaction-buttons" fxLayoutGap="2%"
-  *ngIf="!(transactionData.type.contra)">
-  <span *mifosxHasPermission="'ADJUST_LOAN'">
-    <button mat-raised-button color="primary" [routerLink]="'edit'" [disabled]="!allowEdition">
-      <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>{{ 'Edit' | translate }}
-    </button>
-
-    <button mat-raised-button color="warn" (click)="undoTransaction()" [disabled]="!allowUndo">
-      <mifosx-bancro-icon icon="undo" class="m-r-10"></mifosx-bancro-icon>{{ 'Undo' | translate }}
-    </button>
-  </span>
-  <span *mifosxHasPermission="'CHARGEBACK_LOAN'">
-    <button mat-raised-button color="warn" [disabled]="!allowChargeback" (click)="chargebackTransaction()">
-      <mifosx-bancro-icon icon="undo" class="m-r-10"></mifosx-bancro-icon>{{ 'Chargeback' | translate }}
-    </button>
-  </span>
-</div>
+@if (!(transactionData.type.contra)) {
+  <div fxLayoutAlign="end" class="container m-b-20 transaction-buttons" fxLayoutGap="2%"
+    >
+    <span *mifosxHasPermission="'ADJUST_LOAN'">
+      <button mat-raised-button color="primary" [routerLink]="'edit'" [disabled]="!allowEdition">
+        <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>{{ 'Edit' | translate }}
+      </button>
+      <button mat-raised-button color="warn" (click)="undoTransaction()" [disabled]="!allowUndo">
+        <mifosx-bancro-icon icon="undo" class="m-r-10"></mifosx-bancro-icon>{{ 'Undo' | translate }}
+      </button>
+    </span>
+    <span *mifosxHasPermission="'CHARGEBACK_LOAN'">
+      <button mat-raised-button color="warn" [disabled]="!allowChargeback" (click)="chargebackTransaction()">
+        <mifosx-bancro-icon icon="undo" class="m-r-10"></mifosx-bancro-icon>{{ 'Chargeback' | translate }}
+      </button>
+    </span>
+  </div>
+}
 
 <div class="container">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
 
     <mat-card-content>
 
@@ -34,15 +35,19 @@
           {{ transactionData.id }}
         </div>
 
-        <div fxFlex="50%" class="mat-body-strong" *ngIf="transactionData.toLoanTransactionRelation">
-          {{ 'Repayment Transaction' | translate }}
-        </div>
+        @if (transactionData.toLoanTransactionRelation) {
+          <div fxFlex="50%" class="mat-body-strong">
+            {{ 'Repayment Transaction' | translate }}
+          </div>
+        }
 
-        <div fxFlex="50%" *ngIf="transactionData.toLoanTransactionRelation">
-          <a [href]="loanTransactionRelatedLink(transactionData.toLoanTransactionRelation.fromLoanTransaction)">
+        @if (transactionData.toLoanTransactionRelation) {
+          <div fxFlex="50%">
+            <a [href]="loanTransactionRelatedLink(transactionData.toLoanTransactionRelation.fromLoanTransaction)">
               {{ transactionData.toLoanTransactionRelation.fromLoanTransaction }}
-          </a>
-        </div>
+            </a>
+          </div>
+        }
 
         <div fxFlex="50%" class="mat-body-strong">
           {{ 'Type' | translate }}
@@ -76,58 +81,65 @@
           {{ transactionData.amount | currency }} {{ transactionData.currency.code }}
         </div>
 
-        <div fxFlex="50%" class="mat-body-strong" *ngIf="transactionData.externalId">
-          {{ 'External Id' | translate }}
+        @if (transactionData.externalId) {
+          <div fxFlex="50%" class="mat-body-strong">
+            {{ 'External Id' | translate }}
+          </div>
+        }
+
+        @if (transactionData.externalId) {
+          <div fxFlex="50%">
+            <mifosx-external-identifier externalId="{{transactionData.externalId}}" completed="true"></mifosx-external-identifier>
+          </div>
+        }
+
+        @if (existTransactionRelations) {
+          <mat-divider [inset]="true"></mat-divider>
+        }
+
+        @if (existTransactionRelations) {
+          <div fxFlex="100%" class="mat-body-strong">
+            {{ 'Linked Transactions' | translate }}
+            <br>
+              <table mat-table [dataSource]="transactionRelations">
+                <ng-container matColumnDef="relationType">
+                  <th mat-header-cell *matHeaderCellDef> Relation Type </th>
+                  <td mat-cell *matCellDef="let transactionRel" [matTooltip]="transactionRel.paymentType">
+                    {{ transactionRel.relationType | translate }}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="toTransaction">
+                  <th mat-header-cell *matHeaderCellDef> Transaction </th>
+                  <td mat-cell *matCellDef="let transactionRel">
+                    <a [href]="loanTransactionRelatedLink(transactionRel.toLoanTransaction)">
+                      {{ transactionRel.toLoanTransaction }}
+                    </a>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="amount">
+                  <th mat-header-cell *matHeaderCellDef> Amount </th>
+                  <td mat-cell *matCellDef="let transactionRel">
+                    {{ transactionRel.amount | currency }} {{ transactionData.currency.code }}
+                  </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+              </table>
+            </div>
+          }
+
+          @if (transactionData.paymentDetailData) {
+            <mifosx-transaction-payment-detail
+              [paymentDetailData]="transactionData.paymentDetailData">
+            </mifosx-transaction-payment-detail>
+          }
         </div>
 
-        <div fxFlex="50%" *ngIf="transactionData.externalId">
-          <mifosx-external-identifier externalId="{{transactionData.externalId}}" completed="true"></mifosx-external-identifier>
+        <div fxLayout="row" fxLayoutAlign="center" fxLayoutGap="2%" fxLayout.lt-md="column">
+          <button type="button" mat-raised-button color="primary" [routerLink]="['../']"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> {{ 'Back' | translate }}</button>
         </div>
+      </mat-card-content>
 
-        <mat-divider *ngIf="existTransactionRelations" [inset]="true"></mat-divider>
+    </mat-card>
 
-        <div fxFlex="100%" class="mat-body-strong" *ngIf="existTransactionRelations">
-          {{ 'Linked Transactions' | translate }}
-          <br>
-
-          <table mat-table [dataSource]="transactionRelations">
-              <ng-container matColumnDef="relationType">
-                <th mat-header-cell *matHeaderCellDef> Relation Type </th>
-                <td mat-cell *matCellDef="let transactionRel" [matTooltip]="transactionRel.paymentType">
-                  {{ transactionRel.relationType | translate }}
-                </td>
-              </ng-container>
-
-              <ng-container matColumnDef="toTransaction">
-                <th mat-header-cell *matHeaderCellDef> Transaction </th>
-                <td mat-cell *matCellDef="let transactionRel">
-                  <a [href]="loanTransactionRelatedLink(transactionRel.toLoanTransaction)">
-                    {{ transactionRel.toLoanTransaction }}
-                  </a>
-                </td>
-              </ng-container>
-
-              <ng-container matColumnDef="amount">
-                <th mat-header-cell *matHeaderCellDef> Amount </th>
-                <td mat-cell *matCellDef="let transactionRel">
-                  {{ transactionRel.amount | currency }} {{ transactionData.currency.code }}
-                </td>
-              </ng-container>
-              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-              <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-          </table>
-        </div>
-
-        <mifosx-transaction-payment-detail *ngIf="transactionData.paymentDetailData"
-          [paymentDetailData]="transactionData.paymentDetailData">
-        </mifosx-transaction-payment-detail>
-      </div>
-
-      <div fxLayout="row" fxLayoutAlign="center" fxLayoutGap="2%" fxLayout.lt-md="column">
-        <button type="button" mat-raised-button color="primary" [routerLink]="['../']"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> {{ 'Back' | translate }}</button>
-      </div>
-    </mat-card-content>
-
-  </mat-card>
-
-</div>
+  </div>

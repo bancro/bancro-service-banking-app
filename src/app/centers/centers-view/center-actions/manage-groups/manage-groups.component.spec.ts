@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ManageGroupsComponent } from './manage-groups.component';
 
@@ -8,9 +8,8 @@ describe('ManageGroupsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ManageGroupsComponent ]
-    })
-    .compileComponents();
+      declarations: [ManageGroupsComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

@@ -15,17 +15,30 @@ export function loanActionFormTests(type: any, formName: string, dateField: stri
   beforeEach(async () => {
     service = { [method]: jasmine.createSpy(method).and.returnValue(of({ resourceId: 26 })) };
     await TestBed.configureTestingModule({
-      imports: [SharedModule], declarations: [type], providers: [
+      imports: [SharedModule],
+      declarations: [type],
+      providers: [
         { provide: ActivatedRoute, useValue: { snapshot: { params: { loanId: '26' } } } },
         { provide: LoansService, useValue: service },
-        { provide: SettingsService, useValue: { businessDate, language: { code: 'en' }, dateFormat: 'dd MMMM yyyy', decimals: 2 } },
-        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } }
-      ]
+        {
+          provide: SettingsService,
+          useValue: { businessDate, language: { code: 'en' }, dateFormat: 'dd MMMM yyyy', decimals: 2 },
+        },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
+      ],
     }).compileComponents();
     spyOn(TestBed.inject(Router), 'navigate').and.returnValue(Promise.resolve(true));
-    fixture = TestBed.createComponent(type); component = fixture.componentInstance;
-    source = { date: '2026-12-03', amount: 25, type: { code: 'loanTransactionType.creditBalanceRefund' },
-      loanOfficerId: 4, loanOfficerOptions: [{ id: 7, displayName: 'Synthetic officer' }], chargeOffReasonOptions: [], fixedEmiAmount: 10 };
+    fixture = TestBed.createComponent(type);
+    component = fixture.componentInstance;
+    source = {
+      date: '2026-12-03',
+      amount: 25,
+      type: { code: 'loanTransactionType.creditBalanceRefund' },
+      loanOfficerId: 4,
+      loanOfficerOptions: [{ id: 7, displayName: 'Synthetic officer' }],
+      chargeOffReasonOptions: [],
+      fixedEmiAmount: 10,
+    };
     component.dataObject = source;
     fixture.detectChanges();
   });
@@ -34,8 +47,11 @@ export function loanActionFormTests(type: any, formName: string, dateField: stri
     expect(fixture.nativeElement.querySelector('form')).toBeTruthy();
     const date = component[formName].get(dateField).value;
     expect(date instanceof Date).toBe(true);
-    expect([date.getFullYear(), date.getMonth(), date.getDate()])
-      .toEqual([businessDate.getFullYear(), businessDate.getMonth(), businessDate.getDate()]);
+    expect([date.getFullYear(), date.getMonth(), date.getDate()]).toEqual([
+      businessDate.getFullYear(),
+      businessDate.getMonth(),
+      businessDate.getDate(),
+    ]);
     expect(service[method]).not.toHaveBeenCalled();
   });
 
@@ -48,7 +64,9 @@ export function loanActionFormTests(type: any, formName: string, dateField: stri
   it('formats only the request copy and retains the date control and parent input', () => {
     const before = JSON.stringify(source);
     const form = component[formName];
-    if (form.get('toLoanOfficerId')) { form.get('toLoanOfficerId').setValue(7); }
+    if (form.get('toLoanOfficerId')) {
+      form.get('toLoanOfficerId').setValue(7);
+    }
     form.get(dateField).setValue(new Date(2026, 11, 3));
     fixture.detectChanges();
     expect(form.valid).toBe(true);

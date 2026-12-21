@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Subject } from 'rxjs';
 import { takeUntil, timeout } from 'rxjs/operators';
@@ -7,7 +7,9 @@ import { BANCRO_INLINE_ERRORS } from 'app/core/http/inline-error-context';
 @Component({
   selector: 'mifosx-customer-kyc',
   templateUrl: './customer-kyc.component.html',
-  styleUrls: ['../task-management/task-management.component.scss', './customer-kyc.component.scss']
+  styleUrls: ['../task-management/task-management.component.scss', './customer-kyc.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CustomerKycComponent implements OnDestroy {
   query = '';
@@ -26,7 +28,7 @@ export class CustomerKycComponent implements OnDestroy {
   private generation = 0;
   constructor(
     private http: HttpClient,
-    private auth: AuthenticationService
+    private auth: AuthenticationService,
   ) {}
   has(permission: string) {
     const p = this.auth.getCredentials()?.permissions || [];
@@ -70,7 +72,7 @@ export class CustomerKycComponent implements OnDestroy {
           .set('displayName', this.query.trim())
           .set('paged', 'true')
           .set('limit', '20')
-          .set('offset', '0')
+          .set('offset', '0'),
       })
       .pipe(timeout(15000), takeUntil(this.end))
       .subscribe({
@@ -87,7 +89,7 @@ export class CustomerKycComponent implements OnDestroy {
           }
           this.loading = false;
           this.error = 'Customer KYC > Search: unable to load customers. Retry your search.';
-        }
+        },
       });
   }
   select(customer: any) {
@@ -132,7 +134,7 @@ export class CustomerKycComponent implements OnDestroy {
           this.loading = false;
           this.reloadRequired = true;
           this.error = 'Customer KYC > Review: unable to load the current decision. Reload before saving.';
-        }
+        },
       });
   }
   save(status: 'VALIDATED' | 'REVOKED') {
@@ -151,9 +153,9 @@ export class CustomerKycComponent implements OnDestroy {
           status,
           validUntil: this.validUntil,
           evidenceReference: this.evidenceReference.trim(),
-          reviewNote: this.reviewNote.trim()
+          reviewNote: this.reviewNote.trim(),
         },
-        this.options()
+        this.options(),
       )
       .pipe(timeout(15000), takeUntil(this.end))
       .subscribe({
@@ -171,7 +173,7 @@ export class CustomerKycComponent implements OnDestroy {
           this.reloadRequired = true;
           this.error =
             'Customer KYC > Save: the decision could not be confirmed. Your inputs are preserved. Reload the current decision before retrying.';
-        }
+        },
       });
   }
   private path(id: number) {

@@ -10,7 +10,7 @@
   border: 1px solid var(--bancro-line);
   border-radius: 16px;
   background: #fff;
-  box-shadow: 0 8px 32px rgba(32, 32, 44, 0.04);
+  box-shadow: 0 8px 32px rgb(32 32 44 / 4%);
   color: var(--bancro-ink);
   font-family: var(--bancro-font);
 }
@@ -453,7 +453,7 @@ h1 {
 .mfa-app-icon svg {
   width: 26px;
   height: 26px;
-  stroke: currentColor;
+  stroke: currentcolor;
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -474,7 +474,7 @@ h1 {
   width: 20px;
   height: 20px;
   fill: none;
-  stroke: currentColor;
+  stroke: currentcolor;
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;

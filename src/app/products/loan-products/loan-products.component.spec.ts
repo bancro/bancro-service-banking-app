@@ -1,5 +1,5 @@
 import { SharedModule } from 'app/shared/shared.module';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { LoanProductsComponent } from './loan-products.component';
 
@@ -12,9 +12,8 @@ describe('LoanProductsComponent', () => {
       imports: [SharedModule],
       errorOnUnknownElements: true,
       errorOnUnknownProperties: true,
-      declarations: [ LoanProductsComponent ]
-    })
-    .compileComponents();
+      declarations: [LoanProductsComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

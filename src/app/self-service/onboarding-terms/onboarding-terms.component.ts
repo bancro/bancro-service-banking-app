@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Subject } from 'rxjs';
 import { takeUntil, timeout } from 'rxjs/operators';
@@ -8,7 +8,9 @@ import { BANCRO_INLINE_ERRORS } from 'app/core/http/inline-error-context';
 @Component({
   selector: 'mifosx-onboarding-terms',
   templateUrl: './onboarding-terms.component.html',
-  styleUrls: ['../task-management/task-management.component.scss', './onboarding-terms.component.scss']
+  styleUrls: ['../task-management/task-management.component.scss', './onboarding-terms.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class OnboardingTermsComponent implements OnInit, OnDestroy {
   current: any;
@@ -32,7 +34,7 @@ export class OnboardingTermsComponent implements OnInit, OnDestroy {
   private end = new Subject<void>();
   constructor(
     private http: HttpClient,
-    private auth: AuthenticationService
+    private auth: AuthenticationService,
   ) {}
   has(p: string) {
     const permissions = this.auth.getCredentials()?.permissions || [];
@@ -69,7 +71,9 @@ export class OnboardingTermsComponent implements OnInit, OnDestroy {
     this.searchOffices();
   }
   load() {
-    if (!this.canRead || this.loading || this.pending) { return; }
+    if (!this.canRead || this.loading || this.pending) {
+      return;
+    }
     this.loading = true;
     this.error = '';
     this.http
@@ -81,7 +85,9 @@ export class OnboardingTermsComponent implements OnInit, OnDestroy {
           this.current = r;
           this.loading = false;
           this.refreshedAfterFailure = true;
-          if (first) { this.useCurrent(); }
+          if (first) {
+            this.useCurrent();
+          }
           if (this.uncertain) {
             this.notice =
               'Current version reloaded. Your draft is preserved. Use current version to discard it, or review a new version before publishing.';
@@ -90,11 +96,13 @@ export class OnboardingTermsComponent implements OnInit, OnDestroy {
         error: () => {
           this.loading = false;
           this.error = 'Onboarding terms: unable to load the current policy. Verify configuration access and MFA.';
-        }
+        },
       });
   }
   useCurrent() {
-    if (this.pending || !this.current || (this.uncertain && !this.refreshedAfterFailure)) { return; }
+    if (this.pending || !this.current || (this.uncertain && !this.refreshedAfterFailure)) {
+      return;
+    }
     this.version = this.current.version || '';
     this.termsText = this.current.termsText || '';
     this.privacyText = this.current.privacyText || '';
@@ -104,12 +112,14 @@ export class OnboardingTermsComponent implements OnInit, OnDestroy {
     this.preview = false;
   }
   searchOffices() {
-    if (!this.canRead || this.searching || this.pending) { return; }
+    if (!this.canRead || this.searching || this.pending) {
+      return;
+    }
     this.searching = true;
     this.http
       .get<any[]>(this.base + '/offices', {
         params: new HttpParams().set('search', this.officeSearch.trim()),
-        context: new HttpContext().set(BANCRO_INLINE_ERRORS, true)
+        context: new HttpContext().set(BANCRO_INLINE_ERRORS, true),
       })
       .pipe(timeout(30000), takeUntil(this.end))
       .subscribe({
@@ -120,7 +130,7 @@ export class OnboardingTermsComponent implements OnInit, OnDestroy {
         error: () => {
           this.searching = false;
           this.error = 'Onboarding terms > Office: unable to load offices within your access.';
-        }
+        },
       });
   }
   private body() {
@@ -130,7 +140,7 @@ export class OnboardingTermsComponent implements OnInit, OnDestroy {
       termsText: this.termsText.trim(),
       privacyText: this.privacyText.trim(),
       officeId: Number(this.officeId),
-      enabled: this.enabled
+      enabled: this.enabled,
     };
   }
   review() {
@@ -148,7 +158,9 @@ export class OnboardingTermsComponent implements OnInit, OnDestroy {
     this.preview = true;
   }
   save() {
-    if (!this.canWrite || !this.valid || !this.preview || this.pending || this.loading || this.uncertain) { return; }
+    if (!this.canWrite || !this.valid || !this.preview || this.pending || this.loading || this.uncertain) {
+      return;
+    }
     if (this.reviewedBody !== JSON.stringify(this.body())) {
       this.preview = false;
       this.error = 'Onboarding terms: the notice changed. Review the updated version before publishing.';
@@ -177,7 +189,7 @@ export class OnboardingTermsComponent implements OnInit, OnDestroy {
           this.preview = false;
           this.error =
             'Onboarding terms: save could not be confirmed or the revision changed. Your draft is preserved. Reload and inspect the current version before retrying.';
-        }
+        },
       });
   }
   ngOnDestroy() {

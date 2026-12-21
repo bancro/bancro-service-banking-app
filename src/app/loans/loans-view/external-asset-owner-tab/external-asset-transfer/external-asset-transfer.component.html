@@ -1,17 +1,58 @@
-<section class="bc-transfer-summary" aria-label="Active asset transfer" *ngIf="transferData">
+@if (transferData) {
+<section class="bc-transfer-summary" aria-label="Active asset transfer">
   <h3>Active asset transfer</h3>
   <dl class="bc-transfer-facts">
-    <div><dt>Status</dt><dd><span [ngClass]="itemStatus(transferData.status)">{{transferData.status}}</span></dd></div>
-    <div><dt>Owner external ID</dt><dd><mifosx-external-identifier [externalId]="transferData.owner?.externalId" completed="true"></mifosx-external-identifier></dd></div>
-    <div><dt>Settlement date</dt><dd>{{transferData.settlementDate | dateFormat}}</dd></div>
-    <div><dt>Effective date</dt><dd>{{transferData.effectiveFrom | dateFormat}}</dd></div>
+    <div>
+      <dt>Status</dt>
+      <dd>
+        <span [ngClass]="itemStatus(transferData.status)">{{ transferData.status }}</span>
+      </dd>
+    </div>
+    <div>
+      <dt>Owner external ID</dt>
+      <dd>
+        <mifosx-external-identifier
+          [externalId]="$safeNavigationMigration(transferData.owner?.externalId)"
+          completed="true"
+        ></mifosx-external-identifier>
+      </dd>
+    </div>
+    <div>
+      <dt>Settlement date</dt>
+      <dd>{{ transferData.settlementDate | dateFormat }}</dd>
+    </div>
+    <div>
+      <dt>Effective date</dt>
+      <dd>{{ transferData.effectiveFrom | dateFormat }}</dd>
+    </div>
   </dl>
-  <dl class="bc-transfer-amounts" *ngIf="transferData.details as details">
-    <div><dt>Principal outstanding</dt><dd>{{details.totalPrincipalOutstanding | formatNumber}}</dd></div>
-    <div><dt>Interest outstanding</dt><dd>{{details.totalInterestOutstanding | formatNumber}}</dd></div>
-    <div><dt>Fees outstanding</dt><dd>{{details.totalFeeChargesOutstanding | formatNumber}}</dd></div>
-    <div><dt>Penalties outstanding</dt><dd>{{details.totalPenaltyChargesOutstanding | formatNumber}}</dd></div>
-    <div><dt>Total outstanding</dt><dd>{{details.totalOutstanding | formatNumber}}</dd></div>
-    <div><dt>Overpaid</dt><dd>{{details.totalOverpaid | formatNumber}}</dd></div>
+  @if (transferData.details; as details) {
+  <dl class="bc-transfer-amounts">
+    <div>
+      <dt>Principal outstanding</dt>
+      <dd>{{ details.totalPrincipalOutstanding | formatNumber }}</dd>
+    </div>
+    <div>
+      <dt>Interest outstanding</dt>
+      <dd>{{ details.totalInterestOutstanding | formatNumber }}</dd>
+    </div>
+    <div>
+      <dt>Fees outstanding</dt>
+      <dd>{{ details.totalFeeChargesOutstanding | formatNumber }}</dd>
+    </div>
+    <div>
+      <dt>Penalties outstanding</dt>
+      <dd>{{ details.totalPenaltyChargesOutstanding | formatNumber }}</dd>
+    </div>
+    <div>
+      <dt>Total outstanding</dt>
+      <dd>{{ details.totalOutstanding | formatNumber }}</dd>
+    </div>
+    <div>
+      <dt>Overpaid</dt>
+      <dd>{{ details.totalOverpaid | formatNumber }}</dd>
+    </div>
   </dl>
+  }
 </section>
+}

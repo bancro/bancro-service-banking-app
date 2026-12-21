@@ -46,22 +46,22 @@ table {
   margin: 0;
 }
 
-th.mat-header-cell {
+th.mat-mdc-header-cell {
   background: #faf9fd;
   font-size: 11px;
   white-space: nowrap;
   padding: 14px 16px;
 }
 
-td.mat-cell,
-td.mat-footer-cell {
+td.mat-mdc-cell,
+td.mat-mdc-footer-cell {
   white-space: nowrap;
   padding: 16px;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 
-td.mat-footer-cell {
+td.mat-mdc-footer-cell {
   background: #f5f1ff;
 }
 

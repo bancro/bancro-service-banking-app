@@ -7,7 +7,9 @@
         <h1>{{ savingsAccountData.savingsProductName }}</h1>
         <p class="customer-name">
           {{ entityType }}: {{ savingsAccountData.clientName || savingsAccountData.groupName }}
-          <span *ngIf="savingsAccountData.clientAccountNo"> · {{ savingsAccountData.clientAccountNo }}</span>
+          @if (savingsAccountData.clientAccountNo) {
+          <span> · {{ savingsAccountData.clientAccountNo }}</span>
+          }
         </p>
       </div>
       <button
@@ -49,7 +51,10 @@
       <div>
         <dt>Current balance</dt>
         <dd class="balance">
-          {{ savingsAccountData.summary?.accountBalance | currency: currencyCode : "symbol-narrow" : "1.2-2" }}
+          {{
+            $safeNavigationMigration(savingsAccountData.summary?.accountBalance)
+              | currency: currencyCode : "symbol-narrow" : "1.2-2"
+          }}
         </dd>
       </div>
       <div>
@@ -64,45 +69,48 @@
       </div>
     </dl>
     <mat-menu #accountMenu="matMenu">
-      <ng-container *ngFor="let item of buttonConfig.singleButtons">
-        <button mat-menu-item *mifosxHasPermission="item.taskPermissionName" (click)="doAction(item.name)">
-          <mat-icon matListIcon>
-            <mifosx-bancro-icon icon="{{ item.icon }}" size="sm"></mifosx-bancro-icon>
-          </mat-icon>
-          <span> {{ item.name }} </span>
-        </button>
-      </ng-container>
-
-      <ng-container *ngIf="buttonConfig.options && !savingsAccountData.subStatus.block">
-        <button mat-menu-item [matMenuTriggerFor]="More">
-          <mifosx-bancro-icon icon="cog"></mifosx-bancro-icon> More
-        </button>
-        <mat-menu #More="matMenu">
-          <span *ngFor="let option of buttonConfig.options">
-            <button mat-menu-item *mifosxHasPermission="option.taskPermissionName" (click)="doAction(option.name)">
-              <mifosx-bancro-icon [icon]="actionIcon(option.name)"></mifosx-bancro-icon>
-              {{ option.name }}
-            </button>
-          </span>
-        </mat-menu>
-      </ng-container>
+      @for (item of buttonConfig.singleButtons; track item) {
+      <button mat-menu-item *mifosxHasPermission="item.taskPermissionName" (click)="doAction(item.name)">
+        <mat-icon matListIcon>
+          <mifosx-bancro-icon icon="{{ item.icon }}" size="sm"></mifosx-bancro-icon>
+        </mat-icon>
+        <span> {{ item.name }} </span>
+      </button>
+      } @if (buttonConfig.options && !savingsAccountData.subStatus.block) {
+      <button mat-menu-item [matMenuTriggerFor]="More">
+        <mifosx-bancro-icon icon="cog"></mifosx-bancro-icon> More
+      </button>
+      <mat-menu #More="matMenu">
+        @for (option of buttonConfig.options; track option) {
+        <span>
+          <button mat-menu-item *mifosxHasPermission="option.taskPermissionName" (click)="doAction(option.name)">
+            <mifosx-bancro-icon [icon]="actionIcon(option.name)"></mifosx-bancro-icon>
+            {{ option.name }}
+          </button>
+        </span>
+        }
+      </mat-menu>
+      }
     </mat-menu>
   </header>
   <div class="content">
     <div class="summary-grid">
-      <div *ngIf="isActive; else alternateSummary" class="detail-card">
+      @if (isActive) {
+      <div class="detail-card">
         <table class="detail-table">
           <caption>
             <h2>Account Summary</h2>
           </caption>
           <tbody>
-            <tr *ngIf="savingsAccountData.summary.totalWithdrawals">
+            @if (savingsAccountData.summary.totalWithdrawals) {
+            <tr>
               <td>Total Withdrawals</td>
               <td>
                 {{ savingsAccountData.summary.totalWithdrawals | currency: currencyCode : "symbol-narrow" : "1.2-2" }}
               </td>
             </tr>
-            <tr *ngIf="savingsAccountData.summary.totalWithdrawalFees">
+            } @if (savingsAccountData.summary.totalWithdrawalFees) {
+            <tr>
               <td>Withdrawal Fees</td>
               <td>
                 {{
@@ -110,13 +118,15 @@
                 }}
               </td>
             </tr>
-            <tr *ngIf="savingsAccountData.summary.totalAnnualFees">
+            } @if (savingsAccountData.summary.totalAnnualFees) {
+            <tr>
               <td>Annual Fees</td>
               <td>
                 {{ savingsAccountData.summary.totalAnnualFees | currency: currencyCode : "symbol-narrow" : "1.2-2" }}
               </td>
             </tr>
-            <tr *ngIf="savingsAccountData.summary.totalInterestEarned >= 0">
+            } @if (savingsAccountData.summary.totalInterestEarned >= 0) {
+            <tr>
               <td>Interest Earned</td>
               <td>
                 {{
@@ -124,7 +134,8 @@
                 }}
               </td>
             </tr>
-            <tr *ngIf="savingsAccountData.summary.totalInterestPosted">
+            } @if (savingsAccountData.summary.totalInterestPosted) {
+            <tr>
               <td>Interest Posted</td>
               <td>
                 {{
@@ -132,13 +143,15 @@
                 }}
               </td>
             </tr>
-            <tr *ngIf="savingsAccountData.summary.interestNotPosted >= 0">
+            } @if (savingsAccountData.summary.interestNotPosted >= 0) {
+            <tr>
               <td>Interest Earned Not Posted</td>
               <td>
                 {{ savingsAccountData.summary.interestNotPosted | currency: currencyCode : "symbol-narrow" : "1.2-2" }}
               </td>
             </tr>
-            <tr *ngIf="savingsAccountData.summary.totalOverdraftInterestDerived">
+            } @if (savingsAccountData.summary.totalOverdraftInterestDerived) {
+            <tr>
               <td>Interest On Overdraft</td>
               <td>
                 {{
@@ -147,16 +160,19 @@
                 }}
               </td>
             </tr>
-            <tr *ngIf="savingsAccountData.summary.interestNotPosted < 0">
+            } @if (savingsAccountData.summary.interestNotPosted < 0) {
+            <tr>
               <td>Overdraft Interest Not Posted</td>
               <td>
                 {{ savingsAccountData.summary.interestNotPosted | currency: currencyCode : "symbol-narrow" : "1.2-2" }}
               </td>
             </tr>
-            <tr *ngIf="savingsAccountData.nominalAnnualInterestRate">
+            } @if (savingsAccountData.nominalAnnualInterestRate) {
+            <tr>
               <td>Nominal Interest Rate</td>
               <td>{{ savingsAccountData.nominalAnnualInterestRate | formatNumber }} %</td>
             </tr>
+            }
             <tr>
               <td>Interest Compounding Period</td>
               <td>{{ savingsAccountData.interestCompoundingPeriodType.value }}</td>
@@ -173,45 +189,54 @@
               <td># Days in Year</td>
               <td>{{ savingsAccountData.interestCalculationDaysInYearType.value }}</td>
             </tr>
-            <tr *ngIf="savingsAccountData.withdrawalFee">
+            @if (savingsAccountData.withdrawalFee) {
+            <tr>
               <td>Withdrawal Fee</td>
               <td>
                 {{ savingsAccountData.withdrawalFee.amount | currency: currencyCode : "symbol-narrow" : "1.2-2" }}
               </td>
             </tr>
-            <tr *ngIf="savingsAccountData.lastActiveTransactionDate">
+            } @if (savingsAccountData.lastActiveTransactionDate) {
+            <tr>
               <td>Last Active Transaction Date</td>
               <td>{{ savingsAccountData.lastActiveTransactionDate | dateFormat }}</td>
             </tr>
-            <tr *ngIf="!(savingsAccountData.subStatus.id === 0)">
+            } @if (!(savingsAccountData.subStatus.id === 0)) {
+            <tr>
               <td>Substatus</td>
               <td>{{ savingsAccountData.subStatus.value }}</td>
             </tr>
-            <tr *ngIf="savingsAccountData.daysToInactive">
+            } @if (savingsAccountData.daysToInactive) {
+            <tr>
               <td>Days to Inactive</td>
               <td>{{ savingsAccountData.daysToInactive }}</td>
             </tr>
-            <tr *ngIf="savingsAccountData.daysToDormancy">
+            } @if (savingsAccountData.daysToDormancy) {
+            <tr>
               <td>Days to Dormancy</td>
               <td>{{ savingsAccountData.daysToDormancy }}</td>
             </tr>
-            <tr *ngIf="savingsAccountData.daysToEscheat">
+            } @if (savingsAccountData.daysToEscheat) {
+            <tr>
               <td>Days to Escheat</td>
               <td>{{ savingsAccountData.daysToEscheat }}</td>
             </tr>
-            <tr *ngIf="savingsAccountData.annualFee">
+            } @if (savingsAccountData.annualFee) {
+            <tr>
               <td>Annual Fee</td>
               <td>
                 {{ savingsAccountData.annualFee.amount | currency: currencyCode : "symbol-narrow" : "1.2-2" }}
               </td>
             </tr>
-            <tr *ngIf="savingsAccountData.allowOverdraft">
+            } @if (savingsAccountData.allowOverdraft) {
+            <tr>
               <td>Over Draft Limit</td>
               <td>
                 {{ savingsAccountData.overdraftLimit | currency: currencyCode : "symbol-narrow" : "1.2-2" }}
               </td>
             </tr>
-            <tr *ngIf="savingsAccountData.allowOverdraft">
+            } @if (savingsAccountData.allowOverdraft) {
+            <tr>
               <td>Min Overdraft Required for Interest Calculation</td>
               <td>
                 {{
@@ -220,23 +245,28 @@
                 }}
               </td>
             </tr>
-            <tr *ngIf="savingsAccountData.minBalanceForInterestCalculation">
+            } @if (savingsAccountData.minBalanceForInterestCalculation) {
+            <tr>
               <td>Min Balance Required for Interest Calculation</td>
               <td>{{ savingsAccountData.minBalanceForInterestCalculation | formatNumber }}</td>
             </tr>
-            <tr *ngIf="savingsAccountData.minRequiredBalance">
+            } @if (savingsAccountData.minRequiredBalance) {
+            <tr>
               <td>Minimum Required Balance</td>
               <td>{{ savingsAccountData.minRequiredBalance | formatNumber }}</td>
             </tr>
-            <tr *ngIf="savingsAccountData.enforceMinRequiredBalance">
+            } @if (savingsAccountData.enforceMinRequiredBalance) {
+            <tr>
               <td>Enforce Minimum Required Balance</td>
               <td>{{ savingsAccountData.enforceMinRequiredBalance ? "Yes" : "No" }}</td>
             </tr>
-            <tr *ngIf="savingsAccountData.summary.lastInterestCalculationDate">
+            } @if (savingsAccountData.summary.lastInterestCalculationDate) {
+            <tr>
               <td>Interest Recalculation Date</td>
               <td>{{ savingsAccountData.summary.lastInterestCalculationDate | dateFormat }}</td>
             </tr>
-            <tr *ngIf="savingsAccountData.onHoldFunds">
+            } @if (savingsAccountData.onHoldFunds) {
+            <tr>
               <td>On Hold Funds</td>
               <td>
                 <a *mifosxHasPermission="'READ_SAVINGSACCOUNT'">{{
@@ -244,56 +274,56 @@
                 }}</a>
               </td>
             </tr>
-            <tr *ngIf="savingsAccountData.withHoldTax">
+            } @if (savingsAccountData.withHoldTax) {
+            <tr>
               <td>Withhold Tax Group</td>
               <td>{{ savingsAccountData.taxGroup.name }}</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      } @else {
+      <div class="detail-card">
+        <table class="detail-table">
+          <caption>
+            <h2>Account Summary</h2>
+          </caption>
+          <tbody>
+            <tr>
+              <td>Activated On</td>
+              <td>
+                {{
+                  savingsAccountData.timeline.activatedOnDate
+                    ? (savingsAccountData.timeline.activatedOnDate | dateFormat)
+                    : "Not Activated"
+                }}
+              </td>
+            </tr>
+            <tr>
+              <td>Currency</td>
+              <td>{{ savingsAccountData.currency.name }} [{{ savingsAccountData.currency.code }}]</td>
+            </tr>
+            <tr>
+              <td>External Id</td>
+              @if (savingsAccountData.externalId) {
+              <td>
+                <mifosx-external-identifier
+                  externalId="{{ savingsAccountData.externalId }}"
+                ></mifosx-external-identifier>
+              </td>
+              } @if (!savingsAccountData.externalId) {
+              <td>Not Provided</td>
+              }
             </tr>
           </tbody>
         </table>
       </div>
-      <ng-template #alternateSummary>
-        <div class="detail-card">
-          <table class="detail-table">
-            <caption>
-              <h2>Account Summary</h2>
-            </caption>
-            <tbody>
-              <tr>
-                <td>Activated On</td>
-                <td>
-                  {{
-                    savingsAccountData.timeline.activatedOnDate
-                      ? (savingsAccountData.timeline.activatedOnDate | dateFormat)
-                      : "Not Activated"
-                  }}
-                </td>
-              </tr>
-              <tr>
-                <td>Currency</td>
-                <td>{{ savingsAccountData.currency.name }} [{{ savingsAccountData.currency.code }}]</td>
-              </tr>
-              <tr>
-                <td>External Id</td>
-                <td *ngIf="savingsAccountData.externalId">
-                  <mifosx-external-identifier
-                    externalId="{{ savingsAccountData.externalId }}"
-                  ></mifosx-external-identifier>
-                </td>
-                <td *ngIf="!savingsAccountData.externalId">Not Provided</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </ng-template>
+      }
 
       <div class="detail-stack">
-        <div
-          *ngIf="
-            !savingsAccountData.status.rejected && !savingsAccountData.status.submittedAndPendingApproval;
-            else alternateDetails
-          "
-          class="detail-card"
-        >
+        @if ( !savingsAccountData.status.rejected && !savingsAccountData.status.submittedAndPendingApproval) {
+        <div class="detail-card">
           <table class="detail-table">
             <caption>
               <h2>Savings Details</h2>
@@ -317,12 +347,15 @@
               </tr>
               <tr>
                 <td>External Id</td>
-                <td *ngIf="savingsAccountData.externalId">
+                @if (savingsAccountData.externalId) {
+                <td>
                   <mifosx-external-identifier
                     externalId="{{ savingsAccountData.externalId }}"
                   ></mifosx-external-identifier>
                 </td>
-                <td *ngIf="!savingsAccountData.externalId">Not Provided</td>
+                } @if (!savingsAccountData.externalId) {
+                <td>Not Provided</td>
+                }
               </tr>
               <tr>
                 <td>Currency</td>
@@ -335,47 +368,46 @@
             </tbody>
           </table>
         </div>
-
-        <ng-template #alternateDetails>
-          <div class="detail-card">
-            <table class="detail-table">
-              <caption>
-                <h2>Savings Details</h2>
-              </caption>
-              <tbody>
-                <tr>
-                  <td>Field Officer</td>
-                  <td>
-                    {{ savingsAccountData.fieldOfficerName ? savingsAccountData.fieldOfficerName : "Unassigned" }}
-                  </td>
-                </tr>
-                <tr>
-                  <td>Balance</td>
-                  <td>
-                    {{ savingsAccountData.summary.accountBalance | currency: currencyCode : "symbol-narrow" : "1.2-2" }}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </ng-template>
-
-        <div
-          class="detail-card"
-          *ngIf="!savingsAccountData.status.rejected && !savingsAccountData.status.submittedAndPendingApproval"
-        >
+        } @else {
+        <div class="detail-card">
+          <table class="detail-table">
+            <caption>
+              <h2>Savings Details</h2>
+            </caption>
+            <tbody>
+              <tr>
+                <td>Field Officer</td>
+                <td>
+                  {{ savingsAccountData.fieldOfficerName ? savingsAccountData.fieldOfficerName : "Unassigned" }}
+                </td>
+              </tr>
+              <tr>
+                <td>Balance</td>
+                <td>
+                  {{ savingsAccountData.summary.accountBalance | currency: currencyCode : "symbol-narrow" : "1.2-2" }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        } @if (!savingsAccountData.status.rejected && !savingsAccountData.status.submittedAndPendingApproval) {
+        <div class="detail-card">
           <table class="detail-table">
             <caption>
               <h2>Performance History</h2>
             </caption>
             <tbody>
-              <tr *ngIf="savingsAccountData.summary.totalDeposits">
+              @if (savingsAccountData.summary.totalDeposits) {
+              <tr>
                 <td>Total Deposits</td>
                 <td>
-                  {{ savingsAccountData.currency.code }}&nbsp;{{ savingsAccountData.summary.totalDeposits | formatNumber }}
+                  {{ savingsAccountData.currency.code }}&nbsp;{{
+                    savingsAccountData.summary.totalDeposits | formatNumber
+                  }}
                 </td>
               </tr>
-              <tr *ngIf="savingsAccountData.summary.totalInterestEarned >= 0">
+              } @if (savingsAccountData.summary.totalInterestEarned >= 0) {
+              <tr>
                 <td>Total Interest Earned</td>
                 <td>
                   {{ savingsAccountData.currency.code }}&nbsp;{{
@@ -383,13 +415,16 @@
                   }}
                 </td>
               </tr>
+              }
             </tbody>
           </table>
         </div>
+        }
       </div>
     </div>
 
-    <nav class="account-tabs" aria-label="Savings account sections" *ngIf="isActive">
+    @if (isActive) {
+    <nav class="account-tabs" aria-label="Savings account sections">
       <a
         *mifosxHasPermission="'READ_JOINTWITHDRAWAL'"
         [routerLink]="['./joint-withdrawals']"
@@ -428,28 +463,30 @@
         Notes
       </a>
       <ng-container *mifosxHasPermission="'READ_SAVINGSACCOUNTCHARGE'">
+        @if (savingsAccountData.clientId) {
         <a
           [routerLink]="['./standing-instructions']"
           routerLinkActive
           #standingInstructions="routerLinkActive"
           [class.active]="standingInstructions.isActive"
-          *ngIf="savingsAccountData.clientId"
           ><mifosx-bancro-icon icon="calendar" aria-hidden="true"></mifosx-bancro-icon>
           Standing Instructions
         </a>
+        }
       </ng-container>
-      <ng-container *ngFor="let savingsDatatable of savingsDatatables">
-        <a
-          *mifosxHasPermission="'READ_' + savingsDatatable.registeredTableName"
-          [routerLink]="['./datatables', savingsDatatable.registeredTableName]"
-          routerLinkActive
-          #datatable="routerLinkActive"
-          [class.active]="datatable.isActive"
-          ><mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon>
-          {{ savingsDatatable.registeredTableName }}
-        </a>
-      </ng-container>
+      @for (savingsDatatable of savingsDatatables; track savingsDatatable) {
+      <a
+        *mifosxHasPermission="'READ_' + savingsDatatable.registeredTableName"
+        [routerLink]="['./datatables', savingsDatatable.registeredTableName]"
+        routerLinkActive
+        #datatable="routerLinkActive"
+        [class.active]="datatable.isActive"
+        ><mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon>
+        {{ savingsDatatable.registeredTableName }}
+      </a>
+      }
     </nav>
+    }
 
     <section class="account-content"><router-outlet></router-outlet></section>
   </div>

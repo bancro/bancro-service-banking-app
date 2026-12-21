@@ -1,4 +1,4 @@
-<mat-card class="shares-account-card">
+<mat-card appearance="outlined" class="shares-account-card">
 
   <mat-card-header fxLayout="column" class="header">
 
@@ -9,121 +9,131 @@
           <img mat-card-md-image class="profile-image"
             matTooltip="{{ 'tooltips.Shares Account'  |translate}}"
             src="assets/images/shares_account_placeholder.png">
+          </div>
         </div>
-      </div>
 
-      <div class="mat-typography account-card-title">
-        <mat-card-title>
-          <h3>
-            <i class="fa fa-stop" [ngClass]="sharesAccountData.status.code | statusLookup" [matTooltip]="sharesAccountData.status.value"></i>
-            {{ 'labels.heading.Account Name'  |translate}} : {{sharesAccountData.productName}}
-          </h3>
-        </mat-card-title>
-        <mat-card-subtitle>
-          <p>
-            {{ 'labels.inputs.Account'  |translate}} #: {{sharesAccountData.accountNo}} | {{ 'labels.inputs.Client Name'  |translate}}: {{sharesAccountData.clientName}}<br/>
-            {{ 'labels.inputs.Current Market Price'  |translate}}: {{sharesAccountData.currency.code}}&nbsp;{{sharesAccountData.currentMarketPrice}}<br/>
-            {{ 'labels.inputs.Lockin Period'  |translate}}: {{sharesAccountData.lockinPeriod ? sharesAccountData.lockinPeriod : 'N/A'}}
-            {{sharesAccountData.lockinPeriod ? sharesAccountData.lockPeriodTypeEnum.value : ''}}
-          </p>
-        </mat-card-subtitle>
-      </div>
+        <div class="mat-typography account-card-title">
+          <mat-card-title>
+            <h3>
+              <i class="fa fa-stop" [ngClass]="sharesAccountData.status.code | statusLookup" [matTooltip]="sharesAccountData.status.value"></i>
+              {{ 'labels.heading.Account Name'  |translate}} : {{sharesAccountData.productName}}
+            </h3>
+          </mat-card-title>
+          <mat-card-subtitle>
+            <p>
+              {{ 'labels.inputs.Account'  |translate}} #: {{sharesAccountData.accountNo}} | {{ 'labels.inputs.Client Name'  |translate}}: {{sharesAccountData.clientName}}<br/>
+              {{ 'labels.inputs.Current Market Price'  |translate}}: {{sharesAccountData.currency.code}}&nbsp;{{sharesAccountData.currentMarketPrice}}<br/>
+              {{ 'labels.inputs.Lockin Period'  |translate}}: {{sharesAccountData.lockinPeriod ? sharesAccountData.lockinPeriod : 'N/A'}}
+              {{sharesAccountData.lockinPeriod ? sharesAccountData.lockPeriodTypeEnum.value : ''}}
+            </p>
+          </mat-card-subtitle>
+        </div>
 
-    </mat-card-title-group>
+      </mat-card-title-group>
 
-    <mat-card-actions class="account-actions">
+      <mat-card-actions class="account-actions">
 
-      <ng-container *ngFor="let button of buttonConfig.singleButtons">
-        <button mat-raised-button *mifosxHasPermission="button.taskPermissionName" (click)="doAction(button.name)">
-          <i [class]="button.icon"></i> {{button.name}}</button>
-      </ng-container>
+        @for (button of buttonConfig.singleButtons; track button) {
+          <button mat-raised-button *mifosxHasPermission="button.taskPermissionName" (click)="doAction(button.name)">
+            <i [class]="button.icon"></i> {{button.name}}</button>
+          }
 
-      <ng-container *ngIf="buttonConfig.options.length">
-        <button mat-raised-button [matMenuTriggerFor]="More"><mifosx-bancro-icon icon="cog"></mifosx-bancro-icon> {{ 'labels.heading.More'  |translate}}</button>
-        <mat-menu #More="matMenu">
-        <span *ngFor="let option of buttonConfig.options">
-          <button mat-menu-item *mifosxHasPermission="option.taskPermissionName" (click)="doAction(option.name)"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon> {{option.name}}</button>
-        </span>
-        </mat-menu>
-      </ng-container>
+          @if (buttonConfig.options.length) {
+            <button mat-raised-button [matMenuTriggerFor]="More"><mifosx-bancro-icon icon="cog"></mifosx-bancro-icon> {{ 'labels.heading.More'  |translate}}</button>
+            <mat-menu #More="matMenu">
+              @for (option of buttonConfig.options; track option) {
+                <span>
+                  <button mat-menu-item *mifosxHasPermission="option.taskPermissionName" (click)="doAction(option.name)"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon> {{option.name}}</button>
+                </span>
+              }
+            </mat-menu>
+          }
 
-    </mat-card-actions>
+        </mat-card-actions>
 
-  </mat-card-header>
+      </mat-card-header>
 
-  <mat-card-content class="content">
+      <mat-card-content class="content">
 
-    <div class="shares-account-tables" fxLayout="row" fxLayoutGap="2%">
+        <div class="shares-account-tables" fxLayout="row" fxLayoutGap="2%">
 
-      <div fxFlex="49%">
-        <h4 class="table-headers">{{ 'labels.heading.Shares Details'  |translate}}</h4>
-        <table>
-          <tbody>
-            <tr>
-              <td>{{ 'labels.inputs.Activated On'  |translate}}</td>
-              <td>{{sharesAccountData.timeline.activatedOnDate ? (sharesAccountData.timeline.activatedOnDate  | dateFormat) : 'Not Activated'}}</td>
-            </tr>
-            <tr>
-              <td>{{ 'labels.inputs.Currency'  |translate}}</td>
-              <td>{{sharesAccountData.currency.name}} [{{sharesAccountData.currency.code}}]</td>
-            </tr>
-            <tr>
-              <td>{{ 'labels.inputs.External Id'  |translate}}</td>
-              <td *ngIf="sharesAccountData.externalId">
-                <mifosx-external-identifier externalId="{{sharesAccountData.externalId}}"></mifosx-external-identifier>
-              </td>
-              <td *ngIf="!sharesAccountData.externalId">
-                {{ 'labels.inputs.Unassigned'  |translate}}
-              </td>
-            </tr>
-            <tr>
-              <td>{{ 'labels.inputs.Linked Savings Account(Dividend Posting)'  |translate}}</td>
-              <td *ngIf="sharesAccountData.savingsAccountNumber">
-                <mifosx-account-number accountNo="{{sharesAccountData.savingsAccountNumber}}"></mifosx-account-number>
-              </td>
-              <td *ngIf="!sharesAccountData.savingsAccountNumber">
-                {{ 'labels.inputs.Unassigned'  |translate}}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+          <div fxFlex="49%">
+            <h4 class="table-headers">{{ 'labels.heading.Shares Details'  |translate}}</h4>
+            <table>
+              <tbody>
+                <tr>
+                  <td>{{ 'labels.inputs.Activated On'  |translate}}</td>
+                  <td>{{sharesAccountData.timeline.activatedOnDate ? (sharesAccountData.timeline.activatedOnDate  | dateFormat) : 'Not Activated'}}</td>
+                </tr>
+                <tr>
+                  <td>{{ 'labels.inputs.Currency'  |translate}}</td>
+                  <td>{{sharesAccountData.currency.name}} [{{sharesAccountData.currency.code}}]</td>
+                </tr>
+                <tr>
+                  <td>{{ 'labels.inputs.External Id'  |translate}}</td>
+                  @if (sharesAccountData.externalId) {
+                    <td>
+                      <mifosx-external-identifier externalId="{{sharesAccountData.externalId}}"></mifosx-external-identifier>
+                    </td>
+                  }
+                  @if (!sharesAccountData.externalId) {
+                    <td>
+                      {{ 'labels.inputs.Unassigned'  |translate}}
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td>{{ 'labels.inputs.Linked Savings Account(Dividend Posting)'  |translate}}</td>
+                  @if (sharesAccountData.savingsAccountNumber) {
+                    <td>
+                      <mifosx-account-number accountNo="{{sharesAccountData.savingsAccountNumber}}"></mifosx-account-number>
+                    </td>
+                  }
+                  @if (!sharesAccountData.savingsAccountNumber) {
+                    <td>
+                      {{ 'labels.inputs.Unassigned'  |translate}}
+                    </td>
+                  }
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
-      <div fxFlex="49%">
-        <h4 class="table-headers">{{ 'labels.heading.Account Summary'  |translate}}</h4>
-        <table>
-          <tbody>
-            <tr>
-              <td>{{ 'labels.inputs.Approved Shares'  |translate}}</td>
-              <td>{{sharesAccountData.summary.totalApprovedShares}}</td>
-            </tr>
-            <tr>
-              <td>{{ 'labels.inputs.Pending for Approval Shares'  |translate}}</td>
-              <td>{{sharesAccountData.summary.totalPendingForApprovalShares}}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+          <div fxFlex="49%">
+            <h4 class="table-headers">{{ 'labels.heading.Account Summary'  |translate}}</h4>
+            <table>
+              <tbody>
+                <tr>
+                  <td>{{ 'labels.inputs.Approved Shares'  |translate}}</td>
+                  <td>{{sharesAccountData.summary.totalApprovedShares}}</td>
+                </tr>
+                <tr>
+                  <td>{{ 'labels.inputs.Pending for Approval Shares'  |translate}}</td>
+                  <td>{{sharesAccountData.summary.totalPendingForApprovalShares}}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
-    </div>
+        </div>
 
-    <nav mat-tab-nav-bar class="navigation-tabs">
-      <a mat-tab-link [routerLink]="['./transactions']" routerLinkActive #transactions="routerLinkActive"
-      [active]="transactions.isActive" *mifosxHasPermission="'READ_SHAREACCOUNTPURCHASE'"><mifosx-bancro-icon icon="exchange-alt" aria-hidden="true"></mifosx-bancro-icon>
-      {{ 'labels.inputs.Transactions'  |translate}}
-      </a>
-      <a mat-tab-link [routerLink]="['./charges']" routerLinkActive #charges="routerLinkActive"
-      [active]="charges.isActive" *mifosxHasPermission="'READ_SHAREACCOUNTCHARGE'"><mifosx-bancro-icon icon="tag" aria-hidden="true"></mifosx-bancro-icon>
-      {{ 'labels.inputs.Charges'  |translate}}
-      </a>
-      <a mat-tab-link [routerLink]="['./dividends']" routerLinkActive #dividends="routerLinkActive"
-      [active]="dividends.isActive" *mifosxHasPermission="'READ_SHAREACCOUNTDIVIDENDS'"><mifosx-bancro-icon icon="coins" aria-hidden="true"></mifosx-bancro-icon>
-      {{ 'labels.inputs.Dividends'  |translate}}
-      </a>
-    </nav>
+        <nav mat-tab-nav-bar [tabPanel]="accountTabPanel" class="navigation-tabs">
+          <a mat-tab-link [routerLink]="['./transactions']" routerLinkActive #transactions="routerLinkActive"
+            [active]="transactions.isActive" *mifosxHasPermission="'READ_SHAREACCOUNTPURCHASE'"><mifosx-bancro-icon icon="exchange-alt" aria-hidden="true"></mifosx-bancro-icon>
+            {{ 'labels.inputs.Transactions'  |translate}}
+          </a>
+          <a mat-tab-link [routerLink]="['./charges']" routerLinkActive #charges="routerLinkActive"
+            [active]="charges.isActive" *mifosxHasPermission="'READ_SHAREACCOUNTCHARGE'"><mifosx-bancro-icon icon="tag" aria-hidden="true"></mifosx-bancro-icon>
+            {{ 'labels.inputs.Charges'  |translate}}
+          </a>
+          <a mat-tab-link [routerLink]="['./dividends']" routerLinkActive #dividends="routerLinkActive"
+            [active]="dividends.isActive" *mifosxHasPermission="'READ_SHAREACCOUNTDIVIDENDS'"><mifosx-bancro-icon icon="coins" aria-hidden="true"></mifosx-bancro-icon>
+            {{ 'labels.inputs.Dividends'  |translate}}
+          </a>
+        </nav>
 
-    <router-outlet></router-outlet>
+        <mat-tab-nav-panel #accountTabPanel><router-outlet></router-outlet></mat-tab-nav-panel>
 
-  </mat-card-content>
+      </mat-card-content>
 
-</mat-card>
+    </mat-card>

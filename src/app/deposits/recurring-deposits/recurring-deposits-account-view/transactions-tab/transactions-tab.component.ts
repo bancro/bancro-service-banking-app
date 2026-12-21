@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -9,10 +9,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 @Component({
   selector: 'mifosx-transactions-tab',
   templateUrl: './transactions-tab.component.html',
-  styleUrls: ['./transactions-tab.component.scss']
+  styleUrls: ['./transactions-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class TransactionsTabComponent implements OnInit {
-
   /** Recurring Deposits Account Status */
   status: any;
   /** Transactions Data */
@@ -26,8 +27,10 @@ export class TransactionsTabComponent implements OnInit {
    * Retrieves recurring deposits account data from `resolve`.
    * @param {ActivatedRoute} route Activated Route.
    */
-  constructor(private route: ActivatedRoute,
-              private router: Router) {
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+  ) {
     this.route.parent.data.subscribe((data: { recurringDepositsAccountData: any }) => {
       this.transactionsData = data.recurringDepositsAccountData.transactions;
       this.status = data.recurringDepositsAccountData.status.value;
@@ -43,8 +46,12 @@ export class TransactionsTabComponent implements OnInit {
    * @param {any} transactionType Transaction Type
    */
   isDebit(transactionType: any) {
-    return transactionType.withdrawal === true || transactionType.feeDeduction === true
-      || transactionType.overdraftInterest === true || transactionType.withholdTax === true;
+    return (
+      transactionType.withdrawal === true ||
+      transactionType.feeDeduction === true ||
+      transactionType.overdraftInterest === true ||
+      transactionType.withholdTax === true
+    );
   }
 
   /**
@@ -53,10 +60,11 @@ export class TransactionsTabComponent implements OnInit {
    */
   showTransactions(transactionsData: any) {
     if (transactionsData.transfer) {
-      this.router.navigate([`account-transfers/account-transfers/${transactionsData.transfer.id}`], { relativeTo: this.route });
+      this.router.navigate([`account-transfers/account-transfers/${transactionsData.transfer.id}`], {
+        relativeTo: this.route,
+      });
     } else {
       this.router.navigate([transactionsData.id], { relativeTo: this.route });
     }
   }
-
 }

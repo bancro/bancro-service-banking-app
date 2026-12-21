@@ -1,8 +1,8 @@
 /** Angular Imports */
-import { NgModule } from '@angular/core';
+import { provideZoneChangeDetection, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 
 /** Environment Configuration */
 
@@ -26,7 +26,6 @@ import { SelfServiceModule } from './self-service/self-service.module';
 import { SystemModule } from './system/system.module';
 import { ProductsModule } from './products/products.module';
 import { OrganizationModule } from './organization/organization.module';
-import { TemplatesModule } from './templates/templates.module';
 import { UsersModule } from './users/users.module';
 import { ReportsModule } from './reports/reports.module';
 import { SearchModule } from './search/search.module';
@@ -60,6 +59,8 @@ export function HttpLoaderFactory(http: HttpClient) {
 }
 
 @NgModule({
+  declarations: [WebAppComponent, NotFoundComponent],
+  bootstrap: [WebAppComponent],
   imports: [
     TranslateModule.forRoot({
       loader: {
@@ -67,7 +68,9 @@ export function HttpLoaderFactory(http: HttpClient) {
         useFactory: (http: HttpClient, locationStrategy: LocationStrategy) => {
           return new TranslateHttpLoader(
             http,
-            `${window.location.protocol}//${window.location.host}${locationStrategy.getBaseHref().replace(/\/$/, '')}/assets/translations/`,
+            `${window.location.protocol}//${window.location.host}${locationStrategy
+              .getBaseHref()
+              .replace(/\/$/, '')}/assets/translations/`,
             '.json',
           );
         },
@@ -76,7 +79,6 @@ export function HttpLoaderFactory(http: HttpClient) {
     }),
     BrowserModule,
     BrowserAnimationsModule,
-    HttpClientModule,
     PortalModule,
     CoreModule,
     HomeModule,
@@ -94,7 +96,6 @@ export function HttpLoaderFactory(http: HttpClient) {
     SystemModule,
     ProductsModule,
     OrganizationModule,
-    TemplatesModule,
     UsersModule,
     NotificationsModule,
     SearchModule,
@@ -106,7 +107,7 @@ export function HttpLoaderFactory(http: HttpClient) {
     OperationsModule,
     ActivityTrailModule,
     ConfigurationWizardModule,
-    AppRoutingModule
+    AppRoutingModule,
     // TranslateModule.forRoot({
     //   loader: {
     //     provide: TranslateLoader,
@@ -115,9 +116,6 @@ export function HttpLoaderFactory(http: HttpClient) {
     //   }
     // })
   ],
-
-  declarations: [WebAppComponent, NotFoundComponent],
-  providers: [DatePipe],
-  bootstrap: [WebAppComponent],
+  providers: [provideZoneChangeDetection(), DatePipe],
 })
 export class AppModule {}

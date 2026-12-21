@@ -1,10 +1,10 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-  name: 'find'
+  name: 'find',
+  standalone: false,
 })
 export class FindPipe implements PipeTransform {
-
   transform(value: any, options: any, key: string, property: string): any {
     let optionFound;
     if (options) {
@@ -12,5 +12,4 @@ export class FindPipe implements PipeTransform {
     }
     return optionFound ? optionFound[property] : '';
   }
-
 }

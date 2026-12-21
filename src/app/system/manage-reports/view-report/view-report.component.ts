@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -15,10 +15,11 @@ import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.co
 @Component({
   selector: 'mifosx-view-report',
   templateUrl: './view-report.component.html',
-  styleUrls: ['./view-report.component.scss']
+  styleUrls: ['./view-report.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewReportComponent implements OnInit {
-
   /** Report Data. */
   reportData: any;
 
@@ -29,31 +30,31 @@ export class ViewReportComponent implements OnInit {
    * @param {MatDialog} dialog Dialog Reference.
    * @param {Router} router Router for navigation.
    */
-  constructor(private route: ActivatedRoute,
-              private systemService: SystemService,
-              private dialog: MatDialog,
-              private router: Router) {
+  constructor(
+    private route: ActivatedRoute,
+    private systemService: SystemService,
+    private dialog: MatDialog,
+    private router: Router,
+  ) {
     this.route.data.subscribe((data: { report: any }) => {
       this.reportData = data.report;
     });
   }
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   /**
    * Deletes the current report.
    */
   delete() {
     const deleteReportDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `report ${this.reportData.id}` }
+      data: { deleteContext: `report ${this.reportData.id}` },
     });
     deleteReportDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.delete === true) {
-        this.systemService.deleteReport(this.reportData.id)
-          .subscribe(() => {
-            this.router.navigate(['/system/reports']);
-          });
+        this.systemService.deleteReport(this.reportData.id).subscribe(() => {
+          this.router.navigate(['/system/reports']);
+        });
       }
     });
   }

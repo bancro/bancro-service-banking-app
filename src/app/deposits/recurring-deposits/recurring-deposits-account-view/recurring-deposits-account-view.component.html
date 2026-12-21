@@ -1,386 +1,582 @@
-<mat-card class="recurringDeposits-account-card">
-
+<mat-card appearance="outlined" class="recurringDeposits-account-card">
   <mat-card-header fxLayout="column" class="header">
-
     <mat-card-title-group class="header-title-group">
-
       <div class="profile-image-container">
         <div>
-          <img alt="profile" mat-card-md-image class="profile-image" matTooltip="Recurring Deposits Account"
-            [src]="'assets/images/recurring-deposits_account_placeholder.png'">
+          <img
+            alt="profile"
+            mat-card-md-image
+            class="profile-image"
+            matTooltip="Recurring Deposits Account"
+            [src]="'assets/images/recurring-deposits_account_placeholder.png'"
+          />
         </div>
       </div>
 
       <div class="mat-typography account-card-title">
         <mat-card-title>
           <h3>
-            <i class="fa fa-stop" [ngClass]="recurringDepositsAccountData.status.code | statusLookup"
-              [matTooltip]="recurringDepositsAccountData.status.value"></i>
-            Account Name : {{recurringDepositsAccountData.depositProductName}}
+            <i
+              class="fa fa-stop"
+              [ngClass]="recurringDepositsAccountData.status.code | statusLookup"
+              [matTooltip]="recurringDepositsAccountData.status.value"
+            ></i>
+            Account Name : {{ recurringDepositsAccountData.depositProductName }}
           </h3>
         </mat-card-title>
         <mat-card-subtitle>
           <p>
-            Account #: {{recurringDepositsAccountData.accountNo}} | Client Name:
-            {{recurringDepositsAccountData.clientName}}<br />
-            <span
-              *ngIf="!recurringDepositsAccountData.status.rejected && !recurringDepositsAccountData.status.submittedAndPendingApproval">
+            Account #: {{ recurringDepositsAccountData.accountNo }} | Client Name:
+            {{ recurringDepositsAccountData.clientName }}<br />
+            @if (!recurringDepositsAccountData.status.rejected &&
+            !recurringDepositsAccountData.status.submittedAndPendingApproval) {
+            <span>
               Current Balance:
-              {{recurringDepositsAccountData.currency.code}}&nbsp;{{ recurringDepositsAccountData.summary.accountBalance | formatNumber }}<br />
+              {{ recurringDepositsAccountData.currency.code }}&nbsp;{{
+                recurringDepositsAccountData.summary.accountBalance | formatNumber
+              }}<br />
               Available Balance:
-              {{recurringDepositsAccountData.currency.code}}&nbsp;{{ recurringDepositsAccountData.summary.availableBalance == null ? 'Not available' : (recurringDepositsAccountData.summary.availableBalance | formatNumber) }}<br />
+              {{ recurringDepositsAccountData.currency.code }}&nbsp;{{
+                recurringDepositsAccountData.summary.availableBalance == null
+                  ? "Not available"
+                  : (recurringDepositsAccountData.summary.availableBalance | formatNumber)
+              }}<br />
             </span>
+            }
           </p>
         </mat-card-subtitle>
       </div>
-
     </mat-card-title-group>
 
     <mat-card-actions class="account-actions">
-
-      <ng-container *ngFor="let button of buttonConfig.singleButtons">
-        <button mat-raised-button (click)="doAction(button.name)">
-          <i [class]="button.icon"></i> {{button.name}}</button>
-      </ng-container>
-
-      <ng-container *ngIf="buttonConfig.options.length">
-        <button mat-raised-button [matMenuTriggerFor]="More"><mifosx-bancro-icon icon="cog"></mifosx-bancro-icon> More</button>
-        <mat-menu #More="matMenu">
-        <span *ngFor="let option of buttonConfig.options">
-          <button mat-menu-item (click)="doAction(option.name)"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon> {{option.name}}</button>
+      @for (button of buttonConfig.singleButtons; track button) {
+      <button mat-raised-button (click)="doAction(button.name)"><i [class]="button.icon"></i> {{ button.name }}</button>
+      } @if (buttonConfig.options.length) {
+      <button mat-raised-button [matMenuTriggerFor]="More">
+        <mifosx-bancro-icon icon="cog"></mifosx-bancro-icon> More
+      </button>
+      <mat-menu #More="matMenu">
+        @for (option of buttonConfig.options; track option) {
+        <span>
+          <button mat-menu-item (click)="doAction(option.name)">
+            <mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon> {{ option.name }}
+          </button>
         </span>
-        </mat-menu>
-      </ng-container>
-
+        }
+      </mat-menu>
+      }
     </mat-card-actions>
-
   </mat-card-header>
 
   <mat-card-content class="content">
-
     <div class="recurringDeposits-account-tables" fxLayout="row" fxLayoutGap="2%">
-
-      <div fxFlex="49%"
-        *ngIf="!recurringDepositsAccountData.status.rejected && !recurringDepositsAccountData.status.submittedAndPendingApproval">
+      @if (!recurringDepositsAccountData.status.rejected &&
+      !recurringDepositsAccountData.status.submittedAndPendingApproval) {
+      <div fxFlex="49%">
         <h4 class="table-headers">Savings Details</h4>
         <table>
           <tbody>
             <tr>
               <td>Field Officer</td>
-              <td>{{recurringDepositsAccountData.fieldOfficerName}}<span
-                  *ngIf="!recurringDepositsAccountData.fieldOfficerName">Unassigned</span></td>
+              <td>
+                {{ recurringDepositsAccountData.fieldOfficerName }}@if (!recurringDepositsAccountData.fieldOfficerName)
+                {
+                <span>Unassigned</span>
+                }
+              </td>
             </tr>
             <tr>
               <td>Activation date</td>
-              <td>{{recurringDepositsAccountData.timeline.activatedOnDate  | dateFormat}}</td>
+              <td>{{ recurringDepositsAccountData.timeline.activatedOnDate | dateFormat }}</td>
             </tr>
             <tr>
               <td>Maturity Date</td>
-              <td><span>{{recurringDepositsAccountData.maturityDate  | dateFormat}}</span></td>
+              <td>
+                <span>{{ recurringDepositsAccountData.maturityDate | dateFormat }}</span>
+              </td>
             </tr>
-            <tr
-              *ngIf="recurringDepositsAccountData.timeline.closedOnDate || recurringDepositsAccountData.summary.totalWitddrawals">
-              <td *ngIf="recurringDepositsAccountData.timeline.closedOnDate">
-                Closed on Date</td>
-              <td><span>{{recurringDepositsAccountData.timeline.closedOnDate  | dateFormat}}</span></td>
+            @if (recurringDepositsAccountData.timeline.closedOnDate ||
+            recurringDepositsAccountData.summary.totalWitddrawals) {
+            <tr>
+              @if (recurringDepositsAccountData.timeline.closedOnDate) {
+              <td>Closed on Date</td>
+              }
+              <td>
+                <span>{{ recurringDepositsAccountData.timeline.closedOnDate | dateFormat }}</span>
+              </td>
             </tr>
+            }
             <tr>
               <td>Period</td>
               <td>
-                <span>{{recurringDepositsAccountData.depositPeriod}}&nbsp;{{recurringDepositsAccountData.depositPeriodFrequency.value}}</span>
+                <span
+                  >{{ recurringDepositsAccountData.depositPeriod }}&nbsp;{{
+                    recurringDepositsAccountData.depositPeriodFrequency.value
+                  }}</span
+                >
               </td>
             </tr>
             <tr>
               <td>Deposit Frequency</td>
-              <td><span>{{recurringDepositsAccountData.recurringFrequency}}
-                  &nbsp;{{recurringDepositsAccountData.recurringFrequencyType.value}}
-                </span></td>
+              <td>
+                <span
+                  >{{ recurringDepositsAccountData.recurringFrequency }} &nbsp;{{
+                    recurringDepositsAccountData.recurringFrequencyType.value
+                  }}
+                </span>
+              </td>
             </tr>
-            <tr *ngIf="recurringDepositsAccountData.minBalanceForInterestCalculation">
-              <td> Balance Required For Interest Calculation</td>
-              <td><span>{{ recurringDepositsAccountData.minBalanceForInterestCalculation | formatNumber }}</span></td>
+            @if (recurringDepositsAccountData.minBalanceForInterestCalculation) {
+            <tr>
+              <td>Balance Required For Interest Calculation</td>
+              <td>
+                <span>{{ recurringDepositsAccountData.minBalanceForInterestCalculation | formatNumber }}</span>
+              </td>
             </tr>
-            <tr *ngIf="recurringDepositsAccountData.witdHoldTax">
-              <td> Witdhold Tax Group </td>
-              <td><span>{{recurringDepositsAccountData.taxGroup.name}}</span></td>
+            } @if (recurringDepositsAccountData.witdHoldTax) {
+            <tr>
+              <td>Witdhold Tax Group</td>
+              <td>
+                <span>{{ recurringDepositsAccountData.taxGroup.name }}</span>
+              </td>
             </tr>
+            }
           </tbody>
         </table>
       </div>
-
-      <div fxFlex="49%"
-        *ngIf="!recurringDepositsAccountData.status.rejected && !recurringDepositsAccountData.status.submittedAndPendingApproval">
+      } @if (!recurringDepositsAccountData.status.rejected &&
+      !recurringDepositsAccountData.status.submittedAndPendingApproval) {
+      <div fxFlex="49%">
         <h4 class="table-headers">Performance History</h4>
         <table>
           <tbody>
             <tr>
               <td>Principal Amount</td>
               <td>
-                <span>{{recurringDepositsAccountData.currency.code}}&nbsp;{{recurringDepositsAccountData.depositAmount | formatNumber}}</span>
+                <span
+                  >{{ recurringDepositsAccountData.currency.code }}&nbsp;{{
+                    recurringDepositsAccountData.depositAmount | formatNumber
+                  }}</span
+                >
               </td>
             </tr>
             <tr>
               <td>Maturity Amount</td>
               <td>
-                <span>{{recurringDepositsAccountData.currency.code}}&nbsp;{{recurringDepositsAccountData.maturityAmount | formatNumber}}</span>
+                <span
+                  >{{ recurringDepositsAccountData.currency.code }}&nbsp;{{
+                    recurringDepositsAccountData.maturityAmount | formatNumber
+                  }}</span
+                >
               </td>
             </tr>
             <tr>
               <td>Recurring Deposit Amount</td>
               <td>
-                <span>{{recurringDepositsAccountData.currency.code}}&nbsp;{{recurringDepositsAccountData?.mandatoryRecommendedDepositAmount | formatNumber}}</span>
+                <span
+                  >{{ recurringDepositsAccountData.currency.code }}&nbsp;{{
+                    $safeNavigationMigration(recurringDepositsAccountData?.mandatoryRecommendedDepositAmount)
+                      | formatNumber
+                  }}</span
+                >
               </td>
             </tr>
             <tr>
               <td>Deposits till Date</td>
-              <td><span
-                  *ngIf="recurringDepositsAccountData.summary.totalDeposits">{{recurringDepositsAccountData.currency.code}}&nbsp;{{recurringDepositsAccountData.summary.totalDeposits | formatNumber}}</span>
+              <td>
+                @if (recurringDepositsAccountData.summary.totalDeposits) {
                 <span
-                  *ngIf="!recurringDepositsAccountData.summary.totalDeposits">{{recurringDepositsAccountData.currency.code}}&nbsp;0</span>
+                  >{{ recurringDepositsAccountData.currency.code }}&nbsp;{{
+                    recurringDepositsAccountData.summary.totalDeposits | formatNumber
+                  }}</span
+                >
+                } @if (!recurringDepositsAccountData.summary.totalDeposits) {
+                <span>{{ recurringDepositsAccountData.currency.code }}&nbsp;0</span>
+                }
               </td>
             </tr>
             <tr>
               <td>Withdrawals to date</td>
-              <td><span
-                  *ngIf="recurringDepositsAccountData.summary.totalWithdrawals">{{recurringDepositsAccountData.currency.code}}&nbsp;{{recurringDepositsAccountData.summary.totalWithdrawals | formatNumber}}</span>
+              <td>
+                @if (recurringDepositsAccountData.summary.totalWithdrawals) {
                 <span
-                  *ngIf="!recurringDepositsAccountData.summary.totalWithdrawals">{{recurringDepositsAccountData.currency.code}}&nbsp;0</span>
+                  >{{ recurringDepositsAccountData.currency.code }}&nbsp;{{
+                    recurringDepositsAccountData.summary.totalWithdrawals | formatNumber
+                  }}</span
+                >
+                } @if (!recurringDepositsAccountData.summary.totalWithdrawals) {
+                <span>{{ recurringDepositsAccountData.currency.code }}&nbsp;0</span>
+                }
               </td>
             </tr>
-
-            <tr *ngIf="recurringDepositsAccountData.summary.totalInterestEarned >= 0">
-              <td >Interest Earned</td>
-              <td><span>{{recurringDepositsAccountData.currency.code}}&nbsp;{{recurringDepositsAccountData.summary.totalInterestEarned| formatNumber}}</span>
+            @if (recurringDepositsAccountData.summary.totalInterestEarned >= 0) {
+            <tr>
+              <td>Interest Earned</td>
+              <td>
+                <span
+                  >{{ recurringDepositsAccountData.currency.code }}&nbsp;{{
+                    recurringDepositsAccountData.summary.totalInterestEarned | formatNumber
+                  }}</span
+                >
               </td>
             </tr>
-
+            }
           </tbody>
         </table>
       </div>
-
-      <div fxFlex="49%"
-        *ngIf="recurringDepositsAccountData.status.rejected || recurringDepositsAccountData.status.submittedAndPendingApproval">
+      } @if (recurringDepositsAccountData.status.rejected ||
+      recurringDepositsAccountData.status.submittedAndPendingApproval) {
+      <div fxFlex="49%">
         <table>
           <tbody>
             <tr>
               <td>Date of Deposit</td>
               <td>
-                <span *ngIf="!recurringDepositsAccountData.expectedFirstDepositOnDate">{{recurringDepositsAccountData.timeline.activatedOnDate  | dateFormat}}
-                  <span *ngIf="!recurringDepositsAccountData.timeline.activatedOnDate">Not Activated</span>
+                @if (!recurringDepositsAccountData.expectedFirstDepositOnDate) {
+                <span
+                  >{{ recurringDepositsAccountData.timeline.activatedOnDate | dateFormat }}
+                  @if (!recurringDepositsAccountData.timeline.activatedOnDate) {
+                  <span>Not Activated</span>
+                  }
                 </span>
-                <span *ngIf="recurringDepositsAccountData.expectedFirstDepositOnDate" >{{recurringDepositsAccountData.expectedFirstDepositOnDate  | dateFormat}}
-                  <span *ngIf="!recurringDepositsAccountData.expectedFirstDepositOnDate">Not Activated</span>
+                } @if (recurringDepositsAccountData.expectedFirstDepositOnDate) {
+                <span
+                  >{{ recurringDepositsAccountData.expectedFirstDepositOnDate | dateFormat }}
+                  @if (!recurringDepositsAccountData.expectedFirstDepositOnDate) {
+                  <span>Not Activated</span>
+                  }
                 </span>
+                }
               </td>
             </tr>
             <tr>
               <td>Period</td>
               <td>
-                <span>{{recurringDepositsAccountData.depositPeriod}}&nbsp;{{recurringDepositsAccountData.depositPeriodFrequency.value}}</span>
+                <span
+                  >{{ recurringDepositsAccountData.depositPeriod }}&nbsp;{{
+                    recurringDepositsAccountData.depositPeriodFrequency.value
+                  }}</span
+                >
               </td>
             </tr>
-            <tr *ngIf="recurringDepositsAccountData.maturityDate">
+            @if (recurringDepositsAccountData.maturityDate) {
+            <tr>
               <td>Maturity Date</td>
-              <td><span>{{recurringDepositsAccountData.maturityDate  | dateFormat}}</span></td>
+              <td>
+                <span>{{ recurringDepositsAccountData.maturityDate | dateFormat }}</span>
+              </td>
+            </tr>
+            }
+            <tr>
+              <td>Total Deposits</td>
+              <td>
+                @if (recurringDepositsAccountData.summary.totalDeposits) {
+                <span
+                  >{{ recurringDepositsAccountData.currency.code }}&nbsp;{{
+                    recurringDepositsAccountData.summary.totalDeposits
+                  }}</span
+                >
+                } @if (!recurringDepositsAccountData.summary.totalDeposits) {
+                <span>{{ recurringDepositsAccountData.currency.code }}&nbsp;0</span>
+                }
+              </td>
             </tr>
             <tr>
-              <td>Total Deposits </td>
+              <td>Actual Available Balance</td>
               <td>
-                <span *ngIf="recurringDepositsAccountData.summary.totalDeposits">{{ recurringDepositsAccountData.currency.code }}&nbsp;{{ recurringDepositsAccountData.summary.totalDeposits }}</span>
-                <span *ngIf="!recurringDepositsAccountData.summary.totalDeposits">{{recurringDepositsAccountData.currency.code}}&nbsp;0</span>
-              </td>
-            </tr>
-            <tr >
-              <td> Actual Available Balance</td>
-              <td>{{ recurringDepositsAccountData.currency.code }}&nbsp;{{ recurringDepositsAccountData.summary.accountBalance | formatNumber }}
+                {{ recurringDepositsAccountData.currency.code }}&nbsp;{{
+                  recurringDepositsAccountData.summary.accountBalance | formatNumber
+                }}
               </td>
             </tr>
             <tr>
-              <td> Recurring Deposits Amount</td>
+              <td>Recurring Deposits Amount</td>
               <td>
-                {{ recurringDepositsAccountData.currency.code }}&nbsp;{{ recurringDepositsAccountData.mandatoryRecommendedDepositAmount | formatNumber }}
+                {{ recurringDepositsAccountData.currency.code }}&nbsp;{{
+                  recurringDepositsAccountData.mandatoryRecommendedDepositAmount | formatNumber
+                }}
               </td>
             </tr>
-            <tr *ngIf="recurringDepositsAccountData.summary.totalInterestEarned">
-              <td> Interests Earned </td>
-              <td><span>{{ recurringDepositsAccountData.currency.code }}&nbsp;{{ recurringDepositsAccountData.summary.totalInterestEarned }}</span></td>
-            </tr>
-            <tr *ngIf="recurringDepositsAccountData.summary.totalWithdrawals">
-              <td> Total Withdrawls </td>
+            @if (recurringDepositsAccountData.summary.totalInterestEarned) {
+            <tr>
+              <td>Interests Earned</td>
               <td>
-                <span>{{ recurringDepositsAccountData.currency.code }}&nbsp;{{ recurringDepositsAccountData.summary.totalWithdrawals }}</span>
+                <span
+                  >{{ recurringDepositsAccountData.currency.code }}&nbsp;{{
+                    recurringDepositsAccountData.summary.totalInterestEarned
+                  }}</span
+                >
               </td>
             </tr>
-            <tr *ngIf="recurringDepositsAccountData.minBalanceForInterestCalculation">
-              <td> Balance Required For Interest Calculation </td>
+            } @if (recurringDepositsAccountData.summary.totalWithdrawals) {
+            <tr>
+              <td>Total Withdrawls</td>
+              <td>
+                <span
+                  >{{ recurringDepositsAccountData.currency.code }}&nbsp;{{
+                    recurringDepositsAccountData.summary.totalWithdrawals
+                  }}</span
+                >
+              </td>
+            </tr>
+            } @if (recurringDepositsAccountData.minBalanceForInterestCalculation) {
+            <tr>
+              <td>Balance Required For Interest Calculation</td>
               <td>
                 <span>{{ recurringDepositsAccountData.minBalanceForInterestCalculation | formatNumber }}</span>
               </td>
             </tr>
+            }
           </tbody>
         </table>
       </div>
-
-      <div fxFlex="49%"
-        *ngIf="recurringDepositsAccountData.status.rejected || recurringDepositsAccountData.status.submittedAndPendingApproval">
+      } @if (recurringDepositsAccountData.status.rejected ||
+      recurringDepositsAccountData.status.submittedAndPendingApproval) {
+      <div fxFlex="49%">
         <table>
           <tbody>
             <tr>
               <td>Principal Amount</td>
-              <td><span
-                  *ngIf="recurringDepositsAccountData.depositAmount">{{ recurringDepositsAccountData.currency.code }}&nbsp;{{ recurringDepositsAccountData.depositAmount | formatNumber }}</span>
+              <td>
+                @if (recurringDepositsAccountData.depositAmount) {
                 <span
-                  *ngIf="!recurringDepositsAccountData.depositAmount">{{ recurringDepositsAccountData.currency.code }}&nbsp;0</span>
+                  >{{ recurringDepositsAccountData.currency.code }}&nbsp;{{
+                    recurringDepositsAccountData.depositAmount | formatNumber
+                  }}</span
+                >
+                } @if (!recurringDepositsAccountData.depositAmount) {
+                <span>{{ recurringDepositsAccountData.currency.code }}&nbsp;0</span>
+                }
               </td>
             </tr>
             <tr>
               <td>Rate of Interest</td>
               <td>
-                <span>{{recurringDepositsAccountData.nominalAnnualInterestRate}}</span>
+                <span>{{ recurringDepositsAccountData.nominalAnnualInterestRate }}</span>
               </td>
             </tr>
-            <tr *ngIf="recurringDepositsAccountData.maturityDate">
+            @if (recurringDepositsAccountData.maturityDate) {
+            <tr>
               <td>Maturity Amount</td>
               <td>
-                <span>{{ recurringDepositsAccountData.currency.code }}&nbsp;{{ recurringDepositsAccountData.maturityAmount | formatNumber }}</span>
+                <span
+                  >{{ recurringDepositsAccountData.currency.code }}&nbsp;{{
+                    recurringDepositsAccountData.maturityAmount | formatNumber
+                  }}</span
+                >
               </td>
             </tr>
+            }
             <tr>
-              <td>Total Withdrawls </td>
+              <td>Total Withdrawls</td>
               <td>
+                @if (recurringDepositsAccountData.summary.totalWithdrawals) {
                 <span
-                  *ngIf="recurringDepositsAccountData.summary.totalWithdrawals">{{ recurringDepositsAccountData.currency.code }}&nbsp;{{ recurringDepositsAccountData.summary.totalWithdrawals }}</span>
-                <span
-                  *ngIf="!recurringDepositsAccountData.summary.totalWithdrawals">{{recurringDepositsAccountData.currency.code}}&nbsp;0</span>
+                  >{{ recurringDepositsAccountData.currency.code }}&nbsp;{{
+                    recurringDepositsAccountData.summary.totalWithdrawals
+                  }}</span
+                >
+                } @if (!recurringDepositsAccountData.summary.totalWithdrawals) {
+                <span>{{ recurringDepositsAccountData.currency.code }}&nbsp;0</span>
+                }
               </td>
             </tr>
-            <tr *ngIf="recurringDepositsAccountData.timeline.closedOnDate">
-              <td> Closed on Date </td>
-              <td>
-                {{ recurringDepositsAccountData.timeline.closedOnDate  | dateFormat }}
-              </td>
-            </tr>
+            @if (recurringDepositsAccountData.timeline.closedOnDate) {
             <tr>
-              <td> Deposits Frequency </td>
+              <td>Closed on Date</td>
               <td>
-                {{ recurringDepositsAccountData.recurringFrequency }}&nbsp;{{ recurringDepositsAccountData.recurringFrequencyType.value }}
+                {{ recurringDepositsAccountData.timeline.closedOnDate | dateFormat }}
               </td>
             </tr>
-            <tr *ngIf="recurringDepositsAccountData.summary.totalInterestEarned">
-              <td> Interests Posted </td>
+            }
+            <tr>
+              <td>Deposits Frequency</td>
               <td>
-                <span
-                  *ngIf="recurringDepositsAccountData.summary.totalInterestPosted">{{recurringDepositsAccountData.currency.code}}&nbsp;{{recurringDepositsAccountData.summary.totalInterestPosted}}</span>
-                <span
-                  *ngIf="!recurringDepositsAccountData.summary.totalInterestPosted">{{recurringDepositsAccountData.currency.code}}&nbsp;0</span>
+                {{ recurringDepositsAccountData.recurringFrequency }}&nbsp;{{
+                  recurringDepositsAccountData.recurringFrequencyType.value
+                }}
               </td>
             </tr>
+            @if (recurringDepositsAccountData.summary.totalInterestEarned) {
+            <tr>
+              <td>Interests Posted</td>
+              <td>
+                @if (recurringDepositsAccountData.summary.totalInterestPosted) {
+                <span
+                  >{{ recurringDepositsAccountData.currency.code }}&nbsp;{{
+                    recurringDepositsAccountData.summary.totalInterestPosted
+                  }}</span
+                >
+                } @if (!recurringDepositsAccountData.summary.totalInterestPosted) {
+                <span>{{ recurringDepositsAccountData.currency.code }}&nbsp;0</span>
+                }
+              </td>
+            </tr>
+            }
           </tbody>
         </table>
       </div>
+      }
     </div>
 
     <div class="recurringDeposits-account-tables" fxLayout="row" fxLayoutGap="2%">
-      <div fxFlex="49%"
-        *ngIf="!recurringDepositsAccountData.status.rejected && !recurringDepositsAccountData.status.submittedAndPendingApproval">
+      @if (!recurringDepositsAccountData.status.rejected &&
+      !recurringDepositsAccountData.status.submittedAndPendingApproval) {
+      <div fxFlex="49%">
         <h4 class="table-headers">Interest Details</h4>
         <table>
           <tbody>
             <tr>
-              <td >Interest Rate</td>
-              <td><span>{{recurringDepositsAccountData.nominalAnnualInterestRate}}%</span></td>
+              <td>Interest Rate</td>
+              <td>
+                <span>{{ recurringDepositsAccountData.nominalAnnualInterestRate }}%</span>
+              </td>
             </tr>
             <tr>
               <td>Interest Compounding period</td>
-              <td><span>{{recurringDepositsAccountData.interestCompoundingPeriodType.value}}</span></td>
+              <td>
+                <span>{{ recurringDepositsAccountData.interestCompoundingPeriodType.value }}</span>
+              </td>
             </tr>
             <tr>
               <td>Interest Posting period</td>
-              <td><span>{{recurringDepositsAccountData.interestPostingPeriodType.value}}</span></td>
+              <td>
+                <span>{{ recurringDepositsAccountData.interestPostingPeriodType.value }}</span>
+              </td>
             </tr>
             <tr>
               <td>Interest calculated using</td>
-              <td><span>{{recurringDepositsAccountData.interestCalculationType.value}}</span></td>
+              <td>
+                <span>{{ recurringDepositsAccountData.interestCalculationType.value }}</span>
+              </td>
             </tr>
             <tr>
               <td># Days in Year</td>
-              <td><span>{{recurringDepositsAccountData.interestCalculationDaysInYearType.value}}</span></td>
+              <td>
+                <span>{{ recurringDepositsAccountData.interestCalculationDaysInYearType.value }}</span>
+              </td>
             </tr>
-            <tr *ngIf="recurringDepositsAccountData.preClosurePenalApplicable">
+            @if (recurringDepositsAccountData.preClosurePenalApplicable) {
+            <tr>
               <td>Pre-closure penal Interest (less)</td>
-              <td><span>{{recurringDepositsAccountData.preClosurePenalInterest}} % on
-                  {{recurringDepositsAccountData.preClosurePenalInterestOnType.value}}</span></td>
+              <td>
+                <span
+                  >{{ recurringDepositsAccountData.preClosurePenalInterest }} % on
+                  {{ recurringDepositsAccountData.preClosurePenalInterestOnType.value }}</span
+                >
+              </td>
             </tr>
+            }
           </tbody>
         </table>
       </div>
-
-      <div fxFlex="49%"
-        *ngIf="recurringDepositsAccountData.status.rejected || recurringDepositsAccountData.status.submittedAndPendingApproval">
+      } @if (recurringDepositsAccountData.status.rejected ||
+      recurringDepositsAccountData.status.submittedAndPendingApproval) {
+      <div fxFlex="49%">
         <table>
           <tbody>
             <tr>
               <td>Interest Compounding Period</td>
-              <td><span>{{recurringDepositsAccountData.interestCompoundingPeriodType.value}}</span></td>
+              <td>
+                <span>{{ recurringDepositsAccountData.interestCompoundingPeriodType.value }}</span>
+              </td>
             </tr>
             <tr>
               <td>Interest Posting period</td>
-              <td><span>{{recurringDepositsAccountData.interestPostingPeriodType.value}}</span></td>
+              <td>
+                <span>{{ recurringDepositsAccountData.interestPostingPeriodType.value }}</span>
+              </td>
             </tr>
             <tr>
               <td>Interest calculated using</td>
-              <td><span>{{recurringDepositsAccountData.interestCalculationType.value}}</span></td>
+              <td>
+                <span>{{ recurringDepositsAccountData.interestCalculationType.value }}</span>
+              </td>
             </tr>
             <tr>
               <td># Days in Year</td>
-              <td><span>{{recurringDepositsAccountData.interestCalculationDaysInYearType.value}}</span></td>
+              <td>
+                <span>{{ recurringDepositsAccountData.interestCalculationDaysInYearType.value }}</span>
+              </td>
             </tr>
-            <tr *ngIf="recurringDepositsAccountData.preClosurePenalApplicable">
+            @if (recurringDepositsAccountData.preClosurePenalApplicable) {
+            <tr>
               <td>Pre-closure penal Interest (less)</td>
-              <td><span>{{recurringDepositsAccountData.preClosurePenalInterest}} % on
-                  {{recurringDepositsAccountData.preClosurePenalInterestOnType.value}}</span></td>
+              <td>
+                <span
+                  >{{ recurringDepositsAccountData.preClosurePenalInterest }} % on
+                  {{ recurringDepositsAccountData.preClosurePenalInterestOnType.value }}</span
+                >
+              </td>
             </tr>
-            <tr *ngIf="recurringDepositsAccountData.witdHoldTax">
-              <td> Witdhold Tax Group </td>
-              <td><span>{{recurringDepositsAccountData.taxGroup.name}}</span></td>
+            } @if (recurringDepositsAccountData.witdHoldTax) {
+            <tr>
+              <td>Witdhold Tax Group</td>
+              <td>
+                <span>{{ recurringDepositsAccountData.taxGroup.name }}</span>
+              </td>
             </tr>
+            }
           </tbody>
         </table>
       </div>
-
+      }
     </div>
 
-    <nav mat-tab-nav-bar class="navigation-tabs">
-        <a mat-tab-link [routerLink]="['./interest-rate-chart']" routerLinkActive #IRC="routerLinkActive"
-          [active]="IRC.isActive"><mifosx-bancro-icon icon="chart-line" aria-hidden="true"></mifosx-bancro-icon>
-          Interest Rate Chart
-        </a>
-        <ng-container *ngIf="recurringDepositsAccountData.transactions">
-          <a mat-tab-link [routerLink]="['./transactions']" routerLinkActive #transactions="routerLinkActive"
-            [active]="transactions.isActive"><mifosx-bancro-icon icon="exchange-alt" aria-hidden="true"></mifosx-bancro-icon>
-            Transactions
-          </a>
-        </ng-container>
-        <a mat-tab-link [routerLink]="['./charges']" routerLinkActive #charges="routerLinkActive" [active]="charges.isActive"><mifosx-bancro-icon icon="tag" aria-hidden="true"></mifosx-bancro-icon>
-          Charges
-        </a>
-        <ng-container *ngIf="recurringDepositsAccountData.clientId">
-          <a mat-tab-link [routerLink]="['./standing-instructions-tab']" routerLinkActive #standingInstructions="routerLinkActive"
-            [active]="standingInstructions.isActive"><mifosx-bancro-icon icon="calendar" aria-hidden="true"></mifosx-bancro-icon>
-            Standing Instructions
-          </a>
-        </ng-container>
-        <ng-container *ngFor="let savingsDatatable of savingsDatatables">
-          <a mat-tab-link *mifosxHasPermission="'READ_' + savingsDatatable.registeredTableName"
-            [routerLink]="['./datatables',savingsDatatable.registeredTableName]" routerLinkActive #datatable="routerLinkActive"
-            [active]="datatable.isActive"><mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon>
-            {{savingsDatatable.registeredTableName}}
-          </a>
-        </ng-container>
+    <nav mat-tab-nav-bar [tabPanel]="accountTabPanel" class="navigation-tabs">
+      <a
+        mat-tab-link
+        [routerLink]="['./interest-rate-chart']"
+        routerLinkActive
+        #IRC="routerLinkActive"
+        [active]="IRC.isActive"
+        ><mifosx-bancro-icon icon="chart-line" aria-hidden="true"></mifosx-bancro-icon>
+        Interest Rate Chart
+      </a>
+      @if (recurringDepositsAccountData.transactions) {
+      <a
+        mat-tab-link
+        [routerLink]="['./transactions']"
+        routerLinkActive
+        #transactions="routerLinkActive"
+        [active]="transactions.isActive"
+        ><mifosx-bancro-icon icon="exchange-alt" aria-hidden="true"></mifosx-bancro-icon>
+        Transactions
+      </a>
+      }
+      <a
+        mat-tab-link
+        [routerLink]="['./charges']"
+        routerLinkActive
+        #charges="routerLinkActive"
+        [active]="charges.isActive"
+        ><mifosx-bancro-icon icon="tag" aria-hidden="true"></mifosx-bancro-icon>
+        Charges
+      </a>
+      @if (recurringDepositsAccountData.clientId) {
+      <a
+        mat-tab-link
+        [routerLink]="['./standing-instructions-tab']"
+        routerLinkActive
+        #standingInstructions="routerLinkActive"
+        [active]="standingInstructions.isActive"
+        ><mifosx-bancro-icon icon="calendar" aria-hidden="true"></mifosx-bancro-icon>
+        Standing Instructions
+      </a>
+      } @for (savingsDatatable of savingsDatatables; track savingsDatatable) {
+      <a
+        mat-tab-link
+        *mifosxHasPermission="'READ_' + savingsDatatable.registeredTableName"
+        [routerLink]="['./datatables', savingsDatatable.registeredTableName]"
+        routerLinkActive
+        #datatable="routerLinkActive"
+        [active]="datatable.isActive"
+        ><mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon>
+        {{ savingsDatatable.registeredTableName }}
+      </a>
+      }
     </nav>
 
-    <router-outlet></router-outlet>
-
+    <mat-tab-nav-panel #accountTabPanel><router-outlet></router-outlet></mat-tab-nav-panel>
   </mat-card-content>
-
 </mat-card>

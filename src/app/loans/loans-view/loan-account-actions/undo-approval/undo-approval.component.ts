@@ -1,5 +1,5 @@
 /** Angular Imports. */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormControl, UntypedFormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -11,10 +11,11 @@ import { LoansService } from 'app/loans/loans.service';
 @Component({
   selector: 'mifosx-undo-approval',
   templateUrl: './undo-approval.component.html',
-  styleUrls: ['./undo-approval.component.scss']
+  styleUrls: ['./undo-approval.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class UndoApprovalComponent implements OnInit {
-
   /** Form Controller. */
   note: UntypedFormControl;
 
@@ -23,10 +24,12 @@ export class UndoApprovalComponent implements OnInit {
    * @param route Activated Route.
    * @param router Router.
    */
-  constructor(private loanService: LoansService,
-              private formBuilder: UntypedFormBuilder,
-              private route: ActivatedRoute,
-              private router: Router) { }
+  constructor(
+    private loanService: LoansService,
+    private formBuilder: UntypedFormBuilder,
+    private route: ActivatedRoute,
+    private router: Router,
+  ) {}
 
   ngOnInit() {
     this.note = this.formBuilder.control('');
@@ -37,9 +40,8 @@ export class UndoApprovalComponent implements OnInit {
    */
   submit() {
     const loanId = this.route.snapshot.params['loanId'];
-    this.loanService.loanActionButtons(loanId, 'undoapproval', { 'note': this.note.value }).subscribe((response: any) => {
-      this.router.navigate(['../../general'], {relativeTo: this.route});
+    this.loanService.loanActionButtons(loanId, 'undoapproval', { note: this.note.value }).subscribe((response: any) => {
+      this.router.navigate(['../../general'], { relativeTo: this.route });
     });
   }
-
 }

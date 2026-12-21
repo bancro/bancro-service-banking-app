@@ -22,26 +22,32 @@
       >
     </div>
   </header>
-  <div *ngIf="message" class="notice success" role="status">{{ message }}</div>
-  <div *ngIf="error && !requestDialog" class="notice error" role="alert">{{ error }}</div>
+  @if (message) {
+  <div class="notice success" role="status">{{ message }}</div>
+  } @if (error && !requestDialog) {
+  <div class="notice error" role="alert">{{ error }}</div>
+  }
   <section class="rail-status" aria-label="Payment rail availability">
-    <article *ngIf="nibssStatus">
+    @if (nibssStatus) {
+    <article>
       <mifosx-bancro-icon icon="exchange-alt"></mifosx-bancro-icon>
       <div>
         <strong>NIBSS / NIP</strong><small>{{ nibssStatus.message }}</small>
       </div>
       <span class="bc-status-chip">{{ nibssStatus.mode }}</span>
     </article>
-    <article *ngIf="npsStatus">
+    } @if (npsStatus) {
+    <article>
       <mifosx-bancro-icon icon="globe"></mifosx-bancro-icon>
       <div>
         <strong>NPS / ISO 20022</strong><small>{{ npsStatus.message }}</small>
       </div>
       <span class="bc-status-chip">{{ npsStatus.mode }}</span>
     </article>
+    }
   </section>
 
-  <mat-card class="records-card">
+  <mat-card appearance="outlined" class="records-card">
     <header class="records-heading">
       <div>
         <h2>Payment history</h2>
@@ -72,20 +78,24 @@
       </div>
     </header>
     <mat-card-content>
-      <div *ngIf="loadError" class="notice error" role="alert">
+      @if (loadError) {
+      <div class="notice error" role="alert">
         {{ loadError
         }}<button type="button" class="bc-button bc-button-secondary" (click)="load()">
           <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry
         </button>
       </div>
+      }
       <div class="table-wrap" tabindex="0" aria-label="Payment history">
         <table mat-table [dataSource]="payments">
           <ng-container matColumnDef="reference"
             ><th mat-header-cell *matHeaderCellDef>Reference</th>
             <td mat-cell *matCellDef="let p">
               <strong>{{ p.transactionReference }}</strong
-              ><small class="record-detail">{{ p.createdAt | date: 'dd MMM yyyy · HH:mm' }}</small
-              ><small class="record-detail" *ngIf="p.providerReference">{{ p.providerReference }}</small>
+              ><small class="record-detail">{{ p.createdAt | date: "dd MMM yyyy · HH:mm" }}</small
+              >@if (p.providerReference) {
+              <small class="record-detail">{{ p.providerReference }}</small>
+              }
             </td></ng-container
           >
           <ng-container matColumnDef="rail"
@@ -101,49 +111,56 @@
           <ng-container matColumnDef="amount"
             ><th mat-header-cell *matHeaderCellDef>Amount</th>
             <td mat-cell *matCellDef="let p">
-              {{ p.amount | number: '1.2-2' }} {{ p.currencyCode }}<br /><small *ngIf="p.feeAmount"
-                >Fee: {{ p.feeAmount | number: '1.2-2' }} · Total: {{ p.totalDebitAmount | number: '1.2-2' }}</small
+              {{ p.amount | number: "1.2-2" }} {{ p.currencyCode }}<br />@if (p.feeAmount) {
+              <small
+                >Fee: {{ p.feeAmount | number: "1.2-2" }} · Total: {{ p.totalDebitAmount | number: "1.2-2" }}</small
               >
+              }
             </td></ng-container
           >
           <ng-container matColumnDef="status"
             ><th mat-header-cell *matHeaderCellDef>Status</th>
             <td mat-cell *matCellDef="let p">
               <span class="bc-status-chip" [attr.data-status]="p.status">{{ p.status }}</span
-              ><br /><small *ngIf="p.channel === 'MOBILE_NIP'">Customer confirmed · NIP simulator</small
-              ><small *ngIf="p.approvalStatus && p.approvalStatus !== 'NOT_REQUIRED' && p.channel !== 'MOBILE_NIP'"
-                >Approval: {{ p.approvalStatus }}</small
-              ><br /><small *ngIf="p.riskStatus && p.riskStatus !== 'CLEAR'">Risk: {{ p.riskStatus }}</small>
+              ><br />@if (p.channel === 'MOBILE_NIP') {
+              <small>Customer confirmed · NIP simulator</small>
+              }@if (p.approvalStatus && p.approvalStatus !== 'NOT_REQUIRED' && p.channel !== 'MOBILE_NIP') {
+              <small>Approval: {{ p.approvalStatus }}</small>
+              }<br />@if (p.riskStatus && p.riskStatus !== 'CLEAR') {
+              <small>Risk: {{ p.riskStatus }}</small>
+              }
             </td></ng-container
           >
           <ng-container matColumnDef="settlement"
             ><th mat-header-cell *matHeaderCellDef>Settlement</th>
             <td mat-cell *matCellDef="let p">
-              <strong>{{ p.settlementStatus || 'UNSETTLED' }}</strong
+              <strong>{{ p.settlementStatus || "UNSETTLED" }}</strong
               ><br /><small>{{ p.settlementDate | date }}</small>
             </td></ng-container
           >
           <ng-container matColumnDef="provider"
             ><th mat-header-cell *matHeaderCellDef>Provider ref</th>
-            <td mat-cell *matCellDef="let p">{{ p.providerReference || '-' }}</td></ng-container
+            <td mat-cell *matCellDef="let p">{{ p.providerReference || "-" }}</td></ng-container
           >
           <ng-container matColumnDef="created"
             ><th mat-header-cell *matHeaderCellDef>Created</th>
-            <td mat-cell *matCellDef="let p">{{ p.createdAt | date: 'medium' }}</td></ng-container
+            <td mat-cell *matCellDef="let p">{{ p.createdAt | date: "medium" }}</td></ng-container
           >
           <ng-container matColumnDef="actions"
             ><th mat-header-cell *matHeaderCellDef>Actions</th>
             <td mat-cell *matCellDef="let p">
+              @if (p.approvalStatus && p.approvalStatus !== 'NOT_REQUIRED' && p.channel !== 'TELLER' && p.channel !==
+              'MOBILE_NIP') {
               <button
                 mat-button
                 type="button"
-                *ngIf="p.approvalStatus && p.approvalStatus !== 'NOT_REQUIRED' && p.channel !== 'TELLER' && p.channel !== 'MOBILE_NIP'"
                 (click)="openApproval(p, approvalReview)"
                 [attr.aria-label]="'Review approval for ' + p.transactionReference"
               >
                 <mifosx-bancro-icon icon="shield-alt"></mifosx-bancro-icon>
-                {{ p.approvalStatus === 'PENDING' ? 'Review' : 'Approval' }}
+                {{ p.approvalStatus === "PENDING" ? "Review" : "Approval" }}
               </button>
+              }
               <ng-container *mifosxHasPermission="'UPDATE_BANCRO_PAYMENT'">
                 <button
                   mat-button
@@ -153,10 +170,11 @@
                   [attr.aria-label]="'Actions for ' + p.transactionReference"
                 >
                   <mifosx-bancro-icon icon="ellipsis-h"></mifosx-bancro-icon
-                  >{{ actionBusy.has(p.id) ? 'Working…' : 'Actions' }}
+                  >{{ actionBusy.has(p.id) ? "Working…" : "Actions" }}
                 </button>
                 <mat-menu #paymentActions="matMenu">
-                  <div *ngIf="p.rail === 'SIMULATOR'" class="actions">
+                  @if (p.rail === 'SIMULATOR') {
+                  <div class="actions">
                     <button
                       mat-menu-item
                       (click)="simulate(p, 'SUCCESS')"
@@ -193,41 +211,36 @@
                       <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon>Request reversal
                     </button>
                   </div>
-                  <div *ngIf="(p.rail === 'NIP' || p.rail === 'NPS') && (!p.coreDebitTransactionId || p.channel === 'MOBILE_NIP')" class="actions">
-                    <button
-                      mat-menu-item
-                      *ngIf="p.approvalStatus === 'APPROVED' && p.status === 'CREATED'"
-                      (click)="submit(p)"
-                    >
+                  } @if ((p.rail === 'NIP' || p.rail === 'NPS') && (!p.coreDebitTransactionId || p.channel ===
+                  'MOBILE_NIP')) {
+                  <div class="actions">
+                    @if (p.approvalStatus === 'APPROVED' && p.status === 'CREATED') {
+                    <button mat-menu-item (click)="submit(p)">
                       <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon>Submit
                     </button>
-                    <button mat-menu-item *ngIf="p.status === 'UNKNOWN'" (click)="requery(p)">
+                    } @if (p.status === 'UNKNOWN') {
+                    <button mat-menu-item (click)="requery(p)">
                       <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Requery
                     </button>
-                    <button
-                      mat-menu-item
-                      color="warn"
-                      *ngIf="p.status === 'SUCCESS'"
-                      (click)="requestCancellation(p, cancellationForm, 'RETURN')"
-                    >
+                    } @if (p.status === 'SUCCESS') {
+                    <button mat-menu-item color="warn" (click)="requestCancellation(p, cancellationForm, 'RETURN')">
                       <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon
-                      >{{ p.rail === 'NPS' ? 'Request return' : 'Request reversal' }}
+                      >{{ p.rail === "NPS" ? "Request return" : "Request reversal" }}
                     </button>
-                    <button
-                      mat-menu-item
-                      color="warn"
-                      *ngIf="p.rail === 'NPS' && (p.status === 'SUCCESS' || p.status === 'UNKNOWN')"
-                      (click)="requestCancellation(p, cancellationForm)"
-                    >
+                    } @if (p.rail === 'NPS' && (p.status === 'SUCCESS' || p.status === 'UNKNOWN')) {
+                    <button mat-menu-item color="warn" (click)="requestCancellation(p, cancellationForm)">
                       <mifosx-bancro-icon icon="times-circle"></mifosx-bancro-icon>Request cancellation
                     </button>
-                    <button mat-menu-item *ngIf="p.rail === 'NPS'" (click)="previewIso(p)">
+                    } @if (p.rail === 'NPS') {
+                    <button mat-menu-item (click)="previewIso(p)">
                       <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>Preview ISO 20022
                     </button>
+                    }
                   </div>
-                  <span *ngIf="(p.rail === 'NIP' || p.rail === 'NPS') && p.coreDebitTransactionId && p.channel !== 'MOBILE_NIP'"
-                    ><small>Managed by originating channel</small></span
-                  >
+                  } @if ((p.rail === 'NIP' || p.rail === 'NPS') && p.coreDebitTransactionId && p.channel !==
+                  'MOBILE_NIP') {
+                  <span><small>Managed by originating channel</small></span>
+                  }
                 </mat-menu>
               </ng-container>
             </td></ng-container
@@ -238,10 +251,10 @@
             <td class="empty-grid" [attr.colspan]="displayedColumns.length">
               {{
                 loading
-                  ? 'Loading payments…'
+                  ? "Loading payments…"
                   : loadError
-                  ? 'Payment records are unavailable.'
-                  : 'No payments match the selected filters.'
+                  ? "Payment records are unavailable."
+                  : "No payments match the selected filters."
               }}
             </td>
           </tr>
@@ -257,7 +270,8 @@
         showFirstLastButtons
         aria-label="Payment pages"
       ></mifosx-pagination>
-      <div *ngIf="isoPreview" class="notice">
+      @if (isoPreview) {
+      <div class="notice">
         <div>
           <strong>ISO 20022 preview · {{ isoPreview.messageType }} {{ isoPreview.messageVersion }}</strong> · Message
           {{ isoPreview.messageId }} · End-to-end {{ isoPreview.endToEndId }}
@@ -268,9 +282,10 @@
           <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Close preview
         </button>
       </div>
+      }
     </mat-card-content>
   </mat-card>
-  <mat-card class="records-card action-approval-card">
+  <mat-card appearance="outlined" class="records-card action-approval-card">
     <header class="records-heading">
       <div>
         <h2>Payment action approvals</h2>
@@ -296,7 +311,9 @@
         </button>
       </div>
     </header>
-    <div *ngIf="actionsError" class="notice error" role="alert">{{ actionsError }}</div>
+    @if (actionsError) {
+    <div class="notice error" role="alert">{{ actionsError }}</div>
+    }
     <div class="table-wrap" role="region" aria-label="Payment action approval queue" tabindex="0">
       <table class="bancro-table">
         <thead>
@@ -310,13 +327,14 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let action of actionRequests">
+          @for (action of actionRequests; track action) {
+          <tr>
             <td>
               {{ action.payment.transactionReference
-              }}<small class="record-detail">{{ action.requested_at | date: 'medium' }}</small>
+              }}<small class="record-detail">{{ action.requested_at | date: "medium" }}</small>
             </td>
             <td>{{ action.action_type }}</td>
-            <td>{{ action.payment.amount | number: '1.2-2' }} {{ action.payment.currencyCode }}</td>
+            <td>{{ action.payment.amount | number: "1.2-2" }} {{ action.payment.currencyCode }}</td>
             <td>{{ action.maker_username }}</td>
             <td>
               <span class="bc-status-chip" [attr.data-status]="action.status">{{ action.status }}</span>
@@ -330,29 +348,32 @@
               >
                 <mifosx-bancro-icon icon="shield-alt"></mifosx-bancro-icon>Review action
               </button>
+              @if (canExecuteAction(action)) {
               <button
                 type="button"
                 class="bc-button bc-button-primary"
-                *ngIf="canExecuteAction(action)"
                 [disabled]="actionBusy.has(action.id)"
                 (click)="executeAction(action)"
               >
                 <mifosx-bancro-icon icon="check"></mifosx-bancro-icon
-                >{{ actionBusy.has(action.id) ? 'Executing…' : 'Execute approved action' }}
+                >{{ actionBusy.has(action.id) ? "Executing…" : "Execute approved action" }}
               </button>
+              }
             </td>
           </tr>
-          <tr *ngIf="actionsLoading || !actionRequests.length">
+          } @if (actionsLoading || !actionRequests.length) {
+          <tr>
             <td colspan="6" class="empty-grid">
               {{
                 actionsLoading
-                  ? 'Loading approvals…'
+                  ? "Loading approvals…"
                   : actionsError
-                  ? 'Approval records are unavailable.'
-                  : 'No matching action requests.'
+                  ? "Approval records are unavailable."
+                  : "No matching action requests."
               }}
             </td>
           </tr>
+          }
         </tbody>
       </table>
     </div>
@@ -393,7 +414,9 @@
       Use Teller workstation for customer payments. This workspace creates test instructions; live submission requires a
       committed account debit.
     </p>
-    <div *ngIf="error" class="notice error" role="alert">{{ error }}</div>
+    @if (error) {
+    <div class="notice error" role="alert">{{ error }}</div>
+    }
     <form [formGroup]="form" class="payment-form">
       <mifosx-account-lookup
         class="wide"
@@ -403,29 +426,35 @@
         [locked]="saving"
       ></mifosx-account-lookup>
 
-      <mat-form-field appearance="outline" *ngIf="isNip() || isNps()">
-        <mat-label>{{ isNps() ? 'NPS participant' : 'Destination bank' }}</mat-label>
+      @if (isNip() || isNps()) {
+      <mat-form-field appearance="outline">
+        <mat-label>{{ isNps() ? "NPS participant" : "Destination bank" }}</mat-label>
         <mat-select formControlName="destinationBankCode">
-          <mat-option *ngFor="let institution of destinationInstitutions()" [value]="institution.institutionCode"
+          @for (institution of destinationInstitutions(); track institution) {
+          <mat-option [value]="institution.institutionCode"
             >{{ institution.institutionName }} · {{ institution.institutionCode }}</mat-option
           >
+          }
         </mat-select>
       </mat-form-field>
-      <mat-form-field appearance="outline" *ngIf="!isNip() && !isNps()"
+      } @if (!isNip() && !isNps()) {
+      <mat-form-field appearance="outline"
         ><mat-label>Destination bank code</mat-label><input matInput formControlName="destinationBankCode"
       /></mat-form-field>
-
-      <div class="wide bancro-layout-c659fdad" *ngIf="isNip()">
+      } @if (isNip()) {
+      <div class="wide bancro-layout-c659fdad">
         <mat-form-field appearance="outline"
           ><mat-label>Destination account</mat-label><input matInput formControlName="destinationAccount"
         /></mat-form-field>
         <button mat-stroked-button type="button" (click)="nameEnquiry()" [disabled]="enquiring">
-          <mifosx-bancro-icon icon="search"></mifosx-bancro-icon>{{ enquiring ? 'Checking…' : 'Name enquiry' }}
+          <mifosx-bancro-icon icon="search"></mifosx-bancro-icon>{{ enquiring ? "Checking…" : "Name enquiry" }}
         </button>
       </div>
-      <mat-form-field appearance="outline" *ngIf="!isNip()"
+      } @if (!isNip()) {
+      <mat-form-field appearance="outline"
         ><mat-label>Destination account</mat-label><input matInput formControlName="destinationAccount"
       /></mat-form-field>
+      }
 
       <mat-form-field appearance="outline"
         ><mat-label>Destination name</mat-label><input matInput formControlName="destinationName" [readonly]="isNip()"
@@ -451,15 +480,15 @@
           ><mat-option value="WEB">Web</mat-option><mat-option value="MOBILE">Mobile</mat-option></mat-select
         ></mat-form-field
       >
-      <mat-form-field
-        appearance="outline"
-        *ngIf="(isNip() && nibssStatus?.mode === 'SIMULATOR') || (isNps() && npsStatus?.mode === 'SIMULATOR')"
+      @if ((isNip() && nibssStatus?.mode === 'SIMULATOR') || (isNps() && npsStatus?.mode === 'SIMULATOR')) {
+      <mat-form-field appearance="outline"
         ><mat-label>Simulator submit outcome</mat-label
         ><mat-select formControlName="simulationOutcome"
           ><mat-option value="SUCCESS">Success</mat-option><mat-option value="UNKNOWN">Unknown / timeout</mat-option
           ><mat-option value="FAILED">Failed</mat-option><mat-option value="REJECTED">Rejected</mat-option></mat-select
         ></mat-form-field
       >
+      }
       <mat-form-field appearance="outline" class="wide"
         ><mat-label>Narration</mat-label><input matInput formControlName="narration"
       /></mat-form-field>
@@ -469,10 +498,12 @@
         ></mat-form-field
       >
     </form>
-    <div *ngIf="nameEnquiryResult" class="notice success">
+    @if (nameEnquiryResult) {
+    <div class="notice success">
       Beneficiary: <strong>{{ nameEnquiryResult.accountName }}</strong> · {{ nameEnquiryResult.bankName }} · enquiry
       {{ nameEnquiryResult.enquiryReference }}
     </div>
+    }
   </mat-dialog-content>
   <mat-dialog-actions align="end"
     ><button type="button" class="bc-button bc-button-secondary" (click)="closeRequest()" [disabled]="saving">
@@ -485,7 +516,7 @@
       [disabled]="form.invalid || saving || enquiring"
       *mifosxHasPermission="'CREATE_BANCRO_PAYMENT'"
     >
-      <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>{{ saving ? 'Sending…' : 'Send for approval' }}
+      <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>{{ saving ? "Sending…" : "Send for approval" }}
     </button>
   </mat-dialog-actions>
 </ng-template>
@@ -493,11 +524,11 @@
 <ng-template #cancellationForm>
   <h2 mat-dialog-title id="cancellation-title">
     {{
-      requestActionType === 'CANCEL'
-        ? 'Request payment cancellation'
-        : requestActionType === 'RETURN'
-        ? 'Request payment return'
-        : 'Request payment reversal'
+      requestActionType === "CANCEL"
+        ? "Request payment cancellation"
+        : requestActionType === "RETURN"
+        ? "Request payment return"
+        : "Request payment reversal"
     }}
   </h2>
   <mat-dialog-content>
@@ -506,7 +537,9 @@
       Provide a reason for independent review. The action executes only after a different authorised checker approves
       it.
     </p>
-    <div *ngIf="cancellationError" class="notice error" role="alert">{{ cancellationError }}</div>
+    @if (cancellationError) {
+    <div class="notice error" role="alert">{{ cancellationError }}</div>
+    }
     <mat-form-field appearance="outline" class="cancellation-reason"
       ><mat-label>Reason</mat-label>
       <textarea
@@ -515,7 +548,7 @@
         [(ngModel)]="cancellationReason"
         required
         maxlength="2000"
-        [disabled]="actionBusy.has(cancellationPayment?.id)"
+        [disabled]="actionBusy.has($safeNavigationMigration(cancellationPayment?.id))"
       ></textarea>
     </mat-form-field>
   </mat-dialog-content>
@@ -524,7 +557,7 @@
       type="button"
       class="bc-button bc-button-secondary"
       (click)="closeCancellation()"
-      [disabled]="actionBusy.has(cancellationPayment?.id)"
+      [disabled]="actionBusy.has($safeNavigationMigration(cancellationPayment?.id))"
     >
       <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel
     </button>
@@ -532,10 +565,10 @@
       type="button"
       class="bc-button bc-button-primary"
       (click)="saveCancellation()"
-      [disabled]="actionBusy.has(cancellationPayment?.id) || !cancellationReason.trim()"
+      [disabled]="actionBusy.has($safeNavigationMigration(cancellationPayment?.id)) || !cancellationReason.trim()"
     >
       <mifosx-bancro-icon icon="check"></mifosx-bancro-icon
-      >{{ actionBusy.has(cancellationPayment?.id) ? 'Sending…' : 'Send request' }}
+      >{{ actionBusy.has($safeNavigationMigration(cancellationPayment?.id)) ? "Sending…" : "Send request" }}
     </button>
   </mat-dialog-actions>
 </ng-template>
@@ -545,7 +578,7 @@
     <div>
       <span class="eyebrow">MAKER–CHECKER REVIEW</span>
       <h2 mat-dialog-title id="payment-approval-title">
-        {{ approvalActionId ? 'Payment action approval' : 'Payment approval' }}
+        {{ approvalActionId ? "Payment action approval" : "Payment approval" }}
       </h2>
     </div>
     <button
@@ -560,9 +593,11 @@
   </header>
   <mat-dialog-content>
     <p class="payment-guidance">A different authorised user must approve this request before it can be processed.</p>
-    <p *ngIf="approvalActionId && approvalData">
+    @if (approvalActionId && approvalData) {
+    <p>
       <strong>{{ approvalData.action_type }}</strong> · {{ approvalData.reason }}
     </p>
+    }
     <dl class="approval-details">
       <div>
         <dt>Reference</dt>
@@ -570,11 +605,11 @@
       </div>
       <div>
         <dt>Amount</dt>
-        <dd>{{ approvalPayment.amount | number: '1.2-2' }} {{ approvalPayment.currencyCode }}</dd>
+        <dd>{{ approvalPayment.amount | number: "1.2-2" }} {{ approvalPayment.currencyCode }}</dd>
       </div>
       <div>
         <dt>Beneficiary</dt>
-        <dd>{{ approvalPayment.destinationName || 'Not supplied' }}</dd>
+        <dd>{{ approvalPayment.destinationName || "Not supplied" }}</dd>
       </div>
       <div>
         <dt>Destination</dt>
@@ -586,50 +621,62 @@
       </div>
       <div>
         <dt>Narration</dt>
-        <dd>{{ approvalPayment.narration || '—' }}</dd>
+        <dd>{{ approvalPayment.narration || "—" }}</dd>
       </div>
     </dl>
-    <p *ngIf="approvalLoading" role="status">Loading approval details…</p>
-    <div class="notice error" *ngIf="approvalError" role="alert">
+    @if (approvalLoading) {
+    <p role="status">Loading approval details…</p>
+    } @if (approvalError) {
+    <div class="notice error" role="alert">
       {{ approvalError }}
-      <button mat-button type="button" *ngIf="!approvalData" (click)="loadApproval()">
+      @if (!approvalData) {
+      <button mat-button type="button" (click)="loadApproval()">
         <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon> Retry
       </button>
+      }
     </div>
-    <dl class="approval-details" *ngIf="approvalData">
-      <div *ngIf="approvalData.sourceAccount">
+    } @if (approvalData) {
+    <dl class="approval-details">
+      @if (approvalData.sourceAccount) {
+      <div>
         <dt>Source account name</dt>
         <dd>{{ approvalData.sourceAccount.clientName }}</dd>
       </div>
-      <div *ngIf="approvalData.sourceAccount">
+      } @if (approvalData.sourceAccount) {
+      <div>
         <dt>Source account number</dt>
         <dd>{{ approvalData.sourceAccount.accountNo }} · {{ approvalData.sourceAccount.productName }}</dd>
       </div>
+      }
       <div>
         <dt>Maker</dt>
         <dd>{{ approvalData.maker_username || approvalData.requested_by }}</dd>
       </div>
       <div>
         <dt>Requested</dt>
-        <dd>{{ approvalData.requested_at | date: 'medium' }}</dd>
+        <dd>{{ approvalData.requested_at | date: "medium" }}</dd>
       </div>
       <div>
         <dt>Approval status</dt>
         <dd>{{ approvalData.status }}</dd>
       </div>
-      <div *ngIf="approvalData.decided_by">
+      @if (approvalData.decided_by) {
+      <div>
         <dt>Checker</dt>
         <dd>{{ approvalData.checker_username || approvalData.decided_by }}</dd>
       </div>
-      <div *ngIf="approvalData.decided_at">
+      } @if (approvalData.decided_at) {
+      <div>
         <dt>Decided</dt>
-        <dd>{{ approvalData.decided_at | date: 'medium' }}</dd>
+        <dd>{{ approvalData.decided_at | date: "medium" }}</dd>
       </div>
-      <div *ngIf="approvalData.decision_note">
+      } @if (approvalData.decision_note) {
+      <div>
         <dt>Decision note</dt>
         <dd>{{ approvalData.decision_note }}</dd>
       </div>
-      <div *ngIf="approvalData.executed_by">
+      } @if (approvalData.executed_by) {
+      <div>
         <dt>Executed by</dt>
         <dd>
           {{
@@ -639,23 +686,26 @@
           }}
         </dd>
       </div>
-      <div *ngIf="approvalData.executed_at">
+      } @if (approvalData.executed_at) {
+      <div>
         <dt>Executed</dt>
-        <dd>{{ approvalData.executed_at | date: 'medium' }}</dd>
+        <dd>{{ approvalData.executed_at | date: "medium" }}</dd>
       </div>
-      <div *ngIf="approvalData.executed_at && approvalData.payment_status">
+      } @if (approvalData.executed_at && approvalData.payment_status) {
+      <div>
         <dt>Current payment status</dt>
         <dd>
           {{
-            approvalData.payment_status === 'UNKNOWN' ? 'Awaiting provider confirmation' : approvalData.payment_status
+            approvalData.payment_status === "UNKNOWN" ? "Awaiting provider confirmation" : approvalData.payment_status
           }}
         </dd>
       </div>
+      }
     </dl>
-    <p *ngIf="isMaker() && approvalData?.status === 'PENDING'" role="status">
-      You created this request. Another authorised checker must approve or reject it.
-    </p>
-    <label *ngIf="canDecide()" class="approval-note"
+    } @if (isMaker() && approvalData?.status === 'PENDING') {
+    <p role="status">You created this request. Another authorised checker must approve or reject it.</p>
+    } @if (canDecide()) {
+    <label class="approval-note"
       >Decision note <span>(required when rejecting)</span>
       <textarea
         class="bc-input"
@@ -665,31 +715,32 @@
         [disabled]="approvalSaving"
       ></textarea>
     </label>
+    }
   </mat-dialog-content>
   <mat-dialog-actions align="end">
     <button mat-stroked-button type="button" (click)="closeApproval()" [disabled]="approvalSaving">
       <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
     </button>
-    <ng-container *ngIf="canDecide()">
-      <button
-        mat-stroked-button
-        type="button"
-        color="warn"
-        (click)="decideApproval('REJECT')"
-        [disabled]="approvalSaving"
-      >
-        <mifosx-bancro-icon icon="ban"></mifosx-bancro-icon> Reject
-      </button>
-      <button
-        mat-raised-button
-        type="button"
-        color="primary"
-        (click)="decideApproval('APPROVE')"
-        [disabled]="approvalSaving"
-      >
-        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>
-        {{ approvalSaving ? 'Saving…' : approvalActionId ? 'Approve action' : 'Approve payment' }}
-      </button>
-    </ng-container>
+    @if (canDecide()) {
+    <button
+      mat-stroked-button
+      type="button"
+      color="warn"
+      (click)="decideApproval('REJECT')"
+      [disabled]="approvalSaving"
+    >
+      <mifosx-bancro-icon icon="ban"></mifosx-bancro-icon> Reject
+    </button>
+    <button
+      mat-raised-button
+      type="button"
+      color="primary"
+      (click)="decideApproval('APPROVE')"
+      [disabled]="approvalSaving"
+    >
+      <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>
+      {{ approvalSaving ? "Saving…" : approvalActionId ? "Approve action" : "Approve payment" }}
+    </button>
+    }
   </mat-dialog-actions>
 </ng-template>

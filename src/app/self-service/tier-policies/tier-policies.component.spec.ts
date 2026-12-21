@@ -17,8 +17,8 @@ describe('Nigeria tier policy configuration', () => {
     auth = {
       getCredentials: () => ({
         userId: 2,
-        permissions: ['READ_CONFIGURATION', 'UPDATE_CONFIGURATION', 'UPDATE_CONFIGURATION_CHECKER']
-      })
+        permissions: ['READ_CONFIGURATION', 'UPDATE_CONFIGURATION', 'UPDATE_CONFIGURATION_CHECKER'],
+      }),
     };
     c = new TierPoliciesComponent(http, auth);
   });
@@ -105,8 +105,8 @@ describe('Nigeria tier policy configuration', () => {
       imports: [SelfServiceModule, RouterTestingModule, NoopAnimationsModule],
       providers: [
         { provide: HttpClient, useValue: http },
-        { provide: AuthenticationService, useValue: auth }
-      ]
+        { provide: AuthenticationService, useValue: auth },
+      ],
     }).compileComponents();
     const fixture = TestBed.createComponent(TierPoliciesComponent);
     fixture.detectChanges();

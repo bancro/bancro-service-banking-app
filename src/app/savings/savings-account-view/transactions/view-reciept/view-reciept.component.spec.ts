@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ViewRecieptComponent } from './view-reciept.component';
 
@@ -8,9 +8,8 @@ describe('ViewRecieptComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ViewRecieptComponent ]
-    })
-    .compileComponents();
+      declarations: [ViewRecieptComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

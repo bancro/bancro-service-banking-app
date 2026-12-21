@@ -128,11 +128,16 @@ describe('Fixed deposit funding selection', () => {
     expect(product.observers.length).toBe(0);
   });
   it('rejects draft funding that is inactive or in another currency before replacing entries', async () => {
-    loadAccounts(); loadProduct();
+    loadAccounts();
+    loadProduct();
     const pending = component.draftFundingAccounts(data, { fundingSavingsAccountId: 63 });
     accounts.next({ savingsAccounts: [funding(63, 'USD')] });
     let rejected = false;
-    try { await pending; } catch (_) { rejected = true; }
+    try {
+      await pending;
+    } catch (_) {
+      rejected = true;
+    }
     expect(rejected).toBe(true);
     expect(component.fixedDepositAccountDetailsForm.get('submittedOnDate').value).toBe('2026-12-02');
   });
@@ -141,10 +146,13 @@ describe('Fixed deposit funding selection', () => {
     accounts.next({ savingsAccounts: [funding(63), funding(64, 'USD')] });
     const current = await pending;
     component.restoreDraftProduct(data, current);
-    component.fixedDepositAccountDetailsForm.patchValue({ productId: 23, fundingSavingsAccountId: 63 }, { emitEvent: false });
+    component.fixedDepositAccountDetailsForm.patchValue(
+      { productId: 23, fundingSavingsAccountId: 63 },
+      { emitEvent: false },
+    );
     fixture.detectChanges();
     await fixture.whenStable();
     expect(component.canContinue).toBe(true);
-    expect(component.fundingSavingsAccountData.map(account => account.id)).toEqual([63]);
+    expect(component.fundingSavingsAccountData.map((account) => account.id)).toEqual([63]);
   });
 });

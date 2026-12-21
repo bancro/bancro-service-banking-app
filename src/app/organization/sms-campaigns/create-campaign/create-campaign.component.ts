@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 /** Custom Components */
@@ -17,10 +17,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-create-campaign',
   templateUrl: './create-campaign.component.html',
-  styleUrls: ['./create-campaign.component.scss']
+  styleUrls: ['./create-campaign.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreateCampaignComponent {
-
   /** SMS Campaign Template */
   smsCampaignTemplate: any;
   /** Run report headers */
@@ -39,11 +40,13 @@ export class CreateCampaignComponent {
    * @param {SettingsService} settingsService Settings Service
    * @param {Dates} dateUtils Date Utils
    */
-  constructor(private route: ActivatedRoute,
-              private router: Router,
-              private organizationService: OrganizationService,
-              private settingsService: SettingsService,
-              private dateUtils: Dates) {
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private organizationService: OrganizationService,
+    private settingsService: SettingsService,
+    private dateUtils: Dates,
+  ) {
     this.route.data.subscribe((data: { smsCampaignTemplate: any }) => {
       this.smsCampaignTemplate = data.smsCampaignTemplate;
     });
@@ -62,7 +65,7 @@ export class CreateCampaignComponent {
   get smsCampaign() {
     return {
       ...this.smsCampaignStep.smsCampaignFormGroupValue,
-      ...this.campaignMessageStep.campaignMessage
+      ...this.campaignMessageStep.campaignMessage,
     };
   }
 
@@ -88,7 +91,7 @@ export class CreateCampaignComponent {
       submittedOnDate: this.dateUtils.formatDate(new Date(), dateFormat),
       dateTimeFormat,
       dateFormat,
-      locale
+      locale,
     };
     if (this.smsCampaign.triggerType === 2) {
       const prevRecurrenceDate: Date = smsCampaign.recurrenceStartDate;
@@ -98,5 +101,4 @@ export class CreateCampaignComponent {
       this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
     });
   }
-
 }

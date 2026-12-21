@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { UndoTransactionDialogComponent } from './undo-transaction-dialog.component';
 
@@ -8,9 +8,8 @@ describe('UndoTransactionDialogComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ UndoTransactionDialogComponent ]
-    })
-    .compileComponents();
+      declarations: [UndoTransactionDialogComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

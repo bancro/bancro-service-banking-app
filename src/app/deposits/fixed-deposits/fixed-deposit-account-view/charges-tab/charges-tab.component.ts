@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTableDataSource, MatTable } from '@angular/material/table';
@@ -27,10 +27,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-charges-tab',
   templateUrl: './charges-tab.component.html',
-  styleUrls: ['./charges-tab.component.scss']
+  styleUrls: ['./charges-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ChargesTabComponent implements OnInit {
-
   /** Fixed Deposits Account Data */
   fixedDepositsAccountData: any;
   /** Charges Data */
@@ -51,7 +52,7 @@ export class ChargesTabComponent implements OnInit {
     'paid',
     'waived',
     'outstanding',
-    'actions'
+    'actions',
   ];
 
   /** Charges Table Reference */
@@ -66,12 +67,14 @@ export class ChargesTabComponent implements OnInit {
    * @param {Dates} dateUtils Date Utils.
    * @param {SettingsService} settingsService Settings Service.
    */
-  constructor(private savingsService: SavingsService,
-              private route: ActivatedRoute,
-              private dateUtils: Dates,
-              private router: Router,
-              public dialog: MatDialog,
-              private settingsService: SettingsService) {
+  constructor(
+    private savingsService: SavingsService,
+    private route: ActivatedRoute,
+    private dateUtils: Dates,
+    private router: Router,
+    public dialog: MatDialog,
+    private settingsService: SettingsService,
+  ) {
     this.route.parent.data.subscribe((data: { fixedDepositsAccountData: any }) => {
       this.fixedDepositsAccountData = data.fixedDepositsAccountData;
       this.chargesData = this.fixedDepositsAccountData.charges;
@@ -79,7 +82,7 @@ export class ChargesTabComponent implements OnInit {
   }
 
   ngOnInit() {
-    const activeCharges = this.chargesData ? this.chargesData.filter(charge => charge.isActive) : [];
+    const activeCharges = this.chargesData ? this.chargesData.filter((charge) => charge.isActive) : [];
     this.dataSource = new MatTableDataSource(activeCharges);
   }
 
@@ -89,10 +92,10 @@ export class ChargesTabComponent implements OnInit {
   toggleCharges() {
     this.showInactiveCharges = !this.showInactiveCharges;
     if (!this.showInactiveCharges) {
-      const activeCharges = this.chargesData.filter(charge => charge.isActive);
+      const activeCharges = this.chargesData.filter((charge) => charge.isActive);
       this.dataSource.data = activeCharges;
     } else {
-      const inActiveCharges = this.chargesData.filter(charge => !charge.isActive);
+      const inActiveCharges = this.chargesData.filter((charge) => !charge.isActive);
       this.dataSource.data = inActiveCharges;
     }
     this.chargesTableRef.renderRows();
@@ -109,20 +112,20 @@ export class ChargesTabComponent implements OnInit {
         label: 'Amount',
         value: '',
         type: 'number',
-        required: true
+        required: true,
       }),
       new DatepickerBase({
         controlName: 'dueDate',
         label: 'Payment Date',
         value: '',
         type: 'date',
-        required: true
-      })
+        required: true,
+      }),
     ];
     const data = {
       title: `Pay Charge ${chargeId}`,
       layout: { addButtonText: 'Confirm' },
-      formfields: formfields
+      formfields: formfields,
     };
     const payChargeDialogRef = this.dialog.open(FormDialogComponent, { data });
     payChargeDialogRef.afterClosed().subscribe((response: any) => {
@@ -133,9 +136,10 @@ export class ChargesTabComponent implements OnInit {
           ...response.data.value,
           dueDate: this.dateUtils.formatDate(response.data.value.dueDate, dateFormat),
           dateFormat,
-          locale
+          locale,
         };
-        this.savingsService.executeSavingsAccountChargesCommand(this.fixedDepositsAccountData.id, 'paycharge', dataObject, chargeId)
+        this.savingsService
+          .executeSavingsAccountChargesCommand(this.fixedDepositsAccountData.id, 'paycharge', dataObject, chargeId)
           .subscribe(() => {
             this.reload();
           });
@@ -151,7 +155,8 @@ export class ChargesTabComponent implements OnInit {
     const waiveChargeDialogRef = this.dialog.open(WaiveChargeDialogComponent, { data: { id: chargeId } });
     waiveChargeDialogRef.afterClosed().subscribe((response: any) => {
       if (response.confirm) {
-        this.savingsService.executeSavingsAccountChargesCommand(this.fixedDepositsAccountData.id, 'waive', {}, chargeId)
+        this.savingsService
+          .executeSavingsAccountChargesCommand(this.fixedDepositsAccountData.id, 'waive', {}, chargeId)
           .subscribe(() => {
             this.reload();
           });
@@ -167,7 +172,8 @@ export class ChargesTabComponent implements OnInit {
     const inactivateChargeDialogRef = this.dialog.open(InactivateChargeDialogComponent, { data: { id: chargeId } });
     inactivateChargeDialogRef.afterClosed().subscribe((response: any) => {
       if (response.confirm) {
-        this.savingsService.executeSavingsAccountChargesCommand(this.fixedDepositsAccountData.id, 'inactivate', {}, chargeId)
+        this.savingsService
+          .executeSavingsAccountChargesCommand(this.fixedDepositsAccountData.id, 'inactivate', {}, chargeId)
           .subscribe(() => {
             this.reload();
           });
@@ -186,13 +192,13 @@ export class ChargesTabComponent implements OnInit {
         label: 'Amount',
         value: charge.amount || charge.amountOrPercentage,
         type: 'number',
-        required: true
-      })
+        required: true,
+      }),
     ];
     const data = {
       title: `Edit Charge ${charge.id}`,
       layout: { addButtonText: 'Confirm' },
-      formfields: formfields
+      formfields: formfields,
     };
     const editChargeDialogRef = this.dialog.open(FormDialogComponent, { data });
     editChargeDialogRef.afterClosed().subscribe((response: any) => {
@@ -202,9 +208,10 @@ export class ChargesTabComponent implements OnInit {
         const dataObject = {
           ...response.data.value,
           dateFormat,
-          locale
+          locale,
         };
-        this.savingsService.editSavingsAccountCharge(this.fixedDepositsAccountData.id, dataObject, charge.id)
+        this.savingsService
+          .editSavingsAccountCharge(this.fixedDepositsAccountData.id, dataObject, charge.id)
           .subscribe(() => {
             this.reload();
           });
@@ -218,14 +225,13 @@ export class ChargesTabComponent implements OnInit {
    */
   deleteCharge(chargeId: any) {
     const deleteChargeDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `charge id:${chargeId}` }
+      data: { deleteContext: `charge id:${chargeId}` },
     });
     deleteChargeDialogRef.afterClosed().subscribe((response: any) => {
       if (response.delete) {
-        this.savingsService.deleteSavingsAccountCharge(this.fixedDepositsAccountData.id, chargeId)
-          .subscribe(() => {
-            this.reload();
-          });
+        this.savingsService.deleteSavingsAccountCharge(this.fixedDepositsAccountData.id, chargeId).subscribe(() => {
+          this.reload();
+        });
       }
     });
   }
@@ -235,7 +241,11 @@ export class ChargesTabComponent implements OnInit {
    * @param {any} charge Charge
    */
   isRecurringCharge(charge: any) {
-    return charge.chargeTimeType.value === 'Monthly Fee' || charge.chargeTimeType.value === 'Annual Fee' || charge.chargeTimeType.value === 'Weekly Fee';
+    return (
+      charge.chargeTimeType.value === 'Monthly Fee' ||
+      charge.chargeTimeType.value === 'Annual Fee' ||
+      charge.chargeTimeType.value === 'Weekly Fee'
+    );
   }
 
   /**
@@ -253,8 +263,8 @@ export class ChargesTabComponent implements OnInit {
   private reload() {
     const clientId = this.fixedDepositsAccountData.clientId;
     const url: string = this.router.url;
-    this.router.navigateByUrl(`/clients/${clientId}/fixed-deposits-accounts`, {skipLocationChange: true})
+    this.router
+      .navigateByUrl(`/clients/${clientId}/fixed-deposits-accounts`, { skipLocationChange: true })
       .then(() => this.router.navigate([url]));
   }
-
 }

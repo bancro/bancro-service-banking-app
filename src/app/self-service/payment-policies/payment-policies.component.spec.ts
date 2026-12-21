@@ -14,14 +14,14 @@ describe('Mobile payment policies', () => {
     maker_id: 1,
     state: 'PENDING',
     policy_json:
-      '{"name":"Synthetic policy","maximumPerTransfer":500,"maximumDaily":1000,"additionalMfaFrom":100,"transfersEnabled":true,"reason":"Local review"}'
+      '{"name":"Synthetic policy","maximumPerTransfer":500,"maximumDaily":1000,"additionalMfaFrom":100,"transfersEnabled":true,"reason":"Local review"}',
   };
   const response = {
     activeVersion: 3,
     activeId: 'active',
     enforcementEnabled: false,
     pageItems: [record],
-    totalFilteredRecords: 1
+    totalFilteredRecords: 1,
   };
   beforeEach(() => {
     http = jasmine.createSpyObj('HttpClient', ['get', 'post']);
@@ -29,8 +29,8 @@ describe('Mobile payment policies', () => {
     auth = {
       getCredentials: () => ({
         userId: 2,
-        permissions: ['READ_CONFIGURATION', 'UPDATE_CONFIGURATION', 'UPDATE_CONFIGURATION_CHECKER']
-      })
+        permissions: ['READ_CONFIGURATION', 'UPDATE_CONFIGURATION', 'UPDATE_CONFIGURATION_CHECKER'],
+      }),
     };
     component = new PaymentPoliciesComponent(http, auth);
   });
@@ -42,7 +42,7 @@ describe('Mobile payment policies', () => {
       maximumPerTransfer: '500',
       maximumDaily: '1000',
       additionalMfaFrom: '100',
-      activeVersion: 3
+      activeVersion: 3,
     });
   }
   it('does not fetch policies without read permission', () => {
@@ -181,9 +181,9 @@ describe('Mobile payment policies', () => {
       declarations: [PaymentPoliciesComponent],
       providers: [
         { provide: HttpClient, useValue: http },
-        { provide: AuthenticationService, useValue: auth }
+        { provide: AuthenticationService, useValue: auth },
       ],
-      schemas: [NO_ERRORS_SCHEMA]
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
     const view = TestBed.createComponent(PaymentPoliciesComponent);
     view.detectChanges();

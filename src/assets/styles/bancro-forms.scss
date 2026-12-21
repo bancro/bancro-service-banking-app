@@ -1,15 +1,23 @@
-.bancro-loan-action-dialog .mat-dialog-container {
+.bancro-payment-dialog .payment-dialog-header .mat-mdc-dialog-title {
+  margin: 0;
+}
+
+html:root mifosx-shell .mat-step-label mifosx-bancro-icon {
+  font-size: 17px;
+}
+
+.bancro-loan-action-dialog .mat-mdc-dialog-container {
   overflow: hidden;
 }
 
-.bancro-payment-dialog .mat-dialog-container {
+.bancro-payment-dialog .mat-mdc-dialog-container {
   display: flex;
   flex-direction: column;
   max-height: inherit;
   overflow: hidden;
 }
 
-.bancro-payment-dialog .mat-dialog-content {
+.bancro-payment-dialog .mat-mdc-dialog-content {
   flex: 1 1 auto;
   min-height: 0;
   max-height: none;
@@ -17,32 +25,36 @@
   padding: 16px 0;
 }
 
-.bancro-payment-dialog .mat-dialog-actions {
+.bancro-payment-dialog .mat-mdc-dialog-actions {
   flex: 0 0 auto;
   margin: 0;
   padding: 14px 0 0;
   border-top: 1px solid var(--bancro-line);
 }
 
-.bancro-action-form .mat-form-field {
+.bancro-action-form .mat-mdc-form-field {
   width: 100%;
 }
 
 /* One form and dialog foundation for existing Material and native Bancro pages. */
 html:root :is(mifosx-shell, .cdk-overlay-container) {
-  .mat-form-field,
-  .mat-checkbox,
-  .mat-slide-toggle,
-  .mat-dialog-container {
+  .mat-mdc-form-field,
+  .mat-mdc-checkbox,
+  .mat-mdc-slide-toggle,
+  .mat-mdc-dialog-container {
     font-family: var(--bancro-font);
     font-size: 13px;
     color: var(--bancro-ink);
   }
 
-  .mat-form-field {
+  .mat-mdc-form-field {
     min-width: 0;
   }
 
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer
+   * apply for the MDC version.
+   */
   .mat-form-field-infix {
     width: auto;
     min-width: 0;
@@ -51,10 +63,18 @@ html:root :is(mifosx-shell, .cdk-overlay-container) {
     padding: 11px 0;
   }
 
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer
+   * apply for the MDC version.
+   */
   .mat-form-field-wrapper {
     padding-bottom: 12px;
   }
 
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer
+   * apply for the MDC version.
+   */
   .mat-form-field-flex {
     position: relative;
     align-items: center;
@@ -66,16 +86,24 @@ html:root :is(mifosx-shell, .cdk-overlay-container) {
     background: #fff;
   }
 
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer
+   * apply for the MDC version.
+   */
   .mat-form-field-flex:focus-within {
     border-color: var(--bancro-brand);
     box-shadow: 0 0 0 3px #7549e812;
   }
 
-  .mat-input-element:focus {
+  .mat-mdc-input-element:focus {
     outline: none;
     box-shadow: none;
   }
 
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer
+   * apply for the MDC version.
+   */
   .mat-form-field-label-wrapper {
     top: -25px;
     left: 0;
@@ -85,7 +113,11 @@ html:root :is(mifosx-shell, .cdk-overlay-container) {
     overflow: visible;
   }
 
-  .mat-form-field .mat-form-field-label {
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer
+   * apply for the MDC version.
+   */
+  .mat-mdc-form-field .mat-form-field-label {
     position: static;
     display: block;
     width: 100%;
@@ -98,11 +130,19 @@ html:root :is(mifosx-shell, .cdk-overlay-container) {
     transition: none;
   }
 
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer
+   * apply for the MDC version.
+   */
   .mat-form-field-outline,
   .mat-form-field-underline {
     display: none;
   }
 
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer
+   * apply for the MDC version.
+   */
   .mat-form-field-subscript-wrapper {
     position: relative;
     margin-top: 6px;
@@ -110,68 +150,92 @@ html:root :is(mifosx-shell, .cdk-overlay-container) {
     font-size: 11px;
   }
 
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer
+   * apply for the MDC version.
+   */
   .mat-form-field-prefix,
   .mat-form-field-suffix {
     top: 0;
     align-self: center;
   }
 
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer
+   * apply for the MDC version.
+   */
   .mat-form-field-prefix {
     margin-right: 8px;
   }
 
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer
+   * apply for the MDC version.
+   */
   .mat-form-field-suffix {
     margin-left: 8px;
   }
 
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer
+   * apply for the MDC version.
+   */
   .mat-form-field-invalid .mat-form-field-flex {
     border-color: #c44262;
   }
 
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer
+   * apply for the MDC version.
+   */
   .mat-form-field-invalid .mat-form-field-label,
-  .mat-error {
+  .mat-mdc-form-field-error {
     color: #b52c50;
   }
 
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer
+   * apply for the MDC version.
+   */
   .mat-form-field-disabled .mat-form-field-flex {
     background: #f7f6fa;
     color: var(--bancro-muted);
   }
 
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of select that may no longer
+   * apply for the MDC version.
+   */
   .mat-select-arrow-wrapper {
     transform: none;
   }
 
-  .mat-dialog-container {
+  .mat-mdc-dialog-container {
     padding: 24px;
     border-radius: 18px;
     box-shadow: 0 18px 60px #28203b26;
   }
 
-  .mat-dialog-title {
+  .mat-mdc-dialog-title {
     font-family: var(--bancro-font);
     font-size: 20px;
     font-weight: 650;
     letter-spacing: -0.025em;
   }
 
-  .mat-dialog-actions {
+  .mat-mdc-dialog-actions {
     justify-content: flex-end;
     gap: 8px;
   }
 
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of button that may no longer
+   * apply for the MDC version.
+   */
   .mat-button-wrapper > mifosx-bancro-icon {
     flex-shrink: 0;
     font-size: 17px;
   }
-}
-
-.bancro-payment-dialog .payment-dialog-header .mat-dialog-title {
-  margin: 0;
-}
-
-html:root mifosx-shell .mat-step-label mifosx-bancro-icon {
-  font-size: 17px;
 }
 
 .cdk-overlay-dark-backdrop.cdk-overlay-backdrop-showing {
@@ -274,7 +338,7 @@ html:root mifosx-shell {
   }
 }
 
-.bancro-loan-action-dialog .mat-dialog-content {
+.bancro-loan-action-dialog .mat-mdc-dialog-content {
   max-height: calc(92vh - 145px);
   margin: 0;
   padding: 0;
@@ -310,7 +374,7 @@ html:root mifosx-shell {
 }
 
 @media (max-width: 600px) {
-  html:root :is(mifosx-shell, .cdk-overlay-container) .mat-dialog-container {
+  html:root :is(mifosx-shell, .cdk-overlay-container) .mat-mdc-dialog-container {
     padding: 18px;
   }
 
@@ -440,6 +504,11 @@ html:root mifosx-shell .bc-product-tabs {
   }
 
   /* Nested product sections use the same rounded, icon-labelled tabs as the wizard. */
+
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of tabs that may no longer apply
+   * for the MDC version.
+   */
   .mat-tab-label {
     min-width: 100px;
     height: 44px;
@@ -449,6 +518,10 @@ html:root mifosx-shell .bc-product-tabs {
     border-radius: 10px;
   }
 
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of tabs that may no longer apply
+   * for the MDC version.
+   */
   .mat-tab-label-active {
     background: var(--bancro-brand-soft);
     border-color: #dfd1fb;
@@ -456,6 +529,10 @@ html:root mifosx-shell .bc-product-tabs {
     opacity: 1;
   }
 
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of tabs that may no longer apply
+   * for the MDC version.
+   */
   .mat-tab-label-content {
     gap: 8px;
   }

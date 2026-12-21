@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -14,10 +14,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-close-fixed-deposits-account',
   templateUrl: './close-fixed-deposits-account.component.html',
-  styleUrls: ['./close-fixed-deposits-account.component.scss']
+  styleUrls: ['./close-fixed-deposits-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CloseFixedDepositsAccountComponent implements OnInit {
-
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum date allowed. */
@@ -42,12 +43,14 @@ export class CloseFixedDepositsAccountComponent implements OnInit {
    * @param {Router} router Router
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private fixedDepositsService: FixedDepositsService,
-              private dateUtils: Dates,
-              private route: ActivatedRoute,
-              private router: Router,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private fixedDepositsService: FixedDepositsService,
+    private dateUtils: Dates,
+    private route: ActivatedRoute,
+    private router: Router,
+    private settingsService: SettingsService,
+  ) {
     this.route.data.subscribe((data: { fixedDepositsAccountActionData: any }) => {
       this.savingsAccountsData = data.fixedDepositsAccountActionData.savingsAccounts;
       this.onAccountClosureOptions = data.fixedDepositsAccountActionData.onAccountClosureOptions;
@@ -70,10 +73,10 @@ export class CloseFixedDepositsAccountComponent implements OnInit {
    */
   createCloseOnMaturityAccountForm() {
     this.closeOnMaturityAccountForm = this.formBuilder.group({
-      'closedOnDate': ['', Validators.required],
-      'maturityAmount': [{value: this.maturityAmount, disabled: true}],
-      'onAccountClosureId': ['', Validators.required],
-      'note': ['']
+      closedOnDate: ['', Validators.required],
+      maturityAmount: [{ value: this.maturityAmount, disabled: true }],
+      onAccountClosureId: ['', Validators.required],
+      note: [''],
     });
   }
 
@@ -112,11 +115,10 @@ export class CloseFixedDepositsAccountComponent implements OnInit {
     const data = {
       ...closeOnMaturityAccountFormData,
       dateFormat,
-      locale
+      locale,
     };
     this.fixedDepositsService.executeFixedDepositsAccountCommand(this.accountId, 'close', data).subscribe(() => {
       this.router.navigate(['../../'], { relativeTo: this.route });
     });
   }
-
 }

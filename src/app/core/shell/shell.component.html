@@ -10,7 +10,7 @@
     [attr.role]="(isHandset$ | async) ? 'dialog' : 'navigation'"
     [mode]="(isHandset$ | async) ? 'over' : 'side'"
     [opened]="!(isHandset$ | async)"
-  >
+    >
     <mifosx-sidenav
       [sidenavCollapsed]="sidenavCollapsed"
       (expandNavigation)="toggleCollapse(false)"
@@ -31,7 +31,9 @@
     ></mat-progress-bar>
 
     <main class="bancro-page-stage">
-      <mifosx-breadcrumb *ngIf="!hasCustomHeading"></mifosx-breadcrumb>
+      @if (!hasCustomHeading) {
+        <mifosx-breadcrumb></mifosx-breadcrumb>
+      }
       <section class="bancro-route-content">
         <mifosx-content></mifosx-content>
       </section>

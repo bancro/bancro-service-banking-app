@@ -1,7 +1,7 @@
 <div class="bc-page">
   <header class="bc-page-header">
     <div><p class="eyebrow">CUSTOMERS / ACCOUNTS</p><h1>New share application.</h1>
-      <p>Set the terms, review the details, or save your progress and return later.</p></div>
+    <p>Set the terms, review the details, or save your progress and return later.</p></div>
     <a class="bc-button bc-button-secondary" [routerLink]="['/clients', draftScope.entityId]">
       <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back to customer
     </a>
@@ -37,7 +37,7 @@
       <mifosx-shares-account-details-step
         [sharesAccountTemplate]="sharesAccountTemplate"
         (sharesAccountProductTemplate)="setTemplate($event)"
-      >
+        >
       </mifosx-shares-account-details-step>
 
     </mat-step>
@@ -58,25 +58,24 @@
         [sharesAccountProductTemplate]="sharesAccountProductTemplate"
         [sharesAccountTemplate]="sharesAccountTemplate"
         [currencyCode]="sharesAccountTermsForm.get('currencyCode')"
-      >
+        >
       </mifosx-shares-account-charges-step>
 
     </mat-step>
 
-    <mat-step *ngIf="sharesAccountFormValid" completed>
-
-      <ng-template matStepLabel><span class="bc-step-number">04</span> <mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon>{{ 'labels.inputs.PREVIEW'  |translate}}</ng-template>
-
-      <mifosx-shares-account-preview-step
-        [sharesAccountProductTemplate]="sharesAccountProductTemplate"
-        [sharesAccountTemplate]="sharesAccountTemplate"
-        [sharesAccountTermsForm]="sharesAccountTermsForm"
-        [sharesAccount]="sharesAccount"
-        [submissionDisabled]="isSubmitting || isSubmitted || draftPanel?.busy || !!draftPanel?.candidate" (submit)="submit()"
-      >
-      </mifosx-shares-account-preview-step>
-
-    </mat-step>
+    @if (sharesAccountFormValid) {
+      <mat-step completed>
+        <ng-template matStepLabel><span class="bc-step-number">04</span> <mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon>{{ 'labels.inputs.PREVIEW'  |translate}}</ng-template>
+        <mifosx-shares-account-preview-step
+          [sharesAccountProductTemplate]="sharesAccountProductTemplate"
+          [sharesAccountTemplate]="sharesAccountTemplate"
+          [sharesAccountTermsForm]="sharesAccountTermsForm"
+          [sharesAccount]="sharesAccount"
+          [submissionDisabled]="isSubmitting || isSubmitted || draftPanel?.busy || !!draftPanel?.candidate" (submit)="submit()"
+          >
+        </mifosx-shares-account-preview-step>
+      </mat-step>
+    }
 
   </mat-horizontal-stepper>
 

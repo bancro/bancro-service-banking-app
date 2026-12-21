@@ -18,19 +18,37 @@ export function reportEditorTests(componentType: any, editing: boolean) {
   const parameter = { id: 8, parameterId: 3, parameterName: 'Office', reportParameterName: 'officeId' };
 
   beforeEach(async () => {
-    report = { id: 91, reportName: 'Synthetic report', reportType: 'Table', reportCategory: 'Client',
-      reportSql: 'select 1', coreReport: false, useReport: true, reportParameters: [{ ...parameter }],
-      allowedParameters: [{ id: 3, parameterName: 'Office' }], allowedReportTypes: ['Table', 'Chart'], allowedReportSubTypes: ['Bar'] };
+    report = {
+      id: 91,
+      reportName: 'Synthetic report',
+      reportType: 'Table',
+      reportCategory: 'Client',
+      reportSql: 'select 1',
+      coreReport: false,
+      useReport: true,
+      reportParameters: [{ ...parameter }],
+      allowedParameters: [{ id: 3, parameterName: 'Office' }],
+      allowedReportTypes: ['Table', 'Chart'],
+      allowedReportSubTypes: ['Bar'],
+    };
     response = new Subject();
-    api = { createReport: jasmine.createSpy('createReport').and.returnValue(response),
-      updateReport: jasmine.createSpy('updateReport').and.returnValue(response) };
+    api = {
+      createReport: jasmine.createSpy('createReport').and.returnValue(response),
+      updateReport: jasmine.createSpy('updateReport').and.returnValue(response),
+    };
     dialogs = { open: jasmine.createSpy('open').and.returnValue({ afterClosed: () => of(undefined) }) };
     await TestBed.configureTestingModule({
-      imports: [SharedModule], declarations: [componentType], providers: [
-        { provide: ActivatedRoute, useValue: { data: of({ report, reportTemplate: report }), snapshot: { params: {} } } },
-        { provide: SystemService, useValue: api }, { provide: MatDialog, useValue: dialogs },
-        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } }
-      ]
+      imports: [SharedModule],
+      declarations: [componentType],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: { data: of({ report, reportTemplate: report }), snapshot: { params: {} } },
+        },
+        { provide: SystemService, useValue: api },
+        { provide: MatDialog, useValue: dialogs },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
+      ],
     }).compileComponents();
     router = TestBed.inject(Router);
     spyOn(router, 'navigate').and.returnValue(Promise.resolve(true));
@@ -45,8 +63,9 @@ export function reportEditorTests(componentType: any, editing: boolean) {
     component.reportParametersData = [{ ...parameter }];
     component.isReportParametersChanged = true;
     fixture.detectChanges();
-    const submit = Array.from(fixture.nativeElement.querySelectorAll('button'))
-      .find((b: any) => b.textContent.includes('Submit')) as HTMLButtonElement;
+    const submit = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) =>
+      b.textContent.includes('Submit'),
+    ) as HTMLButtonElement;
     expect(submit.disabled).toBe(true);
     component.submit();
     expect(api.createReport).not.toHaveBeenCalled();
@@ -74,8 +93,10 @@ export function reportEditorTests(componentType: any, editing: boolean) {
     component.reportParametersData = [];
     component.setReportParameters();
     dialogs.open.and.returnValue({ afterClosed: () => of({ parameterName: 3, reportParameterName: 'officeId' }) });
-    component.addReportParameter(); fixture.detectChanges();
-    await fixture.whenStable(); fixture.detectChanges();
+    component.addReportParameter();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
     expect(component.dataSource.data.length).toBe(1);
     expect(component.paginator.length).toBe(1);
     expect(fixture.nativeElement.textContent).toContain('officeId');
@@ -91,7 +112,8 @@ export function reportEditorTests(componentType: any, editing: boolean) {
   it('saves once without stripping labels from the displayed rows and recovers from failure', () => {
     component.reportForm.patchValue({ reportName: 'Synthetic report', reportType: 'Table', reportSql: 'select 1' });
     component.reportParametersData = [{ ...parameter }];
-    component.submit(); component.submit();
+    component.submit();
+    component.submit();
     const save = editing ? api.updateReport : api.createReport;
     expect(save.calls.count()).toBe(1);
     const body = save.calls.mostRecent().args[editing ? 1 : 0];
@@ -107,7 +129,8 @@ export function reportEditorTests(componentType: any, editing: boolean) {
   it('retains a pending command as an approval outcome rather than navigating to an absent resource', () => {
     component.reportForm.patchValue({ reportName: 'Synthetic report', reportType: 'Table', reportSql: 'select 1' });
     component.submit();
-    response.next({ commandId: 123 }); response.complete();
+    response.next({ commandId: 123 });
+    response.complete();
     expect(component.pendingCommandId).toBe(123);
     expect(router.navigate).not.toHaveBeenCalled();
     component.submit();
@@ -117,7 +140,8 @@ export function reportEditorTests(componentType: any, editing: boolean) {
   it('navigates only after a confirmed save', () => {
     component.reportForm.patchValue({ reportName: 'Synthetic report', reportType: 'Table', reportSql: 'select 1' });
     component.submit();
-    response.next({ resourceId: 91 }); response.complete();
+    response.next({ resourceId: 91 });
+    response.complete();
     expect(router.navigate).toHaveBeenCalled();
   });
 

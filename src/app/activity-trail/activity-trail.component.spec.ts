@@ -5,7 +5,7 @@ import { ActivityTrailComponent } from './activity-trail.component';
 describe('ActivityTrailComponent', () => {
   const service: any = {
     summary: jasmine.createSpy('summary').and.returnValue(of({ total: 350, failed: 0, teller: 150, payments: 200 })),
-    searchPage: jasmine.createSpy('searchPage')
+    searchPage: jasmine.createSpy('searchPage'),
   };
 
   beforeEach(() => {
@@ -17,19 +17,34 @@ describe('ActivityTrailComponent', () => {
 
   it('exposes the complete documented filter set', () => {
     const component = new ActivityTrailComponent(new FormBuilder(), service);
-    ['category', 'action', 'status', 'transactionReference', 'entityType', 'entityId', 'username', 'mine']
-      .forEach(name => expect(component.filterForm.get(name)).toBeTruthy());
+    ['category', 'action', 'status', 'transactionReference', 'entityType', 'entityId', 'username', 'mine'].forEach(
+      (name) => expect(component.filterForm.get(name)).toBeTruthy(),
+    );
   });
 
   it('resets filters and refreshes the trail', () => {
     const component = new ActivityTrailComponent(new FormBuilder(), service);
-    component.filterForm.patchValue({ category: 'TELLER', action: 'COMMAND_APPROVED', username: 'checker', mine: true });
+    component.filterForm.patchValue({
+      category: 'TELLER',
+      action: 'COMMAND_APPROVED',
+      username: 'checker',
+      mine: true,
+    });
     component.pageIndex = 3;
     component.pageSize = 100;
     component.reset();
-    expect(component.filterForm.value).toEqual(jasmine.objectContaining({
-      category: '', action: '', status: '', transactionReference: '', entityType: '', entityId: '', username: '', mine: false
-    }));
+    expect(component.filterForm.value).toEqual(
+      jasmine.objectContaining({
+        category: '',
+        action: '',
+        status: '',
+        transactionReference: '',
+        entityType: '',
+        entityId: '',
+        username: '',
+        mine: false,
+      }),
+    );
     expect(service.summary).toHaveBeenCalled();
     expect(service.summary).toHaveBeenCalledWith(component.filterForm.value);
     expect(service.searchPage).toHaveBeenCalledWith(component.filterForm.value, 0, 25);
@@ -45,7 +60,9 @@ describe('ActivityTrailComponent', () => {
     component.filterForm.patchValue({ category: 'PAYMENTS' });
     component.changePage({ pageIndex: 2, pageSize: 25, length: 350 });
     expect(service.searchPage.calls.mostRecent().args).toEqual([
-      jasmine.objectContaining({ category: 'TELLER', mine: true }), 50, 25
+      jasmine.objectContaining({ category: 'TELLER', mine: true }),
+      50,
+      25,
     ]);
     expect(component.totalRows).toBe(350);
     component.applyFilters();
@@ -83,7 +100,7 @@ describe('ActivityTrailComponent', () => {
   it('recovers to the last valid page when the result count shrinks', () => {
     service.searchPage.and.returnValues(
       of({ totalFilteredRecords: 300, pageItems: [] }),
-      of({ totalFilteredRecords: 300, pageItems: [{ id: 'last' }] })
+      of({ totalFilteredRecords: 300, pageItems: [{ id: 'last' }] }),
     );
     const component = new ActivityTrailComponent(new FormBuilder(), service);
     component.changePage({ pageIndex: 13, pageSize: 25, length: 350 });

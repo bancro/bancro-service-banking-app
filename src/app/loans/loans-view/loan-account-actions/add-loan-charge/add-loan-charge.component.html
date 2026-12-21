@@ -1,6 +1,6 @@
 <div class="container  bc-transaction-action">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
     <header class="bc-action-heading"><span class="bc-action-icon"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon></span><div><p class="eyebrow">LOANS / ACCOUNT ACTIONS</p><h2>Add loan charge</h2><p>Review the details before confirming. Required fields are marked with an asterisk.</p></div></header>
 
 
@@ -9,59 +9,63 @@
       <mat-card-content>
 
         <div fxLayout="column">
-           <mat-form-field appearance="outline" >
+          <mat-form-field appearance="outline" >
             <mat-label>Charge</mat-label>
             <mat-select required formControlName="chargeId">
-              <mat-option *ngFor="let loanCharge of loanChargeOptions" [value]="loanCharge.id">
-                {{ loanCharge.name + ' (' + loanCharge?.currency.name + ')' }}
-              </mat-option>
+              @for (loanCharge of loanChargeOptions; track loanCharge) {
+                <mat-option [value]="loanCharge.id">
+                  {{ loanCharge.name + ' (' + loanCharge?.currency.name + ')' }}
+                </mat-option>
+              }
             </mat-select>
-            <mat-error *ngIf="loanChargeForm.controls.chargeId.hasError('required')">
-              Charge is <strong>required</strong>
-            </mat-error>
+            @if (loanChargeForm.controls.chargeId.hasError('required')) {<mat-error>
+                Charge is <strong>required</strong>
+              </mat-error>}
           </mat-form-field>
 
-           <mat-form-field appearance="outline" >
+          <mat-form-field appearance="outline" >
             <mat-label>Amount</mat-label>
             <input mifosxAmount type="number" required matInput formControlName="amount" />
-            <mat-error *ngIf="loanChargeForm.controls.amount.hasError('required')">
-              Amount is <strong>required</strong>
-            </mat-error>
+            @if (loanChargeForm.controls.amount.hasError('required')) {<mat-error>
+                Amount is <strong>required</strong>
+              </mat-error>}
           </mat-form-field>
 
-           <mat-form-field appearance="outline" >
+          <mat-form-field appearance="outline" >
             <mat-label>Charge Calculation</mat-label>
             <input matInput formControlName="chargeCalculation" />
           </mat-form-field>
 
-           <mat-form-field appearance="outline" >
+          <mat-form-field appearance="outline" >
             <mat-label>Charge Time</mat-label>
             <input matInput formControlName="chargeTime" />
           </mat-form-field>
 
-           <mat-form-field appearance="outline"  *ngIf="loanChargeForm.controls['dueDate']" (click)="dueDatePicker.open()">
-            <mat-label>Due On</mat-label>
-            <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="dueDatePicker" required
-              formControlName="dueDate">
-            <mat-datepicker-toggle matSuffix [for]="dueDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #dueDatePicker></mat-datepicker>
-            <mat-error *ngIf="loanChargeForm.controls.dueDate.hasError('required')">
-              Due Date is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
+          @if (loanChargeForm.controls['dueDate']) {
+            <mat-form-field appearance="outline"  (click)="dueDatePicker.open()">
+              <mat-label>Due On</mat-label>
+              <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="dueDatePicker" required
+                formControlName="dueDate">
+                <mat-datepicker-toggle matSuffix [for]="dueDatePicker"></mat-datepicker-toggle>
+                <mat-datepicker #dueDatePicker></mat-datepicker>
+                @if (loanChargeForm.controls.dueDate.hasError('required')) {<mat-error>
+                    Due Date is <strong>required</strong>
+                  </mat-error>}
+              </mat-form-field>
+            }
 
-        </div>
+          </div>
 
-        <mat-card-actions fxLayoutGap="5px" fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center">
-          <button type="button" mat-flat-button [routerLink]="['../../general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-          <button mat-flat-button color="primary" [disabled]="!loanChargeForm.valid"
-            *mifosxHasPermission="'CREATE_LOANCHARGE'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
-        </mat-card-actions>
+          <mat-card-actions fxLayoutGap="5px" fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center">
+            <button type="button" mat-flat-button [routerLink]="['../../general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+            <button mat-flat-button color="primary" [disabled]="!loanChargeForm.valid"
+              *mifosxHasPermission="'CREATE_LOANCHARGE'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
+            </mat-card-actions>
 
-      </mat-card-content>
+          </mat-card-content>
 
-    </form>
+        </form>
 
-  </mat-card>
+      </mat-card>
 
-</div>
+    </div>

@@ -1,508 +1,544 @@
 <div class="client-card">
-  <aside class="onboarding-continuation" *ngIf="continuingOnboarding">
-    <div>
-      <strong><mifosx-bancro-icon icon="history"></mifosx-bancro-icon>Continue customer onboarding</strong>
-      <p>
-        {{
+  @if (continuingOnboarding) {
+    <aside class="onboarding-continuation">
+      <div>
+        <strong><mifosx-bancro-icon icon="history"></mifosx-bancro-icon>Continue customer onboarding</strong>
+        <p>
+          {{
           onboardingNotice ||
-            'Complete the KYC details and supporting documents below. Saved profile changes remain available when you return.'
-        }}
-      </p>
-    </div>
-    <a class="bc-button bc-button-secondary" routerLink="/clients/create"
-      ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Saved drafts</a
-    >
-  </aside>
-  <header class="client-profile-bar">
-    <img
-      class="profile-image"
-      [src]="clientImage ? clientImage : 'assets/images/user_placeholder.png'"
-      alt="Customer profile"
-    />
-    <div class="profile-heading">
-      <p class="eyebrow">CUSTOMER PROFILE</p>
-      <h1>{{ clientViewData.displayName }}</h1>
-      <span class="client-status" [ngClass]="clientViewData.status.code | statusLookup">{{
-        clientViewData.status.value
-      }}</span>
-    </div>
-    <div class="client-menu-root profile-actions" (focusout)="onClientMenuFocusOut($event)">
-      <button
-        type="button"
-        class="bc-button bc-button-primary"
-        [attr.aria-expanded]="openClientMenu === 'actions'"
-        aria-controls="client-menu-actions"
-        (click)="toggleClientMenu('actions', $event)"
-      >
-        <mifosx-bancro-icon icon="tasks" aria-hidden="true"></mifosx-bancro-icon>Actions<mifosx-bancro-icon
-          icon="chevron-down"
-          aria-hidden="true"
-        ></mifosx-bancro-icon>
-      </button>
-      <div
-        class="client-menu-panel actions-panel"
-        id="client-menu-actions"
-        *ngIf="openClientMenu === 'actions'"
-        aria-label="Customer actions"
-      >
-        <button
-          type="button"
-          class="client-menu-link"
-          [routerLink]="['edit']"
-          (click)="closeClientMenu(false)"
-          *mifosxHasPermission="'UPDATE_CLIENT'"
+          'Complete the KYC details and supporting documents below. Saved profile changes remain available when you return.'
+          }}
+        </p>
+      </div>
+      <a class="bc-button bc-button-secondary" routerLink="/clients/create"
+        ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Saved drafts</a
         >
-          <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>
-
-          <span>Edit</span>
-        </button>
-
-        <button
-          type="button"
-          class="client-menu-link"
-          (click)="doAction('Assign Staff')"
-          *ngIf="!clientViewData.staffId"
-        >
-          <mifosx-bancro-icon icon="user-tie"></mifosx-bancro-icon>
-
-          <span>Assign Staff</span>
-        </button>
-
-        <span *ngIf="clientViewData.staffId">
+      </aside>
+    }
+    <header class="client-profile-bar">
+      <img
+        class="profile-image"
+        [src]="clientImage ? clientImage : 'assets/images/user_placeholder.png'"
+        alt="Customer profile"
+        />
+        <div class="profile-heading">
+          <p class="eyebrow">CUSTOMER PROFILE</p>
+          <h1>{{ clientViewData.displayName }}</h1>
+          <span class="client-status" [ngClass]="clientViewData.status.code | statusLookup">{{
+            clientViewData.status.value
+          }}</span>
+        </div>
+        <div class="client-menu-root profile-actions" (focusout)="onClientMenuFocusOut($event)">
           <button
             type="button"
-            class="client-menu-link"
-            *mifosxHasPermission="'UNASSIGNSTAFF_CLIENT'"
-            (click)="doAction('Unassign Staff')"
-          >
-            <mifosx-bancro-icon icon="user-tie"></mifosx-bancro-icon>
-
-            <span>Unassign Staff</span>
-          </button>
-        </span>
-
-        <details *ngIf="isActive()">
-          <summary>Account applications</summary>
-          <button
-            type="button"
-            class="client-menu-link"
-            *mifosxHasPermission="'CREATE_LOAN'"
-            [routerLink]="['loans-accounts', 'create']"
-            (click)="closeClientMenu(false)"
-          >
-            <mifosx-bancro-icon icon="money-bill-alt" aria-hidden="true"></mifosx-bancro-icon
-            ><span>New Loan Account</span>
-          </button>
-          <button
-            type="button"
-            class="client-menu-link"
-            *mifosxHasPermission="'CREATE_SAVINGSACCOUNT'"
-            [routerLink]="['savings-accounts', 'create']"
-            (click)="closeClientMenu(false)"
-          >
-            <mifosx-bancro-icon icon="university" aria-hidden="true"></mifosx-bancro-icon
-            ><span>New Savings Account</span>
-          </button>
-          <button
-            type="button"
-            class="client-menu-link"
-            *mifosxHasPermission="'CREATE_SHAREACCOUNT'"
-            [routerLink]="['shares-accounts', 'create']"
-            (click)="closeClientMenu(false)"
-          >
-            <mifosx-bancro-icon icon="chart-bar" aria-hidden="true"></mifosx-bancro-icon><span>New Share Account</span>
-          </button>
-          <button
-            type="button"
-            class="client-menu-link"
-            *mifosxHasPermission="'CREATE_RECURRINGDEPOSITACCOUNT'"
-            [routerLink]="['recurringdeposits', 'create-recurring-deposits-account']"
-            (click)="closeClientMenu(false)"
-          >
-            <mifosx-bancro-icon icon="calendar-alt" aria-hidden="true"></mifosx-bancro-icon
-            ><span>New Recurring Deposit Account</span>
-          </button>
-          <button
-            type="button"
-            class="client-menu-link"
-            *mifosxHasPermission="'CREATE_FIXEDDEPOSITACCOUNT'"
-            [routerLink]="['fixed-deposits-accounts', 'create']"
-            (click)="closeClientMenu(false)"
-          >
-            <mifosx-bancro-icon icon="lock" aria-hidden="true"></mifosx-bancro-icon
-            ><span>New Fixed Deposits Account</span>
-          </button>
-        </details>
-        <details>
-          <summary>Customer operations</summary>
-          <button type="button" class="client-menu-link" (click)="doAction('Close')">
-            <mifosx-bancro-icon icon="times" aria-hidden="true"></mifosx-bancro-icon><span>Close</span>
-          </button>
-          <button type="button" class="client-menu-link" (click)="doAction('Transfer Client')">
-            <mifosx-bancro-icon icon="random" aria-hidden="true"></mifosx-bancro-icon><span>Transfer Client</span>
-          </button>
-          <span *ngIf="clientViewData.status.value === 'Pending'"
-            ><button type="button" class="client-menu-link" (click)="doAction('Activate')">
-              <mifosx-bancro-icon icon="check" aria-hidden="true"></mifosx-bancro-icon><span>Activate</span>
-            </button></span
-          >
-          <span *ngIf="clientViewData.status.value === 'Pending'"
-            ><button type="button" class="client-menu-link" (click)="doAction('Withdraw')">
-              <mifosx-bancro-icon icon="arrow-left" aria-hidden="true"></mifosx-bancro-icon><span>Withdraw</span>
-            </button></span
-          >
-          <span *ngIf="clientViewData.status.value === 'Pending'"
-            ><button type="button" class="client-menu-link" (click)="doAction('Reject')">
-              <mifosx-bancro-icon icon="times" aria-hidden="true"></mifosx-bancro-icon><span>Reject</span>
-            </button></span
-          >
-          <span *ngIf="clientViewData.status.value === 'Pending'"
-            ><button
-              type="button"
-              class="client-menu-link"
-              *mifosxHasPermission="'DELETE_CLIENT'"
-              (click)="doAction('Delete')"
+            class="bc-button bc-button-primary"
+            [attr.aria-expanded]="openClientMenu === 'actions'"
+            aria-controls="client-menu-actions"
+            (click)="toggleClientMenu('actions', $event)"
             >
-              <mifosx-bancro-icon icon="trash" aria-hidden="true"></mifosx-bancro-icon><span>Delete</span>
-            </button></span
-          >
-          <span *ngIf="clientViewData.status.value === 'Closed'"
-            ><button type="button" class="client-menu-link" (click)="doAction('Reactivate')">
-              <mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon><span>Reactivate</span>
-            </button></span
-          >
-          <span *ngIf="clientViewData.status.value === 'Rejected'"
-            ><button type="button" class="client-menu-link" (click)="doAction('Undo Rejection')">
-              <mifosx-bancro-icon icon="undo" aria-hidden="true"></mifosx-bancro-icon><span>Undo Rejection</span>
-            </button></span
-          >
-          <span *ngIf="clientViewData.status.value === 'Transfer in progress'"
-            ><button type="button" class="client-menu-link" (click)="doAction('Undo Transfer')">
-              <mifosx-bancro-icon icon="undo" aria-hidden="true"></mifosx-bancro-icon><span>Undo Transfer</span>
-            </button></span
-          >
-          <span *ngIf="clientViewData.status.value === 'Transfer in progress'"
-            ><button type="button" class="client-menu-link" (click)="doAction('Accept Transfer')">
-              <mifosx-bancro-icon icon="check" aria-hidden="true"></mifosx-bancro-icon><span>Accept Transfer</span>
-            </button></span
-          >
-          <span *ngIf="clientViewData.status.value === 'Transfer in progress'"
-            ><button type="button" class="client-menu-link" (click)="doAction('Reject Transfer')">
-              <mifosx-bancro-icon icon="times" aria-hidden="true"></mifosx-bancro-icon><span>Reject transfer</span>
-            </button></span
-          >
-        </details>
-        <details>
-          <summary>Photo and signature</summary>
-          <button
-            type="button"
-            class="client-menu-link"
-            (click)="doAction('Upload Image')"
-            *mifosxHasPermission="'CREATE_CLIENTIMAGE'"
-          >
-            <mifosx-bancro-icon icon="upload" aria-hidden="true"></mifosx-bancro-icon><span>Upload Image</span></button
-          ><button
-            type="button"
-            class="client-menu-link"
-            (click)="doAction('Capture Image')"
-            *mifosxHasPermission="'CREATE_CLIENTIMAGE'"
-          >
-            <mifosx-bancro-icon icon="camera" aria-hidden="true"></mifosx-bancro-icon><span>Capture Image</span></button
-          ><button
-            type="button"
-            class="client-menu-link"
-            (click)="doAction('Delete Image')"
-            *mifosxHasPermission="'DELETE_CLIENTIMAGE'"
-          >
-            <mifosx-bancro-icon icon="trash" aria-hidden="true"></mifosx-bancro-icon><span>Delete Image</span></button
-          ><button
-            type="button"
-            class="client-menu-link"
-            (click)="doAction('View Signature')"
-            *mifosxHasPermission="'READ_DOCUMENT'"
-          >
-            <mifosx-bancro-icon icon="edit" aria-hidden="true"></mifosx-bancro-icon><span>View Signature</span>
-          </button>
-        </details>
-        <details>
-          <summary>More actions</summary>
-          <button
-            type="button"
-            class="client-menu-link"
-            (click)="doAction('Add Charge')"
-            *mifosxHasPermission="'CREATE_CLIENTCHARGE'"
-          >
-            <mifosx-bancro-icon icon="plus" aria-hidden="true"></mifosx-bancro-icon><span>Add Charge</span>
-          </button>
-          <button type="button" class="client-menu-link" (click)="doAction('Create Collateral')">
-            <mifosx-bancro-icon icon="lock" aria-hidden="true"></mifosx-bancro-icon><span>Create Collateral</span>
-          </button>
-          <button type="button" class="client-menu-link" (click)="doAction('Survey')">
-            <mifosx-bancro-icon icon="list" aria-hidden="true"></mifosx-bancro-icon><span>Survey</span>
-          </button>
-          <button
-            type="button"
-            class="client-menu-link"
-            (click)="doAction('Update Default Savings')"
-            *mifosxHasPermission="'UPDATESAVINGSACCOUNT_CLIENT'"
-          >
-            <mifosx-bancro-icon icon="edit" aria-hidden="true"></mifosx-bancro-icon><span>Update Default Savings</span>
-          </button>
-          <button
-            type="button"
-            class="client-menu-link"
-            (click)="doAction('Upload Signature')"
-            *mifosxHasPermission="'CREATE_DOCUMENT'"
-          >
-            <mifosx-bancro-icon icon="upload" aria-hidden="true"></mifosx-bancro-icon><span>Upload Signature</span>
-          </button>
-          <button
-            type="button"
-            class="client-menu-link"
-            (click)="doAction('Delete Signature')"
-            *mifosxHasPermission="'DELETE_DOCUMENT'"
-          >
-            <mifosx-bancro-icon icon="trash" aria-hidden="true"></mifosx-bancro-icon><span>Delete Signature</span>
-          </button>
-          <button type="button" class="client-menu-link" (click)="doAction('Client Screen Reports')">
-            <mifosx-bancro-icon icon="chart-bar" aria-hidden="true"></mifosx-bancro-icon
-            ><span>Client Screen Reports</span>
-          </button>
-          <button
-            type="button"
-            class="client-menu-link"
-            (click)="doAction('Create Standing Instructions')"
-            *mifosxHasPermission="'CREATE_STANDINGINSTRUCTION'"
-          >
-            <mifosx-bancro-icon icon="plus" aria-hidden="true"></mifosx-bancro-icon
-            ><span>Create Standing Instructions</span>
-          </button>
-          <span *ngIf="clientViewData.status.value != 'Transfer on hold'">
+            <mifosx-bancro-icon icon="tasks" aria-hidden="true"></mifosx-bancro-icon>Actions<mifosx-bancro-icon
+            icon="chevron-down"
+            aria-hidden="true"
+          ></mifosx-bancro-icon>
+        </button>
+        @if (openClientMenu === 'actions') {
+          <div
+            class="client-menu-panel actions-panel"
+            id="client-menu-actions"
+            aria-label="Customer actions"
+            >
             <button
               type="button"
               class="client-menu-link"
-              (click)="doAction('View Standing Instructions')"
-              *mifosxHasPermission="'READ_STANDINGINSTRUCTION'"
-            >
-              <mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon
-              ><span>View Standing Instructions</span>
+              [routerLink]="['edit']"
+              (click)="closeClientMenu(false)"
+              *mifosxHasPermission="'UPDATE_CLIENT'"
+              >
+              <mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>
+              <span>Edit</span>
             </button>
-          </span>
-          <button type="button" class="client-menu-link" (click)="doAction('Create Self Service User')">
-            <mifosx-bancro-icon icon="user" aria-hidden="true"></mifosx-bancro-icon
-            ><span>Create Self Service User</span>
-          </button>
-        </details>
-      </div>
-    </div>
-    <dl class="profile-facts">
-      <div>
-        <dt><mifosx-bancro-icon icon="id-badge" aria-hidden="true"></mifosx-bancro-icon>Client number</dt>
-        <dd><mifosx-account-number [accountNo]="clientViewData.accountNo"></mifosx-account-number></dd>
-      </div>
-      <div>
-        <dt><mifosx-bancro-icon icon="building" aria-hidden="true"></mifosx-bancro-icon>Office</dt>
-        <dd>{{ clientViewData.officeName }}</dd>
-      </div>
-      <div>
-        <dt><mifosx-bancro-icon icon="address-card" aria-hidden="true"></mifosx-bancro-icon>External ID</dt>
-        <dd>
-          <mifosx-external-identifier
-            *ngIf="clientViewData.externalId; else noExternalId"
-            [externalId]="clientViewData.externalId"
-            completed="true"
-          ></mifosx-external-identifier
-          ><ng-template #noExternalId>—</ng-template>
-        </dd>
-      </div>
-      <div>
-        <dt><mifosx-bancro-icon icon="user-tie" aria-hidden="true"></mifosx-bancro-icon>Assigned staff</dt>
-        <dd>{{ clientViewData.staffName || 'Unassigned' }}</dd>
-      </div>
-      <div *ngIf="clientViewData.activationDate">
-        <dt><mifosx-bancro-icon icon="calendar-alt" aria-hidden="true"></mifosx-bancro-icon>Activated</dt>
-        <dd>{{ clientViewData.activationDate | dateFormat }}</dd>
-      </div>
-      <div *ngIf="clientViewData.groups?.length">
-        <dt><mifosx-bancro-icon icon="users" aria-hidden="true"></mifosx-bancro-icon>Member of</dt>
-        <dd>
-          <span *ngFor="let group of clientViewData.groups; last as last">{{ group.name }}{{ last ? '' : ', ' }}</span>
-        </dd>
-      </div>
-    </dl>
-  </header>
-  <section class="corporate-card" *ngIf="clientViewData.legalForm?.id === 2" aria-labelledby="corporate-details-title">
-    <h2 id="corporate-details-title">Company details</h2>
-    <dl class="profile-facts">
-      <div>
-        <dt><mifosx-bancro-icon icon="building"></mifosx-bancro-icon>Constitution</dt>
-        <dd>{{ clientViewData.clientNonPersonDetails?.constitution?.name || 'Not provided' }}</dd>
-      </div>
-      <div>
-        <dt><mifosx-bancro-icon icon="briefcase"></mifosx-bancro-icon>Main business line</dt>
-        <dd>{{ clientViewData.clientNonPersonDetails?.mainBusinessLine?.name || 'Not provided' }}</dd>
-      </div>
-      <div>
-        <dt><mifosx-bancro-icon icon="address-card"></mifosx-bancro-icon>Incorporation number</dt>
-        <dd>{{ clientViewData.clientNonPersonDetails?.incorpNumber || 'Not provided' }}</dd>
-      </div>
-      <div>
-        <dt><mifosx-bancro-icon icon="calendar-alt"></mifosx-bancro-icon>Incorporation date</dt>
-        <dd>{{ clientViewData.dateOfBirth ? (clientViewData.dateOfBirth | dateFormat) : 'Not provided' }}</dd>
-      </div>
-      <div>
-        <dt><mifosx-bancro-icon icon="calendar-alt"></mifosx-bancro-icon>Incorporation expiry</dt>
-        <dd>
-          {{
-            clientViewData.clientNonPersonDetails?.incorpValidityTillDate
-              ? (clientViewData.clientNonPersonDetails.incorpValidityTillDate | dateFormat)
-              : 'Not recorded'
-          }}
-        </dd>
-      </div>
-      <div>
-        <dt><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon>Remarks</dt>
-        <dd>{{ clientViewData.clientNonPersonDetails?.remarks || 'Not provided' }}</dd>
-      </div>
-    </dl>
-  </section>
-  <nav class="client-section-menus" aria-label="Client sections">
-    <div class="client-menu-root" (focusout)="onClientMenuFocusOut($event)">
-      <button
-        type="button"
-        class="bc-button section-menu-trigger"
-        [class.current-section]="clientSectionGroup === 'profile'"
-        [attr.aria-expanded]="openClientMenu === 'profile'"
-        aria-controls="client-menu-profile"
-        (click)="toggleClientMenu('profile', $event)"
-      >
-        <mifosx-bancro-icon icon="user" aria-hidden="true"></mifosx-bancro-icon><span>Customer details</span
-        ><mifosx-bancro-icon icon="chevron-down" aria-hidden="true"></mifosx-bancro-icon>
-      </button>
-      <nav
-        class="client-menu-panel"
-        id="client-menu-profile"
-        *ngIf="openClientMenu === 'profile'"
-        aria-label="Customer details"
-      >
-        <a
-          class="client-menu-link"
-          (click)="closeClientMenu(false)"
-          [routerLink]="['./general']"
-          routerLinkActive="is-active"
-          #general="routerLinkActive"
-          [attr.aria-current]="general.isActive ? 'page' : null"
-          ><mifosx-bancro-icon icon="user" aria-hidden="true"></mifosx-bancro-icon><span>General</span></a
-        ><a
-          class="client-menu-link"
-          (click)="closeClientMenu(false)"
-          [routerLink]="['./address']"
-          routerLinkActive="is-active"
-          #address="routerLinkActive"
-          [attr.aria-current]="address.isActive ? 'page' : null"
-          ><mifosx-bancro-icon icon="building" aria-hidden="true"></mifosx-bancro-icon><span>Address</span></a
-        ><a
-          class="client-menu-link"
-          (click)="closeClientMenu(false)"
-          [routerLink]="['./family-members']"
-          routerLinkActive="is-active"
-          #familyMembers="routerLinkActive"
-          [attr.aria-current]="familyMembers.isActive ? 'page' : null"
-          ><mifosx-bancro-icon icon="users" aria-hidden="true"></mifosx-bancro-icon><span>Family Members</span></a
-        >
-      </nav>
-    </div>
-    <div class="client-menu-root" (focusout)="onClientMenuFocusOut($event)">
-      <button
-        type="button"
-        class="bc-button section-menu-trigger"
-        [class.current-section]="clientSectionGroup === 'evidence'"
-        [attr.aria-expanded]="openClientMenu === 'evidence'"
-        aria-controls="client-menu-evidence"
-        (click)="toggleClientMenu('evidence', $event)"
-      >
-        <mifosx-bancro-icon icon="user-shield" aria-hidden="true"></mifosx-bancro-icon><span>KYC &amp; documents</span
-        ><mifosx-bancro-icon icon="chevron-down" aria-hidden="true"></mifosx-bancro-icon>
-      </button>
-      <nav
-        class="client-menu-panel"
-        id="client-menu-evidence"
-        *ngIf="openClientMenu === 'evidence'"
-        aria-label="KYC &amp; documents"
-      >
-        <a
-          class="client-menu-link"
-          (click)="closeClientMenu(false)"
-          [routerLink]="['./kyc-parties']"
-          routerLinkActive="is-active"
-          #kyc="routerLinkActive"
-          [attr.aria-current]="kyc.isActive ? 'page' : null"
-          ><mifosx-bancro-icon icon="user-shield" aria-hidden="true"></mifosx-bancro-icon
-          ><span>Parties and KYC</span></a
-        ><a
-          class="client-menu-link"
-          (click)="closeClientMenu(false)"
-          [routerLink]="['./identities']"
-          routerLinkActive="is-active"
-          #identities="routerLinkActive"
-          [attr.aria-current]="identities.isActive ? 'page' : null"
-          *mifosxHasPermission="'READ_CLIENTIDENTIFIER'"
-          ><mifosx-bancro-icon icon="user-circle" aria-hidden="true"></mifosx-bancro-icon><span>Identities</span></a
-        ><a
-          class="client-menu-link"
-          (click)="closeClientMenu(false)"
-          [routerLink]="['./documents']"
-          routerLinkActive="is-active"
-          #documents="routerLinkActive"
-          [attr.aria-current]="documents.isActive ? 'page' : null"
-          *mifosxHasPermission="'READ_DOCUMENT'"
-          ><mifosx-bancro-icon icon="file" aria-hidden="true"></mifosx-bancro-icon><span>Documents</span></a
-        >
-      </nav>
-    </div>
-    <div class="client-menu-root" (focusout)="onClientMenuFocusOut($event)">
-      <button
-        type="button"
-        class="bc-button section-menu-trigger"
-        [class.current-section]="clientSectionGroup === 'forms'"
-        [attr.aria-expanded]="openClientMenu === 'forms'"
-        aria-controls="client-menu-forms"
-        (click)="toggleClientMenu('forms', $event)"
-      >
-        <mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon><span>Notes &amp; forms</span
-        ><mifosx-bancro-icon icon="chevron-down" aria-hidden="true"></mifosx-bancro-icon>
-      </button>
-      <nav
-        class="client-menu-panel"
-        id="client-menu-forms"
-        *ngIf="openClientMenu === 'forms'"
-        aria-label="Notes &amp; forms"
-      >
-        <a
-          class="client-menu-link"
-          (click)="closeClientMenu(false)"
-          [routerLink]="['./notes']"
-          routerLinkActive="is-active"
-          #notes="routerLinkActive"
-          [attr.aria-current]="notes.isActive ? 'page' : null"
-          *mifosxHasPermission="'READ_CLIENTNOTE'"
-          ><mifosx-bancro-icon icon="comment-alt" aria-hidden="true"></mifosx-bancro-icon><span>Notes</span></a
-        ><ng-container *ngFor="let clientDatatable of clientDatatables"
-          ><a
-            class="client-menu-link"
-            (click)="closeClientMenu(false)"
-            [routerLink]="['./datatables', clientDatatable.registeredTableName]"
-            routerLinkActive="is-active"
-            #datatable="routerLinkActive"
-            [attr.aria-current]="datatable.isActive ? 'page' : null"
-            *mifosxHasPermission="'READ_' + clientDatatable.registeredTableName"
-          >
-            <mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon
-            ><span>{{ clientDatatable.registeredTableName }}</span>
-          </a></ng-container
-        >
-      </nav>
-    </div>
-  </nav>
-  <section class="client-workspace" aria-label="Selected client section"><router-outlet></router-outlet></section>
-</div>
+            @if (!clientViewData.staffId) {
+              <button
+                type="button"
+                class="client-menu-link"
+                (click)="doAction('Assign Staff')"
+                >
+                <mifosx-bancro-icon icon="user-tie"></mifosx-bancro-icon>
+                <span>Assign Staff</span>
+              </button>
+            }
+            @if (clientViewData.staffId) {
+              <span>
+                <button
+                  type="button"
+                  class="client-menu-link"
+                  *mifosxHasPermission="'UNASSIGNSTAFF_CLIENT'"
+                  (click)="doAction('Unassign Staff')"
+                  >
+                  <mifosx-bancro-icon icon="user-tie"></mifosx-bancro-icon>
+                  <span>Unassign Staff</span>
+                </button>
+              </span>
+            }
+            @if (isActive()) {
+              <details>
+                <summary>Account applications</summary>
+                <button
+                  type="button"
+                  class="client-menu-link"
+                  *mifosxHasPermission="'CREATE_LOAN'"
+                  [routerLink]="['loans-accounts', 'create']"
+                  (click)="closeClientMenu(false)"
+                  >
+                  <mifosx-bancro-icon icon="money-bill-alt" aria-hidden="true"></mifosx-bancro-icon
+                    ><span>New Loan Account</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="client-menu-link"
+                    *mifosxHasPermission="'CREATE_SAVINGSACCOUNT'"
+                    [routerLink]="['savings-accounts', 'create']"
+                    (click)="closeClientMenu(false)"
+                    >
+                    <mifosx-bancro-icon icon="university" aria-hidden="true"></mifosx-bancro-icon
+                      ><span>New Savings Account</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="client-menu-link"
+                      *mifosxHasPermission="'CREATE_SHAREACCOUNT'"
+                      [routerLink]="['shares-accounts', 'create']"
+                      (click)="closeClientMenu(false)"
+                      >
+                      <mifosx-bancro-icon icon="chart-bar" aria-hidden="true"></mifosx-bancro-icon><span>New Share Account</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="client-menu-link"
+                      *mifosxHasPermission="'CREATE_RECURRINGDEPOSITACCOUNT'"
+                      [routerLink]="['recurringdeposits', 'create-recurring-deposits-account']"
+                      (click)="closeClientMenu(false)"
+                      >
+                      <mifosx-bancro-icon icon="calendar-alt" aria-hidden="true"></mifosx-bancro-icon
+                        ><span>New Recurring Deposit Account</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="client-menu-link"
+                        *mifosxHasPermission="'CREATE_FIXEDDEPOSITACCOUNT'"
+                        [routerLink]="['fixed-deposits-accounts', 'create']"
+                        (click)="closeClientMenu(false)"
+                        >
+                        <mifosx-bancro-icon icon="lock" aria-hidden="true"></mifosx-bancro-icon
+                          ><span>New Fixed Deposits Account</span>
+                        </button>
+                      </details>
+                    }
+                    <details>
+                      <summary>Customer operations</summary>
+                      <button type="button" class="client-menu-link" (click)="doAction('Close')">
+                        <mifosx-bancro-icon icon="times" aria-hidden="true"></mifosx-bancro-icon><span>Close</span>
+                      </button>
+                      <button type="button" class="client-menu-link" (click)="doAction('Transfer Client')">
+                        <mifosx-bancro-icon icon="random" aria-hidden="true"></mifosx-bancro-icon><span>Transfer Client</span>
+                      </button>
+                      @if (clientViewData.status.value === 'Pending') {
+                        <span
+                          ><button type="button" class="client-menu-link" (click)="doAction('Activate')">
+                          <mifosx-bancro-icon icon="check" aria-hidden="true"></mifosx-bancro-icon><span>Activate</span>
+                        </button></span
+                        >
+                    }
+                    @if (clientViewData.status.value === 'Pending') {
+                      <span
+                        ><button type="button" class="client-menu-link" (click)="doAction('Withdraw')">
+                        <mifosx-bancro-icon icon="arrow-left" aria-hidden="true"></mifosx-bancro-icon><span>Withdraw</span>
+                      </button></span
+                      >
+                    }
+                    @if (clientViewData.status.value === 'Pending') {
+                      <span
+                        ><button type="button" class="client-menu-link" (click)="doAction('Reject')">
+                        <mifosx-bancro-icon icon="times" aria-hidden="true"></mifosx-bancro-icon><span>Reject</span>
+                      </button></span
+                      >
+                    }
+                    @if (clientViewData.status.value === 'Pending') {
+                      <span
+                        ><button
+                        type="button"
+                        class="client-menu-link"
+                        *mifosxHasPermission="'DELETE_CLIENT'"
+                        (click)="doAction('Delete')"
+                        >
+                        <mifosx-bancro-icon icon="trash" aria-hidden="true"></mifosx-bancro-icon><span>Delete</span>
+                      </button></span
+                      >
+                    }
+                    @if (clientViewData.status.value === 'Closed') {
+                      <span
+                        ><button type="button" class="client-menu-link" (click)="doAction('Reactivate')">
+                        <mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon><span>Reactivate</span>
+                      </button></span
+                      >
+                    }
+                    @if (clientViewData.status.value === 'Rejected') {
+                      <span
+                        ><button type="button" class="client-menu-link" (click)="doAction('Undo Rejection')">
+                        <mifosx-bancro-icon icon="undo" aria-hidden="true"></mifosx-bancro-icon><span>Undo Rejection</span>
+                      </button></span
+                      >
+                    }
+                    @if (clientViewData.status.value === 'Transfer in progress') {
+                      <span
+                        ><button type="button" class="client-menu-link" (click)="doAction('Undo Transfer')">
+                        <mifosx-bancro-icon icon="undo" aria-hidden="true"></mifosx-bancro-icon><span>Undo Transfer</span>
+                      </button></span
+                      >
+                    }
+                    @if (clientViewData.status.value === 'Transfer in progress') {
+                      <span
+                        ><button type="button" class="client-menu-link" (click)="doAction('Accept Transfer')">
+                        <mifosx-bancro-icon icon="check" aria-hidden="true"></mifosx-bancro-icon><span>Accept Transfer</span>
+                      </button></span
+                      >
+                    }
+                    @if (clientViewData.status.value === 'Transfer in progress') {
+                      <span
+                        ><button type="button" class="client-menu-link" (click)="doAction('Reject Transfer')">
+                        <mifosx-bancro-icon icon="times" aria-hidden="true"></mifosx-bancro-icon><span>Reject transfer</span>
+                      </button></span
+                      >
+                    }
+                  </details>
+                  <details>
+                    <summary>Photo and signature</summary>
+                    <button
+                      type="button"
+                      class="client-menu-link"
+                      (click)="doAction('Upload Image')"
+                      *mifosxHasPermission="'CREATE_CLIENTIMAGE'"
+                      >
+                      <mifosx-bancro-icon icon="upload" aria-hidden="true"></mifosx-bancro-icon><span>Upload Image</span></button
+                      ><button
+                      type="button"
+                      class="client-menu-link"
+                      (click)="doAction('Capture Image')"
+                      *mifosxHasPermission="'CREATE_CLIENTIMAGE'"
+                      >
+                      <mifosx-bancro-icon icon="camera" aria-hidden="true"></mifosx-bancro-icon><span>Capture Image</span></button
+                      ><button
+                      type="button"
+                      class="client-menu-link"
+                      (click)="doAction('Delete Image')"
+                      *mifosxHasPermission="'DELETE_CLIENTIMAGE'"
+                      >
+                      <mifosx-bancro-icon icon="trash" aria-hidden="true"></mifosx-bancro-icon><span>Delete Image</span></button
+                      ><button
+                      type="button"
+                      class="client-menu-link"
+                      (click)="doAction('View Signature')"
+                      *mifosxHasPermission="'READ_DOCUMENT'"
+                      >
+                      <mifosx-bancro-icon icon="edit" aria-hidden="true"></mifosx-bancro-icon><span>View Signature</span>
+                    </button>
+                  </details>
+                  <details>
+                    <summary>More actions</summary>
+                    <button
+                      type="button"
+                      class="client-menu-link"
+                      (click)="doAction('Add Charge')"
+                      *mifosxHasPermission="'CREATE_CLIENTCHARGE'"
+                      >
+                      <mifosx-bancro-icon icon="plus" aria-hidden="true"></mifosx-bancro-icon><span>Add Charge</span>
+                    </button>
+                    <button type="button" class="client-menu-link" (click)="doAction('Create Collateral')">
+                      <mifosx-bancro-icon icon="lock" aria-hidden="true"></mifosx-bancro-icon><span>Create Collateral</span>
+                    </button>
+                    <button type="button" class="client-menu-link" (click)="doAction('Survey')">
+                      <mifosx-bancro-icon icon="list" aria-hidden="true"></mifosx-bancro-icon><span>Survey</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="client-menu-link"
+                      (click)="doAction('Update Default Savings')"
+                      *mifosxHasPermission="'UPDATESAVINGSACCOUNT_CLIENT'"
+                      >
+                      <mifosx-bancro-icon icon="edit" aria-hidden="true"></mifosx-bancro-icon><span>Update Default Savings</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="client-menu-link"
+                      (click)="doAction('Upload Signature')"
+                      *mifosxHasPermission="'CREATE_DOCUMENT'"
+                      >
+                      <mifosx-bancro-icon icon="upload" aria-hidden="true"></mifosx-bancro-icon><span>Upload Signature</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="client-menu-link"
+                      (click)="doAction('Delete Signature')"
+                      *mifosxHasPermission="'DELETE_DOCUMENT'"
+                      >
+                      <mifosx-bancro-icon icon="trash" aria-hidden="true"></mifosx-bancro-icon><span>Delete Signature</span>
+                    </button>
+                    <button type="button" class="client-menu-link" (click)="doAction('Client Screen Reports')">
+                      <mifosx-bancro-icon icon="chart-bar" aria-hidden="true"></mifosx-bancro-icon
+                        ><span>Client Screen Reports</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="client-menu-link"
+                        (click)="doAction('Create Standing Instructions')"
+                        *mifosxHasPermission="'CREATE_STANDINGINSTRUCTION'"
+                        >
+                        <mifosx-bancro-icon icon="plus" aria-hidden="true"></mifosx-bancro-icon
+                          ><span>Create Standing Instructions</span>
+                        </button>
+                        @if (clientViewData.status.value != 'Transfer on hold') {
+                          <span>
+                            <button
+                              type="button"
+                              class="client-menu-link"
+                              (click)="doAction('View Standing Instructions')"
+                              *mifosxHasPermission="'READ_STANDINGINSTRUCTION'"
+                              >
+                              <mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon
+                                ><span>View Standing Instructions</span>
+                              </button>
+                            </span>
+                          }
+                          <button type="button" class="client-menu-link" (click)="doAction('Create Self Service User')">
+                            <mifosx-bancro-icon icon="user" aria-hidden="true"></mifosx-bancro-icon
+                              ><span>Create Self Service User</span>
+                            </button>
+                          </details>
+                        </div>
+                      }
+                    </div>
+                    <dl class="profile-facts">
+                      <div>
+                        <dt><mifosx-bancro-icon icon="id-badge" aria-hidden="true"></mifosx-bancro-icon>Client number</dt>
+                        <dd><mifosx-account-number [accountNo]="clientViewData.accountNo"></mifosx-account-number></dd>
+                      </div>
+                      <div>
+                        <dt><mifosx-bancro-icon icon="building" aria-hidden="true"></mifosx-bancro-icon>Office</dt>
+                        <dd>{{ clientViewData.officeName }}</dd>
+                      </div>
+                      <div>
+                        <dt><mifosx-bancro-icon icon="address-card" aria-hidden="true"></mifosx-bancro-icon>External ID</dt>
+                        <dd>
+                          @if (clientViewData.externalId) {
+                            <mifosx-external-identifier
+                              [externalId]="clientViewData.externalId"
+                              completed="true"
+                              ></mifosx-external-identifier
+                              >
+                            } @else {
+                              —
+                            }
+                          </dd>
+                        </div>
+                        <div>
+                          <dt><mifosx-bancro-icon icon="user-tie" aria-hidden="true"></mifosx-bancro-icon>Assigned staff</dt>
+                          <dd>{{ clientViewData.staffName || 'Unassigned' }}</dd>
+                        </div>
+                        @if (clientViewData.activationDate) {
+                          <div>
+                            <dt><mifosx-bancro-icon icon="calendar-alt" aria-hidden="true"></mifosx-bancro-icon>Activated</dt>
+                            <dd>{{ clientViewData.activationDate | dateFormat }}</dd>
+                          </div>
+                        }
+                        @if (clientViewData.groups?.length) {
+                          <div>
+                            <dt><mifosx-bancro-icon icon="users" aria-hidden="true"></mifosx-bancro-icon>Member of</dt>
+                            <dd>
+                              @for (group of clientViewData.groups; track group; let last = $last) {
+                                <span>{{ group.name }}{{ last ? '' : ', ' }}</span>
+                              }
+                            </dd>
+                          </div>
+                        }
+                      </dl>
+                    </header>
+                    @if (clientViewData.legalForm?.id === 2) {
+                      <section class="corporate-card" aria-labelledby="corporate-details-title">
+                        <h2 id="corporate-details-title">Company details</h2>
+                        <dl class="profile-facts">
+                          <div>
+                            <dt><mifosx-bancro-icon icon="building"></mifosx-bancro-icon>Constitution</dt>
+                            <dd>{{ clientViewData.clientNonPersonDetails?.constitution?.name || 'Not provided' }}</dd>
+                          </div>
+                          <div>
+                            <dt><mifosx-bancro-icon icon="briefcase"></mifosx-bancro-icon>Main business line</dt>
+                            <dd>{{ clientViewData.clientNonPersonDetails?.mainBusinessLine?.name || 'Not provided' }}</dd>
+                          </div>
+                          <div>
+                            <dt><mifosx-bancro-icon icon="address-card"></mifosx-bancro-icon>Incorporation number</dt>
+                            <dd>{{ clientViewData.clientNonPersonDetails?.incorpNumber || 'Not provided' }}</dd>
+                          </div>
+                          <div>
+                            <dt><mifosx-bancro-icon icon="calendar-alt"></mifosx-bancro-icon>Incorporation date</dt>
+                            <dd>{{ clientViewData.dateOfBirth ? (clientViewData.dateOfBirth | dateFormat) : 'Not provided' }}</dd>
+                          </div>
+                          <div>
+                            <dt><mifosx-bancro-icon icon="calendar-alt"></mifosx-bancro-icon>Incorporation expiry</dt>
+                            <dd>
+                              {{
+                              clientViewData.clientNonPersonDetails?.incorpValidityTillDate
+                              ? (clientViewData.clientNonPersonDetails.incorpValidityTillDate | dateFormat)
+                              : 'Not recorded'
+                              }}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon>Remarks</dt>
+                            <dd>{{ clientViewData.clientNonPersonDetails?.remarks || 'Not provided' }}</dd>
+                          </div>
+                        </dl>
+                      </section>
+                    }
+                    <nav class="client-section-menus" aria-label="Client sections">
+                      <div class="client-menu-root" (focusout)="onClientMenuFocusOut($event)">
+                        <button
+                          type="button"
+                          class="bc-button section-menu-trigger"
+                          [class.current-section]="clientSectionGroup === 'profile'"
+                          [attr.aria-expanded]="openClientMenu === 'profile'"
+                          aria-controls="client-menu-profile"
+                          (click)="toggleClientMenu('profile', $event)"
+                          >
+                          <mifosx-bancro-icon icon="user" aria-hidden="true"></mifosx-bancro-icon><span>Customer details</span
+                          ><mifosx-bancro-icon icon="chevron-down" aria-hidden="true"></mifosx-bancro-icon>
+                        </button>
+                        @if (openClientMenu === 'profile') {
+                          <nav
+                            class="client-menu-panel"
+                            id="client-menu-profile"
+                            aria-label="Customer details"
+                            >
+                            <a
+                              class="client-menu-link"
+                              (click)="closeClientMenu(false)"
+                              [routerLink]="['./general']"
+                              routerLinkActive="is-active"
+                              #general="routerLinkActive"
+                              [attr.aria-current]="general.isActive ? 'page' : null"
+                              ><mifosx-bancro-icon icon="user" aria-hidden="true"></mifosx-bancro-icon><span>General</span></a
+                              ><a
+                              class="client-menu-link"
+                              (click)="closeClientMenu(false)"
+                              [routerLink]="['./address']"
+                              routerLinkActive="is-active"
+                              #address="routerLinkActive"
+                              [attr.aria-current]="address.isActive ? 'page' : null"
+                              ><mifosx-bancro-icon icon="building" aria-hidden="true"></mifosx-bancro-icon><span>Address</span></a
+                              ><a
+                              class="client-menu-link"
+                              (click)="closeClientMenu(false)"
+                              [routerLink]="['./family-members']"
+                              routerLinkActive="is-active"
+                              #familyMembers="routerLinkActive"
+                              [attr.aria-current]="familyMembers.isActive ? 'page' : null"
+                              ><mifosx-bancro-icon icon="users" aria-hidden="true"></mifosx-bancro-icon><span>Family Members</span></a
+                              >
+                            </nav>
+                          }
+                        </div>
+                        <div class="client-menu-root" (focusout)="onClientMenuFocusOut($event)">
+                          <button
+                            type="button"
+                            class="bc-button section-menu-trigger"
+                            [class.current-section]="clientSectionGroup === 'evidence'"
+                            [attr.aria-expanded]="openClientMenu === 'evidence'"
+                            aria-controls="client-menu-evidence"
+                            (click)="toggleClientMenu('evidence', $event)"
+                            >
+                            <mifosx-bancro-icon icon="user-shield" aria-hidden="true"></mifosx-bancro-icon><span>KYC &amp; documents</span
+                            ><mifosx-bancro-icon icon="chevron-down" aria-hidden="true"></mifosx-bancro-icon>
+                          </button>
+                          @if (openClientMenu === 'evidence') {
+                            <nav
+                              class="client-menu-panel"
+                              id="client-menu-evidence"
+                              aria-label="KYC &amp; documents"
+                              >
+                              <a
+                                class="client-menu-link"
+                                (click)="closeClientMenu(false)"
+                                [routerLink]="['./kyc-parties']"
+                                routerLinkActive="is-active"
+                                #kyc="routerLinkActive"
+                                [attr.aria-current]="kyc.isActive ? 'page' : null"
+                                ><mifosx-bancro-icon icon="user-shield" aria-hidden="true"></mifosx-bancro-icon
+                                ><span>Parties and KYC</span></a
+                                ><a
+                                class="client-menu-link"
+                                (click)="closeClientMenu(false)"
+                                [routerLink]="['./identities']"
+                                routerLinkActive="is-active"
+                                #identities="routerLinkActive"
+                                [attr.aria-current]="identities.isActive ? 'page' : null"
+                                *mifosxHasPermission="'READ_CLIENTIDENTIFIER'"
+                                ><mifosx-bancro-icon icon="user-circle" aria-hidden="true"></mifosx-bancro-icon><span>Identities</span></a
+                                ><a
+                                class="client-menu-link"
+                                (click)="closeClientMenu(false)"
+                                [routerLink]="['./documents']"
+                                routerLinkActive="is-active"
+                                #documents="routerLinkActive"
+                                [attr.aria-current]="documents.isActive ? 'page' : null"
+                                *mifosxHasPermission="'READ_DOCUMENT'"
+                                ><mifosx-bancro-icon icon="file" aria-hidden="true"></mifosx-bancro-icon><span>Documents</span></a
+                                >
+                              </nav>
+                            }
+                          </div>
+                          <div class="client-menu-root" (focusout)="onClientMenuFocusOut($event)">
+                            <button
+                              type="button"
+                              class="bc-button section-menu-trigger"
+                              [class.current-section]="clientSectionGroup === 'forms'"
+                              [attr.aria-expanded]="openClientMenu === 'forms'"
+                              aria-controls="client-menu-forms"
+                              (click)="toggleClientMenu('forms', $event)"
+                              >
+                              <mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon><span>Notes &amp; forms</span
+                              ><mifosx-bancro-icon icon="chevron-down" aria-hidden="true"></mifosx-bancro-icon>
+                            </button>
+                            @if (openClientMenu === 'forms') {
+                              <nav
+                                class="client-menu-panel"
+                                id="client-menu-forms"
+                                aria-label="Notes &amp; forms"
+                                >
+                                <a
+                                  class="client-menu-link"
+                                  (click)="closeClientMenu(false)"
+                                  [routerLink]="['./notes']"
+                                  routerLinkActive="is-active"
+                                  #notes="routerLinkActive"
+                                  [attr.aria-current]="notes.isActive ? 'page' : null"
+                                  *mifosxHasPermission="'READ_CLIENTNOTE'"
+                                  ><mifosx-bancro-icon icon="comment-alt" aria-hidden="true"></mifosx-bancro-icon><span>Notes</span></a
+                                  >@for (clientDatatable of clientDatatables; track clientDatatable) {
+                                  <a
+                                    class="client-menu-link"
+                                    (click)="closeClientMenu(false)"
+                                    [routerLink]="['./datatables', clientDatatable.registeredTableName]"
+                                    routerLinkActive="is-active"
+                                    #datatable="routerLinkActive"
+                                    [attr.aria-current]="datatable.isActive ? 'page' : null"
+                                    *mifosxHasPermission="'READ_' + clientDatatable.registeredTableName"
+                                    >
+                                    <mifosx-bancro-icon icon="table" aria-hidden="true"></mifosx-bancro-icon
+                                      ><span>{{ clientDatatable.registeredTableName }}</span>
+                                    </a>
+                                  }
+                                </nav>
+                              }
+                            </div>
+                          </nav>
+                          <section class="client-workspace" aria-label="Selected client section"><router-outlet></router-outlet></section>
+                        </div>

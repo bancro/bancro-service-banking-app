@@ -7,93 +7,94 @@
     </div>
     <a class="bc-button bc-button-secondary" [routerLink]="['../../']"
       ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Back to customer</a
-    >
-  </header>
-  <mifosx-application-drafts [locked]="isSubmitting || isSubmitted"
-    [scope]="draftScope"
-    [capture]="captureDraft"
-    [restore]="restoreDraft"
-    label="savings application"
-  ></mifosx-application-drafts>
-
-  <mat-horizontal-stepper
-    class="application-tabs"
-    labelPosition="bottom"
-    #savingProductStepper
-  >
-    <ng-template matStepperIcon="number">
-      <mifosx-bancro-icon icon="pencil-alt" size="sm"></mifosx-bancro-icon>
-    </ng-template>
-
-    <ng-template matStepperIcon="edit">
-      <mifosx-bancro-icon icon="pencil-alt" size="sm"></mifosx-bancro-icon>
-    </ng-template>
-
-    <ng-template matStepperIcon="done">
-      <mifosx-bancro-icon icon="check" size="sm"></mifosx-bancro-icon>
-    </ng-template>
-
-    <ng-template matStepperIcon="error">
-      <mifosx-bancro-icon icon="exclamation-triangle" size="lg"></mifosx-bancro-icon>
-    </ng-template>
-
-    <ng-template matStepperIcon="preview">
-      <mifosx-bancro-icon icon="eye" size="sm"></mifosx-bancro-icon>
-    </ng-template>
-
-    <mat-step [stepControl]="savingsAccountDetailsForm">
-      <ng-template matStepLabel
-        ><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon><span class="tab-number">01</span>Details</ng-template
       >
+    </header>
+    <mifosx-application-drafts [locked]="isSubmitting || isSubmitted"
+      [scope]="draftScope"
+      [capture]="captureDraft"
+      [restore]="restoreDraft"
+      label="savings application"
+    ></mifosx-application-drafts>
 
-      <mifosx-savings-account-details-step
-        [savingsAccountTemplate]="savingsAccountTemplate"
-        (savingsAccountProductTemplate)="setTemplate($event)"
+    <mat-horizontal-stepper
+      class="application-tabs"
+      labelPosition="bottom"
+      #savingProductStepper
       >
-      </mifosx-savings-account-details-step>
-    </mat-step>
+      <ng-template matStepperIcon="number">
+        <mifosx-bancro-icon icon="pencil-alt" size="sm"></mifosx-bancro-icon>
+      </ng-template>
 
-    <mat-step [stepControl]="savingsAccountTermsForm">
-      <ng-template matStepLabel
-        ><mifosx-bancro-icon icon="list" aria-hidden="true"></mifosx-bancro-icon><span class="tab-number">02</span>Terms</ng-template
-      >
+      <ng-template matStepperIcon="edit">
+        <mifosx-bancro-icon icon="pencil-alt" size="sm"></mifosx-bancro-icon>
+      </ng-template>
 
-      <mifosx-savings-account-terms-step
-        [savingsAccountProductTemplate]="savingsAccountProductTemplate"
-      ></mifosx-savings-account-terms-step>
-    </mat-step>
+      <ng-template matStepperIcon="done">
+        <mifosx-bancro-icon icon="check" size="sm"></mifosx-bancro-icon>
+      </ng-template>
 
-    <mat-step>
-      <ng-template matStepLabel
-        ><mifosx-bancro-icon icon="coins" aria-hidden="true"></mifosx-bancro-icon><span class="tab-number">03</span>Charges</ng-template
-      >
+      <ng-template matStepperIcon="error">
+        <mifosx-bancro-icon icon="exclamation-triangle" size="lg"></mifosx-bancro-icon>
+      </ng-template>
 
-      <mifosx-savings-account-charges-step
-        [savingsAccountProductTemplate]="savingsAccountProductTemplate"
-        [savingsAccountTemplate]="savingsAccountTemplate"
-        [currencyCode]="savingsAccountTermsForm.get('currencyCode')"
-      >
-      </mifosx-savings-account-charges-step>
-    </mat-step>
+      <ng-template matStepperIcon="preview">
+        <mifosx-bancro-icon icon="eye" size="sm"></mifosx-bancro-icon>
+      </ng-template>
 
-    <mat-step *ngIf="savingsAccountFormValid" completed>
-      <ng-template matStepLabel
-        ><mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon><span class="tab-number">04</span>Preview</ng-template
-      >
+      <mat-step [stepControl]="savingsAccountDetailsForm">
+        <ng-template matStepLabel
+          ><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon><span class="tab-number">01</span>Details</ng-template
+          >
 
-      <mifosx-savings-account-preview-step
+          <mifosx-savings-account-details-step
+            [savingsAccountTemplate]="savingsAccountTemplate"
+            (savingsAccountProductTemplate)="setTemplate($event)"
+            >
+          </mifosx-savings-account-details-step>
+        </mat-step>
+
+        <mat-step [stepControl]="savingsAccountTermsForm">
+          <ng-template matStepLabel
+            ><mifosx-bancro-icon icon="list" aria-hidden="true"></mifosx-bancro-icon><span class="tab-number">02</span>Terms</ng-template
+            >
+
+            <mifosx-savings-account-terms-step
+              [savingsAccountProductTemplate]="savingsAccountProductTemplate"
+            ></mifosx-savings-account-terms-step>
+          </mat-step>
+
+          <mat-step>
+            <ng-template matStepLabel
+              ><mifosx-bancro-icon icon="coins" aria-hidden="true"></mifosx-bancro-icon><span class="tab-number">03</span>Charges</ng-template
+              >
+
+              <mifosx-savings-account-charges-step
+                [savingsAccountProductTemplate]="savingsAccountProductTemplate"
+                [savingsAccountTemplate]="savingsAccountTemplate"
+                [currencyCode]="savingsAccountTermsForm.get('currencyCode')"
+                >
+              </mifosx-savings-account-charges-step>
+            </mat-step>
+
+            @if (savingsAccountFormValid) {
+              <mat-step completed>
+                <ng-template matStepLabel
+                  ><mifosx-bancro-icon icon="eye" aria-hidden="true"></mifosx-bancro-icon><span class="tab-number">04</span>Preview</ng-template
+                  >
+                  <mifosx-savings-account-preview-step
         [cancelRoute]="
           savingsAccountTemplate.clientId
             ? ['/clients', savingsAccountTemplate.clientId, 'general']
             : ['/groups', savingsAccountTemplate.groupId, 'general']
         "
-        [savingsAccountProductTemplate]="savingsAccountProductTemplate"
-        [savingsAccountTemplate]="savingsAccountTemplate"
-        [savingsAccountTermsForm]="savingsAccountTermsForm"
-        [savingsAccount]="savingsAccount"
-        [submissionDisabled]="isSubmitting || isSubmitted || draftPanel?.busy || !!draftPanel?.candidate" (submit)="submit()"
-      >
-      </mifosx-savings-account-preview-step>
-    </mat-step>
-  </mat-horizontal-stepper>
-</section>
+                    [savingsAccountProductTemplate]="savingsAccountProductTemplate"
+                    [savingsAccountTemplate]="savingsAccountTemplate"
+                    [savingsAccountTermsForm]="savingsAccountTermsForm"
+                    [savingsAccount]="savingsAccount"
+                    [submissionDisabled]="isSubmitting || isSubmitted || draftPanel?.busy || !!draftPanel?.candidate" (submit)="submit()"
+                    >
+                  </mifosx-savings-account-preview-step>
+                </mat-step>
+              }
+            </mat-horizontal-stepper>
+          </section>

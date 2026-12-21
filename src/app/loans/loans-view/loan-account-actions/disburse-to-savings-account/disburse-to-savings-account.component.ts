@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Dates } from 'app/core/utils/dates';
@@ -8,10 +8,11 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-disburse-to-savings-account',
   templateUrl: './disburse-to-savings-account.component.html',
-  styleUrls: ['./disburse-to-savings-account.component.scss']
+  styleUrls: ['./disburse-to-savings-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class DisburseToSavingsAccountComponent implements OnInit {
-
   @Input() dataObject: any;
 
   /** Minimum Date allowed. */
@@ -29,13 +30,14 @@ export class DisburseToSavingsAccountComponent implements OnInit {
    * @param {LoansService} loanService Loan Service.
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
+  constructor(
+    private formBuilder: UntypedFormBuilder,
     private route: ActivatedRoute,
     private router: Router,
     private dateUtils: Dates,
     private loanService: LoansService,
-    private settingsService: SettingsService) {
-  }
+    private settingsService: SettingsService,
+  ) {}
 
   ngOnInit() {
     this.maxDate = this.settingsService.businessDate;
@@ -47,12 +49,15 @@ export class DisburseToSavingsAccountComponent implements OnInit {
    */
   setDisbursementToSavingsForm() {
     this.disbursementForm = this.formBuilder.group({
-      'actualDisbursementDate': [this.settingsService.businessDate, Validators.required],
-      'transactionAmount': [this.dataObject.amount, Validators.required],
-      'note': ['']
+      actualDisbursementDate: [this.settingsService.businessDate, Validators.required],
+      transactionAmount: [this.dataObject.amount, Validators.required],
+      note: [''],
     });
     if (this.dataObject.fixedEmiAmount) {
-      this.disbursementForm.addControl('fixedEmiAmount', new UntypedFormControl(this.dataObject.fixedEmiAmount, [Validators.required]));
+      this.disbursementForm.addControl(
+        'fixedEmiAmount',
+        new UntypedFormControl(this.dataObject.fixedEmiAmount, [Validators.required]),
+      );
     }
   }
 
@@ -60,23 +65,28 @@ export class DisburseToSavingsAccountComponent implements OnInit {
    * Submit Disburse Form.
    */
   submit() {
-    if (this.disbursementForm.invalid) { this.disbursementForm.markAllAsTouched(); return; }
+    if (this.disbursementForm.invalid) {
+      this.disbursementForm.markAllAsTouched();
+      return;
+    }
     const disbursementLoanFormData = { ...this.disbursementForm.value };
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const prevActualDisbursementDate: Date = this.disbursementForm.value.actualDisbursementDate;
     if (disbursementLoanFormData.actualDisbursementDate instanceof Date) {
-      disbursementLoanFormData.actualDisbursementDate = this.dateUtils.formatDate(prevActualDisbursementDate, dateFormat);
+      disbursementLoanFormData.actualDisbursementDate = this.dateUtils.formatDate(
+        prevActualDisbursementDate,
+        dateFormat,
+      );
     }
     const data = {
       ...disbursementLoanFormData,
       dateFormat,
-      locale
+      locale,
     };
     const loanId = this.route.snapshot.params['loanId'];
     this.loanService.loanActionButtons(loanId, 'disbursetosavings', data).subscribe((response: any) => {
       this.router.navigate(['../../general'], { relativeTo: this.route });
     });
   }
-
 }

@@ -9,13 +9,19 @@
       class="bc-button bc-button-secondary"
       (click)="refresh()"
       [disabled]="loading || pending || stepOrderHasChanged"
-    >
+      >
       <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
     </button>
   </header>
-  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
-  <p class="configuration-notice" role="status" *ngIf="notice">{{ notice }}</p>
-  <p class="configuration-notice" role="status" *ngIf="loading">Loading workflow configuration…</p>
+  @if (error) {
+    <p class="bc-alert" role="alert">{{ error }}</p>
+  }
+  @if (notice) {
+    <p class="configuration-notice" role="status">{{ notice }}</p>
+  }
+  @if (loading) {
+    <p class="configuration-notice" role="status">Loading workflow configuration…</p>
+  }
   <section class="bc-panel">
     <header class="bc-panel-heading">
       <div>
@@ -27,94 +33,117 @@
       <label class="bc-field"
         ><span>Workflow</span
         ><select
-          [formControl]="jobName"
-          (change)="selectJob()"
-          [attr.disabled]="loading || pending || stepOrderHasChanged ? '' : null"
+        [formControl]="jobName"
+        (change)="selectJob()"
+        [attr.disabled]="loading || pending || stepOrderHasChanged ? '' : null"
         >
-          <option value="">Choose a workflow</option>
-          <option *ngFor="let name of jobNameOptions" [value]="name">{{ name }}</option>
-        </select></label
+        <option value="">Choose a workflow</option>
+        @for (name of jobNameOptions; track name) {
+          <option [value]="name">{{ name }}</option>
+        }
+      </select></label
       >
-      <label class="bc-field" *ngIf="canUpdate && loaded"
-        ><span>Available step</span
-        ><select [formControl]="stepChoice" [attr.disabled]="!editable ? '' : null">
+      @if (canUpdate && loaded) {
+        <label class="bc-field"
+          ><span>Available step</span
+          ><select [formControl]="stepChoice" [attr.disabled]="!editable ? '' : null">
           <option value="">Choose a step to link</option>
-          <option *ngFor="let step of jobAvailableStepsData" [value]="step.stepName">
-            {{ step.stepDescription || step.stepName }}
-          </option>
+          @for (step of jobAvailableStepsData; track step) {
+            <option [value]="step.stepName">
+              {{ step.stepDescription || step.stepName }}
+            </option>
+          }
         </select></label
-      >
-      <button
-        class="bc-button bc-button-secondary"
-        *ngIf="canUpdate && loaded"
-        [disabled]="!editable || !stepChoice.value"
-        (click)="addJobStep()"
-      >
-        <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Link step
-      </button>
+        >
+      }
+      @if (canUpdate && loaded) {
+        <button
+          class="bc-button bc-button-secondary"
+          [disabled]="!editable || !stepChoice.value"
+          (click)="addJobStep()"
+          >
+          <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Link step
+        </button>
+      }
     </div>
-    <div class="bc-table-scroll" *ngIf="loaded">
-      <table class="bc-table">
-        <thead>
-          <tr>
-            <th>Order</th>
-            <th>Step</th>
-            <th *ngIf="canUpdate">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let step of jobStepsData; let i = index">
-            <td>{{ i + 1 }}</td>
-            <td>
-              <strong>{{ step.stepName }}</strong
-              ><span class="configuration-description" *ngIf="step.stepDescription">{{ step.stepDescription }}</span>
-            </td>
-            <td *ngIf="canUpdate">
-              <div class="step-actions">
-                <button
-                  class="bc-button bc-button-secondary"
-                  [disabled]="!editable || i === 0"
-                  (click)="move(i, -1)"
-                  [attr.aria-label]="'Move ' + step.stepName + ' up'"
-                >
-                  <mifosx-bancro-icon icon="arrow-up"></mifosx-bancro-icon>
-                </button>
-                <button
-                  class="bc-button bc-button-secondary"
-                  [disabled]="!editable || i === jobStepsData.length - 1"
-                  (click)="move(i, 1)"
-                  [attr.aria-label]="'Move ' + step.stepName + ' down'"
-                >
-                  <mifosx-bancro-icon icon="arrow-down"></mifosx-bancro-icon>
-                </button>
-                <button
-                  class="bc-button bc-button-secondary"
-                  [disabled]="!editable"
-                  (click)="removeJobStep(i)"
-                  [attr.aria-label]="'Unlink ' + step.stepName"
-                >
-                  <mifosx-bancro-icon icon="minus"></mifosx-bancro-icon>Unlink
-                </button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="configuration-empty" *ngIf="!loading && !error && !loaded">Choose a workflow to view its steps.</p>
-    <p class="configuration-empty" *ngIf="loaded && !jobStepsData.length">
-      No steps are linked. Add a step before submitting changes.
-    </p>
-    <footer class="configuration-footer" *ngIf="stepOrderHasChanged">
-      <button class="bc-button bc-button-secondary" [disabled]="pending || loading" (click)="cancel()">
-        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel changes</button
-      ><button
-        class="bc-button bc-button-primary"
-        [disabled]="!editable || !jobStepsData.length"
-        (click)="saveChanges()"
-      >
-        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Confirming…' : 'Review changes' }}
-      </button>
-    </footer>
+    @if (loaded) {
+      <div class="bc-table-scroll">
+        <table class="bc-table">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Step</th>
+              @if (canUpdate) {
+                <th>Actions</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (step of jobStepsData; track step; let i = $index) {
+              <tr>
+                <td>{{ i + 1 }}</td>
+                <td>
+                  <strong>{{ step.stepName }}</strong
+                    >@if (step.stepDescription) {
+                    <span class="configuration-description">{{ step.stepDescription }}</span>
+                  }
+                </td>
+                @if (canUpdate) {
+                  <td>
+                    <div class="step-actions">
+                      <button
+                        class="bc-button bc-button-secondary"
+                        [disabled]="!editable || i === 0"
+                        (click)="move(i, -1)"
+                        [attr.aria-label]="'Move ' + step.stepName + ' up'"
+                        >
+                        <mifosx-bancro-icon icon="arrow-up"></mifosx-bancro-icon>
+                      </button>
+                      <button
+                        class="bc-button bc-button-secondary"
+                        [disabled]="!editable || i === jobStepsData.length - 1"
+                        (click)="move(i, 1)"
+                        [attr.aria-label]="'Move ' + step.stepName + ' down'"
+                        >
+                        <mifosx-bancro-icon icon="arrow-down"></mifosx-bancro-icon>
+                      </button>
+                      <button
+                        class="bc-button bc-button-secondary"
+                        [disabled]="!editable"
+                        (click)="removeJobStep(i)"
+                        [attr.aria-label]="'Unlink ' + step.stepName"
+                        >
+                        <mifosx-bancro-icon icon="minus"></mifosx-bancro-icon>Unlink
+                      </button>
+                    </div>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    @if (!loading && !error && !loaded) {
+      <p class="configuration-empty">Choose a workflow to view its steps.</p>
+    }
+    @if (loaded && !jobStepsData.length) {
+      <p class="configuration-empty">
+        No steps are linked. Add a step before submitting changes.
+      </p>
+    }
+    @if (stepOrderHasChanged) {
+      <footer class="configuration-footer">
+        <button class="bc-button bc-button-secondary" [disabled]="pending || loading" (click)="cancel()">
+          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel changes</button
+          ><button
+          class="bc-button bc-button-primary"
+          [disabled]="!editable || !jobStepsData.length"
+          (click)="saveChanges()"
+          >
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Confirming…' : 'Review changes' }}
+        </button>
+      </footer>
+    }
   </section>
 </section>

@@ -1,5 +1,5 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
@@ -11,6 +11,8 @@ import { DeleteDialogComponent } from '../../../shared/delete-dialog/delete-dial
   selector: 'mifosx-view-teller',
   templateUrl: './view-teller.component.html',
   styleUrls: ['./view-teller.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewTellerComponent implements OnInit, OnDestroy {
   tellerData: any;

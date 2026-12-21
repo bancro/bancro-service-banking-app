@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
@@ -18,6 +18,8 @@ interface AssignmentLoan {
   selector: 'mifosx-bulk-loan-reassignmnet',
   templateUrl: './bulk-loan-reassignmnet.component.html',
   styleUrls: ['./bulk-loan-reassignmnet.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class BulkLoanReassignmnetComponent implements OnInit, OnDestroy {
   offices: any[] = [];

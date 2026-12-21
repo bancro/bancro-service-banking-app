@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { formatDate } from '@angular/common';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -13,6 +13,8 @@ import { EmailRulesService } from './email-rules.service';
   selector: 'mifosx-email-rules',
   templateUrl: './email-rules.component.html',
   styleUrls: ['./email-rules.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EmailRulesComponent implements OnInit, OnDestroy {
   @ViewChild('stateDialog') stateDialog: TemplateRef<any>;

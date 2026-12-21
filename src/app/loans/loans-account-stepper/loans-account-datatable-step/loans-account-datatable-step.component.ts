@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
@@ -6,7 +6,9 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-loans-account-datatable-step',
   templateUrl: './loans-account-datatable-step.component.html',
-  styleUrls: ['./loans-account-datatable-step.component.scss']
+  styleUrls: ['./loans-account-datatable-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LoansAccountDatatableStepComponent implements OnInit {
   /** Input Fields Data */
@@ -16,13 +18,20 @@ export class LoansAccountDatatableStepComponent implements OnInit {
 
   datatableInputs: any = [];
 
-  constructor(private formBuilder: UntypedFormBuilder,
+  constructor(
+    private formBuilder: UntypedFormBuilder,
     private settingsService: SettingsService,
-    private dateUtils: Dates) { }
+    private dateUtils: Dates,
+  ) {}
 
   ngOnInit(): void {
     this.datatableInputs = this.datatableData.columnHeaderData.filter((column: any) => {
-      return ((column.columnName !== 'id') && (column.columnName !== 'loan_id') && (column.columnName !== 'created_at') && (column.columnName !== 'updated_at'));
+      return (
+        column.columnName !== 'id' &&
+        column.columnName !== 'loan_id' &&
+        column.columnName !== 'created_at' &&
+        column.columnName !== 'updated_at'
+      );
     });
     const inputItems: any = {};
     this.datatableInputs.forEach((input: any) => {
@@ -72,14 +81,14 @@ export class LoansAccountDatatableStepComponent implements OnInit {
   }
 
   isColumnType(columnType: string, expectedType: string) {
-    return (columnType === expectedType);
+    return columnType === expectedType;
   }
 
   get payload(): any {
     const dateFormat = this.settingsService.dateFormat;
     const datatableDataValues = this.datatableForm.value;
-    const data = {
-      locale: this.settingsService.language.code
+    const data: Record<string, unknown> = {
+      locale: this.settingsService.language.code,
     };
     let existDate = false;
     this.datatableInputs.forEach((input: any) => {
@@ -100,9 +109,8 @@ export class LoansAccountDatatableStepComponent implements OnInit {
 
     const payload = {
       registeredTableName: this.datatableData.registeredTableName,
-      data: data
+      data: data,
     };
     return payload;
   }
-
 }

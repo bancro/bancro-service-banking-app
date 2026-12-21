@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SelfServiceComponent } from './self-service.component';
 
@@ -8,9 +8,8 @@ describe('SelfServiceComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ SelfServiceComponent ]
-    })
-    .compileComponents();
+      declarations: [SelfServiceComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

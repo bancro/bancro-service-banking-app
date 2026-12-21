@@ -7,69 +7,72 @@
     </div>
     <span class="report-count"
       ><mifosx-bancro-icon icon="chart-bar" aria-hidden="true"></mifosx-bancro-icon>{{ reports.length }} available reports</span
-    >
-  </header>
-  <section class="report-panel" aria-labelledby="report-library-title">
-    <header class="panel-heading">
-      <div>
-        <h2 id="report-library-title">Report library</h2>
-        <p>Reports available within your access scope</p>
-      </div>
+      >
     </header>
-    <div class="catalogue-filters">
-      <label class="bc-field" for="report-search"
-        >Search reports<input
+    <section class="report-panel" aria-labelledby="report-library-title">
+      <header class="panel-heading">
+        <div>
+          <h2 id="report-library-title">Report library</h2>
+          <p>Reports available within your access scope</p>
+        </div>
+      </header>
+      <div class="catalogue-filters">
+        <label class="bc-field" for="report-search"
+          >Search reports<input
           id="report-search"
           class="bc-input"
           type="search"
           placeholder="Report name or category"
           [value]="searchText"
           (input)="applyFilter($event.target.value)"
-      /></label>
-      <label class="bc-field" for="report-category"
-        >Category<select
+        /></label>
+        <label class="bc-field" for="report-category"
+          >Category<select
           id="report-category"
           class="bc-select"
           [value]="filter"
           (change)="changeCategory($event.target.value)"
-        >
+          >
           <option value="">All categories</option>
-          <option *ngFor="let category of categories" [value]="category">{{ category }}</option>
+          @for (category of categories; track category) {
+            <option [value]="category">{{ category }}</option>
+          }
         </select></label
-      >
-      <p class="filtered-count" role="status">{{ filteredReports.length }} matching reports</p>
-    </div>
-    <div class="table-scroll" tabindex="0" aria-label="Available reports">
-      <table class="report-table">
-        <thead>
-          <tr>
-            <th scope="col" [attr.aria-sort]="sortDirection('reportName')">
-              <button type="button" (click)="sortBy('reportName')"><mifosx-bancro-icon icon="sort"></mifosx-bancro-icon> 
+        >
+        <p class="filtered-count" role="status">{{ filteredReports.length }} matching reports</p>
+      </div>
+      <div class="table-scroll" tabindex="0" aria-label="Available reports">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th scope="col" [attr.aria-sort]="sortDirection('reportName')">
+                <button type="button" (click)="sortBy('reportName')"><mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>
                 Report name <span aria-hidden="true">&#8597;</span>
               </button>
             </th>
             <th scope="col" [attr.aria-sort]="sortDirection('reportCategory')">
-              <button type="button" (click)="sortBy('reportCategory')"><mifosx-bancro-icon icon="sort"></mifosx-bancro-icon> 
-                Category <span aria-hidden="true">&#8597;</span>
-              </button>
-            </th>
-            <th scope="col" [attr.aria-sort]="sortDirection('reportType')">
-              <button type="button" (click)="sortBy('reportType')"><mifosx-bancro-icon icon="sort"></mifosx-bancro-icon> 
-                Format <span aria-hidden="true">&#8597;</span>
-              </button>
-            </th>
-            <th scope="col">Open</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let report of visibleReports">
-            <td>
-              <a
-                class="report-name"
-                [routerLink]="['/reports', 'run', report.reportName]"
-                [queryParams]="{ type: report.reportType, id: report.id }"
-                ><span class="report-icon"><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon></span
-                >{{ report.reportName }}</a
+              <button type="button" (click)="sortBy('reportCategory')"><mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>
+              Category <span aria-hidden="true">&#8597;</span>
+            </button>
+          </th>
+          <th scope="col" [attr.aria-sort]="sortDirection('reportType')">
+            <button type="button" (click)="sortBy('reportType')"><mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>
+            Format <span aria-hidden="true">&#8597;</span>
+          </button>
+        </th>
+        <th scope="col">Open</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (report of visibleReports; track report) {
+        <tr>
+          <td>
+            <a
+              class="report-name"
+              [routerLink]="['/reports', 'run', report.reportName]"
+              [queryParams]="{ type: report.reportType, id: report.id }"
+              ><span class="report-icon"><mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon></span
+              >{{ report.reportName }}</a
               >
             </td>
             <td>{{ report.reportCategory || 'General' }}</td>
@@ -86,22 +89,25 @@
               ></a>
             </td>
           </tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="report-state" *ngIf="!filteredReports.length" role="status">
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (!filteredReports.length) {
+    <div class="report-state" role="status">
       <mifosx-bancro-icon icon="search" aria-hidden="true"></mifosx-bancro-icon>
       <h3>No matching reports</h3>
       <p>Try a different name or category.</p>
     </div>
-    <mifosx-pagination
-      [length]="filteredReports.length"
-      [pageIndex]="pageIndex"
-      [pageSize]="pageSize"
-      [pageSizeOptions]="[10, 25, 50, 100]"
-      (page)="changePage($event)"
-      showFirstLastButtons
-      aria-label="Report library pages"
-    ></mifosx-pagination>
-  </section>
+  }
+  <mifosx-pagination
+    [length]="filteredReports.length"
+    [pageIndex]="pageIndex"
+    [pageSize]="pageSize"
+    [pageSizeOptions]="[10, 25, 50, 100]"
+    (page)="changePage($event)"
+    showFirstLastButtons
+    aria-label="Report library pages"
+  ></mifosx-pagination>
+</section>
 </div>

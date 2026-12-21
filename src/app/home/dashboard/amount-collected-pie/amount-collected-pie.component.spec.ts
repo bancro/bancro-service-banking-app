@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { AmountCollectedPieComponent } from './amount-collected-pie.component';
 
@@ -8,9 +8,8 @@ describe('AmountCollectedPieComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ AmountCollectedPieComponent ]
-    })
-    .compileComponents();
+      declarations: [AmountCollectedPieComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

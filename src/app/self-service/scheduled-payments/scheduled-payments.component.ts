@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Subject } from 'rxjs';
 import { takeUntil, timeout } from 'rxjs/operators';
@@ -7,7 +7,9 @@ import { BANCRO_INLINE_ERRORS } from 'app/core/http/inline-error-context';
 @Component({
   selector: 'mifosx-scheduled-payments',
   templateUrl: './scheduled-payments.component.html',
-  styleUrls: ['../task-management/task-management.component.scss', './scheduled-payments.component.scss']
+  styleUrls: ['../task-management/task-management.component.scss', './scheduled-payments.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ScheduledPaymentsComponent implements OnInit, OnDestroy {
   rows: any[] = [];
@@ -23,7 +25,7 @@ export class ScheduledPaymentsComponent implements OnInit, OnDestroy {
   private detailGeneration = 0;
   constructor(
     private http: HttpClient,
-    private auth: AuthenticationService
+    private auth: AuthenticationService,
   ) {}
   get canRead() {
     const permissions = this.auth.getCredentials()?.permissions || [];
@@ -48,7 +50,7 @@ export class ScheduledPaymentsComponent implements OnInit, OnDestroy {
     this.http
       .get<any>('/bancro/digital-banking/nip/schedules', {
         ...this.options(),
-        params: new HttpParams().set('offset', this.offset).set('limit', this.limit)
+        params: new HttpParams().set('offset', this.offset).set('limit', this.limit),
       })
       .pipe(timeout(15000), takeUntil(this.end))
       .subscribe({
@@ -68,7 +70,7 @@ export class ScheduledPaymentsComponent implements OnInit, OnDestroy {
           this.rows = [];
           this.total = 0;
           this.error = 'Scheduled payments > List: unable to load schedules. Check your access and retry.';
-        }
+        },
       });
   }
   select(row: any) {
@@ -96,7 +98,7 @@ export class ScheduledPaymentsComponent implements OnInit, OnDestroy {
           }
           this.detailLoading = false;
           this.error = 'Scheduled payments > Details: unable to load this schedule. Retry from the list.';
-        }
+        },
       });
   }
   page(delta: number) {

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators, AbstractControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject } from 'rxjs';
@@ -10,6 +10,8 @@ import { SystemService } from '../../../system.service';
   selector: 'mifosx-edit-configuration',
   templateUrl: './edit-configuration.component.html',
   styleUrls: ['./edit-configuration.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EditConfigurationComponent implements OnInit, OnDestroy {
   configurationForm: UntypedFormGroup;

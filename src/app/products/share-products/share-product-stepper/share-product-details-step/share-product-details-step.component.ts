@@ -1,14 +1,15 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { TooltipPosition } from '@angular/material/tooltip';
 
 @Component({
   selector: 'mifosx-share-product-details-step',
   templateUrl: './share-product-details-step.component.html',
-  styleUrls: ['./share-product-details-step.component.scss']
+  styleUrls: ['./share-product-details-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ShareProductDetailsStepComponent implements OnInit {
-
   @Input() shareProductsTemplate: any;
 
   shareProductDetailsForm: UntypedFormGroup;
@@ -20,23 +21,22 @@ export class ShareProductDetailsStepComponent implements OnInit {
   ngOnInit() {
     if (this.shareProductsTemplate) {
       this.shareProductDetailsForm.patchValue({
-        'name': this.shareProductsTemplate.name,
-        'shortName': this.shareProductsTemplate.shortName,
-        'description': this.shareProductsTemplate.description
+        name: this.shareProductsTemplate.name,
+        shortName: this.shareProductsTemplate.shortName,
+        description: this.shareProductsTemplate.description,
       });
     }
   }
 
   createShareProductDetailsForm() {
     this.shareProductDetailsForm = this.formBuilder.group({
-      'name': ['', Validators.required],
-      'shortName': ['', Validators.required],
-      'description': ['', Validators.required]
+      name: ['', Validators.required],
+      shortName: ['', Validators.required],
+      description: ['', Validators.required],
     });
   }
 
   get shareProductDetails() {
     return this.shareProductDetailsForm.value;
   }
-
 }

@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Dates } from 'app/core/utils/dates';
@@ -14,10 +14,11 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-post-interest-as-on-savings-account',
   templateUrl: './post-interest-as-on-savings-account.component.html',
-  styleUrls: ['./post-interest-as-on-savings-account.component.scss']
+  styleUrls: ['./post-interest-as-on-savings-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class PostInterestAsOnSavingsAccountComponent implements OnInit {
-
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum date allowed. */
@@ -35,12 +36,14 @@ export class PostInterestAsOnSavingsAccountComponent implements OnInit {
    * @param {Router} router Router
    * @param {SettingsService} settingsService Setting service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private savingsService: SavingsService,
-              private dateUtils: Dates,
-              private route: ActivatedRoute,
-              private router: Router,
-              private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private savingsService: SavingsService,
+    private dateUtils: Dates,
+    private route: ActivatedRoute,
+    private router: Router,
+    private settingsService: SettingsService,
+  ) {
     this.accountId = this.route.snapshot.params['savingAccountId'];
   }
 
@@ -57,7 +60,7 @@ export class PostInterestAsOnSavingsAccountComponent implements OnInit {
    */
   createPostInterestSavingsAccountForm() {
     this.postInterestSavingsAccountForm = this.formBuilder.group({
-      'transactionDate': ['', Validators.required]
+      transactionDate: ['', Validators.required],
     });
   }
 
@@ -77,11 +80,12 @@ export class PostInterestAsOnSavingsAccountComponent implements OnInit {
       ...postInterestSavingsAccountFormData,
       IsPostInterestAsOn: true,
       dateFormat,
-      locale
+      locale,
     };
-    this.savingsService.executeSavingsAccountTransactionsCommand(this.accountId, 'postInterestAsOn', data).subscribe(() => {
-      this.router.navigate(['../../transactions'], { relativeTo: this.route });
-    });
+    this.savingsService
+      .executeSavingsAccountTransactionsCommand(this.accountId, 'postInterestAsOn', data)
+      .subscribe(() => {
+        this.router.navigate(['../../transactions'], { relativeTo: this.route });
+      });
   }
-
 }

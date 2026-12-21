@@ -11,45 +11,42 @@
       </button>
     </div>
 
-     <mat-accordion class="accordion_class">
+    <mat-accordion class="accordion_class">
 
-      <mat-expansion-panel *ngFor="let member of clientFamilyMembers;index as i" class="family-member">
-
-        <mat-expansion-panel-header>
-          <mat-panel-title>
-            {{member.firstName+' '+member.middleName+' '+member.lastName}}
-          </mat-panel-title>
-          <mat-panel-description>
-            {{member.relationship}}
-          </mat-panel-description>
-        </mat-expansion-panel-header>
-
-        <mat-divider [inset]="true"></mat-divider>
-
-        <div class="family-member-actions" fxLayout="row" fxLayoutAlign="flex-end">
-          <button mat-button color="primary">
-            <mifosx-bancro-icon icon="edit" [routerLink]="[member.id,'edit']"></mifosx-bancro-icon>
-          </button>
-          <button mat-button color="warn" (click)="deleteFamilyMember(member.clientId,member.id,member.firstName,i)">
-            <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
-          </button>
-        </div>
-
-        <p>
-          First Name : {{member.firstName}}<br />
-          Middle Name : {{member.middleName}}<br />
-          Last Name : {{member.lastName}}<br />
-          Qualification : {{member.qualification}}<br />
-          Mobile Number : {{member.mobileNumber}}<br />
-          Age : {{member.age}}<br />
-          Is Dependent : {{member.isDependent}}<br />
-          Martial Status : {{member.maritalStatus}}<br />
-          Gender : {{member.gender}}<br />
-          Profession : {{member.profession}}<br />
-          Date Of Birth : {{member.dateOfBirth | dateFormat}}<br />
-        </p>
-
-      </mat-expansion-panel>
+      @for (member of clientFamilyMembers; track member; let i = $index) {
+        <mat-expansion-panel class="family-member">
+          <mat-expansion-panel-header>
+            <mat-panel-title>
+              {{member.firstName+' '+member.middleName+' '+member.lastName}}
+            </mat-panel-title>
+            <mat-panel-description>
+              {{member.relationship}}
+            </mat-panel-description>
+          </mat-expansion-panel-header>
+          <mat-divider [inset]="true"></mat-divider>
+          <div class="family-member-actions" fxLayout="row" fxLayoutAlign="flex-end">
+            <button mat-button color="primary">
+              <mifosx-bancro-icon icon="edit" [routerLink]="[member.id,'edit']"></mifosx-bancro-icon>
+            </button>
+            <button mat-button color="warn" (click)="deleteFamilyMember(member.clientId,member.id,member.firstName,i)">
+              <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>
+            </button>
+          </div>
+          <p>
+            First Name : {{member.firstName}}<br />
+            Middle Name : {{member.middleName}}<br />
+            Last Name : {{member.lastName}}<br />
+            Qualification : {{member.qualification}}<br />
+            Mobile Number : {{member.mobileNumber}}<br />
+            Age : {{member.age}}<br />
+            Is Dependent : {{member.isDependent}}<br />
+            Martial Status : {{member.maritalStatus}}<br />
+            Gender : {{member.gender}}<br />
+            Profession : {{member.profession}}<br />
+            Date Of Birth : {{member.dateOfBirth | dateFormat}}<br />
+          </p>
+        </mat-expansion-panel>
+      }
 
     </mat-accordion>
 

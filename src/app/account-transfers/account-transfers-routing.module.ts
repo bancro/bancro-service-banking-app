@@ -29,27 +29,39 @@ const routes: Routes = [
     children: [
       {
         path: 'create-standing-instructions',
-        data: { title: extract('Create Standing Instructions'), breadcrumb: 'Create Standing Instructions', routeParamBreadcrumb: 'Create Standing Instructions' },
+        data: {
+          title: extract('Create Standing Instructions'),
+          breadcrumb: 'Create Standing Instructions',
+          routeParamBreadcrumb: 'Create Standing Instructions',
+        },
         component: CreateStandingInstructionsComponent,
         resolve: {
-          standingIntructionsTemplate: StandingInstructionsTemplateResolver
-        }
+          standingIntructionsTemplate: StandingInstructionsTemplateResolver,
+        },
       },
       {
         path: 'make-account-transfer',
-        data: { title: extract('Account Transfer'), breadcrumb: 'Account Transfer', routeParamBreadcrumb: 'Account Transfer' },
+        data: {
+          title: extract('Account Transfer'),
+          breadcrumb: 'Account Transfer',
+          routeParamBreadcrumb: 'Account Transfer',
+        },
         component: MakeAccountTransfersComponent,
         resolve: {
-          accountTransferTemplate: MakeAccountTransferTemplateResolver
-        }
+          accountTransferTemplate: MakeAccountTransferTemplateResolver,
+        },
       },
       {
         path: 'list-standing-instructions',
-        data: { title: extract('List Standing Instructions'), breadcrumb: 'List Standing Instructions', routeParamBreadcrumb: 'List Standing Instructions' },
+        data: {
+          title: extract('List Standing Instructions'),
+          breadcrumb: 'List Standing Instructions',
+          routeParamBreadcrumb: 'List Standing Instructions',
+        },
         component: ListStandingInstructionsComponent,
         resolve: {
-          standingIntructionsTemplate: StandingInstructionsTemplateResolver
-        }
+          standingIntructionsTemplate: StandingInstructionsTemplateResolver,
+        },
       },
       {
         path: 'account-transfers',
@@ -60,10 +72,10 @@ const routes: Routes = [
             data: { routeParamBreadcrumb: 'transferid' },
             component: ViewAccountTransferComponent,
             resolve: {
-              viewAccountTransferData: ViewAccountTransferResolver
-            }
-          }
-        ]
+              viewAccountTransferData: ViewAccountTransferResolver,
+            },
+          },
+        ],
       },
       {
         path: ':standingInstructionsId',
@@ -87,15 +99,19 @@ const routes: Routes = [
           },
           {
             path: 'list-account-transactions',
-            data: { title: extract('List Account Transactions'), breadcrumb: 'List Account Transactions', routeParamBreadcrumb: 'List Account Transactions' },
+            data: {
+              title: extract('List Account Transactions'),
+              breadcrumb: 'List Account Transactions',
+              routeParamBreadcrumb: 'List Account Transactions',
+            },
             component: ListTransactionsComponent,
             resolve: {
-              listTransactionData: ListTransactionsResolver
-            }
+              listTransactionData: ListTransactionsResolver,
+            },
           },
-        ]
+        ],
       },
-    ]
+    ],
   },
 ];
 @NgModule({
@@ -108,8 +124,7 @@ const routes: Routes = [
     StandingInstructionsTemplateResolver,
     MakeAccountTransferTemplateResolver,
     ListTransactionsResolver,
-    ViewAccountTransferResolver
-  ]
+    ViewAccountTransferResolver,
+  ],
 })
-
-export class AccountTransfersRoutingModule { }
+export class AccountTransfersRoutingModule {}

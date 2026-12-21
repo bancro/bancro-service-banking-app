@@ -4,18 +4,20 @@
   </button>
 </div>
 <mat-tab-group animationDuration="0ms" fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
-  <mat-tab *ngFor="let advancedPaymentAllocation of advancedPaymentAllocations">
-    <ng-template mat-tab-label
-      ><mifosx-bancro-icon icon="exchange-alt" aria-hidden="true"></mifosx-bancro-icon>
-      {{ advancedPaymentAllocation.transaction.code }}
-    </ng-template>
-    <mifosx-advance-payment-allocation-tab
-      [advancedPaymentAllocation]="advancedPaymentAllocation"
-      (paymentAllocationChange)="paymentAllocationChanged($event)"
-      (transactionTypeRemoved)="transactionTypeRemoved($event)"
-    >
-    </mifosx-advance-payment-allocation-tab>
-  </mat-tab>
+  @for (advancedPaymentAllocation of advancedPaymentAllocations; track advancedPaymentAllocation) {
+    <mat-tab>
+      <ng-template mat-tab-label
+        ><mifosx-bancro-icon icon="exchange-alt" aria-hidden="true"></mifosx-bancro-icon>
+        {{ advancedPaymentAllocation.transaction.code }}
+      </ng-template>
+      <mifosx-advance-payment-allocation-tab
+        [advancedPaymentAllocation]="advancedPaymentAllocation"
+        (paymentAllocationChange)="paymentAllocationChanged($event)"
+        (transactionTypeRemoved)="transactionTypeRemoved($event)"
+        >
+      </mifosx-advance-payment-allocation-tab>
+    </mat-tab>
+  }
 </mat-tab-group>
 
 <div fxLayout="row wrap" fxLayout.lt-md="column" fxLayoutAlign="center">

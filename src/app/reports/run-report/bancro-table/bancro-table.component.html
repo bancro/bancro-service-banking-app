@@ -2,68 +2,89 @@
   <header class="panel-heading">
     <div>
       <h2>Results</h2>
-      <p *ngIf="!hideOutput && !errorMessage && !toBeExportedToRepo">
-        {{ totalRows | number }} matching records &middot; Exports include all matching rows.
-      </p>
+      @if (!hideOutput && !errorMessage && !toBeExportedToRepo) {
+        <p>
+          {{ totalRows | number }} matching records &middot; Exports include all matching rows.
+        </p>
+      }
     </div>
-    <div class="report-actions" *ngIf="!toBeExportedToRepo">
-      <button
-        type="button"
-        class="bc-button bc-button-primary"
-        (click)="exportFile('csv')"
-        [disabled]="hideOutput || notExistsReportData || exporting || !!errorMessage"
-      >
-        <mifosx-bancro-icon icon="download" aria-hidden="true"></mifosx-bancro-icon>Export CSV</button
-      ><button
-        type="button"
-        class="bc-button bc-button-secondary"
-        (click)="exportFile('pdf')"
-        [disabled]="hideOutput || notExistsReportData || exporting || !!errorMessage"
-      >
-        <mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>Export PDF
-      </button>
-    </div>
+    @if (!toBeExportedToRepo) {
+      <div class="report-actions">
+        <button
+          type="button"
+          class="bc-button bc-button-primary"
+          (click)="exportFile('csv')"
+          [disabled]="hideOutput || notExistsReportData || exporting || !!errorMessage"
+          >
+          <mifosx-bancro-icon icon="download" aria-hidden="true"></mifosx-bancro-icon>Export CSV</button
+          ><button
+          type="button"
+          class="bc-button bc-button-secondary"
+          (click)="exportFile('pdf')"
+          [disabled]="hideOutput || notExistsReportData || exporting || !!errorMessage"
+          >
+          <mifosx-bancro-icon icon="file-alt" aria-hidden="true"></mifosx-bancro-icon>Export PDF
+        </button>
+      </div>
+    }
   </header>
-  <div class="export-status" role="status" *ngIf="exporting">
-    <span class="bc-spinner" aria-hidden="true"></span>Preparing the full report export&hellip;
-  </div>
-  <div class="report-alert" role="alert" *ngIf="exportError">{{ exportError }}</div>
-  <div class="report-alert" role="alert" *ngIf="errorMessage">
-    <p>{{ errorMessage }}</p>
-    <button type="button" class="bc-button bc-button-secondary" (click)="getRunReportData()"><mifosx-bancro-icon icon="sync"></mifosx-bancro-icon> Retry report</button>
-  </div>
-  <div class="report-state" *ngIf="hideOutput" role="status">
-    <span class="bc-spinner" aria-hidden="true"></span>
-    <h3>Loading report</h3>
-    <p>Retrieving the matching records&hellip;</p>
-  </div>
-  <ng-container *ngIf="!hideOutput && !toBeExportedToRepo && !errorMessage">
-    <div
-      class="table-scroll result-scroll"
-      *ngIf="!notExistsReportData"
-      tabindex="0"
-      aria-label="Report data; scroll to see more columns"
-    >
-      <table class="report-table">
-        <thead>
-          <tr>
-            <th scope="col" *ngFor="let column of displayedColumns; index as i" [class.numeric-cell]="isNumeric(i)">{{ column }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let record of dataSource">
-            <td *ngFor="let column of displayedColumns; index as i" [class.numeric-cell]="isNumeric(i)">
-              {{ displayValue(record.row[i], i) }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
+  @if (exporting) {
+    <div class="export-status" role="status">
+      <span class="bc-spinner" aria-hidden="true"></span>Preparing the full report export&hellip;
     </div>
-    <div class="report-state" *ngIf="notExistsReportData" role="status">
-      <mifosx-bancro-icon icon="search" aria-hidden="true"></mifosx-bancro-icon>
-      <h3>No matching records</h3>
-      <p>Edit your filters and run the report again.</p>
+  }
+  @if (exportError) {
+    <div class="report-alert" role="alert">{{ exportError }}</div>
+  }
+  @if (errorMessage) {
+    <div class="report-alert" role="alert">
+      <p>{{ errorMessage }}</p>
+      <button type="button" class="bc-button bc-button-secondary" (click)="getRunReportData()"><mifosx-bancro-icon icon="sync"></mifosx-bancro-icon> Retry report</button>
     </div>
+  }
+  @if (hideOutput) {
+    <div class="report-state" role="status">
+      <span class="bc-spinner" aria-hidden="true"></span>
+      <h3>Loading report</h3>
+      <p>Retrieving the matching records&hellip;</p>
+    </div>
+  }
+  @if (!hideOutput && !toBeExportedToRepo && !errorMessage) {
+    @if (!notExistsReportData) {
+      <div
+        class="table-scroll result-scroll"
+        tabindex="0"
+        aria-label="Report data; scroll to see more columns"
+        >
+        <table class="report-table">
+          <thead>
+            <tr>
+              @for (column of displayedColumns; track column; let i = $index) {
+                <th scope="col" [class.numeric-cell]="isNumeric(i)">{{ column }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (record of dataSource; track record) {
+              <tr>
+                @for (column of displayedColumns; track column; let i = $index) {
+                  <td [class.numeric-cell]="isNumeric(i)">
+                    {{ displayValue(record.row[i], i) }}
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    @if (notExistsReportData) {
+      <div class="report-state" role="status">
+        <mifosx-bancro-icon icon="search" aria-hidden="true"></mifosx-bancro-icon>
+        <h3>No matching records</h3>
+        <p>Edit your filters and run the report again.</p>
+      </div>
+    }
     <mifosx-pagination
       [length]="totalRows"
       [pageIndex]="pageIndex"
@@ -73,9 +94,11 @@
       showFirstLastButtons
       aria-label="Report result pages"
     ></mifosx-pagination>
-  </ng-container>
-  <div class="report-state" *ngIf="!hideOutput && toBeExportedToRepo && !errorMessage" role="status">
-    <h3>Export requested</h3>
-    <p>Your report will be sent to the configured file repository.</p>
-  </div>
+  }
+  @if (!hideOutput && toBeExportedToRepo && !errorMessage) {
+    <div class="report-state" role="status">
+      <h3>Export requested</h3>
+      <p>Your report will be sent to the configured file repository.</p>
+    </div>
+  }
 </section>

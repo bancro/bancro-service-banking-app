@@ -13,11 +13,45 @@ import { FormatNumberPipe } from './format-number.pipe';
 import { YesnoPipe } from './yesno.pipe';
 
 @NgModule({
-  imports: [
-    CommonModule
+  imports: [CommonModule],
+  declarations: [
+    StatusLookupPipe,
+    AccountsFilterPipe,
+    ChargesFilterPipe,
+    ChargesPenaltyFilterPipe,
+    FindPipe,
+    UrlToStringPipe,
+    DateFormatPipe,
+    DatetimeFormatPipe,
+    ExternalIdentifierPipe,
+    FormatNumberPipe,
+    YesnoPipe,
   ],
-  declarations: [StatusLookupPipe, AccountsFilterPipe, ChargesFilterPipe, ChargesPenaltyFilterPipe, FindPipe, UrlToStringPipe, DateFormatPipe, DatetimeFormatPipe, ExternalIdentifierPipe, FormatNumberPipe, YesnoPipe ],
-  providers: [StatusLookupPipe, AccountsFilterPipe, ChargesFilterPipe, ChargesPenaltyFilterPipe, FindPipe, UrlToStringPipe, DateFormatPipe, DatetimeFormatPipe, ExternalIdentifierPipe, FormatNumberPipe, YesnoPipe ],
-  exports: [StatusLookupPipe, AccountsFilterPipe, ChargesFilterPipe, ChargesPenaltyFilterPipe, FindPipe, UrlToStringPipe, DateFormatPipe, DatetimeFormatPipe, ExternalIdentifierPipe, FormatNumberPipe, YesnoPipe ]
+  providers: [
+    StatusLookupPipe,
+    AccountsFilterPipe,
+    ChargesFilterPipe,
+    ChargesPenaltyFilterPipe,
+    FindPipe,
+    UrlToStringPipe,
+    DateFormatPipe,
+    DatetimeFormatPipe,
+    ExternalIdentifierPipe,
+    FormatNumberPipe,
+    YesnoPipe,
+  ],
+  exports: [
+    StatusLookupPipe,
+    AccountsFilterPipe,
+    ChargesFilterPipe,
+    ChargesPenaltyFilterPipe,
+    FindPipe,
+    UrlToStringPipe,
+    DateFormatPipe,
+    DatetimeFormatPipe,
+    ExternalIdentifierPipe,
+    FormatNumberPipe,
+    YesnoPipe,
+  ],
 })
-export class PipesModule { }
+export class PipesModule {}

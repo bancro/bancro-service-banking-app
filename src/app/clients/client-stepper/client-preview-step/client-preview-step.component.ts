@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, Output, EventEmitter, Input } from '@angular/core';
+import { Component, Output, EventEmitter, Input, ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * Client Preview Step Component
@@ -7,10 +7,11 @@ import { Component, Output, EventEmitter, Input } from '@angular/core';
 @Component({
   selector: 'mifosx-client-preview-step',
   templateUrl: './client-preview-step.component.html',
-  styleUrls: ['./client-preview-step.component.scss']
+  styleUrls: ['./client-preview-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ClientPreviewStepComponent {
-
   /** Client Address field configuration */
   @Input() clientAddressFieldConfig: any;
   /** Client Template */
@@ -21,7 +22,7 @@ export class ClientPreviewStepComponent {
   /** Form submission event */
   @Output() submit = new EventEmitter();
 
-  constructor() { }
+  constructor() {}
 
   /**
    * Utilized in address preview.
@@ -30,7 +31,7 @@ export class ClientPreviewStepComponent {
    * @param {any} fieldId Field Id
    */
   getSelectedValue(fieldName: any, fieldId: any) {
-    return (this.clientTemplate.address[0][fieldName].find((fieldObj: any) => fieldObj.id === fieldId));
+    return this.clientTemplate.address[0][fieldName].find((fieldObj: any) => fieldObj.id === fieldId);
   }
 
   /**
@@ -38,7 +39,6 @@ export class ClientPreviewStepComponent {
    * @param {any} fieldName Field Name
    */
   isFieldEnabled(fieldName: any) {
-    return (this.clientAddressFieldConfig.find((fieldObj: any) => fieldObj.field === fieldName))?.isEnabled;
+    return this.clientAddressFieldConfig.find((fieldObj: any) => fieldObj.field === fieldName)?.isEnabled;
   }
-
 }

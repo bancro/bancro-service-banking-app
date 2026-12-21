@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Dates } from 'app/core/utils/dates';
@@ -9,10 +9,11 @@ import { SystemService } from 'app/system/system.service';
 @Component({
   selector: 'mifosx-manage-savings-account',
   templateUrl: './manage-savings-account.component.html',
-  styleUrls: ['./manage-savings-account.component.scss']
+  styleUrls: ['./manage-savings-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ManageSavingsAccountComponent implements OnInit {
-
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum date allowed. */
@@ -25,12 +26,10 @@ export class ManageSavingsAccountComponent implements OnInit {
 
   reasonOptions: any = [];
 
-  transactionType: {
-    holdamount: boolean,
-    blockaccount: boolean
-  } = {
-      holdamount: false, blockaccount: false
-    };
+  transactionType: Record<string, boolean> = {
+    holdamount: false,
+    blockaccount: false,
+  };
 
   /**
    * @param {FormBuilder} formBuilder Form Builder
@@ -40,13 +39,15 @@ export class ManageSavingsAccountComponent implements OnInit {
    * @param {Router} router Router
    * @param {SettingsService} settingsService Setting service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
+  constructor(
+    private formBuilder: UntypedFormBuilder,
     private savingsService: SavingsService,
     private dateUtils: Dates,
     private route: ActivatedRoute,
     private router: Router,
     private systemService: SystemService,
-    private settingsService: SettingsService) {
+    private settingsService: SettingsService,
+  ) {
     this.transactionCommand = this.route.snapshot.params['name'].toLowerCase().replaceAll(' ', '');
     this.transactionType[this.transactionCommand] = true;
     this.savingAccountId = this.route.snapshot.params['savingAccountId'];
@@ -88,13 +89,13 @@ export class ManageSavingsAccountComponent implements OnInit {
   createManageSavingsAccountForm() {
     if (this.transactionType.holdamount) {
       this.manageSavingsAccountForm = this.formBuilder.group({
-        'reasonForBlock': ['', Validators.required],
-        'transactionDate': ['', Validators.required],
-        'transactionAmount': [0.0, Validators.required]
+        reasonForBlock: ['', Validators.required],
+        transactionDate: ['', Validators.required],
+        transactionAmount: [0.0, Validators.required],
       });
     } else {
       this.manageSavingsAccountForm = this.formBuilder.group({
-        'reasonForBlock': ['', Validators.required]
+        reasonForBlock: ['', Validators.required],
       });
     }
   }
@@ -114,23 +115,26 @@ export class ManageSavingsAccountComponent implements OnInit {
       payload = {
         ...manageSavingsAccountFormData,
         dateFormat,
-        locale
+        locale,
       };
       command = 'holdAmount';
 
-      this.savingsService.executeSavingsAccountTransactionsCommand(this.savingAccountId, command, payload).subscribe((response: any) => {
-        this.router.navigate(['../../transactions'], { relativeTo: this.route });
-      });
+      this.savingsService
+        .executeSavingsAccountTransactionsCommand(this.savingAccountId, command, payload)
+        .subscribe((response: any) => {
+          this.router.navigate(['../../transactions'], { relativeTo: this.route });
+        });
     } else {
       payload = {
-        ... this.manageSavingsAccountForm.value
+        ...this.manageSavingsAccountForm.value,
       };
       command = 'block';
 
-      this.savingsService.executeSavingsAccountCommand(this.savingAccountId, command, payload).subscribe((response: any) => {
-        this.router.navigate(['../../transactions'], { relativeTo: this.route });
-      });
+      this.savingsService
+        .executeSavingsAccountCommand(this.savingAccountId, command, payload)
+        .subscribe((response: any) => {
+          this.router.navigate(['../../transactions'], { relativeTo: this.route });
+        });
     }
   }
-
 }

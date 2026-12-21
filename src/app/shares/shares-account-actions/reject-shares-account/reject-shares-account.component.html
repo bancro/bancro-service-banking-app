@@ -1,6 +1,6 @@
 <div class="container bc-transaction-action">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
     <header class="bc-action-heading"><span class="bc-action-icon"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon></span><div><p class="eyebrow">SHARES / ACCOUNT ACTIONS</p><h2>Reject</h2><p>Review the details before confirming. Required fields are marked with an asterisk.</p></div></header>
 
 
@@ -10,17 +10,17 @@
 
         <div fxLayout="column">
 
-           <mat-form-field appearance="outline"  (click)="rejectedDatePicker.open()">
+          <mat-form-field appearance="outline"  (click)="rejectedDatePicker.open()">
             <mat-label>{{ 'labels.inputs.Rejected On Date'  |translate}}</mat-label>
             <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="rejectedDatePicker" required formControlName="rejectedDate">
             <mat-datepicker-toggle matSuffix [for]="rejectedDatePicker"></mat-datepicker-toggle>
             <mat-datepicker #rejectedDatePicker></mat-datepicker>
-            <mat-error *ngIf="rejectSharesAccountForm.controls.rejectedDate.hasError('required')">
-              {{ 'labels.inputs.Rejected On Date'  |translate}} {{ "labels.commons.is"  |translate}} <strong>{{ "labels.commons.required" | translate}}</strong>
-            </mat-error>
+            @if (rejectSharesAccountForm.controls.rejectedDate.hasError('required')) {<mat-error>
+                {{ 'labels.inputs.Rejected On Date'  |translate}} {{ "labels.commons.is"  |translate}} <strong>{{ "labels.commons.required" | translate}}</strong>
+              </mat-error>}
           </mat-form-field>
 
-           <mat-form-field appearance="outline" >
+          <mat-form-field appearance="outline" >
             <mat-label>{{ 'labels.inputs.Note'  |translate}}</mat-label>
             <textarea matInput formControlName="note" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
           </mat-form-field>

@@ -1,5 +1,13 @@
 /** Angular Imports. */
-import { AfterViewInit, Component, OnDestroy, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  OnDestroy,
+  TemplateRef,
+  ViewChild,
+  ViewContainerRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
@@ -11,6 +19,8 @@ import { Subscription } from 'rxjs';
   selector: 'mifosx-loan-account-actions',
   templateUrl: './loan-account-actions.component.html',
   styleUrls: ['./loan-account-actions.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LoanAccountActionsComponent implements AfterViewInit, OnDestroy {
   @ViewChild('actionDialog', { static: true }) actionDialog: TemplateRef<any>;
@@ -28,40 +38,7 @@ export class LoanAccountActionsComponent implements AfterViewInit, OnDestroy {
   }
 
   /** flag object to store possible actions and render appropriate UI to the user */
-  actions: {
-    Close: boolean;
-    'Undo Approval': boolean;
-    'Write Off': boolean;
-    'Add Collateral': boolean;
-    'Assign Loan Officer': boolean;
-    Foreclosure: boolean;
-    'Prepay Loan': boolean;
-    Reject: boolean;
-    'Disburse to Savings': boolean;
-    'Make Repayment': boolean;
-    'Waive Interest': boolean;
-    'Close (as Rescheduled)': boolean;
-    Reschedule: boolean;
-    'Recovery Payment': boolean;
-    'View Guarantors': boolean;
-    'Create Guarantor': boolean;
-    Disburse: boolean;
-    'Withdrawn by Client': boolean;
-    'Undo Disbursal': boolean;
-    'Undo Last Disbursal': boolean;
-    'Loan Screen Reports': boolean;
-    Approve: boolean;
-    'Add Loan Charge': boolean;
-    'Goodwill Credit': boolean;
-    'Merchant Issued Refund': boolean;
-    'Payout Refund': boolean;
-    'Credit Balance Refund': boolean;
-    'Edit Repayment Schedule': boolean;
-    'Charge-Off': boolean;
-    'Undo Charge-Off': boolean;
-    'Sell Loan': boolean;
-    'Buy Back Loan': boolean;
-  } = {
+  actions: Record<string, boolean> = {
     Close: false,
     'Undo Approval': false,
     'Write Off': false,

@@ -7,7 +7,7 @@
 
 <div class="container">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
 
     <form [formGroup]="groupEditMeetingForm">
 
@@ -15,55 +15,63 @@
 
         <div fxLayout="column">
 
-           <mat-form-field appearance="outline" >
+          <mat-form-field appearance="outline" >
             <mat-label>Repetition Frequency</mat-label>
             <mat-select formControlName="frequency">
-              <mat-option *ngFor="let option of frequencyOptions" [value]="option.id">
-                {{ option.value }}
-              </mat-option>
+              @for (option of frequencyOptions; track option) {
+                <mat-option [value]="option.id">
+                  {{ option.value }}
+                </mat-option>
+              }
             </mat-select>
-            <mat-error *ngIf="groupEditMeetingForm.controls.frequency.hasError('repeatsOnDay')">
-              Repetition Frequency is <strong>required</strong>
-            </mat-error>
+            @if (groupEditMeetingForm.controls.frequency.hasError('repeatsOnDay')) {<mat-error>
+                Repetition Frequency is <strong>required</strong>
+              </mat-error>}
           </mat-form-field>
 
-           <mat-form-field appearance="outline" >
+          <mat-form-field appearance="outline" >
             <mat-label>Repetition Interval</mat-label>
             <mat-select formControlName="interval">
-              <mat-option *ngFor="let interval of repetitionIntervals" [value]="interval">
-                {{ interval }}
-              </mat-option>
+              @for (interval of repetitionIntervals; track interval) {
+                <mat-option [value]="interval">
+                  {{ interval }}
+                </mat-option>
+              }
             </mat-select>
-            <mat-error *ngIf="groupEditMeetingForm.controls.interval.hasError('repeatsOnDay')">
-              Repeition Interval is <strong>required</strong>
-            </mat-error>
+            @if (groupEditMeetingForm.controls.interval.hasError('repeatsOnDay')) {<mat-error>
+                Repeition Interval is <strong>required</strong>
+              </mat-error>}
           </mat-form-field>
 
-           <mat-form-field appearance="outline"  *ngIf="groupEditMeetingForm.contains('repeatsOnDay')">
-          <mat-label>Repeats on Day</mat-label>
-          <mat-select formControlName="repeatsOnDay" required>
-            <mat-option *ngFor="let day of repeatsOnDays" [value]="day.id">
-              {{ day.value }}
-            </mat-option>
-          </mat-select>
-          <mat-error *ngIf="groupEditMeetingForm.controls.repeatsOnDay.hasError('repeatsOnDay')">
-            At least <strong>one</strong> day must be selected
-          </mat-error>
-        </mat-form-field>
+          @if (groupEditMeetingForm.contains('repeatsOnDay')) {
+            <mat-form-field appearance="outline" >
+              <mat-label>Repeats on Day</mat-label>
+              <mat-select formControlName="repeatsOnDay" required>
+                @for (day of repeatsOnDays; track day) {
+                  <mat-option [value]="day.id">
+                    {{ day.value }}
+                  </mat-option>
+                }
+              </mat-select>
+              @if (groupEditMeetingForm.controls.repeatsOnDay.hasError('repeatsOnDay')) {<mat-error>
+                  At least <strong>one</strong> day must be selected
+                </mat-error>}
+            </mat-form-field>
+          }
 
-         <mat-form-field appearance="outline"  class="m-b-5" (click)="startDatePicker.open()">
-          <mat-label>Above Changes are Effective from</mat-label>
-          <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="startDatePicker" required formControlName="startDate">
-          <mat-datepicker-toggle matSuffix [for]="startDatePicker"></mat-datepicker-toggle>
-          <mat-datepicker #startDatePicker></mat-datepicker>
-          <mat-error *ngIf="groupEditMeetingForm.controls.startDate.hasError('required')">
-            Changes Affection Date is <strong>required</strong>
-          </mat-error>
-          <mat-hint>
-            Note: 'Repeats' and 'Repeats every' cannot not be modified if there are active accounts <br>
-            (JLG Loans, Recurring Deposits etc) dependent on this meeting.
-          </mat-hint>
-        </mat-form-field>
+          <mat-form-field appearance="outline"  class="m-b-5" (click)="startDatePicker.open()">
+            <mat-label>Above Changes are Effective from</mat-label>
+            <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="startDatePicker" required formControlName="startDate">
+            <mat-datepicker-toggle matSuffix [for]="startDatePicker"></mat-datepicker-toggle>
+            <mat-datepicker #startDatePicker></mat-datepicker>
+            @if (groupEditMeetingForm.controls.startDate.hasError('required')) {<mat-error>
+                Changes Affection Date is <strong>required</strong>
+              </mat-error>}
+            <mat-hint>
+              Note: 'Repeats' and 'Repeats every' cannot not be modified if there are active accounts <br>
+              (JLG Loans, Recurring Deposits etc) dependent on this meeting.
+            </mat-hint>
+          </mat-form-field>
 
         </div>
 
@@ -72,11 +80,11 @@
       <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
         <button type="button" mat-raised-button [routerLink]="['../../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
         <button mat-raised-button color="primary" [disabled]="!groupEditMeetingForm.valid" (click)="submit()"
-        *mifosxHasPermission="'CREATE_MEETING'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
-      </mat-card-actions>
+          *mifosxHasPermission="'CREATE_MEETING'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
+        </mat-card-actions>
 
-    </form>
+      </form>
 
-  </mat-card>
+    </mat-card>
 
-</div>
+  </div>

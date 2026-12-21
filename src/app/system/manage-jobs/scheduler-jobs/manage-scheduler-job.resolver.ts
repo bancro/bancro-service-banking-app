@@ -1,9 +1,9 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
-import { Observable} from 'rxjs';
+import { Observable } from 'rxjs';
 
 /** Custom Services */
 import { SystemService } from '../../system.service';
@@ -12,8 +12,7 @@ import { SystemService } from '../../system.service';
  * Edit Scheduler Job data resolver.
  */
 @Injectable()
-export class ManageSchedulerJobResolver implements Resolve<Object> {
-
+export class ManageSchedulerJobResolver {
   /**
    * @param {SystemService} systemService System service.
    */
@@ -27,5 +26,4 @@ export class ManageSchedulerJobResolver implements Resolve<Object> {
     const jobId = route.paramMap.get('id');
     return this.systemService.getSelectedJob(jobId);
   }
-
 }

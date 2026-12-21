@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -6,6 +6,8 @@ import { takeUntil } from 'rxjs/operators';
   selector: 'mifosx-view-audit',
   templateUrl: './view-audit.component.html',
   styleUrls: ['./view-audit.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewAuditComponent implements OnDestroy {
   audit: any = {};
@@ -54,8 +56,8 @@ export class ViewAuditComponent implements OnDestroy {
     if (value && typeof value === 'object') {
       return Object.entries(value).reduce((result, [key, item]) => {
         result[key] = /password|secret|token|authorization|api.?key|server.?key|private.?key|credential/i.test(key)
-            ? '[Hidden]'
-            : this.redact(item, depth + 1);
+          ? '[Hidden]'
+          : this.redact(item, depth + 1);
         return result;
       }, Object.create(null));
     }

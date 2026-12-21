@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
@@ -11,6 +11,8 @@ import { ChangePasswordDialogComponent } from 'app/shared/change-password-dialog
   selector: 'mifosx-view-user',
   templateUrl: './view-user.component.html',
   styleUrls: ['./view-user.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewUserComponent implements OnInit, OnDestroy {
   userData: any = {};

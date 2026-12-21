@@ -1,27 +1,283 @@
 <section class="bc-page">
-  <header class="bc-page-header"><div><span class="policy-eyebrow">Self service / Payment controls</span><h1>Mobile payment policies.</h1><p>Set bank ceilings, review changes independently and keep every policy version.</p></div><button class="bc-button bc-button-secondary" type="button" (click)="load()" [disabled]="loading || pending || !canRead"><mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh policies</button></header>
-  <p *ngIf="!canRead" role="alert" class="bc-feedback">Configuration-read permission is required to view this page.</p>
-  <p *ngIf="error" class="bc-feedback" role="alert">{{error}}</p><p *ngIf="notice" class="bc-feedback" role="status">{{notice}}</p>
-  <div class="policy-overview" *ngIf="canRead"><div><span>Active version</span><strong>{{activeVersion === null ? 'Unavailable' : activeVersion === 0 ? 'Not configured' : 'Version ' + activeVersion}}</strong></div><div><span>Payment enforcement</span><strong>{{enforcementEnabled ? 'Enabled' : 'Not enabled'}}</strong></div><div><span>Customer authorization</span><strong>PIN + fresh MFA</strong></div></div>
-  <div class="policy-callout"><mifosx-bancro-icon icon="info"></mifosx-bancro-icon><p>Policy changes need an independent staff reviewer. Customer payments remain direct. These settings cannot weaken the PIN and fresh-MFA baseline or override stricter account and customer limits.</p></div>
-  <section class="bc-panel" *ngIf="canPropose"><header class="bc-panel-heading"><div><h2>Propose a policy</h2><p>Amounts include fees and use NGN. Activation takes effect after independent approval.</p></div><span class="policy-badge">Based on version {{activeVersion === null ? '-' : activeVersion}}</span></header>
-    <form (ngSubmit)="propose()"><fieldset [disabled]="pending || loading || uncertain"><div class="policy-fields">
-      <label>Policy name<input name="policyName" [(ngModel)]="name" maxlength="100" required placeholder="e.g. Standard mobile payment controls"></label>
-      <label class="policy-toggle"><input name="transfersEnabled" type="checkbox" [(ngModel)]="transfersEnabled"><span>Allow eligible mobile transfers<small>Turning this off blocks new debits when enforcement is enabled.</small></span></label>
-      <label>Per-transfer ceiling<input name="perTransfer" inputmode="decimal" [(ngModel)]="maximumPerTransfer" required placeholder="NGN"><small *ngIf="amountPreview(maximumPerTransfer)">NGN {{amountPreview(maximumPerTransfer)}}</small></label>
-      <label>Combined daily ceiling<input name="daily" inputmode="decimal" [(ngModel)]="maximumDaily" required placeholder="NGN"><small *ngIf="amountPreview(maximumDaily)">NGN {{amountPreview(maximumDaily)}}</small></label>
-      <label>Additional MFA threshold<input name="mfaFrom" inputmode="decimal" [(ngModel)]="additionalMfaFrom" required placeholder="NGN"><small>The current baseline requires fresh MFA for every payment, including below this threshold.</small></label>
-      <label>Maximum transfers per business day<input name="transferCount" inputmode="numeric" [(ngModel)]="maximumTransfersPerDay" required placeholder="0"><small>Combined internal and NIP payments, including pending outcomes. Use 0 for no additional count limit; amount limits still apply.</small></label>
-      <label>Reason for change<textarea name="reason" [(ngModel)]="reason" maxlength="500" required rows="3" placeholder="Explain the operational reason and approved limits"></textarea></label>
-    </div><footer class="policy-actions"><span>Head-office configuration access and current MFA required.</span><button type="submit" class="bc-button bc-button-primary" [disabled]="!validProposal || pending || loading || uncertain"><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Submit for review</button></footer></fieldset></form>
+  <header class="bc-page-header">
+    <div>
+      <span class="policy-eyebrow">Self service / Payment controls</span>
+      <h1>Mobile payment policies.</h1>
+      <p>Set bank ceilings, review changes independently and keep every policy version.</p>
+    </div>
+    <button
+      class="bc-button bc-button-secondary"
+      type="button"
+      (click)="load()"
+      [disabled]="loading || pending || !canRead"
+    >
+      <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh policies
+    </button>
+  </header>
+  @if (!canRead) {
+  <p role="alert" class="bc-feedback">Configuration-read permission is required to view this page.</p>
+  } @if (error) {
+  <p class="bc-feedback" role="alert">{{ error }}</p>
+  }@if (notice) {
+  <p class="bc-feedback" role="status">{{ notice }}</p>
+  } @if (canRead) {
+  <div class="policy-overview">
+    <div>
+      <span>Active version</span
+      ><strong>{{
+        activeVersion === null ? "Unavailable" : activeVersion === 0 ? "Not configured" : "Version " + activeVersion
+      }}</strong>
+    </div>
+    <div>
+      <span>Payment enforcement</span><strong>{{ enforcementEnabled ? "Enabled" : "Not enabled" }}</strong>
+    </div>
+    <div><span>Customer authorization</span><strong>PIN + fresh MFA</strong></div>
+  </div>
+  }
+  <div class="policy-callout">
+    <mifosx-bancro-icon icon="info"></mifosx-bancro-icon>
+    <p>
+      Policy changes need an independent staff reviewer. Customer payments remain direct. These settings cannot weaken
+      the PIN and fresh-MFA baseline or override stricter account and customer limits.
+    </p>
+  </div>
+  @if (canPropose) {
+  <section class="bc-panel">
+    <header class="bc-panel-heading">
+      <div>
+        <h2>Propose a policy</h2>
+        <p>Amounts include fees and use NGN. Activation takes effect after independent approval.</p>
+      </div>
+      <span class="policy-badge">Based on version {{ activeVersion === null ? "-" : activeVersion }}</span>
+    </header>
+    <form (ngSubmit)="propose()">
+      <fieldset [disabled]="pending || loading || uncertain">
+        <div class="policy-fields">
+          <label
+            >Policy name<input
+              name="policyName"
+              [(ngModel)]="name"
+              maxlength="100"
+              required
+              placeholder="e.g. Standard mobile payment controls"
+          /></label>
+          <label class="policy-toggle"
+            ><input name="transfersEnabled" type="checkbox" [(ngModel)]="transfersEnabled" /><span
+              >Allow eligible mobile transfers<small
+                >Turning this off blocks new debits when enforcement is enabled.</small
+              ></span
+            ></label
+          >
+          <label
+            >Per-transfer ceiling<input
+              name="perTransfer"
+              inputmode="decimal"
+              [(ngModel)]="maximumPerTransfer"
+              required
+              placeholder="NGN"
+            />@if (amountPreview(maximumPerTransfer)) {
+            <small>NGN {{ amountPreview(maximumPerTransfer) }}</small>
+            }</label
+          >
+          <label
+            >Combined daily ceiling<input
+              name="daily"
+              inputmode="decimal"
+              [(ngModel)]="maximumDaily"
+              required
+              placeholder="NGN"
+            />@if (amountPreview(maximumDaily)) {
+            <small>NGN {{ amountPreview(maximumDaily) }}</small>
+            }</label
+          >
+          <label
+            >Additional MFA threshold<input
+              name="mfaFrom"
+              inputmode="decimal"
+              [(ngModel)]="additionalMfaFrom"
+              required
+              placeholder="NGN"
+            /><small
+              >The current baseline requires fresh MFA for every payment, including below this threshold.</small
+            ></label
+          >
+          <label
+            >Maximum transfers per business day<input
+              name="transferCount"
+              inputmode="numeric"
+              [(ngModel)]="maximumTransfersPerDay"
+              required
+              placeholder="0"
+            /><small
+              >Combined internal and NIP payments, including pending outcomes. Use 0 for no additional count limit;
+              amount limits still apply.</small
+            ></label
+          >
+          <label
+            >Reason for change<textarea
+              name="reason"
+              [(ngModel)]="reason"
+              maxlength="500"
+              required
+              rows="3"
+              placeholder="Explain the operational reason and approved limits"
+            ></textarea>
+          </label>
+        </div>
+        <footer class="policy-actions">
+          <span>Head-office configuration access and current MFA required.</span
+          ><button
+            type="submit"
+            class="bc-button bc-button-primary"
+            [disabled]="!validProposal || pending || loading || uncertain"
+          >
+            <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Submit for review
+          </button>
+        </footer>
+      </fieldset>
+    </form>
   </section>
-  <section class="bc-panel" *ngIf="canRead"><header class="bc-panel-heading"><h2>Policy history</h2><span>{{total | number}} {{total === 1 ? 'proposal' : 'proposals'}}</span></header><div class="policy-table"><table><thead><tr><th>Policy</th><th>Version</th><th>Per transfer</th><th>Daily ceiling</th><th>Status</th><th>Action</th></tr></thead><tbody>
-    <tr *ngFor="let row of rows"><td><strong>{{row.policy?.name || 'Policy unavailable'}}</strong><small>{{row.created_at | date:'dd MMM yyyy, HH:mm'}}</small></td><td>{{row.activated_version || 'Proposed'}}<small *ngIf="row.id===activeId">Currently active</small></td><td>{{row.policy?.maximumPerTransfer | number:'1.2-2'}} NGN</td><td>{{row.policy?.maximumDaily | number:'1.2-2'}} NGN</td><td><span class="policy-badge">{{row.state}}</span></td><td><button class="bc-button bc-button-secondary" type="button" (click)="review(row)" [disabled]="!row.policy || loading || pending || uncertain"><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>Review</button></td></tr>
-    <tr *ngIf="!rows.length"><td colspan="6">{{loading ? 'Loading policies...' : 'No policy proposals to show.'}}</td></tr>
-  </tbody></table></div><footer class="policy-actions"><span>{{total ? offset+1 : 0}} - {{offset+rows.length}} of {{total}}</span><div><button type="button" class="bc-button bc-button-secondary" (click)="move(-1)" [disabled]="loading || pending || offset===0">Previous</button><button type="button" class="bc-button bc-button-secondary" (click)="move(1)" [disabled]="loading || pending || offset+limit>=total">Next</button></div></footer></section>
-  <section class="bc-panel" *ngIf="selected"><header class="bc-panel-heading"><h2>Review {{selected.policy.name}}</h2><span class="policy-badge">{{selected.state}}</span></header><div class="policy-review"><div><span>Requested transfers</span><strong>{{selected.policy.transfersEnabled ? 'Allowed within limits' : 'Disabled'}}</strong></div><div><span>Per-transfer ceiling</span><strong>NGN {{selected.policy.maximumPerTransfer | number:'1.2-2'}}</strong></div><div><span>Daily ceiling</span><strong>NGN {{selected.policy.maximumDaily | number:'1.2-2'}}</strong></div><div><span>Daily transfer count</span><strong>{{selected.policy.maximumTransfersPerDay || 'No additional count limit'}}</strong></div><div><span>Proposed against</span><strong>Version {{selected.base_version}}</strong></div></div>
-    <p><strong>Reason:</strong> {{selected.policy.reason}}</p><p class="policy-muted">Maker {{selected.maker_id}}<span *ngIf="selected.checker_id"> / Reviewer {{selected.checker_id}}</span></p><p *ngIf="selected.decision_reason"><strong>Decision:</strong> {{selected.decision_reason}}</p>
-    <ng-container *ngIf="canDecide"><label class="policy-decision">Review note<textarea [(ngModel)]="decisionReason" maxlength="500" rows="3" [disabled]="pending" placeholder="Record the reason for your decision"></textarea></label><footer class="policy-actions"><span>Approval replaces the active policy version. Existing unsubmitted quotes must be refreshed.</span><div><button class="bc-button bc-button-secondary" type="button" (click)="decide('reject')" [disabled]="pending || !decisionReason.trim()">Reject proposal</button><button class="bc-button bc-button-primary" type="button" (click)="decide('approve')" [disabled]="pending || !decisionReason.trim()">Approve policy</button></div></footer></ng-container>
-    <p *ngIf="selected.state==='PENDING' && !canDecide" class="policy-muted">An independent authorized reviewer must decide this proposal.</p>
+  } @if (canRead) {
+  <section class="bc-panel">
+    <header class="bc-panel-heading">
+      <h2>Policy history</h2>
+      <span>{{ total | number }} {{ total === 1 ? "proposal" : "proposals" }}</span>
+    </header>
+    <div class="policy-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Policy</th>
+            <th>Version</th>
+            <th>Per transfer</th>
+            <th>Daily ceiling</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows; track row) {
+          <tr>
+            <td>
+              <strong>{{ row.policy?.name || "Policy unavailable" }}</strong
+              ><small>{{ row.created_at | date: "dd MMM yyyy, HH:mm" }}</small>
+            </td>
+            <td>
+              {{ row.activated_version || "Proposed" }}@if (row.id===activeId) {
+              <small>Currently active</small>
+              }
+            </td>
+            <td>{{ $safeNavigationMigration(row.policy?.maximumPerTransfer) | number: "1.2-2" }} NGN</td>
+            <td>{{ $safeNavigationMigration(row.policy?.maximumDaily) | number: "1.2-2" }} NGN</td>
+            <td>
+              <span class="policy-badge">{{ row.state }}</span>
+            </td>
+            <td>
+              <button
+                class="bc-button bc-button-secondary"
+                type="button"
+                (click)="review(row)"
+                [disabled]="!row.policy || loading || pending || uncertain"
+              >
+                <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>Review
+              </button>
+            </td>
+          </tr>
+          } @if (!rows.length) {
+          <tr>
+            <td colspan="6">{{ loading ? "Loading policies..." : "No policy proposals to show." }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <footer class="policy-actions">
+      <span>{{ total ? offset + 1 : 0 }} - {{ offset + rows.length }} of {{ total }}</span>
+      <div>
+        <button
+          type="button"
+          class="bc-button bc-button-secondary"
+          (click)="move(-1)"
+          [disabled]="loading || pending || offset === 0"
+        >
+          Previous</button
+        ><button
+          type="button"
+          class="bc-button bc-button-secondary"
+          (click)="move(1)"
+          [disabled]="loading || pending || offset + limit >= total"
+        >
+          Next
+        </button>
+      </div>
+    </footer>
   </section>
+  } @if (selected) {
+  <section class="bc-panel">
+    <header class="bc-panel-heading">
+      <h2>Review {{ selected.policy.name }}</h2>
+      <span class="policy-badge">{{ selected.state }}</span>
+    </header>
+    <div class="policy-review">
+      <div>
+        <span>Requested transfers</span
+        ><strong>{{ selected.policy.transfersEnabled ? "Allowed within limits" : "Disabled" }}</strong>
+      </div>
+      <div>
+        <span>Per-transfer ceiling</span><strong>NGN {{ selected.policy.maximumPerTransfer | number: "1.2-2" }}</strong>
+      </div>
+      <div>
+        <span>Daily ceiling</span><strong>NGN {{ selected.policy.maximumDaily | number: "1.2-2" }}</strong>
+      </div>
+      <div>
+        <span>Daily transfer count</span
+        ><strong>{{ selected.policy.maximumTransfersPerDay || "No additional count limit" }}</strong>
+      </div>
+      <div>
+        <span>Proposed against</span><strong>Version {{ selected.base_version }}</strong>
+      </div>
+    </div>
+    <p><strong>Reason:</strong> {{ selected.policy.reason }}</p>
+    <p class="policy-muted">
+      Maker {{ selected.maker_id }}@if (selected.checker_id) {
+      <span> / Reviewer {{ selected.checker_id }}</span>
+      }
+    </p>
+    @if (selected.decision_reason) {
+    <p><strong>Decision:</strong> {{ selected.decision_reason }}</p>
+    } @if (canDecide) {
+    <label class="policy-decision"
+      >Review note<textarea
+        [(ngModel)]="decisionReason"
+        maxlength="500"
+        rows="3"
+        [disabled]="pending"
+        placeholder="Record the reason for your decision"
+      ></textarea>
+    </label>
+    <footer class="policy-actions">
+      <span>Approval replaces the active policy version. Existing unsubmitted quotes must be refreshed.</span>
+      <div>
+        <button
+          class="bc-button bc-button-secondary"
+          type="button"
+          (click)="decide('reject')"
+          [disabled]="pending || !decisionReason.trim()"
+        >
+          Reject proposal</button
+        ><button
+          class="bc-button bc-button-primary"
+          type="button"
+          (click)="decide('approve')"
+          [disabled]="pending || !decisionReason.trim()"
+        >
+          Approve policy
+        </button>
+      </div>
+    </footer>
+    } @if (selected.state==='PENDING' && !canDecide) {
+    <p class="policy-muted">An independent authorized reviewer must decide this proposal.</p>
+    }
+  </section>
+  }
 </section>

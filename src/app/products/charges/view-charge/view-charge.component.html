@@ -12,112 +12,126 @@
       <a class="bc-button bc-button-secondary" [routerLink]="['../']"
         ><mifosx-bancro-icon icon="arrow-left" aria-hidden="true"></mifosx-bancro-icon
         ><span>{{ 'Back' | translate }}</span></a
-      >
-      <a class="bc-button bc-button-primary" [routerLink]="['edit']" *mifosxHasPermission="'UPDATE_CHARGE'"
-        ><mifosx-bancro-icon icon="edit" aria-hidden="true"></mifosx-bancro-icon><span>Edit charge</span></a
-      >
-      <button
-        type="button"
-        class="bc-button bc-button-danger"
-        (click)="deleteCharge()"
-        *mifosxHasPermission="'DELETE_CHARGE'"
-      >
-        <mifosx-bancro-icon icon="trash" aria-hidden="true"></mifosx-bancro-icon><span>Delete</span>
-      </button>
-    </div>
-  </header>
-  <div class="charge-layout">
-    <aside class="charge-summary">
-      <p class="eyebrow">CONFIGURED AMOUNT</p>
-      <strong>{{ chargeData.amount | number: '1.0-6' }}</strong>
-      <p>{{ chargeData.chargeCalculationType?.value }} &middot; {{ chargeData.currency?.code }}</p>
-      <span class="charge-status" [class.is-active]="chargeData.active"
-        ><mifosx-bancro-icon
-          [icon]="chargeData.active ? 'check-circle' : 'minus-circle'"
-          aria-hidden="true"
-        ></mifosx-bancro-icon
-        >{{ chargeData.active ? 'Active' : 'Inactive' }}</span
-      >
-      <p class="summary-note">
-        {{ chargeData.chargeTimeType?.value }} &middot; {{ chargeData.chargePaymentMode?.value }}
-      </p>
-    </aside>
-    <section class="charge-details" aria-labelledby="charge-details-title">
-      <header>
-        <h3 id="charge-details-title">Charge details</h3>
-        <p>Review the pricing, collection and accounting configuration.</p>
+        >
+        <a class="bc-button bc-button-primary" [routerLink]="['edit']" *mifosxHasPermission="'UPDATE_CHARGE'"
+          ><mifosx-bancro-icon icon="edit" aria-hidden="true"></mifosx-bancro-icon><span>Edit charge</span></a
+          >
+          <button
+            type="button"
+            class="bc-button bc-button-danger"
+            (click)="deleteCharge()"
+            *mifosxHasPermission="'DELETE_CHARGE'"
+            >
+            <mifosx-bancro-icon icon="trash" aria-hidden="true"></mifosx-bancro-icon><span>Delete</span>
+          </button>
+        </div>
       </header>
-      <dl>
-        <div>
-          <dt>Charge name</dt>
-          <dd>{{ chargeData.name }}</dd>
+      <div class="charge-layout">
+        <aside class="charge-summary">
+          <p class="eyebrow">CONFIGURED AMOUNT</p>
+          <strong>{{ chargeData.amount | number: '1.0-6' }}</strong>
+          <p>{{ chargeData.chargeCalculationType?.value }} &middot; {{ chargeData.currency?.code }}</p>
+          <span class="charge-status" [class.is-active]="chargeData.active"
+            ><mifosx-bancro-icon
+            [icon]="chargeData.active ? 'check-circle' : 'minus-circle'"
+            aria-hidden="true"
+            ></mifosx-bancro-icon
+            >{{ chargeData.active ? 'Active' : 'Inactive' }}</span
+            >
+            <p class="summary-note">
+              {{ chargeData.chargeTimeType?.value }} &middot; {{ chargeData.chargePaymentMode?.value }}
+            </p>
+          </aside>
+          <section class="charge-details" aria-labelledby="charge-details-title">
+            <header>
+              <h3 id="charge-details-title">Charge details</h3>
+              <p>Review the pricing, collection and accounting configuration.</p>
+            </header>
+            <dl>
+              <div>
+                <dt>Charge name</dt>
+                <dd>{{ chargeData.name }}</dd>
+              </div>
+              <div>
+                <dt>Charge type</dt>
+                <dd>{{ chargeData.penalty ? 'Penalty' : 'Charge' }}</dd>
+              </div>
+              <div>
+                <dt>Currency</dt>
+                <dd>{{ chargeData.currency?.name }}</dd>
+              </div>
+              <div>
+                <dt>Amount</dt>
+                <dd>{{ chargeData.amount | formatNumber }}</dd>
+              </div>
+              <div>
+                <dt>Collection timing</dt>
+                <dd>{{ chargeData.chargeTimeType?.value }}</dd>
+              </div>
+              <div>
+                <dt>Applies to</dt>
+                <dd>{{ chargeData.chargeAppliesTo?.value }}</dd>
+              </div>
+              <div>
+                <dt>Calculation type</dt>
+                <dd>{{ chargeData.chargeCalculationType?.value }}</dd>
+              </div>
+              <div>
+                <dt>Payment mode</dt>
+                <dd>{{ chargeData.chargePaymentMode?.value }}</dd>
+              </div>
+              @if (chargeData.chargeTimeType?.id == 9 && chargeData.feeFrequency) {
+                <div>
+                  <dt>Fee frequency</dt>
+                  <dd>{{ chargeData.feeFrequency.value }}</dd>
+                </div>
+              }
+              @if (dueMonthDay) {
+                <div>
+                  <dt>Due month and day</dt>
+                  <dd>{{ dueMonthDay }}</dd>
+                </div>
+              }
+              @if (chargeData.feeInterval) {
+                <div>
+                  <dt>Frequency interval</dt>
+                  <dd>
+                    {{ chargeData.feeInterval
+                    }}{{
+                    chargeData.chargeTimeType?.id === 7 ? ' month(s)' : chargeData.chargeTimeType?.id === 11 ? ' week(s)' : ''
+                    }}
+                  </dd>
+                </div>
+              }
+              @if (chargeData.minCap != null) {
+                <div>
+                  <dt>Minimum charge cap</dt>
+                  <dd>{{ chargeData.minCap | formatNumber: 'zero' }}</dd>
+                </div>
+              }
+              @if (chargeData.maxCap != null) {
+                <div>
+                  <dt>Maximum charge cap</dt>
+                  <dd>{{ chargeData.maxCap | formatNumber: 'zero' }}</dd>
+                </div>
+              }
+              @if (chargeData.incomeOrLiabilityAccount) {
+                <div>
+                  <dt>Income from charges</dt>
+                  <dd>{{ chargeData.incomeOrLiabilityAccount.name }} ({{ chargeData.incomeOrLiabilityAccount.glCode }})</dd>
+                </div>
+              }
+              @if (chargeData.taxGroup) {
+                <div>
+                  <dt>Tax group</dt>
+                  <dd>{{ chargeData.taxGroup.name }}</dd>
+                </div>
+              }
+              <div>
+                <dt>Status</dt>
+                <dd>{{ chargeData.active ? 'Active' : 'Inactive' }}</dd>
+              </div>
+            </dl>
+          </section>
         </div>
-        <div>
-          <dt>Charge type</dt>
-          <dd>{{ chargeData.penalty ? 'Penalty' : 'Charge' }}</dd>
-        </div>
-        <div>
-          <dt>Currency</dt>
-          <dd>{{ chargeData.currency?.name }}</dd>
-        </div>
-        <div>
-          <dt>Amount</dt>
-          <dd>{{ chargeData.amount | formatNumber }}</dd>
-        </div>
-        <div>
-          <dt>Collection timing</dt>
-          <dd>{{ chargeData.chargeTimeType?.value }}</dd>
-        </div>
-        <div>
-          <dt>Applies to</dt>
-          <dd>{{ chargeData.chargeAppliesTo?.value }}</dd>
-        </div>
-        <div>
-          <dt>Calculation type</dt>
-          <dd>{{ chargeData.chargeCalculationType?.value }}</dd>
-        </div>
-        <div>
-          <dt>Payment mode</dt>
-          <dd>{{ chargeData.chargePaymentMode?.value }}</dd>
-        </div>
-        <div *ngIf="chargeData.chargeTimeType?.id == 9 && chargeData.feeFrequency">
-          <dt>Fee frequency</dt>
-          <dd>{{ chargeData.feeFrequency.value }}</dd>
-        </div>
-        <div *ngIf="dueMonthDay">
-          <dt>Due month and day</dt>
-          <dd>{{ dueMonthDay }}</dd>
-        </div>
-        <div *ngIf="chargeData.feeInterval">
-          <dt>Frequency interval</dt>
-          <dd>
-            {{ chargeData.feeInterval
-            }}{{
-              chargeData.chargeTimeType?.id === 7 ? ' month(s)' : chargeData.chargeTimeType?.id === 11 ? ' week(s)' : ''
-            }}
-          </dd>
-        </div>
-        <div *ngIf="chargeData.minCap != null">
-          <dt>Minimum charge cap</dt>
-          <dd>{{ chargeData.minCap | formatNumber: 'zero' }}</dd>
-        </div>
-        <div *ngIf="chargeData.maxCap != null">
-          <dt>Maximum charge cap</dt>
-          <dd>{{ chargeData.maxCap | formatNumber: 'zero' }}</dd>
-        </div>
-        <div *ngIf="chargeData.incomeOrLiabilityAccount">
-          <dt>Income from charges</dt>
-          <dd>{{ chargeData.incomeOrLiabilityAccount.name }} ({{ chargeData.incomeOrLiabilityAccount.glCode }})</dd>
-        </div>
-        <div *ngIf="chargeData.taxGroup">
-          <dt>Tax group</dt>
-          <dd>{{ chargeData.taxGroup.name }}</dd>
-        </div>
-        <div>
-          <dt>Status</dt>
-          <dd>{{ chargeData.active ? 'Active' : 'Inactive' }}</dd>
-        </div>
-      </dl>
-    </section>
-  </div>
-</div>
+      </div>

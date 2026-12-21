@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -24,10 +24,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-view-charge',
   templateUrl: './view-charge.component.html',
-  styleUrls: ['./view-charge.component.scss']
+  styleUrls: ['./view-charge.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewChargeComponent {
-
   /** Charge data. */
   chargeData: any;
   /** Loans Account Data */
@@ -44,15 +45,17 @@ export class ViewChargeComponent {
    * @param {Dates} dateUtils Date Utils.
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private loansService: LoansService,
-              private route: ActivatedRoute,
-              private dateUtils: Dates,
-              private router: Router,
-              public dialog: MatDialog,
-              private settingsService: SettingsService) {
-    this.route.data.subscribe((data: { loansAccountCharge: any, loanDetailsData: any }) => {
+  constructor(
+    private loansService: LoansService,
+    private route: ActivatedRoute,
+    private dateUtils: Dates,
+    private router: Router,
+    public dialog: MatDialog,
+    private settingsService: SettingsService,
+  ) {
+    this.route.data.subscribe((data: { loansAccountCharge: any; loanDetailsData: any }) => {
       this.chargeData = data.loansAccountCharge;
-      this.allowPayCharge = (this.chargeData.chargePayable && !this.chargeData.paid);
+      this.allowPayCharge = this.chargeData.chargePayable && !this.chargeData.paid;
       this.allowWaive = !this.chargeData.chargeTimeType.waived;
       this.loansAccountData = data.loanDetailsData;
     });
@@ -68,13 +71,13 @@ export class ViewChargeComponent {
         label: 'Payment Date',
         value: '',
         type: 'date',
-        required: true
-      })
+        required: true,
+      }),
     ];
     const data = {
       title: `Pay Charge ${this.chargeData.id}`,
       layout: { addButtonText: 'Confirm' },
-      formfields: formfields
+      formfields: formfields,
     };
     const payChargeDialogRef = this.dialog.open(FormDialogComponent, { data });
     payChargeDialogRef.afterClosed().subscribe((response: any) => {
@@ -85,9 +88,10 @@ export class ViewChargeComponent {
         const dataObject = {
           transactionDate: this.dateUtils.formatDate(prevTransactionDate, dateFormat),
           dateFormat,
-          locale
+          locale,
         };
-        this.loansService.executeLoansAccountChargesCommand(this.chargeData.loanId, 'pay', dataObject, this.chargeData.id)
+        this.loansService
+          .executeLoansAccountChargesCommand(this.chargeData.loanId, 'pay', dataObject, this.chargeData.id)
           .subscribe(() => {
             this.reload();
           });
@@ -99,10 +103,17 @@ export class ViewChargeComponent {
    * Waive's the charge
    */
   waiveCharge() {
-    const waiveChargeDialogRef = this.dialog.open(ConfirmationDialogComponent, { data: { heading: 'Waive Charge', dialogContext: `Are you sure you want to waive charge with id: ${this.chargeData.id}`, type: 'Basic' } });
+    const waiveChargeDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      data: {
+        heading: 'Waive Charge',
+        dialogContext: `Are you sure you want to waive charge with id: ${this.chargeData.id}`,
+        type: 'Basic',
+      },
+    });
     waiveChargeDialogRef.afterClosed().subscribe((response: any) => {
       if (response.confirm) {
-        this.loansService.executeLoansAccountChargesCommand(this.chargeData.loanId, 'waive', {}, this.chargeData.id)
+        this.loansService
+          .executeLoansAccountChargesCommand(this.chargeData.loanId, 'waive', {}, this.chargeData.id)
           .subscribe(() => {
             this.reload();
           });
@@ -120,7 +131,7 @@ export class ViewChargeComponent {
         label: 'Amount',
         value: this.chargeData.amount || this.chargeData.amountOrPercentage,
         type: 'number',
-        required: true
+        required: true,
       }),
       new DatepickerBase({
         controlName: 'dueDate',
@@ -128,13 +139,13 @@ export class ViewChargeComponent {
         value: new Date(this.chargeData.dueDate),
         type: 'date',
         maxDate: this.settingsService.maxAllowedDate,
-        required: true
-      })
+        required: true,
+      }),
     ];
     const data = {
       title: 'Edit Charge',
       layout: { addButtonText: 'Confirm' },
-      formfields: formfields
+      formfields: formfields,
     };
     const editChargeDialogRef = this.dialog.open(FormDialogComponent, { data });
     editChargeDialogRef.afterClosed().subscribe((response: any) => {
@@ -147,9 +158,10 @@ export class ViewChargeComponent {
           amount,
           dueDate,
           dateFormat,
-          locale
+          locale,
         };
-        this.loansService.editLoansAccountCharge(this.loansAccountData.id, dataObject, this.chargeData.id)
+        this.loansService
+          .editLoansAccountCharge(this.loansAccountData.id, dataObject, this.chargeData.id)
           .subscribe(() => {
             this.reload();
           });
@@ -162,14 +174,13 @@ export class ViewChargeComponent {
    */
   deleteCharge() {
     const deleteChargeDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `charge id:${this.chargeData.id}` }
+      data: { deleteContext: `charge id:${this.chargeData.id}` },
     });
     deleteChargeDialogRef.afterClosed().subscribe((response: any) => {
       if (response.delete) {
-        this.loansService.deleteLoansAccountCharge(this.loansAccountData.id, this.chargeData.id)
-          .subscribe(() => {
-            this.reload();
-          });
+        this.loansService.deleteLoansAccountCharge(this.loansAccountData.id, this.chargeData.id).subscribe(() => {
+          this.reload();
+        });
       }
     });
   }
@@ -179,7 +190,7 @@ export class ViewChargeComponent {
   }
 
   adjustmentCharge(): void {
-    this.router.navigate(['adjustment'], { relativeTo: this.route});
+    this.router.navigate(['adjustment'], { relativeTo: this.route });
   }
 
   /**
@@ -189,8 +200,8 @@ export class ViewChargeComponent {
   private reload() {
     const clientId = this.loansAccountData.clientId;
     const url: string = this.router.url;
-    this.router.navigateByUrl(`/clients/${clientId}/loans-accounts`, { skipLocationChange: true })
+    this.router
+      .navigateByUrl(`/clients/${clientId}/loans-accounts`, { skipLocationChange: true })
       .then(() => this.router.navigate([url]));
   }
-
 }

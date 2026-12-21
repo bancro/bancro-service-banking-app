@@ -16,7 +16,7 @@ describe('Native Bancro sign-in controls', () => {
       declarations: [LoginFormComponent, TwoFactorAuthenticationComponent],
       providers: [{ provide: AuthenticationService, useValue: authentication }],
       errorOnUnknownElements: true,
-      errorOnUnknownProperties: true
+      errorOnUnknownProperties: true,
     }).compileComponents();
   }));
 

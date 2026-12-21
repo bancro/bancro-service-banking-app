@@ -1,13 +1,14 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Clipboard } from '@angular/cdk/clipboard';
 
 @Component({
   selector: 'mifosx-entity-name',
   templateUrl: './entity-name.component.html',
-  styleUrls: ['./entity-name.component.scss']
+  styleUrls: ['./entity-name.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EntityNameComponent implements OnInit {
-
   @Input() entityName: string;
   @Input() display = 'right';
 
@@ -15,11 +16,11 @@ export class EntityNameComponent implements OnInit {
   displayL = false;
   displayR = true;
 
-  constructor(private clipboard: Clipboard) { }
+  constructor(private clipboard: Clipboard) {}
 
   ngOnInit(): void {
-    this.displayL = (this.display === 'left');
-    this.displayR = (this.display === 'right');
+    this.displayL = this.display === 'left';
+    this.displayR = this.display === 'right';
   }
 
   copyValue(): void {

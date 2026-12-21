@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, Subscription } from 'rxjs';
@@ -11,6 +11,8 @@ import { closureDate } from '../closure-date';
   selector: 'mifosx-create-closure',
   templateUrl: './create-closure.component.html',
   styleUrls: ['./create-closure.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreateClosureComponent implements OnDestroy {
   accountingClosureForm: UntypedFormGroup;

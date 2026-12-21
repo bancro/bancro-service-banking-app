@@ -60,7 +60,12 @@ export abstract class PasswordPolicyDirective implements OnInit, OnDestroy {
       this.error = 'The current password policy could not be identified. Refresh before editing.';
       return;
     }
-    this.policies = rows.map((p) => ({ ...p, description: p.description.replace('Password most be', 'Password must be').replace('not more that 50', 'not more than 50') }));
+    this.policies = rows.map((p) => ({
+      ...p,
+      description: p.description
+        .replace('Password most be', 'Password must be')
+        .replace('not more that 50', 'not more than 50'),
+    }));
     this.active = rows.find((p) => p.active).id;
     this.selected = this.active;
     this.loaded = true;

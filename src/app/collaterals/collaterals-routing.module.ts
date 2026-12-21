@@ -25,7 +25,7 @@ const routes: Routes = [
             component: ViewCollateralComponent,
             resolve: {
               clientCollateralData: ClientCollateralResolver,
-            }
+            },
           },
           {
             path: 'edit',
@@ -33,20 +33,18 @@ const routes: Routes = [
             component: EditCollateralComponent,
             resolve: {
               clientCollateralData: ClientCollateralResolver,
-            }
-          }
-        ]
-      }
-    ]
-  }
+            },
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
   declarations: [],
-  providers: [
-    ClientCollateralResolver,
-  ]
+  providers: [ClientCollateralResolver],
 })
-export class CollateralsRoutingModule { }
+export class CollateralsRoutingModule {}

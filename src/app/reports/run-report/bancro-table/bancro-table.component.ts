@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnDestroy } from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { PageEvent } from '@angular/material/paginator';
 import { DecimalPipe } from '@angular/common';
 import { Subscription } from 'rxjs';
@@ -10,7 +10,9 @@ import { ReportsService } from '../../reports.service';
   selector: 'mifosx-bancro-report-table',
   providers: [DecimalPipe],
   templateUrl: './bancro-table.component.html',
-  styleUrls: ['./bancro-table.component.scss']
+  styleUrls: ['./bancro-table.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class BancroReportTableComponent implements OnChanges, OnDestroy {
   @Input() dataObject: any;
@@ -29,7 +31,10 @@ export class BancroReportTableComponent implements OnChanges, OnDestroy {
   private request: Subscription;
   private exportRequest: Subscription;
 
-  constructor(private reportsService: ReportsService, private decimalPipe: DecimalPipe) { }
+  constructor(
+    private reportsService: ReportsService,
+    private decimalPipe: DecimalPipe,
+  ) {}
 
   ngOnChanges() {
     this.exportRequest?.unsubscribe();
@@ -51,8 +56,12 @@ export class BancroReportTableComponent implements OnChanges, OnDestroy {
     this.toBeExportedToRepo = !!this.dataObject.formData.exportS3;
     const request = this.toBeExportedToRepo
       ? this.reportsService.getRunReportData(this.dataObject.report.name, this.dataObject.formData)
-      : this.reportsService.getPagedReportData(this.dataObject.report.name, this.dataObject.formData,
-          this.pageIndex * this.pageSize, this.pageSize);
+      : this.reportsService.getPagedReportData(
+          this.dataObject.report.name,
+          this.dataObject.formData,
+          this.pageIndex * this.pageSize,
+          this.pageSize,
+        );
     this.request = request.pipe(timeout(15000)).subscribe({
       next: (res: any) => {
         if (!this.toBeExportedToRepo) {
@@ -60,7 +69,9 @@ export class BancroReportTableComponent implements OnChanges, OnDestroy {
           this.totalRows = res.totalFilteredRecords;
           this.notExistsReportData = this.totalRows === 0;
           this.columnTypes = res.columnHeaders.map((header: any) => header.columnDisplayType);
-          this.displayedColumns = res.columnHeaders.map((header: any) => displayReportColumn(header.columnName, this.dataObject.report.name));
+          this.displayedColumns = res.columnHeaders.map((header: any) =>
+            displayReportColumn(header.columnName, this.dataObject.report.name),
+          );
         }
         this.hideOutput = false;
       },
@@ -68,10 +79,11 @@ export class BancroReportTableComponent implements OnChanges, OnDestroy {
         this.hideOutput = false;
         this.dataSource = [];
         this.totalRows = 0;
-        this.errorMessage = error?.name === 'TimeoutError'
-          ? 'The report took too long. Narrow the filters and try again.'
-          : 'Unable to load the report. Check the parameters and try again.';
-      }
+        this.errorMessage =
+          error?.name === 'TimeoutError'
+            ? 'The report took too long. Narrow the filters and try again.'
+            : 'Unable to load the report. Check the parameters and try again.';
+      },
     });
   }
 
@@ -82,10 +94,13 @@ export class BancroReportTableComponent implements OnChanges, OnDestroy {
   }
 
   exportFile(format: 'csv' | 'pdf') {
-    if (this.exporting) { return; }
+    if (this.exporting) {
+      return;
+    }
     this.exporting = true;
     this.exportError = '';
-    this.exportRequest = this.reportsService.exportReport(this.dataObject.report.name, this.dataObject.formData, format)
+    this.exportRequest = this.reportsService
+      .exportReport(this.dataObject.report.name, this.dataObject.formData, format)
       .pipe(timeout(120000))
       .subscribe({
         next: (blob: Blob) => {
@@ -101,16 +116,21 @@ export class BancroReportTableComponent implements OnChanges, OnDestroy {
         },
         error: (error) => {
           this.exporting = false;
-          this.exportError = error?.name === 'TimeoutError'
-            ? 'The export took too long. Your report is still available. Narrow the filters or try CSV.'
-            : `Unable to export ${format.toUpperCase()}. Your report is still available; try again or choose another format.`;
-        }
+          this.exportError =
+            error?.name === 'TimeoutError'
+              ? 'The export took too long. Your report is still available. Narrow the filters or try CSV.'
+              : `Unable to export ${format.toUpperCase()}. Your report is still available; try again or choose another format.`;
+        },
       });
   }
 
   displayValue(value: any, index: number): string {
-    if (value === null || value === undefined || value === '') { return '\u2014'; }
-    if (this.isDecimal(index)) { return this.toDecimal(value); }
+    if (value === null || value === undefined || value === '') {
+      return '\u2014';
+    }
+    if (this.isDecimal(index)) {
+      return this.toDecimal(value);
+    }
     if (this.columnTypes[index] === 'DATE' && Array.isArray(value) && value.length === 3) {
       return `${value[0]}-${String(value[1]).padStart(2, '0')}-${String(value[2]).padStart(2, '0')}`;
     }

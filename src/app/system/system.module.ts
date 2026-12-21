@@ -84,7 +84,7 @@ import { CustomParametersTableComponent } from './manage-jobs/scheduler-jobs/cus
     NgxGraphModule,
     BrowserAnimationsModule,
     DragDropModule,
-    DirectivesModule
+    DirectivesModule,
   ],
   declarations: [
     DocumentTypesComponent,
@@ -149,7 +149,7 @@ import { CustomParametersTableComponent } from './manage-jobs/scheduler-jobs/cus
     CobWorkflowComponent,
     LoanLockedComponent,
     CustomParametersPopoverComponent,
-    CustomParametersTableComponent
+    CustomParametersTableComponent,
   ],
 })
-export class SystemModule { }
+export class SystemModule {}

@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ViewOfficeComponent } from './view-office.component';
 
@@ -8,9 +8,8 @@ describe('ViewOfficeComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ViewOfficeComponent ]
-    })
-    .compileComponents();
+      declarations: [ViewOfficeComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

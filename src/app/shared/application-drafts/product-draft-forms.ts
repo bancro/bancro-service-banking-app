@@ -11,7 +11,7 @@ function rowForm(step: any, name: string, value: any): FormGroup {
     numberOfRepaymentVariationsForBorrowerCycle: 'getFormfields',
     interestRateVariationsForBorrowerCycle: 'getFormfields',
     marketPricePeriods: 'getFormfields',
-    chartSlabs: 'getSlabFormfields'
+    chartSlabs: 'getSlabFormfields',
   };
   if (name === 'charts') {
     return step.createChartForm();
@@ -19,7 +19,7 @@ function rowForm(step: any, name: string, value: any): FormGroup {
   if (name === 'incentives') {
     const incentiveControls: any = {};
     ['amount', 'attributeName', 'attributeValue', 'conditionType', 'entityType', 'incentiveType'].forEach(
-      key => (incentiveControls[key] = new FormControl(value[key] ?? null, Validators.required))
+      (key) => (incentiveControls[key] = new FormControl(value[key] ?? null, Validators.required)),
     );
     return new FormGroup(incentiveControls);
   }
@@ -35,7 +35,7 @@ function rowForm(step: any, name: string, value: any): FormGroup {
       validators.push((c: AbstractControl) =>
         !c.value || field.options.data.some((o: any) => String(o[field.options.value]) === String(c.value))
           ? null
-          : { unavailableOption: true }
+          : { unavailableOption: true },
       );
     }
     controls[field.controlName] = new FormControl(value[field.controlName] ?? null, validators);
@@ -60,16 +60,16 @@ function restoreTree(form: AbstractControl, values: any, step: any, name: string
   } else if (form instanceof FormGroup) {
     // Scalars trigger existing conditional-control rules before arrays are reconstructed.
     Object.keys(values || {})
-      .filter(key => !(form.get(key) instanceof FormArray))
-      .forEach(key => {
+      .filter((key) => !(form.get(key) instanceof FormArray))
+      .forEach((key) => {
         const control = form.get(key);
         if (control?.enabled) {
           restoreTree(control, values[key], step, key);
         }
       });
     Object.keys(values || {})
-      .filter(key => form.get(key) instanceof FormArray)
-      .forEach(key => restoreTree(form.get(key), values[key], step, key));
+      .filter((key) => form.get(key) instanceof FormArray)
+      .forEach((key) => restoreTree(form.get(key), values[key], step, key));
   } else if (form.enabled) {
     form.setValue(values);
   }
@@ -78,11 +78,11 @@ function restoreTree(form: AbstractControl, values: any, step: any, name: string
 }
 
 export function captureProductDraft(steps: any[], host: any, stepIndex: number): { step: number; state: any } {
-  const sections = steps.map(step => {
+  const sections = steps.map((step) => {
     const forms: any = {};
     Object.keys(step)
-      .filter(key => step[key] instanceof FormGroup)
-      .forEach(key => (forms[key] = step[key].getRawValue()));
+      .filter((key) => step[key] instanceof FormGroup)
+      .forEach((key) => (forms[key] = step[key].getRawValue()));
     return { forms, charges: step.chargesDataSource || [] };
   });
   return {
@@ -92,13 +92,13 @@ export function captureProductDraft(steps: any[], host: any, stepIndex: number):
       terms: {
         paymentAllocation: host.paymentAllocation || [],
         advancedPaymentAllocations: host.advancedPaymentAllocations || [],
-        isAdvancedPaymentStrategy: !!host.isAdvancedPaymentStrategy
+        isAdvancedPaymentStrategy: !!host.isAdvancedPaymentStrategy,
       },
       charges: [],
       collateral: [],
       disbursements: [],
-      datatables: {}
-    }
+      datatables: {},
+    },
   };
 }
 export function restoreProductDraft(steps: any[], host: any, state: any) {
@@ -111,7 +111,7 @@ export function restoreProductDraft(steps: any[], host: any, state: any) {
     if (!saved?.forms || !Array.isArray(saved.charges)) {
       throw new DraftRestoreError('The saved product section is incomplete.');
     }
-    Object.keys(saved.forms).forEach(key => {
+    Object.keys(saved.forms).forEach((key) => {
       if (!(step[key] instanceof FormGroup)) {
         throw new DraftRestoreError(`Product section ${key} is no longer available.`);
       }
@@ -119,7 +119,7 @@ export function restoreProductDraft(steps: any[], host: any, state: any) {
   });
   steps.forEach((step, index) => {
     const saved = state.details.sections[index];
-    Object.keys(saved.forms).forEach(key => {
+    Object.keys(saved.forms).forEach((key) => {
       if (!(step[key] instanceof FormGroup)) {
         throw new DraftRestoreError(`Product section ${key} is no longer available.`);
       }

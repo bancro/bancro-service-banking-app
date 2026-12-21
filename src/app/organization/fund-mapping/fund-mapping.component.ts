@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subject } from 'rxjs';
 import { finalize, takeUntil, timeout } from 'rxjs/operators';
@@ -15,6 +15,8 @@ interface Comparison {
   selector: 'mifosx-fund-mapping',
   templateUrl: './fund-mapping.component.html',
   styleUrls: ['./fund-mapping.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FundMappingComponent implements OnInit, OnDestroy {
   products: any[] = [];

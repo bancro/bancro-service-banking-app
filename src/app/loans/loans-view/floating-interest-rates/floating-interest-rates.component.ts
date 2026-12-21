@@ -1,13 +1,14 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mifosx-floating-interest-rates',
   templateUrl: './floating-interest-rates.component.html',
-  styleUrls: ['./floating-interest-rates.component.scss']
+  styleUrls: ['./floating-interest-rates.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FloatingInterestRatesComponent implements OnInit {
-
   /** Loan Details */
   loanDetails: any;
   /** Interest Rate Data */
@@ -20,7 +21,7 @@ export class FloatingInterestRatesComponent implements OnInit {
    * @param {ActivatedRoute} route Activated Route.
    */
   constructor(private route: ActivatedRoute) {
-    this.route.parent.data.subscribe(( data: { loanDetailsData: any }) => {
+    this.route.parent.data.subscribe((data: { loanDetailsData: any }) => {
       this.loanDetails = data.loanDetailsData;
     });
   }
@@ -28,5 +29,4 @@ export class FloatingInterestRatesComponent implements OnInit {
   ngOnInit() {
     this.interestRateData = this.loanDetails.interestRatesPeriods;
   }
-
 }

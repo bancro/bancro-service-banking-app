@@ -1,130 +1,148 @@
 <div [formGroup]="form" fxFlexFill>
-  <div
-    *ngIf="
-      formfield.controlType === 'input' || formfield.controlType === 'select' || formfield.controlType === 'textarea'
-    "
-    fxFlexFill
-  >
-    <mifosx-account-select
-      *ngIf="isAccountSelect"
-      [label]="formfield.label"
-      [formControlName]="formfield.controlName"
-      [required]="formfield.required"
-    >
-      <mifosx-account-option
-        *ngFor="let option of formfield.options.data"
-        [value]="option[formfield.options.value]"
-        [code]="option.glCode || option.accountNo || option.accountNumber"
+  @if (
+    formfield.controlType === 'input' || formfield.controlType === 'select' || formfield.controlType === 'textarea'
+    ) {
+    <div
+      fxFlexFill
       >
-        {{ option.glCode || option.accountNo || option.accountNumber }} · {{ option[formfield.options.label] }}
-      </mifosx-account-option>
-    </mifosx-account-select>
-    <mat-form-field *ngIf="!isAccountSelect" appearance="outline" fxFlexFill>
-      <mat-label>{{ formfield.label }}</mat-label>
+      @if (isAccountSelect) {
+        <mifosx-account-select
+          [label]="formfield.label"
+          [formControlName]="formfield.controlName"
+          [required]="formfield.required"
+          >
+          @for (option of formfield.options.data; track option) {
+            <mifosx-account-option
+              [value]="option[formfield.options.value]"
+              [code]="option.glCode || option.accountNo || option.accountNumber"
+              >
+              {{ option.glCode || option.accountNo || option.accountNumber }} · {{ option[formfield.options.label] }}
+            </mifosx-account-option>
+          }
+        </mifosx-account-select>
+      }
+      @if (!isAccountSelect) {
+        <mat-form-field appearance="outline" fxFlexFill>
+          <mat-label>{{ formfield.label }}</mat-label>
+          @if (formfield.controlType === 'input' && !isAmountInput) {
+            <input
+              [type]="formfield.type"
+              matInput
+              [formControlName]="formfield.controlName"
+              [required]="formfield.required"
+              [attr.maxlength]="formfield.maxLength || null"
+              [attr.inputmode]="formfield.inputMode || null"
+              [attr.step]="formfield.step || null"
+              />
+          }
+          @if (isAmountInput) {
+            <input mifosxAmount type="text" matInput
+              [formControlName]="formfield.controlName" [required]="formfield.required"
+              [attr.maxlength]="formfield.maxLength || null" />
+          }
+          @if (formfield.controlType === 'textarea') {
+            <textarea
+              matInput
+              rows="4"
+              [formControlName]="formfield.controlName"
+              [required]="formfield.required"
+              [attr.maxlength]="formfield.maxLength || null"
+            ></textarea>
+          }
+          @if (formfield.hint) {
+            <mat-hint>{{ formfield.hint }}</mat-hint>
+          }
+          @if (formfield.controlType === 'select') {
+            <mat-select
+              [formControlName]="formfield.controlName"
+              [required]="formfield.required"
+              >
+              @for (option of formfield.options.data; track option) {
+                <mat-option [value]="option[formfield.options.value]">
+                  {{ option[formfield.options.label] }}
+                </mat-option>
+              }
+            </mat-select>
+          }
+          @if (form.controls[formfield.controlName].hasError('required')) {<mat-error>
+              {{ formfield.label }} is <strong>required</strong>
+            </mat-error>}
+          @if (form.controls[formfield.controlName].hasError('max')) {<mat-error>{{ formfield.label }} must not exceed {{ formfield.max | number }}.</mat-error>}
+          @if (form.controls[formfield.controlName].hasError('server')) {<mat-error>{{
+              form.controls[formfield.controlName].getError('server')
+            }}</mat-error>}
+          @if (form.controls[formfield.controlName].hasError('positive')) {<mat-error
+              >{{ formfield.label }} must be greater than zero.</mat-error
+              >
+            }
+            @if (form.controls[formfield.controlName].hasError('pattern')) {<mat-error
+                >Enter a valid {{ formfield.numericType === 'integer' ? 'whole number' : 'decimal number' }}.</mat-error
+                >
+              }
+              @if (form.controls[formfield.controlName].hasError('maxlength')) {<mat-error
+                  >Use at most {{ formfield.maxLength }} characters.</mat-error
+                  >
+                }
+              </mat-form-field>
+            }
+          </div>
+        }
 
-      <input
-        *ngIf="formfield.controlType === 'input' && !isAmountInput"
-        [type]="formfield.type"
-        matInput
-        [formControlName]="formfield.controlName"
-        [required]="formfield.required"
-        [attr.maxlength]="formfield.maxLength || null"
-        [attr.inputmode]="formfield.inputMode || null"
-        [attr.step]="formfield.step || null"
-      />
+        @if (formfield.controlType === 'datepicker') {
+          <mat-form-field
+            appearance="outline"
+            fxFlexFill
+            (click)="datePicker.open()"
+            >
+            <mat-label>{{ formfield.label }}</mat-label>
+            <input
+              matInput
+              [matDatepicker]="datePicker"
+              [min]="formfield.minDate"
+              [max]="formfield.maxDate"
+              [formControlName]="formfield.controlName"
+              [required]="formfield.required"
+              />
+              <mat-datepicker-toggle matSuffix [for]="datePicker"></mat-datepicker-toggle>
+              <mat-datepicker #datePicker></mat-datepicker>
+              @if (form.controls[formfield.controlName].hasError('required')) {<mat-error>
+                  {{ formfield.label }} is <strong>required</strong>
+                </mat-error>}
+            </mat-form-field>
+          }
 
-      <input *ngIf="isAmountInput" mifosxAmount type="text" matInput
-        [formControlName]="formfield.controlName" [required]="formfield.required"
-        [attr.maxlength]="formfield.maxLength || null" />
+          @if (formfield.controlType === 'datetimepicker') {
+            <mat-form-field
+              appearance="outline"
+              fxFlexFill
+              >
+              <mat-label>{{ formfield.label }}</mat-label>
+              <input
+                matInput
+                type="datetime-local"
+                step="1"
+                mifosxNativeDate
+                [nativeIncludeTime]="true"
+                [nativeMin]="formfield.minDate"
+                [nativeMax]="formfield.maxDate"
+                [formControlName]="formfield.controlName"
+                [required]="formfield.required"
+                />
+                @if (form.controls[formfield.controlName].hasError('required')) {<mat-error>
+                    {{ formfield.label }} is <strong>required</strong>
+                  </mat-error>}
+                @if (form.controls[formfield.controlName].hasError('nativeDate') || form.controls[formfield.controlName].hasError('nativeDateMin') || form.controls[formfield.controlName].hasError('nativeDateMax')) {<mat-error>Choose a valid date and time within the permitted range.</mat-error>}
+              </mat-form-field>
+            }
 
-      <textarea
-        *ngIf="formfield.controlType === 'textarea'"
-        matInput
-        rows="4"
-        [formControlName]="formfield.controlName"
-        [required]="formfield.required"
-        [attr.maxlength]="formfield.maxLength || null"
-      ></textarea>
-      <mat-hint *ngIf="formfield.hint">{{ formfield.hint }}</mat-hint>
-      <mat-select
-        *ngIf="formfield.controlType === 'select'"
-        [formControlName]="formfield.controlName"
-        [required]="formfield.required"
-      >
-        <mat-option *ngFor="let option of formfield.options.data" [value]="option[formfield.options.value]">
-          {{ option[formfield.options.label] }}
-        </mat-option>
-      </mat-select>
-
-      <mat-error *ngIf="form.controls[formfield.controlName].hasError('required')">
-        {{ formfield.label }} is <strong>required</strong>
-      </mat-error>
-      <mat-error *ngIf="form.controls[formfield.controlName].hasError('server')">{{
-        form.controls[formfield.controlName].getError('server')
-      }}</mat-error>
-      <mat-error *ngIf="form.controls[formfield.controlName].hasError('positive')"
-        >{{ formfield.label }} must be greater than zero.</mat-error
-      >
-      <mat-error *ngIf="form.controls[formfield.controlName].hasError('pattern')"
-        >Enter a valid {{ formfield.numericType === 'integer' ? 'whole number' : 'decimal number' }}.</mat-error
-      >
-      <mat-error *ngIf="form.controls[formfield.controlName].hasError('maxlength')"
-        >Use at most {{ formfield.maxLength }} characters.</mat-error
-      >
-    </mat-form-field>
-  </div>
-
-  <mat-form-field
-    appearance="outline"
-    fxFlexFill
-    *ngIf="formfield.controlType === 'datepicker'"
-    (click)="datePicker.open()"
-  >
-    <mat-label>{{ formfield.label }}</mat-label>
-    <input
-      matInput
-      [matDatepicker]="datePicker"
-      [min]="formfield.minDate"
-      [max]="formfield.maxDate"
-      [formControlName]="formfield.controlName"
-      [required]="formfield.required"
-    />
-    <mat-datepicker-toggle matSuffix [for]="datePicker"></mat-datepicker-toggle>
-    <mat-datepicker #datePicker></mat-datepicker>
-    <mat-error *ngIf="form.controls[formfield.controlName].hasError('required')">
-      {{ formfield.label }} is <strong>required</strong>
-    </mat-error>
-  </mat-form-field>
-
-  <mat-form-field
-    appearance="outline"
-    fxFlexFill
-    *ngIf="formfield.controlType === 'datetimepicker'"
-    (click)="datetimePicker.open()"
-  >
-    <mat-label>{{ formfield.label }}</mat-label>
-    <input
-      matInput
-      [ngxMatDatetimePicker]="datetimePicker"
-      [min]="formfield.minDate"
-      [max]="formfield.maxDate"
-      [formControlName]="formfield.controlName"
-      [required]="formfield.required"
-    />
-    <mat-datepicker-toggle matSuffix [for]="datetimePicker"></mat-datepicker-toggle>
-    <ngx-mat-datetime-picker #datetimePicker [enableMeridian]="true"></ngx-mat-datetime-picker>
-    <mat-error *ngIf="form.controls[formfield.controlName].hasError('required')">
-      {{ formfield.label }} is <strong>required</strong>
-    </mat-error>
-  </mat-form-field>
-
-  <mat-checkbox
-    *ngIf="formfield.controlType === 'checkbox'"
-    labelPosition="before"
-    [checked]="formfield.value"
-    [formControlName]="formfield.controlName"
-    [required]="formfield.required"
-  >
-    {{ formfield.label }}
-  </mat-checkbox>
-</div>
+            @if (formfield.controlType === 'checkbox') {
+              <mat-checkbox
+                labelPosition="before"
+                [checked]="formfield.value"
+                [formControlName]="formfield.controlName"
+                [required]="formfield.required"
+                >
+                {{ formfield.label }}
+              </mat-checkbox>
+            }
+          </div>

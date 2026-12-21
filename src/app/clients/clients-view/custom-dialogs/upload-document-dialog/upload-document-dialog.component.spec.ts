@@ -1,5 +1,5 @@
 import { SharedModule } from 'app/shared/shared.module';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { UploadDocumentDialogComponent } from './upload-document-dialog.component';
 
@@ -12,9 +12,8 @@ describe('UploadDocumentDialogComponent', () => {
       imports: [SharedModule],
       errorOnUnknownElements: true,
       errorOnUnknownProperties: true,
-      declarations: [ UploadDocumentDialogComponent ]
-    })
-    .compileComponents();
+      declarations: [UploadDocumentDialogComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

@@ -43,7 +43,7 @@ describe('TransactionsTabComponent resolved account tab', () => {
     model.transactions = [];
     route.parent.data = of({ fixedDepositsAccountData: model });
     render();
-    expect(fixture.nativeElement.querySelectorAll('tr.mat-row').length).toBe(0);
+    expect(fixture.nativeElement.querySelectorAll('tr.mat-mdc-row').length).toBe(0);
   });
   it('separates debit transactions from deposits', () => {
     render();
@@ -74,7 +74,7 @@ describe('TransactionsTabComponent resolved account tab', () => {
       },
     ];
     render();
-    const rows = Array.from(fixture.nativeElement.querySelectorAll('tr.mat-row')) as HTMLElement[];
+    const rows = Array.from(fixture.nativeElement.querySelectorAll('tr.mat-mdc-row')) as HTMLElement[];
     expect(rows[0].textContent).toContain('Prepaid interest recovery');
     expect(rows[0].querySelector('.mat-column-debit')?.textContent).toContain('3.68');
     expect(rows[0].querySelector('.mat-column-credit')?.textContent).toContain('—');

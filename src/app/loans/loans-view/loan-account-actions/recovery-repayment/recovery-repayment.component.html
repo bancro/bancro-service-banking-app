@@ -1,6 +1,6 @@
 <div class="container  bc-transaction-action">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
     <header class="bc-action-heading"><span class="bc-action-icon"><mifosx-bancro-icon icon="coins"></mifosx-bancro-icon></span><div><p class="eyebrow">LOANS / ACCOUNT ACTIONS</p><h2>Recovery repayment</h2><p>Review the details before confirming. Required fields are marked with an asterisk.</p></div></header>
 
 
@@ -10,88 +10,86 @@
 
         <div fxLayout="column">
 
-           <mat-form-field appearance="outline"  (click)="transactionDatePicker.open()">
+          <mat-form-field appearance="outline"  (click)="transactionDatePicker.open()">
             <mat-label>Transaction Date</mat-label>
             <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="transactionDatePicker" required
               formControlName="transactionDate">
-            <mat-datepicker-toggle matSuffix [for]="transactionDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #transactionDatePicker></mat-datepicker>
-            <mat-error *ngIf="recoveryRepaymentLoanForm.controls.transactionDate.hasError('required')">
-              Transaction Date <strong>is required</strong>
-            </mat-error>
-          </mat-form-field>
+              <mat-datepicker-toggle matSuffix [for]="transactionDatePicker"></mat-datepicker-toggle>
+              <mat-datepicker #transactionDatePicker></mat-datepicker>
+              @if (recoveryRepaymentLoanForm.controls.transactionDate.hasError('required')) {<mat-error>
+                  Transaction Date <strong>is required</strong>
+                </mat-error>}
+            </mat-form-field>
 
-           <mat-form-field appearance="outline" >
-            <mat-label>Transaction Amount</mat-label>
-            <input mifosxAmount matInput required formControlName="transactionAmount">
-            <mat-error *ngIf="recoveryRepaymentLoanForm.controls.transactionAmount.hasError('required')">
-              Transaction Amount <strong>is required</strong>
-            </mat-error>
-          </mat-form-field>
+            <mat-form-field appearance="outline" >
+              <mat-label>Transaction Amount</mat-label>
+              <input mifosxAmount matInput required formControlName="transactionAmount">
+              @if (recoveryRepaymentLoanForm.controls.transactionAmount.hasError('required')) {<mat-error>
+                  Transaction Amount <strong>is required</strong>
+                </mat-error>}
+            </mat-form-field>
 
-           <mat-form-field appearance="outline" >
-            <mat-label>Payment Type</mat-label>
-            <mat-select formControlName="paymentTypeId">
-              <mat-option *ngFor="let paymentType of paymentTypes" [value]="paymentType.id">
-                {{ paymentType.name }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
+            <mat-form-field appearance="outline" >
+              <mat-label>Payment Type</mat-label>
+              <mat-select formControlName="paymentTypeId">
+                @for (paymentType of paymentTypes; track paymentType) {
+                  <mat-option [value]="paymentType.id">
+                    {{ paymentType.name }}
+                  </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
 
-          <div fxFlexFill>
-            <span fxFlex="75%" class="expandcollapsebutton m-l-10 m-t-40" (click)="addPaymentDetails()">
-              <mat-slide-toggle>
-                <div [className]="showPaymentDetails ? 'enabled' : 'disabled'">
-                  <span class="m-l-10">Show Payment Details</span>
-                </div>
-              </mat-slide-toggle>
-            </span>
+            <div fxFlexFill>
+              <span fxFlex="75%" class="expandcollapsebutton m-l-10 m-t-40" (click)="addPaymentDetails()">
+                <mat-slide-toggle>
+                  <div [className]="showPaymentDetails ? 'enabled' : 'disabled'">
+                    <span class="m-l-10">Show Payment Details</span>
+                  </div>
+                </mat-slide-toggle>
+              </span>
+            </div>
+
+            @if (showPaymentDetails) {
+              <mat-form-field appearance="outline" >
+                <mat-label> Account #</mat-label>
+                <input matInput formControlName="accountNumber">
+              </mat-form-field>
+              <mat-form-field appearance="outline" >
+                <mat-label>Cheque #</mat-label>
+                <input matInput formControlName="checkNumber">
+              </mat-form-field>
+              <mat-form-field appearance="outline" >
+                <mat-label>Routing Code</mat-label>
+                <input matInput formControlName="routingCode">
+              </mat-form-field>
+              <mat-form-field appearance="outline" >
+                <mat-label>Reciept #</mat-label>
+                <input matInput formControlName="receiptNumber">
+              </mat-form-field>
+              <mat-form-field appearance="outline" >
+                <mat-label>Bank #</mat-label>
+                <input matInput formControlName="bankNumber">
+              </mat-form-field>
+            }
+
+            <mat-form-field appearance="outline" >
+              <mat-label>Note</mat-label>
+              <textarea matInput formControlName="note" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
+            </mat-form-field>
+
           </div>
 
-          <ng-container *ngIf="showPaymentDetails">
-             <mat-form-field appearance="outline" >
-              <mat-label> Account #</mat-label>
-              <input matInput formControlName="accountNumber">
-            </mat-form-field>
+          <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
+            <button type="button" mat-flat-button [routerLink]="['../../general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
+            <button mat-flat-button color="primary" [disabled]="!recoveryRepaymentLoanForm.valid"
+              *mifosxHasPermission="'REPAYMENT_LOAN'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
+            </mat-card-actions>
 
-             <mat-form-field appearance="outline" >
-              <mat-label>Cheque #</mat-label>
-              <input matInput formControlName="checkNumber">
-            </mat-form-field>
+          </mat-card-content>
 
-             <mat-form-field appearance="outline" >
-              <mat-label>Routing Code</mat-label>
-              <input matInput formControlName="routingCode">
-            </mat-form-field>
+        </form>
 
-             <mat-form-field appearance="outline" >
-              <mat-label>Reciept #</mat-label>
-              <input matInput formControlName="receiptNumber">
-            </mat-form-field>
+      </mat-card>
 
-             <mat-form-field appearance="outline" >
-              <mat-label>Bank #</mat-label>
-              <input matInput formControlName="bankNumber">
-            </mat-form-field>
-          </ng-container>
-
-           <mat-form-field appearance="outline" >
-            <mat-label>Note</mat-label>
-            <textarea matInput formControlName="note" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
-          </mat-form-field>
-
-        </div>
-
-        <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-          <button type="button" mat-flat-button [routerLink]="['../../general']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-          <button mat-flat-button color="primary" [disabled]="!recoveryRepaymentLoanForm.valid"
-            *mifosxHasPermission="'REPAYMENT_LOAN'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
-        </mat-card-actions>
-
-      </mat-card-content>
-
-    </form>
-
-  </mat-card>
-
-</div>
+    </div>

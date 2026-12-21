@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { Subject, Subscription } from 'rxjs';
@@ -10,6 +10,8 @@ import { closureDate } from '../closing-entries/closure-date';
   selector: 'mifosx-search-journal-entry',
   templateUrl: './search-journal-entry.component.html',
   styleUrls: ['./search-journal-entry.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class SearchJournalEntryComponent implements OnInit, OnDestroy {
   form: UntypedFormGroup;

@@ -8,70 +8,79 @@
     <div class="bc-actions">
       <a class="bc-button bc-button-secondary" routerLink="/accounting/closing-entries"
         ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>All closing entries</a
-      ><a class="bc-button bc-button-primary" routerLink="edit" *ngIf="allowed('UPDATE_GLCLOSURE')"
-        ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit notes</a
-      ><button
-        class="bc-button bc-button-secondary"
-        *ngIf="allowed('DELETE_GLCLOSURE')"
-        [disabled]="pending || !!notice"
-        (click)="deleteAccountingClosure()"
-      >
-        <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Delete closing entry
-      </button>
-    </div>
-  </header>
-  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
-  <p class="closure-notice" role="status" *ngIf="notice">{{ notice }}</p>
-  <section class="bc-panel">
-    <header class="bc-panel-heading">
-      <div><h2>Closing details</h2></div>
+        >@if (allowed('UPDATE_GLCLOSURE')) {
+        <a class="bc-button bc-button-primary" routerLink="edit"
+          ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit notes</a
+          >
+          }@if (allowed('DELETE_GLCLOSURE')) {
+          <button
+            class="bc-button bc-button-secondary"
+            [disabled]="pending || !!notice"
+            (click)="deleteAccountingClosure()"
+            >
+            <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Delete closing entry
+          </button>
+        }
+      </div>
     </header>
-    <dl class="closure-details">
-      <div>
-        <dt>Office</dt>
-        <dd>{{ glAccountClosure.officeName || '—' }}</dd>
-      </div>
-      <div>
-        <dt>Closing date</dt>
-        <dd>{{ date(glAccountClosure.closingDate) || '—' }}</dd>
-      </div>
-      <div>
-        <dt>Created by</dt>
-        <dd>{{ glAccountClosure.createdByUsername || '—' }}</dd>
-      </div>
-      <div>
-        <dt>Created on</dt>
-        <dd>{{ date(glAccountClosure.createdDate) || '—' }}</dd>
-      </div>
-      <div>
-        <dt>Updated by</dt>
-        <dd>{{ glAccountClosure.lastUpdatedByUsername || '—' }}</dd>
-      </div>
-      <div>
-        <dt>Updated on</dt>
-        <dd>{{ date(glAccountClosure.lastUpdatedDate) || '—' }}</dd>
-      </div>
-      <div>
-        <dt>Comments</dt>
-        <dd>{{ glAccountClosure.comments || '—' }}</dd>
-      </div>
-    </dl>
+    @if (error) {
+      <p class="bc-alert" role="alert">{{ error }}</p>
+    }
+    @if (notice) {
+      <p class="closure-notice" role="status">{{ notice }}</p>
+    }
+    <section class="bc-panel">
+      <header class="bc-panel-heading">
+        <div><h2>Closing details</h2></div>
+      </header>
+      <dl class="closure-details">
+        <div>
+          <dt>Office</dt>
+          <dd>{{ glAccountClosure.officeName || '—' }}</dd>
+        </div>
+        <div>
+          <dt>Closing date</dt>
+          <dd>{{ date(glAccountClosure.closingDate) || '—' }}</dd>
+        </div>
+        <div>
+          <dt>Created by</dt>
+          <dd>{{ glAccountClosure.createdByUsername || '—' }}</dd>
+        </div>
+        <div>
+          <dt>Created on</dt>
+          <dd>{{ date(glAccountClosure.createdDate) || '—' }}</dd>
+        </div>
+        <div>
+          <dt>Updated by</dt>
+          <dd>{{ glAccountClosure.lastUpdatedByUsername || '—' }}</dd>
+        </div>
+        <div>
+          <dt>Updated on</dt>
+          <dd>{{ date(glAccountClosure.lastUpdatedDate) || '—' }}</dd>
+        </div>
+        <div>
+          <dt>Comments</dt>
+          <dd>{{ glAccountClosure.comments || '—' }}</dd>
+        </div>
+      </dl>
+    </section>
   </section>
-</section>
-<ng-template #confirmation
-  ><section class="closure-dialog">
+  <ng-template #confirmation
+    ><section class="closure-dialog">
     <h2 id="closure-confirm-title">Delete closing entry</h2>
     <p>
       Remove the closure for {{ glAccountClosure.officeName }} dated {{ date(glAccountClosure.closingDate) }}? This may
       allow posting into the previously closed period.
     </p>
-    <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
+    @if (error) {
+      <p class="bc-alert" role="alert">{{ error }}</p>
+    }
     <div class="bc-actions">
       <button class="bc-button bc-button-secondary" [disabled]="pending" (click)="cancel()">
         <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
-      ><button class="bc-button bc-button-primary" [disabled]="pending" (click)="confirm()">
+        ><button class="bc-button bc-button-primary" [disabled]="pending" (click)="confirm()">
         <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>{{ pending ? 'Deleting…' : 'Delete closing entry' }}
       </button>
     </div>
   </section></ng-template
->
+  >

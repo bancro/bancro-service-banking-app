@@ -1,0 +1,33 @@
+<div class="bancro-document-editor" [class.is-disabled]="disabled">
+  <div class="document-toolbar" role="toolbar" aria-label="Document formatting">
+    <select aria-label="Text style" [disabled]="disabled" (change)="heading($event)">
+      <option value="0">Paragraph</option>
+      <option value="1">Heading 1</option>
+      <option value="2">Heading 2</option>
+      <option value="3">Heading 3</option>
+    </select>
+    <button type="button" [disabled]="disabled" [attr.aria-pressed]="editor?.isActive('bold')" (click)="format('bold')"><strong>Bold</strong></button>
+    <button type="button" [disabled]="disabled" [attr.aria-pressed]="editor?.isActive('italic')" (click)="format('italic')"><em>Italic</em></button>
+    <button type="button" [disabled]="disabled" (click)="openLink()">Link</button>
+    <button type="button" [disabled]="disabled" (click)="format('bullet')">Bullets</button>
+    <button type="button" [disabled]="disabled" (click)="format('number')">Numbered list</button>
+    <button type="button" [disabled]="disabled" (click)="format('quote')">Quote</button>
+    <button type="button" [disabled]="disabled" (click)="format('table')">Table</button>
+    <button type="button" [disabled]="disabled || !editor?.can().undo()" (click)="format('undo')">Undo</button>
+    <button type="button" [disabled]="disabled || !editor?.can().redo()" (click)="format('redo')">Redo</button>
+    @if (editor?.isActive('table')) {
+      <button type="button" [disabled]="disabled" (click)="format('row')">Add row</button>
+      <button type="button" [disabled]="disabled" (click)="format('column')">Add column</button>
+      <button type="button" [disabled]="disabled" (click)="format('deleteTable')">Remove table</button>
+    }
+  </div>
+  @if (linkOpen) {
+    <div class="document-link-editor">
+      <label>Link address <input type="url" [disabled]="disabled" [value]="linkUrl" (input)="updateLink($event)" /></label>
+      <button type="button" [disabled]="disabled" (click)="applyLink()">Apply link</button>
+      <button type="button" (click)="linkOpen = false">Cancel</button>
+      @if (linkError) { <p role="alert">{{ linkError }}</p> }
+    </div>
+  }
+  <div #content class="document-content"></div>
+</div>

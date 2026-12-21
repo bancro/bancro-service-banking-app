@@ -13,52 +13,61 @@
         <p>{{ configuration.description || 'No description supplied.' }}</p>
       </div>
     </header>
-    <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
-    <p class="configuration-notice" *ngIf="!canUpdate">Your role can view this configuration but cannot change it.</p>
+    @if (error) {
+      <p class="bc-alert" role="alert">{{ error }}</p>
+    }
+    @if (!canUpdate) {
+      <p class="configuration-notice">Your role can view this configuration but cannot change it.</p>
+    }
     <fieldset class="configuration-fields" [disabled]="saving || !canUpdate">
       <label class="bc-field" for="configuration-number"
         ><span>Number value</span
         ><input
-          id="configuration-number"
-          type="number"
-          min="0"
-          max="2147483647"
-          step="1"
-          formControlName="value"
-        /><small
+        id="configuration-number"
+        type="number"
+        min="0"
+        max="2147483647"
+        step="1"
+        formControlName="value"
+        />@if (configurationForm.get('value').touched && configurationForm.get('value').invalid) {
+        <small
           class="field-error"
-          *ngIf="configurationForm.get('value').touched && configurationForm.get('value').invalid"
           >Enter a non-negative whole number between 0 and 2,147,483,647.</small
-        ></label
-      >
-      <label class="bc-field" for="configuration-date"
-        ><span>Date value</span><input id="configuration-date" type="date" formControlName="dateValue" /><small
-          class="field-error"
-          *ngIf="configurationForm.get('dateValue').touched && configurationForm.get('dateValue').invalid"
-          >Enter a valid date.</small
-        ></label
-      >
-      <label class="bc-field full-width" for="configuration-text"
-        ><span>Text value</span
-        ><textarea id="configuration-text" rows="3" maxlength="100" formControlName="stringValue"></textarea
-        ><small>Up to 100 characters.</small
-        ><small
-          class="field-error"
-          *ngIf="configurationForm.get('stringValue').touched && configurationForm.get('stringValue').invalid"
-          >Text must be 100 characters or fewer.</small
-        >
-      </label>
-    </fieldset>
-    <footer class="configuration-footer">
-      <a *ngIf="!saving" class="bc-button bc-button-secondary" [routerLink]="['../..']"
-        ><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</a
-      ><button
-        type="submit"
-        class="bc-button bc-button-primary"
-        [disabled]="saving || !canUpdate || configurationForm.pristine || configurationForm.invalid"
-      >
-        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ saving ? 'Saving…' : 'Save changes' }}
-      </button>
-    </footer>
-  </form>
-</section>
+          >
+          }</label
+          >
+          <label class="bc-field" for="configuration-date"
+            ><span>Date value</span><input id="configuration-date" type="date" formControlName="dateValue" />@if (configurationForm.get('dateValue').touched && configurationForm.get('dateValue').invalid) {
+            <small
+              class="field-error"
+              >Enter a valid date.</small
+              >
+              }</label
+              >
+              <label class="bc-field full-width" for="configuration-text"
+                ><span>Text value</span
+                ><textarea id="configuration-text" rows="3" maxlength="100" formControlName="stringValue"></textarea
+                ><small>Up to 100 characters.</small
+                >@if (configurationForm.get('stringValue').touched && configurationForm.get('stringValue').invalid) {
+                <small
+                  class="field-error"
+                  >Text must be 100 characters or fewer.</small
+                  >
+                }
+              </label>
+            </fieldset>
+            <footer class="configuration-footer">
+              @if (!saving) {
+                <a class="bc-button bc-button-secondary" [routerLink]="['../..']"
+                  ><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</a
+                  >
+                  }<button
+                  type="submit"
+                  class="bc-button bc-button-primary"
+                  [disabled]="saving || !canUpdate || configurationForm.pristine || configurationForm.invalid"
+                  >
+                  <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ saving ? 'Saving…' : 'Save changes' }}
+                </button>
+              </footer>
+            </form>
+          </section>

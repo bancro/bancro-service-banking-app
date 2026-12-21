@@ -8,6 +8,7 @@ import {
   HostListener,
   ViewChild,
   ElementRef,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { MatSidenav } from '@angular/material/sidenav';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
@@ -19,6 +20,8 @@ import { AuthenticationService } from '../../authentication/authentication.servi
   selector: 'mifosx-toolbar',
   templateUrl: './toolbar.component.html',
   styleUrls: ['./toolbar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ToolbarComponent implements OnInit, OnDestroy {
   @Input() sidenav: MatSidenav;

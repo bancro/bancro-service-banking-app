@@ -24,11 +24,7 @@ import { MemberGroupsComponent } from './member-groups/member-groups.component';
  * Navigation components should be declared here.
  */
 @NgModule({
-  imports: [
-    SharedModule,
-    PipesModule,
-    NavigationRoutingModule
-  ],
+  imports: [SharedModule, PipesModule, NavigationRoutingModule],
   declarations: [
     NavigationComponent,
     OfficeNavigationComponent,
@@ -39,7 +35,7 @@ import { MemberGroupsComponent } from './member-groups/member-groups.component';
     LoanAccountTableComponent,
     ShareAccountTableComponent,
     SavingsAccountTableComponent,
-    MemberGroupsComponent
-  ]
+    MemberGroupsComponent,
+  ],
 })
-export class NavigationModule { }
+export class NavigationModule {}

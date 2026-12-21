@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { AddressTabComponent } from './address-tab.component';
 
@@ -8,9 +8,8 @@ describe('AddressTabComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ AddressTabComponent ]
-    })
-    .compileComponents();
+      declarations: [AddressTabComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

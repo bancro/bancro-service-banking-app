@@ -1,5 +1,5 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Observable, throwError } from 'rxjs';
@@ -13,6 +13,8 @@ import { OperationsService } from './operations.service';
   selector: 'mifosx-bancro-operations',
   templateUrl: './operations.component.html',
   styleUrls: ['./operations.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class OperationsComponent implements OnInit, OnDestroy {
   private operationDialog: MatDialogRef<FormDialogComponent>;

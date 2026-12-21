@@ -1,12 +1,14 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'mifosx-groups-svg',
   templateUrl: './groups.component.svg',
-  styleUrls: ['./groups.component.css']
+  styleUrls: ['./groups.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class GroupsSvgComponent {
-   fillColor = '#454745';
+  fillColor = '#454745';
 
   changeColor() {
     const r = Math.floor(Math.random() * 256);

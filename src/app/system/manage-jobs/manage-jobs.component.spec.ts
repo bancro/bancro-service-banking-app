@@ -13,9 +13,8 @@ describe('ManageJobsComponent', () => {
       imports: [SharedModule],
       errorOnUnknownElements: true,
       errorOnUnknownProperties: true,
-      declarations: [ManageJobsComponent, ManageSchedulerJobsComponent]
-    })
-    .compileComponents();
+      declarations: [ManageJobsComponent, ManageSchedulerJobsComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {

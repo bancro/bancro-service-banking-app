@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FamilyMembersTabComponent } from './family-members-tab.component';
 
@@ -8,9 +8,8 @@ describe('FamilyMembersTabComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ FamilyMembersTabComponent ]
-    })
-    .compileComponents();
+      declarations: [FamilyMembersTabComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

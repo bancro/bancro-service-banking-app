@@ -1,4 +1,6 @@
-<mat-card class="container">
+<mat-card appearance="outlined" class="container">
   <header><p>BANCRO REPORTS</p><h1>Savings transaction receipt</h1><button type="button" mat-stroked-button [routerLink]="['../../']"><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back to transaction</button></header>
-  <mifosx-bancro-report-table *ngIf="transactionRecieptData" [dataObject]="transactionRecieptData"></mifosx-bancro-report-table>
+  @if (transactionRecieptData) {
+    <mifosx-bancro-report-table [dataObject]="transactionRecieptData"></mifosx-bancro-report-table>
+  }
 </mat-card>

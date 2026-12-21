@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -22,10 +22,11 @@ import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'mifosx-loans-account-charges-step',
   templateUrl: './loans-account-charges-step.component.html',
-  styleUrls: ['./loans-account-charges-step.component.scss']
+  styleUrls: ['./loans-account-charges-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
-
   // @Input loansAccountProductTemplate: LoansAccountProductTemplate
   @Input() loansAccountProductTemplate: any;
   // @Imput loansAccountTemplate: LoansAccountTemplate
@@ -59,16 +60,19 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
    * @param {Dates} dateUtils Date Utils
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(public dialog: MatDialog,
+  constructor(
+    public dialog: MatDialog,
     private dateUtils: Dates,
     private route: ActivatedRoute,
-    private settingsService: SettingsService) {
+    private settingsService: SettingsService,
+  ) {
     this.loanId = this.route.snapshot.params['loanId'];
   }
 
   ngOnInit() {
     if (this.loansAccountTemplate && this.loansAccountTemplate.charges) {
-      this.chargesDataSource = this.loansAccountTemplate.charges.map((charge: any) => ({ ...charge, id: charge.chargeId })) || [];
+      this.chargesDataSource =
+        this.loansAccountTemplate.charges.map((charge: any) => ({ ...charge, id: charge.chargeId })) || [];
     }
   }
 
@@ -76,14 +80,17 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
    * Executes on change of input values
    */
   ngOnChanges(changes?: SimpleChanges) {
-    if (changes && !changes.loansAccountProductTemplate && !changes.loansAccountTemplate) { return; }
+    if (changes && !changes.loansAccountProductTemplate && !changes.loansAccountTemplate) {
+      return;
+    }
     if (this.loansAccountProductTemplate) {
       this.chargeData = this.loansAccountProductTemplate.chargeOptions;
       if (this.loansAccountProductTemplate.overdueCharges) {
         this.overDueChargesDataSource = this.loansAccountProductTemplate.overdueCharges;
       }
       if (this.loansAccountProductTemplate.charges) {
-        this.chargesDataSource = this.loansAccountProductTemplate.charges.map((charge: any) => ({ ...charge, id: charge.chargeId })) || [];
+        this.chargesDataSource =
+          this.loansAccountProductTemplate.charges.map((charge: any) => ({ ...charge, id: charge.chargeId })) || [];
       }
     }
   }
@@ -108,13 +115,13 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
         label: 'Amount',
         value: charge.amount,
         type: 'number',
-        required: false
+        required: false,
       }),
     ];
     const data = {
       title: 'Edit Charge Amount',
       layout: { addButtonText: 'Confirm' },
-      formfields: formfields
+      formfields: formfields,
     };
     const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
@@ -138,13 +145,13 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
         label: 'Date',
         value: charge.dueDate || charge.feeOnMonthDay || '',
         type: 'datetime-local',
-        required: false
+        required: false,
       }),
     ];
     const data = {
       title: 'Edit Charge Date',
       layout: { addButtonText: 'Confirm' },
-      formfields: formfields
+      formfields: formfields,
     };
     const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
@@ -179,13 +186,13 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
         label: 'Fee Interval',
         value: charge.feeInterval,
         type: 'text',
-        required: false
+        required: false,
       }),
     ];
     const data = {
       title: 'Edit Charge Fee Interval',
       layout: { addButtonText: 'Confirm' },
-      formfields: formfields
+      formfields: formfields,
     };
     const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
@@ -204,7 +211,7 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
    */
   deleteCharge(charge: any) {
     const deleteChargeDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `charge ${charge.name}` }
+      data: { deleteContext: `charge ${charge.name}` },
     });
     deleteChargeDialogRef.afterClosed().subscribe((response: any) => {
       if (response.delete) {
@@ -215,7 +222,6 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
     });
   }
 
-
   /**
    * Returns Loans Account Charges and Collateral Form
    */
@@ -224,5 +230,4 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
       charges: this.chargesDataSource,
     };
   }
-
 }

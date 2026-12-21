@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { columnTypeData } from '../column-type-data';
 import { DataTableField, validField } from '../data-table-fields';
@@ -6,6 +6,8 @@ import { DataTableField, validField } from '../data-table-fields';
   selector: 'mifosx-column-dialog',
   templateUrl: './column-dialog.component.html',
   styleUrls: ['./column-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ColumnDialogComponent {
   columnTypeData = columnTypeData;

@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { IndividualCollectionSheetComponent } from './individual-collection-sheet.component';
 
@@ -8,9 +8,8 @@ describe('IndividualCollectionSheetComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ IndividualCollectionSheetComponent ]
-    })
-    .compileComponents();
+      declarations: [IndividualCollectionSheetComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

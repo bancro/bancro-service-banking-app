@@ -1,5 +1,5 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Observable, Subject } from 'rxjs';
 import { finalize, takeUntil, timeout } from 'rxjs/operators';
@@ -11,6 +11,8 @@ import { JointSignatorySession } from './joint-signatory-session.service';
   templateUrl: './joint-signatory.component.html',
   styleUrls: ['./joint-signatory.component.scss'],
   providers: [JointSignatorySession, { provide: AuthenticationService, useExisting: JointSignatorySession }],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class JointSignatoryComponent implements OnInit, OnDestroy {
   stage: 'login' | 'mfa' | 'review' = 'login';

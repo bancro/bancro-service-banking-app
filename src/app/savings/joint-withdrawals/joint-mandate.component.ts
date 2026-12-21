@@ -1,5 +1,15 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  TemplateRef,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Subject, of, timer } from 'rxjs';
@@ -11,6 +21,8 @@ import { AccountPartyClient, ClientsService } from 'app/clients/clients.service'
   selector: 'mifosx-joint-mandate',
   templateUrl: './joint-mandate.component.html',
   styleUrls: ['./joint-mandate.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class JointMandateComponent implements OnInit, OnDestroy {
   @Input() accountId: number;

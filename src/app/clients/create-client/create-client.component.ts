@@ -1,7 +1,16 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
 import { appliesToClientLegalForm } from 'app/core/utils/datatables';
 /** Angular Imports */
-import { ChangeDetectorRef, Component, OnInit, OnDestroy, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  OnDestroy,
+  QueryList,
+  ViewChild,
+  ViewChildren,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { MatStepper } from '@angular/material/stepper';
 import { forkJoin, Subject } from 'rxjs';
@@ -27,6 +36,8 @@ import { SettingsService } from 'app/settings/settings.service';
   selector: 'mifosx-create-client',
   templateUrl: './create-client.component.html',
   styleUrls: ['./create-client.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreateClientComponent implements OnInit, OnDestroy {
   @ViewChild('clientStepper') stepper: MatStepper;
@@ -395,7 +406,8 @@ export class CreateClientComponent implements OnInit, OnDestroy {
         next: (response: any) => this.handleSubmission(response),
         error: (failure: any) => {
           this.submissionLocked = !failure?.status || failure.status >= 500 || [408, 409].includes(failure.status);
-          this.submissionError = formErrorMessage(failure, 'Customers / Create customer') + ' Your entries are retained.';
+          this.submissionError =
+            formErrorMessage(failure, 'Customers / Create customer') + ' Your entries are retained.';
         },
       });
   }

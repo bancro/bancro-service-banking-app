@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ManageTaxComponentsComponent } from './manage-tax-components.component';
 
@@ -8,9 +8,8 @@ describe('FixedDepositProductsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ManageTaxComponentsComponent ]
-    })
-    .compileComponents();
+      declarations: [ManageTaxComponentsComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

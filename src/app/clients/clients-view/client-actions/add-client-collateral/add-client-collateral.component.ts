@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -13,10 +13,11 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-add-client-collateral',
   templateUrl: './add-client-collateral.component.html',
-  styleUrls: ['./add-client-collateral.component.scss']
+  styleUrls: ['./add-client-collateral.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class AddClientCollateralComponent implements OnInit {
-
   /** Client Collateral Form */
   clientCollateralForm: UntypedFormGroup;
   /** Client Collateral Options */
@@ -40,12 +41,12 @@ export class AddClientCollateralComponent implements OnInit {
     private productsService: ProductsService,
     private clientsService: ClientsService,
     private settingsService: SettingsService,
-    ) {
-      this.route.data.subscribe((data: { clientActionData: any }) => {
-        this.clientCollateralOptions = data.clientActionData;
-      });
-      this.clientId = this.route.parent.snapshot.params['clientId'];
-    }
+  ) {
+    this.route.data.subscribe((data: { clientActionData: any }) => {
+      this.clientCollateralOptions = data.clientActionData;
+    });
+    this.clientId = this.route.parent.snapshot.params['clientId'];
+  }
 
   ngOnInit(): void {
     this.createClientCollateralForm();
@@ -56,22 +57,22 @@ export class AddClientCollateralComponent implements OnInit {
    * Subscribe to Form controls value changes
    */
   buildDependencies() {
-    this.clientCollateralForm.controls.collateralId.valueChanges.subscribe(collateralId => {
+    this.clientCollateralForm.controls.collateralId.valueChanges.subscribe((collateralId) => {
       this.productsService.getCollateral(collateralId).subscribe((data: any) => {
         this.collateralDetails = data;
         this.clientCollateralForm.patchValue({
-          'name': data.name,
-          'quality': data.quality,
-          'unitType': data.unitType,
-          'basePrice': this.collateralDetails.basePrice,
-          'pctToBase': this.collateralDetails.pctToBase,
+          name: data.name,
+          quality: data.quality,
+          unitType: data.unitType,
+          basePrice: this.collateralDetails.basePrice,
+          pctToBase: this.collateralDetails.pctToBase,
         });
       });
     });
     this.clientCollateralForm.controls.quantity.valueChanges.subscribe((quantity: any) => {
       this.clientCollateralForm.patchValue({
-        'totalValue': this.collateralDetails.basePrice * quantity,
-        'totalCollateralValue': this.collateralDetails.basePrice * this.collateralDetails.pctToBase * quantity / 100
+        totalValue: this.collateralDetails.basePrice * quantity,
+        totalCollateralValue: (this.collateralDetails.basePrice * this.collateralDetails.pctToBase * quantity) / 100,
       });
     });
   }
@@ -81,15 +82,15 @@ export class AddClientCollateralComponent implements OnInit {
    */
   createClientCollateralForm() {
     this.clientCollateralForm = this.formBuilder.group({
-      'collateralId': [ '', Validators.required ],
-      'quantity': [ '', Validators.required ],
-      'name': [{ value: '', disabled: true }],
-      'quality': [{value: '', disabled: true}],
-      'unitType': [{value: '', disabled: true}],
-      'basePrice': [{value: '', disabled: true}],
-      'pctToBase': [{value: '', disabled: true}],
-      'totalValue': [{value: '', disabled: true}],
-      'totalCollateralValue': [{value: '', disabled: true}],
+      collateralId: ['', Validators.required],
+      quantity: ['', Validators.required],
+      name: [{ value: '', disabled: true }],
+      quality: [{ value: '', disabled: true }],
+      unitType: [{ value: '', disabled: true }],
+      basePrice: [{ value: '', disabled: true }],
+      pctToBase: [{ value: '', disabled: true }],
+      totalValue: [{ value: '', disabled: true }],
+      totalCollateralValue: [{ value: '', disabled: true }],
     });
   }
 
@@ -103,11 +104,10 @@ export class AddClientCollateralComponent implements OnInit {
     const clientCollateral = {
       collateralId,
       quantity,
-      locale
+      locale,
     };
     this.clientsService.createClientCollateral(this.clientId, clientCollateral).subscribe(() => {
-      this.router.navigate(['../../'], {relativeTo: this.route});
+      this.router.navigate(['../../'], { relativeTo: this.route });
     });
   }
-
 }

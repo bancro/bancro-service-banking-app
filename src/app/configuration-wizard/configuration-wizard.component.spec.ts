@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ConfigurationWizardComponent } from './configuration-wizard.component';
 
@@ -8,9 +8,8 @@ describe('ConfigurationWizardComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ConfigurationWizardComponent ]
-    })
-    .compileComponents();
+      declarations: [ConfigurationWizardComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

@@ -6,22 +6,24 @@
   </summary>
   <p>
     <span>Future instalments</span
-    ><strong>{{ futureInstallmentRuleValue(paymentAllocation.futureInstallmentAllocationRule) }}</strong>
-  </p>
-  <div class="allocation-table">
-    <table aria-label="Payment allocation order">
-      <thead>
-        <tr>
-          <th>Order</th>
-          <th>Payment allocation rule</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let rule of paymentAllocation.paymentAllocationOrder">
-          <td>{{ rule.order }}</td>
-          <td>{{ allocationRuleValue(rule.paymentAllocationRule) }}</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</details>
+      ><strong>{{ futureInstallmentRuleValue(paymentAllocation.futureInstallmentAllocationRule) }}</strong>
+    </p>
+    <div class="allocation-table">
+      <table aria-label="Payment allocation order">
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Payment allocation rule</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (rule of paymentAllocation.paymentAllocationOrder; track rule) {
+            <tr>
+              <td>{{ rule.order }}</td>
+              <td>{{ allocationRuleValue(rule.paymentAllocationRule) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>

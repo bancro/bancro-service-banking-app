@@ -36,15 +36,15 @@ const routes: Routes = [
         data: { title: extract('Create Fixed Deposit Account'), breadcrumb: 'Create Fixed Deposit Account' },
         component: CreateFixedDepositAccountComponent,
         resolve: {
-          fixedDepositsAccountTemplate: FixedDepositsAccountTemplateResolver
-        }
+          fixedDepositsAccountTemplate: FixedDepositsAccountTemplateResolver,
+        },
       },
       {
         path: ':fixedDepositAccountId',
         data: {
           title: extract('Fixed Deposit Account View'),
           routeParamBreadcrumb: 'fixedDepositAccountId',
-          recreateOnParamChange: true
+          recreateOnParamChange: true,
         },
         resolve: {
           fixedDepositsAccountData: FixedDepositsAccountViewResolver,
@@ -55,28 +55,44 @@ const routes: Routes = [
             component: FixedDepositAccountViewComponent,
             resolve: {
               fixedDepositsAccountData: FixedDepositsAccountViewResolver,
-              savingsDatatables: SavingsDatatablesResolver
+              savingsDatatables: SavingsDatatablesResolver,
             },
             children: [
               {
                 path: 'interest-rate-chart',
                 component: InterestRateChartTabComponent,
-                data: { title: extract('Fixed Deposit Account Interest Rate Chart'), breadcrumb: 'Interest Rate Chart', routeParamBreadcrumb: false },
+                data: {
+                  title: extract('Fixed Deposit Account Interest Rate Chart'),
+                  breadcrumb: 'Interest Rate Chart',
+                  routeParamBreadcrumb: false,
+                },
               },
               {
                 path: 'transactions',
                 component: TransactionsTabComponent,
-                data: { title: extract('Fixed Deposit Account Transactions'), breadcrumb: 'Transactions', routeParamBreadcrumb: false },
+                data: {
+                  title: extract('Fixed Deposit Account Transactions'),
+                  breadcrumb: 'Transactions',
+                  routeParamBreadcrumb: false,
+                },
               },
               {
                 path: 'charges',
                 component: ChargesTabComponent,
-                data: { title: extract('Fixed Deposit Account Charges'), breadcrumb: 'Charges', routeParamBreadcrumb: false }
+                data: {
+                  title: extract('Fixed Deposit Account Charges'),
+                  breadcrumb: 'Charges',
+                  routeParamBreadcrumb: false,
+                },
               },
               {
                 path: 'standing-instructions',
                 component: StandingInstructionsTabComponent,
-                data: { title: extract('Fixed Deposit Account Standing Instructions'), breadcrumb: 'Standing Instructions', routeParamBreadcrumb: false }
+                data: {
+                  title: extract('Fixed Deposit Account Standing Instructions'),
+                  breadcrumb: 'Standing Instructions',
+                  routeParamBreadcrumb: false,
+                },
               },
               {
                 path: 'datatables',
@@ -86,32 +102,38 @@ const routes: Routes = [
                     component: DatatableTabsComponent,
                     data: { title: extract('View Data Table'), routeParamBreadcrumb: 'datatableName' },
                     resolve: {
-                      savingsDatatable: SavingsDatatableResolver
-                    }
-                  }
-                ]
-              }
-            ]
+                      savingsDatatable: SavingsDatatableResolver,
+                    },
+                  },
+                ],
+              },
+            ],
           },
           {
             path: 'edit',
             data: { title: extract('Edit Fixed Deposit Account'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
             component: EditFixedDepositAccountComponent,
             resolve: {
-              fixedDepositsAccountAndTemplate: FixedDepositsAccountAndTemplateResolver
-            }
+              fixedDepositsAccountAndTemplate: FixedDepositsAccountAndTemplateResolver,
+            },
           },
           {
             path: 'transactions',
-            data: { title: extract('Fixed Deposits Account Transactions'), breadcrumb: 'Transactions', routeParamBreadcrumb: false },
+            data: {
+              title: extract('Fixed Deposits Account Transactions'),
+              breadcrumb: 'Transactions',
+              routeParamBreadcrumb: false,
+            },
             children: [
               {
                 path: '',
-                redirectTo: '../transactions', pathMatch: 'prefix'
+                redirectTo: '../transactions',
+                pathMatch: 'prefix',
               },
               {
                 path: 'account-transfers',
-                loadChildren: () => import('../../account-transfers/account-transfers.module').then(m => m.AccountTransfersModule)
+                loadChildren: () =>
+                  import('../../account-transfers/account-transfers.module').then((m) => m.AccountTransfersModule),
               },
               {
                 path: ':id',
@@ -121,25 +143,25 @@ const routes: Routes = [
                     path: '',
                     component: ViewTransactionComponent,
                     resolve: {
-                      fixedDepositsAccountTransaction: FixedDepositsAccountTransactionResolver
-                    }
-                  }
-                ]
-              }
-            ]
+                      fixedDepositsAccountTransaction: FixedDepositsAccountTransactionResolver,
+                    },
+                  },
+                ],
+              },
+            ],
           },
           {
             path: 'actions/:name',
             data: { title: extract('Fixed Deposits Account Actions'), routeParamBreadcrumb: 'name' },
             component: FixedDepositsAccountActionsComponent,
             resolve: {
-              fixedDepositsAccountActionData: FixedDepositsAccountActionsResolver
-            }
-          }
-        ]
-      }
-    ]
-  }
+              fixedDepositsAccountActionData: FixedDepositsAccountActionsResolver,
+            },
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 @NgModule({
@@ -152,7 +174,7 @@ const routes: Routes = [
     FixedDepositsAccountTransactionResolver,
     FixedDepositsAccountActionsResolver,
     FixedDepositsAccountTemplateResolver,
-    FixedDepositsAccountAndTemplateResolver
-  ]
+    FixedDepositsAccountAndTemplateResolver,
+  ],
 })
-export class FixedDepositsRoutingModule { }
+export class FixedDepositsRoutingModule {}

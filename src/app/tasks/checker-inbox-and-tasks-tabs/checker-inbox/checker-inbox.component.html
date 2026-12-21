@@ -1,14 +1,20 @@
 <section class="bc-page" [attr.aria-busy]="locked">
-  <p *ngIf="error" class="bc-alert" role="alert">{{ error }}</p>
-  <p *ngIf="notice" class="inbox-notice" role="status">{{ notice }}</p>
+  @if (error) {
+    <p class="bc-alert" role="alert">{{ error }}</p>
+  }
+  @if (notice) {
+    <p class="inbox-notice" role="status">{{ notice }}</p>
+  }
   <section class="bc-panel">
     <header class="bc-panel-heading">
       <div>
         <h2>{{ journalApprovals ? "Pending journal approvals" : "Approval inbox" }}</h2>
-        <p *ngIf="journalApprovals">
-          Select pending journals, review their debit and credit lines, then approve and post the selection. Accrual
-          processing is not required. Already-posted journals are excluded.
-        </p>
+        @if (journalApprovals) {
+          <p>
+            Select pending journals, review their debit and credit lines, then approve and post the selection. Accrual
+            processing is not required. Already-posted journals are excluded.
+          </p>
+        }
         <p>{{ filteredRows.length }} matching requests · {{ selected.size }} selected</p>
       </div>
       <button class="bc-button bc-button-secondary" (click)="search()" [disabled]="locked">
@@ -18,45 +24,49 @@
     <form class="inbox-filters" (ngSubmit)="search()">
       <label class="bc-field"
         >From date<input
-          class="bc-input"
-          type="date"
-          name="from"
-          [(ngModel)]="filters.makerDateTimeFrom"
-          [disabled]="locked"
+        class="bc-input"
+        type="date"
+        name="from"
+        [(ngModel)]="filters.makerDateTimeFrom"
+        [disabled]="locked"
       /></label>
       <label class="bc-field"
         >To date<input class="bc-input" type="date" name="to" [(ngModel)]="filters.makerDateTimeTo" [disabled]="locked"
       /></label>
       <label class="bc-field"
         >Action<select
-          class="bc-select"
-          name="action"
-          [(ngModel)]="filters.actionName"
-          [disabled]="locked || journalApprovals"
+        class="bc-select"
+        name="action"
+        [(ngModel)]="filters.actionName"
+        [disabled]="locked || journalApprovals"
         >
-          <option value="">All actions</option>
-          <option *ngFor="let option of makerCheckerTemplate.actionNames" [value]="option">{{ option }}</option>
-        </select></label
+        <option value="">All actions</option>
+        @for (option of makerCheckerTemplate.actionNames; track option) {
+          <option [value]="option">{{ option }}</option>
+        }
+      </select></label
       >
       <label class="bc-field"
         >Record type<select
-          class="bc-select"
-          name="entity"
-          [(ngModel)]="filters.entityName"
-          [disabled]="locked || journalApprovals"
+        class="bc-select"
+        name="entity"
+        [(ngModel)]="filters.entityName"
+        [disabled]="locked || journalApprovals"
         >
-          <option value="">All record types</option>
-          <option *ngFor="let option of makerCheckerTemplate.entityNames" [value]="option">{{ option }}</option>
-        </select></label
+        <option value="">All record types</option>
+        @for (option of makerCheckerTemplate.entityNames; track option) {
+          <option [value]="option">{{ option }}</option>
+        }
+      </select></label
       >
       <label class="bc-field"
         >Record ID<input
-          class="bc-input"
-          name="record"
-          type="text"
-          inputmode="numeric"
-          [(ngModel)]="filters.resourceId"
-          [disabled]="locked"
+        class="bc-input"
+        name="record"
+        type="text"
+        inputmode="numeric"
+        [(ngModel)]="filters.resourceId"
+        [disabled]="locked"
       /></label>
       <div class="inbox-actions">
         <button class="bc-button bc-button-primary" type="submit" [disabled]="locked">
@@ -70,138 +80,154 @@
     <div class="inbox-toolbar">
       <label class="bc-field"
         >Find in results<input
-          class="bc-input"
-          type="search"
-          placeholder="User, request or record type"
-          [(ngModel)]="filter"
-          (ngModelChange)="applyFilter()"
-          [disabled]="locked"
+        class="bc-input"
+        type="search"
+        placeholder="User, request or record type"
+        [(ngModel)]="filter"
+        (ngModelChange)="applyFilter()"
+        [disabled]="locked"
       /></label>
       <div class="inbox-actions">
         <button
           class="bc-button bc-button-secondary"
           (click)="review('delete', confirmation)"
           [disabled]="locked || uncertain || !selected.size"
-        >
+          >
           <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Delete selected
         </button>
         <button
           class="bc-button bc-button-secondary"
           (click)="review('reject', confirmation)"
           [disabled]="locked || uncertain || !selected.size"
-        >
+          >
           <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Reject selected
         </button>
         <button
           class="bc-button bc-button-primary"
           (click)="review('approve', confirmation)"
           [disabled]="locked || uncertain || !selected.size"
-        >
+          >
           <mifosx-bancro-icon icon="check"></mifosx-bancro-icon
-          >{{ journalApprovals ? "Approve and post selected" : "Approve selected" }}
-        </button>
+            >{{ journalApprovals ? "Approve and post selected" : "Approve selected" }}
+          </button>
+        </div>
       </div>
-    </div>
-    <p class="inbox-status" *ngIf="loading || pending" role="status">
-      {{ pending ? "Processing selected requests…" : "Loading requests…" }}
-    </p>
-    <div class="inbox-table">
-      <table class="bc-table">
-        <thead>
-          <tr>
-            <th scope="col">
-              <input
-                type="checkbox"
-                aria-label="Select eligible requests on this page"
-                [checked]="allSelected"
-                (change)="togglePage()"
-                [disabled]="locked || uncertain"
-              />
-            </th>
-            <th scope="col">Request / date</th>
-            <th scope="col">Submitted by</th>
-            <th scope="col">Action</th>
-            <th scope="col">Record type</th>
-            <th scope="col">Status</th>
-            <th scope="col">Review</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let row of pageRows">
-            <td>
-              <input
-                type="checkbox"
-                [attr.aria-label]="'Select request ' + row.id"
-                [checked]="selected.has(row.id)"
-                (change)="toggle(row)"
-                [disabled]="locked || uncertain || !canCheck(row)"
-              />
-            </td>
-            <td>
-              <strong>{{ row.id }}</strong
-              ><small>{{ row.madeOnDate | dateFormat }}</small>
-            </td>
-            <td>{{ row.maker }}</td>
-            <td>{{ row.actionName }}</td>
-            <td>{{ row.entityName }}</td>
-            <td>
-              <span class="bc-badge">{{ row.processingResult }}</span>
-            </td>
-            <td>
-              <a
-                [routerLink]="['/checker-inbox-and-tasks/checker-inbox', row.id, 'view']"
-                [attr.aria-label]="'Review request ' + row.id"
-                class="bc-button bc-button-secondary"
-                ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>Review</a
-              >
-            </td>
-          </tr>
-          <tr *ngIf="!pageRows.length && !loading">
-            <td colspan="7">No pending requests match these filters.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <mifosx-pagination
-      [length]="filteredRows.length"
-      [pageIndex]="pageIndex"
-      [pageSize]="pageSize"
-      [pageSizeOptions]="[10, 25, 50]"
-      [disabled]="locked"
-      (page)="changePage($event)"
-    ></mifosx-pagination>
-  </section>
-</section>
-<ng-template #confirmation
-  ><section class="inbox-dialog">
-    <h2>
-      {{ action === "approve" ? "Approve" : action === "reject" ? "Reject" : "Delete" }}
-      {{ reviewRows.length }} selected request(s)?
-    </h2>
-    <p *ngIf="action === 'approve'">
-      Each confirmed change will be applied. Review the selected requests before continuing.
-    </p>
-    <p *ngIf="action === 'approve' && journalApprovals">
-      Approval posts each balanced journal using its original details and records your decision in the audit history.
-      Processing stops on the first unconfirmed result; completed journals are not retried.
-    </p>
-    <p *ngIf="action === 'reject'">
-      The selected changes will not be applied. Their rejection will remain in the audit history.
-    </p>
-    <p *ngIf="action === 'delete'">
-      Remove these pending requests and their command entries. This cannot be undone. Use Reject to retain audit
-      history.
-    </p>
-    <ul>
-      <li *ngFor="let row of reviewRows">{{ row.id }} · {{ row.actionName }} {{ row.entityName }} · {{ row.maker }}</li>
-    </ul>
-    <div class="inbox-actions">
-      <button class="bc-button bc-button-secondary" [mat-dialog-close]="false">
-        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel
-      </button>
-      <button class="bc-button bc-button-primary" [mat-dialog-close]="true">
-        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Confirm
-      </button>
-    </div>
-  </section></ng-template
->
+      @if (loading || pending) {
+        <p class="inbox-status" role="status">
+          {{ pending ? "Processing selected requests…" : "Loading requests…" }}
+        </p>
+      }
+      <div class="inbox-table">
+        <table class="bc-table">
+          <thead>
+            <tr>
+              <th scope="col">
+                <input
+                  type="checkbox"
+                  aria-label="Select eligible requests on this page"
+                  [checked]="allSelected"
+                  (change)="togglePage()"
+                  [disabled]="locked || uncertain"
+                  />
+                </th>
+                <th scope="col">Request / date</th>
+                <th scope="col">Submitted by</th>
+                <th scope="col">Action</th>
+                <th scope="col">Record type</th>
+                <th scope="col">Status</th>
+                <th scope="col">Review</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of pageRows; track row) {
+                <tr>
+                  <td>
+                    <input
+                      type="checkbox"
+                      [attr.aria-label]="'Select request ' + row.id"
+                      [checked]="selected.has(row.id)"
+                      (change)="toggle(row)"
+                      [disabled]="locked || uncertain || !canCheck(row)"
+                      />
+                    </td>
+                    <td>
+                      <strong>{{ row.id }}</strong
+                        ><small>{{ row.madeOnDate | dateFormat }}</small>
+                      </td>
+                      <td>{{ row.maker }}</td>
+                      <td>{{ row.actionName }}</td>
+                      <td>{{ row.entityName }}</td>
+                      <td>
+                        <span class="bc-badge">{{ row.processingResult }}</span>
+                      </td>
+                      <td>
+                        <a
+                          [routerLink]="['/checker-inbox-and-tasks/checker-inbox', row.id, 'view']"
+                          [attr.aria-label]="'Review request ' + row.id"
+                          class="bc-button bc-button-secondary"
+                          ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>Review</a
+                          >
+                        </td>
+                      </tr>
+                    }
+                    @if (!pageRows.length && !loading) {
+                      <tr>
+                        <td colspan="7">No pending requests match these filters.</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              <mifosx-pagination
+                [length]="filteredRows.length"
+                [pageIndex]="pageIndex"
+                [pageSize]="pageSize"
+                [pageSizeOptions]="[10, 25, 50]"
+                [disabled]="locked"
+                (page)="changePage($event)"
+              ></mifosx-pagination>
+            </section>
+          </section>
+          <ng-template #confirmation
+            ><section class="inbox-dialog">
+            <h2>
+              {{ action === "approve" ? "Approve" : action === "reject" ? "Reject" : "Delete" }}
+              {{ reviewRows.length }} selected request(s)?
+            </h2>
+            @if (action === 'approve') {
+              <p>
+                Each confirmed change will be applied. Review the selected requests before continuing.
+              </p>
+            }
+            @if (action === 'approve' && journalApprovals) {
+              <p>
+                Approval posts each balanced journal using its original details and records your decision in the audit history.
+                Processing stops on the first unconfirmed result; completed journals are not retried.
+              </p>
+            }
+            @if (action === 'reject') {
+              <p>
+                The selected changes will not be applied. Their rejection will remain in the audit history.
+              </p>
+            }
+            @if (action === 'delete') {
+              <p>
+                Remove these pending requests and their command entries. This cannot be undone. Use Reject to retain audit
+                history.
+              </p>
+            }
+            <ul>
+              @for (row of reviewRows; track row) {
+                <li>{{ row.id }} · {{ row.actionName }} {{ row.entityName }} · {{ row.maker }}</li>
+              }
+            </ul>
+            <div class="inbox-actions">
+              <button class="bc-button bc-button-secondary" [mat-dialog-close]="false">
+                <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel
+              </button>
+              <button class="bc-button bc-button-primary" [mat-dialog-close]="true">
+                <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>Confirm
+              </button>
+            </div>
+          </section></ng-template
+          >

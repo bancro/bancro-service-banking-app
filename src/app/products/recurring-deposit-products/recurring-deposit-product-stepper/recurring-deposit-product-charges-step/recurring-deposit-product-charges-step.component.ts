@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { UntypedFormControl } from '@angular/forms';
 
@@ -8,6 +8,8 @@ import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.co
   selector: 'mifosx-recurring-deposit-product-charges-step',
   templateUrl: './recurring-deposit-product-charges-step.component.html',
   styleUrls: ['./recurring-deposit-product-charges-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class RecurringDepositProductChargesStepComponent implements OnInit {
   @Input() recurringDepositProductsTemplate: any;

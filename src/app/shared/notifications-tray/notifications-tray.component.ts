@@ -1,4 +1,12 @@
-import { Component, OnInit, OnDestroy, HostListener, ElementRef, ViewChild } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  HostListener,
+  ElementRef,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { forkJoin, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { NotificationsService } from 'app/notifications/notifications.service';
@@ -7,6 +15,8 @@ import { NotificationsService } from 'app/notifications/notifications.service';
   selector: 'mifosx-notifications-tray',
   templateUrl: './notifications-tray.component.html',
   styleUrls: ['./notifications-tray.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class NotificationsTrayComponent implements OnInit, OnDestroy {
   @ViewChild('notificationTrigger') notificationTrigger: ElementRef<HTMLButtonElement>;

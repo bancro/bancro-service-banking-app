@@ -39,8 +39,8 @@ const routes: Routes = [
         data: { title: extract('Create Recurring Deposits Account'), breadcrumb: 'Create Recurring Deposits Account' },
         component: CreateRecurringDepositsAccountComponent,
         resolve: {
-          recurringDepositsAccountTemplate: RecurringDepositsAccountTemplateResolver
-        }
+          recurringDepositsAccountTemplate: RecurringDepositsAccountTemplateResolver,
+        },
       },
       {
         path: ':recurringDepositAccountId',
@@ -51,37 +51,53 @@ const routes: Routes = [
             component: RecurringDepositsAccountViewComponent,
             resolve: {
               recurringDepositsAccountData: RecurringDepositsAccountViewResolver,
-              savingsDatatables: SavingsDatatablesResolver
+              savingsDatatables: SavingsDatatablesResolver,
             },
             children: [
               {
                 path: 'interest-rate-chart',
                 component: InterestRateChartTabComponent,
-                data: { title: extract('Recurring Deposit Account Interest Rate Chart'), breadcrumb: 'Interest Rate Chart', routeParamBreadcrumb: false },
+                data: {
+                  title: extract('Recurring Deposit Account Interest Rate Chart'),
+                  breadcrumb: 'Interest Rate Chart',
+                  routeParamBreadcrumb: false,
+                },
                 resolve: {
-                  recurringDepositsAccountData: RecurringDepositsAccountDataResolver
-                }
+                  recurringDepositsAccountData: RecurringDepositsAccountDataResolver,
+                },
               },
               {
                 path: 'transactions',
                 component: TransactionsTabComponent,
-                data: { title: extract('Recurring Deposit Account Transactions'), breadcrumb: 'Transactions', routeParamBreadcrumb: false },
+                data: {
+                  title: extract('Recurring Deposit Account Transactions'),
+                  breadcrumb: 'Transactions',
+                  routeParamBreadcrumb: false,
+                },
                 resolve: {
-                  recurringDepositsAccountData: RecurringDepositsAccountDataResolver
-                }
+                  recurringDepositsAccountData: RecurringDepositsAccountDataResolver,
+                },
               },
               {
                 path: 'charges',
                 component: ChargesTabComponent,
-                data: { title: extract('Recurring Deposit Account Charges'), breadcrumb: 'Charges', routeParamBreadcrumb: false }
+                data: {
+                  title: extract('Recurring Deposit Account Charges'),
+                  breadcrumb: 'Charges',
+                  routeParamBreadcrumb: false,
+                },
               },
               {
                 path: 'standing-instructions-tab',
                 component: StandingInstructionsTabComponent,
-                data: { title: extract('Recurring Deposit Account Standing Instructions'), breadcrumb: 'Standing Instructions', routeParamBreadcrumb: false },
+                data: {
+                  title: extract('Recurring Deposit Account Standing Instructions'),
+                  breadcrumb: 'Standing Instructions',
+                  routeParamBreadcrumb: false,
+                },
                 resolve: {
-                  recurringDepositsAccountData: RecurringDepositsAccountDataResolver
-                }
+                  recurringDepositsAccountData: RecurringDepositsAccountDataResolver,
+                },
               },
               {
                 path: 'datatables',
@@ -91,28 +107,33 @@ const routes: Routes = [
                     component: DatatableTabsComponent,
                     data: { title: extract('View Data Table'), routeParamBreadcrumb: 'datatableName' },
                     resolve: {
-                      savingsDatatable: SavingsDatatableResolver
-                    }
-                  }
-                ]
+                      savingsDatatable: SavingsDatatableResolver,
+                    },
+                  },
+                ],
               },
-            ]
+            ],
           },
           {
             path: 'edit-recurring-deposit-account',
             data: { title: extract('Edit Recurring Deposit Account'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
             component: EditRecurringDepositAccountComponent,
             resolve: {
-              recurringDepositsAccountAndTemplate: RecurringDepositsAccountAndTemplateResolver
-            }
+              recurringDepositsAccountAndTemplate: RecurringDepositsAccountAndTemplateResolver,
+            },
           },
           {
             path: 'transactions',
-            data: { title: extract('Recurring Deposits Account Transactions'), breadcrumb: 'Transactions', routeParamBreadcrumb: false },
+            data: {
+              title: extract('Recurring Deposits Account Transactions'),
+              breadcrumb: 'Transactions',
+              routeParamBreadcrumb: false,
+            },
             children: [
               {
                 path: '',
-                redirectTo: '../transactions', pathMatch: 'prefix'
+                redirectTo: '../transactions',
+                pathMatch: 'prefix',
               },
               {
                 path: ':id',
@@ -122,35 +143,36 @@ const routes: Routes = [
                     path: '',
                     component: ViewTransactionComponent,
                     resolve: {
-                      recurringDepositsAccountTransaction: RecurringDepositsAccountTransactionResolver
-                    }
+                      recurringDepositsAccountTransaction: RecurringDepositsAccountTransactionResolver,
+                    },
                   },
                   {
                     path: 'edit',
                     component: EditTransactionComponent,
                     resolve: {
-                      recurringDepositsAccountTransactionTemplate: RecurringDepositsAccountTransactionTemplateResolver
-                    }
+                      recurringDepositsAccountTransactionTemplate: RecurringDepositsAccountTransactionTemplateResolver,
+                    },
                   },
                   {
                     path: 'account-transfers',
-                    loadChildren: () => import('../../account-transfers/account-transfers.module').then(m => m.AccountTransfersModule)
-                  }
-                ]
-              }
-            ]
+                    loadChildren: () =>
+                      import('../../account-transfers/account-transfers.module').then((m) => m.AccountTransfersModule),
+                  },
+                ],
+              },
+            ],
           },
           {
             path: 'actions/:name',
             data: { title: extract('Recurring Deposits Account Actions'), routeParamBreadcrumb: 'name' },
             component: RecurringDepositsAccountActionsComponent,
             resolve: {
-              recurringDepositsAccountActionData: RecurringDepositsAccountActionsResolver
-            }
-          }
-        ]
-      }
-    ]
+              recurringDepositsAccountActionData: RecurringDepositsAccountActionsResolver,
+            },
+          },
+        ],
+      },
+    ],
   },
   {
     path: '',
@@ -162,12 +184,13 @@ const routes: Routes = [
         children: [
           {
             path: 'standing-instructions',
-            loadChildren: () => import('../../account-transfers/account-transfers.module').then(m => m.AccountTransfersModule)
+            loadChildren: () =>
+              import('../../account-transfers/account-transfers.module').then((m) => m.AccountTransfersModule),
           },
-        ]
-      }
-    ]
-  }
+        ],
+      },
+    ],
+  },
 ];
 @NgModule({
   imports: [RouterModule.forChild(routes)],
@@ -182,7 +205,7 @@ const routes: Routes = [
     RecurringDepositsAccountActionsResolver,
     RecurringDepositsAccountAndTemplateResolver,
     RecurringDepositsAccountTransactionResolver,
-    RecurringDepositsAccountTransactionTemplateResolver
-  ]
+    RecurringDepositsAccountTransactionTemplateResolver,
+  ],
 })
 export class RecurringDepositsRoutingModule {}

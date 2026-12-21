@@ -13,12 +13,24 @@ describe('EditRepaymentScheduleComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SharedModule],
-      providers: [{provide: ActivatedRoute, useValue: {snapshot: {params: {loanId: 1}}, data: of({}), parent: {data: of({loanDetailsData: {currency: {code: 'NGN'}, repaymentSchedule: {periods: [], totalWaived: 0}}})}}}],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { params: { loanId: 1 } },
+            data: of({}),
+            parent: {
+              data: of({
+                loanDetailsData: { currency: { code: 'NGN' }, repaymentSchedule: { periods: [], totalWaived: 0 } },
+              }),
+            },
+          },
+        },
+      ],
       errorOnUnknownElements: true,
       errorOnUnknownProperties: true,
-      declarations: [EditRepaymentScheduleComponent, RepaymentScheduleTabComponent]
-    })
-    .compileComponents();
+      declarations: [EditRepaymentScheduleComponent, RepaymentScheduleTabComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {

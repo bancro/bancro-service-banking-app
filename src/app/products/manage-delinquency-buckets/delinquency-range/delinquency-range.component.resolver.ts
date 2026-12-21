@@ -1,6 +1,6 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, Resolve } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,8 +12,7 @@ import { ProductsService } from '../../products.service';
  * Delinquency Range Component data resolver.
  */
 @Injectable()
-export class DelinquencyRangeComponentsResolver implements Resolve<Object> {
-
+export class DelinquencyRangeComponentsResolver {
   /**
    * @param {ProductsService} productsService Products service.
    */
@@ -31,5 +30,4 @@ export class DelinquencyRangeComponentsResolver implements Resolve<Object> {
       return this.productsService.getDelinquencyRange(delinquentcyRangeId);
     }
   }
-
 }

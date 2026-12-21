@@ -1,6 +1,6 @@
 import { finalize } from 'rxjs/operators';
 /** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators, FormArray } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -21,10 +21,11 @@ import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.co
 @Component({
   selector: 'mifosx-create-report',
   templateUrl: './create-report.component.html',
-  styleUrls: ['./create-report.component.scss']
+  styleUrls: ['./create-report.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreateReportComponent implements OnInit {
-
   saving = false;
   saveError = '';
   pendingCommandId: number | null = null;
@@ -34,12 +35,11 @@ export class CreateReportComponent implements OnInit {
   /** Report Template Data. */
   reportTemplateData: any;
   /** Data passed to dialog. */
-  dataForDialog: { allowedParameters: any[], parameterName: string, reportParameterName: string } =
-    {
-      allowedParameters: undefined,
-      parameterName: undefined,
-      reportParameterName: undefined
-    };
+  dataForDialog: { allowedParameters: any[]; parameterName: string; reportParameterName: string } = {
+    allowedParameters: undefined,
+    parameterName: undefined,
+    reportParameterName: undefined,
+  };
   /** Columns to be displayed in report parameters table. */
   displayedColumns: string[] = ['parameterName', 'parameterNamePassed', 'actions'];
   /** Data source for report parameters table. */
@@ -61,11 +61,13 @@ export class CreateReportComponent implements OnInit {
    * @param {Router} router Router for navigation.
    * @param {MatDialog} dialog Dialog Reference.
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private systemService: SystemService,
-              private route: ActivatedRoute,
-              private router: Router,
-              private dialog: MatDialog) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private systemService: SystemService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private dialog: MatDialog,
+  ) {
     this.route.data.subscribe((data: { reportTemplate: any }) => {
       this.reportTemplateData = data.reportTemplate;
       this.dataForDialog.allowedParameters = this.reportTemplateData.allowedParameters;
@@ -95,13 +97,13 @@ export class CreateReportComponent implements OnInit {
    */
   createReportForm() {
     this.reportForm = this.formBuilder.group({
-      'reportName': ['', Validators.required],
-      'reportCategory': [''],
-      'description': [''],
-      'reportType': ['', Validators.required],
-      'reportSubType': [{ value: '', disabled: true }],
-      'useReport': [false],
-      'reportSql': ['', Validators.required]
+      reportName: ['', Validators.required],
+      reportCategory: [''],
+      description: [''],
+      reportType: ['', Validators.required],
+      reportSubType: [{ value: '', disabled: true }],
+      useReport: [false],
+      reportSql: ['', Validators.required],
     });
   }
 
@@ -109,19 +111,27 @@ export class CreateReportComponent implements OnInit {
    * Adds a new report parameter.
    */
   addReportParameter() {
-    if (this.saving || this.pendingCommandId) { return; }
+    if (this.saving || this.pendingCommandId) {
+      return;
+    }
     this.dataForDialog.parameterName = undefined;
     this.dataForDialog.reportParameterName = undefined;
     const addReportParameterDialogRef = this.dialog.open(ReportParameterDialogComponent, {
-      data: { ...this.dataForDialog }, width: '560px', maxWidth: 'calc(100vw - 32px)'
+      data: { ...this.dataForDialog },
+      width: '560px',
+      maxWidth: 'calc(100vw - 32px)',
     });
     addReportParameterDialogRef.afterClosed().subscribe((response: any) => {
-      const allowed = this.reportTemplateData.allowedParameters.find((option: any) => option.id === response?.parameterName);
+      const allowed = this.reportTemplateData.allowedParameters.find(
+        (option: any) => option.id === response?.parameterName,
+      );
       if (allowed) {
-        this.reportParametersData.push({ id: '',
-                                         parameterName: allowed.parameterName,
-                                         parameterId: response.parameterName,
-                                         reportParameterName: response.reportParameterName });
+        this.reportParametersData.push({
+          id: '',
+          parameterName: allowed.parameterName,
+          parameterId: response.parameterName,
+          reportParameterName: response.reportParameterName,
+        });
         this.dataSource.data = [...this.reportParametersData];
       }
     });
@@ -132,19 +142,27 @@ export class CreateReportComponent implements OnInit {
    * @param {any} reportParameter Report Parameter.
    */
   editReportParameter(reportParameter: any) {
-    if (this.saving || this.pendingCommandId) { return; }
+    if (this.saving || this.pendingCommandId) {
+      return;
+    }
     this.dataForDialog.parameterName = reportParameter.parameterId;
     this.dataForDialog.reportParameterName = reportParameter.reportParameterName;
     const editReportParameterDialogRef = this.dialog.open(ReportParameterDialogComponent, {
-      data: { ...this.dataForDialog }, width: '560px', maxWidth: 'calc(100vw - 32px)'
+      data: { ...this.dataForDialog },
+      width: '560px',
+      maxWidth: 'calc(100vw - 32px)',
     });
     editReportParameterDialogRef.afterClosed().subscribe((response: any) => {
-      const allowed = this.reportTemplateData.allowedParameters.find((option: any) => option.id === response?.parameterName);
+      const allowed = this.reportTemplateData.allowedParameters.find(
+        (option: any) => option.id === response?.parameterName,
+      );
       if (allowed && this.reportParametersData.includes(reportParameter)) {
-        this.reportParametersData[this.reportParametersData.indexOf(reportParameter)] = { id: '',
+        this.reportParametersData[this.reportParametersData.indexOf(reportParameter)] = {
+          id: '',
           parameterName: allowed.parameterName,
           parameterId: response.parameterName,
-          reportParameterName: response.reportParameterName };
+          reportParameterName: response.reportParameterName,
+        };
         this.dataSource.data = [...this.reportParametersData];
       }
     });
@@ -155,9 +173,11 @@ export class CreateReportComponent implements OnInit {
    * @param {any} reportParameter Report Parameter.
    */
   deleteReportParameter(reportParameter: any) {
-    if (this.saving || this.pendingCommandId) { return; }
+    if (this.saving || this.pendingCommandId) {
+      return;
+    }
     const deleteReportDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `report parameter ${reportParameter.parameterName}` }
+      data: { deleteContext: `report parameter ${reportParameter.parameterName}` },
     });
     deleteReportDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.delete === true && this.reportParametersData.includes(reportParameter)) {
@@ -171,18 +191,17 @@ export class CreateReportComponent implements OnInit {
    * Toggles the visibility status of Report Sub Type dropdown.
    */
   toggleVisibility() {
-    this.reportForm.get('reportType').valueChanges
-      .subscribe(type => {
-        switch (type) {
-          case 'Chart':
-            this.reportForm.get('reportSubType').enable();
-            this.reportForm.get('reportSql').enable();
-            break;
-          default:
-            this.reportForm.get('reportSql').enable();
-            this.reportForm.get('reportSubType').disable();
-        }
-      });
+    this.reportForm.get('reportType').valueChanges.subscribe((type) => {
+      switch (type) {
+        case 'Chart':
+          this.reportForm.get('reportSubType').enable();
+          this.reportForm.get('reportSql').enable();
+          break;
+        default:
+          this.reportForm.get('reportSql').enable();
+          this.reportForm.get('reportSubType').disable();
+      }
+    });
   }
 
   /**
@@ -190,23 +209,31 @@ export class CreateReportComponent implements OnInit {
    * if successful redirects to view created report.
    */
   submit() {
-    if (this.saving || this.pendingCommandId) { return; }
-    if (this.reportForm.invalid) { this.reportForm.markAllAsTouched(); return; }
+    if (this.saving || this.pendingCommandId) {
+      return;
+    }
+    if (this.reportForm.invalid) {
+      this.reportForm.markAllAsTouched();
+      return;
+    }
     const payload = { ...this.reportForm.value };
     payload.reportParameters = this.reportParametersData.map(({ parameterName, ...parameter }) => ({ ...parameter }));
     this.saving = true;
     this.saveError = '';
-    this.systemService.createReport(payload).pipe(finalize(() => this.saving = false)).subscribe({
-      next: (response: any) => {
-        if (response?.resourceId) {
-          this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
-        } else if (response?.commandId) {
-          this.pendingCommandId = response.commandId;
-        } else {
-          this.saveError = 'Save could not be confirmed. Refresh the report list before trying again.';
-        }
-      },
-      error: () => this.saveError = 'The report could not be saved. Your entered values have been retained.'
-    });
+    this.systemService
+      .createReport(payload)
+      .pipe(finalize(() => (this.saving = false)))
+      .subscribe({
+        next: (response: any) => {
+          if (response?.resourceId) {
+            this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
+          } else if (response?.commandId) {
+            this.pendingCommandId = response.commandId;
+          } else {
+            this.saveError = 'Save could not be confirmed. Refresh the report list before trying again.';
+          }
+        },
+        error: () => (this.saveError = 'The report could not be saved. Your entered values have been retained.'),
+      });
   }
 }

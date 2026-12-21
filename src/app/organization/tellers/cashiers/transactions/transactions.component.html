@@ -8,113 +8,129 @@
     <div class="bc-actions">
       <a class="bc-button bc-button-secondary" [routerLink]="['../']"
         ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Cashier details</a
-      ><a
+        ><a
         class="bc-button bc-button-primary"
         [routerLink]="['../allocate']"
         *mifosxHasPermission="'ALLOCATECASHTOCASHIER_TELLER'"
         ><mifosx-bancro-icon icon="arrow-down"></mifosx-bancro-icon>Allocate cash</a
-      ><a
+        ><a
         class="bc-button bc-button-secondary"
         [routerLink]="['../settle']"
         *mifosxHasPermission="'SETTLECASHFROMCASHIER_TELLER'"
         ><mifosx-bancro-icon icon="arrow-up"></mifosx-bancro-icon>Settle cash</a
-      >
-    </div>
-  </header>
-  <p *ngIf="error" class="bc-alert" role="alert">{{ error }}</p>
-  <section class="bc-panel" *ngIf="cashierData">
-    <header class="bc-panel-heading">
-      <div>
-        <h2>{{ cashierData.cashierName }}</h2>
-        <p>{{ cashierData.officeName }} · {{ cashierData.tellerName }}</p>
+        >
       </div>
-      <strong>{{ currencySelector.value }} {{ cashierData.netCash | number: '1.2-8' }} net cash</strong>
     </header>
-    <dl class="cash-totals">
-      <div>
-        <dt>Allocated</dt>
-        <dd>{{ cashierData.sumCashAllocation | number: '1.2-8' }}</dd>
-      </div>
-      <div>
-        <dt>Cash in</dt>
-        <dd>{{ cashierData.sumInwardCash | number: '1.2-8' }}</dd>
-      </div>
-      <div>
-        <dt>Cash out</dt>
-        <dd>{{ cashierData.sumOutwardCash | number: '1.2-8' }}</dd>
-      </div>
-      <div>
-        <dt>Settled</dt>
-        <dd>{{ cashierData.sumCashSettlement | number: '1.2-8' }}</dd>
-      </div>
-    </dl>
-  </section>
-  <section class="bc-panel">
-    <header class="bc-panel-heading">
-      <h2>Transaction history</h2>
-      <div class="bc-actions">
-        <label class="bc-field"
-          >Currency<select class="bc-input" [formControl]="currencySelector">
+    @if (error) {
+      <p class="bc-alert" role="alert">{{ error }}</p>
+    }
+    @if (cashierData) {
+      <section class="bc-panel">
+        <header class="bc-panel-heading">
+          <div>
+            <h2>{{ cashierData.cashierName }}</h2>
+            <p>{{ cashierData.officeName }} · {{ cashierData.tellerName }}</p>
+          </div>
+          <strong>{{ currencySelector.value }} {{ cashierData.netCash | number: '1.2-8' }} net cash</strong>
+        </header>
+        <dl class="cash-totals">
+          <div>
+            <dt>Allocated</dt>
+            <dd>{{ cashierData.sumCashAllocation | number: '1.2-8' }}</dd>
+          </div>
+          <div>
+            <dt>Cash in</dt>
+            <dd>{{ cashierData.sumInwardCash | number: '1.2-8' }}</dd>
+          </div>
+          <div>
+            <dt>Cash out</dt>
+            <dd>{{ cashierData.sumOutwardCash | number: '1.2-8' }}</dd>
+          </div>
+          <div>
+            <dt>Settled</dt>
+            <dd>{{ cashierData.sumCashSettlement | number: '1.2-8' }}</dd>
+          </div>
+        </dl>
+      </section>
+    }
+    <section class="bc-panel">
+      <header class="bc-panel-heading">
+        <h2>Transaction history</h2>
+        <div class="bc-actions">
+          <label class="bc-field"
+            >Currency<select class="bc-input" [formControl]="currencySelector">
             <option value="" disabled>Select currency</option>
-            <option *ngFor="let currency of currencyData" [value]="currency.code">
-              {{ currency.code }} — {{ currency.name }}
-            </option>
+            @for (currency of currencyData; track currency) {
+              <option [value]="currency.code">
+                {{ currency.code }} — {{ currency.name }}
+              </option>
+            }
           </select></label
-        ><button class="bc-button bc-button-secondary" type="button" (click)="load()" [disabled]="loading">
+          ><button class="bc-button bc-button-secondary" type="button" (click)="load()" [disabled]="loading">
           <mifosx-bancro-icon icon="refresh"></mifosx-bancro-icon>Refresh
         </button>
       </div>
     </header>
-    <p *ngIf="loading" class="cash-empty" role="status">Loading cashier transactions…</p>
-    <div class="table-scroll" *ngIf="!loading && !error">
-      <table class="bc-table">
-        <thead>
-          <tr>
-            <th>Date / reference</th>
-            <th>Transaction</th>
-            <th>Note</th>
-            <th class="cash-number">Amount ({{ currencySelector.value }})</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let row of rows">
-            <td>
-              {{ row.txnDate | dateFormat }}<small>{{ row.entityType || 'Cashier' }} · {{ row.id }}</small>
-            </td>
-            <td>{{ row.txnType?.value || '—' }}</td>
-            <td>{{ row.txnNote || '—' }}</td>
-            <td class="cash-number">{{ row.txnAmount | number: '1.2-8' }}</td>
-          </tr>
-          <tr *ngIf="!rows.length">
-            <td colspan="4" class="cash-empty">No transactions for this currency.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    @if (loading) {
+      <p class="cash-empty" role="status">Loading cashier transactions…</p>
+    }
+    @if (!loading && !error) {
+      <div class="table-scroll">
+        <table class="bc-table">
+          <thead>
+            <tr>
+              <th>Date / reference</th>
+              <th>Transaction</th>
+              <th>Note</th>
+              <th class="cash-number">Amount ({{ currencySelector.value }})</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows; track row) {
+              <tr>
+                <td>
+                  {{ row.txnDate | dateFormat }}<small>{{ row.entityType || 'Cashier' }} · {{ row.id }}</small>
+                </td>
+                <td>{{ row.txnType?.value || '—' }}</td>
+                <td>{{ row.txnNote || '—' }}</td>
+                <td class="cash-number">{{ row.txnAmount | number: '1.2-8' }}</td>
+              </tr>
+            }
+            @if (!rows.length) {
+              <tr>
+                <td colspan="4" class="cash-empty">No transactions for this currency.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
     <footer class="cash-pagination">
       <span>{{ first }}–{{ rows.length ? last : 0 }} of {{ total }} transactions</span>
       <div class="bc-actions">
         <label
           >Rows per page
           <select class="bc-input" [value]="pageSize" (change)="resize($any($event.target).value)" [disabled]="loading">
-            <option *ngFor="let size of [10, 25, 50, 100]" [value]="size">{{ size }}</option>
+            @for (size of [10, 25, 50, 100]; track size) {
+              <option [value]="size">{{ size }}</option>
+            }
           </select></label
-        ><button
+          ><button
           class="bc-button bc-button-secondary"
           type="button"
           aria-label="Previous page"
           (click)="move(-1)"
           [disabled]="loading || page === 0"
-        >
+          >
           <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
-        ><span>{{ page + 1 }}</span
-        ><button
+          ><span>{{ page + 1 }}</span
+          ><button
           class="bc-button bc-button-secondary"
           type="button"
           aria-label="Next page"
           (click)="move(1)"
           [disabled]="loading || last >= total"
-        >
+          >
           <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
         </button>
       </div>

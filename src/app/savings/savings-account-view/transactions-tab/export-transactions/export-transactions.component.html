@@ -1,11 +1,13 @@
 <h2>Bancro savings report</h2>
 <p>Review transactions by date. Export the complete filtered results as CSV or PDF.</p>
-<p role="alert" *ngIf="dateRangeError">{{ dateRangeError }}</p>
+@if (dateRangeError) {
+  <p role="alert">{{ dateRangeError }}</p>
+}
 <form class="m-t-20" fxLayout="column" [formGroup]="transactionsReportForm" (ngSubmit)="generate()">
 
   <div fxLayout="row" fxLayoutGap="3%" fxLayoutAlign="center">
 
-     <mat-form-field appearance="outline"  fxFlex="30%" (click)="fromDatePicker.open()">
+    <mat-form-field appearance="outline"  fxFlex="30%" (click)="fromDatePicker.open()">
       <mat-label>From Date</mat-label>
       <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="fromDatePicker" required formControlName="fromDate">
       <mat-datepicker-toggle matSuffix [for]="fromDatePicker"></mat-datepicker-toggle>
@@ -15,7 +17,7 @@
       </mat-error>
     </mat-form-field>
 
-     <mat-form-field appearance="outline"  fxFlex="30%" (click)="toDatePicker.open()">
+    <mat-form-field appearance="outline"  fxFlex="30%" (click)="toDatePicker.open()">
       <mat-label>To Date</mat-label>
       <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="toDatePicker" required formControlName="toDate">
       <mat-datepicker-toggle matSuffix [for]="toDatePicker"></mat-datepicker-toggle>
@@ -30,9 +32,11 @@
   <div class="generate-button" fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5%">
     <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
     <button mat-raised-button color="primary" [disabled]="!transactionsReportForm.valid">
-    <mifosx-bancro-icon icon="table" class="m-r-10"></mifosx-bancro-icon>View report</button>
-  </div>
+      <mifosx-bancro-icon icon="table" class="m-r-10"></mifosx-bancro-icon>View report</button>
+    </div>
 
-</form>
+  </form>
 
-<mifosx-bancro-report-table *ngIf="dataObject" [dataObject]="dataObject"></mifosx-bancro-report-table>
+  @if (dataObject) {
+    <mifosx-bancro-report-table [dataObject]="dataObject"></mifosx-bancro-report-table>
+  }

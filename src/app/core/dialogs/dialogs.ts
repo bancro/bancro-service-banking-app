@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class Dialogs {
-  constructor() { }
+  constructor() {}
 
   public setColor(dataType: string): string {
     let color = 'primary';
@@ -23,5 +23,4 @@ export class Dialogs {
     }
     return color;
   }
-
 }

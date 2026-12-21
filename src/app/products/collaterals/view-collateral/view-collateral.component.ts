@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -14,10 +14,11 @@ import { DeleteDialogComponent } from '../../../shared/delete-dialog/delete-dial
 @Component({
   selector: 'mifosx-view-collateral',
   templateUrl: './view-collateral.component.html',
-  styleUrls: ['./view-collateral.component.scss']
+  styleUrls: ['./view-collateral.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewCollateralComponent implements OnInit {
-
   /** Collateral Data */
   collateralData: any;
 
@@ -28,33 +29,32 @@ export class ViewCollateralComponent implements OnInit {
    * @param {Router} router Router for navigation.
    * @param {MatDialog} dialog Dialog reference.
    */
-  constructor(private productsService: ProductsService,
-              private route: ActivatedRoute,
-              private router: Router,
-              private dialog: MatDialog) {
-                this.route.data.subscribe((data: { collateral: any }) => {
-                    this.collateralData = data.collateral;
-                });
-               }
-
-  ngOnInit(): void {
+  constructor(
+    private productsService: ProductsService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private dialog: MatDialog,
+  ) {
+    this.route.data.subscribe((data: { collateral: any }) => {
+      this.collateralData = data.collateral;
+    });
   }
+
+  ngOnInit(): void {}
 
   /**
    * Deletes the collateral and redirects to collaterals
    */
   deleteCollateral() {
     const deleteCollateralDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `collateral ${this.collateralData.id}` }
+      data: { deleteContext: `collateral ${this.collateralData.id}` },
     });
     deleteCollateralDialogRef.afterClosed().subscribe((response: any) => {
       if (response.delete) {
-        this.productsService.deleteCollateral(this.collateralData.id)
-          .subscribe(() => {
-            this.router.navigate(['/products/collaterals']);
-          });
+        this.productsService.deleteCollateral(this.collateralData.id).subscribe(() => {
+          this.router.navigate(['/products/collaterals']);
+        });
       }
     });
   }
-
 }

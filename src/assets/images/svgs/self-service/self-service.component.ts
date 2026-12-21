@@ -1,12 +1,14 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'mifosx-self-service-svg',
   templateUrl: './self-service.component.svg',
-  styleUrls: ['./self-service.component.css']
+  styleUrls: ['./self-service.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class SelfServiceSvgComponent {
-   fillColor = '#454745';
+  fillColor = '#454745';
 
   changeColor() {
     const r = Math.floor(Math.random() * 256);

@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 
 /**
@@ -9,6 +9,8 @@ import { AuthenticationService } from 'app/core/authentication/authentication.se
   selector: 'mifosx-checker-inbox-and-tasks',
   templateUrl: './checker-inbox-and-tasks.component.html',
   styleUrls: ['./checker-inbox-and-tasks.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CheckerInboxAndTasksComponent {
   constructor(private authentication: AuthenticationService) {}

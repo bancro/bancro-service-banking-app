@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormControl, UntypedFormBuilder, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 
@@ -12,10 +12,11 @@ import { LoansService } from '../../../loans.service';
 @Component({
   selector: 'mifosx-undo-disbursal',
   templateUrl: './undo-disbursal.component.html',
-  styleUrls: ['./undo-disbursal.component.scss']
+  styleUrls: ['./undo-disbursal.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class UndoDisbursalComponent implements OnInit {
-
   @Input() actionName: string;
 
   /** Loan ID. */
@@ -29,10 +30,12 @@ export class UndoDisbursalComponent implements OnInit {
    * @param {ActivatedRoute} route Activated Route.
    * @param {Router} router Router for navigation.
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private loansService: LoansService,
-              private router: Router,
-              private route: ActivatedRoute) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private loansService: LoansService,
+    private router: Router,
+    private route: ActivatedRoute,
+  ) {
     this.loanId = this.route.snapshot.params['loanId'];
   }
 
@@ -51,9 +54,8 @@ export class UndoDisbursalComponent implements OnInit {
     if (this.actionName === 'Undo Last Disbursal') {
       command = 'undolastdisbursal';
     }
-    this.loansService.loanActionButtons(this.loanId, command, {'note': this.note.value}).subscribe((response: any) => {
+    this.loansService.loanActionButtons(this.loanId, command, { note: this.note.value }).subscribe((response: any) => {
       this.router.navigate(['../../general'], { relativeTo: this.route });
     });
   }
-
 }

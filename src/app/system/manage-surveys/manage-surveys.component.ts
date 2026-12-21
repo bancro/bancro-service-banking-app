@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
@@ -12,9 +12,10 @@ import { ActivatedRoute } from '@angular/router';
   selector: 'mifosx-manage-surveys',
   templateUrl: './manage-surveys.component.html',
   styleUrls: ['./manage-surveys.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ManageSurveysComponent implements OnInit {
-
   /* Surveys data */
   surveysData: any;
   /* Columns to be displayed in manage surveys data table */
@@ -32,7 +33,7 @@ export class ManageSurveysComponent implements OnInit {
    * @param {ActivatedRoute} route Activated Route.
    */
   constructor(private route: ActivatedRoute) {
-    this.route.data.subscribe(( data: { surveys: any }) => {
+    this.route.data.subscribe((data: { surveys: any }) => {
       this.surveysData = data.surveys;
     });
   }
@@ -44,7 +45,7 @@ export class ManageSurveysComponent implements OnInit {
    */
   isActive(validFrom: number, validTo: number) {
     const curdate = new Date().getTime();
-    return (curdate > validFrom && curdate < validTo);
+    return curdate > validFrom && curdate < validTo;
   }
 
   /**
@@ -54,9 +55,12 @@ export class ManageSurveysComponent implements OnInit {
     this.setSurveys();
     this.dataSource.sortingDataAccessor = (item, property) => {
       switch (property) {
-        case 'status': return this.isActive(item.validFrom, item.validTo);
-        case 'action': return this.isActive(item.validFrom, item.validTo);
-        default: return item[property];
+        case 'status':
+          return this.isActive(item.validFrom, item.validTo);
+        case 'action':
+          return this.isActive(item.validFrom, item.validTo);
+        default:
+          return item[property];
       }
     };
   }
@@ -77,5 +81,4 @@ export class ManageSurveysComponent implements OnInit {
   applyFilter(filterValue: string) {
     this.dataSource.filter = filterValue.trim().toLowerCase();
   }
-
 }

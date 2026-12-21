@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
@@ -10,12 +10,20 @@ import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'mifosx-glim-account',
   templateUrl: './glim-account.component.html',
-  styleUrls: ['./glim-account.component.scss']
+  styleUrls: ['./glim-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class GlimAccountComponent implements OnInit {
-
   /** Columns to be displayed in GLIM overview table. */
-  displayedColumns: string[] = ['loanId', 'clientId', 'clientName', 'loanAccountNumber', 'clientPrincipalLoan', 'groupPrincipalLoan'];
+  displayedColumns: string[] = [
+    'loanId',
+    'clientId',
+    'clientName',
+    'loanAccountNumber',
+    'clientPrincipalLoan',
+    'groupPrincipalLoan',
+  ];
   /** Data source for charge overview table. */
   dataSource: MatTableDataSource<any>;
   /** Charge Overview data */
@@ -29,9 +37,11 @@ export class GlimAccountComponent implements OnInit {
    * @param {ActivatedRoute} route Activated Route.
    * @param {MatDialog} dialog Dialog reference.
    */
-   constructor(private route: ActivatedRoute,
-               public dialog: MatDialog) {
-      this.route.data.subscribe((data: { glimData: any }) => {
+  constructor(
+    private route: ActivatedRoute,
+    public dialog: MatDialog,
+  ) {
+    this.route.data.subscribe((data: { glimData: any }) => {
       this.glimOverviewData = data.glimData;
     });
   }
@@ -43,7 +53,7 @@ export class GlimAccountComponent implements OnInit {
   /**
    * Set GLIM Overview.
    */
-   setLoanClientChargeOverview() {
+  setLoanClientChargeOverview() {
     this.dataSource = new MatTableDataSource(this.glimOverviewData);
   }
 }

@@ -1,6 +1,6 @@
 import { Subject } from 'rxjs';
 import { finalize, takeUntil } from 'rxjs/operators';
-import { Component, OnInit, Input, OnDestroy, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, OnDestroy, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { LoansService } from 'app/loans/loans.service';
 import { UntypedFormBuilder, UntypedFormGroup, Validators, UntypedFormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -13,6 +13,8 @@ import { Dates } from 'app/core/utils/dates';
   selector: 'mifosx-loan-reschedule',
   templateUrl: './loan-reschedule.component.html',
   styleUrls: ['./loan-reschedule.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LoanRescheduleComponent implements OnInit, OnDestroy {
   @Input() dataObject: any;
@@ -20,7 +22,6 @@ export class LoanRescheduleComponent implements OnInit, OnDestroy {
   isSubmitting = false;
   submitError = '';
   private readonly destroyed = new Subject<void>();
-
 
   loanId: any;
   rescheduleLoanForm: UntypedFormGroup;

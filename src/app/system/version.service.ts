@@ -6,14 +6,12 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class VersionService {
-
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
   getBackendInfo(): Observable<any> {
     return this.http.get('/fineract-provider/actuator/info');
   }
-
 }

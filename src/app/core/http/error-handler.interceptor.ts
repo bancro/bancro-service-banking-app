@@ -19,23 +19,24 @@ import { requestErrorMessage } from './request-error-message';
  */
 @Injectable()
 export class ErrorHandlerInterceptor implements HttpInterceptor {
-
   /**
    * @param {AlertService} alertService Alert Service.
    */
-  constructor(private alertService: AlertService) {  }
+  constructor(private alertService: AlertService) {}
 
   /**
    * Intercepts a Http request and adds a default error handler.
    */
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    return next.handle(request).pipe(catchError(error => {
-      const authenticationError = error.status === 401 || (environment.oauth.enabled && error.status === 400);
-      if (request.context.get(BANCRO_INLINE_ERRORS) && !authenticationError) {
-        throw error;
-      }
-      return this.handleError(request, error);
-    }));
+    return next.handle(request).pipe(
+      catchError((error) => {
+        const authenticationError = error.status === 401 || (environment.oauth.enabled && error.status === 400);
+        if (request.context.get(BANCRO_INLINE_ERRORS) && !authenticationError) {
+          throw error;
+        }
+        return this.handleError(request, error);
+      }),
+    );
   }
 
   /**
@@ -62,5 +63,4 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
 
     throw response;
   }
-
 }

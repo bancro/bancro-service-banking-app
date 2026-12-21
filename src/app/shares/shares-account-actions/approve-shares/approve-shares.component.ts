@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, ViewChild, Input } from '@angular/core';
+import { Component, OnInit, ViewChild, Input, ChangeDetectionStrategy } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
@@ -20,10 +20,11 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-approve-shares',
   templateUrl: './approve-shares.component.html',
-  styleUrls: ['./approve-shares.component.scss']
+  styleUrls: ['./approve-shares.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ApproveSharesComponent implements OnInit {
-
   /** Shares account data. */
   sharesAccountData: any;
 
@@ -49,10 +50,12 @@ export class ApproveSharesComponent implements OnInit {
    * @param {MatDialog} dialog Dialog reference.
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private sharesService: SharesService,
-              private route: ActivatedRoute,
-              public dialog: MatDialog,
-              private settingsService: SettingsService) {
+  constructor(
+    private sharesService: SharesService,
+    private route: ActivatedRoute,
+    public dialog: MatDialog,
+    private settingsService: SettingsService,
+  ) {
     this.accountId = this.route.parent.snapshot.params['shareAccountId'];
     this.route.data.subscribe((data: { shareAccountActionData: any }) => {
       this.sharesAccountData = data.shareAccountActionData;
@@ -63,8 +66,9 @@ export class ApproveSharesComponent implements OnInit {
    * Sets the shares table.
    */
   ngOnInit() {
-    this.sharesData = this.sharesAccountData.purchasedShares
-    .filter((share: any) => share.status.value === 'Pending Approval');
+    this.sharesData = this.sharesAccountData.purchasedShares.filter(
+      (share: any) => share.status.value === 'Pending Approval',
+    );
     this.setShares();
   }
 
@@ -83,26 +87,27 @@ export class ApproveSharesComponent implements OnInit {
    */
   approve(id: any) {
     const approveSharesDialogRef = this.dialog.open(ApproveShareDialogComponent, {
-      data: { shareId: id }
+      data: { shareId: id },
     });
     approveSharesDialogRef.afterClosed().subscribe((response: any) => {
       if (response.approve) {
         const locale = this.settingsService.language.code;
         const dateFormat = this.settingsService.dateFormat;
         const data = {
-          requestedShares: [{id}],
+          requestedShares: [{ id }],
           dateFormat,
-          locale
+          locale,
         };
-        this.sharesService.executeSharesAccountCommand(this.accountId, 'approveadditionalshares', data).subscribe(() => {
-          const share = this.sharesData.find(element => element.id === id);
-          const index = this.sharesData.indexOf(share);
-          this.sharesData.splice(index, 1);
-          this.dataSource.data = this.sharesData;
-          this.sharesTableRef.renderRows();
-        });
+        this.sharesService
+          .executeSharesAccountCommand(this.accountId, 'approveadditionalshares', data)
+          .subscribe(() => {
+            const share = this.sharesData.find((element) => element.id === id);
+            const index = this.sharesData.indexOf(share);
+            this.sharesData.splice(index, 1);
+            this.dataSource.data = this.sharesData;
+            this.sharesTableRef.renderRows();
+          });
       }
     });
   }
-
 }

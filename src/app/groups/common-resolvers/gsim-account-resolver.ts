@@ -1,6 +1,6 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,12 +12,11 @@ import { GroupsService } from '../groups.service';
  * GSIM Accounts data resolver.
  */
 @Injectable()
-export class GSIMAccountsResolver implements Resolve<Object> {
-
+export class GSIMAccountsResolver {
   /**
    * @param {GroupsService} groupsService Groups service.
    */
-  constructor(private groupsService: GroupsService) { }
+  constructor(private groupsService: GroupsService) {}
 
   /**
    * Returns the Group's GSIM Acccounts data.
@@ -28,5 +27,4 @@ export class GSIMAccountsResolver implements Resolve<Object> {
     const groupId = route.parent.paramMap.get('groupId');
     return this.groupsService.getGSIMAccountsData(groupId);
   }
-
 }

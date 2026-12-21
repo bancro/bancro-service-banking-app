@@ -1,5 +1,5 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject } from 'rxjs';
@@ -13,6 +13,8 @@ import { AuthenticationService } from 'app/core/authentication/authentication.se
   selector: 'mifosx-approve-loan',
   templateUrl: './approve-loan.component.html',
   styleUrls: ['./approve-loan.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ApproveLoanComponent implements OnInit, OnDestroy {
   approveLoanForm: UntypedFormGroup;

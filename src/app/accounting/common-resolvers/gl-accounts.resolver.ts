@@ -1,6 +1,5 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,8 +11,7 @@ import { AccountingService } from '../accounting.service';
  * GL accounts data resolver.
  */
 @Injectable()
-export class GlAccountsResolver implements Resolve<Object> {
-
+export class GlAccountsResolver {
   /**
    * @param {AccountingService} accountingService Accounting service.
    */
@@ -26,5 +24,4 @@ export class GlAccountsResolver implements Resolve<Object> {
   resolve(): Observable<any> {
     return this.accountingService.getGlAccounts();
   }
-
 }

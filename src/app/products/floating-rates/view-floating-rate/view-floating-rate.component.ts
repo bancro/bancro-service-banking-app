@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
@@ -11,10 +11,11 @@ import { MatTableDataSource } from '@angular/material/table';
 @Component({
   selector: 'mifosx-view-floating-rate',
   templateUrl: './view-floating-rate.component.html',
-  styleUrls: ['./view-floating-rate.component.scss']
+  styleUrls: ['./view-floating-rate.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewFloatingRateComponent implements OnInit {
-
   /** Floating Rate Data. */
   floatingRateData: any;
   /** Columns to be displayed in floating rate periods table. */
@@ -32,7 +33,7 @@ export class ViewFloatingRateComponent implements OnInit {
    * @param {ActivatedRoute} route Activated Route.
    */
   constructor(private route: ActivatedRoute) {
-    this.route.data.subscribe(( data: { floatingRate: any } ) => {
+    this.route.data.subscribe((data: { floatingRate: any }) => {
       this.floatingRateData = data.floatingRate;
     });
   }
@@ -48,9 +49,8 @@ export class ViewFloatingRateComponent implements OnInit {
    * Initializes the data source, paginator and sorter for floating rate periods table.
    */
   setFloatingRates() {
-   this.dataSource = new MatTableDataSource(this.floatingRateData.ratePeriods);
-   this.dataSource.paginator = this.paginator;
-   this.dataSource.sort = this.sort;
+    this.dataSource = new MatTableDataSource(this.floatingRateData.ratePeriods);
+    this.dataSource.paginator = this.paginator;
+    this.dataSource.sort = this.sort;
   }
-
 }

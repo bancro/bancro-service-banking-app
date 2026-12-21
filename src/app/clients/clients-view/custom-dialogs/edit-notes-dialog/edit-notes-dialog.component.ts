@@ -1,19 +1,23 @@
 /** Angular Imports */
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 
 @Component({
   selector: 'mifosx-edit-notes-dialog',
   templateUrl: './edit-notes-dialog.component.html',
-  styleUrls: ['./edit-notes-dialog.component.scss']
+  styleUrls: ['./edit-notes-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EditNotesDialogComponent implements OnInit {
   noteForm: UntypedFormGroup;
 
-  constructor(public dialogRef: MatDialogRef<EditNotesDialogComponent>,
+  constructor(
+    public dialogRef: MatDialogRef<EditNotesDialogComponent>,
     private formBuilder: UntypedFormBuilder,
-    @Inject(MAT_DIALOG_DATA) public data: any) { }
+    @Inject(MAT_DIALOG_DATA) public data: any,
+  ) {}
 
   ngOnInit() {
     this.createNoteForm();
@@ -21,7 +25,7 @@ export class EditNotesDialogComponent implements OnInit {
 
   createNoteForm() {
     this.noteForm = this.formBuilder.group({
-      'note': [this.data.noteContent, Validators.required]
+      note: [this.data.noteContent, Validators.required],
     });
   }
 }

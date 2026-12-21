@@ -1,6 +1,6 @@
 <div class="container">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
 
     <form [formGroup]="groupsAddRoleForm" (ngSubmit)="submit()">
 
@@ -8,28 +8,32 @@
 
         <div fxLayout="column">
 
-           <mat-form-field appearance="outline" >
+          <mat-form-field appearance="outline" >
             <mat-label>Client</mat-label>
             <mat-select formControlName="clientId">
-              <mat-option *ngFor="let client of clientMemberData" [value]="client.id">
-                {{ client.displayName }}
-              </mat-option>
+              @for (client of clientMemberData; track client) {
+                <mat-option [value]="client.id">
+                  {{ client.displayName }}
+                </mat-option>
+              }
             </mat-select>
-            <mat-error *ngIf="groupsAddRoleForm.controls.clientId.hasError('required')">
-              Client Member is <strong>required</strong>
-            </mat-error>
+            @if (groupsAddRoleForm.controls.clientId.hasError('required')) {<mat-error>
+                Client Member is <strong>required</strong>
+              </mat-error>}
           </mat-form-field>
 
-           <mat-form-field appearance="outline" >
+          <mat-form-field appearance="outline" >
             <mat-label>Role</mat-label>
             <mat-select formControlName="role">
-              <mat-option *ngFor="let role of roleData" [value]="role.id">
-                {{ role.name }}
-              </mat-option>
+              @for (role of roleData; track role) {
+                <mat-option [value]="role.id">
+                  {{ role.name }}
+                </mat-option>
+              }
             </mat-select>
-            <mat-error *ngIf="groupsAddRoleForm.controls.role.hasError('required')">
-              Role is <strong>required</strong>
-            </mat-error>
+            @if (groupsAddRoleForm.controls.role.hasError('required')) {<mat-error>
+                Role is <strong>required</strong>
+              </mat-error>}
           </mat-form-field>
 
         </div>
@@ -40,10 +44,10 @@
         <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
         <button mat-raised-button color="primary" [disabled]="!groupsAddRoleForm.valid"
           *mifosxHasPermission="'ASSIGNROLE_GROUP'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Confirm</button>
-      </mat-card-actions>
+        </mat-card-actions>
 
-    </form>
+      </form>
 
-  </mat-card>
+    </mat-card>
 
-</div>
+  </div>

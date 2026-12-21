@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * Shares account preview step
@@ -7,11 +7,12 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 @Component({
   selector: 'mifosx-shares-account-preview-step',
   templateUrl: './shares-account-preview-step.component.html',
-  styleUrls: ['./shares-account-preview-step.component.scss']
+  styleUrls: ['./shares-account-preview-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class SharesAccountPreviewStepComponent {
   @Input() submissionDisabled = false;
-
 
   /** Shares Account Product Template */
   @Input() sharesAccountProductTemplate: any;
@@ -28,6 +29,5 @@ export class SharesAccountPreviewStepComponent {
   /** Form submission event */
   @Output() submit = new EventEmitter();
 
-  constructor() { }
-
+  constructor() {}
 }

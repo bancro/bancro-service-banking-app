@@ -1,22 +1,22 @@
-export const clientParameterLabels =  [
+export const clientParameterLabels = [
   '{{client.accountNo}}',
   '{{client.status.value}}',
   '{{client.fullname}}',
   '{{client.displayName}}',
   '{{client.officeName}}',
   '{{#client.groups}}',
-  '{{/client.groups}}'
+  '{{/client.groups}}',
 ];
 
-export const loanParameterLabels =  [
+export const loanParameterLabels = [
   '{{loan.accountNo}}',
   '{{loan.status.value}}',
   '{{loan.loanProductId}}',
   '{{loan.loanProductName}}',
-  '{{loan.loanProductDescription}}'
+  '{{loan.loanProductDescription}}',
 ];
 
-export const repaymentParameterLabels =  [
+export const repaymentParameterLabels = [
   '{{loan.repaymentSchedule.loanTermInDays}}',
   '{{loan.repaymentSchedule.totalPrincipalDisbursed}}',
   '{{loan.repaymentSchedule.totalPrincipalExpected}}',
@@ -30,5 +30,5 @@ export const repaymentParameterLabels =  [
   '{{loan.repaymentSchedule.totalRepayment}}',
   '{{loan.repaymentSchedule.totalPaidInAdvance}}',
   '{{loan.repaymentSchedule.totalPaidLate}}',
-  '{{loan.repaymentSchedule.totalOutstanding}}'
+  '{{loan.repaymentSchedule.totalOutstanding}}',
 ];

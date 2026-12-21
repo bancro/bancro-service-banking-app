@@ -1,6 +1,6 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
 import { finalize } from 'rxjs/operators';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProductsService } from 'app/products/products.service';
@@ -10,6 +10,8 @@ import { SettingsService } from 'app/settings/settings.service';
   selector: 'mifosx-create-range',
   templateUrl: './create-range.component.html',
   styleUrls: ['./create-range.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreateRangeComponent implements OnInit {
   saving = false;
@@ -75,7 +77,8 @@ export class CreateRangeComponent implements OnInit {
           this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
         },
         error: (error: any) => {
-          this.saveError = formErrorMessage(error, 'Products / Create delinquency range') + ' Your entries are retained.';
+          this.saveError =
+            formErrorMessage(error, 'Products / Create delinquency range') + ' Your entries are retained.';
         },
       });
   }

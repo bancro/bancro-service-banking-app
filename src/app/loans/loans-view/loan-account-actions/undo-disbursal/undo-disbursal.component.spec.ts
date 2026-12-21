@@ -1,5 +1,5 @@
 import { SharedModule } from 'app/shared/shared.module';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { UndoDisbursalComponent } from './undo-disbursal.component';
 
@@ -12,9 +12,8 @@ describe('UndoDisbursalComponent', () => {
       imports: [SharedModule],
       errorOnUnknownElements: true,
       errorOnUnknownProperties: true,
-      declarations: [ UndoDisbursalComponent ]
-    })
-    .compileComponents();
+      declarations: [UndoDisbursalComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

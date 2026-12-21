@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 
 import { FormfieldBase } from './model/formfield-base';
@@ -8,6 +8,8 @@ import { SelectBase } from './model/select-base';
   selector: 'mifosx-formfield',
   templateUrl: './formfield.component.html',
   styleUrls: ['./formfield.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FormfieldComponent implements OnInit {
   @Input() form: UntypedFormGroup;
@@ -18,7 +20,12 @@ export class FormfieldComponent implements OnInit {
   ngOnInit() {}
 
   get isAmountInput(): boolean {
-    return this.formfield.controlType === 'input' && /^(amount|transactionAmount|principalAmount|interestAmount|taxAmount|depositAmount|principal|approvedLoanAmount|transferAmount|feeAmount)$/i.test(this.formfield.controlName);
+    return (
+      this.formfield.controlType === 'input' &&
+      /^(amount|transactionAmount|principalAmount|interestAmount|taxAmount|depositAmount|principal|approvedLoanAmount|transferAmount|feeAmount)$/i.test(
+        this.formfield.controlName,
+      )
+    );
   }
 
   get isAccountSelect(): boolean {

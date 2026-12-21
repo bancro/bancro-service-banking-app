@@ -2,11 +2,18 @@ import { repaymentScheduleCsv } from './repayment-schedule-csv';
 
 describe('Complete repayment schedule CSV', () => {
   it('exports every period, disbursement and server totals independently of table paging', () => {
-    const periods = Array.from({ length: 151 }, (_, index) => ({ period: index,
-      disbursementOnly: index === 0, dueDate: [2027, 1, 3], principalDue: index ? 250 : undefined,
-      totalPaidForPeriod: 0, totalOutstandingForPeriod: 250 }));
-    const csv = repaymentScheduleCsv({ periods, totalRepaymentExpected: 37500, totalRepayment: 0,
-      totalOutstanding: 37500 }, 'NGN');
+    const periods = Array.from({ length: 151 }, (_, index) => ({
+      period: index,
+      disbursementOnly: index === 0,
+      dueDate: [2027, 1, 3],
+      principalDue: index ? 250 : undefined,
+      totalPaidForPeriod: 0,
+      totalOutstandingForPeriod: 250,
+    }));
+    const csv = repaymentScheduleCsv(
+      { periods, totalRepaymentExpected: 37500, totalRepayment: 0, totalOutstanding: 37500 },
+      'NGN',
+    );
     const rows = csv.trim().split('\r\n');
     expect(rows.length).toBe(153);
     expect(csv.startsWith('\uFEFF')).toBe(true);

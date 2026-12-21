@@ -1,5 +1,5 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
-import { Component, OnInit, OnDestroy, TemplateRef, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -10,6 +10,8 @@ import { AccountPartyClient, ClientsService } from '../../clients.service';
   selector: 'mifosx-kyc-parties',
   templateUrl: './kyc-parties.component.html',
   styleUrls: ['./kyc-parties.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class KycPartiesComponent implements OnInit, OnDestroy {
   owner = this.route.parent.snapshot.paramMap.get('clientId');

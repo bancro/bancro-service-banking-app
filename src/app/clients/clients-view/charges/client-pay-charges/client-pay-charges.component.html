@@ -1,27 +1,27 @@
 <div class="container mat-typography">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
 
     <form [formGroup]="transactionForm" (ngSubmit)="submit()">
 
       <div fxLayout="column">
 
-         <mat-form-field appearance="outline" >
+        <mat-form-field appearance="outline" >
           <mat-label> Amount </mat-label>
           <input mifosxAmount matInput required autofocus formControlName="amount">
-          <mat-error *ngIf="transactionForm.controls.amount.hasError('required')">
-            Amount <strong>is required</strong>
-          </mat-error>
+          @if (transactionForm.controls.amount.hasError('required')) {<mat-error>
+              Amount <strong>is required</strong>
+            </mat-error>}
         </mat-form-field>
 
-         <mat-form-field appearance="outline"  (click)="transactionDatePicker.open()">
+        <mat-form-field appearance="outline"  (click)="transactionDatePicker.open()">
           <mat-label> Transaction date </mat-label>
           <input matInput [min]="minDate" [matDatepicker]="transactionDatePicker" required formControlName="transactionDate">
           <mat-datepicker-toggle matSuffix [for]="transactionDatePicker"></mat-datepicker-toggle>
           <mat-datepicker #transactionDatePicker></mat-datepicker>
-          <mat-error *ngIf="transactionForm.controls.transactionDate.hasError('required')">
-            Transaction date <strong>is required</strong>
-          </mat-error>
+          @if (transactionForm.controls.transactionDate.hasError('required')) {<mat-error>
+              Transaction date <strong>is required</strong>
+            </mat-error>}
         </mat-form-field>
 
       </div>

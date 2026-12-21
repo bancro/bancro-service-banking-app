@@ -3,7 +3,7 @@ const rx=require('rxjs'),operators=require('rxjs/operators');let count=0;
 const test=(name,fn)=>{fn();count++;console.log('PASS: '+name);};
 function load(file,modules={},extra={}){const context={exports:{},console,setTimeout,clearTimeout,...extra,require:k=>modules[k]||(k==='@angular/common/http'?{HttpParams:class{set(){return this;}}}:require(k))};
 vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2019,experimentalDecorators:true}}).outputText,context);return context.exports;}
-const core={Component:()=>c=>c,Injectable:()=>c=>c,Output:()=>()=>{},ViewChild:()=>()=>{},EventEmitter:class{emit(){}}};
+const core={ChangeDetectionStrategy:{Eager:0},Component:()=>c=>c,Injectable:()=>c=>c,Output:()=>()=>{},ViewChild:()=>()=>{},EventEmitter:class{emit(){}}};
 const qr=load('src/app/login/two-factor-authentication/qrcodegen.ts');
 const uri='otpauth://totp/Bancro%3Awale?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=Bancro&algorithm=SHA1&digits=6&period=30';
 test(process.argv[2] ? 'Local QR provisioning URI and independent decoder' : 'Local QR provisioning URI',()=>{const q=qr.qrcodegen.QrCode.encodeText(uri,qr.qrcodegen.QrCode.Ecc.MEDIUM);assert.ok(q.size>=21);

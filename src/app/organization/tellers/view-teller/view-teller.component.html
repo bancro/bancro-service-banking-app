@@ -7,57 +7,63 @@
     </div>
     <a class="bc-button bc-button-secondary" [routerLink]="['/organization/tellers']"
       ><mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Teller directory</a
-    >
-  </header>
-  <p *ngIf="error" class="bc-alert" role="alert">{{ error }}</p>
-  <p *ngIf="notice" role="status">{{ notice }}</p>
-  <section class="bc-panel" *ngIf="tellerData?.id">
-    <div class="bc-panel-heading">
-      <h2>Teller details</h2>
-      <span class="teller-status" [class.active]="tellerData.status === 'ACTIVE'">{{
-        tellerData.status | titlecase
-      }}</span>
-    </div>
-    <dl class="teller-details">
-      <div>
-        <dt>Teller ID</dt>
-        <dd>{{ tellerData.id }}</dd>
-      </div>
-      <div>
-        <dt>Office</dt>
-        <dd>{{ tellerData.officeName }}</dd>
-      </div>
-      <div>
-        <dt>Start date</dt>
-        <dd>{{ tellerData.startDate | dateFormat }}</dd>
-      </div>
-      <div>
-        <dt>End date</dt>
-        <dd>{{ tellerData.endDate ? (tellerData.endDate | dateFormat) : "No end date" }}</dd>
-      </div>
-      <div class="teller-description">
-        <dt>Description</dt>
-        <dd>{{ tellerData.description || "No description provided" }}</dd>
-      </div>
-    </dl>
-    <footer class="teller-footer">
-      <a class="bc-button bc-button-primary" [routerLink]="['cashiers']"
-        ><mifosx-bancro-icon icon="users"></mifosx-bancro-icon>Manage cashiers</a
       >
-      <div class="teller-tools">
-        <a class="bc-button bc-button-secondary" [routerLink]="['edit']" *mifosxHasPermission="'UPDATE_TELLER'"
-          ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit teller</a
-        >
-        <button
-          class="bc-button bc-button-secondary"
-          type="button"
-          (click)="deleteTeller()"
-          [disabled]="saving || confirming || uncertain || !!notice"
-          *mifosxHasPermission="'DELETE_TELLER'"
-        >
-          <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Delete teller
-        </button>
+    </header>
+    @if (error) {
+      <p class="bc-alert" role="alert">{{ error }}</p>
+    }
+    @if (notice) {
+      <p role="status">{{ notice }}</p>
+    }
+    @if (tellerData?.id) {
+      <section class="bc-panel">
+        <div class="bc-panel-heading">
+          <h2>Teller details</h2>
+          <span class="teller-status" [class.active]="tellerData.status === 'ACTIVE'">{{
+            tellerData.status | titlecase
+          }}</span>
+        </div>
+        <dl class="teller-details">
+          <div>
+            <dt>Teller ID</dt>
+            <dd>{{ tellerData.id }}</dd>
+          </div>
+          <div>
+            <dt>Office</dt>
+            <dd>{{ tellerData.officeName }}</dd>
+          </div>
+          <div>
+            <dt>Start date</dt>
+            <dd>{{ tellerData.startDate | dateFormat }}</dd>
+          </div>
+          <div>
+            <dt>End date</dt>
+            <dd>{{ tellerData.endDate ? (tellerData.endDate | dateFormat) : "No end date" }}</dd>
+          </div>
+          <div class="teller-description">
+            <dt>Description</dt>
+            <dd>{{ tellerData.description || "No description provided" }}</dd>
+          </div>
+        </dl>
+        <footer class="teller-footer">
+          <a class="bc-button bc-button-primary" [routerLink]="['cashiers']"
+            ><mifosx-bancro-icon icon="users"></mifosx-bancro-icon>Manage cashiers</a
+            >
+            <div class="teller-tools">
+              <a class="bc-button bc-button-secondary" [routerLink]="['edit']" *mifosxHasPermission="'UPDATE_TELLER'"
+                ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit teller</a
+                >
+                <button
+                  class="bc-button bc-button-secondary"
+                  type="button"
+                  (click)="deleteTeller()"
+                  [disabled]="saving || confirming || uncertain || !!notice"
+                  *mifosxHasPermission="'DELETE_TELLER'"
+                  >
+                  <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Delete teller
+                </button>
+              </div>
+            </footer>
+          </section>
+        }
       </div>
-    </footer>
-  </section>
-</div>

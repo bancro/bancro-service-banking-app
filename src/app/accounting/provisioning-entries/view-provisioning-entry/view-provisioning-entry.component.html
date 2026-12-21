@@ -5,89 +5,97 @@
       <h1>{{ title }}<span>.</span></h1>
       <p>
         {{
-          mode === 'list'
-            ? 'Review provision runs, their reports and linked journal entries.'
-            : 'Review the provision and its matching records.'
+          mode === "list"
+            ? "Review provision runs, their reports and linked journal entries."
+            : "Review the provision and its matching records."
         }}
       </p>
     </div>
     <div class="provision-actions">
-      <button
-        *ngIf="mode !== 'list'"
-        class="bc-button bc-button-secondary"
-        (click)="back()"
-        [disabled]="pending || confirming"
-      >
-        <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Back</button
-      ><button class="bc-button bc-button-secondary" (click)="load()" [disabled]="loading || pending || confirming">
+      @if (mode !== 'list') {
+      <button class="bc-button bc-button-secondary" (click)="back()" [disabled]="pending || confirming">
+        <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>Back
+      </button>
+      }<button class="bc-button bc-button-secondary" (click)="load()" [disabled]="loading || pending || confirming">
         <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh</button
-      ><a
-        *ngIf="mode === 'list' && has('CREATE_PROVISIONENTRIES')"
-        class="bc-button bc-button-primary"
-        routerLink="/accounting/provisioning-entries/create"
+      >@if (mode === 'list' && has('CREATE_PROVISIONENTRIES')) {
+      <a class="bc-button bc-button-primary" routerLink="/accounting/provisioning-entries/create"
         ><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Create provision</a
       >
+      }
     </div>
   </header>
-  <p *ngIf="error" class="bc-alert" role="alert">{{ error }}</p>
-  <p *ngIf="notice" class="provision-notice" role="status">{{ notice }}</p>
-  <section class="bc-panel" *ngIf="mode === 'detail'">
+  @if (error) {
+  <p class="bc-alert" role="alert">{{ error }}</p>
+  } @if (notice) {
+  <p class="provision-notice" role="status">{{ notice }}</p>
+  } @if (mode === 'detail') {
+  <section class="bc-panel">
     <header class="bc-panel-heading">
       <div>
         <h2>Provision #{{ entryId }}</h2>
-        <p>{{ entry.journalEntry ? 'Journal entries created' : 'Journal entries not created' }}</p>
+        <p>{{ entry.journalEntry ? "Journal entries created" : "Journal entries not created" }}</p>
       </div>
       <div class="provision-actions">
+        @if (has('CREATE_PROVISIONJOURNALENTRIES')) {
         <button
           class="bc-button bc-button-primary"
-          *ngIf="has('CREATE_PROVISIONJOURNALENTRIES')"
           [disabled]="!canAct(entry, 'journal')"
           (click)="review(entry, 'journal', confirmation)"
         >
-          <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Create journal entries</button
-        ><a
-          *ngIf="entry.journalEntry"
+          <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Create journal entries
+        </button>
+        }@if (entry.journalEntry) {
+        <a
           class="bc-button bc-button-secondary"
           [routerLink]="['/accounting/provisioning-entries/journal-entries/view', entryId]"
           ><mifosx-bancro-icon icon="book"></mifosx-bancro-icon>View journals</a
         >
+        }
       </div>
     </header>
     <dl class="provision-metadata">
       <div>
         <dt>Created by</dt>
-        <dd>{{ entry.createdUser || '—' }}</dd>
+        <dd>{{ entry.createdUser || "—" }}</dd>
       </div>
       <div>
         <dt>Provision date</dt>
-        <dd>{{ date(entry.createdDate) || '—' }}</dd>
+        <dd>{{ date(entry.createdDate) || "—" }}</dd>
       </div>
       <div>
         <dt>Reserved amount</dt>
-        <dd>{{ entry.reservedAmount | number: '1.2-2' }}</dd>
+        <dd>{{ entry.reservedAmount | number: "1.2-2" }}</dd>
       </div>
     </dl>
   </section>
-  <section class="bc-panel" *ngIf="mode === 'detail'">
+  } @if (mode === 'detail') {
+  <section class="bc-panel">
     <header class="bc-panel-heading"><h2>Report filters</h2></header>
     <form class="provision-filters" (ngSubmit)="applyFilters()">
       <label class="bc-field"
         ><span>Office</span
         ><select class="bc-select" name="officeId" [(ngModel)]="officeId">
           <option value="">All offices</option>
-          <option *ngFor="let office of officeData" [value]="office.id">{{ office.name }}</option>
+          @for (office of officeData; track office) {
+          <option [value]="office.id">{{ office.name }}</option>
+          }
         </select></label
       ><label class="bc-field"
         ><span>Loan product</span
         ><select class="bc-select" name="productId" [(ngModel)]="productId">
           <option value="">All products</option>
-          <option *ngFor="let product of loanProductData" [value]="product.id">{{ product.name }}</option>
+          @for (product of loanProductData; track product) {
+          <option [value]="product.id">{{ product.name }}</option>
+          }
         </select></label
       ><label class="bc-field"
         ><span>Provision category</span
         ><select class="bc-select" name="categoryId" [(ngModel)]="categoryId">
           <option value="">All categories</option>
-          <option *ngFor="let category of categoryData" [value]="category.id">{{ category.categoryName }}</option>
+          @for (category of categoryData; track category) {
+          <option [value]="category.id">{{ category.categoryName }}</option>
+          }
         </select></label
       >
       <div class="provision-actions">
@@ -104,10 +112,11 @@
       </div>
     </form>
   </section>
+  }
   <section class="bc-panel">
     <header class="bc-panel-heading">
       <div>
-        <h2>{{ mode === 'list' ? 'Provision runs' : mode === 'detail' ? 'Provision report' : 'Ledger entries' }}</h2>
+        <h2>{{ mode === "list" ? "Provision runs" : mode === "detail" ? "Provision report" : "Ledger entries" }}</h2>
         <p>{{ total }} matching records across all pages</p>
       </div>
       <label class="bc-field"
@@ -121,7 +130,8 @@
       /></label>
     </header>
     <div class="bc-table-scroll">
-      <table class="bc-table" *ngIf="mode === 'list'">
+      @if (mode === 'list') {
+      <table class="bc-table">
         <thead>
           <tr>
             <th>Provision / date</th>
@@ -131,15 +141,16 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of visibleRows">
+          @for (row of visibleRows; track row) {
+          <tr>
             <td>
               <strong>#{{ row.id }}</strong
-              ><small>{{ date(row.createdDate) || '—' }}</small>
+              ><small>{{ date(row.createdDate) || "—" }}</small>
             </td>
-            <td>{{ row.createdUser || '—' }}</td>
+            <td>{{ row.createdUser || "—" }}</td>
             <td>
               <span class="status-label" [class.active]="row.journalEntry">{{
-                row.journalEntry ? 'Created' : 'Not created'
+                row.journalEntry ? "Created" : "Not created"
               }}</span>
             </td>
             <td>
@@ -148,30 +159,35 @@
                   class="bc-button bc-button-secondary"
                   [routerLink]="['/accounting/provisioning-entries/view', row.id]"
                   ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>Report</a
-                ><button
-                  *ngIf="has('RECREATE_PROVISIONENTRIES')"
+                >@if (has('RECREATE_PROVISIONENTRIES')) {
+                <button
                   class="bc-button bc-button-secondary"
                   [disabled]="!canAct(row, 'recreate')"
                   (click)="review(row, 'recreate', confirmation)"
                 >
-                  <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Recreate</button
-                ><a
-                  *ngIf="row.journalEntry"
+                  <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Recreate
+                </button>
+                }@if (row.journalEntry) {
+                <a
                   class="bc-button bc-button-secondary"
                   [routerLink]="['/accounting/provisioning-entries/journal-entries/view', row.id]"
                   ><mifosx-bancro-icon icon="book"></mifosx-bancro-icon>Journals</a
                 >
+                }
               </div>
             </td>
           </tr>
-          <tr *ngIf="!visibleRows.length">
+          } @if (!visibleRows.length) {
+          <tr>
             <td colspan="4" class="bc-empty">
-              {{ loading ? 'Loading provision runs…' : 'No provision runs match this page.' }}
+              {{ loading ? "Loading provision runs…" : "No provision runs match this page." }}
             </td>
           </tr>
+          }
         </tbody>
       </table>
-      <table class="bc-table" *ngIf="mode === 'detail'">
+      } @if (mode === 'detail') {
+      <table class="bc-table">
         <thead>
           <tr>
             <th>Office / product</th>
@@ -183,25 +199,29 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of visibleRows">
+          @for (row of visibleRows; track row) {
+          <tr>
             <td>
-              <strong>{{ row.officeName || '—' }}</strong
-              ><small>{{ row.productName || '—' }}</small>
+              <strong>{{ row.officeName || "—" }}</strong
+              ><small>{{ row.productName || "—" }}</small>
             </td>
-            <td>{{ row.categoryName || '—' }}</td>
-            <td>{{ row.currencyCode || '—' }}</td>
-            <td class="provision-number">{{ row.amountreserved | number: '1.2-2' }}</td>
-            <td>{{ row.liabilityAccountCode }} · {{ row.liabilityAccountName || '—' }}</td>
-            <td>{{ row.expenseAccountCode }} · {{ row.expenseAccountName || '—' }}</td>
+            <td>{{ row.categoryName || "—" }}</td>
+            <td>{{ row.currencyCode || "—" }}</td>
+            <td class="provision-number">{{ row.amountreserved | number: "1.2-2" }}</td>
+            <td>{{ row.liabilityAccountCode }} · {{ row.liabilityAccountName || "—" }}</td>
+            <td>{{ row.expenseAccountCode }} · {{ row.expenseAccountName || "—" }}</td>
           </tr>
-          <tr *ngIf="!visibleRows.length">
+          } @if (!visibleRows.length) {
+          <tr>
             <td colspan="6" class="bc-empty">
-              {{ loading ? 'Loading provision report…' : 'No provision lines match the filters.' }}
+              {{ loading ? "Loading provision report…" : "No provision lines match the filters." }}
             </td>
           </tr>
+          }
         </tbody>
       </table>
-      <table class="bc-table" *ngIf="mode === 'journal'">
+      } @if (mode === 'journal') {
+      <table class="bc-table">
         <thead>
           <tr>
             <th>Entry / transaction</th>
@@ -214,53 +234,58 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of visibleRows">
+          @for (row of visibleRows; track row) {
+          <tr>
             <td>
               <strong>#{{ row.id }}</strong
               ><small>{{ row.transactionId }}</small>
             </td>
             <td>
-              <strong>{{ row.officeName || '—' }}</strong
-              ><small>{{ date(row.transactionDate) || '—' }}</small>
+              <strong>{{ row.officeName || "—" }}</strong
+              ><small>{{ date(row.transactionDate) || "—" }}</small>
             </td>
             <td>
-              <strong>{{ row.glAccountCode }} · {{ row.glAccountName || '—' }}</strong
-              ><small>{{ row.glAccountType?.value || '—' }}</small>
+              <strong>{{ row.glAccountCode }} · {{ row.glAccountName || "—" }}</strong
+              ><small>{{ row.glAccountType?.value || "—" }}</small>
             </td>
-            <td>{{ row.createdByUserName || '—' }}</td>
+            <td>{{ row.createdByUserName || "—" }}</td>
             <td class="provision-number">
-              <ng-container *ngIf="row.entryType?.value === 'DEBIT'; else dash"
-                >{{ row.currency?.code }} {{ row.amount | number: '1.2-2' }}</ng-container
-              >
+              @if (row.entryType?.value === 'DEBIT') {
+              {{ row.currency?.code }} {{ row.amount | number: "1.2-2" }}
+              } @else { — }
             </td>
             <td class="provision-number">
-              <ng-container *ngIf="row.entryType?.value === 'CREDIT'; else dash"
-                >{{ row.currency?.code }} {{ row.amount | number: '1.2-2' }}</ng-container
-              >
+              @if (row.entryType?.value === 'CREDIT') {
+              {{ row.currency?.code }} {{ row.amount | number: "1.2-2" }}
+              } @else { — }
             </td>
             <td>
+              @if (row.transactionId) {
               <a
-                *ngIf="row.transactionId"
                 class="bc-button bc-button-secondary"
                 [routerLink]="['/accounting/journal-entries/transactions/view', row.transactionId]"
                 [attr.aria-label]="'View transaction ' + row.transactionId"
                 ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon
               ></a>
+              }
             </td>
           </tr>
-          <tr *ngIf="!visibleRows.length">
+          } @if (!visibleRows.length) {
+          <tr>
             <td colspan="7" class="bc-empty">
-              {{ loading ? 'Loading journal entries…' : 'No journal entries found for this provision.' }}
+              {{ loading ? "Loading journal entries…" : "No journal entries found for this provision." }}
             </td>
           </tr>
+          }
         </tbody>
       </table>
+      }
     </div>
     <footer class="provision-footer">
       <span
-        >{{ start }}–{{ end }} of {{ total }} records<span *ngIf="search">
-          · {{ visibleRows.length }} shown on this page</span
-        ></span
+        >{{ start }}–{{ end }} of {{ total }} records@if (search) {
+        <span> · {{ visibleRows.length }} shown on this page</span>
+        }</span
       >
       <div class="provision-actions">
         <label
@@ -295,18 +320,17 @@
     </footer>
   </section>
 </section>
-<ng-template #dash>—</ng-template
-><ng-template #confirmation
+<ng-template #confirmation
   ><div class="provision-dialog">
-    <h2>{{ action === 'recreate' ? 'Recreate provision' : 'Create provision journals' }}</h2>
+    <h2>{{ action === "recreate" ? "Recreate provision" : "Create provision journals" }}</h2>
     <p>
-      Provision <strong>#{{ selected?.id }}</strong> · {{ date(selected?.createdDate) }}
+      Provision <strong>#{{ selected?.id }}</strong> · {{ date($safeNavigationMigration(selected?.createdDate)) }}
     </p>
     <p>
       {{
-        action === 'recreate'
-          ? 'Recalculate this provision using the current criteria. Existing journal entries prevent recreation.'
-          : 'Create financial journal entries for this provision. The current provision state will be checked before submitting.'
+        action === "recreate"
+          ? "Recalculate this provision using the current criteria. Existing journal entries prevent recreation."
+          : "Create financial journal entries for this provision. The current provision state will be checked before submitting."
       }}
     </p>
     <footer class="provision-footer">

@@ -15,8 +15,8 @@
         <a class="bc-directory-card" [routerLink]="['offices']" *mifosxHasPermission="'READ_OFFICE'"
           ><span class="bc-directory-icon"><mifosx-bancro-icon icon="building"></mifosx-bancro-icon></span
           ><span class="bc-directory-copy"
-            ><strong>Manage Offices</strong
-            ><span>Add new office or modify or deactivate office or modify hierarchy</span></span
+          ><strong>Manage Offices</strong
+          ><span>Add new office or modify or deactivate office or modify hierarchy</span></span
           ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
         ></a>
       </div>
@@ -33,8 +33,8 @@
         <a class="bc-directory-card" [routerLink]="['employees']" *mifosxHasPermission="'READ_STAFF'"
           ><span class="bc-directory-icon"><mifosx-bancro-icon icon="user"></mifosx-bancro-icon></span
           ><span class="bc-directory-copy"
-            ><strong>Manage Employees</strong
-            ><span>An employee represents loan officers with no access to systems</span></span
+          ><strong>Manage Employees</strong
+          ><span>An employee represents loan officers with no access to systems</span></span
           ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
         ></a>
       </div>
@@ -46,26 +46,28 @@
           *mifosxHasPermission="'READ_STANDINGINSTRUCTION'"
           ><span class="bc-directory-icon"><mifosx-bancro-icon icon="book"></mifosx-bancro-icon></span
           ><span class="bc-directory-copy"
-            ><strong>Standing Instructions History</strong
-            ><span>View logged history of standing instructions</span></span
+          ><strong>Standing Instructions History</strong
+          ><span>View logged history of standing instructions</span></span
           ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
         ></a>
       </div>
 
-      <div #fundmapping *ngIf="shouldShowFundMapping">
-        <a class="bc-directory-card" [routerLink]="['fund-mapping']" *mifosxHasPermission="'READ_OFFICE'"
-          ><span class="bc-directory-icon"><mifosx-bancro-icon icon="money-bill-alt"></mifosx-bancro-icon></span
-          ><span class="bc-directory-copy"
+      @if (shouldShowFundMapping) {
+        <div #fundmapping>
+          <a class="bc-directory-card" [routerLink]="['fund-mapping']" *mifosxHasPermission="'READ_OFFICE'"
+            ><span class="bc-directory-icon"><mifosx-bancro-icon icon="money-bill-alt"></mifosx-bancro-icon></span
+            ><span class="bc-directory-copy"
             ><strong>Fund Mapping</strong><span>Explore loan balances by office and product</span></span
-          ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
-        ></a>
-      </div>
+            ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
+          ></a>
+        </div>
+      }
 
       <div #investor>
         <a class="bc-directory-card" [routerLink]="['investors']" *mifosxHasPermission="'READ_OFFICE'"
           ><span class="bc-directory-icon"><mifosx-bancro-icon icon="user-tie"></mifosx-bancro-icon></span
           ><span class="bc-directory-copy"
-            ><strong>Investors</strong><span>View the loan account details associated with the investors</span></span
+          ><strong>Investors</strong><span>View the loan account details associated with the investors</span></span
           ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
         ></a>
       </div>
@@ -74,8 +76,8 @@
         <a class="bc-directory-card" [routerLink]="['provisioning-criteria']" *mifosxHasPermission="'VIEW_PROVISIONS'"
           ><span class="bc-directory-icon"><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon></span
           ><span class="bc-directory-copy"
-            ><strong>Loan Provisioning Criteria</strong
-            ><span>Define Loan Provisioning Criteria for Organization</span></span
+          ><strong>Loan Provisioning Criteria</strong
+          ><span>Define Loan Provisioning Criteria for Organization</span></span
           ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
         ></a>
       </div>
@@ -87,8 +89,8 @@
           *mifosxHasPermission="'READ_ENTITY_DATATABLE_CHECK'"
           ><span class="bc-directory-icon"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon></span
           ><span class="bc-directory-copy"
-            ><strong>Entity Data Table Checks</strong
-            ><span>Define Entity Data Table Checks for Organization</span></span
+          ><strong>Entity Data Table Checks</strong
+          ><span>Define Entity Data Table Checks for Organization</span></span
           ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
         ></a>
       </div>
@@ -100,8 +102,8 @@
           *mifosxHasPermission="'READ_PASSWORD_VALIDATION_POLICY'"
           ><span class="bc-directory-icon"><mifosx-bancro-icon icon="lock"></mifosx-bancro-icon></span
           ><span class="bc-directory-copy"
-            ><strong>Password Preferences</strong
-            ><span>Define standards for enforcing the usage of stronger passwords</span></span
+          ><strong>Password Preferences</strong
+          ><span>Define standards for enforcing the usage of stronger passwords</span></span
           ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
         ></a>
       </div>
@@ -110,8 +112,8 @@
         <a class="bc-directory-card" routerLink="/data-import" *mifosxHasPermission="'VIEW_BULKIMPORT'"
           ><span class="bc-directory-icon"><mifosx-bancro-icon icon="upload"></mifosx-bancro-icon></span
           ><span class="bc-directory-copy"
-            ><strong>Bulk Import</strong
-            ><span>Bulk data import using excel spreadsheet templates for clients, offices, etc.</span></span
+          ><strong>Bulk Import</strong
+          ><span>Bulk data import using excel spreadsheet templates for clients, offices, etc.</span></span
           ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
         ></a>
       </div>
@@ -120,8 +122,8 @@
         <a class="bc-directory-card" [routerLink]="['currencies']" *mifosxHasPermission="'READ_CURRENCY'"
           ><span class="bc-directory-icon"><mifosx-bancro-icon icon="money-check"></mifosx-bancro-icon></span
           ><span class="bc-directory-copy"
-            ><strong>Currency Configuration</strong
-            ><span>Currencies available across organization for different products</span></span
+          ><strong>Currency Configuration</strong
+          ><span>Currencies available across organization for different products</span></span
           ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
         ></a>
       </div>
@@ -130,7 +132,7 @@
         <a class="bc-directory-card" [routerLink]="['manage-funds']" *mifosxHasPermission="'READ_FUND'"
           ><span class="bc-directory-icon"><mifosx-bancro-icon icon="money-bill-alt"></mifosx-bancro-icon></span
           ><span class="bc-directory-copy"
-            ><strong>Manage Funds</strong><span>Funds are associated with loans</span></span
+          ><strong>Manage Funds</strong><span>Funds are associated with loans</span></span
           ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
         ></a>
       </div>
@@ -139,8 +141,8 @@
         <a class="bc-directory-card" [routerLink]="['bulkloan']" *mifosxHasPermission="'BULKREASSIGN_LOAN'"
           ><span class="bc-directory-icon"><mifosx-bancro-icon icon="copy"></mifosx-bancro-icon></span
           ><span class="bc-directory-copy"
-            ><strong>Bulk Loan Reassignment</strong
-            ><span>Easy way to reassign all the loan from one LO to another LO</span></span
+          ><strong>Bulk Loan Reassignment</strong
+          ><span>Easy way to reassign all the loan from one LO to another LO</span></span
           ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
         ></a>
       </div>
@@ -149,8 +151,8 @@
         <a class="bc-directory-card" [routerLink]="['tellers']" *mifosxHasPermission="'READ_TELLER'"
           ><span class="bc-directory-icon"><mifosx-bancro-icon icon="building"></mifosx-bancro-icon></span
           ><span class="bc-directory-copy"
-            ><strong>Teller / Cashier Management</strong
-            ><span>Manage Tellers / Cashiers and Cash Allocation and Settlement</span></span
+          ><strong>Teller / Cashier Management</strong
+          ><span>Manage Tellers / Cashiers and Cash Allocation and Settlement</span></span
           ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
         ></a>
       </div>
@@ -159,8 +161,8 @@
         <a class="bc-directory-card" [routerLink]="['working-days']" *mifosxHasPermission="'READ_WORKINGDAYS'"
           ><span class="bc-directory-icon"><mifosx-bancro-icon icon="calendar-alt"></mifosx-bancro-icon></span
           ><span class="bc-directory-copy"
-            ><strong>Working Days</strong
-            ><span>Define working days and configure behaviour of payments due on holidays</span></span
+          ><strong>Working Days</strong
+          ><span>Define working days and configure behaviour of payments due on holidays</span></span
           ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
         ></a>
       </div>
@@ -177,7 +179,7 @@
         <a class="bc-directory-card" [routerLink]="['sms-campaigns']" *mifosxHasPermission="'VIEW_SMSCAMPAIGNS'"
           ><span class="bc-directory-icon"><mifosx-bancro-icon icon="envelope"></mifosx-bancro-icon></span
           ><span class="bc-directory-copy"
-            ><strong>SMS Campaigns</strong><span>Define SMS Campaigns for Organization</span></span
+          ><strong>SMS Campaigns</strong><span>Define SMS Campaigns for Organization</span></span
           ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
         ></a>
       </div>
@@ -186,7 +188,7 @@
         <a class="bc-directory-card" [routerLink]="['adhoc-query']" *mifosxHasPermission="'VIEW_ADHOC'"
           ><span class="bc-directory-icon"><mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon></span
           ><span class="bc-directory-copy"
-            ><strong>AdHocQuery</strong><span>Define AdHocQuery for Organization</span></span
+          ><strong>AdHocQuery</strong><span>Define AdHocQuery for Organization</span></span
           ><mifosx-bancro-icon class="bc-directory-arrow" icon="arrow-right"></mifosx-bancro-icon
         ></a>
       </div>

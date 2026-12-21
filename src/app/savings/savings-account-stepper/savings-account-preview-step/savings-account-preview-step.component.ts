@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * Savings account preview step
@@ -7,11 +7,12 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 @Component({
   selector: 'mifosx-savings-account-preview-step',
   templateUrl: './savings-account-preview-step.component.html',
-  styleUrls: ['./savings-account-preview-step.component.scss']
+  styleUrls: ['./savings-account-preview-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class SavingsAccountPreviewStepComponent {
   @Input() submissionDisabled = false;
-
 
   /** Savings Account Product Template */
   @Input() savingsAccountProductTemplate: any;
@@ -26,11 +27,17 @@ export class SavingsAccountPreviewStepComponent {
   @Input() cancelRoute: any[] = ['../'];
 
   /** Display columns for charges table */
-  chargesDisplayedColumns: string[] = ['name', 'chargeCalculationType', 'amount', 'chargeTimeType', 'date', 'repaymentsEvery'];
+  chargesDisplayedColumns: string[] = [
+    'name',
+    'chargeCalculationType',
+    'amount',
+    'chargeTimeType',
+    'date',
+    'repaymentsEvery',
+  ];
 
   /** Form submission event */
   @Output() submit = new EventEmitter();
 
-  constructor() { }
-
+  constructor() {}
 }

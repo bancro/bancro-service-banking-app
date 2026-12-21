@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * Self service component.
@@ -9,13 +9,12 @@ import { Component, OnInit } from '@angular/core';
 @Component({
   selector: 'mifosx-self-service',
   templateUrl: './self-service.component.html',
-  styleUrls: ['./self-service.component.scss']
+  styleUrls: ['./self-service.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class SelfServiceComponent implements OnInit {
+  constructor() {}
 
-  constructor() { }
-
-  ngOnInit() {
-  }
-
+  ngOnInit() {}
 }

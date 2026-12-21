@@ -6,6 +6,6 @@ import { ReconciliationComponent } from './reconciliation.component';
 
 @NgModule({
   imports: [SharedModule, DirectivesModule, ReconciliationRoutingModule],
-  declarations: [ReconciliationComponent]
+  declarations: [ReconciliationComponent],
 })
 export class ReconciliationModule {}

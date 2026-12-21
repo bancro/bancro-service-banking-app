@@ -1,13 +1,14 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mifosx-loan-collateral-tab',
   templateUrl: './loan-collateral-tab.component.html',
-  styleUrls: ['./loan-collateral-tab.component.scss']
+  styleUrls: ['./loan-collateral-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LoanCollateralTabComponent implements OnInit {
-
   /** Loan Collateral Details */
   loanCollaterals: any[] = [];
   /** Columns to be displayed in collateral table. */
@@ -31,5 +32,4 @@ export class LoanCollateralTabComponent implements OnInit {
       this.totalAmount = this.totalAmount + collateral.value;
     });
   }
-
 }

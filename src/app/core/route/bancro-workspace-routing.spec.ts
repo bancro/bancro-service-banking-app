@@ -16,12 +16,18 @@ describe('Operational workspace shell routing', () => {
     authenticated = true;
     logout = jasmine.createSpy('logout');
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule.withRoutes([{ path: 'login', children: [] }]),
-        OperationsRoutingModule, ReconciliationRoutingModule],
-      providers: [AuthenticationGuard, {
-        provide: AuthenticationService,
-        useValue: { isAuthenticated: () => authenticated, logout }
-      }]
+      imports: [
+        RouterTestingModule.withRoutes([{ path: 'login', children: [] }]),
+        OperationsRoutingModule,
+        ReconciliationRoutingModule,
+      ],
+      providers: [
+        AuthenticationGuard,
+        {
+          provide: AuthenticationService,
+          useValue: { isAuthenticated: () => authenticated, logout },
+        },
+      ],
     });
     router = TestBed.inject(Router);
   });

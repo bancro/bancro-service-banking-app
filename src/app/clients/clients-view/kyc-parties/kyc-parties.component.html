@@ -12,15 +12,21 @@
         <p class="kyc-subtitle">Connect the people behind this customer and review their identity evidence.</p>
       </div>
     </div>
-    <span class="kyc-count" *ngIf="!loading"
-      >{{ model.parties.length }} linked {{ model.parties.length === 1 ? 'party' : 'parties' }}</span
+    @if (!loading) {
+    <span class="kyc-count"
+      >{{ model.parties.length }} linked {{ model.parties.length === 1 ? "party" : "parties" }}</span
     >
+    }
   </header>
-  <div class="kyc-notice kyc-error" role="alert" *ngIf="error">{{ error }}</div>
-  <div class="kyc-notice kyc-success" role="status" *ngIf="success">{{ success }}</div>
-  <div class="kyc-loading" *ngIf="loading" role="status">
+  @if (error) {
+  <div class="kyc-notice kyc-error" role="alert">{{ error }}</div>
+  } @if (success) {
+  <div class="kyc-notice kyc-success" role="status">{{ success }}</div>
+  } @if (loading) {
+  <div class="kyc-loading" role="status">
     <mat-spinner [diameter]="22"></mat-spinner>Loading parties and accounts...
   </div>
+  }
   <section class="kyc-panel" *mifosxHasPermission="'UPDATE_CLIENT'" aria-labelledby="link-title">
     <div class="kyc-section-heading">
       <span class="kyc-icon" aria-hidden="true"
@@ -47,9 +53,9 @@
           [showLabel]="false"
         >
           <mifosx-account-option [value]="null">Customer onboarding</mifosx-account-option>
-          <mifosx-account-option *ngFor="let a of model.accounts" [value]="a.id" [code]="a.accountNo"
-            >Account {{ a.accountNo }}</mifosx-account-option
-          ></mifosx-account-select
+          @for (a of model.accounts; track a) {
+          <mifosx-account-option [value]="a.id" [code]="a.accountNo">Account {{ a.accountNo }}</mifosx-account-option>
+          }</mifosx-account-select
         ><small>Choose the customer or a specific account.</small>
       </div>
       <div class="kyc-field">
@@ -62,17 +68,21 @@
           [disabled]="busy || loading"
           required
         >
-          <option *ngFor="let item of model.roles | keyvalue" [value]="item.key">
+          @for (item of model.roles | keyvalue; track item) {
+          <option [value]="item.key">
             {{ displayLabel($any(item.key)) | titlecase }}
           </option>
+          }
         </select>
       </div>
       <div class="kyc-field">
         <label for="kyc-role">Party role</label
         ><select id="kyc-role" [(ngModel)]="role" name="role" [disabled]="busy || loading" required>
-          <option *ngFor="let item of model.roles[accountType]" [value]="item">
+          @for (item of model.roles[accountType]; track item) {
+          <option [value]="item">
             {{ displayLabel(item) | titlecase }}
           </option>
+          }
         </select>
       </div>
       <div class="kyc-field kyc-client-picker" (focusout)="clientSearchFocusOut($event)">
@@ -100,19 +110,20 @@
           aria-describedby="kyc-client-help kyc-client-status"
         />
         <small id="kyc-client-help">Search, then select the person to link.</small>
-        <div class="kyc-client-search-panel" *ngIf="clientSearchOpen">
+        @if (clientSearchOpen) {
+        <div class="kyc-client-search-panel">
           <div
             id="kyc-client-results"
             role="listbox"
             aria-label="Matching clients"
             [attr.aria-busy]="clientSearchLoading"
           >
+            @for (client of clientResults; track client; let i = $index) {
             <button
               type="button"
               role="option"
               tabindex="-1"
               class="kyc-client-option"
-              *ngFor="let client of clientResults; let i = index"
               [id]="'kyc-client-option-' + i"
               [attr.aria-selected]="activeClientIndex === i"
               [class.kyc-client-active]="activeClientIndex === i"
@@ -121,32 +132,39 @@
             >
               <mifosx-bancro-icon icon="users"></mifosx-bancro-icon>
               <strong>{{ client.displayName }}</strong>
-              <span>Client ID {{ client.id }} · Number {{ client.accountNumber || '—' }}</span>
-              <span>{{ client.officeName || 'Branch unavailable' }}</span>
+              <span>Client ID {{ client.id }} · Number {{ client.accountNumber || "—" }}</span>
+              <span>{{ client.officeName || "Branch unavailable" }}</span>
             </button>
+            }
           </div>
-          <button type="button" class="kyc-client-retry" *ngIf="clientSearchError" (click)="searchClients(clientQuery)">
+          @if (clientSearchError) {
+          <button type="button" class="kyc-client-retry" (click)="searchClients(clientQuery)">
             <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>
             Retry search
           </button>
+          }
         </div>
+        }
         <small id="kyc-client-status" role="status" aria-live="polite">
-          <ng-container *ngIf="clientSearchLoading">Searching clients…</ng-container>
-          <ng-container *ngIf="clientSearchError">{{ clientSearchError }}</ng-container>
-          <ng-container *ngIf="!clientSearchLoading && !clientSearchError && clientQuery.trim() && !selectedClient">
-            {{
-              clientResults.length
-                ? clientResults.length + ' matching clients. Select a result.'
-                : 'No accessible clients found. Check the ID or try a name.'
-            }}
-            <span *ngIf="clientSearchHasMore">More matches available. Refine your search.</span>
-          </ng-container>
+          @if (clientSearchLoading) { Searching clients… } @if (clientSearchError) {
+          {{ clientSearchError }}
+          } @if (!clientSearchLoading && !clientSearchError && clientQuery.trim() && !selectedClient) {
+          {{
+            clientResults.length
+              ? clientResults.length + " matching clients. Select a result."
+              : "No accessible clients found. Check the ID or try a name."
+          }}
+          @if (clientSearchHasMore) {
+          <span>More matches available. Refine your search.</span>
+          } }
         </small>
-        <div *ngIf="selectedClient" class="kyc-client-selection">
+        @if (selectedClient) {
+        <div class="kyc-client-selection">
           <strong>Selected: {{ selectedClient.displayName }}</strong>
-          <span>Client ID {{ selectedClient.id }} · Number {{ selectedClient.accountNumber || '—' }}</span>
-          <span>{{ selectedClient.officeName || 'Branch unavailable' }}</span>
+          <span>Client ID {{ selectedClient.id }} · Number {{ selectedClient.accountNumber || "—" }}</span>
+          <span>{{ selectedClient.officeName || "Branch unavailable" }}</span>
         </div>
+        }
       </div>
       <div class="kyc-form-footer">
         <p>Linking a party does not verify their KYC.</p>
@@ -159,7 +177,7 @@
         >
           <span class="kyc-button-content">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-            <span>{{ busy ? 'Saving...' : 'Link party' }}</span>
+            <span>{{ busy ? "Saving..." : "Link party" }}</span>
           </span>
         </button>
       </div>
@@ -178,7 +196,8 @@
         <mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon><span>Refresh</span>
       </button>
     </div>
-    <div class="kyc-empty" *ngIf="!loading && !error && !model.parties.length">
+    @if (!loading && !error && !model.parties.length) {
+    <div class="kyc-empty">
       <span class="kyc-icon" aria-hidden="true"
         ><svg viewBox="0 0 24 24">
           <circle cx="9" cy="8" r="3" />
@@ -187,7 +206,8 @@
       <h4>No parties linked yet</h4>
       <p>Linked promoters, joint holders, and signatories will appear here.</p>
     </div>
-    <div class="kyc-table-wrap" *ngIf="model.parties.length">
+    } @if (model.parties.length) {
+    <div class="kyc-table-wrap">
       <table>
         <caption class="kyc-sr-only">
           Parties linked to this customer
@@ -202,7 +222,8 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let p of model.parties" [class.kyc-selected]="selected === p">
+          @for (p of model.parties; track p) {
+          <tr [class.kyc-selected]="selected === p">
             <td>
               <strong>{{ p.name }}</strong
               ><span class="kyc-cell-detail">Client ID: {{ p.personId }}</span>
@@ -237,22 +258,26 @@
               </ng-container>
             </td>
           </tr>
+          }
         </tbody>
       </table>
     </div>
+    }
   </section>
-  <section class="kyc-panel" *ngIf="historyOpen" aria-labelledby="relationship-history-title">
+  @if (historyOpen) {
+  <section class="kyc-panel" aria-labelledby="relationship-history-title">
     <div class="kyc-section-heading kyc-register-heading">
       <h3 id="relationship-history-title">Relationship change history</h3>
       <button class="kyc-secondary" type="button" (click)="historyOpen = false">
         <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Close history
       </button>
     </div>
-    <p *ngIf="historyLoading" role="status">Loading change history…</p>
-    <p *ngIf="!historyLoading && !history.length">
-      No changes have been recorded yet. Earlier links retain their original creation details.
-    </p>
-    <div class="kyc-table-wrap" *ngIf="history.length">
+    @if (historyLoading) {
+    <p role="status">Loading change history…</p>
+    } @if (!historyLoading && !history.length) {
+    <p>No changes have been recorded yet. Earlier links retain their original creation details.</p>
+    } @if (history.length) {
+    <div class="kyc-table-wrap">
       <table>
         <thead>
           <tr>
@@ -263,7 +288,8 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let event of history">
+          @for (event of history; track event) {
+          <tr>
             <td>
               {{ event.createdAt }}<span class="kyc-cell-detail">Officer {{ event.actorId }}</span>
             </td>
@@ -273,14 +299,16 @@
             <td>
               {{ displayLabel(event.action) | titlecase
               }}<span class="kyc-cell-detail"
-                >{{ displayLabel(event.oldRole) || '—' }} → {{ displayLabel(event.newRole) || 'Removed' }}</span
+                >{{ displayLabel(event.oldRole) || "—" }} → {{ displayLabel(event.newRole) || "Removed" }}</span
               >
             </td>
             <td>{{ event.reason }}</td>
           </tr>
+          }
         </tbody>
       </table>
     </div>
+    }
     <div class="kyc-change-footer">
       <button
         type="button"
@@ -300,10 +328,10 @@
       </button>
     </div>
   </section>
+  } @if (selected) {
   <section
     id="kyc-evidence"
     class="kyc-panel kyc-evidence"
-    *ngIf="selected"
     aria-labelledby="evidence-title"
     [attr.aria-busy]="documentsLoading"
   >
@@ -319,27 +347,25 @@
     </div>
     <div class="kyc-evidence-layout">
       <aside class="kyc-profile">
-        <img
-          *ngIf="photo"
-          [src]="photo"
-          width="104"
-          height="104"
-          [alt]="'Profile photograph of ' + selected.name"
-        /><span *ngIf="!photo" class="kyc-profile-placeholder" aria-hidden="true"
+        @if (photo) {
+        <img [src]="photo" width="104" height="104" [alt]="'Profile photograph of ' + selected.name" />
+        }@if (!photo) {
+        <span class="kyc-profile-placeholder" aria-hidden="true"
           ><svg viewBox="0 0 24 24">
             <circle cx="12" cy="8" r="4" />
-            <path d="M4 22v-3a8 8 0 0 1 16 0v3" /></svg></span
-        ><strong>{{ selected.name }}</strong
+            <path d="M4 22v-3a8 8 0 0 1 16 0v3" /></svg
+        ></span>
+        }<strong>{{ selected.name }}</strong
         ><span>Client ID: {{ selected.personId }}</span
         ><a [routerLink]="['/clients', selected.personId, 'identities']">View identity records</a
         ><a [routerLink]="['/clients', selected.personId, 'general']">View profile and signature</a>
       </aside>
       <div class="kyc-documents">
         <h4>Submitted documents</h4>
-        <div class="kyc-loading" *ngIf="documentsLoading" role="status">
-          <mat-spinner [diameter]="20"></mat-spinner>Loading submissions...
-        </div>
-        <div class="kyc-document" *ngFor="let doc of documents">
+        @if (documentsLoading) {
+        <div class="kyc-loading" role="status"><mat-spinner [diameter]="20"></mat-spinner>Loading submissions...</div>
+        } @for (doc of documents; track doc) {
+        <div class="kyc-document">
           <span class="kyc-icon" aria-hidden="true"
             ><svg viewBox="0 0 24 24"><path d="M14 2H5v20h14V7l-5-5Zm0 0v6h5M8 12h8M8 16h6" /></svg
           ></span>
@@ -368,16 +394,16 @@
             </button>
           </div>
         </div>
-        <p class="kyc-inline-empty" *ngIf="!documentsLoading && !documents.length">
-          No documents are available for this party.
-        </p>
-        <div class="kyc-loading" *ngIf="previewLoading" role="status">
-          <mat-spinner [diameter]="20"></mat-spinner>Opening preview...
-        </div>
-        <figure class="kyc-preview" *ngIf="preview">
+        } @if (!documentsLoading && !documents.length) {
+        <p class="kyc-inline-empty">No documents are available for this party.</p>
+        } @if (previewLoading) {
+        <div class="kyc-loading" role="status"><mat-spinner [diameter]="20"></mat-spinner>Opening preview...</div>
+        } @if (preview) {
+        <figure class="kyc-preview">
           <img [src]="preview" alt="Selected KYC document preview" />
           <figcaption>Document preview</figcaption>
         </figure>
+        }
       </div>
     </div>
     <div class="kyc-upload" *mifosxHasPermission="'CREATE_DOCUMENT'">
@@ -387,6 +413,7 @@
       <p>Choose a configured document type on the linked person's documents page.</p>
     </div>
   </section>
+  }
 </section>
 
 <ng-template #changeDialog>
@@ -398,18 +425,24 @@
     </header>
     <form (ngSubmit)="saveChange()" #changeForm="ngForm">
       <p class="kyc-change-context">
-        {{ changing?.scopeKey }} · {{ displayLabel(changing?.accountType) | titlecase }} · Current role:
-        {{ displayLabel(changing?.role) | titlecase }}
+        {{ changing?.scopeKey }} · {{ displayLabel($safeNavigationMigration(changing?.accountType)) | titlecase }} ·
+        Current role:
+        {{ displayLabel($safeNavigationMigration(changing?.role)) | titlecase }}
       </p>
-      <div class="kyc-notice kyc-error" *ngIf="changeError" role="alert">{{ changeError }}</div>
+      @if (changeError) {
+      <div class="kyc-notice kyc-error" role="alert">{{ changeError }}</div>
+      }
       <div class="kyc-field">
         <label for="relationship-action">Change</label>
         <select id="relationship-action" name="action" [(ngModel)]="changeAction" [disabled]="busy || changeUncertain">
-          <option value="CHANGE_ROLE" *ngIf="changing?.personId != owner">Change role</option>
+          @if (changing?.personId != owner) {
+          <option value="CHANGE_ROLE">Change role</option>
+          }
           <option value="REMOVE">Remove link</option>
         </select>
       </div>
-      <div class="kyc-field" *ngIf="changeAction === 'CHANGE_ROLE'">
+      @if (changeAction === 'CHANGE_ROLE') {
+      <div class="kyc-field">
         <label for="relationship-role">New role *</label>
         <select
           id="relationship-role"
@@ -419,13 +452,14 @@
           [disabled]="busy || changeUncertain"
         >
           <option value="">Choose a role</option>
-          <ng-container *ngFor="let item of model.roles[changing?.accountType]"
-            ><option *ngIf="item !== changing?.role" [value]="item">
-              {{ displayLabel(item) | titlecase }}
-            </option></ng-container
-          >
+          @for (item of model.roles[changing?.accountType]; track item) { @if (item !== changing?.role) {
+          <option [value]="item">
+            {{ displayLabel(item) | titlecase }}
+          </option>
+          } }
         </select>
       </div>
+      }
       <div class="kyc-field">
         <label for="relationship-reason">Reason *</label>
         <textarea
@@ -453,7 +487,7 @@
           class="kyc-primary"
           [disabled]="busy || changeUncertain || changeForm.invalid || changeReason.trim().length < 5"
         >
-          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ busy ? 'Saving…' : 'Confirm change' }}
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ busy ? "Saving…" : "Confirm change" }}
         </button>
       </footer>
     </form>

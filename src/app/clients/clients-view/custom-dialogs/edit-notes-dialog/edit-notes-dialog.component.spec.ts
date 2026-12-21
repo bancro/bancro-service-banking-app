@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EditNotesDialogComponent } from './edit-notes-dialog.component';
 
@@ -8,9 +8,8 @@ describe('EditNotesDialogComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ EditNotesDialogComponent ]
-    })
-    .compileComponents();
+      declarations: [EditNotesDialogComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

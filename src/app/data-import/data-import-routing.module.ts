@@ -9,8 +9,11 @@ import { Route } from '../core/route/route.service';
 
 const routes: Routes = [
   Route.withShell([
-    { path: 'data-import/clients', component: ClientImportComponent,
-      data: { title: extract('Client imports'), breadcrumb: 'Client imports' } },
+    {
+      path: 'data-import/clients',
+      component: ClientImportComponent,
+      data: { title: extract('Client imports'), breadcrumb: 'Client imports' },
+    },
     {
       path: 'data-import',
       component: DataImportComponent,

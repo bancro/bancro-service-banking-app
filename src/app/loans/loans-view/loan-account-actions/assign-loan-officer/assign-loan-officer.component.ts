@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LoansService } from 'app/loans/loans.service';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
@@ -10,10 +10,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-assign-loan-officer',
   templateUrl: './assign-loan-officer.component.html',
-  styleUrls: ['./assign-loan-officer.component.scss']
+  styleUrls: ['./assign-loan-officer.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class AssignLoanOfficerComponent implements OnInit {
-
   @Input() dataObject: any;
   /** Loan Id */
   loanId: string;
@@ -32,14 +33,16 @@ export class AssignLoanOfficerComponent implements OnInit {
    * @param {Router} router Router for navigation.
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
+  constructor(
+    private formBuilder: UntypedFormBuilder,
     private loanService: LoansService,
     private route: ActivatedRoute,
     private router: Router,
     private dateUtils: Dates,
-    private settingsService: SettingsService) {
-      this.loanId = this.route.snapshot.params['loanId'];
-    }
+    private settingsService: SettingsService,
+  ) {
+    this.loanId = this.route.snapshot.params['loanId'];
+  }
 
   /**
    * Creates the assign officer form.
@@ -55,13 +58,16 @@ export class AssignLoanOfficerComponent implements OnInit {
    */
   createassignOfficerForm() {
     this.assignOfficerForm = this.formBuilder.group({
-      'toLoanOfficerId': ['', Validators.required],
-      'assignmentDate': [this.settingsService.businessDate, Validators.required]
+      toLoanOfficerId: ['', Validators.required],
+      assignmentDate: [this.settingsService.businessDate, Validators.required],
     });
   }
 
   submit() {
-    if (this.assignOfficerForm.invalid) { this.assignOfficerForm.markAllAsTouched(); return; }
+    if (this.assignOfficerForm.invalid) {
+      this.assignOfficerForm.markAllAsTouched();
+      return;
+    }
     const assignOfficerFormData = { ...this.assignOfficerForm.value };
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -72,13 +78,11 @@ export class AssignLoanOfficerComponent implements OnInit {
     const data = {
       ...assignOfficerFormData,
       dateFormat,
-      locale
+      locale,
     };
     data.fromLoanOfficerId = this.dataObject.loanOfficerId || '';
-    this.loanService.loanActionButtons(this.loanId, 'assignLoanOfficer', data)
-      .subscribe((response: any) => {
-        this.router.navigate([`../../general`], { relativeTo: this.route });
+    this.loanService.loanActionButtons(this.loanId, 'assignLoanOfficer', data).subscribe((response: any) => {
+      this.router.navigate([`../../general`], { relativeTo: this.route });
     });
   }
-
 }

@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
@@ -11,10 +11,11 @@ import { MatTableDataSource } from '@angular/material/table';
 @Component({
   selector: 'mifosx-view-survey',
   templateUrl: './view-survey.component.html',
-  styleUrls: ['./view-survey.component.scss']
+  styleUrls: ['./view-survey.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewSurveyComponent implements OnInit {
-
   /** Survey Data */
   surveyData: any;
   /** Data source for view surveys table. */
@@ -26,7 +27,6 @@ export class ViewSurveyComponent implements OnInit {
   @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
   /** Sorter for list of surveys table. */
   @ViewChild(MatSort, { static: true }) sort: MatSort;
-
 
   /**
    * Retrieves the survey data from `resolve`.
@@ -54,7 +54,7 @@ export class ViewSurveyComponent implements OnInit {
           surveyName: entry.surveyName,
           createdBy: entry.username,
           date: element.createdOn,
-          score: element.value
+          score: element.value,
         };
       });
       surveys = surveys.concat(scoreCards);
@@ -71,5 +71,4 @@ export class ViewSurveyComponent implements OnInit {
   applyFilter(filterValue: string) {
     this.dataSource.filter = filterValue.trim().toLowerCase();
   }
-
 }

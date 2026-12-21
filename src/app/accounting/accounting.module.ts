@@ -42,12 +42,7 @@ import { PipesModule } from 'app/pipes/pipes.module';
  * All components related to accounting functions should be declared here.
  */
 @NgModule({
-  imports: [
-    SharedModule,
-    DirectivesModule,
-    AccountingRoutingModule,
-    PipesModule
-  ],
+  imports: [SharedModule, DirectivesModule, AccountingRoutingModule, PipesModule],
   declarations: [
     AccountingComponent,
     FrequentPostingsComponent,
@@ -75,7 +70,7 @@ import { PipesModule } from 'app/pipes/pipes.module';
     ProvisioningEntriesComponent,
     CreateProvisioningEntryComponent,
     ViewProvisioningEntryComponent,
-    ViewProvisioningJournalEntriesComponent
-  ]
+    ViewProvisioningJournalEntriesComponent,
+  ],
 })
-export class AccountingModule { }
+export class AccountingModule {}

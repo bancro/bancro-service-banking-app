@@ -1,14 +1,26 @@
 <section class="bc-page">
- <a class="bc-button bc-button-secondary" routerLink="../customer-tiers">Customer tier reviews</a>
- <header class="bc-page-header"><div><span class="bc-eyebrow">Self service / Customer eligibility</span><h1>Customer KYC.</h1><p>Record completed KYC review so eligible customers can open mobile products without a separate product approval.</p></div><a class="bc-button bc-button-secondary" routerLink="../onboarding-reviews">Onboarding reviews</a></header>
- <p *ngIf="!canRead" role="alert">You need customer-read permission to view KYC decisions.</p>
- <p *ngIf="error" class="bc-feedback" role="alert">{{error}}</p><p *ngIf="notice" class="bc-feedback" role="status">{{notice}}</p>
- <section *ngIf="canRead" class="bc-panel"><h2>Find customer</h2><form (ngSubmit)="search()" class="kyc-search"><label for="kyc-search">Customer name<input id="kyc-search" name="query" [(ngModel)]="query" placeholder="Search by customer name" maxlength="100" [disabled]="saving"></label><button class="bc-button bc-button-primary" type="submit" [disabled]="loading||saving||query.trim().length<2">Search</button></form>
- <div class="kyc-results"><button *ngFor="let row of customers" type="button" class="bc-button bc-button-secondary" (click)="select(row)" [disabled]="saving">{{row.displayName}} · {{row.accountNo}}</button></div></section>
- <section *ngIf="customer" class="bc-panel"><header class="bc-panel-heading"><div><h2>{{customer.displayName}}</h2><p>{{customer.accountNo}} · KYC decision: {{decision?.status||'Loading'}}</p></div><button type="button" class="bc-button bc-button-secondary" (click)="load()" [disabled]="loading||saving">Reload decision</button></header>
- <p class="bc-feedback">Validate only after completing the bank’s KYC checks. Uploaded documents alone do not prove identity. This records your review; it does not perform BVN, NIN or liveness verification.</p>
- <a class="bc-button bc-button-secondary" [routerLink]="['/clients',customer.id,'general']">Review customer profile and evidence</a>
- <div class="kyc-fields"><label for="kyc-until">Valid until<input id="kyc-until" type="date" [(ngModel)]="validUntil" [disabled]="saving"></label><label for="kyc-reference">Evidence / review reference<input id="kyc-reference" [(ngModel)]="evidenceReference" maxlength="200" [disabled]="saving"></label><label class="kyc-wide" for="kyc-note">Review note<textarea id="kyc-note" [(ngModel)]="reviewNote" maxlength="1000" rows="3" [disabled]="saving" placeholder="Explain the validation or revocation, at least 10 characters"></textarea></label></div>
- <footer class="kyc-actions"><button class="bc-button bc-button-secondary" type="button" (click)="save('REVOKED')" [disabled]="!canSave">Revoke validation</button><button class="bc-button bc-button-primary" type="button" (click)="save('VALIDATED')" [disabled]="!canSave">{{saving?'Saving…':'Validate KYC'}}</button></footer>
- </section>
+  <a class="bc-button bc-button-secondary" routerLink="../customer-tiers">Customer tier reviews</a>
+  <header class="bc-page-header"><div><span class="bc-eyebrow">Self service / Customer eligibility</span><h1>Customer KYC.</h1><p>Record completed KYC review so eligible customers can open mobile products without a separate product approval.</p></div><a class="bc-button bc-button-secondary" routerLink="../onboarding-reviews">Onboarding reviews</a></header>
+  @if (!canRead) {
+    <p role="alert">You need customer-read permission to view KYC decisions.</p>
+  }
+  @if (error) {
+    <p class="bc-feedback" role="alert">{{error}}</p>
+    }@if (notice) {
+    <p class="bc-feedback" role="status">{{notice}}</p>
+  }
+  @if (canRead) {
+    <section class="bc-panel"><h2>Find customer</h2><form (ngSubmit)="search()" class="kyc-search"><label for="kyc-search">Customer name<input id="kyc-search" name="query" [(ngModel)]="query" placeholder="Search by customer name" maxlength="100" [disabled]="saving"></label><button class="bc-button bc-button-primary" type="submit" [disabled]="loading||saving||query.trim().length<2">Search</button></form>
+    <div class="kyc-results">@for (row of customers; track row) {
+      <button type="button" class="bc-button bc-button-secondary" (click)="select(row)" [disabled]="saving">{{row.displayName}} · {{row.accountNo}}</button>
+    }</div></section>
+  }
+  @if (customer) {
+    <section class="bc-panel"><header class="bc-panel-heading"><div><h2>{{customer.displayName}}</h2><p>{{customer.accountNo}} · KYC decision: {{decision?.status||'Loading'}}</p></div><button type="button" class="bc-button bc-button-secondary" (click)="load()" [disabled]="loading||saving">Reload decision</button></header>
+    <p class="bc-feedback">Validate only after completing the bank’s KYC checks. Uploaded documents alone do not prove identity. This records your review; it does not perform BVN, NIN or liveness verification.</p>
+    <a class="bc-button bc-button-secondary" [routerLink]="['/clients',customer.id,'general']">Review customer profile and evidence</a>
+    <div class="kyc-fields"><label for="kyc-until">Valid until<input id="kyc-until" type="date" [(ngModel)]="validUntil" [disabled]="saving"></label><label for="kyc-reference">Evidence / review reference<input id="kyc-reference" [(ngModel)]="evidenceReference" maxlength="200" [disabled]="saving"></label><label class="kyc-wide" for="kyc-note">Review note<textarea id="kyc-note" [(ngModel)]="reviewNote" maxlength="1000" rows="3" [disabled]="saving" placeholder="Explain the validation or revocation, at least 10 characters"></textarea></label></div>
+    <footer class="kyc-actions"><button class="bc-button bc-button-secondary" type="button" (click)="save('REVOKED')" [disabled]="!canSave">Revoke validation</button><button class="bc-button bc-button-primary" type="button" (click)="save('VALIDATED')" [disabled]="!canSave">{{saving?'Saving…':'Validate KYC'}}</button></footer>
+  </section>
+}
 </section>

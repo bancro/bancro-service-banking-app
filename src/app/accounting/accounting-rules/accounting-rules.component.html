@@ -8,100 +8,106 @@
     <div class="bc-actions">
       <a class="bc-button bc-button-primary" routerLink="create" *mifosxHasPermission="'CREATE_ACCOUNTINGRULE'"
         ><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Add rule</a
-      >
-    </div>
-  </header>
-  <section class="bc-panel">
-    <header class="bc-panel-heading">
-      <div>
-        <h2>Posting rules</h2>
-        <p>{{ filtered.length }} matching rules</p>
+        >
       </div>
-      <label class="bc-admin-filter"
-        ><mifosx-bancro-icon icon="search"></mifosx-bancro-icon
-        ><input
+    </header>
+    <section class="bc-panel">
+      <header class="bc-panel-heading">
+        <div>
+          <h2>Posting rules</h2>
+          <p>{{ filtered.length }} matching rules</p>
+        </div>
+        <label class="bc-admin-filter"
+          ><mifosx-bancro-icon icon="search"></mifosx-bancro-icon
+          ><input
           aria-label="Search accounting rules"
           placeholder="Search rule, office or account"
           [value]="query"
           (input)="applyFilter($event.target.value)"
-      /></label>
-    </header>
-    <div class="rule-table-scroll">
-      <table class="bc-table">
-        <thead>
-          <tr>
-            <th
-              *ngFor="
-                let column of [
-                  ['name', 'Rule'],
-                  ['officeName', 'Office'],
-                  ['debitText', 'Debit selection'],
-                  ['creditText', 'Credit selection']
+        /></label>
+      </header>
+      <div class="rule-table-scroll">
+        <table class="bc-table">
+          <thead>
+            <tr>
+              @for (
+                column of [
+                ['name', 'Rule'],
+                ['officeName', 'Office'],
+                ['debitText', 'Debit selection'],
+                ['creditText', 'Credit selection']
                 ]
-              "
-              [attr.aria-sort]="sortField === column[0] ? (ascending ? 'ascending' : 'descending') : 'none'"
-            >
-              <button class="rule-sort" (click)="sort(column[0])">
-                {{ column[1] }}<mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>
-              </button>
-            </th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let rule of visibleRows">
-            <td>
-              <strong>{{ rule.name }}</strong>
-            </td>
-            <td>{{ rule.officeName || '—' }}</td>
-            <td>{{ rule.debitText }}</td>
-            <td>{{ rule.creditText }}</td>
-            <td>
-              <a
-                class="bc-button bc-button-secondary"
-                [routerLink]="['view', rule.id]"
-                [attr.aria-label]="'View ' + rule.name"
-                ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon
-              ></a>
-            </td>
-          </tr>
-          <tr *ngIf="!filtered.length">
-            <td colspan="5" class="rule-empty">No accounting rules match your search.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <footer class="rule-footer">
-      <span>{{ start }}–{{ end }} of {{ filtered.length }} rules</span>
-      <div class="bc-actions">
-        <label
-          >Rows per page
-          <select
-            aria-label="Rows per page"
-            class="bc-select"
-            [value]="pageSize"
-            (change)="changePageSize($event.target.value)"
-          >
-            <option>10</option>
-            <option>25</option>
-            <option>50</option>
-          </select></label
-        ><button
-          class="bc-button bc-button-secondary"
-          aria-label="Previous page"
-          [disabled]="page === 0"
-          (click)="previous()"
-        >
-          <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
-        ><button
-          class="bc-button bc-button-secondary"
-          aria-label="Next page"
-          [disabled]="end >= filtered.length"
-          (click)="next()"
-        >
-          <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
-        </button>
+                ; track
+                column) {
+                <th
+                  [attr.aria-sort]="sortField === column[0] ? (ascending ? 'ascending' : 'descending') : 'none'"
+                  >
+                  <button class="rule-sort" (click)="sort(column[0])">
+                    {{ column[1] }}<mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>
+                  </button>
+                </th>
+              }
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (rule of visibleRows; track rule) {
+              <tr>
+                <td>
+                  <strong>{{ rule.name }}</strong>
+                </td>
+                <td>{{ rule.officeName || '—' }}</td>
+                <td>{{ rule.debitText }}</td>
+                <td>{{ rule.creditText }}</td>
+                <td>
+                  <a
+                    class="bc-button bc-button-secondary"
+                    [routerLink]="['view', rule.id]"
+                    [attr.aria-label]="'View ' + rule.name"
+                    ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon
+                  ></a>
+                </td>
+              </tr>
+            }
+            @if (!filtered.length) {
+              <tr>
+                <td colspan="5" class="rule-empty">No accounting rules match your search.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
       </div>
-    </footer>
+      <footer class="rule-footer">
+        <span>{{ start }}–{{ end }} of {{ filtered.length }} rules</span>
+        <div class="bc-actions">
+          <label
+            >Rows per page
+            <select
+              aria-label="Rows per page"
+              class="bc-select"
+              [value]="pageSize"
+              (change)="changePageSize($event.target.value)"
+              >
+              <option>10</option>
+              <option>25</option>
+              <option>50</option>
+            </select></label
+            ><button
+            class="bc-button bc-button-secondary"
+            aria-label="Previous page"
+            [disabled]="page === 0"
+            (click)="previous()"
+            >
+            <mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon></button
+            ><button
+            class="bc-button bc-button-secondary"
+            aria-label="Next page"
+            [disabled]="end >= filtered.length"
+            (click)="next()"
+            >
+            <mifosx-bancro-icon icon="chevron-right"></mifosx-bancro-icon>
+          </button>
+        </div>
+      </footer>
+    </section>
   </section>
-</section>

@@ -1,12 +1,13 @@
-<form *ngIf="!awaitingToken" [formGroup]="loginForm" (ngSubmit)="login()" id="login-form" class="access-credentials">
-  <header class="credentials-heading">
-    <p class="credentials-eyebrow">WELCOME TO BANCRO</p>
-    <h1>Welcome back<span>.</span></h1>
-    <p>Sign in to your banking workspace.</p>
-  </header>
-  <label class="bc-field" for="login-username"
-    >{{ "labels.inputs.Username" | translate
-    }}<input
+@if (!awaitingToken) {
+  <form [formGroup]="loginForm" (ngSubmit)="login()" id="login-form" class="access-credentials">
+    <header class="credentials-heading">
+      <p class="credentials-eyebrow">WELCOME TO BANCRO</p>
+      <h1>Welcome back<span>.</span></h1>
+      <p>Sign in to your banking workspace.</p>
+    </header>
+    <label class="bc-field" for="login-username"
+      >{{ "labels.inputs.Username" | translate
+      }}<input
       id="login-username"
       class="bc-input"
       type="text"
@@ -14,57 +15,68 @@
       formControlName="username"
       [attr.aria-invalid]="loginForm.controls.username.touched && loginForm.controls.username.invalid"
       aria-describedby="login-username-error"
-  /></label>
-  <p
-    id="login-username-error"
-    class="field-error"
-    *ngIf="loginForm.controls.username.touched && loginForm.controls.username.hasError('required')"
-  >
-    Enter your username.
-  </p>
-  <label class="bc-field" for="login-password">{{ "labels.inputs.Password" | translate }}</label>
-  <div class="password-field">
-    <input
-      id="login-password"
-      class="bc-input"
-      [type]="passwordInputType"
-      autocomplete="current-password"
-      formControlName="password"
-      [attr.aria-invalid]="loginForm.controls.password.touched && loginForm.controls.password.invalid"
-      aria-describedby="login-password-error"
-    /><button
-      type="button"
-      class="password-toggle"
-      [attr.aria-label]="passwordInputType === 'password' ? 'Show password' : 'Hide password'"
-      [attr.aria-pressed]="passwordInputType === 'text'"
-      (click)="passwordInputType = passwordInputType === 'password' ? 'text' : 'password'"
-      [disabled]="loading"
-    >
-      <mifosx-bancro-icon [icon]="passwordInputType === 'password' ? 'eye' : 'eye-slash'" aria-hidden="true"></mifosx-bancro-icon>
-    </button>
-  </div>
-  <p
-    id="login-password-error"
-    class="field-error"
-    *ngIf="loginForm.controls.password.touched && loginForm.controls.password.hasError('required')"
-  >
-    Enter your password.
-  </p>
-  <button
-    type="submit"
-    class="bc-button bc-button-primary login-submit"
-    [disabled]="!loginForm.valid || loading"
-    [attr.aria-busy]="loading"
-  >
-    <mifosx-bancro-icon *ngIf="!loading" icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon
-    ><span *ngIf="loading" class="bc-spinner" aria-hidden="true"></span
-    ><span>{{ loading ? "Signing in..." : "Sign in to Bancro" }}</span>
-  </button>
-  <button type="button" class="bc-button bc-button-quiet login-help" (click)="forgotPassword()" [disabled]="loading">
-    <mifosx-bancro-icon icon="key" aria-hidden="true"></mifosx-bancro-icon><span>Need help signing in?</span>
-  </button>
-  <p class="password-help" *ngIf="passwordHelp" role="status">
-    Contact your Bancro administrator for help resetting your password.
-  </p>
-</form>
-<mifosx-two-factor-authentication *ngIf="awaitingToken" (cancel)="restartLogin()"></mifosx-two-factor-authentication>
+    /></label>
+    @if (loginForm.controls.username.touched && loginForm.controls.username.hasError('required')) {
+      <p
+        id="login-username-error"
+        class="field-error"
+        >
+        Enter your username.
+      </p>
+    }
+    <label class="bc-field" for="login-password">{{ "labels.inputs.Password" | translate }}</label>
+    <div class="password-field">
+      <input
+        id="login-password"
+        class="bc-input"
+        [type]="passwordInputType"
+        autocomplete="current-password"
+        formControlName="password"
+        [attr.aria-invalid]="loginForm.controls.password.touched && loginForm.controls.password.invalid"
+        aria-describedby="login-password-error"
+        /><button
+        type="button"
+        class="password-toggle"
+        [attr.aria-label]="passwordInputType === 'password' ? 'Show password' : 'Hide password'"
+        [attr.aria-pressed]="passwordInputType === 'text'"
+        (click)="passwordInputType = passwordInputType === 'password' ? 'text' : 'password'"
+        [disabled]="loading"
+        >
+        <mifosx-bancro-icon [icon]="passwordInputType === 'password' ? 'eye' : 'eye-slash'" aria-hidden="true"></mifosx-bancro-icon>
+      </button>
+    </div>
+    @if (loginForm.controls.password.touched && loginForm.controls.password.hasError('required')) {
+      <p
+        id="login-password-error"
+        class="field-error"
+        >
+        Enter your password.
+      </p>
+    }
+    <button
+      type="submit"
+      class="bc-button bc-button-primary login-submit"
+      [disabled]="!loginForm.valid || loading"
+      [attr.aria-busy]="loading"
+      >
+      @if (!loading) {
+        <mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon
+          >
+        }@if (loading) {
+        <span class="bc-spinner" aria-hidden="true"></span
+          >
+          }<span>{{ loading ? "Signing in..." : "Sign in to Bancro" }}</span>
+        </button>
+        <button type="button" class="bc-button bc-button-quiet login-help" (click)="forgotPassword()" [disabled]="loading">
+          <mifosx-bancro-icon icon="key" aria-hidden="true"></mifosx-bancro-icon><span>Need help signing in?</span>
+        </button>
+        @if (passwordHelp) {
+          <p class="password-help" role="status">
+            Contact your Bancro administrator for help resetting your password.
+          </p>
+        }
+      </form>
+    }
+    @if (awaitingToken) {
+      <mifosx-two-factor-authentication (cancel)="restartLogin()"></mifosx-two-factor-authentication>
+    }

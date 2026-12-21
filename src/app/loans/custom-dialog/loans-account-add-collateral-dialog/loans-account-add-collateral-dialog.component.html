@@ -2,35 +2,37 @@
 
 <div mat-dialog-content [formGroup]="addCollateralForm" fxLayout="column">
 
-   <mat-form-field appearance="outline" >
+  <mat-form-field appearance="outline" >
     <mat-label>Collateral</mat-label>
     <mat-select formControlName="collateral" required>
-      <mat-option *ngFor="let collateralType of collateralTypeData" [value]="collateralType" >
-        {{ collateralType.name }}
-      </mat-option>
+      @for (collateralType of collateralTypeData; track collateralType) {
+        <mat-option [value]="collateralType" >
+          {{ collateralType.name }}
+        </mat-option>
+      }
     </mat-select>
     <mat-error>
       Collateral is <strong>required</strong>
     </mat-error>
   </mat-form-field>
 
-   <mat-form-field appearance="outline" >
+  <mat-form-field appearance="outline" >
     <mat-label>Quantity</mat-label>
     <input type="number" [max]="maxQuantity" [min]="0" matInput formControlName="quantity" required>
-    <mat-error *ngIf="addCollateralForm.controls.quantity.hasError('required')">
-      Quantity is <strong>required</strong>
-    </mat-error>
-    <mat-error *ngIf="addCollateralForm.controls.quantity.hasError('max')">
-      Quantity can not be more than <strong>{{ maxQuantity }}</strong>
-    </mat-error>
+    @if (addCollateralForm.controls.quantity.hasError('required')) {<mat-error>
+        Quantity is <strong>required</strong>
+      </mat-error>}
+    @if (addCollateralForm.controls.quantity.hasError('max')) {<mat-error>
+        Quantity can not be more than <strong>{{ maxQuantity }}</strong>
+      </mat-error>}
   </mat-form-field>
 
-   <mat-form-field appearance="outline" >
+  <mat-form-field appearance="outline" >
     <mat-label>Total Value</mat-label>
     <input type="text" matInput formControlName="totalValue" [disabled]="true">
   </mat-form-field>
 
-   <mat-form-field appearance="outline" >
+  <mat-form-field appearance="outline" >
     <mat-label>Total Collateral Value</mat-label>
     <input type="text" matInput formControlName="totalCollateralValue" [disabled]="true">
   </mat-form-field>
@@ -41,4 +43,4 @@
   <button mat-raised-button mat-dialog-close><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>  Cancel </button>
   <button mat-raised-button color="primary" [mat-dialog-close]="{ data: addCollateralForm }"
     [disabled]="!addCollateralForm.valid || addCollateralForm.pristine"><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon> {{ layout.addButtonText }}</button>
-</mat-dialog-actions>
+  </mat-dialog-actions>

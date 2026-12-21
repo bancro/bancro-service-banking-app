@@ -56,7 +56,7 @@ const labels: { [key: string]: string } = {
   loanpurpose: 'Loan purpose',
   loantypeenum: 'Loan type',
   enumvalue: 'Type',
-  concatmcdisplaynameidmcid: 'Customer'
+  concatmcdisplaynameidmcid: 'Customer',
 };
 export function displayReportColumn(source: string, reportName: string = ''): string {
   if (!source || !source.trim()) {
@@ -75,7 +75,7 @@ export function displayReportColumn(source: string, reportName: string = ''): st
       cumulativesum: 'Balance movement',
       dayclosingbalance: 'Running balance',
       reportheader: 'GL account',
-      actype: 'GL account classification'
+      actype: 'GL account classification',
     };
     if (ledgerLabels[key]) {
       return ledgerLabels[key];

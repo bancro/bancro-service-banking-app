@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { style, animate, transition, trigger } from '@angular/animations';
 import { Router } from '@angular/router';
 import { FormControl } from '@angular/forms';
@@ -17,6 +17,8 @@ import { FormControl } from '@angular/forms';
       transition(':leave', [animate(500, style({ opacity: 0 }))]),
     ]),
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class SearchToolComponent {
   /** Query Form Control */

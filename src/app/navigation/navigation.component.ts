@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { UntypedFormControl } from '@angular/forms';
 
@@ -19,10 +19,11 @@ import { ClientNavigationComponent } from './client-navigation/client-navigation
 @Component({
   selector: 'mifosx-navigation',
   templateUrl: './navigation.component.html',
-  styleUrls: ['./navigation.component.scss']
+  styleUrls: ['./navigation.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class NavigationComponent implements OnInit {
-
   /** Navigation Components */
   @ViewChild(OfficeNavigationComponent) officeNavigationComponent: OfficeNavigationComponent;
   @ViewChild(StaffNavigationComponent) staffNavigationComponent: StaffNavigationComponent;
@@ -66,9 +67,11 @@ export class NavigationComponent implements OnInit {
    * @param {ActivatedRoute} route Activated Route.
    * @param {Router} router Router for navigation.
    */
-  constructor(private navigationService: NavigationService,
-              private route: ActivatedRoute,
-              private router: Router) {
+  constructor(
+    private navigationService: NavigationService,
+    private route: ActivatedRoute,
+    private router: Router,
+  ) {
     this.route.data.subscribe((data: { offices: any }) => {
       this.officeData = data.offices;
     });
@@ -89,7 +92,7 @@ export class NavigationComponent implements OnInit {
    * Sets the office selector
    */
   setOfficeSelector() {
-    this.officeSelector.valueChanges.subscribe(officeId => {
+    this.officeSelector.valueChanges.subscribe((officeId) => {
       this.employeeSelector.reset(null, { emitEvent: false });
       this.centerSelector.reset(null, { emitEvent: false });
       this.groupSelector.reset(null, { emitEvent: false });
@@ -115,7 +118,7 @@ export class NavigationComponent implements OnInit {
    * Sets the employee selector
    */
   setEmployeeSelector() {
-    this.employeeSelector.valueChanges.subscribe(employeeId => {
+    this.employeeSelector.valueChanges.subscribe((employeeId) => {
       if (employeeId) {
         this.centerSelector.reset(null, { emitEvent: false });
         this.groupSelector.reset(null, { emitEvent: false });
@@ -141,7 +144,7 @@ export class NavigationComponent implements OnInit {
    * Sets the center selector
    */
   setCenterSelector() {
-    this.centerSelector.valueChanges.subscribe(centerId => {
+    this.centerSelector.valueChanges.subscribe((centerId) => {
       if (centerId) {
         this.groupSelector.reset(null, { emitEvent: false });
         this.clientSelector.reset(null, { emitEvent: false });
@@ -173,7 +176,7 @@ export class NavigationComponent implements OnInit {
    * Sets the group selector
    */
   setGroupSelector() {
-    this.groupSelector.valueChanges.subscribe(groupId => {
+    this.groupSelector.valueChanges.subscribe((groupId) => {
       if (groupId) {
         this.clientSelector.reset(null, { emitEvent: false });
         this.clientData = null;
@@ -199,7 +202,7 @@ export class NavigationComponent implements OnInit {
    * Sets the client selector
    */
   setClientSelector() {
-    this.clientSelector.valueChanges.subscribe(clientId => {
+    this.clientSelector.valueChanges.subscribe((clientId) => {
       if (clientId) {
         this.selectedItemAccounts = null;
         this.navigationService.getClient(clientId).subscribe((client: any) => {
@@ -212,5 +215,4 @@ export class NavigationComponent implements OnInit {
       }
     });
   }
-
 }

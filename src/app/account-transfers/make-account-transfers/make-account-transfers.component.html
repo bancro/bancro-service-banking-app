@@ -28,8 +28,12 @@
       </div>
     </div>
   </section>
-  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
-  <p class="transfer-notice" role="status" *ngIf="notice">{{ notice }}</p>
+  @if (error) {
+    <p class="bc-alert" role="alert">{{ error }}</p>
+  }
+  @if (notice) {
+    <p class="transfer-notice" role="status">{{ notice }}</p>
+  }
   <section class="bc-panel">
     <header class="bc-panel-heading">
       <div>
@@ -42,9 +46,11 @@
         <label class="bc-field"
           ><span>Office *</span
           ><select class="bc-select" formControlName="toOfficeId" (change)="changeEvent('office')">
-            <option value="">Choose an office</option>
-            <option *ngFor="let office of toOfficeTypeData" [ngValue]="office.id">{{ office.name }}</option>
-          </select></label
+          <option value="">Choose an office</option>
+          @for (office of toOfficeTypeData; track office) {
+            <option [ngValue]="office.id">{{ office.name }}</option>
+          }
+        </select></label
         >
         <label class="bc-field"
           ><span>Receiving customer *</span>
@@ -54,91 +60,102 @@
             [matAutocomplete]="clientsAutocomplete"
             placeholder="Search customer name"
             autocomplete="off"
-          />
-          <small>Choose a matching customer to load their accounts.</small>
-          <small
-            class="transfer-error"
-            *ngIf="
+            />
+            <small>Choose a matching customer to load their accounts.</small>
+            @if (
               makeAccountTransferForm.controls.toClientId.touched && makeAccountTransferForm.controls.toClientId.invalid
-            "
-            >Select a customer from the search results.</small
-          >
-        </label>
-        <mat-autocomplete #clientsAutocomplete="matAutocomplete" [displayWith]="displayClient">
-          <mat-option *ngFor="let client of clientsData" [value]="client"
-            >{{ client.accountNo }} · {{ client.displayName }}</mat-option
-          >
-        </mat-autocomplete>
-        <label class="bc-field"
-          ><span>Receiving account type *</span
-          ><select class="bc-select" formControlName="toAccountType" (change)="changeEvent('type')">
-            <option value="">Choose an account type</option>
-            <option *ngFor="let type of toAccountTypeData" [ngValue]="type.id">{{ type.value }}</option>
-          </select></label
-        >
-        <div class="bc-field">
-          <mifosx-account-select
-            label="Receiving account"
-            required
-            formControlName="toAccountId"
-            [disabled]="loadingAccounts || !makeAccountTransferForm.value.toClientId?.id"
-            (selectionChange)="changeEvent()"
-          >
-            <mifosx-account-option
-              *ngFor="let account of toAccountData"
-              [value]="account.id"
-              [code]="account.accountNo"
+              ) {
+              <small
+                class="transfer-error"
+                >Select a customer from the search results.</small
+                >
+            }
+          </label>
+          <mat-autocomplete #clientsAutocomplete="matAutocomplete" [displayWith]="displayClient">
+            @for (client of clientsData; track client) {
+              <mat-option [value]="client"
+                >{{ client.accountNo }} · {{ client.displayName }}</mat-option
+                >
+              }
+            </mat-autocomplete>
+            <label class="bc-field"
+              ><span>Receiving account type *</span
+              ><select class="bc-select" formControlName="toAccountType" (change)="changeEvent('type')">
+              <option value="">Choose an account type</option>
+              @for (type of toAccountTypeData; track type) {
+                <option [ngValue]="type.id">{{ type.value }}</option>
+              }
+            </select></label
             >
-              {{ account.accountNo }} · {{ makeAccountTransferForm.value.toClientId?.displayName }} ·
-              {{ account.productName }} · {{ accountTransferTemplateData.currency.code }}
-            </mifosx-account-option>
-          </mifosx-account-select>
-          <small role="status" *ngIf="loadingAccounts">Loading eligible accounts…</small>
-          <small *ngIf="!loadingAccounts && makeAccountTransferForm.value.toClientId?.id && !toAccountData.length"
-            >No eligible accounts found for this customer and account type.</small
-          >
-        </div>
-        <label class="bc-field"
-          ><span>Amount ({{ accountTransferTemplateData.currency.code }}) *</span>
-          <input mifosxAmount class="bc-input" type="number" formControlName="transferAmount" min="0.000001" step="any" />
-          <small
-            class="transfer-error"
-            *ngIf="
-              makeAccountTransferForm.controls.transferAmount.touched &&
-              makeAccountTransferForm.controls.transferAmount.invalid
-            "
-            >Enter an amount greater than zero.</small
-          >
-        </label>
-        <label class="bc-field"
-          ><span>Transaction date *</span
-          ><input
-            class="bc-input"
-            type="date"
-            mifosxNativeDate
-            formControlName="transferDate"
-            [nativeMin]="minDate"
-            [nativeMax]="maxDate"
-        /></label>
-        <label class="bc-field transfer-wide"
-          ><span>Description *</span
-          ><textarea class="bc-input" formControlName="transferDescription" rows="2"></textarea>
-        </label>
-      </fieldset>
-      <footer class="transfer-footer">
-        <button type="button" class="bc-button bc-button-secondary" [routerLink]="['../..']" [disabled]="submitting">
-          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel
-        </button>
-        <button
-          type="submit"
-          class="bc-button bc-button-primary"
-          *mifosxHasPermission="'CREATE_ACCOUNTTRANSFER'"
-          [disabled]="makeAccountTransferForm.invalid || loadingAccounts || submitting || !!notice"
-        >
-          <mifosx-bancro-icon icon="exchange-alt"></mifosx-bancro-icon
-          >{{ submitting ? 'Submitting…' : 'Submit transfer' }}
-        </button>
-      </footer>
-    </form>
-  </section>
-</section>
+            <div class="bc-field">
+              <mifosx-account-select
+                label="Receiving account"
+                required
+                formControlName="toAccountId"
+                [disabled]="loadingAccounts || !makeAccountTransferForm.value.toClientId?.id"
+                (selectionChange)="changeEvent()"
+                >
+                @for (account of toAccountData; track account) {
+                  <mifosx-account-option
+                    [value]="account.id"
+                    [code]="account.accountNo"
+                    >
+                    {{ account.accountNo }} · {{ makeAccountTransferForm.value.toClientId?.displayName }} ·
+                    {{ account.productName }} · {{ accountTransferTemplateData.currency.code }}
+                  </mifosx-account-option>
+                }
+              </mifosx-account-select>
+              @if (loadingAccounts) {
+                <small role="status">Loading eligible accounts…</small>
+              }
+              @if (!loadingAccounts && makeAccountTransferForm.value.toClientId?.id && !toAccountData.length) {
+                <small
+                  >No eligible accounts found for this customer and account type.</small
+                  >
+                }
+              </div>
+              <label class="bc-field"
+                ><span>Amount ({{ accountTransferTemplateData.currency.code }}) *</span>
+                <input mifosxAmount class="bc-input" type="number" formControlName="transferAmount" min="0.000001" step="any" />
+                @if (
+                  makeAccountTransferForm.controls.transferAmount.touched &&
+                  makeAccountTransferForm.controls.transferAmount.invalid
+                  ) {
+                  <small
+                    class="transfer-error"
+                    >Enter an amount greater than zero.</small
+                    >
+                  }
+                </label>
+                <label class="bc-field"
+                  ><span>Transaction date *</span
+                  ><input
+                  class="bc-input"
+                  type="date"
+                  mifosxNativeDate
+                  formControlName="transferDate"
+                  [nativeMin]="minDate"
+                  [nativeMax]="maxDate"
+                /></label>
+                <label class="bc-field transfer-wide"
+                  ><span>Description *</span
+                  ><textarea class="bc-input" formControlName="transferDescription" rows="2"></textarea>
+                </label>
+              </fieldset>
+              <footer class="transfer-footer">
+                <button type="button" class="bc-button bc-button-secondary" [routerLink]="['../..']" [disabled]="submitting">
+                  <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel
+                </button>
+                <button
+                  type="submit"
+                  class="bc-button bc-button-primary"
+                  *mifosxHasPermission="'CREATE_ACCOUNTTRANSFER'"
+                  [disabled]="makeAccountTransferForm.invalid || loadingAccounts || submitting || !!notice"
+                  >
+                  <mifosx-bancro-icon icon="exchange-alt"></mifosx-bancro-icon
+                    >{{ submitting ? 'Submitting…' : 'Submit transfer' }}
+                  </button>
+                </footer>
+              </form>
+            </section>
+          </section>

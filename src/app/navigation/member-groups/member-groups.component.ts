@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
@@ -7,10 +7,11 @@ import { MatTableDataSource } from '@angular/material/table';
 @Component({
   selector: 'mifosx-member-groups',
   templateUrl: './member-groups.component.html',
-  styleUrls: ['./member-groups.component.scss']
+  styleUrls: ['./member-groups.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class MemberGroupsComponent implements OnInit {
-
   /** Columns to be displayed in the member groups table. */
   displayedColumns: string[] = ['accountNo', 'name'];
   /** Data source for member groups table. */
@@ -28,7 +29,7 @@ export class MemberGroupsComponent implements OnInit {
     this.dataSource.sort = this.sort;
   }
 
-  constructor() { }
+  constructor() {}
 
   /**
    * Filters data in member groups table based on passed value.
@@ -38,6 +39,5 @@ export class MemberGroupsComponent implements OnInit {
     this.dataSource.filter = filterValue.trim().toLowerCase();
   }
 
-  ngOnInit() { }
-
+  ngOnInit() {}
 }

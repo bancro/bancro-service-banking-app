@@ -2,13 +2,17 @@ h4 {
   font-weight: 500;
 }
 
+/*
+ * TODO(mdc-migration): The following rule targets internal classes of radio that may no longer apply
+ * for the MDC version.
+ */
 mat-radio-group,
 h4 {
   margin: 1em 0;
 }
 
 mat-divider {
-  margin: 1em 0 2em 0;
+  margin: 1em 0 2em;
 }
 
 .margin-t {

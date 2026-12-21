@@ -10,11 +10,13 @@
       class="bc-button bc-button-secondary"
       (click)="downloadCSV()"
       [disabled]="exporting || loading"
-    >
+      >
       <mifosx-bancro-icon icon="download"></mifosx-bancro-icon>{{ exporting ? 'Exporting…' : 'Export CSV' }}
     </button>
   </header>
-  <p class="bc-alert" role="alert" *ngIf="exportError">{{ exportError }}</p>
+  @if (exportError) {
+    <p class="bc-alert" role="alert">{{ exportError }}</p>
+  }
   <section class="bc-panel">
     <header class="bc-panel-heading">
       <div>
@@ -25,134 +27,156 @@
     <form [formGroup]="form" (ngSubmit)="applyFilters()">
       <div class="audit-filters">
         <label class="bc-field" for="audit-resource"
-          >Resource ID<input id="audit-resource" inputmode="numeric" formControlName="resourceId" /><small
+          >Resource ID<input id="audit-resource" inputmode="numeric" formControlName="resourceId" />@if (form.get('resourceId').touched && form.get('resourceId').invalid) {
+          <small
             class="field-error"
-            *ngIf="form.get('resourceId').touched && form.get('resourceId').invalid"
             >Enter a positive whole-number ID.</small
-          ></label
-        >
-        <label class="bc-field" for="audit-status"
-          >Status<select id="audit-status" formControlName="processingResult">
-            <option value="">All statuses</option>
-            <option *ngFor="let status of template.processingResults" [value]="status.id">
-              {{ status.processingResult }}
-            </option>
-          </select></label
-        >
-        <label class="bc-field" for="audit-makerId"
-          >Made by<select id="audit-makerId" formControlName="makerId">
-            <option value="">All users</option>
-            <option *ngFor="let user of template.appUsers" [value]="user.id">{{ user.username }}</option>
-          </select></label
-        >
-        <label class="bc-field" for="audit-checkerId"
-          >Checked by<select id="audit-checkerId" formControlName="checkerId">
-            <option value="">All users</option>
-            <option *ngFor="let user of template.appUsers" [value]="user.id">{{ user.username }}</option>
-          </select></label
-        >
-        <label class="bc-field" for="audit-actionName"
-          >Action<select id="audit-actionName" formControlName="actionName">
-            <option value="">All actions</option>
-            <option *ngFor="let option of template.actionNames" [value]="option">{{ option }}</option>
-          </select></label
-        >
-        <label class="bc-field" for="audit-entityName"
-          >Entity<select id="audit-entityName" formControlName="entityName">
-            <option value="">All entities</option>
-            <option *ngFor="let option of template.entityNames" [value]="option">{{ option }}</option>
-          </select></label
-        >
-        <label class="bc-field" for="audit-makerDateTimeFrom"
-          >Made from<input id="audit-makerDateTimeFrom" type="date" formControlName="makerDateTimeFrom"
-        /></label>
-        <label class="bc-field" for="audit-makerDateTimeTo"
-          >Made to<input id="audit-makerDateTimeTo" type="date" formControlName="makerDateTimeTo"
-        /></label>
-        <label class="bc-field" for="audit-checkerDateTimeFrom"
-          >Checked from<input id="audit-checkerDateTimeFrom" type="date" formControlName="checkerDateTimeFrom"
-        /></label>
-        <label class="bc-field" for="audit-checkerDateTimeTo"
-          >Checked to<input id="audit-checkerDateTimeTo" type="date" formControlName="checkerDateTimeTo"
-        /></label>
-      </div>
-      <p class="field-error audit-notice" role="alert" *ngIf="form.hasError('dateOrder')">
-        Each end date must be on or after its start date.
-      </p>
-      <footer class="audit-actions">
-        <button type="button" class="bc-button bc-button-secondary" (click)="resetFilters()">
-          <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon>Reset</button
-        ><button type="submit" class="bc-button bc-button-primary" [disabled]="form.invalid">
-          <mifosx-bancro-icon icon="search"></mifosx-bancro-icon>Apply filters
-        </button>
-      </footer>
-    </form>
-  </section>
-  <section class="bc-panel audit-history" [attr.aria-busy]="loading">
-    <header class="bc-panel-heading">
-      <div>
-        <h2>Audit history</h2>
-        <p>{{ loading ? 'Loading records…' : (total | number) + ' matching records' }}</p>
-      </div>
-      <button class="bc-button bc-button-secondary" type="button" (click)="load()" [disabled]="loading">
-        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
-      </button>
-    </header>
-    <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
-    <div class="audit-table-scroll" role="region" aria-label="Audit history" tabindex="0">
-      <table class="bc-table">
-        <thead>
-          <tr>
-            <th
-              *ngFor="let column of columns"
-              [attr.aria-sort]="orderBy === column.key ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'"
             >
-              <button type="button" class="audit-sort" (click)="sort(column.key)">
-                {{ column.label
-                }}<mifosx-bancro-icon
-                  [icon]="orderBy === column.key ? (sortOrder === 'asc' ? 'arrow-up' : 'arrow-down') : 'sort'"
-                ></mifosx-bancro-icon>
-              </button>
-            </th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let row of rows">
-            <td *ngFor="let column of columns">
-              <span [class.bc-status]="column.key === 'processingResult'">{{ cell(row, column.key) }}</span>
-            </td>
-            <td>
-              <a
-                class="bc-button bc-button-secondary"
-                [routerLink]="[row.id]"
-                [attr.aria-label]="'View audit ' + row.id"
-                ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>View</a
-              >
-            </td>
-          </tr>
-          <tr *ngIf="!rows.length">
-            <td [attr.colspan]="columns.length + 1" class="audit-empty">
-              {{
-                loading
-                  ? 'Loading audit records…'
-                  : error
-                  ? 'Records unavailable.'
-                  : 'No audit records match these filters.'
-              }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <mifosx-pagination
-      [length]="total"
-      [pageIndex]="pageIndex"
-      [pageSize]="pageSize"
-      [pageSizeOptions]="[10, 25, 50, 100]"
-      [disabled]="loading"
-      (page)="changePage($event)"
-      showFirstLastButtons
-    ></mifosx-pagination>
-  </section>
-</section>
+            }</label
+            >
+            <label class="bc-field" for="audit-status"
+              >Status<select id="audit-status" formControlName="processingResult">
+              <option value="">All statuses</option>
+              @for (status of template.processingResults; track status) {
+                <option [value]="status.id">
+                  {{ status.processingResult }}
+                </option>
+              }
+            </select></label
+            >
+            <label class="bc-field" for="audit-makerId"
+              >Made by<select id="audit-makerId" formControlName="makerId">
+              <option value="">All users</option>
+              @for (user of template.appUsers; track user) {
+                <option [value]="user.id">{{ user.username }}</option>
+              }
+            </select></label
+            >
+            <label class="bc-field" for="audit-checkerId"
+              >Checked by<select id="audit-checkerId" formControlName="checkerId">
+              <option value="">All users</option>
+              @for (user of template.appUsers; track user) {
+                <option [value]="user.id">{{ user.username }}</option>
+              }
+            </select></label
+            >
+            <label class="bc-field" for="audit-actionName"
+              >Action<select id="audit-actionName" formControlName="actionName">
+              <option value="">All actions</option>
+              @for (option of template.actionNames; track option) {
+                <option [value]="option">{{ option }}</option>
+              }
+            </select></label
+            >
+            <label class="bc-field" for="audit-entityName"
+              >Entity<select id="audit-entityName" formControlName="entityName">
+              <option value="">All entities</option>
+              @for (option of template.entityNames; track option) {
+                <option [value]="option">{{ option }}</option>
+              }
+            </select></label
+            >
+            <label class="bc-field" for="audit-makerDateTimeFrom"
+              >Made from<input id="audit-makerDateTimeFrom" type="date" formControlName="makerDateTimeFrom"
+            /></label>
+            <label class="bc-field" for="audit-makerDateTimeTo"
+              >Made to<input id="audit-makerDateTimeTo" type="date" formControlName="makerDateTimeTo"
+            /></label>
+            <label class="bc-field" for="audit-checkerDateTimeFrom"
+              >Checked from<input id="audit-checkerDateTimeFrom" type="date" formControlName="checkerDateTimeFrom"
+            /></label>
+            <label class="bc-field" for="audit-checkerDateTimeTo"
+              >Checked to<input id="audit-checkerDateTimeTo" type="date" formControlName="checkerDateTimeTo"
+            /></label>
+          </div>
+          @if (form.hasError('dateOrder')) {
+            <p class="field-error audit-notice" role="alert">
+              Each end date must be on or after its start date.
+            </p>
+          }
+          <footer class="audit-actions">
+            <button type="button" class="bc-button bc-button-secondary" (click)="resetFilters()">
+              <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon>Reset</button
+              ><button type="submit" class="bc-button bc-button-primary" [disabled]="form.invalid">
+              <mifosx-bancro-icon icon="search"></mifosx-bancro-icon>Apply filters
+            </button>
+          </footer>
+        </form>
+      </section>
+      <section class="bc-panel audit-history" [attr.aria-busy]="loading">
+        <header class="bc-panel-heading">
+          <div>
+            <h2>Audit history</h2>
+            <p>{{ loading ? 'Loading records…' : (total | number) + ' matching records' }}</p>
+          </div>
+          <button class="bc-button bc-button-secondary" type="button" (click)="load()" [disabled]="loading">
+            <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
+          </button>
+        </header>
+        @if (error) {
+          <p class="bc-alert" role="alert">{{ error }}</p>
+        }
+        <div class="audit-table-scroll" role="region" aria-label="Audit history" tabindex="0">
+          <table class="bc-table">
+            <thead>
+              <tr>
+                @for (column of columns; track column) {
+                  <th
+                    [attr.aria-sort]="orderBy === column.key ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'"
+                    >
+                    <button type="button" class="audit-sort" (click)="sort(column.key)">
+                      {{ column.label
+                      }}<mifosx-bancro-icon
+                      [icon]="orderBy === column.key ? (sortOrder === 'asc' ? 'arrow-up' : 'arrow-down') : 'sort'"
+                    ></mifosx-bancro-icon>
+                  </button>
+                </th>
+              }
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows; track row) {
+              <tr>
+                @for (column of columns; track column) {
+                  <td>
+                    <span [class.bc-status]="column.key === 'processingResult'">{{ cell(row, column.key) }}</span>
+                  </td>
+                }
+                <td>
+                  <a
+                    class="bc-button bc-button-secondary"
+                    [routerLink]="[row.id]"
+                    [attr.aria-label]="'View audit ' + row.id"
+                    ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>View</a
+                    >
+                  </td>
+                </tr>
+              }
+              @if (!rows.length) {
+                <tr>
+                  <td [attr.colspan]="columns.length + 1" class="audit-empty">
+                    {{
+                    loading
+                    ? 'Loading audit records…'
+                    : error
+                    ? 'Records unavailable.'
+                    : 'No audit records match these filters.'
+                    }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <mifosx-pagination
+          [length]="total"
+          [pageIndex]="pageIndex"
+          [pageSize]="pageSize"
+          [pageSizeOptions]="[10, 25, 50, 100]"
+          [disabled]="loading"
+          (page)="changePage($event)"
+          showFirstLastButtons
+        ></mifosx-pagination>
+      </section>
+    </section>

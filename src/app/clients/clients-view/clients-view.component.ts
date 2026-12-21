@@ -1,6 +1,6 @@
 import { appliesToClientLegalForm } from 'app/core/utils/datatables';
 /** Angular Imports */
-import { Component, HostListener, OnInit, OnDestroy } from '@angular/core';
+import { Component, HostListener, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
@@ -25,6 +25,8 @@ import { AlertService } from 'app/core/alert/alert.service';
   selector: 'mifosx-clients-view',
   templateUrl: './clients-view.component.html',
   styleUrls: ['./clients-view.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ClientsViewComponent implements OnInit, OnDestroy {
   clientViewData: any;
@@ -347,7 +349,10 @@ export class ClientsViewComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.clientChanged))
       .subscribe((result: { uploaded?: boolean }) => {
         if (result?.uploaded) {
-          this.alerts?.alert({ type: 'Success', message: 'Customers / Signature: Signature uploaded successfully. Use View signature to reopen it.' });
+          this.alerts?.alert({
+            type: 'Success',
+            message: 'Customers / Signature: Signature uploaded successfully. Use View signature to reopen it.',
+          });
           this.reload();
         }
       });

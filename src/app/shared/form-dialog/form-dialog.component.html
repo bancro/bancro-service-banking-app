@@ -1,14 +1,24 @@
 <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="saving">
   <h1 mat-dialog-title>{{data.title}}</h1>
-  <p class="form-dialog-description" *ngIf="data.description">{{data.description}}</p>
-  <div class="form-dialog-error" *ngIf="error" role="alert">{{error}}</div>
+  @if (data.description) {
+    <p class="form-dialog-description">{{data.description}}</p>
+  }
+  @if (error) {
+    <div class="form-dialog-error" role="alert">{{error}}</div>
+  }
   <div mat-dialog-content [fxLayout]="layout.columns > 1 ? 'row wrap' : 'column'" fxLayout.lt-md="column" [fxLayoutGap]="(layout.columns > 1 ? layout.gap : 0) + '%'" fxLayoutGap.lt-md="0%">
-    <div *ngFor="let formfield of formfields" [fxFlex]="layout.flex + '%'" fxFlex.lt-md="100%">
-      <mifosx-formfield [formfield]="formfield" [form]="form" fxFlexFill></mifosx-formfield>
-    </div>
+    @for (formfield of formfields; track formfield) {
+      <div [fxFlex]="layout.flex + '%'" fxFlex.lt-md="100%">
+        <mifosx-formfield [formfield]="formfield" [form]="form" fxFlexFill></mifosx-formfield>
+      </div>
+    }
   </div>
   <mat-dialog-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="end" fxLayoutGap="12px">
     <button mat-stroked-button type="button" [mat-dialog-close]="''" [disabled]="saving"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> {{layout.cancelButtonText}}</button>
-    <button mat-flat-button color="primary" type="submit" [disabled]="!form.valid || saving || uncertain"><mat-spinner *ngIf="saving" [diameter]="18"></mat-spinner><mifosx-bancro-icon *ngIf="!saving" icon="check"></mifosx-bancro-icon>{{saving ? 'Saving...' : layout.addButtonText}}</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="!form.valid || saving || uncertain">@if (saving) {
+      <mat-spinner [diameter]="18"></mat-spinner>
+      }@if (!saving) {
+      <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>
+    }{{saving ? 'Saving...' : layout.addButtonText}}</button>
   </mat-dialog-actions>
 </form>

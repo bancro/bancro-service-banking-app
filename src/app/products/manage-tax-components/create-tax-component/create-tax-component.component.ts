@@ -2,7 +2,7 @@ import { formErrorMessage } from 'app/core/http/request-error-message';
 import { finalize, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 /** Angular Imports */
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 
@@ -18,6 +18,8 @@ import { Dates } from 'app/core/utils/dates';
   selector: 'mifosx-create-tax-component',
   templateUrl: './create-tax-component.component.html',
   styleUrls: ['./create-tax-component.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreateTaxComponentComponent implements OnInit, OnDestroy {
   saving = false;

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { MatStepper } from '@angular/material/stepper';
 import { ApplicationDraftsComponent } from 'app/shared/application-drafts/application-drafts.component';
 import { ApplicationDraftScope } from 'app/shared/application-drafts/application-drafts.service';
@@ -27,7 +27,9 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-create-recurring-deposit-product',
   templateUrl: './create-recurring-deposit-product.component.html',
-  styleUrls: ['./create-recurring-deposit-product.component.scss']
+  styleUrls: ['./create-recurring-deposit-product.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreateRecurringDepositProductComponent implements OnInit {
   @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
@@ -36,7 +38,7 @@ export class CreateRecurringDepositProductComponent implements OnInit {
 
   readonly orientation$ = inject(BreakpointObserver)
     .observe('(max-width: 767px)')
-    .pipe(map(state => (state.matches ? ('vertical' as const) : ('horizontal' as const))));
+    .pipe(map((state) => (state.matches ? ('vertical' as const) : ('horizontal' as const))));
   saving = false;
   saveError = '';
 
@@ -78,7 +80,7 @@ export class CreateRecurringDepositProductComponent implements OnInit {
       this.recurringDepositProductSettingsStep,
       this.recurringDepositProductInterestRateChartStep,
       this.recurringDepositProductChargesStep,
-      this.recurringDepositProductAccountingStep
+      this.recurringDepositProductAccountingStep,
     ];
   }
 
@@ -93,7 +95,7 @@ export class CreateRecurringDepositProductComponent implements OnInit {
     private route: ActivatedRoute,
     private productsService: ProductsService,
     private router: Router,
-    private settingsService: SettingsService
+    private settingsService: SettingsService,
   ) {
     this.route.data.subscribe((data: { recurringDepositProductsTemplate: any }) => {
       this.recurringDepositProductsTemplate = data.recurringDepositProductsTemplate;
@@ -145,7 +147,7 @@ export class CreateRecurringDepositProductComponent implements OnInit {
       ...this.recurringDepositProductSettingsStep.recurringDepositProductSettings,
       ...this.recurringDepositProductInterestRateChartStep.recurringDepositProductInterestRateChart,
       ...this.recurringDepositProductChargesStep.recurringDepositProductCharges,
-      ...this.recurringDepositProductAccountingStep.recurringDepositProductAccounting
+      ...this.recurringDepositProductAccountingStep.recurringDepositProductAccounting,
     };
   }
 
@@ -157,7 +159,7 @@ export class CreateRecurringDepositProductComponent implements OnInit {
         const recurringDepositProduct = {
           ...this.recurringDepositProduct,
           charges: this.recurringDepositProduct.charges.map((charge: any) => ({ id: charge.id })),
-          locale: this.settingsService.language.code // locale required for depositAmount
+          locale: this.settingsService.language.code, // locale required for depositAmount
         };
         if (!recurringDepositProduct.description) {
           recurringDepositProduct.description = '';
@@ -168,7 +170,7 @@ export class CreateRecurringDepositProductComponent implements OnInit {
       },
       (response: any) => {
         this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
-      }
+      },
     );
   }
 }

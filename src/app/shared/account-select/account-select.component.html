@@ -1,5 +1,7 @@
 <ng-content></ng-content>
-<label *ngIf="showLabel" [for]="inputId">{{ label }}{{ isRequired ? ' *' : '' }}</label>
+@if (showLabel) {
+  <label [for]="inputId">{{ label }}{{ isRequired ? ' *' : '' }}</label>
+}
 <div class="gl-control" cdkOverlayOrigin #origin="cdkOverlayOrigin">
   <input
     #input
@@ -23,63 +25,71 @@
     (keydown)="keydown($event)"
     (paste)="paste($event)"
     (input)="search($any($event.target).value, $any($event).inputType === 'insertFromPaste')"
-  />
-  <button
-    type="button"
-    *ngIf="selected.length || query"
-    [disabled]="blocked"
-    [attr.aria-label]="'Clear ' + label"
-    (click)="clear(); input.focus()"
-  >
-    <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
-  </button>
+    />
+  @if (selected.length || query) {
+    <button
+      type="button"
+      [disabled]="blocked"
+      [attr.aria-label]="'Clear ' + label"
+      (click)="clear(); input.focus()"
+      >
+      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>
+    </button>
+  }
   <button
     type="button"
     [disabled]="blocked"
     [attr.aria-label]="'Show ' + label + ' options'"
     (click)="input.focus(); show()"
-  >
+    >
     <mifosx-bancro-icon icon="chevron-down"></mifosx-bancro-icon>
   </button>
 </div>
-<small class="selection-error" *ngIf="touched && invalid" role="alert"
-  >Choose {{ isMultiple ? 'eligible accounts' : 'an eligible account' }} from the list.</small
->
-<ng-template
-  cdkConnectedOverlay
-  [cdkConnectedOverlayOrigin]="origin"
-  [cdkConnectedOverlayOpen]="open && !blocked"
-  [cdkConnectedOverlayWidth]="origin.elementRef.nativeElement.getBoundingClientRect().width"
-  [cdkConnectedOverlayPush]="true"
-  (overlayOutsideClick)="close()"
-  (detach)="close()"
->
-  <div class="gl-dropdown">
-    <div
-      class="gl-options"
-      role="listbox"
-      [id]="inputId + '-list'"
-      [attr.aria-label]="label"
-      [attr.aria-multiselectable]="isMultiple"
+@if (touched && invalid) {
+  <small class="selection-error" role="alert"
+    >Choose {{ isMultiple ? 'eligible accounts' : 'an eligible account' }} from the list.</small
     >
+  }
+  <ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="origin"
+    [cdkConnectedOverlayOpen]="open && !blocked"
+    [cdkConnectedOverlayWidth]="origin.elementRef.nativeElement.getBoundingClientRect().width"
+    [cdkConnectedOverlayPush]="true"
+    (overlayOutsideClick)="close()"
+    (detach)="close()"
+    >
+    <div class="gl-dropdown">
       <div
-        *ngFor="let option of filtered; let i = index"
-        role="option"
-        [id]="inputId + '-option-' + i"
-        [attr.aria-selected]="isSelected(option)"
-        [attr.aria-disabled]="option.disabled"
-        [class.active]="i === activeIndex"
-        (mousedown)="$event.preventDefault()"
-        (click)="select(option)"
-      >
-        <span>{{ option.label }}</span
-        ><mifosx-bancro-icon *ngIf="isSelected(option)" icon="check"></mifosx-bancro-icon>
+        class="gl-options"
+        role="listbox"
+        [id]="inputId + '-list'"
+        [attr.aria-label]="label"
+        [attr.aria-multiselectable]="isMultiple"
+        >
+        @for (option of filtered; track option; let i = $index) {
+          <div
+            role="option"
+            [id]="inputId + '-option-' + i"
+            [attr.aria-selected]="isSelected(option)"
+            [attr.aria-disabled]="option.disabled"
+            [class.active]="i === activeIndex"
+            (mousedown)="$event.preventDefault()"
+            (click)="select(option)"
+            >
+            <span>{{ option.label }}</span
+              >@if (isSelected(option)) {
+              <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>
+            }
+          </div>
+        }
+        @if (!filtered.length) {
+          <p role="status">No matching accounts. Try another code, number or name.</p>
+        }
       </div>
-      <p *ngIf="!filtered.length" role="status">No matching accounts. Try another code, number or name.</p>
-    </div>
-    <small
-      >{{ filtered.length }} matching options ·
-      {{ isMultiple ? 'Select one or more options' : 'Choose an option to confirm' }}</small
-    >
-  </div>
-</ng-template>
+      <small
+        >{{ filtered.length }} matching options ·
+        {{ isMultiple ? 'Select one or more options' : 'Choose an option to confirm' }}</small
+        >
+      </div>
+    </ng-template>

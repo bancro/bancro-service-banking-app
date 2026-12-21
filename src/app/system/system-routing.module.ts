@@ -99,12 +99,12 @@ const routes: Routes = [
       children: [
         {
           path: '',
-          component: SystemComponent
+          component: SystemComponent,
         },
         {
           path: 'document-types',
           component: DocumentTypesComponent,
-          data: { title: extract('Document types & requirements'), breadcrumb: 'Document types & requirements' }
+          data: { title: extract('Document types & requirements'), breadcrumb: 'Document types & requirements' },
         },
         {
           path: 'codes',
@@ -114,13 +114,13 @@ const routes: Routes = [
               path: '',
               component: CodesComponent,
               resolve: {
-                codes: CodesResolver
-              }
+                codes: CodesResolver,
+              },
             },
             {
               path: 'create',
               component: CreateCodeComponent,
-              data: { title: extract('Create Code'), breadcrumb: 'Create' }
+              data: { title: extract('Create Code'), breadcrumb: 'Create' },
             },
             {
               path: ':id',
@@ -131,19 +131,19 @@ const routes: Routes = [
                   component: ViewCodeComponent,
                   resolve: {
                     code: CodeResolver,
-                    codeValues: CodeValuesResolver
-                  }
+                    codeValues: CodeValuesResolver,
+                  },
                 },
                 {
                   path: 'edit',
                   component: EditCodeComponent,
                   data: { title: extract('Edit Code'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
                   resolve: {
-                    code: CodeResolver
-                  }
-                }
-              ]
-            }
+                    code: CodeResolver,
+                  },
+                },
+              ],
+            },
           ],
         },
         {
@@ -154,18 +154,18 @@ const routes: Routes = [
               path: '',
               component: ManageExternalEventsComponent,
               resolve: {
-                events: ManageExternalEventsResolver
-              }
+                events: ManageExternalEventsResolver,
+              },
             },
-          ]
+          ],
         },
         {
           path: 'entity-to-entity-mapping',
           component: EntityToEntityMappingComponent,
           data: { title: extract('Entity to Entity Mapping'), breadcrumb: 'Entity to Entity Mapping' },
           resolve: {
-            entityMappings: EntityToEntityMappingResolver
-          }
+            entityMappings: EntityToEntityMappingResolver,
+          },
         },
         {
           path: 'external-services',
@@ -173,7 +173,7 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: ExternalServicesComponent
+              component: ExternalServicesComponent,
             },
             {
               path: 'amazon-s3',
@@ -183,18 +183,18 @@ const routes: Routes = [
                   path: '',
                   component: AmazonS3Component,
                   resolve: {
-                    amazonS3Configuration: AmazonS3ConfigurationResolver
-                  }
+                    amazonS3Configuration: AmazonS3ConfigurationResolver,
+                  },
                 },
                 {
                   path: 'edit',
                   component: EditAmazonS3Component,
                   data: { title: extract('Edit Amazon S3 Configuration'), breadcrumb: 'Edit' },
                   resolve: {
-                    amazonS3Configuration: AmazonS3ConfigurationResolver
-                  }
-                }
-              ]
+                    amazonS3Configuration: AmazonS3ConfigurationResolver,
+                  },
+                },
+              ],
             },
             {
               path: 'email',
@@ -202,14 +202,14 @@ const routes: Routes = [
               children: [
                 {
                   path: '',
-                  component: EmailComponent
+                  component: EmailComponent,
                 },
                 {
                   path: 'edit',
                   component: EditEmailComponent,
-                  data: { title: extract('Edit Email Configuration'), breadcrumb: 'Edit' }
-                }
-              ]
+                  data: { title: extract('Edit Email Configuration'), breadcrumb: 'Edit' },
+                },
+              ],
             },
             {
               path: 'sms',
@@ -219,18 +219,18 @@ const routes: Routes = [
                   path: '',
                   component: SMSComponent,
                   resolve: {
-                    smsConfiguration: SMSConfigurationResolver
-                  }
+                    smsConfiguration: SMSConfigurationResolver,
+                  },
                 },
                 {
                   path: 'edit',
                   data: { title: extract('Edit SMS Configuration'), breadcrumb: 'Edit' },
                   component: EditSMSComponent,
                   resolve: {
-                    smsConfiguration: SMSConfigurationResolver
-                  }
-                }
-              ]
+                    smsConfiguration: SMSConfigurationResolver,
+                  },
+                },
+              ],
             },
             {
               path: 'notification',
@@ -240,20 +240,20 @@ const routes: Routes = [
                   path: '',
                   component: NotificationComponent,
                   resolve: {
-                    notificationConfiguration: NotificationConfigurationResolver
-                  }
+                    notificationConfiguration: NotificationConfigurationResolver,
+                  },
                 },
                 {
                   path: 'edit',
                   component: EditNotificationComponent,
                   data: { title: extract('Edit Notification Configuration'), breadcrumb: 'Edit' },
                   resolve: {
-                    notificationConfiguration: NotificationConfigurationResolver
-                  }
-                }
-              ]
-            }
-          ]
+                    notificationConfiguration: NotificationConfigurationResolver,
+                  },
+                },
+              ],
+            },
+          ],
         },
         {
           path: 'data-tables',
@@ -263,7 +263,7 @@ const routes: Routes = [
               path: '',
               component: ManageDataTablesComponent,
               resolve: {
-                dataTables: ManageDataTablesResolver
+                dataTables: ManageDataTablesResolver,
               },
             },
             {
@@ -271,8 +271,8 @@ const routes: Routes = [
               component: CreateDataTableComponent,
               data: { title: extract('Create Data Table'), breadcrumb: 'Create' },
               resolve: {
-                columnCodes: CodesResolver
-              }
+                columnCodes: CodesResolver,
+              },
             },
             {
               path: ':datatableName',
@@ -282,8 +282,8 @@ const routes: Routes = [
                   path: '',
                   component: ViewDataTableComponent,
                   resolve: {
-                    dataTable: DataTableResolver
-                  }
+                    dataTable: DataTableResolver,
+                  },
                 },
                 {
                   path: 'edit',
@@ -291,11 +291,11 @@ const routes: Routes = [
                   data: { title: extract('Edit Data table'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
                   resolve: {
                     dataTable: DataTableResolver,
-                    columnCodes: CodesResolver
-                  }
-                }
-              ]
-            }
+                    columnCodes: CodesResolver,
+                  },
+                },
+              ],
+            },
           ],
         },
         {
@@ -306,16 +306,16 @@ const routes: Routes = [
               path: '',
               component: ManageHooksComponent,
               resolve: {
-                hooks: ManageHooksResolver
-              }
+                hooks: ManageHooksResolver,
+              },
             },
             {
               path: 'create',
               component: CreateHookComponent,
               data: { title: extract('Create Hook'), breadcrumb: 'Create' },
               resolve: {
-                hooksTemplate: HooksTemplateResolver
-              }
+                hooksTemplate: HooksTemplateResolver,
+              },
             },
             {
               path: ':id',
@@ -325,8 +325,8 @@ const routes: Routes = [
                   path: '',
                   component: ViewHookComponent,
                   resolve: {
-                    hook: HookResolver
-                  }
+                    hook: HookResolver,
+                  },
                 },
                 {
                   path: 'edit',
@@ -334,12 +334,12 @@ const routes: Routes = [
                   data: { title: extract('Edit Hook'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
                   resolve: {
                     hooksTemplate: HooksTemplateResolver,
-                    hook: HookResolver
-                  }
-                }
-              ]
-            }
-          ]
+                    hook: HookResolver,
+                  },
+                },
+              ],
+            },
+          ],
         },
         {
           path: 'roles-and-permissions',
@@ -349,13 +349,13 @@ const routes: Routes = [
               path: '',
               component: RolesAndPermissionsComponent,
               resolve: {
-                roles: RolesAndPermissionsResolver
-              }
+                roles: RolesAndPermissionsResolver,
+              },
             },
             {
               path: 'add',
               component: AddRoleComponent,
-              data: { title: extract('Add Role'), breadcrumb: 'Add' }
+              data: { title: extract('Add Role'), breadcrumb: 'Add' },
             },
             {
               path: ':id',
@@ -367,7 +367,7 @@ const routes: Routes = [
                   component: ViewRoleComponent,
                   resolve: {
                     roledetails: ViewRoleResolver,
-                  }
+                  },
                 },
                 {
                   path: 'edit',
@@ -375,19 +375,19 @@ const routes: Routes = [
                   data: { title: extract('Edit Role'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
                   resolve: {
                     role: ViewRoleResolver,
-                  }
-                }
-              ]
-            }
-          ]
+                  },
+                },
+              ],
+            },
+          ],
         },
         {
           path: 'configure-mc-tasks',
           data: { title: extract('Configure Maker Checker Tasks'), breadcrumb: 'Configure Maker Checker Tasks' },
           component: ConfigureMakerCheckerTasksComponent,
           resolve: {
-            permissions: MakerCheckerTasksResolver
-          }
+            permissions: MakerCheckerTasksResolver,
+          },
         },
         {
           path: 'surveys',
@@ -397,8 +397,8 @@ const routes: Routes = [
               path: '',
               component: ManageSurveysComponent,
               resolve: {
-                surveys: ManageSurveysResolver
-              }
+                surveys: ManageSurveysResolver,
+              },
             },
             {
               path: 'create',
@@ -413,20 +413,20 @@ const routes: Routes = [
                   path: '',
                   component: ViewSurveyComponent,
                   resolve: {
-                    survey: SurveyResolver
-                  }
+                    survey: SurveyResolver,
+                  },
                 },
                 {
                   path: 'edit',
                   component: EditSurveyComponent,
                   data: { title: extract('Edit Survey'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
                   resolve: {
-                    survey: SurveyResolver
-                  }
-                }
-              ]
-            }
-          ]
+                    survey: SurveyResolver,
+                  },
+                },
+              ],
+            },
+          ],
         },
         {
           path: 'manage-jobs',
@@ -445,27 +445,27 @@ const routes: Routes = [
                   path: '',
                   component: ViewSchedulerJobComponent,
                   resolve: {
-                    selectedJob: ViewSchedulerJobResolver
-                  }
+                    selectedJob: ViewSchedulerJobResolver,
+                  },
                 },
                 {
                   path: 'edit',
                   component: EditSchedulerJobComponent,
                   data: { title: extract('Edit Scheduler Job'), routeParamBreadcrumb: false, breadcrumb: 'Edit' },
                   resolve: {
-                    jobSelected: ManageSchedulerJobResolver
-                  }
+                    jobSelected: ManageSchedulerJobResolver,
+                  },
                 },
                 {
                   path: 'viewhistory',
                   component: ViewHistorySchedulerJobComponent,
                   data: { title: extract('Scheduler Job History'), breadcrumb: 'View History' },
                   resolve: {
-                    jobsSchedulerHistory: ViewHistorySchedulerJobsResolver
+                    jobsSchedulerHistory: ViewHistorySchedulerJobsResolver,
                   },
-                }
-              ]
-            }
+                },
+              ],
+            },
           ],
         },
         {
@@ -476,18 +476,18 @@ const routes: Routes = [
               path: '',
               component: ConfigurationsComponent,
               resolve: {
-                configurations: GlobalConfigurationsResolver
-              }
+                configurations: GlobalConfigurationsResolver,
+              },
             },
             {
               path: ':id/edit',
               data: { title: extract('Edit Configuration'), routeParamBreadcrumb: 'id' },
               component: EditConfigurationComponent,
               resolve: {
-                configuration: GlobalConfigurationResolver
-              }
-            }
-          ]
+                configuration: GlobalConfigurationResolver,
+              },
+            },
+          ],
         },
         {
           path: 'account-number-preferences',
@@ -497,16 +497,16 @@ const routes: Routes = [
               path: '',
               component: AccountNumberPreferencesComponent,
               resolve: {
-                accountNumberPreferences: AccountNumberPreferencesResolver
-              }
+                accountNumberPreferences: AccountNumberPreferencesResolver,
+              },
             },
             {
               path: 'create',
               component: CreateAccountNumberPreferenceComponent,
               data: { title: extract('Create Account Number Preference'), breadcrumb: 'Create' },
               resolve: {
-                accountNumberPreferencesTemplate: AccountNumberPreferencesTemplateResolver
-              }
+                accountNumberPreferencesTemplate: AccountNumberPreferencesTemplateResolver,
+              },
             },
             {
               path: ':id',
@@ -516,21 +516,25 @@ const routes: Routes = [
                   path: '',
                   component: ViewAccountNumberPreferenceComponent,
                   resolve: {
-                    accountNumberPreference: AccountNumberPreferenceResolver
-                  }
+                    accountNumberPreference: AccountNumberPreferenceResolver,
+                  },
                 },
                 {
                   path: 'edit',
                   component: EditAccountNumberPreferenceComponent,
-                  data: { title: extract('Edit Account Number Preference'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
+                  data: {
+                    title: extract('Edit Account Number Preference'),
+                    breadcrumb: 'Edit',
+                    routeParamBreadcrumb: false,
+                  },
                   resolve: {
                     accountNumberPreference: AccountNumberPreferenceResolver,
-                    accountNumberPreferencesTemplate: AccountNumberPreferencesTemplateResolver
-                  }
-                }
-              ]
-            }
-          ]
+                    accountNumberPreferencesTemplate: AccountNumberPreferencesTemplateResolver,
+                  },
+                },
+              ],
+            },
+          ],
         },
         {
           path: 'reports',
@@ -540,16 +544,16 @@ const routes: Routes = [
               path: '',
               component: ManageReportsComponent,
               resolve: {
-                reports: ReportsResolver
-              }
+                reports: ReportsResolver,
+              },
             },
             {
               path: 'create',
               component: CreateReportComponent,
               data: { title: extract('Create Report'), breadcrumb: 'Create' },
               resolve: {
-                reportTemplate: ReportTemplateResolver
-              }
+                reportTemplate: ReportTemplateResolver,
+              },
             },
             {
               path: ':id',
@@ -559,8 +563,8 @@ const routes: Routes = [
                   path: '',
                   component: ViewReportComponent,
                   resolve: {
-                    report: ReportResolver
-                  }
+                    report: ReportResolver,
+                  },
                 },
                 {
                   path: 'edit',
@@ -568,12 +572,12 @@ const routes: Routes = [
                   data: { title: extract('Edit Report'), routeParamBreadcrumb: false, breadcrumb: 'Edit' },
                   resolve: {
                     report: ReportResolver,
-                    reportTemplate: ReportTemplateResolver
-                  }
-                }
-              ]
-            }
-          ]
+                    reportTemplate: ReportTemplateResolver,
+                  },
+                },
+              ],
+            },
+          ],
         },
         {
           path: 'audit-trails',
@@ -583,22 +587,22 @@ const routes: Routes = [
               path: '',
               component: AuditTrailsComponent,
               resolve: {
-                auditTrailSearchTemplate: AuditTrailSearchTemplateResolver
-              }
+                auditTrailSearchTemplate: AuditTrailSearchTemplateResolver,
+              },
             },
             {
               path: ':id',
               component: ViewAuditComponent,
               data: { title: extract('View Audit'), routeParamBreadcrumb: 'id' },
               resolve: {
-                auditTrail: AuditTrailResolver
-              }
-            }
-          ]
-        }
-      ]
-    }
-  ])
+                auditTrail: AuditTrailResolver,
+              },
+            },
+          ],
+        },
+      ],
+    },
+  ]),
 ];
 
 @NgModule({
@@ -635,7 +639,7 @@ const routes: Routes = [
     ViewRoleResolver,
     EntityToEntityMappingResolver,
     MakerCheckerTasksResolver,
-    ViewHistorySchedulerJobsResolver
-  ]
+    ViewHistorySchedulerJobsResolver,
+  ],
 })
-export class SystemRoutingModule { }
+export class SystemRoutingModule {}

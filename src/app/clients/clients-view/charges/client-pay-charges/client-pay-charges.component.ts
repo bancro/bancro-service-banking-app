@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -14,10 +14,11 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-client-pay-charges',
   templateUrl: './client-pay-charges.component.html',
-  styleUrls: ['./client-pay-charges.component.scss']
+  styleUrls: ['./client-pay-charges.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ClientPayChargesComponent implements OnInit {
-
   /** Transaction Form. */
   transactionForm: any;
   /** Transaction Data. */
@@ -25,21 +26,21 @@ export class ClientPayChargesComponent implements OnInit {
   /** Minimum Date allowed. */
   minDate = new Date(2000, 0, 1);
 
-    /**
-     * Retrieves the charge data from `resolve`.
-     * @param {ClientService} clientService Products Service.
-     * @param {FormBuilder} formBuilder Form Builder.
-     * @param {ActivatedRoute} route Activated Route.
-     * @param {Router} router Router for navigation.
-     * @param {SettingsService} settingsService Setting service
-     */
+  /**
+   * Retrieves the charge data from `resolve`.
+   * @param {ClientService} clientService Products Service.
+   * @param {FormBuilder} formBuilder Form Builder.
+   * @param {ActivatedRoute} route Activated Route.
+   * @param {Router} router Router for navigation.
+   * @param {SettingsService} settingsService Setting service
+   */
   constructor(
     private clientsService: ClientsService,
     private formBuilder: UntypedFormBuilder,
     private route: ActivatedRoute,
     private router: Router,
     private dateUtils: Dates,
-    private settingsService: SettingsService
+    private settingsService: SettingsService,
   ) {
     this.route.data.subscribe((data: { transactionData: any }) => {
       this.transactionData = data.transactionData;
@@ -55,8 +56,8 @@ export class ClientPayChargesComponent implements OnInit {
    */
   setTransactionForm() {
     this.transactionForm = this.formBuilder.group({
-      'amount': [this.transactionData.amount, Validators.required],
-      'transactionDate': [new Date(), Validators.required]
+      amount: [this.transactionData.amount, Validators.required],
+      transactionDate: [new Date(), Validators.required],
     });
   }
 
@@ -74,11 +75,10 @@ export class ClientPayChargesComponent implements OnInit {
     const data = {
       ...transactionFormData,
       dateFormat,
-      locale
+      locale,
     };
     this.clientsService.payClientCharge(this.transactionData.clientId, this.transactionData.id, data).subscribe(() => {
       this.router.navigate(['../../..', 'general'], { relativeTo: this.route });
     });
   }
-
 }

@@ -1,7 +1,7 @@
 import { Subject } from 'rxjs';
 import { finalize, takeUntil } from 'rxjs/operators';
 /** Angular Imports. */
-import { Component, OnInit, Input, OnDestroy, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, OnDestroy, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -15,6 +15,8 @@ import { LoansService } from 'app/loans/loans.service';
   selector: 'mifosx-add-collateral',
   templateUrl: './add-collateral.component.html',
   styleUrls: ['./add-collateral.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class AddCollateralComponent implements OnInit, OnDestroy {
   @Input() dataObject: any;
@@ -22,7 +24,6 @@ export class AddCollateralComponent implements OnInit, OnDestroy {
   isSubmitting = false;
   submitError = '';
   private readonly destroyed = new Subject<void>();
-
 
   /** Collateral form. */
   collateralForm: UntypedFormGroup;

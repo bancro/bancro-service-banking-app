@@ -1,4 +1,4 @@
-import { ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { MatStepper } from '@angular/material/stepper';
 import { ApplicationDraftsComponent } from 'app/shared/application-drafts/application-drafts.component';
 import { ApplicationDraftScope } from 'app/shared/application-drafts/application-drafts.service';
@@ -27,7 +27,9 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-edit-share-product',
   templateUrl: './edit-share-product.component.html',
-  styleUrls: ['./edit-share-product.component.scss']
+  styleUrls: ['./edit-share-product.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EditShareProductComponent implements OnInit {
   @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
@@ -36,7 +38,7 @@ export class EditShareProductComponent implements OnInit {
 
   readonly orientation$ = inject(BreakpointObserver)
     .observe('(max-width: 767px)')
-    .pipe(map(state => (state.matches ? ('vertical' as const) : ('horizontal' as const))));
+    .pipe(map((state) => (state.matches ? ('vertical' as const) : ('horizontal' as const))));
   saving = false;
   saveError = '';
 
@@ -77,7 +79,7 @@ export class EditShareProductComponent implements OnInit {
       this.shareProductSettingsStep,
       this.shareProductMarketPriceStep,
       this.shareProductChargesStep,
-      this.shareProductAccountingStep
+      this.shareProductAccountingStep,
     ];
   }
 
@@ -92,7 +94,7 @@ export class EditShareProductComponent implements OnInit {
     private route: ActivatedRoute,
     private productsService: ProductsService,
     private router: Router,
-    private settingsService: SettingsService
+    private settingsService: SettingsService,
   ) {
     this.route.data.subscribe((data: { shareProductAndTemplate: any }) => {
       this.shareProductAndTemplate = data.shareProductAndTemplate;
@@ -151,7 +153,7 @@ export class EditShareProductComponent implements OnInit {
       ...this.shareProductSettingsStep.shareProductSettings,
       ...this.shareProductMarketPriceStep.shareProductMarketPrice,
       ...this.shareProductChargesStep.shareProductCharges,
-      ...this.shareProductAccountingStep.shareProductAccounting
+      ...this.shareProductAccountingStep.shareProductAccounting,
     };
   }
 
@@ -163,14 +165,14 @@ export class EditShareProductComponent implements OnInit {
         const shareProduct = {
           ...this.shareProduct,
           chargesSelected: this.shareProduct.chargesSelected.map((charge: any) => ({ id: charge.id })),
-          locale: this.settingsService.language.code // locale required for digitsAfterDecimal
+          locale: this.settingsService.language.code, // locale required for digitsAfterDecimal
         };
 
         return this.productsService.updateShareProduct(this.shareProductAndTemplate.id, shareProduct);
       },
       (response: any) => {
         this.router.navigate(['../../', response.resourceId], { relativeTo: this.route });
-      }
+      },
     );
   }
 }

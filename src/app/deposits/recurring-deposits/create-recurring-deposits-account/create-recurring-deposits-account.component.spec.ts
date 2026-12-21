@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 import { SettingsService } from 'app/settings/settings.service';
 import { ApplicationDraftsService } from 'app/shared/application-drafts/application-drafts.service';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CreateRecurringDepositsAccountComponent } from './create-recurring-deposits-account.component';
 

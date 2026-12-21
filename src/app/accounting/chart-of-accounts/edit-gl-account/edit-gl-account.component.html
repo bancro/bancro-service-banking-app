@@ -6,8 +6,12 @@
       <p>Set the account classification, hierarchy and posting options.</p>
     </div>
   </header>
-  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
-  <p class="gl-notice" role="status" *ngIf="notice">{{ notice }}</p>
+  @if (error) {
+    <p class="bc-alert" role="alert">{{ error }}</p>
+  }
+  @if (notice) {
+    <p class="gl-notice" role="status">{{ notice }}</p>
+  }
   <section class="bc-panel">
     <header class="bc-panel-heading">
       <div>
@@ -20,66 +24,80 @@
         <label class="bc-field"
           ><span>Account type *</span
           ><select class="bc-select" formControlName="type">
-            <option [ngValue]="null">Choose a type</option>
-            <option *ngFor="let option of accountTypeData" [ngValue]="option.id">{{ option.value }}</option></select
-          ><small class="gl-error" *ngIf="invalid('type')">Choose an account type.</small></label
-        >
-        <label class="bc-field"
-          ><span>Account name *</span><input class="bc-input" formControlName="name" maxlength="200" /><small
-            class="gl-error"
-            *ngIf="invalid('name')"
-            >Enter a name of up to 200 characters.</small
-          ></label
-        >
-        <label class="bc-field"
-          ><span>Account usage *</span
-          ><select class="bc-select" formControlName="usage">
-            <option [ngValue]="null">Choose a usage</option>
-            <option *ngFor="let option of accountUsageData" [ngValue]="option.id">{{ option.value }}</option></select
-          ><small class="gl-error" *ngIf="invalid('usage')">Choose an account usage.</small></label
-        >
-        <label class="bc-field"
-          ><span>GL code *</span><input class="bc-input" formControlName="glCode" maxlength="45" /><small
-            class="gl-error"
-            *ngIf="invalid('glCode')"
-            >Enter a unique code of up to 45 characters.</small
-          ></label
-        >
-        <div class="bc-field">
-          <span>Parent account</span
-          ><mifosx-account-select formControlName="parentId" label="Parent account" [showLabel]="false">
-            <mifosx-account-option [value]="null">No parent</mifosx-account-option>
-            <mifosx-account-option *ngFor="let option of parentData" [value]="option.id" [code]="option.glCode">
-              {{ option.glCode }} · {{ option.name }}
-            </mifosx-account-option>
-          </mifosx-account-select>
-        </div>
-        <label class="bc-field"
-          ><span>Tag</span
-          ><select class="bc-select" formControlName="tagId">
-            <option [ngValue]="null">No tag</option>
-            <option *ngFor="let option of tagData" [ngValue]="option.id">{{ option.name }}</option>
-          </select></label
-        >
-        <label class="gl-check"
-          ><input type="checkbox" formControlName="manualEntriesAllowed" />Allow manual journal entries</label
-        >
-        <label class="bc-field gl-wide"
-          ><span>Description</span
-          ><textarea class="bc-input" formControlName="description" rows="3" maxlength="500"></textarea>
-        </label>
-      </fieldset>
-      <footer class="gl-footer">
-        <button class="bc-button bc-button-secondary" type="button" (click)="cancel()" [disabled]="pending">
-          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
-        ><button
-          class="bc-button bc-button-primary"
-          type="submit"
-          [disabled]="pending || notice || !canSave || glAccountForm.invalid || !glAccountForm.dirty"
-        >
-          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Saving…' : 'Save account' }}
-        </button>
-      </footer>
-    </form>
-  </section>
-</section>
+          <option [ngValue]="null">Choose a type</option>
+          @for (option of accountTypeData; track option) {
+            <option [ngValue]="option.id">{{ option.value }}</option>
+            }</select
+            >@if (invalid('type')) {
+            <small class="gl-error">Choose an account type.</small>
+            }</label
+            >
+            <label class="bc-field"
+              ><span>Account name *</span><input class="bc-input" formControlName="name" maxlength="200" />@if (invalid('name')) {
+              <small
+                class="gl-error"
+                >Enter a name of up to 200 characters.</small
+                >
+                }</label
+                >
+                <label class="bc-field"
+                  ><span>Account usage *</span
+                  ><select class="bc-select" formControlName="usage">
+                  <option [ngValue]="null">Choose a usage</option>
+                  @for (option of accountUsageData; track option) {
+                    <option [ngValue]="option.id">{{ option.value }}</option>
+                    }</select
+                    >@if (invalid('usage')) {
+                    <small class="gl-error">Choose an account usage.</small>
+                    }</label
+                    >
+                    <label class="bc-field"
+                      ><span>GL code *</span><input class="bc-input" formControlName="glCode" maxlength="45" />@if (invalid('glCode')) {
+                      <small
+                        class="gl-error"
+                        >Enter a unique code of up to 45 characters.</small
+                        >
+                        }</label
+                        >
+                        <div class="bc-field">
+                          <span>Parent account</span
+                            ><mifosx-account-select formControlName="parentId" label="Parent account" [showLabel]="false">
+                            <mifosx-account-option [value]="null">No parent</mifosx-account-option>
+                            @for (option of parentData; track option) {
+                              <mifosx-account-option [value]="option.id" [code]="option.glCode">
+                                {{ option.glCode }} · {{ option.name }}
+                              </mifosx-account-option>
+                            }
+                          </mifosx-account-select>
+                        </div>
+                        <label class="bc-field"
+                          ><span>Tag</span
+                          ><select class="bc-select" formControlName="tagId">
+                          <option [ngValue]="null">No tag</option>
+                          @for (option of tagData; track option) {
+                            <option [ngValue]="option.id">{{ option.name }}</option>
+                          }
+                        </select></label
+                        >
+                        <label class="gl-check"
+                          ><input type="checkbox" formControlName="manualEntriesAllowed" />Allow manual journal entries</label
+                          >
+                          <label class="bc-field gl-wide"
+                            ><span>Description</span
+                            ><textarea class="bc-input" formControlName="description" rows="3" maxlength="500"></textarea>
+                          </label>
+                        </fieldset>
+                        <footer class="gl-footer">
+                          <button class="bc-button bc-button-secondary" type="button" (click)="cancel()" [disabled]="pending">
+                            <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+                            ><button
+                            class="bc-button bc-button-primary"
+                            type="submit"
+                            [disabled]="pending || notice || !canSave || glAccountForm.invalid || !glAccountForm.dirty"
+                            >
+                            <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Saving…' : 'Save account' }}
+                          </button>
+                        </footer>
+                      </form>
+                    </section>
+                  </section>

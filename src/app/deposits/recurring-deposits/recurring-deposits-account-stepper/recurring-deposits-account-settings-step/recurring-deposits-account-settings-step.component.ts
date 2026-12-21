@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Input, OnChanges } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormControl } from '@angular/forms';
 import { SettingsService } from 'app/settings/settings.service';
 
@@ -11,10 +11,11 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-recurring-deposits-account-settings-step',
   templateUrl: './recurring-deposits-account-settings-step.component.html',
-  styleUrls: ['./recurring-deposits-account-settings-step.component.scss']
+  styleUrls: ['./recurring-deposits-account-settings-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class RecurringDepositsAccountSettingsStepComponent implements OnInit, OnChanges {
-
   @Input() recurringDepositsAccountTemplate: any;
   @Input() recurringDepositsAccountProductTemplate: any;
 
@@ -37,8 +38,10 @@ export class RecurringDepositsAccountSettingsStepComponent implements OnInit, On
    * @param {FormBuilder} formBuilder Form Builder
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-    private settingsService: SettingsService) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private settingsService: SettingsService,
+  ) {
     this.createRecurringDepositAccountSettingsForm();
     this.buildDependencies();
   }
@@ -46,33 +49,54 @@ export class RecurringDepositsAccountSettingsStepComponent implements OnInit, On
   ngOnChanges() {
     if (this.recurringDepositsAccountProductTemplate) {
       this.recurringDepositAccountSettingsForm.patchValue({
-        'isMandatoryDeposit': this.recurringDepositsAccountProductTemplate.isMandatoryDeposit,
-        'adjustAdvanceTowardsFuturePayments': this.recurringDepositsAccountProductTemplate.adjustAdvanceTowardsFuturePayments,
-        'allowWithdrawal': this.recurringDepositsAccountProductTemplate.allowWithdrawal,
-        'lockinPeriodFrequency': this.recurringDepositsAccountProductTemplate.lockinPeriodFrequency,
-        'lockinPeriodFrequencyType': this.recurringDepositsAccountProductTemplate.lockinPeriodFrequencyType ? this.recurringDepositsAccountProductTemplate.lockinPeriodFrequencyType.id : '',
-        'minDepositTerm': this.recurringDepositsAccountProductTemplate.minDepositTerm,
-        'minDepositTermTypeId': this.recurringDepositsAccountProductTemplate.minDepositTermType ? this.recurringDepositsAccountProductTemplate.minDepositTermType.id : '',
-        'inMultiplesOfDepositTerm': this.recurringDepositsAccountProductTemplate.inMultiplesOfDepositTerm,
-        'inMultiplesOfDepositTermTypeId': this.recurringDepositsAccountProductTemplate.inMultiplesOfDepositTermType ? this.recurringDepositsAccountProductTemplate.inMultiplesOfDepositTermType.id : '',
-        'maxDepositTerm': this.recurringDepositsAccountProductTemplate.maxDepositTerm,
-        'maxDepositTermTypeId': this.recurringDepositsAccountProductTemplate.maxDepositTermType ? this.recurringDepositsAccountProductTemplate.maxDepositTermType.id : '',
-        'preClosurePenalApplicable': this.recurringDepositsAccountProductTemplate.preClosurePenalApplicable,
-        'preClosurePenalInterest': this.recurringDepositsAccountProductTemplate.preClosurePenalInterest,
-        'preClosurePenalInterestOnTypeId': this.recurringDepositsAccountProductTemplate.preClosurePenalInterestOnType ? this.recurringDepositsAccountProductTemplate.preClosurePenalInterestOnType.id : '',
-        'minBalanceForInterestCalculation': this.recurringDepositsAccountProductTemplate.minBalanceForInterestCalculation,
+        isMandatoryDeposit: this.recurringDepositsAccountProductTemplate.isMandatoryDeposit,
+        adjustAdvanceTowardsFuturePayments:
+          this.recurringDepositsAccountProductTemplate.adjustAdvanceTowardsFuturePayments,
+        allowWithdrawal: this.recurringDepositsAccountProductTemplate.allowWithdrawal,
+        lockinPeriodFrequency: this.recurringDepositsAccountProductTemplate.lockinPeriodFrequency,
+        lockinPeriodFrequencyType: this.recurringDepositsAccountProductTemplate.lockinPeriodFrequencyType
+          ? this.recurringDepositsAccountProductTemplate.lockinPeriodFrequencyType.id
+          : '',
+        minDepositTerm: this.recurringDepositsAccountProductTemplate.minDepositTerm,
+        minDepositTermTypeId: this.recurringDepositsAccountProductTemplate.minDepositTermType
+          ? this.recurringDepositsAccountProductTemplate.minDepositTermType.id
+          : '',
+        inMultiplesOfDepositTerm: this.recurringDepositsAccountProductTemplate.inMultiplesOfDepositTerm,
+        inMultiplesOfDepositTermTypeId: this.recurringDepositsAccountProductTemplate.inMultiplesOfDepositTermType
+          ? this.recurringDepositsAccountProductTemplate.inMultiplesOfDepositTermType.id
+          : '',
+        maxDepositTerm: this.recurringDepositsAccountProductTemplate.maxDepositTerm,
+        maxDepositTermTypeId: this.recurringDepositsAccountProductTemplate.maxDepositTermType
+          ? this.recurringDepositsAccountProductTemplate.maxDepositTermType.id
+          : '',
+        preClosurePenalApplicable: this.recurringDepositsAccountProductTemplate.preClosurePenalApplicable,
+        preClosurePenalInterest: this.recurringDepositsAccountProductTemplate.preClosurePenalInterest,
+        preClosurePenalInterestOnTypeId: this.recurringDepositsAccountProductTemplate.preClosurePenalInterestOnType
+          ? this.recurringDepositsAccountProductTemplate.preClosurePenalInterestOnType.id
+          : '',
+        minBalanceForInterestCalculation: this.recurringDepositsAccountProductTemplate.minBalanceForInterestCalculation,
       });
       if (this.recurringDepositsAccountProductTemplate.withHoldTax) {
         this.recurringDepositAccountSettingsForm.addControl('withHoldTax', new UntypedFormControl(false));
         this.recurringDepositAccountSettingsForm.get('withHoldTax').valueChanges.subscribe((value: boolean) => {
           if (value) {
-            this.recurringDepositAccountSettingsForm.addControl('taxGroupId', new UntypedFormControl({ value: '', disabled: true }));
-            this.recurringDepositAccountSettingsForm.get('taxGroupId').patchValue(this.recurringDepositsAccountProductTemplate.taxGroup && this.recurringDepositsAccountProductTemplate.taxGroup.name);
+            this.recurringDepositAccountSettingsForm.addControl(
+              'taxGroupId',
+              new UntypedFormControl({ value: '', disabled: true }),
+            );
+            this.recurringDepositAccountSettingsForm
+              .get('taxGroupId')
+              .patchValue(
+                this.recurringDepositsAccountProductTemplate.taxGroup &&
+                  this.recurringDepositsAccountProductTemplate.taxGroup.name,
+              );
           } else {
             this.recurringDepositAccountSettingsForm.removeControl('taxGroupId');
           }
         });
-        this.recurringDepositAccountSettingsForm.get('withHoldTax').patchValue(this.recurringDepositsAccountTemplate.withHoldTax);
+        this.recurringDepositAccountSettingsForm
+          .get('withHoldTax')
+          .patchValue(this.recurringDepositsAccountTemplate.withHoldTax);
       } else {
         this.recurringDepositAccountSettingsForm.removeControl('withHoldTax');
       }
@@ -85,9 +109,11 @@ export class RecurringDepositsAccountSettingsStepComponent implements OnInit, On
     this.maxDate = this.settingsService.businessDate;
     if (this.recurringDepositsAccountTemplate) {
       this.recurringDepositAccountSettingsForm.patchValue({
-        'lockinPeriodFrequency': this.recurringDepositsAccountTemplate.lockinPeriodFrequency,
-        'lockinPeriodFrequencyType': this.recurringDepositsAccountTemplate.lockinPeriodFrequencyType && this.recurringDepositsAccountTemplate.lockinPeriodFrequencyType.id,
-        'mandatoryRecommendedDepositAmount': this.recurringDepositsAccountTemplate.mandatoryRecommendedDepositAmount,
+        lockinPeriodFrequency: this.recurringDepositsAccountTemplate.lockinPeriodFrequency,
+        lockinPeriodFrequencyType:
+          this.recurringDepositsAccountTemplate.lockinPeriodFrequencyType &&
+          this.recurringDepositsAccountTemplate.lockinPeriodFrequencyType.id,
+        mandatoryRecommendedDepositAmount: this.recurringDepositsAccountTemplate.mandatoryRecommendedDepositAmount,
       });
     }
   }
@@ -97,28 +123,28 @@ export class RecurringDepositsAccountSettingsStepComponent implements OnInit, On
    */
   createRecurringDepositAccountSettingsForm() {
     this.recurringDepositAccountSettingsForm = this.formBuilder.group({
-      'isMandatoryDeposit': [''],
-      'adjustAdvanceTowardsFuturePayments': [''],
-      'allowWithdrawal': [''],
-      'lockinPeriodFrequency': [''],
-      'lockinPeriodFrequencyType': [''],
-      'mandatoryRecommendedDepositAmount': ['', Validators.required],
-      'depositPeriod': ['', Validators.required],
-      'depositPeriodFrequencyId': ['', Validators.required],
-      'isCalendarInherited': [''],
-      'expectedFirstDepositOnDate': [''],
-      'recurringFrequency': ['', Validators.required],
-      'recurringFrequencyType': ['', Validators.required],
-      'minDepositTerm': [{value: '', disabled: true}],
-      'minDepositTermTypeId': [{ value: '', disabled: true }],
-      'inMultiplesOfDepositTerm': [{ value: '', disabled: true }],
-      'inMultiplesOfDepositTermTypeId': [{ value: '', disabled: true }],
-      'maxDepositTerm': [{ value: '', disabled: true }],
-      'maxDepositTermTypeId': [{ value: '', disabled: true }],
-      'preClosurePenalApplicable': [{ value: '', disabled: true }],
-      'preClosurePenalInterest': [{ value: '', disabled: true }],
-      'preClosurePenalInterestOnTypeId': [{ value: '', disabled: true }],
-      'minBalanceForInterestCalculation': [{ value: '', disabled: true }]
+      isMandatoryDeposit: [''],
+      adjustAdvanceTowardsFuturePayments: [''],
+      allowWithdrawal: [''],
+      lockinPeriodFrequency: [''],
+      lockinPeriodFrequencyType: [''],
+      mandatoryRecommendedDepositAmount: ['', Validators.required],
+      depositPeriod: ['', Validators.required],
+      depositPeriodFrequencyId: ['', Validators.required],
+      isCalendarInherited: [''],
+      expectedFirstDepositOnDate: [''],
+      recurringFrequency: ['', Validators.required],
+      recurringFrequencyType: ['', Validators.required],
+      minDepositTerm: [{ value: '', disabled: true }],
+      minDepositTermTypeId: [{ value: '', disabled: true }],
+      inMultiplesOfDepositTerm: [{ value: '', disabled: true }],
+      inMultiplesOfDepositTermTypeId: [{ value: '', disabled: true }],
+      maxDepositTerm: [{ value: '', disabled: true }],
+      maxDepositTermTypeId: [{ value: '', disabled: true }],
+      preClosurePenalApplicable: [{ value: '', disabled: true }],
+      preClosurePenalInterest: [{ value: '', disabled: true }],
+      preClosurePenalInterestOnTypeId: [{ value: '', disabled: true }],
+      minBalanceForInterestCalculation: [{ value: '', disabled: true }],
     });
   }
 
@@ -128,24 +154,27 @@ export class RecurringDepositsAccountSettingsStepComponent implements OnInit, On
   setOptions() {
     this.lockinPeriodFrequencyTypeData = this.recurringDepositsAccountProductTemplate.lockinPeriodFrequencyTypeOptions;
     this.periodFrequencyTypeData = this.recurringDepositsAccountProductTemplate.periodFrequencyTypeOptions;
-    this.preClosurePenalInterestOnTypeData = this.recurringDepositsAccountProductTemplate.preClosurePenalInterestOnTypeOptions;
+    this.preClosurePenalInterestOnTypeData =
+      this.recurringDepositsAccountProductTemplate.preClosurePenalInterestOnTypeOptions;
   }
 
   /**
    * Subscribes to value changes and sets new form controls accordingly.
    */
   buildDependencies() {
-    this.recurringDepositAccountSettingsForm.get('isCalendarInherited').valueChanges.subscribe((isCalendarInherited: any) => {
-      if (isCalendarInherited) {
-        this.recurringDepositAccountSettingsForm.removeControl('expectedFirstDepositOnDate');
-        this.recurringDepositAccountSettingsForm.removeControl('recurringFrequency');
-        this.recurringDepositAccountSettingsForm.removeControl('recurringFrequencyType');
-      } else {
-        this.recurringDepositAccountSettingsForm.addControl('expectedFirstDepositOnDate', new UntypedFormControl());
-        this.recurringDepositAccountSettingsForm.addControl('recurringFrequency', new UntypedFormControl(''));
-        this.recurringDepositAccountSettingsForm.addControl('recurringFrequencyType', new UntypedFormControl(''));
-      }
-    });
+    this.recurringDepositAccountSettingsForm
+      .get('isCalendarInherited')
+      .valueChanges.subscribe((isCalendarInherited: any) => {
+        if (isCalendarInherited) {
+          this.recurringDepositAccountSettingsForm.removeControl('expectedFirstDepositOnDate');
+          this.recurringDepositAccountSettingsForm.removeControl('recurringFrequency');
+          this.recurringDepositAccountSettingsForm.removeControl('recurringFrequencyType');
+        } else {
+          this.recurringDepositAccountSettingsForm.addControl('expectedFirstDepositOnDate', new UntypedFormControl());
+          this.recurringDepositAccountSettingsForm.addControl('recurringFrequency', new UntypedFormControl(''));
+          this.recurringDepositAccountSettingsForm.addControl('recurringFrequencyType', new UntypedFormControl(''));
+        }
+      });
   }
 
   /**
@@ -154,5 +183,4 @@ export class RecurringDepositsAccountSettingsStepComponent implements OnInit, On
   get recurringDepositAccountSettings() {
     return this.recurringDepositAccountSettingsForm.value;
   }
-
 }

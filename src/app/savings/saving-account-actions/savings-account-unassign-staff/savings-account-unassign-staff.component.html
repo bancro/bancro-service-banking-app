@@ -1,6 +1,6 @@
 <div class="container  bc-transaction-action">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
     <header class="bc-action-heading"><span class="bc-action-icon"><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon></span><div><p class="eyebrow">SAVINGS / ACCOUNT ACTIONS</p><h2>Savings account unassign staff</h2><p>Review the details before confirming. Required fields are marked with an asterisk.</p></div></header>
 
 
@@ -8,14 +8,14 @@
 
       <mat-card-content>
 
-         <mat-form-field appearance="outline"  fxFlex (click)="unassignedDatePicker.open()">
+        <mat-form-field appearance="outline"  fxFlex (click)="unassignedDatePicker.open()">
           <mat-label>Unassignment Date</mat-label>
           <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="unassignedDatePicker" required formControlName="unassignedDate">
           <mat-datepicker-toggle matSuffix [for]="unassignedDatePicker"></mat-datepicker-toggle>
           <mat-datepicker #unassignedDatePicker></mat-datepicker>
-          <mat-error *ngIf="savingsUnassignStaffForm.controls.unassignedDate.hasError('required')">
-            Unassignment Date is <strong>required</strong>
-          </mat-error>
+          @if (savingsUnassignStaffForm.controls.unassignedDate.hasError('required')) {<mat-error>
+              Unassignment Date is <strong>required</strong>
+            </mat-error>}
         </mat-form-field>
 
       </mat-card-content>

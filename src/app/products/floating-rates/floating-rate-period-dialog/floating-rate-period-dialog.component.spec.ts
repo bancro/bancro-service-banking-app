@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FloatingRatePeriodDialogComponent } from './floating-rate-period-dialog.component';
 
@@ -8,9 +8,8 @@ describe('FloatingRatePeriodDialogComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ FloatingRatePeriodDialogComponent ]
-    })
-    .compileComponents();
+      declarations: [FloatingRatePeriodDialogComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

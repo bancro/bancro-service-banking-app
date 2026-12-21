@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, Subscription } from 'rxjs';
@@ -10,6 +10,8 @@ import { oneOfTheFieldsIsRequiredValidator } from '../one-of-the-fields-is-requi
   selector: 'mifosx-edit-rule',
   templateUrl: './edit-rule.component.html',
   styleUrls: ['./edit-rule.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EditRuleComponent implements OnDestroy {
   accountingRule: any = {};

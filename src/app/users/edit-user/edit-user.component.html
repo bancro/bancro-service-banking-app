@@ -7,91 +7,115 @@
     </div>
     <a class="bc-button bc-button-secondary" [routerLink]="['/appusers', userData.id]"
       ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>User profile</a
-    >
-  </header>
-  <p class="bc-alert" role="alert" *ngIf="error || !canEdit()">
-    {{ error || 'You do not have permission to edit this user.' }}
-  </p>
-  <p class="bc-alert" role="status" *ngIf="notice">{{ notice }}</p>
-  <form *ngIf="editUserForm" [formGroup]="editUserForm" (ngSubmit)="submit()">
-    <fieldset [disabled]="pending || !!notice || !canEdit()">
-      <section class="bc-panel">
-        <header class="bc-panel-heading"><h2>Profile details</h2></header>
-        <div class="user-fields">
-          <label class="bc-field" *ngFor="let field of ['username', 'firstname', 'lastname']"
-            >{{ field === 'username' ? 'Username' : field === 'firstname' ? 'First name' : 'Last name' }} *<input
-              [formControlName]="field"
-              maxlength="100"
-              [attr.aria-invalid]="invalid(field)"
-            /><small class="field-error" *ngIf="invalid(field)">Enter a name of up to 100 characters.</small></label
-          >
-          <label class="bc-field"
-            >Email<input type="email" formControlName="email" maxlength="100" /><small
-              class="field-error"
-              *ngIf="invalid('email')"
-              >Enter a valid email address.</small
-            ></label
-          >
-          <label class="bc-field"
-            >Office *<select formControlName="officeId" (change)="officeChanged(editUserForm.value.officeId)">
-              <option [ngValue]="null">Choose an office</option>
-              <option *ngFor="let office of officesData" [ngValue]="office.id">{{ office.name }}</option>
-            </select></label
-          >
-          <label class="bc-field"
-            >Assigned staff<select formControlName="staffId">
-              <option [ngValue]="null">Unassigned</option>
-              <option *ngFor="let staff of staffData" [ngValue]="staff.id">
-                {{ staff.displayName || staff.firstname || staff.name }}
-              </option></select
-            ><small *ngIf="staffLoading">Loading staff…</small></label
-          >
-        </div>
-        <div class="user-section" *ngIf="staffError">
-          <p class="field-error" role="alert">{{ staffError }}</p>
-          <button
-            class="bc-button bc-button-secondary"
-            type="button"
-            (click)="officeChanged(editUserForm.value.officeId, false)"
-          >
-            <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry staff lookup
-          </button>
-        </div>
-      </section>
-      <section class="bc-panel">
-        <header class="bc-panel-heading">
-          <div>
-            <h2>Roles and access</h2>
-            <p>At least one role is required. Existing assignments are retained until you change them.</p>
-          </div>
-        </header>
-        <div class="role-options">
-          <label class="check-option" *ngFor="let role of rolesData"
-            ><input
-              type="checkbox"
-              [checked]="editUserForm.value.roles.includes(role.id)"
-              (change)="toggleRole(role.id, $event.target.checked)"
-            /><span
-              >{{ role.name }}<small>{{ role.description }}</small></span
-            ></label
-          >
-        </div>
-        <p class="field-error user-section" *ngIf="invalid('roles')">Select at least one role.</p>
-        <div class="user-section">
-          <label class="check-option"
-            ><input type="checkbox" formControlName="passwordNeverExpires" /><span
-              >Password never expires<small>First-login password replacement still applies where required.</small></span
-            ></label
-          >
-        </div>
-      </section>
-    </fieldset>
-    <footer class="user-footer">
-      <a class="bc-button bc-button-secondary" [routerLink]="['/appusers', userData.id]" *ngIf="!pending"
-        ><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</a
-      ><button
-        class="bc-button bc-button-primary"
-        type="submit"
+      >
+    </header>
+    @if (error || !canEdit()) {
+      <p class="bc-alert" role="alert">
+        {{ error || 'You do not have permission to edit this user.' }}
+      </p>
+    }
+    @if (notice) {
+      <p class="bc-alert" role="status">{{ notice }}</p>
+    }
+    @if (editUserForm) {
+      <form [formGroup]="editUserForm" (ngSubmit)="submit()">
+        <fieldset [disabled]="pending || !!notice || !canEdit()">
+          <section class="bc-panel">
+            <header class="bc-panel-heading"><h2>Profile details</h2></header>
+            <div class="user-fields">
+              @for (field of ['username', 'firstname', 'lastname']; track field) {
+                <label class="bc-field"
+                  >{{ field === 'username' ? 'Username' : field === 'firstname' ? 'First name' : 'Last name' }} *<input
+                  [formControlName]="field"
+                  maxlength="100"
+                  [attr.aria-invalid]="invalid(field)"
+                  />@if (invalid(field)) {
+                  <small class="field-error">Enter a name of up to 100 characters.</small>
+                  }</label
+                  >
+                }
+                <label class="bc-field"
+                  >Email<input type="email" formControlName="email" maxlength="100" />@if (invalid('email')) {
+                  <small
+                    class="field-error"
+                    >Enter a valid email address.</small
+                    >
+                    }</label
+                    >
+                    <label class="bc-field"
+                      >Office *<select formControlName="officeId" (change)="officeChanged(editUserForm.value.officeId)">
+                      <option [ngValue]="null">Choose an office</option>
+                      @for (office of officesData; track office) {
+                        <option [ngValue]="office.id">{{ office.name }}</option>
+                      }
+                    </select></label
+                    >
+                    <label class="bc-field"
+                      >Assigned staff<select formControlName="staffId">
+                      <option [ngValue]="null">Unassigned</option>
+                      @for (staff of staffData; track staff) {
+                        <option [ngValue]="staff.id">
+                          {{ staff.displayName || staff.firstname || staff.name }}
+                        </option>
+                        }</select
+                        >@if (staffLoading) {
+                        <small>Loading staff…</small>
+                        }</label
+                        >
+                      </div>
+                      @if (staffError) {
+                        <div class="user-section">
+                          <p class="field-error" role="alert">{{ staffError }}</p>
+                          <button
+                            class="bc-button bc-button-secondary"
+                            type="button"
+                            (click)="officeChanged(editUserForm.value.officeId, false)"
+                            >
+                            <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry staff lookup
+                          </button>
+                        </div>
+                      }
+                    </section>
+                    <section class="bc-panel">
+                      <header class="bc-panel-heading">
+                        <div>
+                          <h2>Roles and access</h2>
+                          <p>At least one role is required. Existing assignments are retained until you change them.</p>
+                        </div>
+                      </header>
+                      <div class="role-options">
+                        @for (role of rolesData; track role) {
+                          <label class="check-option"
+                            ><input
+                            type="checkbox"
+                            [checked]="editUserForm.value.roles.includes(role.id)"
+                            (change)="toggleRole(role.id, $event.target.checked)"
+                            /><span
+                            >{{ role.name }}<small>{{ role.description }}</small></span
+                            ></label
+                            >
+                          }
+                        </div>
+                        @if (invalid('roles')) {
+                          <p class="field-error user-section">Select at least one role.</p>
+                        }
+                        <div class="user-section">
+                          <label class="check-option"
+                            ><input type="checkbox" formControlName="passwordNeverExpires" /><span
+                            >Password never expires<small>First-login password replacement still applies where required.</small></span
+                            ></label
+                            >
+                          </div>
+                        </section>
+                      </fieldset>
+                      <footer class="user-footer">
+                        @if (!pending) {
+                          <a class="bc-button bc-button-secondary" [routerLink]="['/appusers', userData.id]"
+                            ><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</a
+                            >
+                            }<button
+                            class="bc-button bc-button-primary"
+                            type="submit"
         [disabled]="
           !canEdit() ||
           pending ||
@@ -101,9 +125,10 @@
           editUserForm.invalid ||
           !editUserForm.dirty
         "
-      >
-        <mifosx-bancro-icon icon="save"></mifosx-bancro-icon>{{ pending ? 'Saving…' : 'Save changes' }}
-      </button>
-    </footer>
-  </form>
-</section>
+                            >
+                            <mifosx-bancro-icon icon="save"></mifosx-bancro-icon>{{ pending ? 'Saving…' : 'Save changes' }}
+                          </button>
+                        </footer>
+                      </form>
+                    }
+                  </section>

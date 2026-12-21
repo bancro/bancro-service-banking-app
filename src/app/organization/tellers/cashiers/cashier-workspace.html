@@ -6,25 +6,29 @@
       <p>{{officeName || 'Office'}} · {{tellerName || 'Teller'}} — manage staff assignments and working hours.</p>
     </div>
     <div class="bc-actions">
-      <a
-        *ngIf="mode === 'directory' && canCreate && loaded"
-        class="bc-button bc-button-primary"
-        [routerLink]="['create']"
+      @if (mode === 'directory' && canCreate && loaded) {
+      <a class="bc-button bc-button-primary" [routerLink]="['create']"
         ><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Assign cashier</a
-      ><a *ngIf="mode !== 'directory' && loaded" class="bc-button bc-button-secondary" [routerLink]="directoryLink"
+      >
+      }@if (mode !== 'directory' && loaded) {
+      <a class="bc-button bc-button-secondary" [routerLink]="directoryLink"
         ><mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Cashier directory</a
-      ><a
-        *ngIf="mode === 'directory'"
-        class="bc-button bc-button-secondary"
-        [routerLink]="['/organization/tellers',tellerId]"
+      >
+      }@if (mode === 'directory') {
+      <a class="bc-button bc-button-secondary" [routerLink]="['/organization/tellers',tellerId]"
         ><mifosx-bancro-icon icon="chevron-left"></mifosx-bancro-icon>Teller details</a
       >
+      }
     </div>
   </header>
-  <p *ngIf="error" class="bc-alert" role="alert">{{error}}</p>
-  <p *ngIf="notice" class="cashier-notice" role="status">{{notice}}</p>
-  <p *ngIf="!canRead" role="alert">Sign in to view cashier assignments.</p>
-  <section *ngIf="loaded && canRead && mode === 'directory'" class="bc-panel">
+  @if (error) {
+  <p class="bc-alert" role="alert">{{error}}</p>
+  } @if (notice) {
+  <p class="cashier-notice" role="status">{{notice}}</p>
+  } @if (!canRead) {
+  <p role="alert">Sign in to view cashier assignments.</p>
+  } @if (loaded && canRead && mode === 'directory') {
+  <section class="bc-panel">
     <div class="bc-panel-heading">
       <div>
         <h2>Cashier directory</h2>
@@ -50,7 +54,8 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of visibleRows">
+          @for (row of visibleRows; track row) {
+          <tr>
             <td><strong>{{row.staffName || 'Staff ' + row.staffId}}</strong><small>Assignment {{row.id}}</small></td>
             <td>
               {{(row.startDate | dateFormat) || 'Not set'}}<small
@@ -63,28 +68,27 @@
               <div class="cashier-actions">
                 <a class="bc-button bc-button-secondary" [routerLink]="[row.id]"
                   ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>View</a
-                ><a
-                  *ngIf="has('ALLOCATECASHTOCASHIER_TELLER')"
-                  class="bc-button bc-button-secondary"
-                  [routerLink]="[row.id,'allocate']"
+                >@if (has('ALLOCATECASHTOCASHIER_TELLER')) {
+                <a class="bc-button bc-button-secondary" [routerLink]="[row.id,'allocate']"
                   ><mifosx-bancro-icon icon="arrow-down"></mifosx-bancro-icon>Allocate</a
-                ><a
-                  *ngIf="has('SETTLECASHFROMCASHIER_TELLER')"
-                  class="bc-button bc-button-secondary"
-                  [routerLink]="[row.id,'settle']"
+                >
+                }@if (has('SETTLECASHFROMCASHIER_TELLER')) {
+                <a class="bc-button bc-button-secondary" [routerLink]="[row.id,'settle']"
                   ><mifosx-bancro-icon icon="arrow-up"></mifosx-bancro-icon>Settle</a
-                ><a
-                  *ngIf="has('ALLOCATECASHTOCASHIER_TELLER')"
-                  class="bc-button bc-button-secondary"
-                  [routerLink]="[row.id,'transactions']"
+                >
+                }@if (has('ALLOCATECASHTOCASHIER_TELLER')) {
+                <a class="bc-button bc-button-secondary" [routerLink]="[row.id,'transactions']"
                   ><mifosx-bancro-icon icon="list"></mifosx-bancro-icon>Transactions</a
                 >
+                }
               </div>
             </td>
           </tr>
-          <tr *ngIf="!filtered.length">
+          } @if (!filtered.length) {
+          <tr>
             <td colspan="5" class="cashier-empty">No cashier assignments match this search.</td>
           </tr>
+          }
         </tbody>
       </table>
     </div>
@@ -117,32 +121,31 @@
       </div>
     </div>
   </section>
-  <form
-    *ngIf="loaded && canRead && (mode === 'create' || mode === 'edit')"
-    class="bc-panel"
-    (ngSubmit)="reviewSave(saveReview)"
-  >
+  } @if (loaded && canRead && (mode === 'create' || mode === 'edit')) {
+  <form class="bc-panel" (ngSubmit)="reviewSave(saveReview)">
     <div class="bc-panel-heading">
       <div>
         <h2>Assignment details</h2>
         <p>Choose the staff member, assignment dates and daily working hours.</p>
       </div>
     </div>
-    <p *ngIf="!canSave" class="cashier-hint">You do not have permission to save this assignment.</p>
+    @if (!canSave) {
+    <p class="cashier-hint">You do not have permission to save this assignment.</p>
+    }
     <fieldset class="cashier-fields" [disabled]="locked || !canSave">
       <label class="bc-field"
-        >Cashier / staff *<select
-          *ngIf="mode === 'create'"
-          class="bc-input"
-          name="staffId"
-          [(ngModel)]="draft.staffId"
-          required
-        >
+        >Cashier / staff *@if (mode === 'create') {
+        <select class="bc-input" name="staffId" [(ngModel)]="draft.staffId" required>
           <option [ngValue]="null">Choose staff in this office</option>
-          <option *ngFor="let option of options" [ngValue]="option.id">{{option.displayName}}</option></select
-        ><input *ngIf="mode === 'edit'" class="bc-input" [value]="chosenStaff" readonly /><small *ngIf="mode === 'edit'"
-          >The assigned staff member is retained when editing.</small
-        ></label
+          @for (option of options; track option) {
+          <option [ngValue]="option.id">{{option.displayName}}</option>
+          }
+        </select>
+        }@if (mode === 'edit') {
+        <input class="bc-input" [value]="chosenStaff" readonly />
+        }@if (mode === 'edit') {
+        <small>The assigned staff member is retained when editing.</small>
+        }</label
       ><label class="bc-field"
         >Notes<input class="bc-input" name="description" [(ngModel)]="draft.description" maxlength="100" /><small
           >{{draft.description.length}} / 100 characters</small
@@ -165,7 +168,8 @@
       ><label class="cashier-check"
         ><input name="isFullDay" type="checkbox" [(ngModel)]="draft.isFullDay" /> Full-day assignment</label
       >
-      <div class="cashier-time" *ngIf="!draft.isFullDay">
+      @if (!draft.isFullDay) {
+      <div class="cashier-time">
         <label class="bc-field"
           >Start time *<input
             class="bc-input"
@@ -177,10 +181,11 @@
           >End time *<input class="bc-input" name="endTime" type="time" [(ngModel)]="draft.endTime" required /></label
         ><small>Use 24-hour local office time. End time must be later on the same day.</small>
       </div>
+      }
     </fieldset>
-    <p *ngIf="!valid && canSave" class="cashier-hint">
-      Complete required fields and use valid, ordered dates and working hours.
-    </p>
+    @if (!valid && canSave) {
+    <p class="cashier-hint">Complete required fields and use valid, ordered dates and working hours.</p>
+    }
     <div class="cashier-footer">
       <button type="button" class="bc-button bc-button-secondary" [disabled]="locked" (click)="discard()">
         <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon>Discard changes</button
@@ -189,24 +194,23 @@
       </button>
     </div>
   </form>
-  <section *ngIf="loaded && canRead && mode === 'view'" class="bc-panel">
+  } @if (loaded && canRead && mode === 'view') {
+  <section class="bc-panel">
     <div class="bc-panel-heading">
       <div>
         <h2>Assignment details</h2>
         <p>Assignment {{id}} · Staff {{draft.staffId}}</p>
       </div>
       <div class="cashier-actions">
-        <a *ngIf="canEdit" class="bc-button bc-button-primary" [routerLink]="['edit']"
+        @if (canEdit) {
+        <a class="bc-button bc-button-primary" [routerLink]="['edit']"
           ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit assignment</a
-        ><button
-          *ngIf="canDelete"
-          type="button"
-          class="bc-button bc-button-secondary"
-          [disabled]="locked"
-          (click)="remove(removeReview)"
         >
+        }@if (canDelete) {
+        <button type="button" class="bc-button bc-button-secondary" [disabled]="locked" (click)="remove(removeReview)">
           <mifosx-bancro-icon icon="trash"></mifosx-bancro-icon>Remove assignment
         </button>
+        }
       </div>
     </div>
     <dl class="cashier-details">
@@ -228,15 +232,19 @@
         <a class="bc-button bc-button-secondary" [routerLink]="['transactions']"
           ><mifosx-bancro-icon icon="list"></mifosx-bancro-icon>Transaction history</a
         >
-        <a *ngIf="has('ALLOCATECASHTOCASHIER_TELLER')" class="bc-button bc-button-primary" [routerLink]="['allocate']"
+        @if (has('ALLOCATECASHTOCASHIER_TELLER')) {
+        <a class="bc-button bc-button-primary" [routerLink]="['allocate']"
           ><mifosx-bancro-icon icon="arrow-down"></mifosx-bancro-icon>Allocate cash</a
         >
-        <a *ngIf="has('SETTLECASHFROMCASHIER_TELLER')" class="bc-button bc-button-secondary" [routerLink]="['settle']"
+        } @if (has('SETTLECASHFROMCASHIER_TELLER')) {
+        <a class="bc-button bc-button-secondary" [routerLink]="['settle']"
           ><mifosx-bancro-icon icon="arrow-up"></mifosx-bancro-icon>Settle cash</a
         >
+        }
       </div>
     </div>
   </section>
+  }
 </div>
 <ng-template #saveReview let-dialogRef="dialogRef"
   ><div class="cashier-dialog">
@@ -246,7 +254,10 @@
       <dt>Staff member</dt>
       <dd>{{review?.staffName}}</dd>
       <dt>Assignment dates</dt>
-      <dd>{{review?.startDate | dateFormat}} to {{review?.endDate | dateFormat}}</dd>
+      <dd>
+        {{$safeNavigationMigration(review?.startDate) | dateFormat}} to {{$safeNavigationMigration(review?.endDate) |
+        dateFormat}}
+      </dd>
       <dt>Daily hours</dt>
       <dd>{{review?.isFullDay ? 'Full day' : review?.startTime + ' – ' + review?.endTime}}</dd>
       <dt>Notes</dt>

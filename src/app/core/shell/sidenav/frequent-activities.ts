@@ -2,56 +2,56 @@ export const frequentActivities: any[] = [
   {
     path: '/clients',
     icon: 'user',
-    toolTip: 'Clients'
+    toolTip: 'Clients',
   },
   {
     path: '/groups',
     icon: 'users',
-    toolTip: 'Groups'
+    toolTip: 'Groups',
   },
   {
     path: '/centers',
     icon: 'building',
-    toolTip: 'Centers'
+    toolTip: 'Centers',
   },
   {
     path: '/accounting',
     icon: 'money-bill-alt',
-    toolTip: 'Accounting'
+    toolTip: 'Accounting',
   },
   {
     path: '/reports',
     icon: 'chart-bar',
-    toolTip: 'Reports'
+    toolTip: 'Reports',
   },
   {
     path: '/users',
     icon: 'users',
-    toolTip: 'Users'
+    toolTip: 'Users',
   },
   {
     path: '/organization',
     icon: 'id-badge',
-    toolTip: 'Organization'
+    toolTip: 'Organization',
   },
   {
     path: '/system',
     icon: 'cog',
-    toolTip: 'System'
+    toolTip: 'System',
   },
   {
     path: '/products',
     icon: 'book',
-    toolTip: 'Products'
+    toolTip: 'Products',
   },
   {
     path: '/templates',
     icon: 'address-card',
-    toolTip: 'Templates'
+    toolTip: 'Templates',
   },
   {
     path: '/self-service',
     icon: 'laptop',
-    toolTip: 'Self Service'
+    toolTip: 'Self Service',
   },
 ];

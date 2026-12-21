@@ -1,6 +1,6 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UntypedFormBuilder, UntypedFormGroup, Validators, UntypedFormControl } from '@angular/forms';
 
@@ -17,6 +17,8 @@ import { finalize } from 'rxjs/operators';
   selector: 'mifosx-edit-client',
   templateUrl: './edit-client.component.html',
   styleUrls: ['./edit-client.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EditClientComponent implements OnInit {
   /** Minimum date allowed. */
@@ -51,7 +53,9 @@ export class EditClientComponent implements OnInit {
   maxDateIso = '';
 
   private iso(value: any): string {
-    if (!value) { return ''; }
+    if (!value) {
+      return '';
+    }
     const date = value instanceof Date ? value : this.dateUtils.parseDate(value);
     return Number.isFinite(date?.getTime()) ? this.dateUtils.formatDate(date, 'yyyy-MM-dd') : '';
   }

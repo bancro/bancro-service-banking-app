@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
@@ -9,6 +9,8 @@ import { FundsWorkspaceDirective } from '../funds-workspace.directive';
   selector: 'mifosx-create-fund',
   templateUrl: '../funds-workspace.html',
   styleUrls: ['../_funds-workspace.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreateFundComponent extends FundsWorkspaceDirective {
   mode: 'list' | 'create' | 'edit' | 'view' = 'create';

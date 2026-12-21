@@ -1,20 +1,20 @@
 <div class="container">
 
-  <mat-card class="shadow-none">
+  <mat-card appearance="outlined" class="shadow-none">
 
     <form [formGroup]="reactivateClientForm" (ngSubmit)="submit()">
 
       <mat-card-content>
 
-           <mat-form-field appearance="outline"  fxFlex (click)="reactivationDatePicker.open()">
-            <mat-label>Re Activation On Date</mat-label>
-            <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="reactivationDatePicker" required formControlName="reactivationDate">
-            <mat-datepicker-toggle matSuffix [for]="reactivationDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #reactivationDatePicker></mat-datepicker>
-            <mat-error *ngIf="reactivateClientForm.controls.reactivationDate.hasError('required')">
+        <mat-form-field appearance="outline"  fxFlex (click)="reactivationDatePicker.open()">
+          <mat-label>Re Activation On Date</mat-label>
+          <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="reactivationDatePicker" required formControlName="reactivationDate">
+          <mat-datepicker-toggle matSuffix [for]="reactivationDatePicker"></mat-datepicker-toggle>
+          <mat-datepicker #reactivationDatePicker></mat-datepicker>
+          @if (reactivateClientForm.controls.reactivationDate.hasError('required')) {<mat-error>
               Reactivation Date is <strong>required</strong>
-            </mat-error>
-          </mat-form-field>
+            </mat-error>}
+        </mat-form-field>
 
       </mat-card-content>
 

@@ -1,6 +1,6 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -12,8 +12,7 @@ import { OrganizationService } from '../organization.service';
  * Employees data resolver.
  */
 @Injectable()
-export class EditEmployeeResolver implements Resolve<Object> {
-
+export class EditEmployeeResolver {
   /**
    * @param {OrganizationService} organizationService Organization service.
    */
@@ -24,8 +23,7 @@ export class EditEmployeeResolver implements Resolve<Object> {
    * @returns {Observable<any>}
    */
   resolve(route: ActivatedRouteSnapshot): Observable<any> {
-    const employeeId  = route.paramMap.get('id');
+    const employeeId = route.paramMap.get('id');
     return this.organizationService.getEmployee(employeeId);
   }
-
 }

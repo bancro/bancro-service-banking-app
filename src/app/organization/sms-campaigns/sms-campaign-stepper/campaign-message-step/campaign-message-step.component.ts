@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormControl } from '@angular/forms';
 
 /**
@@ -8,10 +8,11 @@ import { UntypedFormControl } from '@angular/forms';
 @Component({
   selector: 'mifosx-campaign-message-step',
   templateUrl: './campaign-message-step.component.html',
-  styleUrls: ['./campaign-message-step.component.scss']
+  styleUrls: ['./campaign-message-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CampaignMessageStepComponent implements OnChanges {
-
   /** Column headers */
   @Input() templateParameters: any[];
   /** Valdity check for sms campaign form */
@@ -24,7 +25,7 @@ export class CampaignMessageStepComponent implements OnChanges {
   /** Column header names */
   parameterLabels: any[];
 
-  constructor() { }
+  constructor() {}
 
   /**
    * Sets template parameters once response headers are retrieved.
@@ -58,5 +59,4 @@ export class CampaignMessageStepComponent implements OnChanges {
     const newText = prevText + ` {{${label}}} `;
     this.message.patchValue(newText);
   }
-
 }

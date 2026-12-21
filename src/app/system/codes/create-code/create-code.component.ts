@@ -1,4 +1,13 @@
-import { Component, OnDestroy, OnInit, AfterViewInit, ViewChild, TemplateRef, ElementRef } from '@angular/core';
+import {
+  Component,
+  OnDestroy,
+  OnInit,
+  AfterViewInit,
+  ViewChild,
+  TemplateRef,
+  ElementRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, Subscription } from 'rxjs';
@@ -11,6 +20,8 @@ import { PopoverService } from '../../../configuration-wizard/popover/popover.se
   selector: 'mifosx-create-code',
   templateUrl: './create-code.component.html',
   styleUrls: ['./create-code.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreateCodeComponent implements OnInit, OnDestroy, AfterViewInit {
   codeForm: UntypedFormGroup;

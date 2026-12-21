@@ -10,10 +10,10 @@ import { environment } from '../../../environments/environment';
 import { SettingsService } from 'app/settings/settings.service';
 
 /** Http request (default) options headers. */
-const httpOptions = {
+const httpOptions: { headers: Record<string, string> } = {
   headers: {
-    'Fineract-Platform-TenantId': environment.fineractPlatformTenantId
-  }
+    'Fineract-Platform-TenantId': environment.fineractPlatformTenantId,
+  },
 };
 
 /** Authorization header. */
@@ -26,7 +26,6 @@ const twoFactorAccessTokenHeader = 'Fineract-Platform-TFA-Token';
  */
 @Injectable()
 export class AuthenticationInterceptor implements HttpInterceptor {
-
   constructor(private settingsService: SettingsService) {}
 
   /**
@@ -73,5 +72,4 @@ export class AuthenticationInterceptor implements HttpInterceptor {
   removeTwoFactorAuthorization() {
     delete httpOptions.headers[twoFactorAccessTokenHeader];
   }
-
 }

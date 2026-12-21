@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -14,10 +14,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-close-recurring-deposits-account',
   templateUrl: './close-recurring-deposits-account.component.html',
-  styleUrls: ['./close-recurring-deposits-account.component.scss']
+  styleUrls: ['./close-recurring-deposits-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CloseRecurringDepositsAccountComponent implements OnInit {
-
   /** Maturity Amount */
   maturityAmount: any;
   /** On Account Closure Options */
@@ -51,7 +52,7 @@ export class CloseRecurringDepositsAccountComponent implements OnInit {
     private router: Router,
     private dateUtils: Dates,
     private recurringDepositsService: RecurringDepositsService,
-    private settingsService: SettingsService
+    private settingsService: SettingsService,
   ) {
     this.route.data.subscribe((data: { recurringDepositsAccountActionData: any }) => {
       this.maturityAmount = data.recurringDepositsAccountActionData.maturityAmount;
@@ -76,16 +77,16 @@ export class CloseRecurringDepositsAccountComponent implements OnInit {
    */
   createcloseRecurringDepositForm() {
     this.closeRecurringDepositForm = this.formBuilder.group({
-      'closedOnDate': [new Date(), Validators.required],
-      'maturityAmount': [{ value: this.maturityAmount, disabled: true}],
-      'onAccountClosureId': ['', Validators.required],
-      'paymentTypeId': ['', Validators.required],
-      'accountNumber': '',
-      'chequeNumber': '',
-      'routingCode': '',
-      'receiptNumber': '',
-      'bankNumber': '',
-      'note': ''
+      closedOnDate: [new Date(), Validators.required],
+      maturityAmount: [{ value: this.maturityAmount, disabled: true }],
+      onAccountClosureId: ['', Validators.required],
+      paymentTypeId: ['', Validators.required],
+      accountNumber: '',
+      chequeNumber: '',
+      routingCode: '',
+      receiptNumber: '',
+      bankNumber: '',
+      note: '',
     });
   }
 
@@ -93,7 +94,7 @@ export class CloseRecurringDepositsAccountComponent implements OnInit {
    * Toggles the display of payment details
    */
   toggleDisplay() {
-    this.showPaymentDetails = !(this.showPaymentDetails);
+    this.showPaymentDetails = !this.showPaymentDetails;
   }
 
   /**
@@ -110,11 +111,12 @@ export class CloseRecurringDepositsAccountComponent implements OnInit {
     const data = {
       ...closeRecurringDepositFormData,
       dateFormat,
-      locale
+      locale,
     };
-    this.recurringDepositsService.executeRecurringDepositsAccountCommand(this.accountId, 'close', data).subscribe(() => {
-      this.router.navigate(['../../'], { relativeTo: this.route });
-    });
+    this.recurringDepositsService
+      .executeRecurringDepositsAccountCommand(this.accountId, 'close', data)
+      .subscribe(() => {
+        this.router.navigate(['../../'], { relativeTo: this.route });
+      });
   }
-
 }

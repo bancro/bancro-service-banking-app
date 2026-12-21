@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -12,10 +12,11 @@ import { SavingsService } from 'app/savings/savings.service';
 @Component({
   selector: 'mifosx-undo-approval-savings-account',
   templateUrl: './undo-approval-savings-account.component.html',
-  styleUrls: ['./undo-approval-savings-account.component.scss']
+  styleUrls: ['./undo-approval-savings-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class UndoApprovalSavingsAccountComponent implements OnInit {
-
   /** Undo Approval Savings Account form. */
   undoApprovalSavingsAccountForm: UntypedFormGroup;
   /** Savings Account Id */
@@ -27,10 +28,12 @@ export class UndoApprovalSavingsAccountComponent implements OnInit {
    * @param {ActivatedRoute} route Activated Route
    * @param {Router} router Router
    */
-  constructor(private formBuilder: UntypedFormBuilder,
-              private savingsService: SavingsService,
-              private route: ActivatedRoute,
-              private router: Router) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private savingsService: SavingsService,
+    private route: ActivatedRoute,
+    private router: Router,
+  ) {
     this.accountId = this.route.snapshot.params['savingAccountId'];
   }
 
@@ -46,7 +49,7 @@ export class UndoApprovalSavingsAccountComponent implements OnInit {
    */
   createUndoApprovalSavingsAccountForm() {
     this.undoApprovalSavingsAccountForm = this.formBuilder.group({
-      'note': ['']
+      note: [''],
     });
   }
 
@@ -62,5 +65,4 @@ export class UndoApprovalSavingsAccountComponent implements OnInit {
       this.router.navigate(['../../transactions'], { relativeTo: this.route });
     });
   }
-
 }

@@ -1,6 +1,6 @@
 import { SettingsService } from 'app/settings/settings.service';
 import { AccountNumberComponent } from 'app/shared/account-number/account-number.component';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CenterNavigationComponent } from './center-navigation.component';
 

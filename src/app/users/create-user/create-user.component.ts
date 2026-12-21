@@ -1,6 +1,15 @@
 import { formErrorMessage } from 'app/core/http/request-error-message';
 /** Angular Imports */
-import { Component, OnInit, OnDestroy, TemplateRef, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  TemplateRef,
+  ElementRef,
+  ViewChild,
+  AfterViewInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, UntypedFormControl, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { catchError, finalize, switchMap, takeUntil } from 'rxjs/operators';
@@ -24,7 +33,9 @@ import { ContinueSetupDialogComponent } from '../../configuration-wizard/continu
 @Component({
   selector: 'mifosx-create-user',
   templateUrl: './create-user.component.html',
-  styleUrls: ['./create-user.component.scss']
+  styleUrls: ['./create-user.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreateUserComponent implements OnInit, OnDestroy, AfterViewInit {
   pending = false;
@@ -61,7 +72,7 @@ export class CreateUserComponent implements OnInit, OnDestroy, AfterViewInit {
     private router: Router,
     private popoverService: PopoverService,
     private configurationWizardService: ConfigurationWizardService,
-    public dialog: MatDialog
+    public dialog: MatDialog,
   ) {
     this.route.data.subscribe((data: { usersTemplate: any }) => {
       this.officesData = data.usersTemplate.allowedOffices;
@@ -92,9 +103,9 @@ export class CreateUserComponent implements OnInit, OnDestroy, AfterViewInit {
         passwordNeverExpires: [false],
         officeId: ['', Validators.required],
         staffId: [''],
-        roles: [[], Validators.required]
+        roles: [[], Validators.required],
       },
-      { validator: confirmPasswordValidator }
+      { validator: confirmPasswordValidator },
     );
   }
 
@@ -113,15 +124,15 @@ export class CreateUserComponent implements OnInit, OnDestroy, AfterViewInit {
                 catchError(() => {
                   this.error = 'Staff could not be loaded. Reselect the office to try again.';
                   return of([]);
-                })
+                }),
               )
             : of([]);
         }),
-        takeUntil(this.destroyed)
+        takeUntil(this.destroyed),
       )
       .subscribe({
         next: (staff: any) => (this.staffData = staff),
-        error: () => (this.error = 'Staff could not be loaded. Reselect the office to try again.')
+        error: () => (this.error = 'Staff could not be loaded. Reselect the office to try again.'),
       });
   }
 
@@ -168,14 +179,15 @@ export class CreateUserComponent implements OnInit, OnDestroy, AfterViewInit {
       .createUser(user)
       .pipe(
         takeUntil(this.destroyed),
-        finalize(() => (this.pending = false))
+        finalize(() => (this.pending = false)),
       )
       .subscribe({
         next: (response: any) => {
           this.userForm.get('password')?.reset();
           this.userForm.get('repeatPassword')?.reset();
           if (!response.resourceId) {
-            this.notice = 'Request accepted for review. The welcome email is sent only after the user is approved and created.';
+            this.notice =
+              'Request accepted for review. The welcome email is sent only after the user is approved and created.';
             return;
           }
           if (this.configurationWizardService.showUsersForm === true) {
@@ -185,13 +197,14 @@ export class CreateUserComponent implements OnInit, OnDestroy, AfterViewInit {
             this.router.navigate(['../', response.resourceId], { relativeTo: this.route });
           }
         },
-        error: error => (this.error = formErrorMessage(error, 'Administration / Create user') + ' Your entries are retained.')
+        error: (error) =>
+          (this.error = formErrorMessage(error, 'Administration / Create user') + ' Your entries are retained.'),
       });
   }
 
   toggleRole(id: number, checked: boolean) {
     const roles: number[] = this.userForm.value.roles;
-    this.userForm.get('roles').setValue(checked ? [...new Set([...roles, id])] : roles.filter(value => value !== id));
+    this.userForm.get('roles').setValue(checked ? [...new Set([...roles, id])] : roles.filter((value) => value !== id));
   }
 
   ngOnDestroy() {
@@ -206,7 +219,12 @@ export class CreateUserComponent implements OnInit, OnDestroy, AfterViewInit {
    * @param position String.
    * @param backdrop Boolean.
    */
-  showPopover(template: TemplateRef<any>, target: HTMLElement | ElementRef<any>, position: string, backdrop: boolean): void {
+  showPopover(
+    template: TemplateRef<any>,
+    target: HTMLElement | ElementRef<any>,
+    position: string,
+    backdrop: boolean,
+  ): void {
     setTimeout(() => this.popoverService.open(template, target, position, backdrop, {}), 200);
   }
 
@@ -245,8 +263,8 @@ export class CreateUserComponent implements OnInit, OnDestroy, AfterViewInit {
   openDialog() {
     const continueSetupDialogRef = this.dialog.open(ContinueSetupDialogComponent, {
       data: {
-        stepName: 'user'
-      }
+        stepName: 'user',
+      },
     });
     continueSetupDialogRef.afterClosed().subscribe((response: { step: number }) => {
       if (response.step === 1) {

@@ -75,7 +75,7 @@ const routes: Routes = [
       children: [
         {
           path: '',
-          component: AccountingComponent
+          component: AccountingComponent,
         },
         {
           path: 'journal-entries',
@@ -86,7 +86,7 @@ const routes: Routes = [
               component: SearchJournalEntryComponent,
               resolve: {
                 offices: OfficesResolver,
-                glAccounts: GlAccountsResolver
+                glAccounts: GlAccountsResolver,
               },
             },
             {
@@ -97,8 +97,8 @@ const routes: Routes = [
                 offices: OfficesResolver,
                 accountingRules: AccountingRulesAssociationsResolver,
                 currencies: CurrenciesResolver,
-                paymentTypes: PaymentTypesResolver
-              }
+                paymentTypes: PaymentTypesResolver,
+              },
             },
             {
               path: 'create',
@@ -108,8 +108,8 @@ const routes: Routes = [
                 offices: OfficesResolver,
                 currencies: CurrenciesResolver,
                 paymentTypes: PaymentTypesResolver,
-                glAccounts: GlAccountsResolver
-              }
+                glAccounts: GlAccountsResolver,
+              },
             },
             {
               path: 'transactions',
@@ -120,12 +120,12 @@ const routes: Routes = [
                   component: ViewJournalEntryTransactionComponent,
                   data: { title: extract('View Transaction'), routeParamBreadcrumb: 'id' },
                   resolve: {
-                    transaction: JournalEntryTransactionResolver
-                  }
-                }
-              ]
+                    transaction: JournalEntryTransactionResolver,
+                  },
+                },
+              ],
             },
-          ]
+          ],
         },
         {
           path: 'financial-activity-mappings',
@@ -135,16 +135,16 @@ const routes: Routes = [
               path: '',
               component: FinancialActivityMappingsComponent,
               resolve: {
-                financialActivityAccounts: FinancialActivityMappingsResolver
-              }
+                financialActivityAccounts: FinancialActivityMappingsResolver,
+              },
             },
             {
               path: 'create',
               component: CreateFinancialActivityMappingComponent,
               data: { title: extract('Create Financial Activity Mapping'), breadcrumb: 'Create' },
               resolve: {
-                financialActivityAccountsTemplate: FinancialActivityMappingsTemplateResolver
-              }
+                financialActivityAccountsTemplate: FinancialActivityMappingsTemplateResolver,
+              },
             },
             {
               path: 'view/:id',
@@ -154,29 +154,33 @@ const routes: Routes = [
                   path: '',
                   component: ViewFinancialActivityMappingComponent,
                   resolve: {
-                    financialActivityAccount: FinancialActivityMappingResolver
-                  }
+                    financialActivityAccount: FinancialActivityMappingResolver,
+                  },
                 },
                 {
                   path: 'edit',
                   component: EditFinancialActivityMappingComponent,
-                  data: { title: extract('Edit Financial Activity Mapping'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
+                  data: {
+                    title: extract('Edit Financial Activity Mapping'),
+                    breadcrumb: 'Edit',
+                    routeParamBreadcrumb: false,
+                  },
                   resolve: {
-                    financialActivityAccountAndTemplate: FinancialActivityMappingAndTemplateResolver
-                  }
-                }
-              ]
-            }
-          ]
+                    financialActivityAccountAndTemplate: FinancialActivityMappingAndTemplateResolver,
+                  },
+                },
+              ],
+            },
+          ],
         },
         {
           path: 'migrate-opening-balances',
           component: MigrateOpeningBalancesComponent,
-          data: { title:  extract('Migrate Opening Balances'), breadcrumb: 'Migrate Opening Balances' },
+          data: { title: extract('Migrate Opening Balances'), breadcrumb: 'Migrate Opening Balances' },
           resolve: {
             offices: OfficesResolver,
-            currencies: CurrenciesResolver
-          }
+            currencies: CurrenciesResolver,
+          },
         },
         {
           path: 'chart-of-accounts',
@@ -186,8 +190,8 @@ const routes: Routes = [
               path: '',
               component: ChartOfAccountsComponent,
               resolve: {
-                chartOfAccounts: ChartOfAccountsResolver
-              }
+                chartOfAccounts: ChartOfAccountsResolver,
+              },
             },
             {
               path: 'gl-accounts',
@@ -197,31 +201,34 @@ const routes: Routes = [
                   component: CreateGlAccountComponent,
                   data: { title: extract('Create GL Account'), breadcrumb: 'Create GL Account' },
                   resolve: {
-                    chartOfAccountsTemplate: ChartOfAccountsTemplateResolver
-                  }
+                    chartOfAccountsTemplate: ChartOfAccountsTemplateResolver,
+                  },
                 },
                 {
                   path: 'view/:id',
-                  data: { title: extract('View GL Account'), routeResolveBreadcrumb: ['glAccountAndChartOfAccountsTemplate', 'name'] },
+                  data: {
+                    title: extract('View GL Account'),
+                    routeResolveBreadcrumb: ['glAccountAndChartOfAccountsTemplate', 'name'],
+                  },
                   resolve: {
-                    glAccountAndChartOfAccountsTemplate: GlAccountAndChartOfAccountsTemplateResolver
+                    glAccountAndChartOfAccountsTemplate: GlAccountAndChartOfAccountsTemplateResolver,
                   },
                   runGuardsAndResolvers: 'always',
                   children: [
                     {
                       path: '',
-                      component: ViewGlAccountComponent
+                      component: ViewGlAccountComponent,
                     },
                     {
                       path: 'edit',
                       component: EditGlAccountComponent,
-                      data: { title: extract('Edit GL Account'), breadcrumb: 'Edit', routeResolveBreadcrumb: false }
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
+                      data: { title: extract('Edit GL Account'), breadcrumb: 'Edit', routeResolveBreadcrumb: false },
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
         },
         {
           path: 'closing-entries',
@@ -232,37 +239,37 @@ const routes: Routes = [
               component: ClosingEntriesComponent,
               resolve: {
                 offices: OfficesResolver,
-                glAccountClosures: ClosingEntriesResolver
-              }
+                glAccountClosures: ClosingEntriesResolver,
+              },
             },
             {
               path: 'create',
               component: CreateClosureComponent,
               data: { title: extract('Create Accounting Closure'), breadcrumb: 'Create' },
               resolve: {
-                offices: OfficesResolver
-              }
+                offices: OfficesResolver,
+              },
             },
             {
               path: 'view/:id',
               data: { title: extract('View Accounting Closure'), routeParamBreadcrumb: 'id' },
               resolve: {
-                glAccountClosure: ClosingEntryResolver
+                glAccountClosure: ClosingEntryResolver,
               },
               runGuardsAndResolvers: 'always',
               children: [
                 {
                   path: '',
-                  component: ViewClosureComponent
+                  component: ViewClosureComponent,
                 },
                 {
                   path: 'edit',
                   component: EditClosureComponent,
-                  data: { title: extract('Edit Accounting Closure'), breadcrumb: 'Edit', routeParamBreadcrumb: false }
-                }
-              ]
-            }
-          ]
+                  data: { title: extract('Edit Accounting Closure'), breadcrumb: 'Edit', routeParamBreadcrumb: false },
+                },
+              ],
+            },
+          ],
         },
         {
           path: 'accounting-rules',
@@ -272,45 +279,45 @@ const routes: Routes = [
               path: '',
               component: AccountingRulesComponent,
               resolve: {
-                accountingRules: AccountingRulesResolver
-              }
+                accountingRules: AccountingRulesResolver,
+              },
             },
             {
               path: 'create',
               component: CreateRuleComponent,
               data: { title: extract('Create Accounting Rule'), breadcrumb: 'Create' },
               resolve: {
-                accountingRulesTemplate: AccountingRulesTemplateResolver
-              }
+                accountingRulesTemplate: AccountingRulesTemplateResolver,
+              },
             },
             {
               path: 'view/:id',
               data: { title: extract('View Accounting Rule'), routeResolveBreadcrumb: ['accountingRule', 'name'] },
               resolve: {
-                accountingRule: AccountingRuleResolver
+                accountingRule: AccountingRuleResolver,
               },
               runGuardsAndResolvers: 'always',
               children: [
                 {
                   path: '',
-                  component: ViewRuleComponent
+                  component: ViewRuleComponent,
                 },
                 {
                   path: 'edit',
                   component: EditRuleComponent,
                   data: { title: extract('Edit Accounting Rules'), breadcrumb: 'Edit', routeResolveBreadcrumb: false },
                   resolve: {
-                    accountingRulesTemplate: AccountingRulesTemplateResolver
-                  }
-                }
-              ]
-            }
-          ]
+                    accountingRulesTemplate: AccountingRulesTemplateResolver,
+                  },
+                },
+              ],
+            },
+          ],
         },
         {
           path: 'periodic-accruals',
           component: PeriodicAccrualsComponent,
-          data: { title: extract('Periodic Accrual Accounting'), breadcrumb: 'Execute Periodic Accrual Accounting' }
+          data: { title: extract('Periodic Accrual Accounting'), breadcrumb: 'Execute Periodic Accrual Accounting' },
         },
         {
           path: 'provisioning-entries',
@@ -320,13 +327,13 @@ const routes: Routes = [
               path: '',
               component: ProvisioningEntriesComponent,
               resolve: {
-                provisioningEntries: ProvisioningEntriesResolver
-              }
+                provisioningEntries: ProvisioningEntriesResolver,
+              },
             },
             {
               path: 'create',
               component: CreateProvisioningEntryComponent,
-              data: { title: extract('Create Provisioning Entry'), breadcrumb: 'Create' }
+              data: { title: extract('Create Provisioning Entry'), breadcrumb: 'Create' },
             },
             {
               path: 'view/:id',
@@ -337,8 +344,8 @@ const routes: Routes = [
                 provisioningEntryEntries: ProvisioningEntryEntriesResolver,
                 office: OfficesResolver,
                 loanProducts: LoanProductsResolver,
-                provisioningCategories: ProvisioningCategoriesResolver
-              }
+                provisioningCategories: ProvisioningCategoriesResolver,
+              },
             },
             {
               path: 'journal-entries',
@@ -349,38 +356,38 @@ const routes: Routes = [
                   component: ViewProvisioningJournalEntriesComponent,
                   data: { title: extract('View Provisioning Journal Entry'), routeParamBreadcrumb: 'id' },
                   resolve: {
-                    provisioningJournalEntries: ProvisioningJournalEntriesResolver
-                  }
-                }
-              ]
-            }
-          ]
-        }
-      ]
+                    provisioningJournalEntries: ProvisioningJournalEntriesResolver,
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ],
     },
     {
       path: 'journal-entry',
-      data: {title: extract('Journal Entries'), breadcrumb: 'Journal Entries' },
+      data: { title: extract('Journal Entries'), breadcrumb: 'Journal Entries' },
       children: [
         {
           path: 'view/:id',
           component: ViewJournalEntryTransactionComponent,
           data: { title: extract('View Transaction'), routeParamBreadcrumb: 'id' },
           resolve: {
-            transaction: JournalEntryTransactionResolver
-          }
+            transaction: JournalEntryTransactionResolver,
+          },
         },
         {
           path: 'view-transfer/:transferId',
           component: ViewJournalEntryTransactionComponent,
           data: { title: extract('View Transfer'), routeParamBreadcrumb: 'transferId' },
           resolve: {
-            transferJournalEntryData: ExternalAssetOwnerJournalEntryResolver
-          }
-        }
-      ]
-    }
-  ])
+            transferJournalEntryData: ExternalAssetOwnerJournalEntryResolver,
+          },
+        },
+      ],
+    },
+  ]),
 ];
 
 /**
@@ -415,7 +422,7 @@ const routes: Routes = [
     ProvisioningEntryEntriesResolver,
     LoanProductsResolver,
     ProvisioningCategoriesResolver,
-    ProvisioningJournalEntriesResolver
-  ]
+    ProvisioningJournalEntriesResolver,
+  ],
 })
-export class AccountingRoutingModule { }
+export class AccountingRoutingModule {}

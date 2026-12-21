@@ -1,6 +1,6 @@
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -15,15 +15,13 @@ import { BulkImports } from './view-bulk-import/bulk-imports';
  * Bulk Imports data resolver.
  */
 @Injectable()
-export class BulkImportResolver implements Resolve<Object> {
-
-   bulkImportsArray = BulkImports;
+export class BulkImportResolver {
+  bulkImportsArray = BulkImports;
 
   /**
    * @param {OrganizationService} organizationService Organization service.
    */
-  constructor(private organizationService: OrganizationService) {
-  }
+  constructor(private organizationService: OrganizationService) {}
 
   /**
    * Gets bulk-import's entity name
@@ -42,5 +40,4 @@ export class BulkImportResolver implements Resolve<Object> {
     const entity = this.getEntityName(route.params['import-name']);
     return this.organizationService.getImports(entity);
   }
-
 }

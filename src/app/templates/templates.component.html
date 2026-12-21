@@ -7,106 +7,123 @@
     </div>
     <a class="bc-button bc-button-secondary" routerLink="email-rules"
       ><mifosx-bancro-icon icon="envelope"></mifosx-bancro-icon>Email rules</a
-    >
-    <a class="bc-button bc-button-primary" routerLink="create" *ngIf="canCreate"
-      ><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Create template</a
-    >
-  </header>
-  <section class="bc-panel">
-    <header class="bc-panel-heading">
-      <div>
-        <h2>Template library</h2>
-        <p>{{ loading ? 'Loading your templates…' : filtered.length + ' matching templates' }}</p>
-      </div>
-      <button type="button" class="bc-button bc-button-secondary" (click)="load()" [disabled]="loading">
-        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
-      </button>
-    </header>
-    <div class="template-library-filters">
-      <label class="bc-field template-search"
-        ><span>Search templates</span
-        ><input
-          type="search"
-          placeholder="Name, entity or format"
-          [value]="search"
-          (input)="applyFilter($any($event.target).value)" /></label
-      ><label class="bc-field"
-        ><span>Used for</span
-        ><select [(ngModel)]="entity" (change)="pageIndex = 0">
-          <option value="">All entities</option>
-          <option *ngFor="let value of entities" [value]="value">
-            {{ value === 'client' ? 'Customers' : value === 'loan' ? 'Loans' : value }}
-          </option>
-        </select></label
-      ><label class="bc-field"
-        ><span>Format</span
-        ><select [(ngModel)]="type" (change)="pageIndex = 0">
+      >
+      @if (canCreate) {
+        <a class="bc-button bc-button-primary" routerLink="create"
+          ><mifosx-bancro-icon icon="plus"></mifosx-bancro-icon>Create template</a
+          >
+        }
+      </header>
+      <section class="bc-panel">
+        <header class="bc-panel-heading">
+          <div>
+            <h2>Template library</h2>
+            <p>{{ loading ? 'Loading your templates…' : filtered.length + ' matching templates' }}</p>
+          </div>
+          <button type="button" class="bc-button bc-button-secondary" (click)="load()" [disabled]="loading">
+            <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Refresh
+          </button>
+        </header>
+        <div class="template-library-filters">
+          <label class="bc-field template-search"
+            ><span>Search templates</span
+            ><input
+            type="search"
+            placeholder="Name, entity or format"
+            [value]="search"
+            (input)="applyFilter($any($event.target).value)" /></label
+            ><label class="bc-field"
+            ><span>Used for</span
+            ><select [(ngModel)]="entity" (change)="pageIndex = 0">
+            <option value="">All entities</option>
+            @for (value of entities; track value) {
+              <option [value]="value">
+                {{ value === 'client' ? 'Customers' : value === 'loan' ? 'Loans' : value }}
+              </option>
+            }
+          </select></label
+          ><label class="bc-field"
+          ><span>Format</span
+          ><select [(ngModel)]="type" (change)="pageIndex = 0">
           <option value="">All formats</option>
-          <option *ngFor="let value of types" [value]="value">{{ value }}</option>
+          @for (value of types; track value) {
+            <option [value]="value">{{ value }}</option>
+          }
         </select></label
-      ><button type="button" class="bc-button bc-button-secondary" (click)="reset()">
+        ><button type="button" class="bc-button bc-button-secondary" (click)="reset()">
         <mifosx-bancro-icon icon="undo"></mifosx-bancro-icon>Reset
       </button>
     </div>
-    <div class="bc-state" role="status" *ngIf="loading">Loading template library…</div>
-    <div class="bc-state" role="alert" *ngIf="error">
-      <mifosx-bancro-icon icon="exclamation-circle"></mifosx-bancro-icon>
-      <h3>Templates unavailable</h3>
-      <p>{{ error }}</p>
-    </div>
-    <div class="table-scroll" *ngIf="!loading && !error">
-      <table class="bc-table">
-        <thead>
-          <tr>
-            <th [attr.aria-sort]="sortDirection === 1 ? 'ascending' : 'descending'">
-              <button type="button" (click)="sort()">
-                Template name<mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>
-              </button>
-            </th>
-            <th>Used for</th>
-            <th>Format</th>
-            <th>Open</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let row of rows">
-            <td>
-              <a [routerLink]="[row.id]">{{ row.name }}</a>
-            </td>
-            <td>{{ row.entity === 'client' ? 'Customers' : row.entity === 'loan' ? 'Loans' : row.entity }}</td>
-            <td>
-              <span class="status-label">{{ row.type }}</span>
-            </td>
-            <td>
-              <a class="open-record" [routerLink]="[row.id]" [attr.aria-label]="'View ' + row.name"
-                ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon
-              ></a>
-            </td>
-          </tr>
-          <tr *ngIf="!rows.length">
-            <td colspan="4" class="bc-state">
-              <h3>{{ templatesData.length ? 'No matching templates' : 'Your template library is empty' }}</h3>
-              <p>
-                {{
-                  templatesData.length
+    @if (loading) {
+      <div class="bc-state" role="status">Loading template library…</div>
+    }
+    @if (error) {
+      <div class="bc-state" role="alert">
+        <mifosx-bancro-icon icon="exclamation-circle"></mifosx-bancro-icon>
+        <h3>Templates unavailable</h3>
+        <p>{{ error }}</p>
+      </div>
+    }
+    @if (!loading && !error) {
+      <div class="table-scroll">
+        <table class="bc-table">
+          <thead>
+            <tr>
+              <th [attr.aria-sort]="sortDirection === 1 ? 'ascending' : 'descending'">
+                <button type="button" (click)="sort()">
+                  Template name<mifosx-bancro-icon icon="sort"></mifosx-bancro-icon>
+                </button>
+              </th>
+              <th>Used for</th>
+              <th>Format</th>
+              <th>Open</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows; track row) {
+              <tr>
+                <td>
+                  <a [routerLink]="[row.id]">{{ row.name }}</a>
+                </td>
+                <td>{{ row.entity === 'client' ? 'Customers' : row.entity === 'loan' ? 'Loans' : row.entity }}</td>
+                <td>
+                  <span class="status-label">{{ row.type }}</span>
+                </td>
+                <td>
+                  <a class="open-record" [routerLink]="[row.id]" [attr.aria-label]="'View ' + row.name"
+                    ><mifosx-bancro-icon icon="eye"></mifosx-bancro-icon
+                  ></a>
+                </td>
+              </tr>
+            }
+            @if (!rows.length) {
+              <tr>
+                <td colspan="4" class="bc-state">
+                  <h3>{{ templatesData.length ? 'No matching templates' : 'Your template library is empty' }}</h3>
+                  <p>
+                    {{
+                    templatesData.length
                     ? 'Try another search or reset the filters.'
                     : 'Create your first customer document or loan message to get started.'
-                }}
-              </p>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <mifosx-pagination
-      *ngIf="!loading && !error"
-      [length]="filtered.length"
-      [pageIndex]="pageIndex"
-      [pageSize]="pageSize"
-      [pageSizeOptions]="[10, 25, 50, 100]"
-      (page)="page($event)"
-      showFirstLastButtons
-      aria-label="Template library pages"
-    ></mifosx-pagination>
+                    }}
+                  </p>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    @if (!loading && !error) {
+      <mifosx-pagination
+        [length]="filtered.length"
+        [pageIndex]="pageIndex"
+        [pageSize]="pageSize"
+        [pageSizeOptions]="[10, 25, 50, 100]"
+        (page)="page($event)"
+        showFirstLastButtons
+        aria-label="Template library pages"
+      ></mifosx-pagination>
+    }
   </section>
 </section>

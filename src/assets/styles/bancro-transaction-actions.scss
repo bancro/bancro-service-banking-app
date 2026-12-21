@@ -81,6 +81,10 @@
     margin: 0;
   }
 
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of card that may no longer apply
+   * for the MDC version.
+   */
   mat-card-content > [fxLayout="column"] {/* stylelint-disable-next-line declaration-no-important */
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -88,6 +92,10 @@
     align-items: start !important;
   }
 
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of card that may no longer apply
+   * for the MDC version.
+   */
   mat-card-actions {/* stylelint-disable-next-line declaration-no-important */
     display: flex !important;/* stylelint-disable-next-line declaration-no-important */
     flex-direction: row !important;/* stylelint-disable-next-line declaration-no-important */
@@ -98,6 +106,10 @@
     border-top: 1px solid #ece8f3;
   }
 
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of card that may no longer apply
+   * for the MDC version.
+   */
   mat-card-actions button {
     min-height: 44px;
     border-radius: 10px;/* stylelint-disable-next-line declaration-no-important */
@@ -105,11 +117,19 @@
     margin: 0 !important;
   }
 
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of card that may no longer apply
+   * for the MDC version.
+   */
   mat-card-actions button:not(.mat-primary) {
     border: 1px solid #e6e2ef;
     background: #fff;
   }
 
+  /*
+   * TODO(mdc-migration): The following rule targets internal classes of card that may no longer apply
+   * for the MDC version.
+   */
   mat-card-actions button:disabled {/* stylelint-disable-next-line declaration-no-important */
     background: #eeeaf4 !important;/* stylelint-disable-next-line declaration-no-important */
     color: #918b9e !important;
@@ -124,10 +144,18 @@
       padding: 18px !important;
     }
 
+    /*
+     * TODO(mdc-migration): The following rule targets internal classes of card that may no longer
+     * apply for the MDC version.
+     */
     mat-card-content > [fxLayout="column"] {
       grid-template-columns: minmax(0, 1fr);
     }
 
+    /*
+     * TODO(mdc-migration): The following rule targets internal classes of card that may no longer
+     * apply for the MDC version.
+     */
     mat-card-actions {
       flex-wrap: wrap;
     }

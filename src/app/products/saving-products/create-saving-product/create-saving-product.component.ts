@@ -1,4 +1,4 @@
-import { ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { MatStepper } from '@angular/material/stepper';
 import { ApplicationDraftsComponent } from 'app/shared/application-drafts/application-drafts.component';
 import { ApplicationDraftScope } from 'app/shared/application-drafts/application-drafts.service';
@@ -27,6 +27,8 @@ import { SettingsService } from 'app/settings/settings.service';
   selector: 'mifosx-create-saving-product',
   templateUrl: './create-saving-product.component.html',
   styleUrls: ['./create-saving-product.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CreateSavingProductComponent implements OnInit {
   @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
@@ -125,7 +127,16 @@ export class CreateSavingProductComponent implements OnInit {
       ...this.savingProductAccountingStep.savingProductAccounting,
     };
   }
-  private productDraftSteps() { return [this.savingProductDetailsStep, this.savingProductCurrencyStep, this.savingProductTermsStep, this.savingProductSettingsStep, this.savingProductChargesStep, this.savingProductAccountingStep]; }
+  private productDraftSteps() {
+    return [
+      this.savingProductDetailsStep,
+      this.savingProductCurrencyStep,
+      this.savingProductTermsStep,
+      this.savingProductSettingsStep,
+      this.savingProductChargesStep,
+      this.savingProductAccountingStep,
+    ];
+  }
 
   ngOnInit() {}
 

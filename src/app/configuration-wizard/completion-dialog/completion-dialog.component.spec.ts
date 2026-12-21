@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CompletionDialogComponent } from './completion-dialog.component';
 
@@ -8,9 +8,8 @@ describe('CompletionDialogComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ CompletionDialogComponent ]
-    })
-    .compileComponents();
+      declarations: [CompletionDialogComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

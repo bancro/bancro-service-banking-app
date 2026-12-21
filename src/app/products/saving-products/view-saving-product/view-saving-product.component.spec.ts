@@ -1,4 +1,7 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
 
 import { ViewSavingProductComponent } from './view-saving-product.component';
 
@@ -8,9 +11,14 @@ describe('ViewSavingProductComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ViewSavingProductComponent ]
-    })
-    .compileComponents();
+      declarations: [ViewSavingProductComponent],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: { data: of({ savingProductDatatables: [] }), snapshot: { firstChild: null } },
+        },
+      ],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { UnassignRoleDialogComponent } from './unassign-role-dialog.component';
 
@@ -8,9 +8,8 @@ describe('UnassignRoleDialogComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ UnassignRoleDialogComponent ]
-    })
-    .compileComponents();
+      declarations: [UnassignRoleDialogComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

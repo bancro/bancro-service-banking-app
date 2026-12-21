@@ -4,11 +4,13 @@ import { TellerWorkstationComponent } from './teller-workstation.component';
 import { Route } from '../core/route/route.service';
 
 const routes: Routes = [
-  Route.withShell([{
-    path: 'teller-workstation',
-    component: TellerWorkstationComponent,
-    data: { title: 'Teller Workstation', breadcrumb: 'Teller Workstation' }
-  }])
+  Route.withShell([
+    {
+      path: 'teller-workstation',
+      component: TellerWorkstationComponent,
+      data: { title: 'Teller Workstation', breadcrumb: 'Teller Workstation' },
+    },
+  ]),
 ];
 
 @NgModule({ imports: [RouterModule.forChild(routes)], exports: [RouterModule] })

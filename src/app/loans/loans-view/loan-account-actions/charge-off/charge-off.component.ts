@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Dates } from 'app/core/utils/dates';
@@ -8,7 +8,9 @@ import { SettingsService } from 'app/settings/settings.service';
 @Component({
   selector: 'mifosx-charge-off',
   templateUrl: './charge-off.component.html',
-  styleUrls: ['./charge-off.component.scss']
+  styleUrls: ['./charge-off.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ChargeOffComponent implements OnInit {
   @Input() dataObject: any;
@@ -35,14 +37,16 @@ export class ChargeOffComponent implements OnInit {
    * @param {Router} router Router for navigation.
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
+  constructor(
+    private formBuilder: UntypedFormBuilder,
     private loanService: LoansService,
     private route: ActivatedRoute,
     private router: Router,
     private dateUtils: Dates,
-    private settingsService: SettingsService) {
-      this.loanId = this.route.snapshot.params['loanId'];
-    }
+    private settingsService: SettingsService,
+  ) {
+    this.loanId = this.route.snapshot.params['loanId'];
+  }
 
   /**
    * Creates the repayment loan form
@@ -59,15 +63,18 @@ export class ChargeOffComponent implements OnInit {
    */
   createChargeoffLoanForm() {
     this.chargeoffLoanForm = this.formBuilder.group({
-      'transactionDate': [this.settingsService.businessDate, Validators.required],
-      'externalId': '',
-      'chargeOffReasonId': '',
-      'note': ''
+      transactionDate: [this.settingsService.businessDate, Validators.required],
+      externalId: '',
+      chargeOffReasonId: '',
+      note: '',
     });
   }
 
   submit() {
-    if (this.chargeoffLoanForm.invalid) { this.chargeoffLoanForm.markAllAsTouched(); return; }
+    if (this.chargeoffLoanForm.invalid) {
+      this.chargeoffLoanForm.markAllAsTouched();
+      return;
+    }
     const chargeoffLoanFormData = { ...this.chargeoffLoanForm.value };
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -78,13 +85,11 @@ export class ChargeOffComponent implements OnInit {
     const data = {
       ...chargeoffLoanFormData,
       dateFormat,
-      locale
+      locale,
     };
     const command = 'charge-off';
-    this.loanService.submitLoanActionButton(this.loanId, data, command)
-      .subscribe((response: any) => {
-        this.router.navigate(['../../transactions'], { relativeTo: this.route });
+    this.loanService.submitLoanActionButton(this.loanId, data, command).subscribe((response: any) => {
+      this.router.navigate(['../../transactions'], { relativeTo: this.route });
     });
   }
-
 }

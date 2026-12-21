@@ -6,10 +6,10 @@ import {
   DraftRestoreError,
   firstDraftValue,
   requireCurrentProduct,
-  restoreApplicationForm
+  restoreApplicationForm,
 } from 'app/shared/application-drafts/application-draft-forms';
 /** Angular Imports */
-import { ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 /** Custom Services */
@@ -30,7 +30,9 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-edit-recurring-deposit-account',
   templateUrl: './edit-recurring-deposit-account.component.html',
-  styleUrls: ['./edit-recurring-deposit-account.component.scss']
+  styleUrls: ['./edit-recurring-deposit-account.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EditRecurringDepositAccountComponent implements OnInit {
   @ViewChild(ApplicationDraftsComponent) draftPanel: ApplicationDraftsComponent;
@@ -61,17 +63,17 @@ export class EditRecurringDepositAccountComponent implements OnInit {
       terms: {
         values: this.recurringDepositAccountTermsForm.getRawValue(),
         currency: this.recurringDepositAccountCurrencyForm.getRawValue(),
-        settings: this.recurringDepositAccountSettingsForm.getRawValue()
+        settings: this.recurringDepositAccountSettingsForm.getRawValue(),
       },
       charges: this.recurringDepositAccountChargesStep.chargesDataSource,
       collateral: [],
       disbursements: [],
-      datatables: {}
-    }
+      datatables: {},
+    },
   })
   restoreDraft = async (saved: any) => {
     const fresh: any = await firstDraftValue(
-      this.recurringDepositsService.getRecurringDepositsAccountAndTemplate(this.draftScope.entityId)
+      this.recurringDepositsService.getRecurringDepositsAccountAndTemplate(this.draftScope.entityId),
     );
     if (Number(fresh.status?.id) !== 100) {
       throw new DraftRestoreError('Account: this application is no longer pending. Refresh before editing.');
@@ -80,7 +82,10 @@ export class EditRecurringDepositAccountComponent implements OnInit {
     requireCurrentProduct(fresh.productOptions, state.details.productId);
     const product: any = state.details.productId
       ? await firstDraftValue(
-          this.recurringDepositsService.getRecurringDepositsAccountTemplate(String(fresh.clientId), state.details.productId)
+          this.recurringDepositsService.getRecurringDepositsAccountTemplate(
+            String(fresh.clientId),
+            state.details.productId,
+          ),
         )
       : null;
 
@@ -102,7 +107,11 @@ export class EditRecurringDepositAccountComponent implements OnInit {
     this.draftStepper.selectedIndex = product ? Math.min(saved.step, this.draftStepper.steps.length - 1) : 0;
   }
   get draftScope(): ApplicationDraftScope {
-    return { workflow: 'recurring-deposit', context: 'account', entityId: Number(this.recurringDepositsAccountAndTemplate.id) };
+    return {
+      workflow: 'recurring-deposit',
+      context: 'account',
+      entityId: Number(this.recurringDepositsAccountAndTemplate.id),
+    };
   }
 
   constructor(
@@ -111,7 +120,7 @@ export class EditRecurringDepositAccountComponent implements OnInit {
     private dateUtils: Dates,
     private recurringDepositsService: RecurringDepositsService,
     private settingsService: SettingsService,
-    private changeDetector: ChangeDetectorRef
+    private changeDetector: ChangeDetectorRef,
   ) {
     this.route.data.subscribe((data: { recurringDepositsAccountAndTemplate: any }) => {
       this.recurringDepositsAccountAndTemplate = data.recurringDepositsAccountAndTemplate;
@@ -158,7 +167,7 @@ export class EditRecurringDepositAccountComponent implements OnInit {
       ...this.recurringDepositAccountCurrencyStep.recurringDepositAccountCurrency,
       ...this.recurringDepositAccountTermsStep.recurringDepositAccountTerms,
       ...this.recurringDepositAccountSettingsStep.recurringDepositAccountSettings,
-      ...this.recurringDepositAccountChargesStep.recurringDepositAccountCharges
+      ...this.recurringDepositAccountChargesStep.recurringDepositAccountCharges,
     };
   }
 
@@ -168,7 +177,7 @@ export class EditRecurringDepositAccountComponent implements OnInit {
       ...this.recurringDepositsAccountDetailsStep.recurringDepositAccountDetails,
       ...this.recurringDepositAccountTermsStep.recurringDepositAccountTerms,
       ...this.recurringDepositAccountSettingsStep.recurringDepositAccountSettings,
-      ...this.recurringDepositAccountChargesStep.recurringDepositAccountCharges
+      ...this.recurringDepositAccountChargesStep.recurringDepositAccountCharges,
     };
   }
 
@@ -200,16 +209,19 @@ export class EditRecurringDepositAccountComponent implements OnInit {
         amount: charge.amount,
         dueDate: charge.dueDate && this.dateUtils.formatDate(charge.dueDate, dateFormat),
         feeOnMonthDay: charge.feeOnMonthDay,
-        feeInterval: charge.feeInterval
+        feeInterval: charge.feeInterval,
       })),
       isCalendarInherited: this.recurringDepositAccount.recurringDepositAccount
         ? this.recurringDepositAccount.recurringDepositAccount
         : false,
       submittedOnDate: this.dateUtils.formatDate(this.recurringDepositAccount.submittedOnDate, dateFormat),
-      expectedFirstDepositOnDate: this.dateUtils.formatDate(this.recurringDepositAccount.expectedFirstDepositOnDate, dateFormat),
+      expectedFirstDepositOnDate: this.dateUtils.formatDate(
+        this.recurringDepositAccount.expectedFirstDepositOnDate,
+        dateFormat,
+      ),
       dateFormat,
       monthDayFormat,
-      locale
+      locale,
     };
 
     this.isSubmitting = true;

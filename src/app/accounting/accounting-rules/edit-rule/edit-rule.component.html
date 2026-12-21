@@ -6,8 +6,12 @@
       <p>Choose the office and the debit and credit account selection rules.</p>
     </div>
   </header>
-  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
-  <p class="rule-notice" role="status" *ngIf="notice">{{ notice }}</p>
+  @if (error) {
+    <p class="bc-alert" role="alert">{{ error }}</p>
+  }
+  @if (notice) {
+    <p class="rule-notice" role="status">{{ notice }}</p>
+  }
   <form [formGroup]="accountingRuleForm" (ngSubmit)="submit()">
     <section class="bc-panel">
       <header class="bc-panel-heading">
@@ -18,84 +22,97 @@
       </header>
       <fieldset class="rule-fields" [disabled]="pending || !!notice || !canSave">
         <label class="bc-field"
-          ><span>Rule name *</span><input class="bc-input" formControlName="name" maxlength="100" /><small
+          ><span>Rule name *</span><input class="bc-input" formControlName="name" maxlength="100" />@if (invalid('name')) {
+          <small
             class="rule-error"
-            *ngIf="invalid('name')"
             >Enter a name of up to 100 characters.</small
-          ></label
-        ><label class="bc-field"
-          ><span>Office *</span
-          ><select class="bc-select" formControlName="officeId">
+            >
+            }</label
+            ><label class="bc-field"
+            ><span>Office *</span
+            ><select class="bc-select" formControlName="officeId">
             <option [ngValue]="null">Choose an office</option>
-            <option *ngFor="let office of officeData" [ngValue]="office.id">{{ office.name }}</option></select
-          ><small class="rule-error" *ngIf="invalid('officeId')">Choose an office.</small></label
-        ><label class="bc-field rule-wide"
-          ><span>Description</span
-          ><textarea class="bc-input" formControlName="description" maxlength="500" rows="3"></textarea>
-        </label>
-      </fieldset>
-    </section>
-    <div class="rule-sides">
-      <section class="bc-panel" *ngFor="let side of sides">
-        <header class="bc-panel-heading">
-          <div>
-            <h2>{{ side === 'debit' ? 'Debit selection' : 'Credit selection' }}</h2>
-            <p>Use a fixed account or choose eligible account tags.</p>
-          </div>
-        </header>
-        <fieldset class="rule-fields rule-single" [disabled]="pending || !!notice || !canSave">
-          <label class="bc-field"
-            ><span>Selection method</span
-            ><select class="bc-select" [formControlName]="side + 'RuleType'">
-              <option value="fixedAccount">Fixed account</option>
-              <option value="listOfAccounts">Accounts matching tags</option>
-            </select></label
-          >
-          <div class="bc-field" *ngIf="accountingRuleForm.get(side + 'RuleType').value === 'fixedAccount'; else tagSelection">
-            <mifosx-gl-account-select [formControlName]="accountField(side)" [accounts]="glAccountData"
-              [label]="side === 'debit' ? 'Debit account' : 'Credit account'" [required]="true"
-              [locked]="pending || !!notice || !canSave"></mifosx-gl-account-select>
-          </div>
-          <ng-template #tagSelection
-            ><div>
-              <p class="rule-label">{{ side === 'debit' ? 'Debit tags *' : 'Credit tags *' }}</p>
-              <div class="rule-tags">
-                <label class="rule-check" *ngFor="let tag of tags(side)"
-                  ><input
-                    type="checkbox"
-                    [checked]="accountingRuleForm.get(side + 'Tags').value.includes(tag.id)"
-                    (change)="toggleTag(side, tag.id, $event.target.checked)"
-                  />{{ tag.name }}</label
+            @for (office of officeData; track office) {
+              <option [ngValue]="office.id">{{ office.name }}</option>
+              }</select
+              >@if (invalid('officeId')) {
+              <small class="rule-error">Choose an office.</small>
+              }</label
+              ><label class="bc-field rule-wide"
+              ><span>Description</span
+              ><textarea class="bc-input" formControlName="description" maxlength="500" rows="3"></textarea>
+            </label>
+          </fieldset>
+        </section>
+        <div class="rule-sides">
+          @for (side of sides; track side) {
+            <section class="bc-panel">
+              <header class="bc-panel-heading">
+                <div>
+                  <h2>{{ side === 'debit' ? 'Debit selection' : 'Credit selection' }}</h2>
+                  <p>Use a fixed account or choose eligible account tags.</p>
+                </div>
+              </header>
+              <fieldset class="rule-fields rule-single" [disabled]="pending || !!notice || !canSave">
+                <label class="bc-field"
+                  ><span>Selection method</span
+                  ><select class="bc-select" [formControlName]="side + 'RuleType'">
+                  <option value="fixedAccount">Fixed account</option>
+                  <option value="listOfAccounts">Accounts matching tags</option>
+                </select></label
                 >
-                <p *ngIf="!tags(side).length">
-                  No tags available. Use a fixed account or configure account tags first.
-                </p>
-              </div>
+                @if (accountingRuleForm.get(side + 'RuleType').value === 'fixedAccount') {
+                  <div class="bc-field">
+                    <mifosx-gl-account-select [formControlName]="accountField(side)" [accounts]="glAccountData"
+                      [label]="side === 'debit' ? 'Debit account' : 'Credit account'" [required]="true"
+                    [locked]="pending || !!notice || !canSave"></mifosx-gl-account-select>
+                  </div>
+                } @else {
+                  <div>
+                    <p class="rule-label">{{ side === 'debit' ? 'Debit tags *' : 'Credit tags *' }}</p>
+                    <div class="rule-tags">
+                      @for (tag of tags(side); track tag) {
+                        <label class="rule-check"
+                          ><input
+                          type="checkbox"
+                          [checked]="accountingRuleForm.get(side + 'Tags').value.includes(tag.id)"
+                          (change)="toggleTag(side, tag.id, $event.target.checked)"
+                          />{{ tag.name }}</label
+                          >
+                        }
+                        @if (!tags(side).length) {
+                          <p>
+                            No tags available. Use a fixed account or configure account tags first.
+                          </p>
+                        }
+                      </div>
+                    </div>
+                    <label class="rule-check"
+                      ><input type="checkbox" [formControlName]="multipleField(side)" />Allow multiple {{ side }} entries</label
+                      >
+                    }
+                  </fieldset>
+                </section>
+              }
             </div>
-            <label class="rule-check"
-              ><input type="checkbox" [formControlName]="multipleField(side)" />Allow multiple {{ side }} entries</label
-            ></ng-template
-          >
-        </fieldset>
-      </section>
-    </div>
-    <p
-      class="rule-error"
-      role="status"
-      *ngIf="accountingRuleForm.touched && accountingRuleForm.hasError('postingSides')"
-    >
-      Choose a valid account or at least one tag for both debit and credit.
-    </p>
-    <footer class="rule-footer">
-      <button class="bc-button bc-button-secondary" type="button" [disabled]="pending" (click)="cancel()">
-        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
-      ><button
-        class="bc-button bc-button-primary"
-        type="submit"
-        [disabled]="pending || !!notice || !canSave || accountingRuleForm.invalid || !accountingRuleForm.dirty"
-      >
-        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Saving…' : 'Save rule' }}
-      </button>
-    </footer>
-  </form>
-</section>
+            @if (accountingRuleForm.touched && accountingRuleForm.hasError('postingSides')) {
+              <p
+                class="rule-error"
+                role="status"
+                >
+                Choose a valid account or at least one tag for both debit and credit.
+              </p>
+            }
+            <footer class="rule-footer">
+              <button class="bc-button bc-button-secondary" type="button" [disabled]="pending" (click)="cancel()">
+                <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+                ><button
+                class="bc-button bc-button-primary"
+                type="submit"
+                [disabled]="pending || !!notice || !canSave || accountingRuleForm.invalid || !accountingRuleForm.dirty"
+                >
+                <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ pending ? 'Saving…' : 'Save rule' }}
+              </button>
+            </footer>
+          </form>
+        </section>

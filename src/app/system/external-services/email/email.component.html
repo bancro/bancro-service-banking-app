@@ -7,74 +7,82 @@
     </div>
     <a class="bc-button bc-button-secondary" [routerLink]="['../']"
       ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon>External services</a
-    >
-  </header>
-  <section class="bc-panel" [attr.aria-busy]="loading">
-    <header class="bc-panel-heading">
-      <div>
-        <h2>Outgoing email</h2>
-        <p>SMTP connection and sender identity</p>
-      </div>
-      <a *ngIf="configuration && canUpdate" class="bc-button bc-button-primary" [routerLink]="['edit']"
-        ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit settings</a
       >
     </header>
-    <p class="email-state" role="status" *ngIf="loading">Loading email settings…</p>
-    <div class="email-state" role="alert" *ngIf="error">
-      <p>{{ error }}</p>
-      <button type="button" class="bc-button bc-button-secondary" (click)="load()">
-        <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry
-      </button>
-    </div>
-    <ng-container *ngIf="configuration"
-      ><dl class="email-summary">
+    <section class="bc-panel" [attr.aria-busy]="loading">
+      <header class="bc-panel-heading">
         <div>
-          <dt><mifosx-bancro-icon icon="cloud"></mifosx-bancro-icon>SMTP host</dt>
-          <dd>{{ configuration.host || 'Not configured' }}</dd>
+          <h2>Outgoing email</h2>
+          <p>SMTP connection and sender identity</p>
         </div>
-        <div>
-          <dt><mifosx-bancro-icon icon="globe"></mifosx-bancro-icon>Port</dt>
-          <dd>{{ configuration.port || 'Not configured' }}</dd>
-        </div>
-        <div>
-          <dt><mifosx-bancro-icon icon="user"></mifosx-bancro-icon>SMTP username</dt>
-          <dd>{{ configuration.username || 'Not configured' }}</dd>
-        </div>
-        <div>
-          <dt><mifosx-bancro-icon icon="envelope"></mifosx-bancro-icon>Sender email</dt>
-          <dd>{{ configuration.fromEmail || 'Not configured' }}</dd>
-        </div>
-        <div>
-          <dt><mifosx-bancro-icon icon="id-badge"></mifosx-bancro-icon>Sender name</dt>
-          <dd>{{ configuration.fromName || 'Not configured' }}</dd>
-        </div>
-        <div>
-          <dt><mifosx-bancro-icon icon="shield-alt"></mifosx-bancro-icon>Transport security</dt>
-          <dd>{{ configuration.useTLS ? 'TLS enabled' : 'TLS disabled' }}</dd>
-        </div>
-        <div>
-          <dt><mifosx-bancro-icon icon="lock"></mifosx-bancro-icon>Password</dt>
-          <dd>{{ configuration.hasStoredPassword ? 'Stored value protected' : 'Not configured' }}</dd>
-        </div>
-      </dl>
-      <p class="email-note">
-        <mifosx-bancro-icon icon="info"></mifosx-bancro-icon>Saved settings do not confirm delivery. Verify the sending
-        account before sending customer messages.
-      </p>
-      <p class="email-note" *ngIf="!canUpdate">
-        Your role can view these settings but cannot change them.
-      </p></ng-container
-    >
-  </section>
-  <section class="bc-panel email-help">
-    <header class="bc-panel-heading">
-      <div>
-        <h2>Templates and delivery</h2>
-        <p>Create an email template, then connect it to a completed action in Email rules.</p>
-      </div>
-      <a class="bc-button bc-button-secondary" routerLink="/templates/email-rules"
-        ><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon>Email rules</a
-      >
-    </header>
-  </section>
-</section>
+        @if (configuration && canUpdate) {
+          <a class="bc-button bc-button-primary" [routerLink]="['edit']"
+            ><mifosx-bancro-icon icon="edit"></mifosx-bancro-icon>Edit settings</a
+            >
+          }
+        </header>
+        @if (loading) {
+          <p class="email-state" role="status">Loading email settings…</p>
+        }
+        @if (error) {
+          <div class="email-state" role="alert">
+            <p>{{ error }}</p>
+            <button type="button" class="bc-button bc-button-secondary" (click)="load()">
+              <mifosx-bancro-icon icon="sync"></mifosx-bancro-icon>Retry
+            </button>
+          </div>
+        }
+        @if (configuration) {
+          <dl class="email-summary">
+            <div>
+              <dt><mifosx-bancro-icon icon="cloud"></mifosx-bancro-icon>SMTP host</dt>
+              <dd>{{ configuration.host || 'Not configured' }}</dd>
+            </div>
+            <div>
+              <dt><mifosx-bancro-icon icon="globe"></mifosx-bancro-icon>Port</dt>
+              <dd>{{ configuration.port || 'Not configured' }}</dd>
+            </div>
+            <div>
+              <dt><mifosx-bancro-icon icon="user"></mifosx-bancro-icon>SMTP username</dt>
+              <dd>{{ configuration.username || 'Not configured' }}</dd>
+            </div>
+            <div>
+              <dt><mifosx-bancro-icon icon="envelope"></mifosx-bancro-icon>Sender email</dt>
+              <dd>{{ configuration.fromEmail || 'Not configured' }}</dd>
+            </div>
+            <div>
+              <dt><mifosx-bancro-icon icon="id-badge"></mifosx-bancro-icon>Sender name</dt>
+              <dd>{{ configuration.fromName || 'Not configured' }}</dd>
+            </div>
+            <div>
+              <dt><mifosx-bancro-icon icon="shield-alt"></mifosx-bancro-icon>Transport security</dt>
+              <dd>{{ configuration.useTLS ? 'TLS enabled' : 'TLS disabled' }}</dd>
+            </div>
+            <div>
+              <dt><mifosx-bancro-icon icon="lock"></mifosx-bancro-icon>Password</dt>
+              <dd>{{ configuration.hasStoredPassword ? 'Stored value protected' : 'Not configured' }}</dd>
+            </div>
+          </dl>
+          <p class="email-note">
+            <mifosx-bancro-icon icon="info"></mifosx-bancro-icon>Saved settings do not confirm delivery. Verify the sending
+            account before sending customer messages.
+          </p>
+          @if (!canUpdate) {
+            <p class="email-note">
+              Your role can view these settings but cannot change them.
+            </p>
+          }
+        }
+      </section>
+      <section class="bc-panel email-help">
+        <header class="bc-panel-heading">
+          <div>
+            <h2>Templates and delivery</h2>
+            <p>Create an email template, then connect it to a completed action in Email rules.</p>
+          </div>
+          <a class="bc-button bc-button-secondary" routerLink="/templates/email-rules"
+            ><mifosx-bancro-icon icon="file-alt"></mifosx-bancro-icon>Email rules</a
+            >
+          </header>
+        </section>
+      </section>

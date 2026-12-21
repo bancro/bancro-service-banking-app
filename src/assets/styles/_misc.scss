@@ -37,7 +37,7 @@ div {
   font-weight: 400;
   line-height: 1.43;
   border-radius: 4px;
-  letter-spacing: 0.01071em;
+  letter-spacing: 0.0107em;
   margin: 10px;
 
   .message {
@@ -52,7 +52,7 @@ div {
   }
 }
 
-.cdk-overlay-container .mat-tooltip {
+.cdk-overlay-container .mat-mdc-tooltip {
   font-family: var(--bancro-font, Inter, sans-serif);
   font-size: 12px;
   line-height: 1.55;
@@ -66,17 +66,21 @@ div {
   white-space: normal;
 }
 
-.app-sidenav .mat-list-base .mat-list-item .mat-list-item-content {
+/*
+ * TODO(mdc-migration): The following rule targets internal classes of list that may no longer apply
+ * for the MDC version.
+ */
+.app-sidenav .mat-mdc-list-base .mat-mdc-list-item .mat-list-item-content {
   padding: 0;
 }
 
-.mat-table,
-.mat-checkbox {
+.mat-mdc-table,
+.mat-mdc-checkbox {
   font-family: Inter, sans-serif;
   color: #0e0f0c;
 }
 
-.mat-menu-panel {
+.mat-mdc-menu-panel {
   min-width: 180px;
   max-width: 300px;
   overflow: auto;
@@ -89,11 +93,11 @@ div {
   border-radius: 8px;
   background: #fff;
   box-shadow:
-    0 1px 5px 0 rgba(0, 0, 0, 0.15),
-    -1px 0 20px 0 rgba(23, 24, 24, 0.05);
+    0 1px 5px 0 rgb(0 0 0 / 15%),
+    -1px 0 20px 0 rgb(23 24 24 / 5%);
 }
 
-.mat-card:not([class*="mat-elevation-z"]) {
+.mat-mdc-card:not([class*="mat-elevation-z"]) {
   box-shadow: none;
 }
 
@@ -192,7 +196,7 @@ table {
   }
 }
 
-th.mat-header-cell {
+th.mat-mdc-header-cell {
   background-color: #f9fafb;
   border-bottom-width: 1px;
   border-color: #eaecf0;
@@ -201,13 +205,13 @@ th.mat-header-cell {
   font-weight: 500;
 }
 
-.mat-header-cell {
+.mat-mdc-header-cell {
   color: #0e0f0c;
   font-size: 12px;
   font-weight: 500;
 }
 
-tr.mat-header-row {
+tr.mat-mdc-header-row {
   height: 50px;
 }
 
@@ -215,7 +219,7 @@ tr.mat-header-row {
   min-width: 230px;
 }
 
-.mat-menu-item .mat-icon {
+.mat-mdc-menu-item .mat-icon {
   margin-right: 8px;
 }
 

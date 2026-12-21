@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { SettingsService } from 'app/settings/settings.service';
@@ -14,10 +14,11 @@ import { LoansService } from '../../loans.service';
 @Component({
   selector: 'mifosx-loans-account-details-step',
   templateUrl: './loans-account-details-step.component.html',
-  styleUrls: ['./loans-account-details-step.component.scss']
+  styleUrls: ['./loans-account-details-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LoansAccountDetailsStepComponent implements OnInit {
-
   /** Loans Account Template */
   @Input() loansAccountTemplate: any;
 
@@ -52,10 +53,12 @@ export class LoansAccountDetailsStepComponent implements OnInit {
    * @param {LoansService} loansService Loans Service.
    * @param {SettingsService} settingsService SettingsService
    */
-  constructor(private formBuilder: UntypedFormBuilder,
+  constructor(
+    private formBuilder: UntypedFormBuilder,
     private loansService: LoansService,
     private route: ActivatedRoute,
-    private settingsService: SettingsService) {
+    private settingsService: SettingsService,
+  ) {
     this.loanId = this.route.snapshot.params['loanId'];
     this.createLoansAccountDetailsForm();
   }
@@ -67,13 +70,17 @@ export class LoansAccountDetailsStepComponent implements OnInit {
       this.productData = this.loansAccountTemplate.productOptions;
       if (this.loansAccountTemplate.loanProductId) {
         this.loansAccountDetailsForm.patchValue({
-          'productId': this.loansAccountTemplate.loanProductId,
-          'submittedOnDate': this.loansAccountTemplate.timeline.submittedOnDate && new Date(this.loansAccountTemplate.timeline.submittedOnDate),
-          'loanOfficerId': this.loansAccountTemplate.loanOfficerId,
-          'loanPurposeId': this.loansAccountTemplate.loanPurposeId,
-          'fundId': this.loansAccountTemplate.fundId,
-          'expectedDisbursementDate': this.loansAccountTemplate.timeline.expectedDisbursementDate && new Date(this.loansAccountTemplate.timeline.expectedDisbursementDate),
-          'externalId': this.loansAccountTemplate.externalId
+          productId: this.loansAccountTemplate.loanProductId,
+          submittedOnDate:
+            this.loansAccountTemplate.timeline.submittedOnDate &&
+            new Date(this.loansAccountTemplate.timeline.submittedOnDate),
+          loanOfficerId: this.loansAccountTemplate.loanOfficerId,
+          loanPurposeId: this.loansAccountTemplate.loanPurposeId,
+          fundId: this.loansAccountTemplate.fundId,
+          expectedDisbursementDate:
+            this.loansAccountTemplate.timeline.expectedDisbursementDate &&
+            new Date(this.loansAccountTemplate.timeline.expectedDisbursementDate),
+          externalId: this.loansAccountTemplate.externalId,
         });
       }
     }
@@ -84,15 +91,15 @@ export class LoansAccountDetailsStepComponent implements OnInit {
    */
   createLoansAccountDetailsForm() {
     this.loansAccountDetailsForm = this.formBuilder.group({
-      'productId': ['', Validators.required],
-      'loanOfficerId': [''],
-      'loanPurposeId': [''],
-      'fundId': [''],
-      'submittedOnDate': [this.settingsService.businessDate, Validators.required],
-      'expectedDisbursementDate': ['', Validators.required],
-      'externalId': [''],
-      'linkAccountId': [''],
-      'createStandingInstructionAtDisbursement': ['']
+      productId: ['', Validators.required],
+      loanOfficerId: [''],
+      loanPurposeId: [''],
+      fundId: [''],
+      submittedOnDate: [this.settingsService.businessDate, Validators.required],
+      expectedDisbursementDate: ['', Validators.required],
+      externalId: [''],
+      linkAccountId: [''],
+      createStandingInstructionAtDisbursement: [''],
     });
   }
 
@@ -100,8 +107,10 @@ export class LoansAccountDetailsStepComponent implements OnInit {
    * Fetches loans account product template on productId value changes
    */
   buildDependencies() {
-    const entityId = (this.loansAccountTemplate.clientId) ? this.loansAccountTemplate.clientId : this.loansAccountTemplate.group.id;
-    const isGroup = (this.loansAccountTemplate.clientId) ? false : true;
+    const entityId = this.loansAccountTemplate.clientId
+      ? this.loansAccountTemplate.clientId
+      : this.loansAccountTemplate.group.id;
+    const isGroup = this.loansAccountTemplate.clientId ? false : true;
     this.loansAccountDetailsForm.get('productId').valueChanges.subscribe((productId: string) => {
       this.loansService.getLoansAccountTemplateResource(entityId, isGroup, productId).subscribe((response: any) => {
         this.loansAccountProductTemplate.emit(response);
@@ -111,7 +120,9 @@ export class LoansAccountDetailsStepComponent implements OnInit {
         this.accountLinkingOptions = response.accountLinkingOptions;
         this.loanProductSelected = true;
         if (response.createStandingInstructionAtDisbursement) {
-          this.loansAccountDetailsForm.get('createStandingInstructionAtDisbursement').patchValue(response.createStandingInstructionAtDisbursement);
+          this.loansAccountDetailsForm
+            .get('createStandingInstructionAtDisbursement')
+            .patchValue(response.createStandingInstructionAtDisbursement);
         }
       });
     });
@@ -123,5 +134,4 @@ export class LoansAccountDetailsStepComponent implements OnInit {
   get loansAccountDetails() {
     return this.loansAccountDetailsForm.getRawValue();
   }
-
 }

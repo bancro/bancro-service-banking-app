@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Dates } from 'app/core/utils/dates';
 
@@ -16,10 +16,11 @@ import { CampaignMessageStepComponent } from '../sms-campaign-stepper/campaign-m
 @Component({
   selector: 'mifosx-edit-campaign',
   templateUrl: './edit-campaign.component.html',
-  styleUrls: ['./edit-campaign.component.scss']
+  styleUrls: ['./edit-campaign.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EditCampaignComponent {
-
   /** smsCampaign */
   smsCampaign: any;
   /** SMS Campaign Template */
@@ -38,12 +39,14 @@ export class EditCampaignComponent {
    * @param {OrganizationService} organizationService Organiztion Service
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private route: ActivatedRoute,
-              private router: Router,
-              private dateUtils: Dates,
-              private organizationService: OrganizationService,
-              private settingsService: SettingsService) {
-    this.route.data.subscribe((data: { smsCampaign: any, smsCampaignTemplate: any }) => {
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private dateUtils: Dates,
+    private organizationService: OrganizationService,
+    private settingsService: SettingsService,
+  ) {
+    this.route.data.subscribe((data: { smsCampaign: any; smsCampaignTemplate: any }) => {
       this.smsCampaignTemplate = data.smsCampaignTemplate;
       this.smsCampaign = data.smsCampaign;
       this.smsCampaign.editFlag = true;
@@ -84,14 +87,16 @@ export class EditCampaignComponent {
       paramValue: JSON.parse(this.smsCampaign.paramValue),
       dateTimeFormat,
       dateFormat,
-      locale
+      locale,
     };
     if (this.smsCampaign.triggerType.id === 2) {
-      smsCampaign.recurrenceStartDate = this.dateUtils.formatDate(new Date(this.smsCampaign.recurrenceStartDate), dateTimeFormat);
+      smsCampaign.recurrenceStartDate = this.dateUtils.formatDate(
+        new Date(this.smsCampaign.recurrenceStartDate),
+        dateTimeFormat,
+      );
     }
     this.organizationService.updateSmsCampaign(smsCampaign, this.smsCampaign.id).subscribe((response: any) => {
       this.router.navigate(['../'], { relativeTo: this.route });
     });
   }
-
 }

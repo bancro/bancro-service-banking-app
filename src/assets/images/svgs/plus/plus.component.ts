@@ -1,11 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'mifosx-plus-svg',
   templateUrl: './plus.component.svg',
-  styleUrls: ['./plus.component.css']
+  styleUrls: ['./plus.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class PlusSvgComponent {
-   fillColor = '#454745';
-
+  fillColor = '#454745';
 }

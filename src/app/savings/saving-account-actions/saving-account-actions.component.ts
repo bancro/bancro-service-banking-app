@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 /**
@@ -8,35 +8,19 @@ import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'mifosx-saving-account-actions',
   templateUrl: './saving-account-actions.component.html',
-  styleUrls: ['./saving-account-actions.component.scss']
+  styleUrls: ['./saving-account-actions.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class SavingAccountActionsComponent {
-
   /** Flag object to store possible actions and render appropriate UI to the user */
-  actions: {
-    'Approve': boolean
-    'Reject': boolean
-    'Withdrawal': boolean
-    'Deposit': boolean
-    'Activate': boolean
-    'Close': boolean
-    'Undo Approval': boolean
-    'Post Interest As On': boolean
-    'Assign Staff': boolean
-    'Add Charge': boolean
-    'Unassign Staff': boolean
-    'Withdraw By Client': boolean
-    'Apply Annual Fees': boolean
-    'Hold Amount': boolean
-    'Block Account': boolean
-    'Unblock Account': boolean
-  } = {
-    'Approve': false,
-    'Reject': false,
-    'Withdrawal': false,
-    'Deposit': false,
-    'Activate': false,
-    'Close': false,
+  actions: Record<string, boolean> = {
+    Approve: false,
+    Reject: false,
+    Withdrawal: false,
+    Deposit: false,
+    Activate: false,
+    Close: false,
     'Undo Approval': false,
     'Post Interest As On': false,
     'Assign Staff': false,
@@ -46,7 +30,7 @@ export class SavingAccountActionsComponent {
     'Apply Annual Fees': false,
     'Hold Amount': false,
     'Block Account': false,
-    'Unblock Account': false
+    'Unblock Account': false,
   };
 
   currencyCode: string;
@@ -63,5 +47,4 @@ export class SavingAccountActionsComponent {
     const name = this.route.snapshot.params['name'];
     this.actions[name] = true;
   }
-
 }

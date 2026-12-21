@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient, HttpContext, HttpHeaders, HttpParams } from '@angular/common/http';
 import { forkJoin, of, Subject, Subscription } from 'rxjs';
 import { takeUntil, timeout } from 'rxjs/operators';
@@ -8,7 +8,9 @@ import { BANCRO_INLINE_ERRORS } from 'app/core/http/inline-error-context';
 @Component({
   selector: 'mifosx-onboarding-reviews',
   templateUrl: './onboarding-reviews.component.html',
-  styleUrls: ['./onboarding-reviews.component.scss']
+  styleUrls: ['./onboarding-reviews.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class OnboardingReviewsComponent implements OnInit, OnDestroy {
   readonly endpoint = '/bancro/digital-banking/onboarding-applications';
@@ -17,7 +19,7 @@ export class OnboardingReviewsComponent implements OnInit, OnDestroy {
     { value: 'CORRECTION_REQUIRED', label: 'Returned for correction' },
     { value: 'APPROVAL_PROCESSING', label: 'Customer and login setup' },
     { value: 'REJECTED', label: 'Rejected' },
-    { value: 'ALL', label: 'All applications' }
+    { value: 'ALL', label: 'All applications' },
   ];
   readonly profileLabels: Record<string, string> = {
     firstName: 'First name',
@@ -30,7 +32,7 @@ export class OnboardingReviewsComponent implements OnInit, OnDestroy {
     city: 'City',
     state: 'State',
     postalCode: 'Postal code',
-    countryCode: 'Country'
+    countryCode: 'Country',
   };
   status = 'SUBMITTED';
   rows: any[] = [];
@@ -66,7 +68,7 @@ export class OnboardingReviewsComponent implements OnInit, OnDestroy {
   private readonly destroyed = new Subject<void>();
   constructor(
     private http: HttpClient,
-    private auth: AuthenticationService
+    private auth: AuthenticationService,
   ) {}
   has(permission: string): boolean {
     const permissions = this.auth.getCredentials()?.permissions || [];
@@ -148,7 +150,7 @@ export class OnboardingReviewsComponent implements OnInit, OnDestroy {
         error: () => {
           this.loading = false;
           this.error = 'Onboarding applications could not be loaded. Refresh to retry.';
-        }
+        },
       });
   }
   move(delta: number) {
@@ -173,7 +175,7 @@ export class OnboardingReviewsComponent implements OnInit, OnDestroy {
       CORE_FAILED_REVIEW_REQUIRED: 'Review failed core request',
       PROCESSING: 'Processing',
       CREDENTIAL_HANDOFF_PENDING: 'Ready to finish login setup',
-      LOGIN_PROVISIONED: 'Ready to sign in'
+      LOGIN_PROVISIONED: 'Ready to sign in',
     };
     return this.statuses.find((s) => s.value === status)?.label || labels[status] || 'Review required';
   }
@@ -205,7 +207,7 @@ export class OnboardingReviewsComponent implements OnInit, OnDestroy {
         : of(null),
       mobile: this.has('READ_USER')
         ? this.http.get<any>(this.endpoint + '/' + id + '/mobile-access', this.options())
-        : of(null)
+        : of(null),
     })
       .pipe(timeout(30000), takeUntil(this.destroyed))
       .subscribe({
@@ -220,7 +222,7 @@ export class OnboardingReviewsComponent implements OnInit, OnDestroy {
         error: () => {
           this.reviewing = false;
           this.reviewError = 'The review could not be loaded. Refresh it before making a decision.';
-        }
+        },
       });
   }
   close() {
@@ -255,7 +257,7 @@ export class OnboardingReviewsComponent implements OnInit, OnDestroy {
         error: () => {
           this.imageLoading = false;
           this.reviewError = 'The submitted document could not be loaded. Refresh the review before proceeding.';
-        }
+        },
       });
   }
   clearImage() {
@@ -341,7 +343,7 @@ export class OnboardingReviewsComponent implements OnInit, OnDestroy {
           this.pending = false;
           this.reviewError =
             'The action could not be confirmed. Your entries are preserved. Refresh the review before retrying; the request may already have completed.';
-        }
+        },
       });
   }
   searchCustomers() {
@@ -366,14 +368,14 @@ export class OnboardingReviewsComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (result) => {
           this.customerChoices = (result.pageItems || result || []).filter(
-            (c: any) => c.active === true || c.status?.active === true || c.status?.id === 300
+            (c: any) => c.active === true || c.status?.active === true || c.status?.id === 300,
           );
           this.searchingCustomers = false;
         },
         error: () => {
           this.searchingCustomers = false;
           this.linkError = 'Customer search failed. Retry the search; your review note is preserved.';
-        }
+        },
       });
   }
   link(action: 'propose' | 'approve' | 'reject') {
@@ -417,7 +419,7 @@ export class OnboardingReviewsComponent implements OnInit, OnDestroy {
           this.pending = false;
           this.reviewError =
             'The linking action could not be confirmed. Your note is preserved. Refresh the review before retrying; identity mismatches or an existing login require assisted review.';
-        }
+        },
       });
   }
   ngOnDestroy() {

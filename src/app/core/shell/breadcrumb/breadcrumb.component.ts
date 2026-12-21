@@ -1,5 +1,13 @@
 /** Angular Imports */
-import { Component, OnInit , TemplateRef, ElementRef , ViewChild, AfterViewInit} from '@angular/core';
+import {
+  Component,
+  OnInit,
+  TemplateRef,
+  ElementRef,
+  ViewChild,
+  AfterViewInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ActivatedRoute, Router, NavigationEnd, Data } from '@angular/router';
 
 /** rxjs Imports */
@@ -47,10 +55,11 @@ const routeAddBreadcrumbLink = 'addBreadcrumbLink';
 @Component({
   selector: 'mifosx-breadcrumb',
   templateUrl: './breadcrumb.component.html',
-  styleUrls: ['./breadcrumb.component.scss']
+  styleUrls: ['./breadcrumb.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class BreadcrumbComponent implements OnInit, AfterViewInit {
-
   /** Array of breadcrumbs. */
   breadcrumbs: Breadcrumb[];
   /* Reference of breadcrumb */
@@ -65,21 +74,22 @@ export class BreadcrumbComponent implements OnInit, AfterViewInit {
    * @param {ConfigurationWizardService} configurationWizardService ConfigurationWizard Service.
    * @param {PopoverService} popoverService PopoverService.
    */
-  constructor(private activatedRoute: ActivatedRoute,
-              private router: Router,
-              private configurationWizardService: ConfigurationWizardService,
-              private popoverService: PopoverService) {
+  constructor(
+    private activatedRoute: ActivatedRoute,
+    private router: Router,
+    private configurationWizardService: ConfigurationWizardService,
+    private popoverService: PopoverService,
+  ) {
     this.generateBreadcrumbs();
   }
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   /**
    * Generates the array of breadcrumbs for the visited route.
    */
   generateBreadcrumbs() {
-    const onNavigationEnd = this.router.events.pipe(filter(event => event instanceof NavigationEnd));
+    const onNavigationEnd = this.router.events.pipe(filter((event) => event instanceof NavigationEnd));
 
     onNavigationEnd.subscribe(() => {
       this.breadcrumbs = [];
@@ -91,7 +101,7 @@ export class BreadcrumbComponent implements OnInit, AfterViewInit {
         let breadcrumbLabel: any;
         let url: any;
 
-        childrenRoutes.forEach(route => {
+        childrenRoutes.forEach((route) => {
           currentRoute = route;
           breadcrumbLabel = false;
 
@@ -99,22 +109,28 @@ export class BreadcrumbComponent implements OnInit, AfterViewInit {
             return;
           }
 
-          const routeURL = route.snapshot.url.map(segment => segment.path).join('/');
-          currentUrl = routeURL ? `${currentUrl.replace(/\/$/, '')}/${routeURL}` : (currentUrl || '/');
+          const routeURL = route.snapshot.url.map((segment) => segment.path).join('/');
+          currentUrl = routeURL ? `${currentUrl.replace(/\/$/, '')}/${routeURL}` : currentUrl || '/';
 
-          if (currentUrl === '/' && !this.breadcrumbs.some(item => item.label === 'Home')) {
+          if (currentUrl === '/' && !this.breadcrumbs.some((item) => item.label === 'Home')) {
             breadcrumbLabel = 'Home';
           }
 
-          const hasData = (route.routeConfig && route.routeConfig.data);
+          const hasData = route.routeConfig && route.routeConfig.data;
 
           if (hasData) {
-            if (route.snapshot.data.hasOwnProperty(routeResolveBreadcrumb) && route.snapshot.data[routeResolveBreadcrumb]) {
+            if (
+              route.snapshot.data.hasOwnProperty(routeResolveBreadcrumb) &&
+              route.snapshot.data[routeResolveBreadcrumb]
+            ) {
               breadcrumbLabel = route.snapshot.data;
               route.snapshot.data[routeResolveBreadcrumb].forEach((property: any) => {
                 breadcrumbLabel = breadcrumbLabel[property];
               });
-            } else if (route.snapshot.data.hasOwnProperty(routeParamBreadcrumb) && route.snapshot.paramMap.get(route.snapshot.data[routeParamBreadcrumb])) {
+            } else if (
+              route.snapshot.data.hasOwnProperty(routeParamBreadcrumb) &&
+              route.snapshot.paramMap.get(route.snapshot.data[routeParamBreadcrumb])
+            ) {
               breadcrumbLabel = route.snapshot.paramMap.get(route.snapshot.data[routeParamBreadcrumb]);
               const routeData: Data = route.snapshot.data;
               if (routeData.breadcrumb === 'Clients' && route.snapshot.data[routeParamBreadcrumb] !== 'name') {
@@ -124,11 +140,20 @@ export class BreadcrumbComponent implements OnInit, AfterViewInit {
               } else if (routeData.breadcrumb === 'Centers' && route.snapshot.data[routeParamBreadcrumb] !== 'name') {
                 breadcrumbLabel = routeData.centerViewData.name;
               } else if (routeData.breadcrumb === 'Loans' && route.snapshot.data[routeParamBreadcrumb] !== 'name') {
-                breadcrumbLabel = routeData.loanDetailsData.loanProductName + ' (' + routeData.loanDetailsData.accountNo + ')';
+                breadcrumbLabel =
+                  routeData.loanDetailsData.loanProductName + ' (' + routeData.loanDetailsData.accountNo + ')';
               } else if (routeData.breadcrumb === 'Savings' && route.snapshot.data[routeParamBreadcrumb] !== 'name') {
-                breadcrumbLabel = routeData.savingsAccountData.savingsProductName + ' (' + routeData.savingsAccountData.accountNo + ')';
-              } else if (routeData.breadcrumb === 'Fixed Deposits' && route.snapshot.data[routeParamBreadcrumb] !== 'name') {
-                breadcrumbLabel = routeData.fixedDepositsAccountData.depositProductName + ' (' + routeData.fixedDepositsAccountData.accountNo + ')';
+                breadcrumbLabel =
+                  routeData.savingsAccountData.savingsProductName + ' (' + routeData.savingsAccountData.accountNo + ')';
+              } else if (
+                routeData.breadcrumb === 'Fixed Deposits' &&
+                route.snapshot.data[routeParamBreadcrumb] !== 'name'
+              ) {
+                breadcrumbLabel =
+                  routeData.fixedDepositsAccountData.depositProductName +
+                  ' (' +
+                  routeData.fixedDepositsAccountData.accountNo +
+                  ')';
               } else if (routeData.breadcrumb === 'Loan Products') {
                 breadcrumbLabel = routeData.loanProduct.name;
               } else if (routeData.breadcrumb === 'Charges') {
@@ -176,7 +201,7 @@ export class BreadcrumbComponent implements OnInit, AfterViewInit {
 
           const breadcrumb: Breadcrumb = {
             label: breadcrumbLabel,
-            url: url
+            url: url,
           };
 
           if (breadcrumbLabel) {
@@ -194,7 +219,12 @@ export class BreadcrumbComponent implements OnInit, AfterViewInit {
    * @param position String.
    * @param backdrop Boolean.
    */
-  showPopover(template: TemplateRef<any>, target: HTMLElement | ElementRef<any>, position: string, backdrop: boolean): void {
+  showPopover(
+    template: TemplateRef<any>,
+    target: HTMLElement | ElementRef<any>,
+    position: string,
+    backdrop: boolean,
+  ): void {
     setTimeout(() => this.popoverService.open(template, target, position, backdrop, {}), 200);
   }
 
@@ -203,7 +233,7 @@ export class BreadcrumbComponent implements OnInit, AfterViewInit {
    */
   ngAfterViewInit() {
     if (this.configurationWizardService.showBreadcrumbs === true) {
-    setTimeout(() => {
+      setTimeout(() => {
         this.showPopover(this.templateBreadcrumb, this.breadcrumb.nativeElement, 'bottom', true);
       });
     }
@@ -230,5 +260,4 @@ export class BreadcrumbComponent implements OnInit, AfterViewInit {
     this.router.onSameUrlNavigation = 'reload';
     this.router.navigate(['/home']);
   }
-
 }

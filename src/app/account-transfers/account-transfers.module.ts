@@ -29,8 +29,8 @@ import { ViewAccountTransferComponent } from './view-account-transfer/view-accou
     MakeAccountTransfersComponent,
     ListStandingInstructionsComponent,
     ListTransactionsComponent,
-    ViewAccountTransferComponent
+    ViewAccountTransferComponent,
   ],
-  providers: [ ]
+  providers: [],
 })
-export class AccountTransfersModule { }
+export class AccountTransfersModule {}

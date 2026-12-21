@@ -5,16 +5,18 @@
       <h1>Fixed deposit products<span>.</span></h1>
       <p>Deposit terms, interest and maturity rules.</p>
     </div>
-    <div class="bc-actions" #buttonCreateFixedProduct *ngIf="canCreate">
-      <button
-        mat-raised-button
-        color="primary"
-        [routerLink]="['create']"
-        *mifosxHasPermission="'CREATE_FIXEDDEPOSITPRODUCT'"
-      >
-        <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon> Create fixed deposit product
-      </button>
-    </div>
+    @if (canCreate) {
+      <div class="bc-actions" #buttonCreateFixedProduct>
+        <button
+          mat-raised-button
+          color="primary"
+          [routerLink]="['create']"
+          *mifosxHasPermission="'CREATE_FIXEDDEPOSITPRODUCT'"
+          >
+          <mifosx-bancro-icon icon="plus"></mifosx-bancro-icon> Create fixed deposit product
+        </button>
+      </div>
+    }
   </header>
   <section class="bc-panel" #fixedProductsTable>
     <div class="bc-panel-heading">
@@ -25,9 +27,9 @@
       <label class="bc-admin-filter" #filter
         ><mifosx-bancro-icon icon="search"></mifosx-bancro-icon
         ><input
-          aria-label="Search fixed deposit products"
-          placeholder="Search fixed deposit products"
-          (input)="applyFilter($event.target.value)"
+        aria-label="Search fixed deposit products"
+        placeholder="Search fixed deposit products"
+        (input)="applyFilter($event.target.value)"
       /></label>
     </div>
     <div class="table-scroll">
@@ -71,7 +73,7 @@
       mat-raised-button
       color="primary"
       (click)="popover.close(); showPopover(templateFilter, filter, 'bottom', true)"
-    >
+      >
       <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
     </button>
   </div>
@@ -87,14 +89,14 @@
       mat-raised-button
       color="primary"
       (click)="popover.close(); showPopover(templateButtonCreateFixedProduct, buttonCreateFixedProduct, 'bottom', true)"
-    >
+      >
       <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
     </button>
     <button
       mat-raised-button
       color="primary"
       (click)="popover.close(); showPopover(templateFixedProductsTable, fixedProductsTable, 'top', true)"
-    >
+      >
       <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
     </button>
   </div>
@@ -105,21 +107,21 @@
     List of fixed deposit products in the organization. For more details click:
     <a href="https://mifosforge.jira.com/wiki/spaces/docs/pages/102629544/Fixed+Deposit+Products" target="_blank"
       >Fixed Deposit Products</a
-    >
-  </h4>
-  <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
-    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
-      <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
-    </button>
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="popover.close(); showPopover(templateFilter, filter, 'bottom', true)"
-    >
-      <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
-    </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); nextStep()">
-      <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
-    </button>
-  </div>
-</ng-template>
+      >
+    </h4>
+    <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
+      <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
+        <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Close
+      </button>
+      <button
+        mat-raised-button
+        color="primary"
+        (click)="popover.close(); showPopover(templateFilter, filter, 'bottom', true)"
+        >
+        <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+      </button>
+      <button mat-raised-button color="primary" (click)="popover.close(); nextStep()">
+        <mifosx-bancro-icon icon="arrow-right"></mifosx-bancro-icon> Next
+      </button>
+    </div>
+  </ng-template>

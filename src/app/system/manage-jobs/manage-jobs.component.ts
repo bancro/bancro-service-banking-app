@@ -1,20 +1,21 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatTabChangeEvent } from '@angular/material/tabs';
 import { SystemService } from '../system.service';
 
 @Component({
   selector: 'mifosx-manage-jobs',
   templateUrl: './manage-jobs.component.html',
-  styleUrls: ['./manage-jobs.component.scss']
+  styleUrls: ['./manage-jobs.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ManageJobsComponent implements OnInit {
   /** Process running flag */
   isCatchUpRunning = true;
 
-  constructor(private systemService: SystemService) { }
+  constructor(private systemService: SystemService) {}
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   onJobTabChange(event: MatTabChangeEvent) {
     if (event.index === 2) {
@@ -23,5 +24,4 @@ export class ManageJobsComponent implements OnInit {
       });
     }
   }
-
 }

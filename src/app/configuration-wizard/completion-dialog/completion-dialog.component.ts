@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 
 /**
@@ -8,14 +8,15 @@ import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 @Component({
   selector: 'mifosx-completion-dialog',
   templateUrl: './completion-dialog.component.html',
-  styleUrls: ['./completion-dialog.component.scss']
+  styleUrls: ['./completion-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CompletionDialogComponent implements OnInit {
+  constructor(
+    public dialogRef: MatDialogRef<CompletionDialogComponent>,
+    @Inject(MAT_DIALOG_DATA) public data: any,
+  ) {}
 
-  constructor(public dialogRef: MatDialogRef<CompletionDialogComponent>,
-  @Inject(MAT_DIALOG_DATA) public data: any) { }
-
-  ngOnInit() {
-  }
-
+  ngOnInit() {}
 }

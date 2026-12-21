@@ -17,106 +17,126 @@
       <fieldset class="closure-fields" [disabled]="saving || previewing || uncertain || !!notice">
         <label class="bc-field"
           ><span>Closure date *</span
-          ><input class="bc-input" type="date" formControlName="closedOnDate" [min]="minDate" [max]="maxDate" /><small
-            *ngIf="!dateValid"
+          ><input class="bc-input" type="date" formControlName="closedOnDate" [min]="minDate" [max]="maxDate" />@if (!dateValid) {
+          <small
             >Choose a date from activation through the business date.</small
-          ></label
-        >
-        <div class="preview-action">
-          <button
-            type="button"
-            class="bc-button"
-            (click)="calculatePrematureAmount()"
-            [disabled]="!dateValid || previewing"
-          >
-            <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>{{ previewing ? 'Calculating…' : 'Preview settlement' }}
-          </button>
-        </div>
-        <ng-container *ngIf="preview">
-          <div class="settlement-total">
-            <span>Net settlement · {{ currencyCode }}</span
-            ><strong>{{ preview.maturityAmount | number: '1.2-2' }}</strong
-            ><small>Includes the interest adjustment and final withholding tax.</small>
-          </div>
-          <dl class="settlement-breakdown closure-wide" *ngIf="preview.prematureSettlement as detail">
-            <div>
-              <dt>Current account balance</dt>
-              <dd>{{ detail.accountBalance | number: '1.2-2' }}</dd>
-            </div>
-            <div>
-              <dt>Interest previously posted</dt>
-              <dd>{{ detail.interestPosted | number: '1.2-2' }}</dd>
-            </div>
-            <div>
-              <dt>Earned interest after applicable penalty</dt>
-              <dd>{{ detail.earnedInterest | number: '1.2-2' }}</dd>
-            </div>
-            <div>
-              <dt>Interest adjustment / clawback</dt>
-              <dd>{{ detail.interestAdjustment | number: '1.2-2' }}</dd>
-            </div>
-            <div>
-              <dt>Prior withholding refunded</dt>
-              <dd>{{ detail.priorWithholding | number: '1.2-2' }}</dd>
-            </div>
-            <div>
-              <dt>Final withholding tax</dt>
-              <dd>{{ detail.finalTax | number: '1.2-2' }}</dd>
-            </div>
-          </dl>
-          <label class="bc-field"
-            ><span>Settlement method *</span
-            ><select class="bc-select" formControlName="onAccountClosureId">
-              <option [ngValue]="null">Choose a method</option>
-              <option *ngFor="let option of onAccountClosureOptions" [ngValue]="option.id">{{ option.value }}</option>
-            </select></label
-          >
-          <div class="bc-field" *ngIf="prematureCloseAccountForm.value.onAccountClosureId === 200">
-            <span>Destination savings account *</span
-            ><mifosx-account-select
-              formControlName="toSavingsAccountId"
-              label="Destination savings account"
-              [showLabel]="false"
             >
-              <mifosx-account-option [value]="null">Choose an account</mifosx-account-option>
-              <mifosx-account-option
-                *ngFor="let account of savingsAccountsData"
-                [value]="account.id"
-                [code]="account.accountNo"
-              >
-                {{ account.accountNo }} · {{ account.productName || account.savingsProductName }}
-              </mifosx-account-option></mifosx-account-select
-            ><small *ngIf="!savingsAccountsData.length">No eligible savings account is available.</small>
-          </div>
-          <label class="bc-field" *ngIf="prematureCloseAccountForm.value.onAccountClosureId === 100"
-            ><span>Payment type *</span
-            ><select class="bc-select" formControlName="paymentTypeId">
-              <option [ngValue]="null">Choose a payment type</option>
-              <option *ngFor="let payment of paymentTypes" [ngValue]="payment.id">{{ payment.name }}</option>
-            </select></label
-          >
-          <label class="bc-field" *ngIf="prematureCloseAccountForm.value.onAccountClosureId === 200"
-            ><span>Transfer description</span><input class="bc-input" formControlName="transferDescription"
-          /></label>
-          <label class="bc-field closure-wide"
-            ><span>Note</span><textarea class="bc-input" formControlName="note" rows="2"></textarea>
-          </label>
-        </ng-container>
-      </fieldset>
-      <p class="closure-error" role="alert" *ngIf="error">{{ error }}</p>
-      <p class="closure-notice" role="status" *ngIf="notice">{{ notice }}</p>
-      <footer class="closure-footer">
-        <button type="button" class="bc-button" (click)="cancel()" [disabled]="saving">
-          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
-        ><button
-          type="submit"
-          class="bc-button bc-button-primary"
-          [disabled]="!canSubmit"
-          *mifosxHasPermission="'PREMATURECLOSE_FIXEDDEPOSITACCOUNT'"
-        >
-          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ saving ? 'Closing…' : 'Confirm closure' }}
-        </button>
-      </footer>
-    </section>
-  </form>
-</section>
+            }</label
+            >
+            <div class="preview-action">
+              <button
+                type="button"
+                class="bc-button"
+                (click)="calculatePrematureAmount()"
+                [disabled]="!dateValid || previewing"
+                >
+                <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>{{ previewing ? 'Calculating…' : 'Preview settlement' }}
+              </button>
+            </div>
+            @if (preview) {
+              <div class="settlement-total">
+                <span>Net settlement · {{ currencyCode }}</span
+                  ><strong>{{ preview.maturityAmount | number: '1.2-2' }}</strong
+                  ><small>Includes the interest adjustment and final withholding tax.</small>
+                </div>
+                @if (preview.prematureSettlement; as detail) {
+                  <dl class="settlement-breakdown closure-wide">
+                    <div>
+                      <dt>Current account balance</dt>
+                      <dd>{{ detail.accountBalance | number: '1.2-2' }}</dd>
+                    </div>
+                    <div>
+                      <dt>Interest previously posted</dt>
+                      <dd>{{ detail.interestPosted | number: '1.2-2' }}</dd>
+                    </div>
+                    <div>
+                      <dt>Earned interest after applicable penalty</dt>
+                      <dd>{{ detail.earnedInterest | number: '1.2-2' }}</dd>
+                    </div>
+                    <div>
+                      <dt>Interest adjustment / clawback</dt>
+                      <dd>{{ detail.interestAdjustment | number: '1.2-2' }}</dd>
+                    </div>
+                    <div>
+                      <dt>Prior withholding refunded</dt>
+                      <dd>{{ detail.priorWithholding | number: '1.2-2' }}</dd>
+                    </div>
+                    <div>
+                      <dt>Final withholding tax</dt>
+                      <dd>{{ detail.finalTax | number: '1.2-2' }}</dd>
+                    </div>
+                  </dl>
+                }
+                <label class="bc-field"
+                  ><span>Settlement method *</span
+                  ><select class="bc-select" formControlName="onAccountClosureId">
+                  <option [ngValue]="null">Choose a method</option>
+                  @for (option of onAccountClosureOptions; track option) {
+                    <option [ngValue]="option.id">{{ option.value }}</option>
+                  }
+                </select></label
+                >
+                @if (prematureCloseAccountForm.value.onAccountClosureId === 200) {
+                  <div class="bc-field">
+                    <span>Destination savings account *</span
+                      ><mifosx-account-select
+                      formControlName="toSavingsAccountId"
+                      label="Destination savings account"
+                      [showLabel]="false"
+                      >
+                      <mifosx-account-option [value]="null">Choose an account</mifosx-account-option>
+                      @for (account of savingsAccountsData; track account) {
+                        <mifosx-account-option
+                          [value]="account.id"
+                          [code]="account.accountNo"
+                          >
+                          {{ account.accountNo }} · {{ account.productName || account.savingsProductName }}
+                        </mifosx-account-option>
+                        }</mifosx-account-select
+                        >@if (!savingsAccountsData.length) {
+                        <small>No eligible savings account is available.</small>
+                      }
+                    </div>
+                  }
+                  @if (prematureCloseAccountForm.value.onAccountClosureId === 100) {
+                    <label class="bc-field"
+                      ><span>Payment type *</span
+                      ><select class="bc-select" formControlName="paymentTypeId">
+                      <option [ngValue]="null">Choose a payment type</option>
+                      @for (payment of paymentTypes; track payment) {
+                        <option [ngValue]="payment.id">{{ payment.name }}</option>
+                      }
+                    </select></label
+                    >
+                  }
+                  @if (prematureCloseAccountForm.value.onAccountClosureId === 200) {
+                    <label class="bc-field"
+                      ><span>Transfer description</span><input class="bc-input" formControlName="transferDescription"
+                    /></label>
+                  }
+                  <label class="bc-field closure-wide"
+                    ><span>Note</span><textarea class="bc-input" formControlName="note" rows="2"></textarea>
+                  </label>
+                }
+              </fieldset>
+              @if (error) {
+                <p class="closure-error" role="alert">{{ error }}</p>
+              }
+              @if (notice) {
+                <p class="closure-notice" role="status">{{ notice }}</p>
+              }
+              <footer class="closure-footer">
+                <button type="button" class="bc-button" (click)="cancel()" [disabled]="saving">
+                  <mifosx-bancro-icon icon="times"></mifosx-bancro-icon>Cancel</button
+                  ><button
+                  type="submit"
+                  class="bc-button bc-button-primary"
+                  [disabled]="!canSubmit"
+                  *mifosxHasPermission="'PREMATURECLOSE_FIXEDDEPOSITACCOUNT'"
+                  >
+                  <mifosx-bancro-icon icon="check"></mifosx-bancro-icon>{{ saving ? 'Closing…' : 'Confirm closure' }}
+                </button>
+              </footer>
+            </section>
+          </form>
+        </section>

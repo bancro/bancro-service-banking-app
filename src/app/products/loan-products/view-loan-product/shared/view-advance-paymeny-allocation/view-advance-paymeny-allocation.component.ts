@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {
   AdvancePaymentAllocationData,
   PaymentAllocation,
@@ -8,6 +8,8 @@ import {
   selector: 'mifosx-view-advance-paymeny-allocation',
   templateUrl: './view-advance-paymeny-allocation.component.html',
   styleUrls: ['./view-advance-paymeny-allocation.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewAdvancePaymenyAllocationComponent implements OnInit {
   @Input() paymentAllocation: PaymentAllocation;

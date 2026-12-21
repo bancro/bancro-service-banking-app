@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Subject } from 'rxjs';
 import { takeUntil, timeout } from 'rxjs/operators';
@@ -8,7 +8,9 @@ import { BANCRO_INLINE_ERRORS } from 'app/core/http/inline-error-context';
 @Component({
   selector: 'mifosx-internal-refunds',
   templateUrl: './internal-refunds.component.html',
-  styleUrls: ['../task-management/task-management.component.scss', './internal-refunds.component.scss']
+  styleUrls: ['../task-management/task-management.component.scss', './internal-refunds.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class InternalRefundsComponent implements OnInit, OnDestroy {
   rows: any[] = [];
@@ -28,7 +30,7 @@ export class InternalRefundsComponent implements OnInit, OnDestroy {
   private readonly end = new Subject<void>();
   constructor(
     private http: HttpClient,
-    private auth: AuthenticationService
+    private auth: AuthenticationService,
   ) {}
   has(permission: string) {
     const p = this.auth.getCredentials()?.permissions || [];
@@ -95,7 +97,7 @@ export class InternalRefundsComponent implements OnInit, OnDestroy {
         error: () => {
           this.loading = false;
           this.error = 'Transfer refunds: unable to load requests. Refresh to retry.';
-        }
+        },
       });
   }
   move(delta: number) {
@@ -113,7 +115,7 @@ export class InternalRefundsComponent implements OnInit, OnDestroy {
     this.error = '';
     this.http
       .get<any>(this.base + '/' + encodeURIComponent(id), {
-        context: new HttpContext().set(BANCRO_INLINE_ERRORS, true)
+        context: new HttpContext().set(BANCRO_INLINE_ERRORS, true),
       })
       .pipe(timeout(30000), takeUntil(this.end))
       .subscribe({
@@ -126,7 +128,7 @@ export class InternalRefundsComponent implements OnInit, OnDestroy {
         error: () => {
           this.loading = false;
           this.error = 'Transfer refunds: unable to refresh this request. Your note has been preserved.';
-        }
+        },
       });
   }
   propose() {
@@ -143,7 +145,7 @@ export class InternalRefundsComponent implements OnInit, OnDestroy {
     this.send(
       this.base,
       { transferId: this.transferId.trim(), reason: this.proposalReason.trim() },
-      'Refund request saved for an independent checker. No money has moved.'
+      'Refund request saved for an independent checker. No money has moved.',
     );
   }
   decide(decision: string) {
@@ -161,7 +163,7 @@ export class InternalRefundsComponent implements OnInit, OnDestroy {
       { decision, reason: this.reason.trim() },
       decision === 'approve'
         ? 'Refund completed through the core ledger, including the original fee.'
-        : 'Refund rejected. No money has moved.'
+        : 'Refund rejected. No money has moved.',
     );
   }
   valid(note: string) {
@@ -189,7 +191,7 @@ export class InternalRefundsComponent implements OnInit, OnDestroy {
           this.uncertain = true;
           this.error =
             'Transfer refunds: the result could not be confirmed. Your notes are preserved. Refresh the request before trying a decision again; for a new request, check the queue first.';
-        }
+        },
       });
   }
   ngOnDestroy() {

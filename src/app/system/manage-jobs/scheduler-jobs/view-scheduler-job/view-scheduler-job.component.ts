@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component} from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 /**
@@ -8,10 +8,11 @@ import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'mifosx-view-scheduler-job',
   templateUrl: './view-scheduler-job.component.html',
-  styleUrls: ['./view-scheduler-job.component.scss']
+  styleUrls: ['./view-scheduler-job.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ViewSchedulerJobComponent {
-
   /** Job Data. */
   jobData: any;
 
@@ -24,5 +25,4 @@ export class ViewSchedulerJobComponent {
       this.jobData = data.selectedJob;
     });
   }
-
 }

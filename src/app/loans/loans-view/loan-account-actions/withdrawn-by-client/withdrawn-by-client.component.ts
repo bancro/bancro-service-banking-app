@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -14,10 +14,11 @@ import { Dates } from 'app/core/utils/dates';
 @Component({
   selector: 'mifosx-withdrawn-by-client',
   templateUrl: './withdrawn-by-client.component.html',
-  styleUrls: ['./withdrawn-by-client.component.scss']
+  styleUrls: ['./withdrawn-by-client.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class WithdrawnByClientComponent implements OnInit {
-
   @Input() dataObject: any;
   /** Loan Id */
   loanId: string;
@@ -35,12 +36,14 @@ export class WithdrawnByClientComponent implements OnInit {
    * @param {Router} router Router for navigation.
    * @param {SettingsService} settingsService Settings Service
    */
-  constructor(private formBuilder: UntypedFormBuilder,
+  constructor(
+    private formBuilder: UntypedFormBuilder,
     private loanService: LoansService,
     private route: ActivatedRoute,
     private router: Router,
     private dateUtils: Dates,
-    private settingsService: SettingsService) {
+    private settingsService: SettingsService,
+  ) {
     this.loanId = this.route.snapshot.params['loanId'];
   }
 
@@ -58,8 +61,8 @@ export class WithdrawnByClientComponent implements OnInit {
    */
   createWithdrawnByClientLoanForm() {
     this.withdrawnByClientLoanForm = this.formBuilder.group({
-      'withdrawnOnDate': [new Date(), Validators.required],
-      'note': ''
+      withdrawnOnDate: [new Date(), Validators.required],
+      note: '',
     });
   }
 
@@ -75,12 +78,10 @@ export class WithdrawnByClientComponent implements OnInit {
     const data = {
       ...withdrawnByClientLoanFormData,
       dateFormat,
-      locale
+      locale,
     };
-    this.loanService.loanActionButtons(this.loanId, 'withdrawnByApplicant', data)
-      .subscribe((response: any) => {
-        this.router.navigate(['../../general'], { relativeTo: this.route });
-      });
+    this.loanService.loanActionButtons(this.loanId, 'withdrawnByApplicant', data).subscribe((response: any) => {
+      this.router.navigate(['../../general'], { relativeTo: this.route });
+    });
   }
-
 }

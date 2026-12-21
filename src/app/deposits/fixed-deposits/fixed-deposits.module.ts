@@ -77,14 +77,9 @@ import { EditFixedDepositAccountComponent } from './edit-fixed-deposit-account/e
     FixedDepositAccountInterestRateChartStepComponent,
     FixedDepositAccountPreviewStepComponent,
     FixedDepositAccountCurrencyStepComponent,
-    EditFixedDepositAccountComponent
+    EditFixedDepositAccountComponent,
   ],
-  imports: [
-    SharedModule,
-    PipesModule,
-    DirectivesModule,
-    FixedDepositsRoutingModule
-  ],
-  providers: [ ]
+  imports: [SharedModule, PipesModule, DirectivesModule, FixedDepositsRoutingModule],
+  providers: [],
 })
-export class FixedDepositsModule { }
+export class FixedDepositsModule {}

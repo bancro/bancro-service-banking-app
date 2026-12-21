@@ -10,7 +10,7 @@ describe('Onboarding terms administration', () => {
     termsText: 'Synthetic terms for customer review.',
     privacyText: 'Synthetic privacy notice for customer review.',
     officeId: 1,
-    enabled: true
+    enabled: true,
   };
   beforeEach(() => {
     http = jasmine.createSpyObj('http', ['get', 'put']);

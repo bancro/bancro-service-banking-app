@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
@@ -13,6 +13,8 @@ import { SystemService } from '../../system.service';
   selector: 'mifosx-business-date-tab',
   templateUrl: './business-date-tab.component.html',
   styleUrls: ['./business-date-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class BusinessDateTabComponent implements OnInit, OnDestroy {
   readonly configurationName = SettingsService.businessDateConfigName;

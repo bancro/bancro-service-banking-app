@@ -1,13 +1,14 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mifosx-share-product-general-tab',
   templateUrl: './share-product-general-tab.component.html',
-  styleUrls: ['./share-product-general-tab.component.scss']
+  styleUrls: ['./share-product-general-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ShareProductGeneralTabComponent implements OnInit {
-
   shareProduct: any;
 
   marketPriceDisplayedColumns: string[] = ['fromDate', 'shareValue'];
@@ -19,7 +20,5 @@ export class ShareProductGeneralTabComponent implements OnInit {
     });
   }
 
-  ngOnInit(): void {
-  }
-
+  ngOnInit(): void {}
 }

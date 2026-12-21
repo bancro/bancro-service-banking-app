@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
 import { finalize, takeUntil, timeout } from 'rxjs/operators';
@@ -9,6 +9,8 @@ import { ExternalAssetOwnerService } from 'app/loans/services/external-asset-own
   selector: 'mifosx-investors',
   templateUrl: './investors.component.html',
   styleUrls: ['./investors.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class InvestorsComponent implements OnInit, OnDestroy {
   text = '';

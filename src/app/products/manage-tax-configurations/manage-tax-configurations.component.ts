@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * Manage Tax Configurations component.
@@ -8,6 +8,8 @@ import { Component, OnInit } from '@angular/core';
   selector: 'mifosx-manage-tax-configurations',
   styleUrls: ['./manage-tax-configurations.component.scss'],
   templateUrl: './manage-tax-configurations.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ManageTaxConfigurationsComponent implements OnInit {
   constructor() {}

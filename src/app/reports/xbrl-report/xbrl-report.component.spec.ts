@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync as async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { XBRLReportComponent } from './xbrl-report.component';
 
@@ -8,9 +8,8 @@ describe('XBRLReportComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ XBRLReportComponent ]
-    })
-    .compileComponents();
+      declarations: [XBRLReportComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

@@ -6,83 +6,80 @@
       fxLayoutGap="5%"
       fxLayout.lt-md="column"
       formControlName="accountingRule"
-    >
-      <mat-radio-button *ngFor="let accountingRule of accountingRuleData; let i = index" [value]="i + 1">
-        {{ accountingRule }}
-      </mat-radio-button>
+      >
+      @for (accountingRule of accountingRuleData; track accountingRule; let i = $index) {
+        <mat-radio-button [value]="i + 1">
+          {{ accountingRule }}
+        </mat-radio-button>
+      }
     </mat-radio-group>
 
     <mat-divider fxFlex="98%"></mat-divider>
 
-    <div
-      *ngIf="shareProductAccountingForm.value.accountingRule === 2"
-      fxFlexFill
-      fxLayout="row wrap"
-      fxLayoutGap="2%"
-      fxLayout.lt-md="column"
-    >
-      <h4 fxFlex="98%" class="mat-h4">Assets</h4>
-
-      <div fxFlex="48%" class="bc-account-field">
-        <mifosx-account-select formControlName="shareReferenceId" required label="Share reference">
-          <mifosx-account-option
-            *ngFor="let assetAccount of assetAccountData"
-            [value]="assetAccount.id"
-            [code]="assetAccount.glCode"
-          >
-            ({{ assetAccount.glCode }}) {{ assetAccount.name }}
-          </mifosx-account-option>
-        </mifosx-account-select>
+    @if (shareProductAccountingForm.value.accountingRule === 2) {
+      <div
+        fxFlexFill
+        fxLayout="row wrap"
+        fxLayoutGap="2%"
+        fxLayout.lt-md="column"
+        >
+        <h4 fxFlex="98%" class="mat-h4">Assets</h4>
+        <div fxFlex="48%" class="bc-account-field">
+          <mifosx-account-select formControlName="shareReferenceId" required label="Share reference">
+            @for (assetAccount of assetAccountData; track assetAccount) {
+              <mifosx-account-option
+                [value]="assetAccount.id"
+                [code]="assetAccount.glCode"
+                >
+                ({{ assetAccount.glCode }}) {{ assetAccount.name }}
+              </mifosx-account-option>
+            }
+          </mifosx-account-select>
+        </div>
+        <mat-divider fxFlex="98%"></mat-divider>
+        <h4 fxFlex="98%" class="mat-h4">Liabilities</h4>
+        <div fxFlex="48%" class="bc-account-field">
+          <mifosx-account-select formControlName="shareSuspenseId" required label="Share suspense control">
+            @for (liabilityAccount of liabilityAccountData; track liabilityAccount) {
+              <mifosx-account-option
+                [value]="liabilityAccount.id"
+                [code]="liabilityAccount.glCode"
+                >
+                ({{ liabilityAccount.glCode }}) {{ liabilityAccount.name }}
+              </mifosx-account-option>
+            }
+          </mifosx-account-select>
+        </div>
+        <mat-divider fxFlex="98%"></mat-divider>
+        <h4 fxFlex="98%" class="mat-h4">Share Equity</h4>
+        <div fxFlex="48%" class="bc-account-field">
+          <mifosx-account-select formControlName="shareEquityId" required label="Equity">
+            @for (equityAccount of equityAccountData; track equityAccount) {
+              <mifosx-account-option
+                [value]="equityAccount.id"
+                [code]="equityAccount.glCode"
+                >
+                ({{ equityAccount.glCode }}) {{ equityAccount.name }}
+              </mifosx-account-option>
+            }
+          </mifosx-account-select>
+        </div>
+        <mat-divider fxFlex="98%"></mat-divider>
+        <h4 fxFlex="98%" class="mat-h4">Income</h4>
+        <div fxFlex="48%" class="bc-account-field">
+          <mifosx-account-select formControlName="incomeFromFeeAccountId" required label="Income from fees">
+            @for (incomeAccount of incomeAccountData; track incomeAccount) {
+              <mifosx-account-option
+                [value]="incomeAccount.id"
+                [code]="incomeAccount.glCode"
+                >
+                ({{ incomeAccount.glCode }}) {{ incomeAccount.name }}
+              </mifosx-account-option>
+            }
+          </mifosx-account-select>
+        </div>
       </div>
-
-      <mat-divider fxFlex="98%"></mat-divider>
-
-      <h4 fxFlex="98%" class="mat-h4">Liabilities</h4>
-
-      <div fxFlex="48%" class="bc-account-field">
-        <mifosx-account-select formControlName="shareSuspenseId" required label="Share suspense control">
-          <mifosx-account-option
-            *ngFor="let liabilityAccount of liabilityAccountData"
-            [value]="liabilityAccount.id"
-            [code]="liabilityAccount.glCode"
-          >
-            ({{ liabilityAccount.glCode }}) {{ liabilityAccount.name }}
-          </mifosx-account-option>
-        </mifosx-account-select>
-      </div>
-
-      <mat-divider fxFlex="98%"></mat-divider>
-
-      <h4 fxFlex="98%" class="mat-h4">Share Equity</h4>
-
-      <div fxFlex="48%" class="bc-account-field">
-        <mifosx-account-select formControlName="shareEquityId" required label="Equity">
-          <mifosx-account-option
-            *ngFor="let equityAccount of equityAccountData"
-            [value]="equityAccount.id"
-            [code]="equityAccount.glCode"
-          >
-            ({{ equityAccount.glCode }}) {{ equityAccount.name }}
-          </mifosx-account-option>
-        </mifosx-account-select>
-      </div>
-
-      <mat-divider fxFlex="98%"></mat-divider>
-
-      <h4 fxFlex="98%" class="mat-h4">Income</h4>
-
-      <div fxFlex="48%" class="bc-account-field">
-        <mifosx-account-select formControlName="incomeFromFeeAccountId" required label="Income from fees">
-          <mifosx-account-option
-            *ngFor="let incomeAccount of incomeAccountData"
-            [value]="incomeAccount.id"
-            [code]="incomeAccount.glCode"
-          >
-            ({{ incomeAccount.glCode }}) {{ incomeAccount.name }}
-          </mifosx-account-option>
-        </mifosx-account-select>
-      </div>
-    </div>
+    }
   </div>
 
   <div fxLayout="row" class="margin-t" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="2%">

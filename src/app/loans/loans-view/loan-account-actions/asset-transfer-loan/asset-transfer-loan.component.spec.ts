@@ -12,9 +12,8 @@ describe('AssetTransferLoanComponent', () => {
       imports: [SharedModule],
       errorOnUnknownElements: true,
       errorOnUnknownProperties: true,
-      declarations: [ AssetTransferLoanComponent ]
-    })
-    .compileComponents();
+      declarations: [AssetTransferLoanComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {

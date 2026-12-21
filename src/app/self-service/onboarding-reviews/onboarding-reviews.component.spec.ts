@@ -16,7 +16,7 @@ describe('Digital onboarding review', () => {
     revision: 3,
     draft: { profile: { firstName: 'Synthetic', lastName: 'Applicant' } },
     documents: [],
-    reviewChecks: { currentRequirementsSatisfied: true, blockers: [] }
+    reviewChecks: { currentRequirementsSatisfied: true, blockers: [] },
   };
   beforeEach(() => {
     http = jasmine.createSpyObj('http', ['get', 'post']);
@@ -28,8 +28,8 @@ describe('Digital onboarding review', () => {
           ? { state: 'AWAITING_CUSTOMER_CREATION' }
           : path.endsWith('/mobile-access')
           ? { status: 'NOT_STARTED' }
-          : detail
-      )
+          : detail,
+      ),
     );
     http.post.and.returnValue(of({}));
     auth = { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) };
@@ -132,9 +132,9 @@ describe('Digital onboarding review', () => {
       of({
         pageItems: [
           { id: 12, displayName: 'Synthetic match', status: { id: 300 } },
-          { id: 13, status: { id: 100 } }
-        ]
-      })
+          { id: 13, status: { id: 100 } },
+        ],
+      }),
     );
     component.searchCustomers();
     expect(component.customerChoices.length).toBe(1);
@@ -147,7 +147,7 @@ describe('Digital onboarding review', () => {
     expect(http.post.calls.first().args[1]).toEqual({
       clientId: 12,
       revision: 3,
-      note: 'Identity checked against evidence'
+      note: 'Identity checked against evidence',
     });
   });
   it('blocks duplicate customer creation while a link is pending', () => {
@@ -170,7 +170,7 @@ describe('Digital onboarding review', () => {
     expect(http.post.calls.first().args[1]).toEqual({
       revision: 8,
       decision: 'approve',
-      note: 'Reviewed matching identity'
+      note: 'Reviewed matching identity',
     });
   });
   it('preserves the linking note and blocks retry until refreshed after an ambiguous error', () => {
@@ -198,8 +198,8 @@ describe('Digital onboarding review', () => {
       declarations: [OnboardingReviewsComponent],
       providers: [
         { provide: HttpClient, useValue: http },
-        { provide: AuthenticationService, useValue: auth }
-      ]
+        { provide: AuthenticationService, useValue: auth },
+      ],
     }).compileComponents();
     const fixture = TestBed.createComponent(OnboardingReviewsComponent);
     fixture.detectChanges();

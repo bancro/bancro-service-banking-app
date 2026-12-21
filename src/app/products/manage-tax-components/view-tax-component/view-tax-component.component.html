@@ -7,66 +7,82 @@
     </div>
     <a class="bc-button bc-button-secondary" [routerLink]="['../']"
       ><mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back</a
-    >
-  </header>
-  <div class="bc-config-container m-b-20" fxLayout="row" fxLayout.lt-md="column" fxLayoutAlign="end" fxLayoutGap="2%">
-    <button class="bc-button bc-button-primary" [routerLink]="['edit']" *mifosxHasPermission="'UPDATE_TAXCOMPONENT'">
-      <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
-      Edit
-    </button>
-  </div>
+      >
+    </header>
+    <div class="bc-config-container m-b-20" fxLayout="row" fxLayout.lt-md="column" fxLayoutAlign="end" fxLayoutGap="2%">
+      <button class="bc-button bc-button-primary" [routerLink]="['edit']" *mifosxHasPermission="'UPDATE_TAXCOMPONENT'">
+        <mifosx-bancro-icon icon="edit" class="m-r-10"></mifosx-bancro-icon>
+        Edit
+      </button>
+    </div>
 
-  <div class="bc-config-container">
-    <mat-card class="shadow-none bc-config-card">
-      <mat-card-content>
-        <div fxLayout="row wrap" class="content">
-          <div fxFlex="50%" class="mat-body-strong">Name</div>
+    <div class="bc-config-container">
+      <mat-card appearance="outlined" class="shadow-none bc-config-card">
+        <mat-card-content>
+          <div fxLayout="row wrap" class="content">
+            <div fxFlex="50%" class="mat-body-strong">Name</div>
 
-          <div fxFlex="50%">
-            {{ taxComponentData.name }}
+            <div fxFlex="50%">
+              {{ taxComponentData.name }}
+            </div>
+
+            <div fxFlex="50%" class="mat-body-strong">Percentage</div>
+
+            <div fxFlex="50%">{{ taxComponentData.percentage | formatNumber }} %</div>
+
+            @if (taxComponentData.debitAccountType) {
+              <div fxFlex="50%" class="mat-body-strong">Debit Account Type</div>
+            }
+
+            @if (taxComponentData.debitAccountType) {
+              <div fxFlex="50%">
+                {{ taxComponentData.debitAccountType.value }}
+              </div>
+            }
+
+            @if (taxComponentData.debitAccount) {
+              <div fxFlex="50%" class="mat-body-strong">Debit Account</div>
+            }
+
+            @if (taxComponentData.debitAccount) {
+              <div fxFlex="50%">
+                {{ taxComponentData.debitAccount.name }}
+              </div>
+            }
+
+            @if (taxComponentData.creditAccountType) {
+              <div fxFlex="50%" class="mat-body-strong">Credit Account Type</div>
+            }
+
+            @if (taxComponentData.creditAccountType) {
+              <div fxFlex="50%">
+                {{ taxComponentData.creditAccountType.value }}
+              </div>
+            }
+
+            @if (taxComponentData.creditAccount) {
+              <div fxFlex="50%" class="mat-body-strong">Credit Account</div>
+            }
+
+            @if (taxComponentData.creditAccount) {
+              <div fxFlex="50%">
+                {{ taxComponentData.creditAccount.name }}
+              </div>
+            }
+
+            <div fxFlex="50%" class="mat-body-strong">Start date</div>
+
+            <div fxFlex="50%">
+              {{ taxComponentData.startDate | dateFormat }}
+            </div>
           </div>
+        </mat-card-content>
 
-          <div fxFlex="50%" class="mat-body-strong">Percentage</div>
-
-          <div fxFlex="50%">{{ taxComponentData.percentage | formatNumber }} %</div>
-
-          <div fxFlex="50%" class="mat-body-strong" *ngIf="taxComponentData.debitAccountType">Debit Account Type</div>
-
-          <div fxFlex="50%" *ngIf="taxComponentData.debitAccountType">
-            {{ taxComponentData.debitAccountType.value }}
-          </div>
-
-          <div fxFlex="50%" class="mat-body-strong" *ngIf="taxComponentData.debitAccount">Debit Account</div>
-
-          <div fxFlex="50%" *ngIf="taxComponentData.debitAccount">
-            {{ taxComponentData.debitAccount.name }}
-          </div>
-
-          <div fxFlex="50%" class="mat-body-strong" *ngIf="taxComponentData.creditAccountType">Credit Account Type</div>
-
-          <div fxFlex="50%" *ngIf="taxComponentData.creditAccountType">
-            {{ taxComponentData.creditAccountType.value }}
-          </div>
-
-          <div fxFlex="50%" class="mat-body-strong" *ngIf="taxComponentData.creditAccount">Credit Account</div>
-
-          <div fxFlex="50%" *ngIf="taxComponentData.creditAccount">
-            {{ taxComponentData.creditAccount.name }}
-          </div>
-
-          <div fxFlex="50%" class="mat-body-strong">Start date</div>
-
-          <div fxFlex="50%">
-            {{ taxComponentData.startDate | dateFormat }}
-          </div>
+        <div fxLayout="row" fxLayoutAlign="center" fxLayoutGap="2%" fxLayout.lt-md="column">
+          <button type="button" class="bc-button bc-button-primary" [routerLink]="['../']">
+            <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
+          </button>
         </div>
-      </mat-card-content>
-
-      <div fxLayout="row" fxLayoutAlign="center" fxLayoutGap="2%" fxLayout.lt-md="column">
-        <button type="button" class="bc-button bc-button-primary" [routerLink]="['../']">
-          <mifosx-bancro-icon icon="arrow-left"></mifosx-bancro-icon> Back
-        </button>
-      </div>
-    </mat-card>
-  </div>
-</section>
+      </mat-card>
+    </div>
+  </section>

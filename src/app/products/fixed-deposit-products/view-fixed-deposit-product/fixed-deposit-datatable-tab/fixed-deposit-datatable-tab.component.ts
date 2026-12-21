@@ -1,11 +1,13 @@
 import { isMultiRowDatatable } from 'app/core/utils/datatable-shape';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mifosx-fixed-deposit-datatable-tab',
   templateUrl: './fixed-deposit-datatable-tab.component.html',
   styleUrls: ['./fixed-deposit-datatable-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FixedDepositDatatableTabComponent implements OnInit {
   entityId: string;

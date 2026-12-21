@@ -8,17 +8,21 @@
     <div class="bc-actions">
       <a class="bc-button bc-button-secondary" routerLink="/settings"
         ><mifosx-bancro-icon icon="cog"></mifosx-bancro-icon>Settings</a
-      ><button
+        ><button
         class="bc-button bc-button-primary"
         (click)="changeUserPassword()"
         [disabled]="pending || !profileData.userId"
-      >
+        >
         <mifosx-bancro-icon icon="key"></mifosx-bancro-icon>{{ pending ? 'Updating…' : 'Change password' }}
       </button>
     </div>
   </header>
-  <p class="bc-alert" role="alert" *ngIf="error">{{ error }}</p>
-  <p class="profile-notice" role="status" *ngIf="notice">{{ notice }}</p>
+  @if (error) {
+    <p class="bc-alert" role="alert">{{ error }}</p>
+  }
+  @if (notice) {
+    <p class="profile-notice" role="status">{{ notice }}</p>
+  }
   <section class="bc-panel">
     <header class="bc-panel-heading">
       <div class="profile-identity">
@@ -51,30 +55,36 @@
         <h2>Assigned roles</h2>
         <p>These roles determine the areas and actions available to you.</p>
       </div>
-      <a *ngIf="canViewRoles" class="bc-button bc-button-secondary" routerLink="/system/roles-and-permissions"
-        ><mifosx-bancro-icon icon="shield-alt"></mifosx-bancro-icon>Roles and permissions</a
-      >
-    </header>
-    <div class="bc-table-scroll">
-      <table class="bc-table">
-        <thead>
-          <tr>
-            <th scope="col">Role</th>
-            <th scope="col">Description</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let role of roles">
-            <td>
-              <strong>{{ role.name }}</strong>
-            </td>
-            <td>{{ role.description || '—' }}</td>
-          </tr>
-          <tr *ngIf="!roles.length">
-            <td colspan="2">No assigned roles are available in this session.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+      @if (canViewRoles) {
+        <a class="bc-button bc-button-secondary" routerLink="/system/roles-and-permissions"
+          ><mifosx-bancro-icon icon="shield-alt"></mifosx-bancro-icon>Roles and permissions</a
+          >
+        }
+      </header>
+      <div class="bc-table-scroll">
+        <table class="bc-table">
+          <thead>
+            <tr>
+              <th scope="col">Role</th>
+              <th scope="col">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (role of roles; track role) {
+              <tr>
+                <td>
+                  <strong>{{ role.name }}</strong>
+                </td>
+                <td>{{ role.description || '—' }}</td>
+              </tr>
+            }
+            @if (!roles.length) {
+              <tr>
+                <td colspan="2">No assigned roles are available in this session.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
   </section>
-</section>
