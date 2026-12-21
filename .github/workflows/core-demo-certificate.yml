@@ -1,0 +1,24 @@
+name: Core demo certificate maintenance
+on:
+  push:
+    branches: [core-demo]
+    paths:
+      - scripts/Inspect-CoreDemoCertificate.ps1
+      - .github/workflows/core-demo-certificate.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: core-demo-certificate
+  cancel-in-progress: false
+jobs:
+  certificate:
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Inspect existing certificate and win-acme setup
+        shell: powershell
+        run: ./scripts/Inspect-CoreDemoCertificate.ps1
