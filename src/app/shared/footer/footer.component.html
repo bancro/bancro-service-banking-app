@@ -1,3 +1,6 @@
+<p role="status" *ngIf="isBusinessDateEnabled && businessDateNeedsSetup" class="configuration-notice">
+  Business date needs setup. <a routerLink="/system/configurations">Review processing dates</a>
+</p>
 <!-- <div fxLayout="column" id="footer" class="m-b-20">
   <mat-divider fxFlexAlign="center" class="divider"></mat-divider>
   <div fxLayout="column" class="m-b-20 content">

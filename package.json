@@ -12,7 +12,7 @@
   "license": "MPL-2.0",
   "scripts": {
     "ng": "ng",
-    "build": "node version.js && npm run env -s && ng build --configuration production --output-hashing=none",
+    "build": "node version.js && npm run env -s && ng build --configuration production --output-hashing=none && node scripts/check-startup-branding.cjs dist/web-app",
     "build:prod": "node version.js && node --max-old-space-size=16384 ./node_modules/@angular/cli/bin/ng build --configuration production --output-hashing=none --base-href=./",
     "start": "npm run env -s && ng serve --aot --proxy-config proxy.conf.js",
     "serve:dev": "npm run env -s && ng serve",
@@ -29,7 +29,7 @@
     "cypress:run": "cypress run",
     "lint:ts": "node scripts/tslint-compat.cjs -p src/tsconfig.app.json -c tslint.json && node scripts/tslint-compat.cjs -p src/tsconfig.spec.json -c tslint.json && node scripts/tslint-compat.cjs -p cypress/tsconfig.json -c tslint.json && node scripts/tslint-compat.cjs -p e2e/cypress/tsconfig.json -c tslint.json",
     "lint:styles": "stylelint \"src/**/*.scss\" --custom-syntax postcss-scss",
-    "lint:html": "node scripts/lint-angular-html.mjs",
+    "lint:html": "node scripts/lint-angular-html.mjs && node scripts/check-startup-branding.cjs",
     "start:local": "ng serve --configuration local --host 127.0.0.1 --port 14200 --proxy-config proxy.local.conf.js",
     "test:authenticator": "node scripts/check-bancro-authenticator.cjs",
     "test:joint": "node scripts/check-bancro-joint.cjs",

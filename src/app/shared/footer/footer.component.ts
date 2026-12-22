@@ -40,6 +40,7 @@ export class FooterComponent implements OnInit, OnDestroy {
 
   isBusinessDateEnabled = false;
   isBusinessDateDefined = false;
+  businessDateNeedsSetup = false;
   /** Subscription to alerts. */
   alert$: Subscription;
   timer: any;
@@ -132,14 +133,29 @@ export class FooterComponent implements OnInit, OnDestroy {
       return;
     }
     this.systemService
-      .getBusinessDate(SettingsService.businessDateType)
+      .getBusinessDates()
       .pipe(takeUntil(this.destroyed))
-      .subscribe((data: any) => {
-        this.businessDate = new Date(data.date);
-        this.settingsService.setBusinessDate(
-          this.dateUtils.formatDate(this.businessDate, SettingsService.businessDateFormat),
-        );
-        this.isBusinessDateDefined = true;
+      .subscribe({
+        next: (rows: any[]) => {
+          const data = rows.find((row) => row.type === SettingsService.businessDateType);
+          this.businessDateNeedsSetup = !data?.date;
+          this.isBusinessDateDefined = false;
+          this.businessDate = null;
+          if (!data?.date) {
+            return;
+          }
+          this.businessDate = Array.isArray(data.date)
+            ? new Date(data.date[0], data.date[1] - 1, data.date[2])
+            : new Date(data.date);
+          this.settingsService.setBusinessDate(
+            this.dateUtils.formatDate(this.businessDate, SettingsService.businessDateFormat),
+          );
+          this.isBusinessDateDefined = true;
+        },
+        error: () => {
+          this.isBusinessDateDefined = false;
+          this.businessDate = null;
+        },
       });
   }
 
