@@ -46,6 +46,22 @@ describe('BancroReportTableComponent export recovery', () => {
     expect(fixture.nativeElement.textContent).toContain('Export CSV');
   });
 
+  it('lets a full result page grow without a nested vertical scrollbar', () => {
+    reports.getPagedReportData.and.returnValue(of({
+      data: Array.from({ length: 100 }, (_, index) => ({ row: [`Sample customer ${index + 1}`] })),
+      totalFilteredRecords: 350,
+      columnHeaders: [{ columnName: 'Name', columnDisplayType: 'VARCHAR' }],
+    }));
+    component.getRunReportData();
+    fixture.detectChanges();
+    const scroll: HTMLElement = fixture.nativeElement.querySelector('.result-scroll');
+    expect(scroll.querySelectorAll('tbody tr').length).toBe(100);
+    expect(scroll.clientHeight).toBeGreaterThan(window.innerHeight);
+    expect(scroll.scrollHeight - scroll.clientHeight).toBeLessThanOrEqual(1);
+    expect(fixture.nativeElement.querySelector('mifosx-pagination').getBoundingClientRect().top)
+      .toBeGreaterThanOrEqual(scroll.getBoundingClientRect().bottom - 1);
+  });
+
   it('allows a CSV retry and prevents duplicate requests while it is pending', () => {
     component.exportFile('pdf');
     const pending = new Subject<Blob>();

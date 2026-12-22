@@ -1,7 +1,7 @@
 @import "../../report-workspace";
 
 .result-scroll {
-  max-height: 55vh;
+  // Let each paginated result set grow with the page instead of nesting vertical scrolling.
   border-top: 1px solid var(--bancro-line);
 }
 
