@@ -18,7 +18,9 @@ describe('Footer business-date request lifecycle', () => {
     alerts = new Subject();
     system = {
       getConfigurationByName: jasmine.createSpy('configuration').and.returnValue(configuration),
-      getBusinessDate: jasmine.createSpy('businessDate').and.returnValue(of({ date: '2026-12-05' })),
+      getBusinessDates: jasmine
+        .createSpy('businessDates')
+        .and.returnValue(of([{ type: 'BUSINESS_DATE', date: '2026-12-05' }])),
     };
     settings = {
       server: 'localhost',
@@ -43,7 +45,7 @@ describe('Footer business-date request lifecycle', () => {
     expect(version.observers.length).toBe(0);
     expect(alerts.observers.length).toBe(0);
     configuration.next({ enabled: true });
-    expect(system.getBusinessDate).not.toHaveBeenCalled();
+    expect(system.getBusinessDates).not.toHaveBeenCalled();
   });
   it('does not start another poll from an authentication alert after destruction', fakeAsync(() => {
     component.ngOnDestroy();
@@ -53,7 +55,7 @@ describe('Footer business-date request lifecycle', () => {
   }));
   it('retains enabled business-date updates and stops the next poll on destruction', fakeAsync(() => {
     configuration.next({ enabled: true });
-    expect(system.getBusinessDate).toHaveBeenCalledWith(SettingsService.businessDateType);
+    expect(system.getBusinessDates).toHaveBeenCalled();
     expect(settings.setBusinessDate).toHaveBeenCalledWith('2026-12-05');
     component.ngOnDestroy();
     tick(60000);
@@ -65,17 +67,32 @@ describe('Footer business-date request lifecycle', () => {
     component.getConfigurations();
     component.setBusinessDate();
     expect(system.getConfigurationByName).not.toHaveBeenCalled();
-    expect(system.getBusinessDate).not.toHaveBeenCalled();
+    expect(system.getBusinessDates).not.toHaveBeenCalled();
   });
   it('does not load a business date when the configuration is disabled', () => {
     configuration.next({ enabled: false });
     expect(settings.setBusinessDateConfig).toHaveBeenCalledWith(false);
-    expect(system.getBusinessDate).not.toHaveBeenCalled();
+    expect(system.getBusinessDates).not.toHaveBeenCalled();
   });
   it('accepts missing optional build metadata without breaking the shell', () => {
     expect(() => version.next({})).not.toThrow();
     expect(() => version.next(null)).not.toThrow();
     expect(component.versions.fineract).toEqual({ version: '', hash: '' });
+  });
+  it('shows initial setup without inventing a date or requesting a missing individual record', () => {
+    system.getBusinessDates.and.returnValue(of([]));
+    component.setBusinessDate();
+    expect(component.businessDateNeedsSetup).toBe(true);
+    expect(component.isBusinessDateDefined).toBe(false);
+    expect(settings.setBusinessDate).not.toHaveBeenCalled();
+  });
+  it('reads array dates correctly and clears the setup notice after configuration', () => {
+    component.businessDateNeedsSetup = true;
+    system.getBusinessDates.and.returnValue(of([{ type: 'BUSINESS_DATE', date: [2026, 12, 5] }]));
+    component.setBusinessDate();
+    expect(component.businessDate.getMonth()).toBe(11);
+    expect(component.businessDateNeedsSetup).toBe(false);
+    expect(component.isBusinessDateDefined).toBe(true);
   });
   it('keeps the available version and complete build suffix', () => {
     version.next({ git: { build: { version: '1.9.0-abc-local' } } });

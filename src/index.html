@@ -2,7 +2,7 @@
 <html lang="en" class="h-full bg-gray-100">
   <head>
     <meta charset="utf-8" />
-    <title>{{ 'APP_NAME' | translate }}</title>
+    <title>Bancro | Core Banking</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -11,6 +11,8 @@
     <link rel="icon" type="image/svg+xml" href="assets/images/brand/bancro-mark.svg" />
     <link rel="apple-touch-icon" type="image/png" href="apple-touch-icon.png" sizes="182x184" />
     <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#7845ed" />
+    <link rel="stylesheet" href="assets/bancro-startup.css" />
 
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -43,9 +45,11 @@
     </script>
 
     <mifosx-web-app>
-     <div class="loader-wrapper flex items-center justify-center">
-      <div class="custom-loader"></div>
-     </div>
+      <div class="bancro-startup" role="status" aria-live="polite" aria-label="Loading Bancro">
+        <img src="assets/images/brand/bancro-wordmark.svg" alt="Bancro" width="176" />
+        <div class="bancro-startup-track" aria-hidden="true"></div>
+        <p>Opening your banking workspace</p>
+      </div>
     </mifosx-web-app>
   </body>
 </html>

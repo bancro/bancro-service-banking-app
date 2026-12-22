@@ -121,8 +121,8 @@ export class BusinessDateTabComponent implements OnInit, OnDestroy {
             this.settingsService.setBusinessDate(this.confirmedDates.businessDate);
           }
           if (this.dates.some((date) => !this.confirmedDates[date.key])) {
-            this.error =
-              'One or more processing dates are unavailable. Refresh or ask your system administrator to check the configuration.';
+            this.notice =
+              'Processing dates have not been initialised. An authorised administrator can set the opening business date. Automatic COB adjustment, when enabled, sets COB to the preceding day.';
           }
         },
         error: () => {
@@ -172,9 +172,15 @@ export class BusinessDateTabComponent implements OnInit, OnDestroy {
         width: '560px',
         maxWidth: '95vw',
         data: {
-          heading: 'Change ' + date.label.toLowerCase(),
+          heading: (this.confirmedDates[date.key] ? 'Change ' : 'Set ') + date.label.toLowerCase(),
           dialogContext:
-            'Change ' + date.label.toLowerCase() + ' from ' + this.confirmedDates[date.key] + ' to ' + payload.date,
+            (this.confirmedDates[date.key]
+              ? 'Change ' + date.label.toLowerCase() + ' from ' + this.confirmedDates[date.key] + ' to '
+              : 'Set the initial ' + date.label.toLowerCase() + ' to ') +
+            payload.date +
+            (date.key === 'businessDate'
+              ? '. If automatic COB adjustment is enabled, COB is set to the preceding day.'
+              : ''),
           type: 'warning',
         },
       })
