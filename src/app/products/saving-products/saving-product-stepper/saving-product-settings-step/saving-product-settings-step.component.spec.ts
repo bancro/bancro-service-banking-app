@@ -43,4 +43,11 @@ describe('SavingProductSettingsStepComponent', () => {
     expect(component).toBeTruthy();
     expect(fixture.nativeElement.textContent.trim().length).toBeGreaterThan(0);
   });
+  it('rejects negative opening balance and accepts zero', () => {
+    const control = component.savingProductSettingsForm.get('minRequiredOpeningBalance');
+    control.setValue(-100);
+    expect(control.invalid).toBe(true);
+    control.setValue(0);
+    expect(control.valid).toBe(true);
+  });
 });

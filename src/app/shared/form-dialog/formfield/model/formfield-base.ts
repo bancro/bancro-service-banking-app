@@ -1,4 +1,7 @@
+import { CustomFieldValidation } from 'app/core/utils/custom-field-validation';
 export class FormfieldBase {
+  validation?: CustomFieldValidation;
+  preserveExistingValue?: boolean;
   controlType: string;
   controlName: string;
   label: string;
@@ -15,6 +18,7 @@ export class FormfieldBase {
 
   constructor(
     options: {
+      validation?: CustomFieldValidation;
       controlType?: string;
       controlName?: string;
       label?: string;
@@ -30,6 +34,7 @@ export class FormfieldBase {
       order?: number;
     } = {},
   ) {
+    this.validation = options.validation;
     this.max = options.max;
     this.positive = !!options.positive;
     this.hint = options.hint;

@@ -57,4 +57,16 @@ describe('LoanProductCurrencyStepComponent', () => {
     expect(component.loanProductCurrency.digitsAfterDecimal).toBe(0);
     expect(component.loanProductCurrency.currencyCode).toBe('XOF');
   });
+  it('rejects negative precision, fractional precision and negative multiples', () => {
+    const form = component.loanProductCurrencyForm;
+    for (const value of [-3, 1.5, 7]) {
+      form.get('digitsAfterDecimal').setValue(value);
+      expect(form.invalid).toBe(true);
+    }
+    form.get('digitsAfterDecimal').setValue(2);
+    form.get('inMultiplesOf').setValue(-1);
+    expect(form.invalid).toBe(true);
+    form.get('inMultiplesOf').setValue(1);
+    expect(form.valid).toBe(true);
+  });
 });

@@ -316,3 +316,44 @@
     color: var(--bancro-muted);
   }
 }
+
+.profile-photo-button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: zoom-in;
+}
+
+.profile-photo-button:disabled {
+  cursor: default;
+}
+
+.personal-details-card {
+  margin: 20px 0;
+  padding: 20px 24px;
+  background: #fff;
+  border: 1px solid var(--bancro-line);
+  border-radius: 16px;
+}
+
+.personal-details-card h2 {
+  font-size: 17px;
+  margin: 0 0 18px;
+}
+
+.personal-details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  margin: 0;
+}
+
+.personal-details-grid dt {
+  color: var(--bancro-muted);
+  font-size: 12px;
+}
+
+.personal-details-grid dd {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}

@@ -1,3 +1,4 @@
+import { ageMatchesBirthDate } from 'app/core/utils/business-form-validators';
 /** Angular Imports */
 import { Component, OnInit, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
@@ -76,6 +77,7 @@ export class ClientFamilyMemberDialogComponent implements OnInit {
       maritalStatusId: [''],
       dateOfBirth: ['', Validators.required],
     });
+    this.familyMemberForm.addValidators(ageMatchesBirthDate(this.settingsService.businessDate));
   }
 
   /**

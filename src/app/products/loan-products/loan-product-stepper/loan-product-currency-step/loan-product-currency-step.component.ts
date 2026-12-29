@@ -1,3 +1,4 @@
+import { nonNegative, decimalPlaces } from 'app/core/utils/business-form-validators';
 import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { TooltipPosition } from '@angular/material/tooltip';
@@ -39,6 +40,11 @@ export class LoanProductCurrencyStepComponent implements OnInit {
       inMultiplesOf: '',
       installmentAmountInMultiplesOf: '',
     });
+    ['inMultiplesOf', 'installmentAmountInMultiplesOf'].forEach(
+      (name) => this.loanProductCurrencyForm.get(name)?.addValidators(nonNegative),
+    );
+    this.loanProductCurrencyForm.get('digitsAfterDecimal')?.addValidators(decimalPlaces);
+    this.loanProductCurrencyForm.updateValueAndValidity();
   }
 
   get loanProductCurrency() {

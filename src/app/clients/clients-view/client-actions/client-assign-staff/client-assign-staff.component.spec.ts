@@ -1,3 +1,5 @@
+import { By } from '@angular/platform-browser';
+import { AccountSelectComponent } from 'app/shared/account-select/account-select.component';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 import { SharedModule } from 'app/shared/shared.module';
@@ -36,5 +38,15 @@ describe('ClientAssignStaffComponent', () => {
 
   it('renders resolved customer data', () => {
     expect(component.staffData[0].id).toBe(4);
+  });
+  it('searches staff and retains the selected numeric ID', () => {
+    const select = fixture.debugElement.query(By.directive(AccountSelectComponent))
+      .componentInstance as AccountSelectComponent;
+    select.query = 'officer';
+    expect(select.filtered.length).toBe(1);
+    select.select(select.filtered[0]);
+    expect(component.clientAssignStaffForm.get('staffId').value).toBe(4);
+    select.query = 'no such person';
+    expect(select.filtered.length).toBe(0);
   });
 });

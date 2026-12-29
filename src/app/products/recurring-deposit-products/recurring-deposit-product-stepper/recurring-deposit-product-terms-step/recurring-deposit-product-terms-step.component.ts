@@ -1,3 +1,4 @@
+import { nonNegative, orderedAmounts } from 'app/core/utils/business-form-validators';
 import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 
@@ -53,6 +54,13 @@ export class RecurringDepositProductTermsStepComponent implements OnInit {
       interestCalculationType: ['', Validators.required],
       interestCalculationDaysInYearType: ['', Validators.required],
     });
+    ['minDepositAmount', 'depositAmount', 'maxDepositAmount'].forEach(
+      (name) => this.recurringDepositProductTermsForm.get(name)?.addValidators(nonNegative),
+    );
+    this.recurringDepositProductTermsForm.addValidators(
+      orderedAmounts('minDepositAmount', 'depositAmount', 'maxDepositAmount'),
+    );
+    this.recurringDepositProductTermsForm.updateValueAndValidity();
   }
 
   get recurringDepositProductTerms() {

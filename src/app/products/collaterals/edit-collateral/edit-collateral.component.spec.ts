@@ -1,58 +1,75 @@
-import { ActivatedRoute, Router } from '@angular/router';
-import { ProductsModule } from 'app/products/products.module';
-import { productRegressionRoute } from 'app/products/product-regression-fixture';
-import { AuthenticationService } from 'app/core/authentication/authentication.service';
-import { SettingsService } from 'app/settings/settings.service';
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { UntypedFormBuilder } from '@angular/forms';
+import { of } from 'rxjs';
 import { EditCollateralComponent } from './edit-collateral.component';
-
-describe('EditCollateralComponent', () => {
+describe('EditCollateralComponent validation and submission', () => {
   let component: EditCollateralComponent;
-  let fixture: ComponentFixture<EditCollateralComponent>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [ProductsModule],
-      providers: [
-        { provide: ActivatedRoute, useFactory: productRegressionRoute, deps: [Router] },
-        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
-        {
-          provide: SettingsService,
-          useValue: {
-            language: { code: 'en' },
-            dateFormat: 'dd MMMM yyyy',
-            decimals: 2,
-            businessDate: new Date(2026, 11, 8),
-          },
-        },
-        {
-          provide: MAT_DIALOG_DATA,
-          useValue: {
-            entityType: 1,
-            chartTemplate: {
-              entityTypeOptions: [{ id: 1, value: 'Client' }],
-              attributeNameOptions: [],
-              conditionTypeOptions: [],
-              incentiveTypeOptions: [],
-            },
-          },
-        },
-      ],
-      errorOnUnknownElements: true,
-      errorOnUnknownProperties: true,
-    }).compileComponents();
-  });
-
+  let service: any;
   beforeEach(() => {
-    fixture = TestBed.createComponent(EditCollateralComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+    service = {
+      createCollateral: jasmine.createSpy().and.returnValue(of({})),
+      updateCollateral: jasmine.createSpy().and.returnValue(of({})),
+    };
+    const route: any = {
+      data: of({
+        collateralTemplate: {
+          currencies: [],
+          options: { qualityOptions: ['Good'], unitOptions: ['Unit'] },
+        },
+        collateral: {
+          id: 7,
+          name: 'Synthetic',
+          quality: 'Good',
+          unitType: 'Unit',
+          basePrice: 100,
+          pctToBase: 50,
+          currency: 'NGN',
+        },
+      }),
+    };
+    const router: any = { navigate: jasmine.createSpy() };
+    const settings: any = { language: { code: 'en' } };
+    component = new EditCollateralComponent(service, new UntypedFormBuilder(), route, router, settings);
+    component.ngOnInit();
+    component.collateralForm.patchValue({
+      name: 'Synthetic',
+      quality: 'Good',
+      unitType: 'Unit',
+      basePrice: 100,
+      pctToBase: 50,
+      currency: 'NGN',
+    });
   });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-    expect(fixture.nativeElement.textContent.trim().length).toBeGreaterThan(0);
+  it('blocks invalid amounts before an API request', () => {
+    for (const [field, value] of [
+      ['basePrice', -1],
+      ['basePrice', 0],
+      ['basePrice', 100.001],
+      ['pctToBase', 2009],
+      ['pctToBase', -1],
+      ['name', '   '],
+    ]) {
+      const control = component.collateralForm.get(field as string);
+      const previous = control.value;
+      control.setValue(value);
+      component.submit();
+      expect(control.invalid).toBe(true);
+      expect(service.createCollateral).not.toHaveBeenCalled();
+      expect(service.updateCollateral).not.toHaveBeenCalled();
+      control.setValue(previous);
+    }
+  });
+  it('rejects an unconfigured option', () => {
+    component.collateralForm.patchValue({ quality: 'arbitrary' });
+    component.submit();
+    expect(component.collateralForm.get('quality').hasError('option')).toBe(true);
+    expect(service.updateCollateral).not.toHaveBeenCalled();
+  });
+  it('allows a valid zero percent collateral and preserves its amount', () => {
+    component.collateralForm.patchValue({ pctToBase: 0, basePrice: 100.25 });
+    component.submit();
+    const calls = service.updateCollateral.calls.mostRecent().args;
+    const payload = calls[calls.length - 1];
+    expect(payload.pctToBase).toBe(0);
+    expect(payload.basePrice).toBe(100.25);
   });
 });

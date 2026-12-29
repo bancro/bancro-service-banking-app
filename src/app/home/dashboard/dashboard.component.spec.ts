@@ -164,4 +164,12 @@ describe('Overview recent pages and real report summaries', () => {
       fixture.destroy();
     }
   });
+  it('opens the named reports behind loan and collection summary cards', () => {
+    render();
+    const urls = Array.from(fixture.nativeElement.querySelectorAll('a')).map((a: HTMLAnchorElement) =>
+      decodeURIComponent(a.getAttribute('href') || ''),
+    );
+    expect(urls.some((url) => url.includes('/reports/run/LoanTrendsByDay'))).toBe(true);
+    expect(urls.some((url) => url.includes('/reports/run/Demand Vs Collection'))).toBe(true);
+  });
 });

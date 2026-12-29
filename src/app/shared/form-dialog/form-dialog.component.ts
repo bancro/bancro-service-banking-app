@@ -59,6 +59,7 @@ export class FormDialogComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.dialogRef.addPanelClass?.('bancro-custom-form-dialog');
     this.dialogRef.updateSize(`min(${this.layout.columnWidth * this.layout.columns}px, calc(100vw - 32px))`);
     this.form = this.formGroupService.createFormGroup(this.formfields);
     if (!this.pristine) {

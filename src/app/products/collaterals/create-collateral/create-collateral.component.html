@@ -1,73 +1,80 @@
-<div class="container">
-
-  <mat-card appearance="outlined" class="shadow-none">
-
+<div class="bc-config-container">
+  <mat-card appearance="outlined" class="bc-config-card">
     <form [formGroup]="collateralForm" (ngSubmit)="submit()">
-
       <mat-card-content>
+        <h2>Collateral details</h2>
+        <p class="collateral-guidance">
+          Choose the configured type and unit, then enter its valuation. Existing records retain their saved values.
+        </p>
 
-        <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
-
-          <mat-form-field appearance="outline"  fxFlex="48%">
+        <div class="bc-config-fields">
+          <mat-form-field appearance="outline">
             <mat-label>Name</mat-label>
-            <input matInput required formControlName="name">
-            @if (collateralForm.controls.name.hasError('required')) {<mat-error>
-                Name is <strong>required</strong>
-              </mat-error>}
+            <input matInput required formControlName="name" />
+            @if (collateralForm.controls.name.invalid) {<mat-error>Enter a unique name, up to 20 characters.</mat-error
+            >}
           </mat-form-field>
-          <mat-form-field appearance="outline"  fxFlex="48%">
+          <mat-form-field appearance="outline">
             <mat-label>Type/Quality</mat-label>
-            <input matInput required formControlName="quality">
-            @if (collateralForm.controls.quality.hasError('required')) {<mat-error>
-                Quality is <strong>required</strong>
-              </mat-error>}
+            <mat-select required formControlName="quality">
+              @for (option of qualityOptions; track option) {
+              <mat-option [value]="option">{{ option }}</mat-option> }
+            </mat-select>
+            <mat-hint>Manage options in System → Codes → CollateralQuality.</mat-hint>
+            @if (collateralForm.controls.quality.invalid) {<mat-error>Select a configured option.</mat-error>}
           </mat-form-field>
-          <mat-form-field appearance="outline"  fxFlex="48%">
+          <mat-form-field appearance="outline">
             <mat-label>Unit Type</mat-label>
-            <input matInput required formControlName="unitType">
-            @if (collateralForm.controls.unitType.hasError('required')) {<mat-error>
-                Unit Type is <strong>required</strong>
-              </mat-error>}
+            <mat-select required formControlName="unitType">
+              @for (option of unitOptions; track option) {
+              <mat-option [value]="option">{{ option }}</mat-option> }
+            </mat-select>
+            <mat-hint>Manage options in System → Codes → CollateralUnit.</mat-hint>
+            @if (collateralForm.controls.unitType.invalid) {<mat-error>Select a configured option.</mat-error>}
           </mat-form-field>
-          <mat-form-field appearance="outline"  fxFlex="48%">
+          <mat-form-field appearance="outline">
             <mat-label>Base Price</mat-label>
-            <input mifosxAmount matInput required formControlName="basePrice">
-            @if (collateralForm.controls.basePrice.hasError('required')) {<mat-error>
-                Base Price is <strong>required</strong>
-              </mat-error>}
+            <input mifosxAmount matInput required formControlName="basePrice" />
+            @if (collateralForm.controls.basePrice.invalid) {<mat-error
+              >Enter a positive base price within the supported range, using at most two decimal places.</mat-error
+            >}
           </mat-form-field>
-          <mat-form-field appearance="outline"  fxFlex="48%">
+          <mat-form-field appearance="outline">
             <mat-label>Percentage to Base</mat-label>
-            <input matInput required formControlName="pctToBase">
-            @if (collateralForm.controls.pctToBase.hasError('required')) {<mat-error>
-                Percentage to Base is <strong>required</strong>
-              </mat-error>}
+            <input matInput required formControlName="pctToBase" />
+            @if (collateralForm.controls.pctToBase.invalid) {<mat-error
+              >Enter a percentage from 0 to 100, using at most two decimal places.</mat-error
+            >}
           </mat-form-field>
-          <mat-form-field appearance="outline"  fxFlex="48%">
+          <mat-form-field appearance="outline">
             <mat-label>Currency</mat-label>
             <mat-select required formControlName="currency">
               @for (currency of collateralTemplateData; track currency) {
-                <mat-option [value]="currency.code">
-                  {{ currency.name }}
-                </mat-option>
+              <mat-option [value]="currency.code">
+                {{ currency.name }}
+              </mat-option>
               }
             </mat-select>
             @if (collateralForm.controls.currency.hasError('required')) {<mat-error>
-                Currency is <strong>required</strong>
-              </mat-error>}
+              Currency is <strong>required</strong> </mat-error
+            >}
           </mat-form-field>
-
         </div>
-
       </mat-card-content>
 
-      <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon>  Cancel</button>
-        <button mat-raised-button color="primary" [disabled]="!collateralForm.valid" *mifosxHasPermission="'CREATE_CHARGE'"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit</button>
+      <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="end" fxLayoutGap="5px">
+        <button type="button" mat-raised-button [routerLink]="['../']">
+          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel
+        </button>
+        <button
+          mat-raised-button
+          color="primary"
+          [disabled]="!collateralForm.valid"
+          *mifosxHasPermission="'CREATE_COLLATERAL_PRODUCT'"
+        >
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Submit
+        </button>
       </mat-card-actions>
-
     </form>
-
   </mat-card>
-
 </div>

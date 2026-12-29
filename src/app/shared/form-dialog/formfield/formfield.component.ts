@@ -12,8 +12,14 @@ import { SelectBase } from './model/select-base';
   standalone: false,
 })
 export class FormfieldComponent implements OnInit {
+  private static nextId = 0;
   @Input() form: UntypedFormGroup;
   @Input() formfield: FormfieldBase;
+
+  fieldId = 'bancro-field-' + FormfieldComponent.nextId++;
+  get control() {
+    return this.form.controls[this.formfield.controlName];
+  }
 
   constructor() {}
 

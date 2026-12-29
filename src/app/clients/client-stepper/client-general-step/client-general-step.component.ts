@@ -1,3 +1,4 @@
+import { personalName, phoneNumber } from 'app/core/utils/business-form-validators';
 /** Angular Imports */
 import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators, UntypedFormControl } from '@angular/forms';
@@ -84,12 +85,20 @@ export class ClientGeneralStepComponent implements OnInit {
       accountNo: [''],
       externalId: [''],
       genderId: [''],
-      mobileNo: [''],
+      mobileNo: ['', phoneNumber],
       emailAddress: ['', Validators.email],
       dateOfBirth: [''],
       clientTypeId: [''],
       clientClassificationId: [''],
       submittedOnDate: [this.settingsService.businessDate, Validators.required],
+    });
+    this.createClientForm.addValidators((form) =>
+      form.get('legalFormId')?.value === 2 && form.get('active')?.value ? { corporatePartyRequired: true } : null,
+    );
+    this.createClientForm.addValidators((form) => {
+      const start = form.get('dateOfBirth')?.value;
+      const end = form.get('clientNonPersonDetails.incorpValidityTillDate')?.value;
+      return start && end && new Date(end).getTime() < new Date(start).getTime() ? { incorporationDates: true } : null;
     });
   }
 
@@ -117,15 +126,9 @@ export class ClientGeneralStepComponent implements OnInit {
       if (legalFormId === 1) {
         this.createClientForm.removeControl('fullname');
         this.createClientForm.removeControl('clientNonPersonDetails');
-        this.createClientForm.addControl(
-          'firstname',
-          new UntypedFormControl('', [Validators.required, Validators.pattern('(^[A-z]).*')]),
-        );
-        this.createClientForm.addControl('middlename', new UntypedFormControl('', Validators.pattern('(^[A-z]).*')));
-        this.createClientForm.addControl(
-          'lastname',
-          new UntypedFormControl('', [Validators.required, Validators.pattern('(^[A-z]).*')]),
-        );
+        this.createClientForm.addControl('firstname', new UntypedFormControl('', [Validators.required, personalName]));
+        this.createClientForm.addControl('middlename', new UntypedFormControl('', personalName));
+        this.createClientForm.addControl('lastname', new UntypedFormControl('', [Validators.required, personalName]));
       } else {
         this.createClientForm.removeControl('firstname');
         this.createClientForm.removeControl('middlename');

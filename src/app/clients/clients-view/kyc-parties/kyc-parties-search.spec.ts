@@ -157,4 +157,23 @@ describe('KYC party selection', () => {
     fixture.componentInstance.link();
     http.expectNone((request) => request.method === 'POST');
   }));
+  it('rejects company records for person-only roles without posting', () => {
+    const component = fixture.componentInstance;
+    component.selectedClient = { ...client, legalForm: 'Entity' };
+    component.personId = client.id;
+    for (const role of ['DIRECTOR', 'SIGNATORY', 'JOINT_HOLDER', 'GUARDIAN', 'MINOR']) {
+      component.role = role;
+      component.link();
+      http.expectNone((request) => request.method === 'POST');
+      expect(component.error).toBeTruthy();
+    }
+  });
+  it('shows pending status and explains activation requirements before linking', fakeAsync(() => {
+    search.and.returnValue(of({ clients: [{ ...client, status: 'Pending', legalForm: 'Person' }], hasMore: false }));
+    type('17');
+    tick(250);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role=option]').textContent).toContain('Pending');
+    expect(fixture.nativeElement.textContent).toContain('become Active before customer activation');
+  }));
 });

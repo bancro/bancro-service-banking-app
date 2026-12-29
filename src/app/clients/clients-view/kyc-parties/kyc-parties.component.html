@@ -37,7 +37,7 @@
           /></svg
       ></span>
       <div>
-        <h3 id="link-title">Link an account party</h3>
+        <h3 id="link-title">Link an account party</h3><p>Linking a party does not approve their KYC. Pending parties must complete KYC and become Active before customer activation.</p>
         <p>Add a promoter, signatory, or another party using their existing Bancro client ID.</p>
       </div>
     </div>
@@ -133,7 +133,10 @@
               <mifosx-bancro-icon icon="users"></mifosx-bancro-icon>
               <strong>{{ client.displayName }}</strong>
               <span>Client ID {{ client.id }} · Number {{ client.accountNumber || "—" }}</span>
-              <span>{{ client.officeName || "Branch unavailable" }}</span>
+              <span
+                >{{ client.officeName || "Branch unavailable" }}  -  {{ client.status || "Status unavailable" }}  -
+                {{ client.legalForm }}</span
+              >
             </button>
             }
           </div>
@@ -400,7 +403,10 @@
         <div class="kyc-loading" role="status"><mat-spinner [diameter]="20"></mat-spinner>Opening preview...</div>
         } @if (preview) {
         <figure class="kyc-preview">
-          <img [src]="preview" alt="Selected KYC document preview" />
+          @if (pdfPreview) {
+          <iframe [src]="pdfPreview" title="KYC PDF document preview" width="100%" height="480"></iframe>
+          <p>If your browser cannot display this PDF, use Download.</p>
+          } @else { <img [src]="preview" alt="Selected KYC document preview" /> }
           <figcaption>Document preview</figcaption>
         </figure>
         }

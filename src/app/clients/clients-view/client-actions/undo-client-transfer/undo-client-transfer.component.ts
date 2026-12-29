@@ -62,7 +62,14 @@ export class UndoClientTransferComponent implements OnInit {
    */
   createUndoClientTransferForm() {
     this.undoClientTransferForm = this.formBuilder.group({
-      transferDate: { value: new Date(this.transferDate), disabled: true },
+      transferDate: {
+        value: this.transferDate
+          ? Array.isArray(this.transferDate)
+            ? new Date(this.transferDate[0], this.transferDate[1] - 1, this.transferDate[2])
+            : new Date(this.transferDate)
+          : null,
+        disabled: true,
+      },
       note: [''],
     });
   }

@@ -37,6 +37,7 @@ export class DatatableSingleRowComponent implements OnInit, OnDestroy, OnChanges
       .subscribe((params) => (this.datatableName = params.datatableName || this.datatableName));
   }
   ngOnChanges(): void {
+    this.message = '';
     this.displayColumns = this.datatables.filterSystemColumns(this.dataObject?.columnHeaders || []);
   }
   ngOnDestroy(): void {
@@ -54,7 +55,7 @@ export class DatatableSingleRowComponent implements OnInit, OnDestroy, OnChanges
       .subscribe({
         next: (data) => {
           this.dataObject = data;
-          this.ngOnChanges();
+          this.displayColumns = this.datatables.filterSystemColumns(this.dataObject?.columnHeaders || []);
         },
         error: () => (this.error = 'The saved form could not be reloaded. Refresh this record to check its status.'),
       });
@@ -72,7 +73,7 @@ export class DatatableSingleRowComponent implements OnInit, OnDestroy, OnChanges
     if (editing) {
       fields.forEach(
         (field, i) =>
-          (field.value = this.datatables.valueForForm(columns[i], this.dataObject.data[0].row[columns[i].idx])),
+          this.datatables.setExistingValue(field, columns[i], this.dataObject.data[0].row[columns[i].idx]),
       );
     }
     const retryKey = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
@@ -125,7 +126,10 @@ export class DatatableSingleRowComponent implements OnInit, OnDestroy, OnChanges
             finalize(() => (this.isLoading = false)),
           )
           .subscribe({
-            next: () => this.refresh(),
+            next: () => {
+              this.message = '';
+              this.refresh();
+            },
             error: () => (this.error = 'The form could not be deleted. Your saved details have been kept.'),
           });
       });

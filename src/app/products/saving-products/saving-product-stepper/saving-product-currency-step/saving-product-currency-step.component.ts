@@ -1,3 +1,4 @@
+import { nonNegative, decimalPlaces } from 'app/core/utils/business-form-validators';
 import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { TooltipPosition } from '@angular/material/tooltip';
@@ -38,6 +39,9 @@ export class SavingProductCurrencyStepComponent implements OnInit {
       digitsAfterDecimal: ['', Validators.required],
       inMultiplesOf: ['', Validators.required],
     });
+    ['inMultiplesOf'].forEach((name) => this.savingProductCurrencyForm.get(name)?.addValidators(nonNegative));
+    this.savingProductCurrencyForm.get('digitsAfterDecimal')?.addValidators(decimalPlaces);
+    this.savingProductCurrencyForm.updateValueAndValidity();
   }
 
   get savingProductCurrency() {

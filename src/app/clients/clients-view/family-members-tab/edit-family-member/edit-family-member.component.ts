@@ -1,3 +1,4 @@
+import { ageMatchesBirthDate } from 'app/core/utils/business-form-validators';
 /** Angular Imports */
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
@@ -73,6 +74,7 @@ export class EditFamilyMemberComponent implements OnInit {
       maritalStatusId: [familyMember.maritalStatusId],
       dateOfBirth: [this.dateUtils.formatDate(familyMember.dateOfBirth, 'yyyy-MM-dd'), Validators.required],
     });
+    this.editFamilyMemberForm.addValidators(ageMatchesBirthDate(this.settingsService.businessDate));
   }
 
   /**

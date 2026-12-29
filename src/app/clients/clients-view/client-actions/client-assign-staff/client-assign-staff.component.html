@@ -1,38 +1,23 @@
 <div class="container">
-
   <mat-card appearance="outlined" class="shadow-none">
-
     <form [formGroup]="clientAssignStaffForm" (ngSubmit)="submit()">
-
       <mat-card-content>
-
         <div fxLayout="column">
-
-          <mat-form-field appearance="outline"  fxFlex="48%">
-            <mat-label>Staff</mat-label>
-            <mat-select formControlName="staffId">
-              @for (staff of staffData; track staff) {
-                <mat-option [value]="staff.id">
-                  {{ staff.displayName }}
-                </mat-option>
-              }
-            </mat-select>
-            @if (clientAssignStaffForm.controls.staffId.hasError('required')) {<mat-error>
-                Staff is <strong>required</strong>
-              </mat-error>}
-          </mat-form-field>
-
+          <mifosx-account-select label="Staff" formControlName="staffId" [required]="true">
+            @for (staff of staffData; track staff) {
+            <mifosx-account-option [value]="staff.id">{{ staff.displayName }}</mifosx-account-option> }
+          </mifosx-account-select>
         </div>
-
       </mat-card-content>
 
       <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-        <button mat-raised-button color="primary" [disabled]="!clientAssignStaffForm.valid"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Confirm</button>
+        <button type="button" mat-raised-button [routerLink]="['../../']">
+          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel
+        </button>
+        <button mat-raised-button color="primary" [disabled]="!clientAssignStaffForm.valid">
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Confirm
+        </button>
       </mat-card-actions>
-
     </form>
-
   </mat-card>
-
 </div>

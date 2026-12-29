@@ -1,3 +1,4 @@
+import { customFieldError } from 'app/core/utils/custom-field-validation';
 import { Injectable } from '@angular/core';
 import { UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
 
@@ -14,6 +15,14 @@ export class FormGroupService {
 
     formfields.forEach((formfield) => {
       const rules = [];
+      if (formfield.validation) {
+        const original = formfield.value;
+        rules.push((control: any) => {
+          if (formfield.preserveExistingValue && control.value === original) { return null; }
+          const error = customFieldError(formfield.validation, control.value);
+          return error ? { customField: error } : null;
+        });
+      }
       if (formfield.positive) {
         rules.push((control: any) =>
           control.value === '' ||

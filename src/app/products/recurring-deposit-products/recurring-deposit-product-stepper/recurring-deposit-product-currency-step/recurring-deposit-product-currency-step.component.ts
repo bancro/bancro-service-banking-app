@@ -1,3 +1,4 @@
+import { nonNegative, decimalPlaces } from 'app/core/utils/business-form-validators';
 import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 
@@ -41,6 +42,9 @@ export class RecurringDepositProductCurrencyStepComponent implements OnInit {
       digitsAfterDecimal: ['', Validators.required],
       inMultiplesOf: ['', Validators.required],
     });
+    ['inMultiplesOf'].forEach((name) => this.recurringDepositProductCurrencyForm.get(name)?.addValidators(nonNegative));
+    this.recurringDepositProductCurrencyForm.get('digitsAfterDecimal')?.addValidators(decimalPlaces);
+    this.recurringDepositProductCurrencyForm.updateValueAndValidity();
   }
 
   get recurringDepositProductCurrency() {

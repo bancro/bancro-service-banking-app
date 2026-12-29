@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { ActivatedRoute, Router } from '@angular/router';
+import { By } from '@angular/platform-browser';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
 import { SharedModule } from '../../../shared/shared.module';
 import { AuthenticationService } from '../../../core/authentication/authentication.service';
@@ -193,5 +194,23 @@ describe('Customer account actions and SVG icons', () => {
         '/savings-accounts/32/actions/' + action,
       );
     }
+  });
+  it('enables collateral navigation only when a record exists and links to its ID', () => {
+    const find = () =>
+      Array.from(fixture.nativeElement.querySelectorAll('button')).find((el: any) =>
+        el.textContent.includes('View Collaterals'),
+      ) as HTMLButtonElement;
+    expect(find().disabled).toBe(true);
+    fixture.componentInstance.collaterals = [
+      { collateralId: 91, name: 'Synthetic collateral', quantity: 1, total: 100 },
+    ];
+    fixture.detectChanges();
+    expect(find().disabled).toBe(false);
+    const link = fixture.debugElement
+      .queryAll(By.directive(RouterLink))
+      .find((node) => node.nativeElement === find())
+      .injector.get(RouterLink);
+    expect(TestBed.inject(Router).serializeUrl(link.urlTree)).toContain('/client-collateral/91');
+    expect(fixture.nativeElement.textContent).toContain('Synthetic collateral');
   });
 });

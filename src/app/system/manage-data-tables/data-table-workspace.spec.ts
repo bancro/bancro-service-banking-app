@@ -71,6 +71,35 @@ describe('Custom data table workspace', () => {
         : new CreateDataTableComponent(...args);
     c.ngOnInit();
   }
+  it('submits validation through the existing update command and retains it on failure', () => {
+    setup('view');
+    c.validationDraft = { columnName: 'First', type: 'NUBAN', required: true, code: '' };
+    c.saveValidation();
+    expect(service.updateDataTable).toHaveBeenCalledWith(
+      { fieldRules: [{ columnName: 'First', type: 'NUBAN', required: true, code: '' }] },
+      'Local Table',
+    );
+    result.error({ error: { errors: [{ defaultUserMessage: 'Field is too short.' }] } });
+    expect(c.pending).toBe(false);
+    expect(c.validationError).toBe('Field is too short.');
+    expect(c.validationDraft.type).toBe('NUBAN');
+  });
+  it('blocks validation editing without permission and preserves native field definitions', () => {
+    setup('view');
+    expect(c.canConfigureValidation(schema.columnHeaderData[1])).toBe(true);
+    expect(c.canConfigureValidation({ columnDisplayType: 'DATE' })).toBe(false);
+    grants = ['READ_DATATABLE'];
+    expect(c.canConfigureValidation(schema.columnHeaderData[1])).toBe(false);
+    c.saveValidation();
+    expect(service.updateDataTable).not.toHaveBeenCalled();
+  });
+  it('refuses a controlled text rule without a selected tenant code list', () => {
+    setup('view');
+    c.validationDraft = { columnName: 'First', type: 'CODE_TEXT', required: true, code: 'Missing' };
+    c.saveValidation();
+    expect(service.updateDataTable).not.toHaveBeenCalled();
+    expect(c.validationError).toBe('Select an existing code list.');
+  });
   function draft() {
     setup();
     c.draft = { datatableName: 'Local Table', apptableName: 'm_client', entitySubType: 'Person', multiRow: false };
