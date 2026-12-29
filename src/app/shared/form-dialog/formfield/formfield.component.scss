@@ -1,0 +1,59 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+label {
+  color: var(--bancro-ink, #202438);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+input:not([type="checkbox"]),
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 11px 13px;
+  border: 1px solid var(--bancro-line, #dedbe9);
+  border-radius: 9px;
+  background: white;
+  color: var(--bancro-ink, #202438);
+  font: inherit;
+  font-size: 14px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+input:focus,
+textarea:focus {
+  outline: 2px solid var(--bancro-brand, #7545ed);
+  outline-offset: 1px;
+}
+
+[type="checkbox"] {
+  align-self: flex-start;
+  width: 18px;
+  height: 18px;
+  accent-color: #7545ed;
+}
+
+small {
+  color: var(--bancro-muted, #73758a);
+  font-size: 12px;
+}
+
+.field-error {
+  color: #b83350;
+  font-size: 12px;
+  margin: 0;
+}

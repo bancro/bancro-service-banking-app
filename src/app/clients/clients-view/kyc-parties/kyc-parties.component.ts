@@ -1,3 +1,4 @@
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { formErrorMessage } from 'app/core/http/request-error-message';
 import { Component, OnInit, OnDestroy, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -24,6 +25,7 @@ export class KycPartiesComponent implements OnInit, OnDestroy {
   documents: any[] = [];
   photo = '';
   preview = '';
+  pdfPreview: SafeResourceUrl | null = null;
   error = '';
   busy = false;
   loading = false;
@@ -59,6 +61,7 @@ export class KycPartiesComponent implements OnInit, OnDestroy {
     private http: HttpClient,
     private clients: ClientsService,
     private dialog: MatDialog,
+    private sanitizer: DomSanitizer,
   ) {}
   ngOnDestroy() {
     this.destroy$.next();
@@ -72,6 +75,7 @@ export class KycPartiesComponent implements OnInit, OnDestroy {
       URL.revokeObjectURL(this.preview);
     }
     this.preview = '';
+    this.pdfPreview = null;
   }
   displayLabel(value: string): string {
     return (value || '').replace(/_/g, ' ').toLowerCase();
@@ -190,6 +194,13 @@ export class KycPartiesComponent implements OnInit, OnDestroy {
       Number(this.personId) === Number(this.owner) ||
       !this.role
     ) {
+      return;
+    }
+    if (
+      ['DIRECTOR', 'SIGNATORY', 'JOINT_HOLDER', 'MINOR', 'GUARDIAN'].includes(this.role) &&
+      this.selectedClient.legalForm === 'Entity'
+    ) {
+      this.error = 'Customers / Parties and KYC / Party role: choose an individual customer for this role.';
       return;
     }
     this.error = '';
@@ -340,11 +351,14 @@ export class KycPartiesComponent implements OnInit, OnDestroy {
       if (seq !== this.sequence) {
         return;
       }
-      if (!['image/jpeg', 'image/png', 'image/webp'].includes(blob.type)) {
+      if (!['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(blob.type)) {
         this.error = 'Use Download to open this file type.';
         return;
       }
       this.preview = URL.createObjectURL(blob);
+      if (blob.type === 'application/pdf') {
+        this.pdfPreview = this.sanitizer.bypassSecurityTrustResourceUrl(this.preview);
+      }
     } catch {
       if (seq === this.sequence) {
         this.error = 'Unable to open this submission.';

@@ -108,7 +108,7 @@ export class AddClientChargeComponent implements OnInit {
   createClientsChargeForm() {
     this.clientChargeForm = this.formBuilder.group({
       chargeId: ['', Validators.required],
-      amount: ['', Validators.required],
+      amount: ['', [Validators.required, Validators.min(0.01)]],
       chargeCalculationType: [{ value: '', disabled: true }],
       chargeTimeType: [{ value: '', disabled: true }],
     });
@@ -118,6 +118,10 @@ export class AddClientChargeComponent implements OnInit {
    * Submits Client charge.
    */
   submit() {
+    this.clientChargeForm.markAllAsTouched();
+    if (this.clientChargeForm.invalid) {
+      return;
+    }
     const clientCharge = this.clientChargeForm.value;
     clientCharge.locale = this.settingsService.language.code;
     if (!clientCharge.feeInterval) {

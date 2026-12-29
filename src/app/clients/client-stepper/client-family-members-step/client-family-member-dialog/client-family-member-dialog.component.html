@@ -1,112 +1,117 @@
 <h1 mat-dialog-title>{{ data.context }} Family Member</h1>
 
 <form [formGroup]="familyMemberForm">
+  @if (familyMemberForm.hasError('ageBirthDate')) {
+  <p class="bc-alert" role="alert">Family member / Age: age must match the date of birth as of the business date.</p>
+  }
 
   <div fxLayout="row wrap" fxLayout.lt-md="column" fxLayoutAlign="start center" fxLayoutGap="2%">
-
-    <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>First Name</mat-label>
       <input formControlName="firstName" required matInput />
       @if (familyMemberForm.controls.firstName.hasError('required')) {<mat-error>
-          First Name is <strong>required</strong>
-        </mat-error>}
+        First Name is <strong>required</strong> </mat-error
+      >}
     </mat-form-field>
 
-    <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>Middle Name</mat-label>
       <input formControlName="middleName" matInput />
     </mat-form-field>
 
-    <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>Last Name</mat-label>
       <input formControlName="lastName" required matInput />
       @if (familyMemberForm.controls.lastName.hasError('required')) {<mat-error>
-          Last Name is <strong>required</strong>
-        </mat-error>}
+        Last Name is <strong>required</strong> </mat-error
+      >}
     </mat-form-field>
 
-    <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>Qualification</mat-label>
       <input formControlName="qualification" matInput />
     </mat-form-field>
 
-    <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>Age</mat-label>
-      <input type="number" formControlName="age" matInput [min]="0"/>
+      <input type="number" formControlName="age" matInput [min]="0" />
       @if (familyMemberForm.controls.age.hasError('required')) {<mat-error>
-          Age is <strong>required and cannot be negative</strong>
-        </mat-error>}
+        Age is <strong>required and cannot be negative</strong> </mat-error
+      >}
     </mat-form-field>
 
     <mat-checkbox formControlName="isDependent" labelPosition="before" fxFlex="48%">Is Dependent?</mat-checkbox>
 
-    <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>Relationship</mat-label>
       <mat-select formControlName="relationshipId" required>
         @for (relation of data.options.relationshipIdOptions; track relation) {
-          <mat-option [value]="relation.id">
-            {{ relation.name  }}
-          </mat-option>
+        <mat-option [value]="relation.id">
+          {{ relation.name }}
+        </mat-option>
         }
       </mat-select>
       @if (familyMemberForm.controls.relationshipId.hasError('required')) {<mat-error>
-          Relationship is <strong>required</strong>
-        </mat-error>}
+        Relationship is <strong>required</strong> </mat-error
+      >}
     </mat-form-field>
 
-    <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>Gender</mat-label>
       <mat-select formControlName="genderId" required>
         @for (gender of data.options.genderIdOptions; track gender) {
-          <mat-option [value]="gender.id">
-            {{ gender.name }}
-          </mat-option>
+        <mat-option [value]="gender.id">
+          {{ gender.name }}
+        </mat-option>
         }
       </mat-select>
       @if (familyMemberForm.controls.genderId.hasError('required')) {<mat-error>
-          Gender is <strong>required</strong>
-        </mat-error>}
+        Gender is <strong>required</strong> </mat-error
+      >}
     </mat-form-field>
 
-    <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>Profession</mat-label>
       <mat-select formControlName="professionId">
         @for (profession of data.options.professionIdOptions; track profession) {
-          <mat-option [value]="profession.id">
-            {{ profession.name }}
-          </mat-option>
+        <mat-option [value]="profession.id">
+          {{ profession.name }}
+        </mat-option>
         }
       </mat-select>
     </mat-form-field>
 
-    <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>Marital Status</mat-label>
       <mat-select formControlName="maritalStatusId">
         @for (maritalStatus of data.options.maritalStatusIdOptions; track maritalStatus) {
-          <mat-option
-            [value]="maritalStatus.id">
-            {{ maritalStatus.name }}
-          </mat-option>
+        <mat-option [value]="maritalStatus.id">
+          {{ maritalStatus.name }}
+        </mat-option>
         }
       </mat-select>
     </mat-form-field>
 
-
-    <mat-form-field appearance="outline"  fxFlex="98%" (click)="dueDatePicker.open()">
+    <mat-form-field appearance="outline" fxFlex="98%" (click)="dueDatePicker.open()">
       <mat-label>Date Of Birth</mat-label>
-      <input formControlName="dateOfBirth" matInput [max]="maxDate" [matDatepicker]="dueDatePicker" required>
+      <input formControlName="dateOfBirth" matInput [max]="maxDate" [matDatepicker]="dueDatePicker" required />
       <mat-datepicker-toggle matSuffix [for]="dueDatePicker"></mat-datepicker-toggle>
       <mat-datepicker #dueDatePicker></mat-datepicker>
       @if (familyMemberForm.controls.dateOfBirth.hasError('required')) {<mat-error>
-          Date of birth is <strong>required</strong>
-        </mat-error>}
+        Date of birth is <strong>required</strong> </mat-error
+      >}
     </mat-form-field>
-
   </div>
 
   <mat-dialog-actions align="center">
     <button mat-raised-button mat-dialog-close><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-    <button mat-raised-button color="primary" [disabled]="!familyMemberForm.valid" [mat-dialog-close]="{ member: familyMember }"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Confirm</button>
+    <button
+      mat-raised-button
+      color="primary"
+      [disabled]="!familyMemberForm.valid"
+      [mat-dialog-close]="{ member: familyMember }"
+    >
+      <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Confirm
+    </button>
   </mat-dialog-actions>
-
 </form>

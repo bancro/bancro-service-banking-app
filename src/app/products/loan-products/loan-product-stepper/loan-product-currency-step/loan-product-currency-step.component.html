@@ -1,39 +1,55 @@
 <form [formGroup]="loanProductCurrencyForm">
+  @if (loanProductCurrencyForm.invalid && loanProductCurrencyForm.dirty) {
+  <p class="bc-alert" role="alert">
+    Check the numeric fields: values must not be negative, decimal places must be a whole number from 0 to 6, and the
+    default amount must fall between the minimum and maximum.
+  </p>
+  }
 
   <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
-
-    <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>Currency</mat-label>
-      <mat-select formControlName="currencyCode" matTooltip="The currency in which the loan will be disbursed." required>
+      <mat-select
+        formControlName="currencyCode"
+        matTooltip="The currency in which the loan will be disbursed."
+        required
+      >
         @for (currency of currencyData; track currency) {
-          <mat-option [value]="currency.code">
-            {{ currency.name }}
-          </mat-option>
+        <mat-option [value]="currency.code">
+          {{ currency.name }}
+        </mat-option>
         }
       </mat-select>
-      <mat-error>
-        Currency is <strong>required</strong>
-      </mat-error>
+      <mat-error> Currency is <strong>required</strong> </mat-error>
     </mat-form-field>
 
-    <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>Decimal Places</mat-label>
-      <input type="number" matTooltip="The number of decimal places to be used to track and report on loans." matInput formControlName="digitsAfterDecimal" required>
-      <mat-error>
-        Decimal Places is <strong>required</strong>
-      </mat-error>
+      <input
+        type="number"
+        matTooltip="The number of decimal places to be used to track and report on loans."
+        matInput
+        formControlName="digitsAfterDecimal"
+        required
+      />
+      <mat-error> Decimal Places is <strong>required</strong> </mat-error>
     </mat-form-field>
 
-    <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>Currency in multiples of</mat-label>
-      <input mifosxAmount type="number" matInput matTooltip="You can enter multiples of currency value. For example, if you put multiples of 100, the currency value will be rounded off to 200, 300, 400, etc." formControlName="inMultiplesOf">
+      <input
+        mifosxAmount
+        type="number"
+        matInput
+        matTooltip="You can enter multiples of currency value. For example, if you put multiples of 100, the currency value will be rounded off to 200, 300, 400, etc."
+        formControlName="inMultiplesOf"
+      />
     </mat-form-field>
 
-    <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>Installment in multiples of</mat-label>
-      <input mifosxAmount type="number" matInput formControlName="installmentAmountInMultiplesOf">
+      <input mifosxAmount type="number" matInput formControlName="installmentAmountInMultiplesOf" />
     </mat-form-field>
-
   </div>
 
   <div fxLayout="row" class="margin-t" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="2%">
@@ -46,5 +62,4 @@
       <mifosx-bancro-icon icon="arrow-right" class="m-l-10"></mifosx-bancro-icon>
     </button>
   </div>
-
 </form>

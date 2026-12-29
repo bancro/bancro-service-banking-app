@@ -1,3 +1,5 @@
+import { MatDialog } from '@angular/material/dialog';
+import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
 /** Angular Imports */
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -14,6 +16,8 @@ import { ClientsService } from 'app/clients/clients.service';
   standalone: false,
 })
 export class ViewChargeComponent implements OnInit {
+  waiverOpen = false;
+  waiverNotice = '';
   /** Charge Data. */
   chargeData: any;
   /** Mat Table Column defs. */
@@ -28,6 +32,7 @@ export class ViewChargeComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private clientService: ClientsService,
+    private dialog: MatDialog,
   ) {
     this.route.data.subscribe((data: { clientChargeData: any }) => {
       this.chargeData = data.clientChargeData;
@@ -40,10 +45,36 @@ export class ViewChargeComponent implements OnInit {
    * Waive Charge.
    */
   waiveCharge() {
-    const waiveChargeObj = { clientId: this.chargeData.clientId, resourceType: this.chargeData.id };
-    this.clientService.waiveClientCharge(waiveChargeObj).subscribe(() => {
-      this.getChargeData();
-    });
+    if (this.waiverOpen) {
+      return;
+    }
+    this.waiverOpen = true;
+    this.dialog
+      .open(FormDialogComponent, {
+        data: {
+          title: 'Waive customer charge',
+          description: `Customer ${this.chargeData.clientId}  -  ${
+            this.chargeData.name || 'Charge ' + this.chargeData.id
+          }  -  Outstanding ${
+            this.chargeData.amountOutstanding ?? this.chargeData.amount
+          }. This waives the outstanding charge.`,
+          formfields: [],
+          layout: { addButtonText: 'Confirm waiver' },
+          onSubmit: () =>
+            this.clientService.waiveClientCharge({
+              clientId: this.chargeData.clientId,
+              resourceType: this.chargeData.id,
+            }),
+        },
+      })
+      .afterClosed()
+      .subscribe((result: any) => {
+        this.waiverOpen = false;
+        if (result?.data) {
+          this.waiverNotice = 'Charge waiver submitted successfully. Review the refreshed charge status.';
+          this.getChargeData();
+        }
+      });
   }
 
   /**

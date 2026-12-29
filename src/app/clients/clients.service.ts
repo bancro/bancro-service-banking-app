@@ -12,6 +12,8 @@ export interface AccountPartyClient {
   displayName: string;
   accountNumber: string;
   officeName: string;
+  status?: string;
+  legalForm?: string;
 }
 
 /**
@@ -101,6 +103,8 @@ export class ClientsService {
               displayName: client.displayName,
               accountNumber: client.accountNumber || client.accountNo || '',
               officeName: client.officeName || '',
+              status: client.status?.value || '',
+              legalForm: client.legalForm?.value || '',
             });
           }
         }

@@ -2,7 +2,7 @@
 import { Injectable } from '@angular/core';
 
 /** rxjs Imports */
-import { Observable } from 'rxjs';
+import { Observable, forkJoin } from 'rxjs';
 
 /** Custom services */
 import { ProductsService } from '../products.service';
@@ -22,6 +22,9 @@ export class CollateralTemplateResolver {
    * @returns {Observable<any>}
    */
   resolve(): Observable<any> {
-    return this.productsService.getCollateralTemplate();
+    return forkJoin({
+      currencies: this.productsService.getCollateralTemplate(),
+      options: this.productsService.getCollateralOptions(),
+    });
   }
 }

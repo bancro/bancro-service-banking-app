@@ -1,0 +1,21 @@
+@import "../../../../assets/styles/bancro-configuration";
+
+:host {
+  display: block;
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: var(--bancro-ink);
+}
+
+.collateral-guidance {
+  margin: 0 0 24px;
+  color: var(--bancro-muted);
+  font-size: 13px;
+}
+
+.bc-config-fields {
+  row-gap: 24px;
+}

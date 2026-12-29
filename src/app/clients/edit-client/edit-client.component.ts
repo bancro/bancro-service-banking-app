@@ -1,3 +1,4 @@
+import { personalName, phoneNumber } from 'app/core/utils/business-form-validators';
 import { formErrorMessage } from 'app/core/http/request-error-message';
 /** Angular Imports */
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
@@ -144,7 +145,7 @@ export class EditClientComponent implements OnInit {
       accountNo: [{ value: '', disabled: true }],
       externalId: [''],
       genderId: [''],
-      mobileNo: [''],
+      mobileNo: ['', phoneNumber],
       emailAddress: ['', Validators.email],
       dateOfBirth: [''],
       clientTypeId: [''],
@@ -178,12 +179,15 @@ export class EditClientComponent implements OnInit {
         this.editClientForm.removeControl('clientNonPersonDetails');
         this.editClientForm.addControl(
           'firstname',
-          new UntypedFormControl(this.clientDataAndTemplate.firstname, Validators.required),
+          new UntypedFormControl(this.clientDataAndTemplate.firstname, [Validators.required, personalName]),
         );
-        this.editClientForm.addControl('middlename', new UntypedFormControl(this.clientDataAndTemplate.middlename));
+        this.editClientForm.addControl(
+          'middlename',
+          new UntypedFormControl(this.clientDataAndTemplate.middlename, personalName),
+        );
         this.editClientForm.addControl(
           'lastname',
-          new UntypedFormControl(this.clientDataAndTemplate.lastname, Validators.required),
+          new UntypedFormControl(this.clientDataAndTemplate.lastname, [Validators.required, personalName]),
         );
       } else {
         this.editClientForm.removeControl('firstname');

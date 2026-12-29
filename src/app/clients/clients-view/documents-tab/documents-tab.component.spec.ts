@@ -56,6 +56,21 @@ describe('Typed customer evidence', () => {
     TestBed.inject(MatDialog).closeAll();
     http?.verify();
   });
+  it('opens the selected PDF from its row and preserves evidence links', async () => {
+    const c = await render();
+    const dialog = spyOn(TestBed.inject(MatDialog), 'open').and.callThrough();
+    const preview = Array.from(fixture.nativeElement.querySelectorAll('button')).find((button: any) =>
+      button.textContent.includes('Preview'),
+    ) as HTMLButtonElement;
+    expect(preview.closest('tr')).toBeTruthy();
+    preview.click();
+    http
+      .expectOne('/clients/42/documents/7/attachment')
+      .flush(new Blob(['synthetic pdf'], { type: 'application/pdf' }));
+    expect(dialog).toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('a[href$="identities"]')).toBeTruthy();
+    expect(c.error).toBe('');
+  });
   it('clears documents and editor when navigating to another customer without a reload', async () => {
     const c = await render();
     c.open(document);

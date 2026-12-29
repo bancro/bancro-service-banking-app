@@ -54,6 +54,7 @@ export class NotesTabComponent implements OnInit {
    * @param {number} index Index
    */
   editNote = (noteId: string, noteContent: any, index: number) => {
+    noteContent = { ...noteContent, note: String(noteContent.note ?? '').trim() };
     this.clientsService.editClientNote(this.entityId, noteId, noteContent).subscribe(() => {
       this.entityNotes[index].note = noteContent.note;
     });
@@ -74,13 +75,14 @@ export class NotesTabComponent implements OnInit {
    * Creates a client note.
    */
   addNote = (noteContent: any) => {
+    noteContent = { ...noteContent, note: String(noteContent.note ?? '').trim() };
     return this.clientsService.createClientNote(this.entityId, noteContent).pipe(
       tap((response: any) => {
         this.entityNotes.push({
           id: response.resourceId,
           createdByUsername: this.username,
           createdOn: new Date(),
-          note: noteContent.note,
+          note: noteContent.note.trim(),
         });
       }),
     );

@@ -1,3 +1,4 @@
+import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
 /** Angular Imports */
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -20,6 +21,8 @@ import { ClientsService } from 'app/clients/clients.service';
   standalone: false,
 })
 export class GeneralTabComponent implements OnInit, OnDestroy {
+  waiverOpen = false;
+  waiverNotice = '';
   /** Open Loan Accounts Columns */
   openLoansColumns: string[] = [
     'Account No',
@@ -209,10 +212,31 @@ export class GeneralTabComponent implements OnInit, OnDestroy {
    * @param clientId Selected Client Id.
    */
   waiveCharge(chargeId: string, clientId: string) {
-    const charge = { clientId: clientId.toString(), resourceType: chargeId };
-    this.clientService.waiveClientCharge(charge).subscribe(() => {
-      this.getChargeData(clientId);
-    });
+    if (this.waiverOpen) {
+      return;
+    }
+    const charge = (this.upcomingCharges || []).find((item: any) => String(item.id) === String(chargeId));
+    this.waiverOpen = true;
+    this.dialog
+      .open(FormDialogComponent, {
+        data: {
+          title: 'Waive customer charge',
+          description: `Customer ${clientId}  -  ${charge?.name || 'Charge ' + chargeId}  -  Outstanding ${
+            charge?.amountOutstanding ?? charge?.amount ?? 'see charge details'
+          }. This waives the outstanding charge.`,
+          formfields: [],
+          layout: { addButtonText: 'Confirm waiver' },
+          onSubmit: () => this.clientService.waiveClientCharge({ clientId: String(clientId), resourceType: chargeId }),
+        },
+      })
+      .afterClosed()
+      .subscribe((result: any) => {
+        this.waiverOpen = false;
+        if (result?.data) {
+          this.waiverNotice = 'Charge waiver submitted successfully. Review the refreshed charge status.';
+          this.getChargeData(clientId);
+        }
+      });
   }
 
   /**

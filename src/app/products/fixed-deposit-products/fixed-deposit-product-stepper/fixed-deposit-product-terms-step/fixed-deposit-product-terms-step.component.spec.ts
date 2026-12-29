@@ -26,6 +26,15 @@ describe('FixedDepositProductTermsStepComponent', () => {
     fixture.detectChanges();
   });
 
+  it('rejects reversed amount bounds and an amount outside the configured range', () => {
+    const form = component.fixedDepositProductTermsForm;
+    form.patchValue({ minDepositAmount: 1000, depositAmount: 500, maxDepositAmount: 100 });
+    expect(form.hasError('amountRange')).toBe(true);
+    form.patchValue({ minDepositAmount: 100, depositAmount: 500, maxDepositAmount: 1000 });
+    expect(form.hasError('amountRange')).toBe(false);
+    form.get('depositAmount').setValue(-1);
+    expect(form.get('depositAmount').invalid).toBe(true);
+  });
   it('renders the real form with template interest settings', () => {
     expect(fixture.nativeElement.querySelectorAll('mat-form-field').length).toBeGreaterThanOrEqual(5);
     expect(component.fixedDepositProductTermsForm.get('interestCompoundingPeriodType').value).toBe(1);

@@ -174,6 +174,13 @@ export class WebAppComponent implements OnInit {
   // Monitor all keyboard events and excute keyboard shortcuts
   @HostListener('window:keydown', ['$event'])
   onKeydownHandler(event: KeyboardEvent) {
+    const target = event.target as HTMLElement;
+    if (
+      event.defaultPrevented ||
+      target?.closest?.('input, textarea, select, [contenteditable="true"], [role="textbox"], [role="combobox"]')
+    ) {
+      return;
+    }
     const routeD = this.buttonConfig.buttonCombinations.find(
       (x) =>
         x.ctrlKey === event.ctrlKey &&

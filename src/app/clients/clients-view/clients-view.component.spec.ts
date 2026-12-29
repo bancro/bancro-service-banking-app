@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EMPTY, of } from 'rxjs';
+import { MatDialog } from '@angular/material/dialog';
 import { SharedModule } from '../../shared/shared.module';
 import { AuthenticationService } from '../../core/authentication/authentication.service';
 import { SettingsService } from '../../settings/settings.service';
@@ -59,6 +60,31 @@ describe('Client profile bar and grouped menus', () => {
     fixture.detectChanges();
     return button;
   };
+  it('shows personal details read-only and enlarges an available photo', () => {
+    Object.assign(fixture.componentInstance.clientViewData, {
+      mobileNo: '08012345678',
+      emailAddress: 'synthetic@example.invalid',
+    });
+    fixture.detectChanges();
+    const card = fixture.nativeElement.querySelector('.personal-details-card');
+    expect(card.textContent).toContain('synthetic@example.invalid');
+    expect(card.querySelector('input')).toBeNull();
+    const dialog = spyOn(TestBed.inject(MatDialog), 'open');
+    fixture.componentInstance.clientImage = 'data:image/png;base64,c3ludGhldGlj';
+    fixture.componentInstance.previewPhoto();
+    expect(dialog).toHaveBeenCalled();
+  });
+  it('hides active-only commands for pending clients and permits undo while on hold', () => {
+    fixture.componentInstance.clientViewData.status = { value: 'Pending' };
+    open('actions');
+    let menu = fixture.nativeElement.querySelector('#client-menu-actions');
+    expect(menu.textContent).not.toContain('Add Charge');
+    expect(menu.textContent).not.toContain('Create Collateral');
+    fixture.componentInstance.clientViewData.status = { value: 'Transfer on hold' };
+    fixture.detectChanges();
+    menu = fixture.nativeElement.querySelector('#client-menu-actions');
+    expect(menu.textContent).toContain('Undo Transfer');
+  });
   it('shows customer identity in a top bar with three native section groups', () => {
     expect(fixture.nativeElement.querySelector('.client-profile-bar h1').textContent).toContain('Ada Okafor');
     expect(fixture.nativeElement.querySelector('.profile-facts').textContent).toContain('Lagos branch');

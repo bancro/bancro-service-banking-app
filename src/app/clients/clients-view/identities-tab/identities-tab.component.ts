@@ -1,3 +1,4 @@
+import { DocumentPreviewComponent } from 'app/shared/document-preview.component';
 import { formErrorMessage } from 'app/core/http/request-error-message';
 import { Component, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
@@ -109,6 +110,14 @@ export class IdentitiesTabComponent {
       this.editorError = 'Choose an available identifier type and enter an identifier number.';
       return;
     }
+    const typeName = this.types.find((type) => String(type.id) === String(value.documentTypeId))?.name || '';
+    if (
+      /\b(NIN|BVN)\b|national identification number|bank verification number/i.test(typeName) &&
+      !/^\d{11}$/.test(value.documentKey.trim())
+    ) {
+      this.editorError = 'Customer identifiers / Identifier number: NIN and BVN must contain exactly 11 digits.';
+      return;
+    }
     const body = { ...value, documentTypeId: Number(value.documentTypeId), documentKey: value.documentKey.trim() };
     this.startSave();
     const request = this.editing
@@ -180,6 +189,18 @@ export class IdentitiesTabComponent {
           });
         }
       });
+  }
+  previewDocument(document: any): void {
+    this.clients.downloadClientIdentificationDocument(document.parentEntityId, document.id).subscribe({
+      next: (blob) =>
+        this.dialog.open(DocumentPreviewComponent, {
+          width: '900px',
+          maxWidth: '94vw',
+          data: { title: document.name, blob },
+        }),
+      error: () =>
+        (this.error = 'Customers / Document preview: unable to load this file. Your saved record is unchanged.'),
+    });
   }
   download(document: any) {
     this.clients.downloadClientIdentificationDocument(document.parentEntityId, document.id).subscribe({

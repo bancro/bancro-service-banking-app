@@ -130,7 +130,7 @@ export class DatatableMultiRowComponent implements OnInit, OnDestroy, OnChanges 
       payload: any = {};
     const fields = this.datatables.getFormfields(columns, [], payload);
     if (row) {
-      fields.forEach((field, i) => (field.value = this.datatables.valueForForm(columns[i], row.row[columns[i].idx])));
+      fields.forEach((field, i) => this.datatables.setExistingValue(field, columns[i], row.row[columns[i].idx]));
     }
     const key = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
     this.dialog

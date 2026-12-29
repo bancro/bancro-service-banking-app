@@ -1,3 +1,4 @@
+import { customFieldError } from './custom-field-validation';
 import { Injectable } from '@angular/core';
 import { SettingsService } from 'app/settings/settings.service';
 import { DatepickerBase } from 'app/shared/form-dialog/formfield/model/datepicker-base';
@@ -36,7 +37,41 @@ export class Datatables {
         value: '',
         required: !column.isColumnNullable,
         maxLength: column.columnLength || undefined,
+        validation: column.validation,
       };
+      if (column.validation?.type === 'CODE_TEXT') {
+        return new SelectBase({
+          ...common,
+          options: {
+            label: 'value',
+            value: 'value',
+            data: (column.validation.options || []).map((value: string) => ({ value })),
+          },
+          hint: 'Select an active configured option.',
+        });
+      }
+      if (column.validation) {
+        const type = column.validation.type;
+        return new InputBase({
+          ...common,
+          type: type === 'ISO_DATE' ? 'date' : 'text',
+          inputMode: ['BVN', 'NUBAN'].includes(type)
+            ? 'numeric'
+            : type === 'PHONE'
+            ? 'tel'
+            : type === 'EMAIL'
+            ? 'email'
+            : undefined,
+          hint:
+            type === 'NUBAN'
+              ? '10-digit account number; leading zeroes are retained.'
+              : type === 'BVN'
+              ? '11-digit BVN; leading zeroes are retained.'
+              : type === 'ISO_DATE'
+              ? 'Choose a valid date.'
+              : undefined,
+        });
+      }
       switch (column.columnDisplayType) {
         case 'INTEGER':
           return new InputBase({
@@ -95,6 +130,21 @@ export class Datatables {
           return new InputBase({ ...common, type: 'text' });
       }
     });
+  }
+  public setExistingValue(field: any, column: any, value: any): void {
+    field.value = this.valueForForm(column, value);
+    field.preserveExistingValue = true;
+    if (field.validation && customFieldError(field.validation, field.value)) {
+      field.hint = 'Existing value retained. If you change it, use the configured format or an active option.';
+      if (field.validation.type === 'ISO_DATE') { field.type = 'text'; }
+      if (
+        field.validation.type === 'CODE_TEXT' &&
+        field.value &&
+        !field.options.data.some((v: any) => v.value === field.value)
+      ) {
+        field.options.data.push({ value: field.value });
+      }
+    }
   }
   public serializeFormValues(columns: any[], values: any, base: any): any {
     const output = { ...base, locale: 'en' };

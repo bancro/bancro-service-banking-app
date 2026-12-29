@@ -23,7 +23,7 @@ export class DividendsResolver {
    * @returns {Observable<any>}
    */
   resolve(route: ActivatedRouteSnapshot): Observable<any> {
-    const id = route.paramMap.get('id');
+    const id = route.paramMap.get('productId') || route.parent?.paramMap.get('productId');
     return this.productsService.getDividends(id);
   }
 }

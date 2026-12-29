@@ -1,3 +1,4 @@
+import { nonNegative } from 'app/core/utils/business-form-validators';
 import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, UntypedFormControl, Validators } from '@angular/forms';
 import { TooltipPosition } from '@angular/material/tooltip';
@@ -62,6 +63,10 @@ export class SavingProductSettingsStepComponent implements OnInit {
       withHoldTax: [false],
       isDormancyTrackingActive: [false],
     });
+    ['minRequiredOpeningBalance'].forEach(
+      (name) => this.savingProductSettingsForm.get(name)?.addValidators(nonNegative),
+    );
+    this.savingProductSettingsForm.updateValueAndValidity();
   }
 
   setConditionalControls() {

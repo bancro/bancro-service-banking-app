@@ -1,3 +1,4 @@
+import { nonNegative, orderedAmounts } from 'app/core/utils/business-form-validators';
 import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormArray, UntypedFormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
@@ -140,6 +141,11 @@ export class LoanProductTermsStepComponent implements OnInit {
       minimumDaysBetweenDisbursalAndFirstRepayment: [''],
       repaymentStartDateType: [1],
     });
+    ['minPrincipal', 'principal', 'maxPrincipal'].forEach(
+      (name) => this.loanProductTermsForm.get(name)?.addValidators(nonNegative),
+    );
+    this.loanProductTermsForm.addValidators(orderedAmounts('minPrincipal', 'principal', 'maxPrincipal'));
+    this.loanProductTermsForm.updateValueAndValidity();
   }
 
   setConditionalControls() {

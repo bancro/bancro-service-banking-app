@@ -1,3 +1,4 @@
+import { nonNegative, orderedAmounts } from 'app/core/utils/business-form-validators';
 import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { TooltipPosition } from '@angular/material/tooltip';
@@ -56,6 +57,13 @@ export class FixedDepositProductTermsStepComponent implements OnInit {
       interestCalculationType: ['', Validators.required],
       interestCalculationDaysInYearType: ['', Validators.required],
     });
+    ['minDepositAmount', 'depositAmount', 'maxDepositAmount'].forEach(
+      (name) => this.fixedDepositProductTermsForm.get(name)?.addValidators(nonNegative),
+    );
+    this.fixedDepositProductTermsForm.addValidators(
+      orderedAmounts('minDepositAmount', 'depositAmount', 'maxDepositAmount'),
+    );
+    this.fixedDepositProductTermsForm.updateValueAndValidity();
   }
 
   get fixedDepositProductTerms() {

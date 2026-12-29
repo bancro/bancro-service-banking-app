@@ -13,8 +13,8 @@ import {
 } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { MatStepper } from '@angular/material/stepper';
-import { forkJoin, Subject } from 'rxjs';
-import { finalize, switchMap, takeUntil } from 'rxjs/operators';
+import { forkJoin, of, Subject } from 'rxjs';
+import { catchError, map, finalize, switchMap, takeUntil } from 'rxjs/operators';
 import { draftState, OnboardingDraftsService } from './onboarding-drafts.service';
 
 /** Custom Services */
@@ -52,6 +52,7 @@ export class CreateClientComponent implements OnInit, OnDestroy {
   draftNotice = '';
   draftError = '';
   draftChoice: any;
+  discardChoice: any;
   familyDraft: any[] = [];
   submitting = false;
   submissionLocked = false;
@@ -111,6 +112,19 @@ export class CreateClientComponent implements OnInit, OnDestroy {
     this.drafts
       .list(offset)
       .pipe(
+        switchMap((result) =>
+          (result.items?.length
+            ? forkJoin(
+                result.items.map((draft: any) =>
+                  this.drafts.submissionStatus(draft.id).pipe(
+                    map((submission: any) => ({ ...draft, status: submission.status })),
+                    catchError(() => of({ ...draft, status: 'unavailable' })),
+                  ),
+                ),
+              )
+            : of([])
+          ).pipe(map((items) => ({ ...result, items }))),
+        ),
         takeUntil(this.destroyed),
         finalize(() => (this.draftListBusy = false)),
       )
@@ -257,6 +271,35 @@ export class CreateClientComponent implements OnInit, OnDestroy {
         error: () =>
           (this.draftError =
             'Customers / Resume draft: this draft is unavailable or outside your current access. Your entries are retained.'),
+      });
+  }
+
+  discardDraft(): void {
+    if (!this.discardChoice || this.draftBusy || this.submitting) {
+      return;
+    }
+    const draft = this.discardChoice;
+    this.draftBusy = true;
+    this.drafts
+      .discard(draft.id, draft.revision)
+      .pipe(
+        finalize(() => (this.draftBusy = false)),
+        takeUntil(this.destroyed),
+      )
+      .subscribe({
+        next: () => {
+          this.discardChoice = null;
+          this.draftBusy = false;
+          if (this.draftId === draft.id) {
+            this.draftId = undefined;
+            this.draftRevision = 0;
+          }
+          this.draftNotice = 'Saved draft discarded. No customer record was deleted.';
+          this.refreshDrafts();
+        },
+        error: () =>
+          (this.draftError =
+            'Customers / Discard draft: unable to discard this revision. Refresh the saved drafts and try again. Submitted requests are retained.'),
       });
   }
 

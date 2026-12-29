@@ -1,3 +1,4 @@
+import { NotificationNavigationService } from '../notification-navigation.service';
 /** Angular Imports */
 import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
@@ -49,7 +50,10 @@ export class NotificationsPageComponent implements OnInit {
    * Retrieves the notifications data from `resolve`.
    * @param {ActivatedRoute} route Activated Route.
    */
-  constructor(private route: ActivatedRoute) {
+  constructor(
+    private route: ActivatedRoute,
+    public navigation: NotificationNavigationService,
+  ) {
     this.route.data.subscribe((data: { notifications: any }) => {
       this.notificationsData = data.notifications.pageItems;
     });
@@ -58,6 +62,15 @@ export class NotificationsPageComponent implements OnInit {
   /**
    * Sets the notifications table.
    */
+  navigationError = '';
+  openAccount(notification: any): void {
+    this.navigationError = '';
+    this.navigation.open(
+      notification,
+      () =>
+        (this.navigationError = 'Notifications / Open account: this account is unavailable or outside your access.'),
+    );
+  }
   ngOnInit() {
     this.setNotifications();
   }
