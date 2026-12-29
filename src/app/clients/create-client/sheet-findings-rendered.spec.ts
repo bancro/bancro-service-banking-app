@@ -178,6 +178,10 @@ describe('Sheet findings: rendered corporate onboarding', () => {
     name.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     expect(form.get('fullname').value).toBe('Edited synthetic company');
+    expect(form.errors).toEqual({ corporatePartyRequired: true });
+    expect(form.valid).toBe(false);
+    form.get('active').setValue(false);
+    fixture.detectChanges();
     expect(form.valid).toBe(true);
   });
 });
