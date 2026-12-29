@@ -1,26 +1,32 @@
 <div class="container">
+  @if (navigationError) {
+  <p role="alert" class="bc-alert">{{ navigationError }}</p>
+  }
 
   <div class="rounded-lg border border-[#DFE5EC] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden">
-
     <table mat-table [dataSource]="dataSource" matSort>
-
       <ng-container matColumnDef="notification">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> {{"labels.inputs.Notification"  |translate}} </th>
-        <td mat-cell *matCellDef="let notification"> {{ notification.content }} </td>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ "labels.inputs.Notification" | translate }}</th>
+        <td mat-cell *matCellDef="let notification">
+          @if (navigation.accounts[notification.objectType]) {
+          <button type="button" class="bc-button bc-button-secondary" (click)="openAccount(notification)">
+            {{ notification.content }}
+          </button>
+          } @else if (routeMap[notification.objectType]) {
+          <a [routerLink]="[routeMap[notification.objectType], notification.objectId]">{{ notification.content }}</a> }
+          @else { {{ notification.content }} }
+        </td>
       </ng-container>
 
       <ng-container matColumnDef="createdAt">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> {{"labels.inputs.Created At"  |translate}} </th>
-        <td mat-cell *matCellDef="let notification"> {{ notification.createdAt }} </td>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ "labels.inputs.Created At" | translate }}</th>
+        <td mat-cell *matCellDef="let notification">{{ notification.createdAt }}</td>
       </ng-container>
 
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="select-row" [routerLink]="[routeMap[row.objectType], row.objectId]"></tr>
-
+      <tr mat-row *matRowDef="let row; columns: displayedColumns" class="select-row"></tr>
     </table>
 
     <mifosx-pagination [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mifosx-pagination>
-
   </div>
-
 </div>

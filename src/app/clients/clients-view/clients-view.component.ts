@@ -1,3 +1,4 @@
+import { DocumentPreviewComponent } from 'app/shared/document-preview.component';
 import { appliesToClientLegalForm } from 'app/core/utils/datatables';
 /** Angular Imports */
 import { Component, HostListener, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
@@ -174,6 +175,16 @@ export class ClientsViewComponent implements OnInit, OnDestroy {
           }
         },
       });
+  }
+
+  previewPhoto(): void {
+    if (this.clientImage) {
+      this.dialog.open(DocumentPreviewComponent, {
+        width: '800px',
+        maxWidth: '94vw',
+        data: { title: 'Customer photo', image: this.clientImage },
+      });
+    }
   }
 
   isActive(): boolean {

@@ -1,5 +1,6 @@
+import { ActivatedRoute } from '@angular/router';
 import { formErrorMessage } from 'app/core/http/request-error-message';
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, Optional } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { PageEvent } from '@angular/material/paginator';
 import { Subscription } from 'rxjs';
@@ -32,6 +33,7 @@ export class ActivityTrailComponent implements OnInit, OnDestroy {
   constructor(
     private fb: FormBuilder,
     private service: ActivityTrailService,
+    @Optional() private route: ActivatedRoute = null,
   ) {
     this.filterForm = this.fb.group({
       category: [''],
@@ -47,6 +49,15 @@ export class ActivityTrailComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    const params = this.route?.snapshot?.queryParams || {};
+    const filters: any = {};
+    for (const key of ['entityType', 'entityId', 'transactionReference']) {
+      if (typeof params[key] === 'string' && params[key].length <= 200) {
+        filters[key] = params[key];
+      }
+    }
+    this.filterForm.patchValue(filters);
+    this.appliedFilters = this.filterForm.getRawValue();
     this.refresh();
   }
 

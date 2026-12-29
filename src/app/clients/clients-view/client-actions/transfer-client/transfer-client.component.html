@@ -1,53 +1,55 @@
 <div class="container">
-
   <mat-card appearance="outlined" class="shadow-none">
-
     <form [formGroup]="transferClientForm" (ngSubmit)="submit()">
-
       <mat-card-content>
-
         <div fxLayout="column">
-
-          <mat-form-field appearance="outline" >
+          <mat-form-field appearance="outline">
             <mat-label>Office</mat-label>
             <mat-select required formControlName="destinationOfficeId">
               @for (office of officeData; track office) {
-                <mat-option [value]="office.id">
-                  {{ office.name }}
-                </mat-option>
+              <mat-option [value]="office.id">
+                {{ office.name }}
+              </mat-option>
               }
             </mat-select>
             @if (transferClientForm.controls.destinationOfficeId.hasError('required')) {<mat-error>
-                Office is <strong>required</strong>
-              </mat-error>}
+              Office is <strong>required</strong> </mat-error
+            >}
           </mat-form-field>
 
-          <mat-form-field appearance="outline"  (click)="transferDatePicker.open()">
+          <mat-form-field appearance="outline" (click)="transferDatePicker.open()">
             <mat-label>Transfer Date</mat-label>
-            <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="transferDatePicker" required formControlName="transferDate">
+            <input
+              matInput
+              [min]="minDate"
+              [max]="maxDate"
+              [matDatepicker]="transferDatePicker"
+              required
+              formControlName="transferDate"
+            />
             <mat-datepicker-toggle matSuffix [for]="transferDatePicker"></mat-datepicker-toggle>
             <mat-datepicker #transferDatePicker></mat-datepicker>
             @if (transferClientForm.controls.transferDate.hasError('required')) {<mat-error>
-                Transfer Date is <strong>required</strong>
-              </mat-error>}
-          </mat-form-field>
+              Transfer Date is <strong>required</strong> </mat-error
+            >} @if (transferClientForm.get('transferDate').hasError('matDatepickerMin') || transferClientForm.get('transferDate').hasError('transferDateRange')) {
+            <mat-error>Transfer date must be on or after customer activation.</mat-error> }</mat-form-field
+          >
 
-          <mat-form-field appearance="outline" >
+          <mat-form-field appearance="outline">
             <mat-label>Note</mat-label>
             <textarea matInput formControlName="note" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
           </mat-form-field>
-
         </div>
-
       </mat-card-content>
 
       <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-        <button mat-raised-button color="primary" [disabled]="!transferClientForm.valid"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Confirm</button>
+        <button type="button" mat-raised-button [routerLink]="['../../']">
+          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel
+        </button>
+        <button mat-raised-button color="primary" [disabled]="!transferClientForm.valid">
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Confirm
+        </button>
       </mat-card-actions>
-
     </form>
-
   </mat-card>
-
 </div>

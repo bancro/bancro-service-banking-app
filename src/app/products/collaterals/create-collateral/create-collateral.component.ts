@@ -1,3 +1,4 @@
+import { nonBlank, twoDecimalAmount } from 'app/core/utils/business-form-validators';
 /** Angular Imports */
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, FormControl, Validators } from '@angular/forms';
@@ -23,6 +24,8 @@ export class CreateCollateralComponent implements OnInit {
   collateralForm: UntypedFormGroup;
   /** Charges Template data */
   collateralTemplateData: any;
+  qualityOptions: string[] = [];
+  unitOptions: string[] = [];
 
   /**
    * Retrieves the collateral template data
@@ -40,7 +43,9 @@ export class CreateCollateralComponent implements OnInit {
     private settingsService: SettingsService,
   ) {
     this.route.data.subscribe((data: { collateralTemplate: any }) => {
-      this.collateralTemplateData = data.collateralTemplate;
+      this.collateralTemplateData = data.collateralTemplate?.currencies || [];
+      this.qualityOptions = data.collateralTemplate?.options?.qualityOptions || [];
+      this.unitOptions = data.collateralTemplate?.options?.unitOptions || [];
     });
   }
 
@@ -49,6 +54,18 @@ export class CreateCollateralComponent implements OnInit {
    */
   ngOnInit(): void {
     this.createCollateralForm();
+    for (const [field, options] of [
+      ['quality', this.qualityOptions],
+      ['unitType', this.unitOptions],
+    ] as const) {
+      const original: string | null = null;
+      this.collateralForm
+        .get(field)
+        .addValidators((control) =>
+          options.includes(control.value) || (original != null && control.value === original) ? null : { option: true },
+        );
+      this.collateralForm.get(field).updateValueAndValidity();
+    }
   }
 
   /**
@@ -56,12 +73,15 @@ export class CreateCollateralComponent implements OnInit {
    */
   createCollateralForm() {
     this.collateralForm = this.formBuilder.group({
-      name: ['', Validators.required],
-      unitType: ['', Validators.required],
-      basePrice: ['', Validators.required],
-      pctToBase: ['', Validators.required],
+      name: ['', [nonBlank, Validators.maxLength(20)]],
+      unitType: ['', [nonBlank, Validators.maxLength(10)]],
+      basePrice: [
+        '',
+        [Validators.required, Validators.min(0.01), Validators.max(999999999999999.99), twoDecimalAmount],
+      ],
+      pctToBase: ['', [Validators.required, Validators.min(0), Validators.max(100), twoDecimalAmount]],
       currency: ['', Validators.required],
-      quality: ['', Validators.required],
+      quality: ['', [nonBlank, Validators.maxLength(40)]],
     });
   }
 
@@ -69,6 +89,10 @@ export class CreateCollateralComponent implements OnInit {
    * Submit a new collateral Product form
    */
   submit() {
+    this.collateralForm.markAllAsTouched();
+    if (this.collateralForm.invalid) {
+      return;
+    }
     const collateralFormData = this.collateralForm.value;
     const locale = this.settingsService.language.code;
     const data = {

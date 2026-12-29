@@ -49,6 +49,13 @@ describe('Customer onboarding drafts', () => {
     c.draftTitle = 'Company onboarding';
   });
   afterEach(() => c.ngOnDestroy());
+  it('loads the actual submission status for each saved draft', () => {
+    service.list.and.returnValue(of({ items: [{ id: 'submitted', revision: 2 }], total: 1 }));
+    service.submissionStatus.and.returnValue(of({ status: 'created', clientId: 123 }));
+    c.refreshDrafts();
+    expect(service.submissionStatus).toHaveBeenCalledWith('submitted');
+    expect(c.draftRows[0].status).toBe('created');
+  });
   it('saves incomplete work, step and nested entries without creating a customer', () => {
     c.clientGeneralForm.get('fullname').setValue('');
     c.saveDraft();

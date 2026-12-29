@@ -61,6 +61,22 @@ describe('Customer identifier lifecycle', () => {
     TestBed.inject(MatDialog).closeAll();
     http?.verify();
   });
+  it('rejects malformed NIN/BVN without sending a save request', async () => {
+    await render();
+    const c = fixture.componentInstance;
+    c.types = [{ id: 9, name: 'NIN' }];
+    c.form.patchValue({ documentTypeId: '9', documentKey: 'abc123', status: 'Active' });
+    c.save();
+    http.expectNone((request) => request.method === 'POST' || request.method === 'PUT');
+    expect(c.editorError).toContain('exactly 11 digits');
+  });
+  it('previews identifier evidence without replacing the saved identifier', async () => {
+    await render();
+    const dialog = spyOn(TestBed.inject(MatDialog), 'open').and.callThrough();
+    fixture.componentInstance.previewDocument(row.documents[0]);
+    http.expectOne('/client_identifiers/7/documents/4/attachment').flush(new Blob(['image'], { type: 'image/png' }));
+    expect(dialog).toHaveBeenCalled();
+  });
   it('renders identifier type, evidence, status and semantic actions', async () => {
     await render();
     const text = fixture.nativeElement.textContent;

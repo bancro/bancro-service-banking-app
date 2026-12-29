@@ -54,6 +54,19 @@ export class TransferClientComponent implements OnInit {
 
   ngOnInit() {
     this.maxDate = this.settingsService.businessDate;
+    let parent = this.route.parent;
+    while (parent) {
+      const client = parent.snapshot?.data?.clientViewData;
+      const value = client?.activationDate;
+      if (value) {
+        const date = Array.isArray(value) ? new Date(value[0], value[1] - 1, value[2]) : new Date(value);
+        if (Number.isFinite(date.getTime())) {
+          this.minDate = date;
+        }
+        break;
+      }
+      parent = parent.parent;
+    }
     this.createTransferClientForm();
   }
 
@@ -63,7 +76,21 @@ export class TransferClientComponent implements OnInit {
   createTransferClientForm() {
     this.transferClientForm = this.formBuilder.group({
       destinationOfficeId: ['', Validators.required],
-      transferDate: ['', Validators.required],
+      transferDate: [
+        '',
+        [
+          Validators.required,
+          (control: any) => {
+            if (!control.value) {
+              return null;
+            }
+            const value = control.value instanceof Date ? control.value : new Date(control.value);
+            return !Number.isFinite(value.getTime()) || value < this.minDate || value > this.maxDate
+              ? { transferDateRange: true }
+              : null;
+          },
+        ],
+      ],
       note: [''],
     });
   }
@@ -72,6 +99,10 @@ export class TransferClientComponent implements OnInit {
    * Submits the form and transfers the client.
    */
   submit() {
+    this.transferClientForm.markAllAsTouched();
+    if (this.transferClientForm.invalid) {
+      return;
+    }
     const transferClientFormData = this.transferClientForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;

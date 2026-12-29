@@ -1,85 +1,80 @@
 <form [formGroup]="recurringDepositProductTermsForm">
+  @if (recurringDepositProductTermsForm.invalid && recurringDepositProductTermsForm.dirty) {
+  <p class="bc-alert" role="alert">
+    Check the numeric fields: values must not be negative, decimal places must be a whole number from 0 to 6, and the
+    default amount must fall between the minimum and maximum.
+  </p>
+  }
 
   <div fxLayout="row wrap" fxLayoutGap="2%" fxLayout.lt-md="column">
-
     <h4 fxFlex="98%" class="mat-h4">Deposit Amount</h4>
 
-    <mat-form-field appearance="outline"  fxFlex="31%">
+    <mat-form-field appearance="outline" fxFlex="31%">
       <mat-label>Minimum</mat-label>
-      <input mifosxAmount type="number" matInput formControlName="minDepositAmount">
+      <input mifosxAmount type="number" matInput formControlName="minDepositAmount" />
     </mat-form-field>
 
-    <mat-form-field appearance="outline"  fxFlex="31%">
+    <mat-form-field appearance="outline" fxFlex="31%">
       <mat-label>Default</mat-label>
-      <input mifosxAmount type="number" matInput formControlName="depositAmount" required>
-      <mat-error>
-        Default Deposit Amount is <strong>required</strong>
-      </mat-error>
+      <input mifosxAmount type="number" matInput formControlName="depositAmount" required />
+      <mat-error> Default Deposit Amount is <strong>required</strong> </mat-error>
     </mat-form-field>
 
-    <mat-form-field appearance="outline"  fxFlex="31%">
+    <mat-form-field appearance="outline" fxFlex="31%">
       <mat-label>Maximum</mat-label>
-      <input mifosxAmount type="number" matInput formControlName="maxDepositAmount">
+      <input mifosxAmount type="number" matInput formControlName="maxDepositAmount" />
     </mat-form-field>
 
     <mat-divider fxFlex="98%"></mat-divider>
 
-    <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>Interest Compounding Period</mat-label>
       <mat-select formControlName="interestCompoundingPeriodType" required>
         @for (interestCompoundingPeriodType of interestCompoundingPeriodTypeData; track interestCompoundingPeriodType) {
-          <mat-option [value]="interestCompoundingPeriodType.id">
-            {{ interestCompoundingPeriodType.value }}
-          </mat-option>
+        <mat-option [value]="interestCompoundingPeriodType.id">
+          {{ interestCompoundingPeriodType.value }}
+        </mat-option>
         }
       </mat-select>
-      <mat-error>
-        Interest Compounding Period is <strong>required</strong>
-      </mat-error>
+      <mat-error> Interest Compounding Period is <strong>required</strong> </mat-error>
     </mat-form-field>
 
-    <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>Interest Posting Period</mat-label>
       <mat-select formControlName="interestPostingPeriodType" required>
         @for (interestPostingPeriodType of interestPostingPeriodTypeData; track interestPostingPeriodType) {
-          <mat-option [value]="interestPostingPeriodType.id">
-            {{ interestPostingPeriodType.value }}
-          </mat-option>
+        <mat-option [value]="interestPostingPeriodType.id">
+          {{ interestPostingPeriodType.value }}
+        </mat-option>
         }
       </mat-select>
-      <mat-error>
-        Interest Posting Period is <strong>required</strong>
-      </mat-error>
+      <mat-error> Interest Posting Period is <strong>required</strong> </mat-error>
     </mat-form-field>
 
-    <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>Interest Calculated using</mat-label>
       <mat-select formControlName="interestCalculationType" required>
         @for (interestCalculationType of interestCalculationTypeData; track interestCalculationType) {
-          <mat-option [value]="interestCalculationType.id">
-            {{ interestCalculationType.value }}
-          </mat-option>
+        <mat-option [value]="interestCalculationType.id">
+          {{ interestCalculationType.value }}
+        </mat-option>
         }
       </mat-select>
-      <mat-error>
-        Interest Calculated using is <strong>required</strong>
-      </mat-error>
+      <mat-error> Interest Calculated using is <strong>required</strong> </mat-error>
     </mat-form-field>
 
-    <mat-form-field appearance="outline"  fxFlex="48%">
+    <mat-form-field appearance="outline" fxFlex="48%">
       <mat-label>Days in Year</mat-label>
       <mat-select formControlName="interestCalculationDaysInYearType" required>
-        @for (interestCalculationDaysInYearType of interestCalculationDaysInYearTypeData; track interestCalculationDaysInYearType) {
-          <mat-option [value]="interestCalculationDaysInYearType.id">
-            {{ interestCalculationDaysInYearType.value }}
-          </mat-option>
+        @for (interestCalculationDaysInYearType of interestCalculationDaysInYearTypeData; track
+        interestCalculationDaysInYearType) {
+        <mat-option [value]="interestCalculationDaysInYearType.id">
+          {{ interestCalculationDaysInYearType.value }}
+        </mat-option>
         }
       </mat-select>
-      <mat-error>
-        Days in Year is <strong>required</strong>
-      </mat-error>
+      <mat-error> Days in Year is <strong>required</strong> </mat-error>
     </mat-form-field>
-
   </div>
 
   <div fxLayout="row" class="margin-t" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="2%">
@@ -92,5 +87,4 @@
       <mifosx-bancro-icon icon="arrow-right" class="m-l-10"></mifosx-bancro-icon>
     </button>
   </div>
-
 </form>

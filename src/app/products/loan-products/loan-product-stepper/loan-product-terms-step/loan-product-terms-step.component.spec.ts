@@ -39,6 +39,15 @@ describe('LoanProductTermsStepComponent', () => {
     fixture.detectChanges();
   });
 
+  it('rejects reversed amount bounds and an amount outside the configured range', () => {
+    const form = component.loanProductTermsForm;
+    form.patchValue({ minPrincipal: 1000, principal: 500, maxPrincipal: 100 });
+    expect(form.hasError('amountRange')).toBe(true);
+    form.patchValue({ minPrincipal: 100, principal: 500, maxPrincipal: 1000 });
+    expect(form.hasError('amountRange')).toBe(false);
+    form.get('principal').setValue(-1);
+    expect(form.get('principal').invalid).toBe(true);
+  });
   it('should create', () => {
     expect(component).toBeTruthy();
     expect(fixture.nativeElement.textContent.trim().length).toBeGreaterThan(0);

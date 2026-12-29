@@ -45,4 +45,11 @@ describe('SavingProductTermsStepComponent', () => {
     expect(component.savingProductTerms.nominalAnnualInterestRate).toBe(2500);
     expect(component.savingProductTerms.interestPostingPeriodType).toBe(4);
   });
+  it('rejects negative interest while retaining zero-interest products', () => {
+    const control = component.savingProductTermsForm.get('nominalAnnualInterestRate');
+    control.setValue(-5);
+    expect(control.invalid).toBe(true);
+    control.setValue(0);
+    expect(control.valid).toBe(true);
+  });
 });

@@ -12,7 +12,106 @@ import { ColumnDialogComponent } from './column-dialog/column-dialog.component';
 
 @Directive()
 export abstract class DataTableWorkspaceDirective implements OnInit, OnDestroy {
+  constructor(
+    protected route: ActivatedRoute,
+    protected service: SystemService,
+    protected router: Router,
+    protected dialog: MatDialog,
+    protected auth: AuthenticationService,
+    public wizard: ConfigurationWizardService,
+  ) {}
+  get title(): string {
+    return this.mode === 'list'
+      ? 'Custom data tables'
+      : this.mode === 'create'
+      ? 'Create data table'
+      : this.mode === 'edit'
+      ? 'Edit data table'
+      : 'Data table details';
+  }
+  get canSave(): boolean {
+    return this.has((this.mode === 'edit' ? 'UPDATE' : 'CREATE') + '_DATATABLE');
+  }
+  get locked(): boolean {
+    return this.loading || this.pending || this.confirming || this.uncertain || !!this.notice;
+  }
+  get editable(): boolean {
+    return ['create', 'edit'].includes(this.mode) && this.canSave && !this.locked;
+  }
+  get subtypes(): any[] {
+    return this.draft.apptableName === 'm_client'
+      ? this.entitySubTypeData
+      : this.draft.apptableName === 'm_savings_product'
+      ? this.savingsSubTypeData
+      : [];
+  }
+  get guided(): boolean {
+    return (
+      this.wizard.showDatatablesPage ||
+      this.wizard.showDatatablesList ||
+      this.wizard.showDatatablesForm ||
+      this.guideSaved
+    );
+  }
+  get changed(): boolean {
+    return this.mode !== 'edit' || this.signature() !== this.original;
+  }
+  get valid(): boolean {
+    return (
+      this.canSave &&
+      ['create', 'edit'].includes(this.mode) &&
+      /^[A-Za-z][A-Za-z0-9 _-]{0,49}$/.test(this.draft.datatableName.trim()) &&
+      this.appTableData.some((a) => a.value === this.draft.apptableName) &&
+      (!this.draft.entitySubType || this.subtypes.some((s) => s.value === this.draft.entitySubType)) &&
+      typeof this.draft.multiRow === 'boolean' &&
+      this.fields.length > 0 &&
+      this.fields.length <= 100 &&
+      (this.mode !== 'edit' ||
+        (this.record?.registeredTableName === this.draft.datatableName &&
+          this.record?.applicationTableName === this.draft.apptableName &&
+          String(this.record?.entitySubType || '') === this.draft.entitySubType)) &&
+      this.fields.every((field, i) =>
+        validField(
+          field,
+          this.fields.filter((_, j) => i !== j).map((c) => c.name),
+          this.codes,
+        ),
+      )
+    );
+  }
+  get changeSummary(): string {
+    const p = this.payload();
+    return this.mode === 'create'
+      ? `${this.fields.length} custom fields`
+      : `${p.addColumns?.length || 0} added · ${p.changeColumns?.length || 0} renamed · ${
+          p.dropColumns?.length || 0
+        } removed`;
+  }
+  get filtered(): any[] {
+    const q = this.query.trim().toLowerCase();
+    return this.rows.filter((row) =>
+      [row.registeredTableName, row.applicationTableName, row.entitySubType, this.entityLabel(row.applicationTableName)]
+        .join(' ')
+        .toLowerCase()
+        .includes(q),
+    );
+  }
+  get visibleRows(): any[] {
+    return this.filtered.slice(this.page * this.pageSize, (this.page + 1) * this.pageSize);
+  }
   mode: 'list' | 'create' | 'edit' | 'view' = 'list';
+  validationDraft = { columnName: '', type: 'NONE', required: false, code: '' };
+  validationError = '';
+  validationTypes = [
+    { value: 'NONE', label: 'No additional validation' },
+    { value: 'NUBAN', label: 'NUBAN — 10 digits' },
+    { value: 'BVN', label: 'BVN — 11 digits' },
+    { value: 'EMAIL', label: 'Email address' },
+    { value: 'PHONE', label: 'Nigerian phone number' },
+    { value: 'ISO_DATE', label: 'Date — YYYY-MM-DD' },
+    { value: 'CODE_TEXT', label: 'Text from a configured code list' },
+  ];
+
   rows: any[] = [];
   record: any;
   codes: any[] = [];
@@ -38,14 +137,81 @@ export abstract class DataTableWorkspaceDirective implements OnInit, OnDestroy {
   private dialogRef: MatDialogRef<any>;
   private request: Subscription;
   private destroyed = new Subject<void>();
-  constructor(
-    protected route: ActivatedRoute,
-    protected service: SystemService,
-    protected router: Router,
-    protected dialog: MatDialog,
-    protected auth: AuthenticationService,
-    public wizard: ConfigurationWizardService,
-  ) {}
+  canConfigureValidation(column: any): boolean {
+    return (
+      this.has('UPDATE_DATATABLE') &&
+      column.columnDisplayType === 'STRING' &&
+      !column.isColumnPrimaryKey &&
+      !column.columnCode
+    );
+  }
+  configureValidation(column: any, template: TemplateRef<any>): void {
+    if (this.locked || !this.canConfigureValidation(column)) { return; }
+    this.validationDraft = {
+      columnName: column.columnName,
+      type: column.validation?.type || 'NONE',
+      required: !!column.validation?.required,
+      code: column.validation?.code || '',
+    };
+    this.validationError = '';
+    this.confirming = true;
+    this.dialogRef = this.dialog.open(template, {
+      width: '620px',
+      maxWidth: 'calc(100vw - 32px)',
+      disableClose: true,
+      ariaLabel: 'Configure field validation',
+      panelClass: 'bancro-custom-form-dialog',
+    });
+    this.service
+      .getCodes()
+      .pipe(takeUntil(this.destroyed))
+      .subscribe({
+        next: (codes) => (this.codes = codes || []),
+        error: () =>
+          (this.validationError = 'Code lists could not be loaded. Other validation types are still available.'),
+      });
+    this.dialogRef
+      .afterClosed()
+      .pipe(takeUntil(this.destroyed))
+      .subscribe(() => (this.confirming = false));
+  }
+  saveValidation(): void {
+    if (
+      this.pending ||
+      !this.has('UPDATE_DATATABLE') ||
+      !this.validationTypes.some((t) => t.value === this.validationDraft.type)
+    ) {
+      return;
+    }
+    const rule = {
+      ...this.validationDraft,
+      code: this.validationDraft.type === 'CODE_TEXT' ? this.validationDraft.code : '',
+    };
+    if (rule.type === 'CODE_TEXT' && !this.codes.some((c) => c.name === rule.code)) {
+      this.validationError = 'Select an existing code list.';
+      return;
+    }
+    this.pending = true;
+    this.validationError = '';
+    this.service
+      .updateDataTable({ fieldRules: [rule] }, this.record.registeredTableName)
+      .pipe(
+        takeUntil(this.destroyed),
+        finalize(() => (this.pending = false)),
+      )
+      .subscribe({
+        next: () => {
+          this.dialogRef.close();
+          this.notice =
+            'Field validation request submitted. Refresh this table after any required checker approval. Existing stored values were not rewritten.';
+        },
+        error: (error) => {
+          this.validationError =
+            error?.error?.errors?.[0]?.defaultUserMessage ||
+            'Custom forms / Validation: Unable to save. Check the field length and active code values, then retry.';
+        },
+      });
+  }
   ngOnInit(): void {
     this.route.data.pipe(takeUntil(this.destroyed)).subscribe((data) => {
       this.request?.unsubscribe();
@@ -79,48 +245,15 @@ export abstract class DataTableWorkspaceDirective implements OnInit, OnDestroy {
       this.original = this.signature();
     });
   }
-  get title(): string {
-    return this.mode === 'list'
-      ? 'Custom data tables'
-      : this.mode === 'create'
-      ? 'Create data table'
-      : this.mode === 'edit'
-      ? 'Edit data table'
-      : 'Data table details';
-  }
   has(permission: string): boolean {
     const p = this.auth.getCredentials()?.permissions || [];
     return p.includes('ALL_FUNCTIONS') || p.includes(permission);
-  }
-  get canSave(): boolean {
-    return this.has((this.mode === 'edit' ? 'UPDATE' : 'CREATE') + '_DATATABLE');
-  }
-  get locked(): boolean {
-    return this.loading || this.pending || this.confirming || this.uncertain || !!this.notice;
-  }
-  get editable(): boolean {
-    return ['create', 'edit'].includes(this.mode) && this.canSave && !this.locked;
-  }
-  get subtypes(): any[] {
-    return this.draft.apptableName === 'm_client'
-      ? this.entitySubTypeData
-      : this.draft.apptableName === 'm_savings_product'
-      ? this.savingsSubTypeData
-      : [];
   }
   applicationChanged(): void {
     this.draft.entitySubType = '';
   }
   entityLabel(value: string): string {
     return this.appTableData.find((a) => a.value === value)?.displayValue || value || '—';
-  }
-  get guided(): boolean {
-    return (
-      this.wizard.showDatatablesPage ||
-      this.wizard.showDatatablesList ||
-      this.wizard.showDatatablesForm ||
-      this.guideSaved
-    );
   }
   guideNext(): void {
     if (this.pending || this.confirming) {
@@ -162,32 +295,6 @@ export abstract class DataTableWorkspaceDirective implements OnInit, OnDestroy {
   }
   signature(): string {
     return JSON.stringify({ draft: this.draft, fields: this.fields });
-  }
-  get changed(): boolean {
-    return this.mode !== 'edit' || this.signature() !== this.original;
-  }
-  get valid(): boolean {
-    return (
-      this.canSave &&
-      ['create', 'edit'].includes(this.mode) &&
-      /^[A-Za-z][A-Za-z0-9 _-]{0,49}$/.test(this.draft.datatableName.trim()) &&
-      this.appTableData.some((a) => a.value === this.draft.apptableName) &&
-      (!this.draft.entitySubType || this.subtypes.some((s) => s.value === this.draft.entitySubType)) &&
-      typeof this.draft.multiRow === 'boolean' &&
-      this.fields.length > 0 &&
-      this.fields.length <= 100 &&
-      (this.mode !== 'edit' ||
-        (this.record?.registeredTableName === this.draft.datatableName &&
-          this.record?.applicationTableName === this.draft.apptableName &&
-          String(this.record?.entitySubType || '') === this.draft.entitySubType)) &&
-      this.fields.every((field, i) =>
-        validField(
-          field,
-          this.fields.filter((_, j) => i !== j).map((c) => c.name),
-          this.codes,
-        ),
-      )
-    );
   }
   friendlyName(name: string, code?: string): string {
     const prefix = code ? code + '_cd_' : '';
@@ -245,14 +352,6 @@ export abstract class DataTableWorkspaceDirective implements OnInit, OnDestroy {
       }
     }
     return p;
-  }
-  get changeSummary(): string {
-    const p = this.payload();
-    return this.mode === 'create'
-      ? `${this.fields.length} custom fields`
-      : `${p.addColumns?.length || 0} added · ${p.changeColumns?.length || 0} renamed · ${
-          p.dropColumns?.length || 0
-        } removed`;
   }
   editField(index?: number): void {
     if (!this.editable || (index === undefined && this.fields.length >= 100)) {
@@ -420,18 +519,6 @@ export abstract class DataTableWorkspaceDirective implements OnInit, OnDestroy {
   }
   closeReview(value: boolean): void {
     this.dialogRef?.close(value);
-  }
-  get filtered(): any[] {
-    const q = this.query.trim().toLowerCase();
-    return this.rows.filter((row) =>
-      [row.registeredTableName, row.applicationTableName, row.entitySubType, this.entityLabel(row.applicationTableName)]
-        .join(' ')
-        .toLowerCase()
-        .includes(q),
-    );
-  }
-  get visibleRows(): any[] {
-    return this.filtered.slice(this.page * this.pageSize, (this.page + 1) * this.pageSize);
   }
   filter(): void {
     this.page = 0;

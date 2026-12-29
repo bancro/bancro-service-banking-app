@@ -1,3 +1,4 @@
+import { DocumentPreviewComponent } from 'app/shared/document-preview.component';
 import { formErrorMessage } from 'app/core/http/request-error-message';
 import { Component, OnInit, OnDestroy, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Subject } from 'rxjs';
@@ -197,6 +198,21 @@ export class DocumentsTabComponent implements OnInit, OnDestroy {
           formErrorMessage(error, 'Customers / Documents / Save document') + ' Your file and entries are retained.';
       },
     });
+  }
+  previewDocument(document: any): void {
+    this.clients
+      .downloadClientDocument(this.entityId, document.id)
+      .pipe(takeUntil(this.contextChanged))
+      .subscribe({
+        next: (blob) =>
+          this.dialog.open(DocumentPreviewComponent, {
+            width: '900px',
+            maxWidth: '94vw',
+            data: { title: document.name, blob },
+          }),
+        error: () =>
+          (this.error = 'Customers / Document preview: unable to load this file. Your saved record is unchanged.'),
+      });
   }
   downloadDocument(document: any) {
     this.clients

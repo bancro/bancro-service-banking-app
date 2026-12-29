@@ -1,3 +1,4 @@
+import { NotificationNavigationService } from 'app/notifications/notification-navigation.service';
 import {
   Component,
   OnInit,
@@ -45,7 +46,18 @@ export class NotificationsTrayComponent implements OnInit, OnDestroy {
   constructor(
     public notificationsService: NotificationsService,
     private element: ElementRef<HTMLElement>,
+    public navigation: NotificationNavigationService,
   ) {}
+  navigationError = '';
+  openAccount(notification: any): void {
+    this.navigationError = '';
+    this.navigation.open(
+      notification,
+      () =>
+        (this.navigationError =
+          'Notifications / Open account: this record is unavailable or outside your access. Refresh the list or contact your administrator.'),
+    );
+  }
   ngOnInit() {
     this.refresh();
     this.scheduleRefresh();

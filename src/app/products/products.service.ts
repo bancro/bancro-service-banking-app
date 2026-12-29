@@ -506,6 +506,10 @@ export class ProductsService {
   /**
    * @returns {Observable<any>} Collateral Template.
    */
+  getCollateralOptions(): Observable<any> {
+    return this.http.get(`/collateral-management/options`);
+  }
+
   getCollateralTemplate(): Observable<any> {
     return this.http.get('/collateral-management/template');
   }

@@ -172,7 +172,7 @@
                         <th>Length / lookup</th>
                         <th>Required</th>
                         <th>Unique</th>
-                        <th>Indexed</th>
+                        <th>Indexed</th><th>Validation</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -181,9 +181,12 @@
                           <td><strong>{{friendlyName(c.columnName,c.columnCode)}}</strong></td>
                           <td>{{c.columnDisplayType}}</td>
                           <td>{{c.columnCode||c.columnLength||'—'}}</td>
-                          <td>{{c.isColumnNullable?'No':'Yes'}}</td>
+                          <td>{{!c.isColumnNullable?'Yes':c.validation?.required?'Yes — new or changed values':'No'}}</td>
                           <td>{{c.isColumnUnique?'Yes':'No'}}</td>
                           <td>{{c.isColumnIndexed?'Yes':'No'}}</td>
+                          <td>{{c.validation?.type || 'Schema only'}}
+                            @if (canConfigureValidation(c)) { <button type="button" class="bc-button bc-button-secondary" [disabled]="locked" (click)="configureValidation(c,validationDialog)" [attr.aria-label]="'Configure validation for '+c.columnName">Validation</button> }
+                          </td>
                         </tr>
                       }
                     </tbody>
@@ -323,7 +326,7 @@
             }
           </section>
           <ng-template #reviewDialog
-            ><section class="dt-dialog">
+            ><section class="dt-dialog dt-validation-dialog">
             <h2>{{action==='delete'?'Delete data table':action==='remove-field'?'Remove field':'Review data table'}}</h2>
             @if (action==='save') {
               <p><strong>{{draft.datatableName}}</strong> · {{entityLabel(draft.apptableName)}}</p>
@@ -395,3 +398,16 @@
             </footer>
           </section></ng-template
           >
+
+<ng-template #validationDialog>
+  <section class="dt-dialog dt-validation-dialog">
+    <h2>Field validation</h2>
+    <p><strong>{{validationDraft.columnName}}</strong> · {{record?.registeredTableName}}</p>
+    <p>Applies to new or changed values. Existing rows and column types remain unchanged. Account numbers and BVNs stay as text so leading zeroes are retained.</p>
+    @if (validationError) { <p role="alert" class="bc-form-error">{{validationError}}</p> }
+    <label class="bc-field"><span>Validation type</span><select class="bc-input" [(ngModel)]="validationDraft.type" [disabled]="pending">@for(type of validationTypes;track type.value){<option [value]="type.value">{{type.label}}</option>}</select></label>
+    @if(validationDraft.type==='CODE_TEXT') {<label class="bc-field"><span>Code list</span><select class="bc-input" [(ngModel)]="validationDraft.code" [disabled]="pending"><option value="">Choose a configured list</option>@for(code of codes;track code.id){<option [value]="code.name">{{code.name}}</option>}</select></label><p>Add active options under System → Codes. Existing values are not converted to code IDs.</p>}
+    @if(validationDraft.type!=='NONE') {<label class="dt-validation-required"><input type="checkbox" [(ngModel)]="validationDraft.required" [disabled]="pending"/> Required for new or changed values</label>}
+    <footer class="dt-actions"><button type="button" class="bc-button bc-button-secondary" [mat-dialog-close]="false" [disabled]="pending">Cancel</button><button type="button" class="bc-button bc-button-primary" (click)="saveValidation()" [disabled]="pending">{{pending?'Saving…':'Save validation'}}</button></footer>
+  </section>
+</ng-template>

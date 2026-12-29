@@ -24,3 +24,18 @@ mat-form-field {
     width: 100%;
   }
 }
+
+.bc-alert {
+  margin: 0 0 24px;
+  padding: 16px 18px;
+  border: 1px solid #e2d8fa;
+  border-radius: 12px;
+  background: #f7f3ff;
+  color: #302543;
+  line-height: 1.65;
+}
+
+.bc-alert strong {
+  display: block;
+  margin-bottom: 4px;
+}
