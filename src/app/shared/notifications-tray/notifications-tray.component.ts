@@ -97,7 +97,43 @@ export class NotificationsTrayComponent implements OnInit, OnDestroy {
     }, 60000);
   }
   setNotifications() {
+    const seen = new Set<string>();
+    const unique = (items: any[]) =>
+      items.filter((item) => {
+        if (item.id == null) {
+          return true;
+        }
+        const key = String(item.id);
+        if (seen.has(key)) {
+          return false;
+        }
+        seen.add(key);
+        return true;
+      });
+    this.unreadNotifications = unique(this.unreadNotifications);
+    this.readNotifications = unique(this.readNotifications);
     this.displayedReadNotifications = this.readNotifications.slice(0, Math.max(0, 9 - this.unreadNotifications.length));
+  }
+  notificationTime(value: unknown): string {
+    if (typeof value !== 'string' || !value.trim()) {
+      return 'Time unavailable';
+    }
+    const normalized = value
+      .trim()
+      .replace(' ', 'T')
+      .replace(/(\.\d{3})\d+/, '$1');
+    const date = new Date(normalized);
+    if (!Number.isFinite(date.getTime())) {
+      return 'Time unavailable';
+    }
+    return new Intl.DateTimeFormat('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).format(date);
   }
   get unreadCountLabel(): string {
     return this.unreadNotifications.length > 99 ? '99+' : String(this.unreadNotifications.length);

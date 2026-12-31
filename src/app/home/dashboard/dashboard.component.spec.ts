@@ -121,9 +121,9 @@ describe('Overview recent pages and real report summaries', () => {
     expect(cards[0].querySelector('strong').textContent.trim()).toBe('0');
     expect(cards[2].querySelector('strong').textContent.trim()).toBe('Unavailable');
   });
-  it('loads only the two latest operational activities and renders functional quick actions', () => {
+  it('loads up to eight latest operational activities and renders functional quick actions', () => {
     render();
-    expect(activity.searchPage).toHaveBeenCalledWith({}, 0, 2);
+    expect(activity.searchPage).toHaveBeenCalledWith({}, 0, 8);
     expect(fixture.nativeElement.querySelector('.operational-row').textContent).toContain('Customer created');
     expect(fixture.nativeElement.querySelectorAll('.quick-action').length).toBe(4);
     expect(fixture.nativeElement.querySelector('.quick-action.primary').getAttribute('href')).toBe('/clients/create');

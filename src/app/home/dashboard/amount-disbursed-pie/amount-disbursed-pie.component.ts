@@ -1,4 +1,4 @@
-import { chartValueLabel } from '../chart-value-format';
+import { chartValueLabel, reportCurrencyDigits } from '../chart-value-format';
 /** Angular Imports */
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormControl } from '@angular/forms';
@@ -34,6 +34,13 @@ export class AmountDisbursedPieComponent implements OnInit, OnDestroy {
   /** Shows fallback element */
   showFallback = true;
 
+  amounts: number[] = [];
+  reportCurrency = '';
+  currencyDigits = 2;
+  get amountFormat(): string {
+    return `1.${this.currencyDigits}-${this.currencyDigits}`;
+  }
+  currencyRows: any[] = [];
   loading = false;
   error = '';
   private readonly destroy$ = new Subject<void>();
@@ -73,6 +80,9 @@ export class AmountDisbursedPieComponent implements OnInit, OnDestroy {
           this.error = '';
           this.hideOutput = true;
           this.showFallback = false;
+          this.amounts = [];
+          this.currencyRows = [];
+          this.reportCurrency = '';
           return this.homeService.getDisbursedAmount(officeId).pipe(
             catchError(() => {
               this.error = 'Report data is currently unavailable. Try again or open Bancro reports.';
@@ -94,19 +104,35 @@ export class AmountDisbursedPieComponent implements OnInit, OnDestroy {
           }
           return;
         }
-        const data = Object.values(response[0]).slice(0, 2);
-        if (data.length !== 2 || data.some((value) => value === null || !Number.isFinite(Number(value)))) {
-          this.error = 'Report data could not be displayed.';
-          return;
-        }
-        const amounts = data.map(Number);
-        if (amounts.every((value) => value === 0)) {
-          this.showFallback = true;
-          return;
-        }
-        this.setChart(amounts);
-        this.hideOutput = false;
+        this.currencyRows = response;
+        this.selectCurrency(
+          response.find((row: any) => (row.currencyCode || row.currency_code || '') === this.reportCurrency) ||
+            response[0],
+        );
       });
+  }
+
+  selectCurrency(row: any): void {
+    this.hideOutput = true;
+    this.showFallback = false;
+    this.error = '';
+    const data = Object.entries(row)
+      .filter(([key]) => key !== 'currencyCode' && key !== 'currency_code' && key !== 'currencyDigits')
+      .map(([, value]) => value)
+      .slice(0, 2);
+    if (data.length !== 2 || data.some((value) => value === null || !Number.isFinite(Number(value)))) {
+      this.error = 'Report data could not be displayed.';
+      return;
+    }
+    this.amounts = data.map(Number);
+    this.reportCurrency = row.currencyCode || row.currency_code || '';
+    this.currencyDigits = reportCurrencyDigits(row);
+    if (this.amounts.every((value) => value === 0)) {
+      this.showFallback = true;
+      return;
+    }
+    this.setChart(this.amounts);
+    this.hideOutput = false;
   }
 
   ngOnDestroy() {
@@ -134,7 +160,13 @@ export class AmountDisbursedPieComponent implements OnInit, OnDestroy {
           ],
         },
         options: {
-          tooltips: { callbacks: { label: (item: any, chartData: any) => chartValueLabel(item, chartData, 2) } },
+          tooltips: {
+            callbacks: {
+              label: (item: any, chartData: any) =>
+                chartValueLabel(item, chartData, this.currencyDigits) +
+                (this.reportCurrency ? ' ' + this.reportCurrency : ''),
+            },
+          },
           layout: {
             padding: {
               top: 10,

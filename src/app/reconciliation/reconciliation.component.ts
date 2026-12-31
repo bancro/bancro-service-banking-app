@@ -1,9 +1,10 @@
+import { SettingsService } from 'app/settings/settings.service';
 import { formErrorMessage } from 'app/core/http/request-error-message';
 import { Component, OnInit, OnDestroy, TemplateRef, ViewContainerRef, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { PageEvent } from '@angular/material/paginator';
 import { Subject, Subscription } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { takeUntil, timeout } from 'rxjs/operators';
 import { ReconciliationService } from './reconciliation.service';
 
 @Component({
@@ -54,6 +55,11 @@ export class ReconciliationComponent implements OnInit, OnDestroy {
   private exceptionsRequest: Subscription;
   private detailRequest: Subscription;
   private destroyed = new Subject<void>();
+  // ngModel must receive stable object identities or its asynchronous updates can keep rendering indefinitely.
+  private parsedFromDate: Date = null;
+  private parsedToDate: Date = null;
+  private parsedFromIso: string;
+  private parsedToIso: string;
 
   batchColumns = ['reference', 'date', 'rail', 'source', 'grossDebit', 'matched', 'exceptions', 'status', 'actions'];
   itemColumns = ['line', 'provider', 'bancro', 'amount', 'status', 'gl', 'resolution'];
@@ -63,12 +69,35 @@ export class ReconciliationComponent implements OnInit, OnDestroy {
     private service: ReconciliationService,
     private dialog: MatDialog,
     private viewContainerRef: ViewContainerRef,
+    private settingsService: SettingsService,
   ) {
-    const today = new Date();
+    const configured = this.settingsService.businessDate;
+    const today = configured && Number.isFinite(configured.getTime()) ? configured : new Date();
     this.toDate = this.isoDate(today);
     const from = new Date(today);
     from.setDate(from.getDate() - 7);
     this.fromDate = this.isoDate(from);
+  }
+
+  get fromDateValue(): Date {
+    if (this.parsedFromIso !== this.fromDate) {
+      this.parsedFromIso = this.fromDate;
+      this.parsedFromDate = this.fromDate ? new Date(this.fromDate + 'T00:00:00') : null;
+    }
+    return this.parsedFromDate;
+  }
+  set fromDateValue(value: Date) {
+    this.fromDate = value && Number.isFinite(value.getTime()) ? this.isoDate(value) : '';
+  }
+  get toDateValue(): Date {
+    if (this.parsedToIso !== this.toDate) {
+      this.parsedToIso = this.toDate;
+      this.parsedToDate = this.toDate ? new Date(this.toDate + 'T00:00:00') : null;
+    }
+    return this.parsedToDate;
+  }
+  set toDateValue(value: Date) {
+    this.toDate = value && Number.isFinite(value.getTime()) ? this.isoDate(value) : '';
   }
 
   ngOnInit(): void {
@@ -110,7 +139,7 @@ export class ReconciliationComponent implements OnInit, OnDestroy {
     const scope = this.applied;
     this.summaryRequest = this.service
       .summary(scope.from, scope.to, scope.rail)
-      .pipe(takeUntil(this.destroyed))
+      .pipe(timeout(15000), takeUntil(this.destroyed))
       .subscribe({
         next: (x) => {
           this.summary = x;
@@ -131,7 +160,7 @@ export class ReconciliationComponent implements OnInit, OnDestroy {
     const scope = this.applied;
     this.batchesRequest = this.service
       .batchPage(scope.from, scope.to, scope.rail, this.batchPageIndex * this.batchPageSize, this.batchPageSize)
-      .pipe(takeUntil(this.destroyed))
+      .pipe(timeout(15000), takeUntil(this.destroyed))
       .subscribe({
         next: (x) => {
           this.batches = x.pageItems || [];
@@ -164,7 +193,7 @@ export class ReconciliationComponent implements OnInit, OnDestroy {
         this.exceptionPageIndex * this.exceptionPageSize,
         this.exceptionPageSize,
       )
-      .pipe(takeUntil(this.destroyed))
+      .pipe(timeout(15000), takeUntil(this.destroyed))
       .subscribe({
         next: (x) => {
           this.exceptions = x.pageItems || [];
@@ -202,7 +231,7 @@ export class ReconciliationComponent implements OnInit, OnDestroy {
     this.detailError = '';
     this.detailRequest = this.service
       .batchLinesPage(batch.id, this.detailPageIndex * this.detailPageSize, this.detailPageSize)
-      .pipe(takeUntil(this.destroyed))
+      .pipe(timeout(15000), takeUntil(this.destroyed))
       .subscribe({
         next: (x) => {
           this.selectedBatch = { ...x.batch, items: x.pageItems || [] };
@@ -359,6 +388,11 @@ export class ReconciliationComponent implements OnInit, OnDestroy {
   }
 
   private errorText(e: any, fallback: string): string {
+    if (e?.name === 'TimeoutError') {
+      return (
+        fallback + ': the service did not respond within 15 seconds. Other sections remain available. Try Refresh.'
+      );
+    }
     return formErrorMessage(e, 'Reconciliation / ' + fallback);
   }
 }

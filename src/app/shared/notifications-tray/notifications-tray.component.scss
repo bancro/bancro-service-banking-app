@@ -103,6 +103,7 @@
 }
 
 .notification-panel a,
+.notification-record,
 .notification-text {
   display: flex;
   flex-direction: column;
@@ -153,4 +154,22 @@
     width: calc(100vw - 32px);
     max-height: calc(100vh - 84px);
   }
+}
+
+.notification-record {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.notification-record:hover {
+  background: #f6f0ff;
+}
+
+.notification-record:focus-visible {
+  outline: 2px solid var(--bancro-brand);
+  outline-offset: -2px;
 }

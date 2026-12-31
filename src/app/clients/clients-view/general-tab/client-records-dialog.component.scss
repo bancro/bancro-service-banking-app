@@ -46,6 +46,8 @@
 }
 
 table {
+  width: 100%;
+  border-collapse: collapse;
   white-space: nowrap;
 }
 
@@ -66,4 +68,17 @@ mat-dialog-actions {
   padding: 16px 0 0;
   margin-bottom: 0;
   min-height: 0;
+}
+
+.records-grid th,
+.records-grid td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--bancro-line);
+  font-size: 13px;
+}
+
+.records-grid th {
+  background: var(--bancro-surface-soft);
+  color: var(--bancro-muted);
+  font-weight: 600;
 }

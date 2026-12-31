@@ -42,7 +42,8 @@ describe('Native Bancro home workspace', () => {
     input.value = first.activity.slice(0, 4);
     input.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    expect(page.querySelector('.activity-results').textContent).toContain(first.activity);
+    expect(page.querySelector('.activity-results').textContent).toContain('Customer directory');
+    expect(page.querySelector('.activity-results a').getAttribute('href')).toContain(first.path);
     expect(page.querySelector('.search-count').textContent).toContain('matching');
     input.value = 'no-activity-with-this-name';
     input.dispatchEvent(new Event('input'));

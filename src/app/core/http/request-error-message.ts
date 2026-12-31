@@ -133,7 +133,9 @@ export function requestErrorMessage(request: HttpRequest<any>, response: HttpErr
   const safe =
     typeof raw === 'string' &&
     raw.length <= 350 &&
-    !/SQL|Exception|stack.?trace|jdbc:|<[^>]*>|password|authorization|token|secret/i.test(raw);
+    !/error\.msg\.|validation\.msg\.|SQL|Exception|stack.?trace|jdbc:|<[^>]*>|password|authorization|token|secret/i.test(
+      raw,
+    );
   let correction = safe && raw ? raw.replace(/`([^`]+)`/g, (_match, name) => fieldLabel(name)) : '';
   if (!correction) {
     correction =

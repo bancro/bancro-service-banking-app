@@ -17,6 +17,7 @@ describe('HomeComponent', () => {
           useValue: {
             getCredentials: () => ({
               username: 'qa-reviewer',
+              staffDisplayName: 'QA Reviewer',
               officeName: 'QA Office',
               permissions: ['ALL_FUNCTIONS'],
             }),
@@ -32,9 +33,19 @@ describe('HomeComponent', () => {
     fixture.detectChanges();
   });
 
+  it('clearly limits quick navigation to pages and explains empty matches', () => {
+    component.searchText.setValue('No such page');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('input').placeholder).toBe('Search pages and activities...');
+    expect(fixture.nativeElement.textContent).toContain('Use the header search');
+    component.searchText.setValue('client');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Customer directory');
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
-    expect(fixture.nativeElement.textContent).toContain('Welcome back, qa-reviewer');
+    expect(fixture.nativeElement.textContent).toContain('Welcome back, QA Reviewer');
     expect(fixture.nativeElement.textContent).toContain('QA Office');
   });
 });

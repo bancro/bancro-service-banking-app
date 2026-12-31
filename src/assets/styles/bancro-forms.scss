@@ -561,3 +561,41 @@ html:root .bancro-custom-form-dialog .mat-mdc-dialog-surface {
   border-radius: 18px;
   overflow: hidden;
 }
+
+/* A single surface for MDC dialogs, including legacy customer dialogs. */
+html:root .cdk-overlay-container .mat-mdc-dialog-container {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+
+  .mat-mdc-dialog-surface {
+    box-sizing: border-box;
+    padding: 24px;
+    border: 1px solid var(--bancro-line);
+    border-radius: 18px;
+    background: #fff;
+    color: var(--bancro-ink);
+    box-shadow: 0 18px 60px #28203b26;
+  }
+
+  .mat-mdc-dialog-title {
+    margin: 0 0 12px;
+    padding: 0;
+  }
+
+  .mat-mdc-dialog-content {
+    margin: 0;
+    padding: 0;
+  }
+
+  .mat-mdc-dialog-actions {
+    margin: 16px 0 0;
+    padding: 12px 0 0;
+  }
+}
+
+/* Template-based editors share the surface gutter; keep labels aligned with their headings. */
+html:root .mat-mdc-dialog-surface .type-editor .editor-body {
+  padding: 4px 0;
+}

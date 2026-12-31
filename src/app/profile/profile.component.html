@@ -8,33 +8,36 @@
     <div class="bc-actions">
       <a class="bc-button bc-button-secondary" routerLink="/settings"
         ><mifosx-bancro-icon icon="cog"></mifosx-bancro-icon>Settings</a
-        ><button
+      ><button
         class="bc-button bc-button-primary"
         (click)="changeUserPassword()"
         [disabled]="pending || !profileData.userId"
-        >
+      >
         <mifosx-bancro-icon icon="key"></mifosx-bancro-icon>{{ pending ? 'Updating…' : 'Change password' }}
       </button>
     </div>
   </header>
   @if (error) {
-    <p class="bc-alert" role="alert">{{ error }}</p>
-  }
-  @if (notice) {
-    <p class="profile-notice" role="status">{{ notice }}</p>
+  <p class="bc-alert" role="alert">{{ error }}</p>
+  } @if (notice) {
+  <p class="profile-notice" role="status">{{ notice }}</p>
   }
   <section class="bc-panel">
     <header class="bc-panel-heading">
       <div class="profile-identity">
         <span class="profile-avatar" aria-hidden="true"><mifosx-bancro-icon icon="user"></mifosx-bancro-icon></span>
         <div>
-          <h2>{{ profileData.username || 'Profile unavailable' }}</h2>
+          <h2>{{ profileData.staffDisplayName || profileData.username || 'Profile unavailable' }}</h2>
           <p>{{ profileData.officeName || 'Office not available' }}</p>
         </div>
       </div>
       <span class="profile-status">{{ profileData.authenticated ? 'Signed in' : 'Session unavailable' }}</span>
     </header>
     <dl class="profile-details">
+      <div>
+        <dt>Sign-in username</dt>
+        <dd>{{ profileData.username }}</dd>
+      </div>
       <div>
         <dt><mifosx-bancro-icon icon="id-badge"></mifosx-bancro-icon>User ID</dt>
         <dd>{{ profileData.userId || '—' }}</dd>
@@ -56,35 +59,34 @@
         <p>These roles determine the areas and actions available to you.</p>
       </div>
       @if (canViewRoles) {
-        <a class="bc-button bc-button-secondary" routerLink="/system/roles-and-permissions"
-          ><mifosx-bancro-icon icon="shield-alt"></mifosx-bancro-icon>Roles and permissions</a
-          >
-        }
-      </header>
-      <div class="bc-table-scroll">
-        <table class="bc-table">
-          <thead>
-            <tr>
-              <th scope="col">Role</th>
-              <th scope="col">Description</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (role of roles; track role) {
-              <tr>
-                <td>
-                  <strong>{{ role.name }}</strong>
-                </td>
-                <td>{{ role.description || '—' }}</td>
-              </tr>
-            }
-            @if (!roles.length) {
-              <tr>
-                <td colspan="2">No assigned roles are available in this session.</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    </section>
+      <a class="bc-button bc-button-secondary" routerLink="/system/roles-and-permissions"
+        ><mifosx-bancro-icon icon="shield-alt"></mifosx-bancro-icon>Roles and permissions</a
+      >
+      }
+    </header>
+    <div class="bc-table-scroll">
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th scope="col">Role</th>
+            <th scope="col">Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (role of roles; track role) {
+          <tr>
+            <td>
+              <strong>{{ role.name }}</strong>
+            </td>
+            <td>{{ role.description || '—' }}</td>
+          </tr>
+          } @if (!roles.length) {
+          <tr>
+            <td colspan="2">No assigned roles are available in this session.</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   </section>
+</section>

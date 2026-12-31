@@ -1,3 +1,4 @@
+import { finalize } from 'rxjs/operators';
 /** Angular Imports */
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
@@ -27,6 +28,7 @@ export class ActivateClientComponent implements OnInit {
   activateClientForm: UntypedFormGroup;
   /** Client Id */
   clientId: any;
+  busy = false;
 
   /**
    * @param {FormBuilder} formBuilder Form Builder
@@ -69,7 +71,12 @@ export class ActivateClientComponent implements OnInit {
    * if successful redirects to the client.
    */
   submit() {
-    const activateClientFormData = this.activateClientForm.value;
+    if (this.busy || this.activateClientForm.invalid) {
+      this.activateClientForm.markAllAsTouched();
+      return;
+    }
+    this.busy = true;
+    const activateClientFormData = { ...this.activateClientForm.value };
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const prevActivationDate: Date = this.activateClientForm.value.activationDate;
@@ -81,8 +88,11 @@ export class ActivateClientComponent implements OnInit {
       dateFormat,
       locale,
     };
-    this.clientsService.executeClientCommand(this.clientId, 'activate', data).subscribe(() => {
-      this.router.navigate(['../../'], { relativeTo: this.route });
-    });
+    this.clientsService
+      .executeClientCommand(this.clientId, 'activate', data)
+      .pipe(finalize(() => (this.busy = false)))
+      .subscribe(() => {
+        this.router.navigate(['../../'], { relativeTo: this.route });
+      });
   }
 }

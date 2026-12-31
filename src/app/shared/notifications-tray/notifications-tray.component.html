@@ -59,12 +59,14 @@
       <li [class.unread]="index < unreadNotifications.length">
         @if (navigation.accounts[notification.objectType]) {
         <button type="button" class="notification-record" (click)="openAccount(notification)">
-          {{ notification.content }} <small>{{ notification.createdAt }}</small>
+          <span>{{ notification.content }}</span
+          ><small>{{ notificationTime(notification.createdAt) }}</small> @if (index < unreadNotifications.length) {
+          <span class="unread-label">Unread</span> }
         </button>
         } @else if (routeMap[notification.objectType]) {
         <a [routerLink]="[routeMap[notification.objectType], notification.objectId]" (click)="closeTray()"
           ><span>{{ notification.content }}</span
-          ><small>{{ notification.createdAt }}</small
+          ><small>{{ notificationTime(notification.createdAt) }}</small
           >@if (index < unreadNotifications.length) {
           <span class="unread-label">Unread</span>
           }</a
@@ -72,7 +74,7 @@
         } @else {
         <div class="notification-text">
           <span>{{ notification.content }}</span
-          ><small>{{ notification.createdAt }}</small
+          ><small>{{ notificationTime(notification.createdAt) }}</small
           >@if (index < unreadNotifications.length) {
           <span class="unread-label">Unread</span>
           }
