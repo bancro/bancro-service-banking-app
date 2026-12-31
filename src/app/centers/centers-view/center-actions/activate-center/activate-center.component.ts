@@ -1,3 +1,4 @@
+import { finalize } from 'rxjs/operators';
 /** Angular Imports */
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
@@ -27,6 +28,7 @@ export class ActivateCenterComponent implements OnInit {
   activateCenterForm: UntypedFormGroup;
   /** Group Account Id */
   centerId: any;
+  busy = false;
 
   /**
    * @param {FormBuilder} formBuilder Form Builder
@@ -60,7 +62,7 @@ export class ActivateCenterComponent implements OnInit {
    */
   createActivateCenterForm() {
     this.activateCenterForm = this.formBuilder.group({
-      activationDate: [new Date(), Validators.required],
+      activationDate: [this.settingsService.businessDate, Validators.required],
     });
   }
 
@@ -69,7 +71,10 @@ export class ActivateCenterComponent implements OnInit {
    * if successful redirects to the center.
    */
   submit() {
-    const activateCenterData = this.activateCenterForm.value;
+    if (this.busy || this.activateCenterForm.invalid) {
+      return;
+    }
+    const activateCenterData = { ...this.activateCenterForm.value };
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const prevactivationDate: Date = this.activateCenterForm.value.activationDate;
@@ -81,8 +86,15 @@ export class ActivateCenterComponent implements OnInit {
       dateFormat,
       locale,
     };
-    this.centersService.executeCenterActionCommand(this.centerId, 'activate', data).subscribe(() => {
-      this.router.navigate(['../../'], { relativeTo: this.route });
-    });
+    this.busy = true;
+    this.centersService
+      .executeCenterActionCommand(this.centerId, 'activate', data)
+      .pipe(finalize(() => (this.busy = false)))
+      .subscribe({
+        next: () => {
+          this.router.navigate(['/centers', this.centerId, 'general']);
+        },
+        error: () => {},
+      });
   }
 }

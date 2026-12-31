@@ -62,6 +62,7 @@ const routes: Routes = [
                 centerDatatables: CenterDatatablesResolver,
               },
               children: [
+                { path: '', pathMatch: 'full', redirectTo: 'general' },
                 {
                   path: 'general',
                   component: GeneralTabComponent,

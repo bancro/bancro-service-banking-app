@@ -1,4 +1,5 @@
-import { readRecentPages } from '../../core/utils/recent-pages';
+import { reportCurrencyDigits } from './chart-value-format';
+import { readRecentPages, recentPageLabel } from '../../core/utils/recent-pages';
 /** Angular Imports */
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
@@ -31,6 +32,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   frequentActivities: string[];
 
   /** Overview values are sourced from existing dashboard reports, never mocked. */
+  collectedCurrency = '';
+  collectedByCurrency: { currency: string; amount: number; format: string }[] = [];
   summaryLoading = true;
   canReadActivity = false;
   activityLoading = false;
@@ -91,7 +94,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
       (responses: any[]) => {
         this.summary.clients = this.totalElements(responses[0]);
         this.summary.loans = this.sumField(responses[1], 'lcount');
+        this.collectedByCurrency = Array.isArray(responses[2])
+          ? responses[2]
+              .map((row: any) => ({
+                currency: row.currencyCode || row.currency_code || '',
+                amount: this.secondNumericValue([row]),
+                format: `1.${reportCurrencyDigits(row)}-${reportCurrencyDigits(row)}`,
+              }))
+              .filter((row: any) => row.amount !== null)
+          : [];
         this.summary.collected = this.secondNumericValue(responses[2]);
+        this.collectedCurrency = responses[2]?.[0]?.currencyCode || responses[2]?.[0]?.currency_code || '';
         this.summary.disbursed = this.secondNumericValue(responses[3]);
         this.summaryLoading = false;
       },
@@ -99,6 +112,38 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.summaryLoading = false;
       },
     );
+  }
+
+  activityLabel(activity: any): string {
+    const raw = String(activity.summary || '').trim();
+    const verbs: { [key: string]: string } = {
+      WAIVE: 'Waived',
+      UPDATE: 'Updated',
+      CREATE: 'Created',
+      DELETE: 'Deleted',
+      APPROVE: 'Approved',
+      REJECT: 'Rejected',
+      ACTIVATE: 'Activated',
+    };
+    const nouns: { [key: string]: string } = {
+      CLIENTCHARGE: 'customer charge',
+      CLIENT: 'customer',
+      ADDRESS: 'address',
+      USER: 'user',
+      SAVINGSACCOUNT: 'savings account',
+    };
+    const parts = raw.split(/[_\s]+/);
+    const text = verbs[parts[0]]
+      ? verbs[parts[0]] +
+        ' ' +
+        parts
+          .slice(1)
+          .map((word) => nouns[word] || word.toLowerCase())
+          .join(' ')
+      : raw;
+    const record =
+      activity.entity_name || activity.entityName || (activity.entity_id ? 'Record ' + activity.entity_id : '');
+    return text + (record ? ' — ' + record : '');
   }
 
   loadOperationalActivity() {
@@ -109,7 +154,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.activityLoading = true;
     this.activityError = '';
     this.operationalActivities = [];
-    this.activityRequest = this.activityService.searchPage({}, 0, 2).subscribe({
+    this.activityRequest = this.activityService.searchPage({}, 0, 8).subscribe({
       next: (page) => {
         this.operationalActivities = page.pageItems;
         this.activityLoading = false;
@@ -161,7 +206,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (!Array.isArray(response) || !response.length || !response[0]) {
       return null;
     }
-    const values = Object.keys(response[0]).map((key: string) => Number(response[0][key]));
+    const values = Object.keys(response[0])
+      .filter((key) => key !== 'currencyCode' && key !== 'currency_code' && key !== 'currencyDigits')
+      .map((key: string) => Number(response[0][key]));
     const value = values.length > 1 ? values[1] : values[0];
     return Number.isFinite(value) ? value : null;
   }
@@ -169,6 +216,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
   /**
    * Returns the five most recently opened distinct pages.
    */
+  recentLabel(url: string): string {
+    return recentPageLabel(this.authenticationService.getCredentials()?.userId, url);
+  }
+
   getRecentActivities() {
     const reverseActivities = [...(this.userActivity || [])].reverse();
     const uniqueActivities: string[] = [];

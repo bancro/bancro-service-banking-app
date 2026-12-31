@@ -1,48 +1,52 @@
 <div class="container">
-
   <mat-card appearance="outlined" class="shadow-none">
-
     <form [formGroup]="closeClientForm" (ngSubmit)="submit()">
-
       <mat-card-content>
-
         <div fxLayout="column">
-
-          <mat-form-field appearance="outline"  (click)="closureDatePicker.open()">
+          <mat-form-field appearance="outline" (click)="closureDatePicker.open()">
             <mat-label>Closed On Date</mat-label>
-            <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="closureDatePicker" required formControlName="closureDate">
+            <input
+              matInput
+              [min]="minDate"
+              [max]="maxDate"
+              [matDatepicker]="closureDatePicker"
+              required
+              formControlName="closureDate"
+            />
             <mat-datepicker-toggle matSuffix [for]="closureDatePicker"></mat-datepicker-toggle>
             <mat-datepicker #closureDatePicker></mat-datepicker>
             @if (closeClientForm.controls.closureDate.hasError('required')) {<mat-error>
-                Closed On Date is <strong>required</strong>
-              </mat-error>}
+              Closed On Date is <strong>required</strong> </mat-error
+            >}
           </mat-form-field>
 
-          <mat-form-field appearance="outline"  fxFlex="48%">
+          <mat-form-field appearance="outline" fxFlex="48%">
             <mat-label>Closure Reason</mat-label>
             <mat-select formControlName="closureReasonId">
               @for (reason of closureData; track reason) {
-                <mat-option [value]="reason.id">
-                  {{ reason.name }}
-                </mat-option>
+              <mat-option [value]="reason.id">
+                {{ reason.name }}
+              </mat-option>
               }
             </mat-select>
             @if (closeClientForm.controls.closureReasonId.hasError('required')) {<mat-error>
-                Closure Reason is <strong>required</strong>
-              </mat-error>}
+              Closure Reason is <strong>required</strong> </mat-error
+            >}
           </mat-form-field>
-
         </div>
-
       </mat-card-content>
 
+      @if (busy) {
+      <p role="status">Submitting customer action... Please wait.</p>
+      }
       <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
-        <button type="button" mat-raised-button [routerLink]="['../../']"><mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button>
-        <button mat-raised-button color="warn" [disabled]="!closeClientForm.valid"><mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Confirm</button>
+        <button type="button" [disabled]="busy" mat-raised-button [routerLink]="['../../']">
+          <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel
+        </button>
+        <button mat-raised-button color="warn" [disabled]="busy || !closeClientForm.valid">
+          <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Confirm
+        </button>
       </mat-card-actions>
-
     </form>
-
   </mat-card>
-
 </div>

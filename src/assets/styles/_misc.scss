@@ -52,7 +52,7 @@ div {
   }
 }
 
-.cdk-overlay-container .mat-mdc-tooltip {
+.cdk-overlay-container .mat-mdc-tooltip-surface {
   font-family: var(--bancro-font, Inter, sans-serif);
   font-size: 12px;
   line-height: 1.55;
@@ -215,7 +215,7 @@ tr.mat-mdc-header-row {
   height: 50px;
 }
 
-.cdk-overlay-pane {
+.cdk-overlay-pane:not(.mat-mdc-tooltip-panel) {
   min-width: 230px;
 }
 

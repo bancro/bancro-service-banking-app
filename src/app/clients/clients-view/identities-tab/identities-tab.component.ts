@@ -190,13 +190,25 @@ export class IdentitiesTabComponent {
         }
       });
   }
+  evidenceLabel(document: any): string {
+    const file = String(document.fileName || '').trim();
+    let name = String(document.name || '').trim();
+    if (file && name.startsWith(file)) {
+      name = name
+        .slice(file.length)
+        .replace(/^[\s–—-]+/, '')
+        .trim();
+    }
+    const description = String(document.description || '').trim();
+    return [...new Set([file, name, description].filter(Boolean))].join(' – ') || 'Evidence document';
+  }
   previewDocument(document: any): void {
     this.clients.downloadClientIdentificationDocument(document.parentEntityId, document.id).subscribe({
       next: (blob) =>
         this.dialog.open(DocumentPreviewComponent, {
           width: '900px',
           maxWidth: '94vw',
-          data: { title: document.name, blob },
+          data: { title: this.evidenceLabel(document), blob },
         }),
       error: () =>
         (this.error = 'Customers / Document preview: unable to load this file. Your saved record is unchanged.'),

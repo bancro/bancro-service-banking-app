@@ -1,65 +1,74 @@
 .center-card {
-  margin: 0 auto;
-  max-width: 80rem;
-  width: 90%;
+  width: 100%;
   padding: 0;
+  border-radius: 18px;
+  overflow: hidden;
+}
 
-  .header {
-    padding: 1%;
+.center-profile {
+  padding: 24px;
+  background: #fff;
+  color: var(--bancro-ink);
+  border-bottom: 1px solid var(--bancro-line);
+}
 
-    .center-meeting {
-      align-self: flex-end;
-      width: 300px;
-      height: 140px;
+.center-identity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
 
-      div {
-        background-color: #0a6aac;
-
-        p {
-          color: white;
-          padding: 0 10px;
-        }
-      }
-    }
-
-    .header-title-group {
-      .center-card-title {
-        color: white;
-        width: 90%;
-
-        p {
-          color: white;
-        }
-      }
-    }
-
-    .profile-image-container {
-      margin: 1%;
-
-      .profile-image {
-        object-fit: cover;
-        border-radius: 20px;
-      }
-    }
-
-    .center-actions {
-      align-self: flex-end;
-      margin: 0 1%;
-    }
+  h1 {
+    margin: 4px 0;
+    font-size: 24px;
   }
 
-  .navigation-tabs {
-    overflow: auto;
+  p {
+    margin: 0;
+    color: var(--bancro-muted);
+  }
+
+  > button {
+    margin-left: auto;
   }
 }
 
-.meetingDetails {
-  float: right;
-  margin-right: 10px;
-  border: 1px black solid;
-  padding: 10px;
+.center-avatar {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--bancro-brand-soft);
+  color: var(--bancro-brand);
+  font-size: 24px;
 }
 
-.bancro-layout-a35b4d74 {
-  color: #0e0f0c;
+.center-status {
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: var(--bancro-brand-soft);
+  color: var(--bancro-brand);
+}
+
+.center-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 20px;
+  margin: 24px 0 0;
+
+  dt {
+    color: var(--bancro-muted);
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.navigation-tabs {
+  overflow-x: auto;
 }
