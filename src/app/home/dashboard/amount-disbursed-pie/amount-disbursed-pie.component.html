@@ -6,36 +6,65 @@
     </div>
     <label class="widget-office" for="disbursement-office"
       >Office<select class="bc-select" id="disbursement-office" [formControl]="officeId">
-      @for (office of officeData; track office) {
+        @for (office of officeData; track office) {
         <option [ngValue]="office.id">{{ office.name }}</option>
-      }
-    </select></label
+        }
+      </select></label
     >
   </header>
+  @if (currencyRows.length > 1) {
+  <label class="widget-office"
+    >Currency
+    <select
+      class="bc-select"
+      [value]="reportCurrency"
+      (change)="selectCurrency(currencyRows[$any($event.target).selectedIndex])"
+    >
+      @for (row of currencyRows; track $index) {
+      <option [value]="row.currencyCode || row.currency_code || ''">
+        {{ row.currencyCode || row.currency_code || 'Unspecified' }}
+      </option>
+      }
+    </select>
+  </label>
+  }
   <div class="donut-canvas" [hidden]="hideOutput">
     <canvas id="disbursement-pie" role="img" aria-label="Disbursement overview for the selected office"></canvas>
   </div>
-  @if (loading) {
-    <div class="widget-state" role="status">
-      <span class="bc-spinner" aria-hidden="true"></span>
-      <p>Loading report data...</p>
+  @if (!hideOutput && !loading && !error) {
+  <dl class="chart-totals">
+    <div>
+      <dt>Pending</dt>
+      <dd>{{ reportCurrency }} {{ amounts[0] | number: amountFormat }}</dd>
     </div>
-  }
-  @if (error && !loading) {
-    <div class="widget-state" role="status">
-      <span class="state-icon"><mifosx-bancro-icon icon="chart-bar" aria-hidden="true"></mifosx-bancro-icon></span
-      ><strong>Report data unavailable</strong>
-      <p>{{ error }}</p>
-      <button class="bc-button bc-button-secondary" type="button" (click)="officeId.setValue(officeId.value)">
-        <mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon><span>Try again</span>
-      </button>
+    <div>
+      <dt>Disbursed</dt>
+      <dd>{{ reportCurrency }} {{ amounts[1] | number: amountFormat }}</dd>
     </div>
-  }
-  @if (showFallback && !loading && !error) {
-    <div class="widget-state">
-      <span class="state-icon"><mifosx-bancro-icon icon="chart-bar" aria-hidden="true"></mifosx-bancro-icon></span
-      ><strong>No activity to display</strong>
-      <p>No amounts were returned for this office.</p>
-    </div>
+  </dl>
+  @if (!reportCurrency) {
+  <p class="widget-state">
+    Currency was not supplied by this report. Verify its currency scope before using these totals.
+  </p>
+  } } @if (loading) {
+  <div class="widget-state" role="status">
+    <span class="bc-spinner" aria-hidden="true"></span>
+    <p>Loading report data...</p>
+  </div>
+  } @if (error && !loading) {
+  <div class="widget-state" role="status">
+    <span class="state-icon"><mifosx-bancro-icon icon="chart-bar" aria-hidden="true"></mifosx-bancro-icon></span
+    ><strong>Report data unavailable</strong>
+    <p>{{ error }}</p>
+    <button class="bc-button bc-button-secondary" type="button" (click)="officeId.setValue(officeId.value)">
+      <mifosx-bancro-icon icon="sync" aria-hidden="true"></mifosx-bancro-icon><span>Try again</span>
+    </button>
+  </div>
+  } @if (showFallback && !loading && !error) {
+  <div class="widget-state">
+    <span class="state-icon"><mifosx-bancro-icon icon="chart-bar" aria-hidden="true"></mifosx-bancro-icon></span
+    ><strong>No activity to display</strong>
+    <p>No amounts were returned for this office.</p>
+  </div>
   }
 </section>

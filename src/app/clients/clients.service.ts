@@ -4,7 +4,8 @@ import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 
 /** rxjs Imports */
 import { forkJoin, Observable, of, throwError } from 'rxjs';
-import { catchError, map, switchMap } from 'rxjs/operators';
+import { catchError, map, switchMap, tap } from 'rxjs/operators';
+import { AlertService } from '../core/alert/alert.service';
 import { BANCRO_INLINE_ERRORS } from '../core/http/inline-error-context';
 
 export interface AccountPartyClient {
@@ -26,7 +27,10 @@ export class ClientsService {
   /**
    * @param {HttpClient} http Http Client to send requests.
    */
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private alerts: AlertService,
+  ) {}
 
   getFilteredClients(
     orderBy: string,
@@ -406,7 +410,26 @@ export class ClientsService {
 
   executeClientCommand(clientId: string, command: string, data: any): Observable<any> {
     const httpParams = new HttpParams().set('command', command);
-    return this.http.post(`/clients/${clientId}`, data, { params: httpParams });
+    return this.http.post(`/clients/${clientId}`, data, { params: httpParams }).pipe(
+      tap((result: any) => {
+        const labels: { [key: string]: string } = {
+          activate: 'Activation',
+          close: 'Closure',
+          reject: 'Rejection',
+          withdraw: 'Withdrawal',
+          proposeTransfer: 'Transfer request',
+          acceptTransfer: 'Transfer acceptance',
+          reactivate: 'Reactivation',
+        };
+        if (labels[command]) {
+          this.alerts.alert({
+            type: 'Success',
+            message:
+              'Customers — ' + labels[command] + (result?.resourceId ? ' completed.' : ' submitted for approval.'),
+          });
+        }
+      }),
+    );
   }
 
   getClientCommandTemplate(command: string): Observable<any> {

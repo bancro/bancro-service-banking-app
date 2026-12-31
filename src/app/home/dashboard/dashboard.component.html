@@ -27,7 +27,7 @@
         ><mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon></span
       ><span class="metric-label">Total customers</span
       ><strong>{{
-        summaryLoading ? "..." : summary.clients === null ? "Unavailable" : (summary.clients | number: "1.0-0")
+        summaryLoading ? '...' : summary.clients === null ? 'Unavailable' : (summary.clients | number: '1.0-0')
       }}</strong
       ><span class="metric-footnote"
         >Customer directory <mifosx-bancro-icon icon="chevron-right" aria-hidden="true"></mifosx-bancro-icon></span
@@ -39,7 +39,7 @@
         ><mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon></span
       ><span class="metric-label">Loans disbursed</span
       ><strong>{{
-        summaryLoading ? "..." : summary.loans === null ? "Unavailable" : (summary.loans | number: "1.0-0")
+        summaryLoading ? '...' : summary.loans === null ? 'Unavailable' : (summary.loans | number: '1.0-0')
       }}</strong
       ><span class="metric-footnote"
         >Latest daily lending report
@@ -50,11 +50,11 @@
       ><span class="metric-top"
         ><span class="metric-icon"><mifosx-bancro-icon icon="coins" aria-hidden="true"></mifosx-bancro-icon></span
         ><mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon></span
-      ><span class="metric-label">Amount collected</span
-      ><strong>{{
-        summaryLoading ? "..." : summary.collected === null ? "Unavailable" : (summary.collected | number: "1.2-2")
-      }}</strong
-      ><span class="metric-footnote"
+      ><span class="metric-label">Amount collected</span>
+      @if (!summaryLoading && collectedByCurrency.length) { @for (total of collectedByCurrency; track $index) {
+      <strong>{{ total.currency || 'Currency unspecified' }} {{ total.amount | number: total.format }}</strong>
+      } } @else { <strong>{{ summaryLoading ? '...' : 'Unavailable' }}</strong> }
+      <span class="metric-footnote"
         >Demand and collection report
         <mifosx-bancro-icon icon="chevron-right" aria-hidden="true"></mifosx-bancro-icon></span
     ></a>
@@ -113,9 +113,9 @@
                 [icon]="activity.category === 'PAYMENTS' ? 'exchange-alt' : 'history'"
               ></mifosx-bancro-icon
             ></span>
-            <span class="operational-summary" [title]="activity.summary">{{ activity.summary }}</span>
+            <span class="operational-summary" [title]="activityLabel(activity)">{{ activityLabel(activity) }}</span>
             <time [attr.datetime]="activity.created_at ? (activity.created_at | date: 'yyyy-MM-ddTHH:mm:ss') : null">{{
-              activity.created_at ? (activity.created_at | date: "dd MMM · HH:mm") : "Time unavailable"
+              activity.created_at ? (activity.created_at | date: 'dd MMM · HH:mm') : 'Time unavailable'
             }}</time>
           </a>
           }
@@ -141,9 +141,9 @@
       @if (recentActivities?.length) {
       <div class="recent-list">
         @for (activity of recentActivities; track activity) {
-        <a [routerLink]="activity" [title]="activity | urlToString"
+        <a [routerLink]="activity" [title]="recentLabel(activity)"
           ><span class="recent-icon"><mifosx-bancro-icon icon="clock" aria-hidden="true"></mifosx-bancro-icon></span
-          ><span>{{ activity | urlToString }}</span
+          ><span>{{ recentLabel(activity) }}</span
           ><mifosx-bancro-icon icon="chevron-right" aria-hidden="true"></mifosx-bancro-icon
         ></a>
         }

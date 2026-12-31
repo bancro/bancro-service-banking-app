@@ -1,6 +1,6 @@
 /** Angular Imports */
 import { Component, OnInit, HostListener, ChangeDetectionStrategy } from '@angular/core';
-import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
+import { Router, NavigationEnd, NavigationError, ActivatedRoute } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
@@ -25,7 +25,7 @@ import { SettingsService } from './settings/settings.service';
 import { Alert } from './core/alert/alert.model';
 import { KeyboardShortcutsConfiguration } from './keyboards-shortcut-config';
 import { Dates } from './core/utils/dates';
-import { recordRecentPage } from './core/utils/recent-pages';
+import { recordRecentPage, removeRecentPage } from './core/utils/recent-pages';
 import { animate, style, transition, trigger } from '@angular/animations';
 
 /** Initialize Logger */
@@ -126,9 +126,33 @@ export class WebAppComponent implements OnInit {
         }
       });
 
+    this.router.events.pipe(filter((event) => event instanceof NavigationError)).subscribe((event: NavigationError) => {
+      if (event.error?.status === 404) {
+        removeRecentPage(this.authenticationService.getCredentials()?.userId, event.url);
+      }
+    });
+
     // Resolve ownership on every navigation, including account changes in this tab.
     onNavigationEnd.subscribe(() => {
-      recordRecentPage(this.authenticationService.getCredentials()?.userId, this.router.url);
+      let route = this.activatedRoute.snapshot;
+      let name = '';
+      let title = '';
+      while (route) {
+        const data = route.data || {};
+        const record = data.clientViewData || data.centerViewData || data.groupViewData;
+        name = record?.displayName || record?.name || name;
+        title = data.title || title;
+        if (route.routeConfig?.path === '**') {
+          removeRecentPage(this.authenticationService.getCredentials()?.userId, this.router.url);
+          return;
+        }
+        route = route.firstChild;
+      }
+      recordRecentPage(
+        this.authenticationService.getCredentials()?.userId,
+        this.router.url,
+        name ? name + ' — ' + this.translateService.instant(title || 'Overview') : undefined,
+      );
     });
 
     // Setup theme
@@ -140,7 +164,7 @@ export class WebAppComponent implements OnInit {
     // Setup alerts
     this.alertService.alertEvent.subscribe((alertEvent: Alert) => {
       this.snackBar.open(`${alertEvent.message}`, 'Close', {
-        duration: 3000,
+        duration: alertEvent.type === 'Action needs attention' ? 0 : 3000,
         horizontalPosition: 'right',
         verticalPosition: 'top',
       });
@@ -155,7 +179,9 @@ export class WebAppComponent implements OnInit {
       this.settingsService.setDateFormat('dd MMMM yyyy');
     }
     // Set default max date picker as Today
-    this.settingsService.setBusinessDate(this.dateUtils.formatDate(new Date(), SettingsService.businessDateFormat));
+    if (!localStorage.getItem('mifosXServerDate') || this.settingsService.businessDateConfig === 'false') {
+      this.settingsService.setBusinessDate(this.dateUtils.formatDate(new Date(), SettingsService.businessDateFormat));
+    }
     // Set the server list from the env var FINERACT_API_URLS
     this.settingsService.setServers(environment.baseApiUrls.split(','));
     // Set the Tenant Identifier(s) list from the env var

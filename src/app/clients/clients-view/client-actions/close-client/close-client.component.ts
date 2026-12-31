@@ -1,3 +1,4 @@
+import { finalize } from 'rxjs/operators';
 /** Angular Imports */
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
@@ -29,6 +30,7 @@ export class CloseClientComponent implements OnInit {
   closureData: any;
   /** Client Id */
   clientId: any;
+  busy = false;
 
   /**
    * @param {FormBuilder} formBuilder Form Builder
@@ -71,7 +73,12 @@ export class CloseClientComponent implements OnInit {
    * Submits the form and closes the client.
    */
   submit() {
-    const closeClientFormData = this.closeClientForm.value;
+    if (this.busy || this.closeClientForm.invalid) {
+      this.closeClientForm.markAllAsTouched();
+      return;
+    }
+    this.busy = true;
+    const closeClientFormData = { ...this.closeClientForm.value };
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const prevClosedDate: Date = this.closeClientForm.value.closureDate;
@@ -83,8 +90,11 @@ export class CloseClientComponent implements OnInit {
       dateFormat,
       locale,
     };
-    this.clientsService.executeClientCommand(this.clientId, 'close', data).subscribe(() => {
-      this.router.navigate(['../../'], { relativeTo: this.route });
-    });
+    this.clientsService
+      .executeClientCommand(this.clientId, 'close', data)
+      .pipe(finalize(() => (this.busy = false)))
+      .subscribe(() => {
+        this.router.navigate(['../../'], { relativeTo: this.route });
+      });
   }
 }

@@ -183,3 +183,23 @@ h2 {
     min-height: 190px;
   }
 }
+
+.chart-totals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border-top: 1px solid var(--bancro-line);
+
+  dt {
+    color: var(--bancro-muted);
+    font-size: 12px;
+  }
+
+  dd {
+    margin: 6px 0 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+}

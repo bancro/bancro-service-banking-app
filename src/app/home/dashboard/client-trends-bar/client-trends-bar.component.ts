@@ -1,3 +1,4 @@
+import { SettingsService } from 'app/settings/settings.service';
 import { chartValueLabel } from '../chart-value-format';
 /** Angular Imports */
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
@@ -38,6 +39,7 @@ export class ClientTrendsBarComponent implements OnInit, OnDestroy {
   hideOutput = true;
   loading = false;
   error = '';
+  private datedPeriods = false;
   private readonly destroy$ = new Subject<void>();
 
   /**
@@ -50,6 +52,7 @@ export class ClientTrendsBarComponent implements OnInit, OnDestroy {
     private homeService: HomeService,
     private route: ActivatedRoute,
     private dateUtils: Dates,
+    private settingsService: SettingsService,
   ) {
     this.route.data.subscribe((data: { offices: any }) => {
       this.officeData = data.offices;
@@ -107,6 +110,20 @@ export class ClientTrendsBarComponent implements OnInit, OnDestroy {
           if (!Array.isArray(data[0]) || !Array.isArray(data[1])) {
             throw new Error('Invalid trend response');
           }
+          this.datedPeriods = data.every(
+            (rows) => !rows.length || rows.every((row: any) => typeof row.periodStart === 'string'),
+          );
+          const configured = this.settingsService.businessDate;
+          if (
+            !this.datedPeriods &&
+            configured &&
+            Number.isFinite(configured.getTime()) &&
+            this.dateUtils.formatDate(configured, 'yyyy-MM-dd') !== this.dateUtils.formatDate(new Date(), 'yyyy-MM-dd')
+          ) {
+            this.error =
+              'The legacy trend report uses the calendar date, which differs from the business date. Open Bancro reports with an explicit date range to review accurate figures.';
+            return;
+          }
           const period = this.timescale.value;
           const labels = this.getLabels(period);
           this.setChart(
@@ -132,7 +149,30 @@ export class ClientTrendsBarComponent implements OnInit, OnDestroy {
    * @param {string} timescale User's timescale choice.
    */
   getLabels(timescale: string) {
-    const date = new Date();
+    const configured = this.settingsService.businessDate;
+    const date = new Date(configured && Number.isFinite(configured.getTime()) ? configured : new Date());
+    if (this.datedPeriods) {
+      const periods: string[] = [];
+      if (timescale === 'Month') {
+        date.setDate(1);
+      }
+      if (timescale === 'Week') {
+        date.setDate(date.getDate() - date.getDay());
+      }
+      for (let index = 0; index < 12; index++) {
+        if (timescale === 'Day') {
+          date.setDate(date.getDate() - 1);
+        }
+        periods.unshift(this.dateUtils.formatDate(date, 'yyyy-MM-dd'));
+        if (timescale === 'Month') {
+          date.setMonth(date.getMonth() - 1);
+        }
+        if (timescale === 'Week') {
+          date.setDate(date.getDate() - 7);
+        }
+      }
+      return periods;
+    }
     const labelsArray = [];
     switch (timescale) {
       case 'Day':
@@ -171,6 +211,11 @@ export class ClientTrendsBarComponent implements OnInit, OnDestroy {
    * @param {string} type 'client' or 'loan'.
    */
   getCounts(response: any[], labels: any[], timescale: string, type: string) {
+    if (this.datedPeriods) {
+      return labels.map((label) =>
+        Number(response.find((entry) => entry.periodStart === label)?.[type === 'client' ? 'count' : 'lcount'] || 0),
+      );
+    }
     let counts: number[] = [];
     switch (timescale) {
       case 'Day':
@@ -231,12 +276,42 @@ export class ClientTrendsBarComponent implements OnInit, OnDestroy {
    * @param {number[]} clientCounts Clients Ordinate.
    * @param {number[]} loanCounts Loans Ordinate.
    */
+  displayLabels(labels: any[]): any[] {
+    if (this.datedPeriods) {
+      return labels.map((label) => {
+        const start = new Date(label + 'T00:00:00');
+        if (this.timescale.value === 'Month') {
+          return this.dateUtils.formatDate(start, 'MMM yyyy');
+        }
+        if (this.timescale.value === 'Day') {
+          return this.dateUtils.formatDate(start, 'd MMM');
+        }
+        const finish = new Date(start);
+        finish.setDate(start.getDate() + 6);
+        return this.dateUtils.formatDate(start, 'd MMM') + ' – ' + this.dateUtils.formatDate(finish, 'd MMM yyyy');
+      });
+    }
+    if (this.timescale.value !== 'Week') {
+      return labels;
+    }
+    const configured = this.settingsService.businessDate;
+    const end = new Date(configured && Number.isFinite(configured.getTime()) ? configured : new Date());
+    return labels.map((_label, index) => {
+      const start = new Date(end);
+      start.setDate(end.getDate() - (labels.length - index) * 7);
+      start.setDate(start.getDate() - start.getDay());
+      const finish = new Date(start);
+      finish.setDate(start.getDate() + 6);
+      return this.dateUtils.formatDate(start, 'd MMM') + ' – ' + this.dateUtils.formatDate(finish, 'd MMM yyyy');
+    });
+  }
+
   setChart(labels: any[], clientCounts: number[], loanCounts: number[]) {
     if (!this.chart) {
       this.chart = new Chart('client-trends-bar', {
         type: 'line',
         data: {
-          labels: labels,
+          labels: this.displayLabels(labels),
           datasets: [
             {
               label: 'New Clients',
@@ -257,6 +332,7 @@ export class ClientTrendsBarComponent implements OnInit, OnDestroy {
           ],
         },
         options: {
+          scales: { y: { beginAtZero: true, ticks: { precision: 0, stepSize: 1, maxTicksLimit: 8 } } },
           tooltips: { callbacks: { label: (item: any, chartData: any) => chartValueLabel(item, chartData, 0) } },
           layout: {
             padding: {
@@ -268,7 +344,7 @@ export class ClientTrendsBarComponent implements OnInit, OnDestroy {
         },
       });
     } else {
-      this.chart.data.labels = labels;
+      this.chart.data.labels = this.displayLabels(labels);
       this.chart.data.datasets[0].data = clientCounts;
       this.chart.data.datasets[1].data = loanCounts;
       this.chart.update();

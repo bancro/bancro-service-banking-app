@@ -664,6 +664,11 @@ td strong {
   justify-content: flex-end;
   gap: 12px;
   margin-top: 20px;
+  position: sticky;
+  bottom: 0;
+  padding: 14px 0 0;
+  background: white;
+  border-top: 1px solid var(--bancro-line);
 
   .kyc-secondary {
     border: 1px solid var(--bancro-line);

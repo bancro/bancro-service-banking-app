@@ -83,7 +83,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
    */
   ngOnInit() {
     const credentials = this.authenticationService.getCredentials();
-    this.username = credentials.username;
+    this.username = credentials.staffDisplayName || credentials.username;
     this.officeName = credentials.officeName;
     this.setFilteredActivities();
   }

@@ -18,7 +18,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
   styles: [
     `
       .preview {
-        padding: 24px;
+        padding: 0;
         color: #252238;
       }
       header {

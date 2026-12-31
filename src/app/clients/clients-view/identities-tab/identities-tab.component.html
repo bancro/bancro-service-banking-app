@@ -46,17 +46,17 @@
         @for (row of rows; track row) {
         <tr>
           <td>
-            <strong>{{ row.documentType?.name || "Unclassified" }}</strong
+            <strong>{{ row.documentType?.name || 'Unclassified' }}</strong
             ><small>{{ row.documentKey }}</small
             >@if (!compatible(row)) {
             <small class="legacy">Needs reclassification — edit to choose an available type</small>
             }
           </td>
-          <td>{{ row.description || "—" }}</td>
+          <td>{{ row.description || '—' }}</td>
           <td>
             @if (!row.documents?.length) {
             <span>{{
-              row.evidenceUnavailable ? "Evidence unavailable — refresh to retry" : "No evidence uploaded"
+              row.evidenceUnavailable ? 'Evidence unavailable — refresh to retry' : 'No evidence uploaded'
             }}</span>
             } @for (document of row.documents; track document) {
             <div>
@@ -66,7 +66,7 @@
                 (click)="previewDocument(document)"
                 *mifosxHasPermission="'READ_DOCUMENT'"
               >
-                <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>Preview {{ document.name }}
+                <mifosx-bancro-icon icon="eye"></mifosx-bancro-icon>Preview {{ evidenceLabel(document) }}
               </button>
               <button
                 class="download"
@@ -74,13 +74,13 @@
                 (click)="download(document)"
                 *mifosxHasPermission="'READ_DOCUMENT'"
               >
-                <mifosx-bancro-icon icon="download"></mifosx-bancro-icon> {{ document.name }}
+                <mifosx-bancro-icon icon="download"></mifosx-bancro-icon> {{ evidenceLabel(document) }}
               </button>
             </div>
             }
           </td>
           <td>
-            <span class="badge" [class.inactive]="!active(row)">{{ active(row) ? "Active" : "Inactive" }}</span>
+            <span class="badge" [class.inactive]="!active(row)">{{ active(row) ? 'Active' : 'Inactive' }}</span>
           </td>
           <td>
             <div class="bc-actions">
@@ -113,7 +113,7 @@
         </tr>
         } @if (!rows.length) {
         <tr>
-          <td colspan="5" class="bc-state">{{ loading ? "Loading identifiers…" : "No matching identifiers." }}</td>
+          <td colspan="5" class="bc-state">{{ loading ? 'Loading identifiers…' : 'No matching identifiers.' }}</td>
         </tr>
         }
       </tbody>
@@ -139,7 +139,7 @@
 <ng-template #identifierEditor
   ><form class="type-editor" [formGroup]="form" (ngSubmit)="save()">
     <header>
-      <h2>{{ editing ? "Edit customer identifier" : "Add customer identifier" }}</h2>
+      <h2>{{ editing ? 'Edit customer identifier' : 'Add customer identifier' }}</h2>
       <p>Only active types for this customer's legal form are available. Existing evidence stays attached.</p>
     </header>
     <div class="editor-body">
@@ -178,7 +178,7 @@
       <button type="button" class="secondary" (click)="dialogRef.close()" [disabled]="busy">
         <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button
       ><button type="submit" class="primary" [disabled]="busy || uncertain || !types.length">
-        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{ busy ? "Saving…" : "Save identifier" }}
+        <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> {{ busy ? 'Saving…' : 'Save identifier' }}
       </button>
     </footer>
   </form></ng-template
@@ -204,7 +204,7 @@
       <button type="button" class="secondary" (click)="dialogRef.close()" [disabled]="busy">
         <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel</button
       ><button type="submit" class="primary" [disabled]="busy || uncertain">
-        <mifosx-bancro-icon icon="upload"></mifosx-bancro-icon> {{ busy ? "Uploading…" : "Upload evidence" }}
+        <mifosx-bancro-icon icon="upload"></mifosx-bancro-icon> {{ busy ? 'Uploading…' : 'Upload evidence' }}
       </button>
     </footer>
   </form></ng-template

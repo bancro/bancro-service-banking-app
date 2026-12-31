@@ -67,6 +67,25 @@ describe('Reconciliation workspace workflows', () => {
     exceptions.next({ pageItems: [{ ...item, resolutionStatus: status }], totalFilteredRecords: 1 });
     fixture.detectChanges();
   }
+  it('keeps datepicker model identity stable across change detection and invalidates only changed dates', fakeAsync(() => {
+    component.fromDate = '2026-12-01';
+    component.toDate = '2026-12-05';
+    const from = component.fromDateValue;
+    const to = component.toDateValue;
+    for (let i = 0; i < 5; i++) {
+      fixture.detectChanges();
+      tick();
+      expect(component.fromDateValue).toBe(from);
+      expect(component.toDateValue).toBe(to);
+    }
+    component.fromDateValue = new Date(2026, 11, 2);
+    expect(component.fromDate).toBe('2026-12-02');
+    expect(component.fromDateValue).not.toBe(from);
+    expect(component.toDateValue).toBe(to);
+    component.toDateValue = null;
+    expect(component.toDate).toBe('');
+    expect(component.toDateValue).toBeNull();
+  }));
   function openResolution(status: string = 'OPEN') {
     showException(status);
     const buttons: HTMLButtonElement[] = Array.from(fixture.nativeElement.querySelectorAll('button'));
@@ -243,4 +262,22 @@ describe('Reconciliation workspace workflows', () => {
       ),
     ).toBe(false);
   });
+  it('times out a stalled summary without blocking loaded lists, then recovers on retry', fakeAsync(() => {
+    // Refresh inside fakeAsync so the request deadline is controlled by the test clock.
+    component.refresh();
+    batches.next({ pageItems: [{ id: 'ready' }], totalFilteredRecords: 1 });
+    exceptions.next({ pageItems: [], totalFilteredRecords: 0 });
+    tick(14999);
+    expect(component.loading).toBe(true);
+    expect(component.batchesLoading).toBe(false);
+    expect(component.batches[0].id).toBe('ready');
+    tick(1);
+    expect(component.loading).toBe(false);
+    expect(component.summaryError).toContain('15 seconds');
+    expect(summary.observers.length).toBe(0);
+    service.summary.and.returnValue(of({ payments: { successCount: 3 } }));
+    component.loadSummary();
+    expect(component.summaryError).toBe('');
+    expect(component.summary.payments.successCount).toBe(3);
+  }));
 });

@@ -1,3 +1,4 @@
+import { finalize } from 'rxjs/operators';
 /** Angular Imports */
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
@@ -29,6 +30,8 @@ export class TransferClientComponent implements OnInit {
   officeData: any;
   /** Client Id */
   clientId: any;
+  currentOfficeId: number;
+  busy = false;
 
   /**
    * @param {FormBuilder} formBuilder Form Builder
@@ -57,6 +60,9 @@ export class TransferClientComponent implements OnInit {
     let parent = this.route.parent;
     while (parent) {
       const client = parent.snapshot?.data?.clientViewData;
+      if (client?.officeId) {
+        this.currentOfficeId = client.officeId;
+      }
       const value = client?.activationDate;
       if (value) {
         const date = Array.isArray(value) ? new Date(value[0], value[1] - 1, value[2]) : new Date(value);
@@ -75,7 +81,16 @@ export class TransferClientComponent implements OnInit {
    */
   createTransferClientForm() {
     this.transferClientForm = this.formBuilder.group({
-      destinationOfficeId: ['', Validators.required],
+      destinationOfficeId: [
+        '',
+        [
+          Validators.required,
+          (control: any) =>
+            this.currentOfficeId && Number(control.value) === Number(this.currentOfficeId)
+              ? { sameOffice: true }
+              : null,
+        ],
+      ],
       transferDate: [
         '',
         [
@@ -99,6 +114,9 @@ export class TransferClientComponent implements OnInit {
    * Submits the form and transfers the client.
    */
   submit() {
+    if (this.busy || this.transferClientForm.invalid) {
+      return;
+    }
     this.transferClientForm.markAllAsTouched();
     if (this.transferClientForm.invalid) {
       return;
@@ -115,8 +133,15 @@ export class TransferClientComponent implements OnInit {
       dateFormat,
       locale,
     };
-    this.clientsService.executeClientCommand(this.clientId, 'proposeTransfer', data).subscribe(() => {
-      this.router.navigate(['../../'], { relativeTo: this.route });
-    });
+    this.busy = true;
+    this.clientsService
+      .executeClientCommand(this.clientId, 'proposeTransfer', data)
+      .pipe(finalize(() => (this.busy = false)))
+      .subscribe({
+        next: () => {
+          this.router.navigate(['../../'], { relativeTo: this.route });
+        },
+        error: () => {},
+      });
   }
 }

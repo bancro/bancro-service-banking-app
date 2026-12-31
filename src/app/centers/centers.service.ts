@@ -4,6 +4,8 @@ import { HttpClient, HttpParams, HttpContext } from '@angular/common/http';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
+import { tap } from 'rxjs/operators';
+import { AlertService } from '../core/alert/alert.service';
 import { optionalGroupSummary } from '../shared/utils/optional-group-summary';
 import { BANCRO_INLINE_ERRORS } from '../core/http/inline-error-context';
 
@@ -17,7 +19,10 @@ export class CentersService {
   /**
    * @param {HttpClient} http Http Client to send requests.
    */
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private alerts: AlertService,
+  ) {}
 
   /**
    * @param {any} filterBy Properties by which entries should be filtered.
@@ -186,7 +191,18 @@ export class CentersService {
    */
   executeCenterActionCommand(centerId: string, command: string, data: any): Observable<any> {
     const httpParams = new HttpParams().set('command', command);
-    return this.http.post(`/centers/${centerId}`, data, { params: httpParams });
+    return this.http.post(`/centers/${centerId}`, data, { params: httpParams }).pipe(
+      tap((result: any) => {
+        if (command === 'activate') {
+          this.alerts.alert({
+            type: 'Success',
+            message: result?.resourceId
+              ? 'Centers — Activation completed.'
+              : 'Centers — Activation submitted for approval.',
+          });
+        }
+      }),
+    );
   }
 
   /**

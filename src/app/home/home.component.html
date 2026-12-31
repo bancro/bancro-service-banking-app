@@ -65,7 +65,7 @@
           class="bc-input"
           type="search"
           [formControl]="searchText"
-          placeholder="Search customers, accounts, reports..."
+          placeholder="Search pages and activities..."
           aria-controls="home-activity-results"
           autocomplete="off"
         />
@@ -73,14 +73,19 @@
       @if (filteredActivities | async; as matches) { @if (searchText.value) {
       <div id="home-activity-results">
         <p class="search-count" role="status">
-          {{ matches.length }} matching {{ matches.length === 1 ? "activity" : "activities" }}
+          {{ matches.length }} matching {{ matches.length === 1 ? 'activity' : 'activities' }}
         </p>
+        @if (!matches.length) {
+        <p role="status">No matching pages. Use the header search to find customers and accounts.</p>
+        }
         <ul class="activity-results">
           @for (activity of matches; track activity) {
           <li>
             <a [routerLink]="activity.path"
               ><mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon
-              ><span>{{ activity.activity }}</span></a
+              ><span>{{
+                activity.activity === 'client' ? 'Customer directory' : (activity.activity | titlecase)
+              }}</span></a
             >
           </li>
           }
@@ -139,11 +144,11 @@
       (click)="popover.close(); configurationWizardService.closeConfigWizard()"
     >
       <mifosx-bancro-icon icon="times" aria-hidden="true"></mifosx-bancro-icon
-      ><span>{{ "labels.buttons.Close" | translate }}</span>
+      ><span>{{ 'labels.buttons.Close' | translate }}</span>
     </button>
     <button type="button" class="bc-button bc-button-primary" (click)="popover.close(); previousStep()">
       <mifosx-bancro-icon icon="arrow-left" aria-hidden="true"></mifosx-bancro-icon
-      ><span>{{ "labels.buttons.Back" | translate }}</span>
+      ><span>{{ 'labels.buttons.Back' | translate }}</span>
     </button>
     <button
       type="button"
@@ -151,14 +156,14 @@
       (click)="popover.close(); showPopover(templateSearchActivity, searchActivity, 'bottom', true)"
     >
       <mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon
-      ><span>{{ "labels.buttons.Next" | translate }}</span>
+      ><span>{{ 'labels.buttons.Next' | translate }}</span>
     </button>
   </div>
 </ng-template>
 
 <ng-template #templateSearchActivity let-popover="popover">
-  <h2>{{ "labels.heading.Search Activity" | translate }}</h2>
-  <p class="mw300">{{ "labels.text.This will navigate the user to the searched activity." | translate }}</p>
+  <h2>{{ 'labels.heading.Search Activity' | translate }}</h2>
+  <p class="mw300">{{ 'labels.text.This will navigate the user to the searched activity.' | translate }}</p>
   <div fxLayout="row" fxLayoutAlign="end" fxLayoutGap="2%" fxLayout.lt-md="column">
     <button
       type="button"
@@ -166,7 +171,7 @@
       (click)="popover.close(); configurationWizardService.closeConfigWizard()"
     >
       <mifosx-bancro-icon icon="times" aria-hidden="true"></mifosx-bancro-icon
-      ><span>{{ "labels.buttons.Close" | translate }}</span>
+      ><span>{{ 'labels.buttons.Close' | translate }}</span>
     </button>
     <button
       type="button"
@@ -174,11 +179,11 @@
       (click)="popover.close(); showPopover(templateButtonDashboard, buttonDashboard, 'bottom', true)"
     >
       <mifosx-bancro-icon icon="arrow-left" aria-hidden="true"></mifosx-bancro-icon
-      ><span>{{ "labels.buttons.Back" | translate }}</span>
+      ><span>{{ 'labels.buttons.Back' | translate }}</span>
     </button>
     <button type="button" class="bc-button bc-button-primary" (click)="popover.close(); nextStep()">
       <mifosx-bancro-icon icon="arrow-right" aria-hidden="true"></mifosx-bancro-icon
-      ><span>{{ "labels.buttons.Next" | translate }}</span>
+      ><span>{{ 'labels.buttons.Next' | translate }}</span>
     </button>
   </div>
 </ng-template>

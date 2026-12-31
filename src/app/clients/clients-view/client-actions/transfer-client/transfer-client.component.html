@@ -12,7 +12,9 @@
               </mat-option>
               }
             </mat-select>
-            @if (transferClientForm.controls.destinationOfficeId.hasError('required')) {<mat-error>
+            @if (transferClientForm.controls.destinationOfficeId.hasError('sameOffice')) {<mat-error
+              >The customer is already in this office. Choose another office.</mat-error
+            >} @if (transferClientForm.controls.destinationOfficeId.hasError('required')) {<mat-error>
               Office is <strong>required</strong> </mat-error
             >}
           </mat-form-field>
@@ -31,7 +33,8 @@
             <mat-datepicker #transferDatePicker></mat-datepicker>
             @if (transferClientForm.controls.transferDate.hasError('required')) {<mat-error>
               Transfer Date is <strong>required</strong> </mat-error
-            >} @if (transferClientForm.get('transferDate').hasError('matDatepickerMin') || transferClientForm.get('transferDate').hasError('transferDateRange')) {
+            >} @if (transferClientForm.get('transferDate').hasError('matDatepickerMin') ||
+            transferClientForm.get('transferDate').hasError('transferDateRange')) {
             <mat-error>Transfer date must be on or after customer activation.</mat-error> }</mat-form-field
           >
 
@@ -42,11 +45,12 @@
         </div>
       </mat-card-content>
 
+      <p role="status" *ngIf="busy">Submitting request… Please wait.</p>
       <mat-card-actions fxLayout="row" fxLayout.xs="column" fxLayoutAlign="center" fxLayoutGap="5px">
         <button type="button" mat-raised-button [routerLink]="['../../']">
           <mifosx-bancro-icon icon="times"></mifosx-bancro-icon> Cancel
         </button>
-        <button mat-raised-button color="primary" [disabled]="!transferClientForm.valid">
+        <button mat-raised-button color="primary" [disabled]="busy || !transferClientForm.valid">
           <mifosx-bancro-icon icon="check"></mifosx-bancro-icon> Confirm
         </button>
       </mat-card-actions>

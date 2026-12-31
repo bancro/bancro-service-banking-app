@@ -4,6 +4,14 @@ import { ErrorHandlerInterceptor } from './error-handler.interceptor';
 import { requestErrorMessage } from './request-error-message';
 
 describe('Contextual request errors', () => {
+  it('never exposes an untranslated error code as correction text', () => {
+    const text = requestErrorMessage(
+      new HttpRequest('POST', '/clients/1?command=proposeTransfer', {}),
+      new HttpErrorResponse({ status: 400, error: { defaultUserMessage: 'error.msg.cannot.transfer.client' } }),
+    );
+    expect(text).not.toContain('error.msg.');
+    expect(text).toContain('Customers / Propose Transfer');
+  });
   it('maps loan closure date errors to the date rather than the backend id field', () => {
     const text = requestErrorMessage(
       new HttpRequest('POST', '/loans/4/transactions?command=close', {}),
