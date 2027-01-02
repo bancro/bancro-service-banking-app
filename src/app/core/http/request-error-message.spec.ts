@@ -4,6 +4,19 @@ import { ErrorHandlerInterceptor } from './error-handler.interceptor';
 import { requestErrorMessage } from './request-error-message';
 
 describe('Contextual request errors', () => {
+  it('gives sign-in guidance for unavailable authentication without transaction warnings', () => {
+    for (const status of [0, 408, 502, 503]) {
+      const text = requestErrorMessage(
+        new HttpRequest('POST', 'https://bancro.io:8443/fineract-provider/api/v1/authentication?returnUrl=home', {}),
+        new HttpErrorResponse({ status, error: { message: 'SQL Exception secret' } }),
+      );
+      expect(text).toContain('Sign in');
+      expect(text).toContain('try signing in again');
+      expect(text).not.toContain('transaction history');
+      expect(text).not.toContain('SQL');
+      expect(text).not.toContain('secret');
+    }
+  });
   it('never exposes an untranslated error code as correction text', () => {
     const text = requestErrorMessage(
       new HttpRequest('POST', '/clients/1?command=proposeTransfer', {}),

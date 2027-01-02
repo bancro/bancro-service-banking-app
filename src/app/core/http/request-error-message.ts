@@ -89,6 +89,9 @@ export function requestErrorMessage(request: HttpRequest<any>, response: HttpErr
   const field = typeof issue?.parameterName === 'string' ? fieldLabel(issue.parameterName) : '';
   const action = field || (request.method === 'GET' ? 'Load' : 'Submit');
   if (!response.status || response.status === 408 || response.status >= 500) {
+    if (/\/authentication\/?$/.test(request.url.split('?')[0])) {
+      return 'Sign in — The sign-in service could not be reached or did not respond. Check your connection and try signing in again. If this continues, contact your administrator.';
+    }
     return (
       screen +
       ' â€” ' +
