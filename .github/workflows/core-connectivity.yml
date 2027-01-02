@@ -1,0 +1,21 @@
+name: Core read-only connectivity diagnostics
+on:
+  push:
+    branches: [core-demo]
+    paths:
+      - scripts/Inspect-CoreConnectivity.ps1
+      - .github/workflows/core-connectivity.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Inspect backend connectivity without changing configuration
+        shell: powershell
+        run: ./scripts/Inspect-CoreConnectivity.ps1
